@@ -160,8 +160,8 @@ def test_chemistry_is_internally_consistent(cohort) -> None:  # type: ignore[no-
             if p.code == "HBA1C":
                 ifcc, ngsp = res["hba1c_ifcc"].value, res["hba1c_ngsp"].value
                 assert ngsp == pytest.approx(0.0915 * ifcc + 2.15, abs=0.1)
-                if r.has("type_2_diabetes"):
-                    assert ifcc >= 42
+                assert ifcc >= 28
+                assert [x.analyte for x in p.results] == ["hba1c_ngsp", "hba1c_ifcc"]
             if p.code == "LIPIDS":
                 tc, hdl, tg, ldl = (
                     res[k].value for k in ("cholesterol", "hdl", "triglycerides", "ldl")
@@ -207,3 +207,21 @@ def test_every_result_is_coded() -> None:
     assert in_panels <= set(ANALYTES)
     assert in_panels <= set(LOINC) | set(LOCAL_CODES)
     assert not set(LOINC) & set(LOCAL_CODES)
+
+
+def test_diabetic_control_spans_well_and_poorly_controlled() -> None:
+    latest = []
+    for r in draw_cohort(CohortSpec(seed=3, patients=400)):
+        if not r.has("type_2_diabetes"):
+            continue
+        values = [
+            res.value
+            for e in r.episodes
+            for p in e.panels
+            for res in p.results
+            if res.analyte == "hba1c_ifcc"
+        ]
+        if values:
+            latest.append(values[-1])
+    assert any(v < 42 for v in latest), "well-controlled treated diabetes should occur"
+    assert any(v > 64 for v in latest), "poorly controlled diabetes should occur"

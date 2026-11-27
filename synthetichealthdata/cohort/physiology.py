@@ -94,7 +94,8 @@ PANELS = {
         ("bilirubin", "alp", "ggt", "alt", "ast", "albumin"),
     ),
     "LIPIDS": ("Lipid studies", "CH", ("cholesterol", "triglycerides", "hdl", "ldl")),
-    "HBA1C": ("Haemoglobin A1c", "CH", ("hba1c_ifcc", "hba1c_ngsp")),
+    # Both units, % first: Australian reports still mostly lead with it.
+    "HBA1C": ("Haemoglobin A1c", "CH", ("hba1c_ngsp", "hba1c_ifcc")),
     "ACR": ("Urine albumin/creatinine ratio", "CH", ("uacr",)),
     "FBC": (
         "Full blood count",
@@ -336,8 +337,9 @@ def _chemistry(
     ldl = ldl_untreated * (1 - 0.45 * statin) * rng.gauss(1.0, 0.06)
     cholesterol = ldl + hdl + trig / 2.2  # Friedewald, in mmol/L, the other way round
     hba1c = c.hba1c - 8 * on("metformin") - 6 * on("sglt2_inhibitor") + rng.gauss(0, 2.5)
-    # Treatment brings a diabetic HbA1c towards target, rarely below the diagnostic range.
-    hba1c = max(42.0 if c.hba1c >= 48 else 28.0, hba1c)
+    # No floor at the diagnostic threshold: with intensive treatment, well-controlled diabetic
+    # patients below 42 mmol/mol are common in Australia (maintainer's correction, 2026-11-27).
+    hba1c = max(28.0, hba1c)
     uacr = c.uacr * (1 - 0.35 * on("acei_arb")) * (1 - 0.3 * on("sglt2_inhibitor"))
     albumin_drop = {"G4": 2.0, "G5": 4.0}.get(stage or "", 0.0)
     return {
