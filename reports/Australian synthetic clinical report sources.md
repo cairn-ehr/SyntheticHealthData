@@ -98,6 +98,36 @@ The repository already ships `seed_data/icpc-2e-v7.0-shorttitle.csv`. The notes 
 
 **Identifiers** can be generated correctly from CC0 HL7 AU Base profiles, and the algorithms were tested against the official examples. IHI, HPI-I and HPI-O are 16 digits with prefixes 800360/800361/800362 and a Luhn check (`8003608833357361` passes) ([AU Base IHI](https://hl7.org.au/fhir/StructureDefinition-au-ihi.html); [AU Base HPI-O](https://hl7.org.au/fhir/StructureDefinition-au-hpio.html)). The Medicare card check digit is Σ(d1..d8 × 1,3,7,9,1,3,7,9) mod 10 (`32788511952` passes) ([AU Base Medicare card](https://hl7.org.au/fhir/StructureDefinition-au-medicarecardnumber.html)). The Medicare provider number uses weights 3,5,8,4,2,1 plus PLV×6, mod 11, mapped onto `YXWTLKJHFBA`; `2426621B` reproduces. This algorithm comes from prior knowledge and is validated only by that example ([AU Base provider number](https://hl7.org.au/fhir/StructureDefinition-au-medicareprovidernumber.html)). No ADHA-published synthetic-safe identifier range exists, so a Luhn-valid IHI can collide with a real person. FHIR output should use a project-specific `system` URI, rendered documents should carry a visible SYNTHETIC marker, and real hospital names (currently seeded from `list_of_declared_hospitals.tsv`) should give way to invented organisations with synthetic HPI-Os to avoid accidental realism. The PBS item-code shape (digits plus check letter) and the DVA file-number format remain **unverified** against the v3 Data Dictionary ([PBS API V3 Data Dictionary](https://data.pbs.gov.au/download/api/files/PBS-API-V3-Data-Dictionary-v3.7.8.pdf)).
 
+## Licence-gated downloaders recover most of what cannot be bundled
+
+Most restricted sources forbid redistribution, not use. A downloader that each user runs locally, which shows the licensor's terms and records the user's acceptance before fetching, gets that content onto the user's machine without the repository ever redistributing it. The GPL governs the downloader code, not the data it fetches, as long as nothing restricted is committed (inference, not legal advice). Four rules keep it compatible with the licences:
+
+1. **Acceptance in our tool does not create a licence.** Where the licensor runs its own account system (NCTS, LOINC, Hugging Face gated sets, PhysioNet), the user accepts there and the downloader uses *their* credentials, read from the environment or a keyring. The project never ships or shares credentials: NCTS and PBS embargo credentials are tied to an accountable individual. Our prompt records consent and shows the terms. It is not the licence grant.
+2. **Show the licensor's own text, not our paraphrase.** Fetch or link the authoritative licence and record its URL, a SHA-256 of the text, the date and the source version in a local acceptance ledger. If the hash changes, ask again. Non-interactive runs need the licence named explicitly (`--accept-licence snomed-ct-au`). There is no blanket `--yes`.
+3. **Cache outside the repository.** Store downloads in a per-user data directory (for example `platformdirs.user_data_dir("synthetichealthdata")`), with a `.gitignore` entry for any in-tree fallback as a second safeguard. Respect each source's rate limits. The PBS public API allows one request per 20 s, shared by all users, so harvest monthly and incrementally.
+4. **Restrictions follow the data.** Each source declares flags: `redistributable`, `commercial_use`, `share_alike`, `verbatim_text_allowed`, `cloud_llm_allowed` and the attribution text. Every generated record's manifest lists the sources it drew on. `emit --profile public` refuses to write a corpus that touched a non-redistributable or NC/SA source, and it fails closed in the same way as ReportTriage's `GuardedLLM`. A `--profile local` corpus may use everything the user has accepted.
+
+| Source | Mechanism | Automatable? | What the user does | Restriction carried into output |
+|---|---|---|---|---|
+| PBS public API v3 | Public REST, no login ([data.pbs.gov.au](https://data.pbs.gov.au/)) | Yes, throttled to ≥20 s per request | Acknowledge the pbs.gov.au copyright and "personal use" notice | Real item codes scattered in synthetic notes are probably fine (inference). A harvested table is never published |
+| PBS embargo API | Health Products Portal subscription key | Not needed | — | Do not support |
+| MBS Online XML | Public file download ([MBS downloads](https://www.mbsonline.gov.au/internet/mbsonline/publishing.nsf/Content/downloads)) | Yes | Acknowledge © Commonwealth | As PBS |
+| SNOMED CT-AU / AMT | NCTS National Syndication Server: an Atom feed at `api.healthterminologies.gov.au/syndication/v1`, built "to automate content downloads". Client credentials are created in the user's NCTS account. ADHA publishes an open-source syndication client (CLI, Maven plugin, Java library) ([NSS](https://www.healthterminologies.gov.au/implementing-in-software/terminology-as-a-service/national-syndication-server/); [NCTS APIs](https://www.healthterminologies.gov.au/implementing-in-software/terminology-as-a-service/ncts-apis); [common tasks](https://www.healthterminologies.gov.au/implementing-in-software/terminology-as-a-service/common-tasks/)) | **Yes**, fully, with the user's own NCTS client credentials. Verify SHA-256 per artefact | Register with NCTS and accept the SNOMED Affiliate and Australian National Terminology licences there | `publish` blocked until ADHA confirms that SNOMED IDs may appear in released synthetic data (open question 4) |
+| RCPA SPIA | NCTS download (zip) | Probably, via the same feed (unverified that SPIA is syndicated) | As SNOMED, plus RCPA terms | `verbatim_text_allowed=false` for public use: personal or within-organisation, non-commercial only |
+| LOINC (full release) | loinc.org download behind a free account and terms of service ([Getting LOINC](https://loinc.org/?p=7451)); also via NCTS | Partly: automating the loinc.org login form is not offered, so guide a manual download, then verify and import. The NCTS route may be scriptable | Create a LOINC account and accept its terms | Redistribution allowed with notice, so the bundled subset stays bundled. The downloader only extends coverage |
+| WHO ICD-11 (full release, ICD-API) | Free WHO registration, OAuth2 client credentials, or the local Docker ICD-API (registration details unverified) | Yes | Register with WHO for API use | Bundle-safe anyway (code + title + URI). Crosswalks still need a WHO agreement (§1.2.4) |
+| ABS NHMS/NHS data cubes, AIHW tables | Direct file download | Yes for ABS. AIHW blocked automated fetches during research, so keep a manual fallback | Acknowledge CC BY 4.0 attribution (presumed; check) | Attribution only |
+| CSIRO Australian Synthea dataset | CSIRO Data Access Portal ([csiro:61499](https://data.csiro.au/collection/csiro:61499)) | Unverified (the portal may need interactive licence acceptance) | Accept CC BY 4.0 | Attribution only |
+| HL7 AU `au-fhir-test-data`, Synthea upstream | git clone or release download | Yes | None (CC0 / Apache-2.0), notice only | None |
+| SynGP500, Asclepius, RXL-RADSet | Hugging Face (RXL-RADSet gated with a stated-use requirement) | Yes, with the user's HF token after they accept on Hugging Face | Accept the gate on Hugging Face | `commercial_use=false`, `share_alike=true`. Anything derived from them (few-shot exemplars, fine-tunes) is tainted and blocked from `public` |
+| MIMIC-CXR, MIMIC-IV-Note | PhysioNet credentialed access. The DUA is personal and forbids sharing, and the September 2025 notice restricts cloud LLMs ([PhysioNet](https://physionet.org/news/post/llm-responsible-use/)) | Technically, with the user's PhysioNet credentials | Credentialing, training, DUA | **Do not support.** A prompt cannot meet the credentialing obligations, and the data would need a third provenance class next to synthetic and real |
+| ADRM (HL7 AU v2.4) | Web pages, "reproduction forbidden" | No: mirroring is reproduction | Read online | Link only; implement from it |
+| RCPA cancer protocols, RANZCR/NLCSP templates | PDFs | RCPA allows personal, non-commercial download. RANZCR terms unchecked | Accept RCPA terms | Local reference only; `verbatim_text_allowed=false` |
+| BEACH, Bp Samples DB | Books (© SUP); proprietary product database | No | — | Parameters with attribution; nothing fetched |
+| ICPC-2 (WONCA) | Already in `seed_data/` | If WONCA does not allow redistribution, move it behind a downloader | Accept WONCA terms | Pending open question 3 |
+
+In code this is a small `refdata` package. Each source is a module that declares a `SourceSpec`: licensor, licence URL, authentication type (`none`, `env-credentials`, `manual-file`), rate limit, version probe and restriction flags. One `refdata fetch <id>` command handles the prompt, the ledger, the cache and checksum verification. A `refdata status` command lists what is accepted, which versions are cached and which output profiles that permits. In the prioritised table below, this mainly moves PBS, MBS, SNOMED CT-AU/AMT and SPIA from "unavailable" to "available locally after acceptance". For ReportTriage it is the user-facing counterpart of site-supplied terminology mappings.
+
 ## The LLM should narrate state, never invent it
 
 The closest published analogue is the NHS England longitudinal pipeline (June 2026). It uses Synthea UK only for demographics, has GPT-4o build an event list, generates one note per event conditioned on all prior events, and adds a faithfulness validator, a temporal-ordering test, persistent clinician personas and typo injection. Its stated failures are hallucinated findings, inaccurate timelines, inconsistent patient state and homogenised documentation. Only a 70-patient, non-clinician-reviewed "Silver" tier has been released ([arXiv 2606.26879](https://arxiv.org/html/2606.26879v1)). Those failures trace to letting the LLM own the journey. Separate work shows that feeding generated notes forward compounds errors, while conditioning on ground truth preserves consistency ([EMNLP 2025 Findings](https://aclanthology.org/2025.findings-emnlp.1128.pdf)). SPARCLING shows the opposite pattern working: structured attributes are sampled first, so labels are exact by construction, and red-teaming adds hard cases ([arXiv 2611.10789](https://arxiv.org/abs/2611.10789)). No published system combines a disease simulator with LLM narration across GP, pathology, imaging and specialist documents, so this would be original work.
@@ -129,8 +159,10 @@ Style references (SynGP500, RXL-RADSet, Asclepius, MTSamples) stay outside both 
 seed/          existing SyntheticHealthData demographics; synthetic HPI-I/HPI-O/IHI/Medicare
                (CC0 AU Base algorithms, project-specific system URIs); invented facilities
 refdata/       bundled: LOINC+UCUM subset, ICD-11 subset (code/title/URI), drugref ids
-               harvested locally, not committed: PBS items (monthly), MBS XML
-               optional per site: SPIA / SNOMED CT-AU via NCTS or Hermes (TerminologyProvider)
+               licence-gated downloaders (SourceSpec per source; acceptance ledger keyed by
+               licence-text hash; per-user cache outside the repo): PBS API (throttled,
+               monthly), MBS XML, NCTS syndication (SNOMED CT-AU/AMT, SPIA) with the user's
+               own client credentials, ABS/AIHW cubes; TerminologyProvider reads the cache
 state/         PatientState (pydantic): problems[ICD-11, onset], meds[drugref, PBS item,
                dose, start/stop, reason], results[LOINC, UCUM, value, flag, collected],
                encounters, clinicians (persona, typo rate), care plans (GPMP->GPCCMP by date)
@@ -146,7 +178,9 @@ post/          AU spelling and drug-name substitution, DD/MM/YYYY, abbreviation 
                injection per persona, copy-forward of medication lists
 validate/      schema; 0 invented codes; round-trip extraction (different model family);
                temporal order; cross-document consistency; Gold/Silver/Bronze tiers
-emit/          corpus + provenance and licence manifest (WHO, LOINC notices; providers used)
+emit/          corpus + provenance and licence manifest (WHO, LOINC notices; providers used);
+               --profile public fails closed if any record touched a non-redistributable
+               or NC/SA source; --profile local allows whatever the user has accepted
 ```
 
 Two implementation notes follow. First, drop codes from the LLM prompts entirely. The PBS hallucination disappears once codes are inserted from `refdata` after generation. Second, keep the SyntheticHealthData (GPL-3.0) and ReportTriage (AGPL-3.0) boundary at file formats (HL7, FHIR, JSON state and expected-band files) rather than imports. GPLv3 §13 permits combining with AGPLv3 code, but the combined work then takes on AGPL's network clause (background knowledge, worth a check).
@@ -163,3 +197,8 @@ Two implementation notes follow. First, drop codes from the LLM prompts entirely
 8. RANZCR/NLCSP template reuse terms, and whether a current Standards of Practice version supersedes v11.2.
 9. Open-weight licences per model size (Qwen3/Qwen2.5 exceptions, Gemma 4 Apache status), and whether ReportTriage's HL7 writer can be consumed across the GPL/AGPL boundary as intended.
 10. Contents and format of the CSIRO Australian Synthea download, and whether `au-fhir-test-data` includes DiagnosticReport or pathology Observations with LOINC codes.
+11. Downloader mechanics:
+    - Is the RCPA SPIA bundle published on the NCTS syndication feed, and does the NCTS registration agreement permit unattended syndication from a user's machine?
+    - Can the LOINC release be fetched programmatically, through loinc.org or the NCTS?
+    - What are the WHO ICD-API registration and token steps?
+    - Does the CSIRO Data Access Portal allow scripted download after licence acceptance?
