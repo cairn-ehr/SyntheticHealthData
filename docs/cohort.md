@@ -56,6 +56,9 @@ Each line records what the health record knows about a patient, in addition to t
   ARB, CCB and thiazide for hypertension; anticoagulant for AF; and so on). 15% were started
   in the last 90 days, the "recently started medicine" that ReportTriage weighs. Metformin is
   not prescribed below an eGFR of 30.
+- **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
+  ALT, AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c
+  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR.
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
     inverting CKD-EPI 2021, and eGFR above 90 is reported as ">90".
@@ -64,9 +67,19 @@ Each line records what the health record knows about a patient, in addition to t
   - Sodium falls with thiazides.
   - Haemoglobin falls with CKD stage.
   - INR runs at about 2.5 on warfarin.
+  - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
+  - HbA1c in diabetes starts from an untreated level and falls with metformin and SGLT2
+    inhibitors, rarely below 42 mmol/mol. NGSP % is derived by the IFCC-NGSP master equation.
+  - Lipids: statins lower LDL by about 45% and triglycerides a little. LDL is calculated
+    by Friedewald, so the four lipid results always agree.
+  - uACR rises with CKD stage and diabetes, and falls with ACE inhibitors, ARBs and SGLT2
+    inhibitors. Its specimen is urine (OBR-15).
+  - Albumin falls a little in CKD G4–G5.
   - A medicine's effect builds over its first fortnight, and every test adds its own
     variation.
-- **Monitoring.** Monitoring follows the condition and the eGFR category: annual for
+- **Monitoring.** LFTs are done annually with the routine check, lipids annually with
+  dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
+  diabetes or CKD. Otherwise monitoring follows the condition and the eGFR category: annual for
   everyone, 6-monthly for diabetes, 3-monthly for heart failure, and up to monthly for CKD G5.
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
@@ -164,8 +177,11 @@ ReportTriage repository):
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Only EC, FBC and INR panels.** HbA1c, lipids, urea, LFTs and uACR are missing. Their
-  LOINC codes need checking first; eGFR (98979-8) is checked.
+- **Two codes to check against RCPA SPIA.** Every LOINC code was checked against LOINC's long
+  common names through the NLM Clinical Tables service. Two choices need checking:
+  - HbA1c in mmol/mol is sent under the synthetic laboratory's own code (`HBA1CIFCC`),
+    because no current LOINC term can be relied on for it.
+  - uACR in mg/mmol uses the generic ratio term 32294-1.
 - **No imaging reports, specialist letters or progress notes yet.** These will be rendered
   from the same record.
 - **Medicines are never stopped, and conditions never develop during the history.**

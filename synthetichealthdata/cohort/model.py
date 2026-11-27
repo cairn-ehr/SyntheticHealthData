@@ -85,6 +85,7 @@ class Panel:
     section: str
     """HL7 diagnostic service section: CH chemistry, HM haematology."""
     results: tuple[Result, ...]
+    specimen: str = "Blood"
 
 
 @dataclass(frozen=True)

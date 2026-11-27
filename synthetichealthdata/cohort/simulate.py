@@ -29,7 +29,13 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
     Person,
 )
-from synthetichealthdata.cohort.physiology import PANELS, Baseline, draw_baseline, measure
+from synthetichealthdata.cohort.physiology import (
+    PANELS,
+    Baseline,
+    draw_baseline,
+    draw_chemistry,
+    measure,
+)
 from synthetichealthdata.medical import facilities
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
@@ -292,20 +298,35 @@ def _collection_times(
 
     interval = _interval(record, record.ckd_stage)
     day = history_start + timedelta(days=rng.randint(0, interval))
-    last_fbc: date | None = None
+    diabetic = record.has("type_2_diabetes")
+    on_statin = any(x.drug_class == "statin" for x in record.medications)
+    lipids_due = record.has("dyslipidaemia") or diabetic or on_statin
+    acr_due = diabetic or record.ckd_stage is not None
+    fbc_every = m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
+    yearly = m["fbc_every"]
+    last: dict[str, date] = {}
+
+    def due(panel: str, every: int) -> bool:
+        return panel not in last or (day - last[panel]).days >= every - 30
+
     while day < as_of:
-        plan(day, "EC", "routine monitoring")
-        fbc_due = (
-            m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
-        )
-        if last_fbc is None or (day - last_fbc).days >= fbc_due - 30:
-            plan(day, "FBC", "routine monitoring")
-            last_fbc = day
+        plan(day, "EUC", "routine monitoring")
+        for panel, every, wanted in (
+            ("FBC", fbc_every, True),
+            ("LFT", yearly, True),
+            ("LIPIDS", yearly, lipids_due),
+            ("ACR", yearly, acr_due),
+        ):
+            if wanted and due(panel, every):
+                plan(day, panel, "routine monitoring")
+                last[panel] = day
+        if diabetic:
+            plan(day, "HBA1C", "diabetes review")
         day += timedelta(days=max(14, round(interval * rng.uniform(0.8, 1.2))))
     for med in record.medications:
         if med.drug_class in ("acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"):
             after = rng.randint(*m["after_start_days"])
-            plan(med.started + timedelta(days=after), "EC", f"after starting {med.drug}")
+            plan(med.started + timedelta(days=after), "EUC", f"after starting {med.drug}")
         if med.drug == "warfarin":
             day = max(med.started, history_start) + timedelta(days=rng.randint(0, 27))
             while day < as_of:
@@ -334,7 +355,10 @@ def _episodes(
         for code in panel_codes:
             title, section, analytes = PANELS[code]
             results = measure(record, baseline, history_start, day, analytes, effects, rng)
-            panels.append(Panel(code=code, title=title, section=section, results=results))
+            specimen = "Urine" if code == "ACR" else "Blood"
+            panels.append(
+                Panel(code=code, title=title, section=section, results=results, specimen=specimen)
+            )
         out.append(
             Episode(
                 id=f"{record.person.id}-{n:03d}",
@@ -374,6 +398,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
         )
     baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
+    chemistry = draw_chemistry(
+        stream(spec.seed, "chemistry", index),
+        sex,
+        age,
+        stage,
+        has.get("type_2_diabetes", False),
+        has.get("dyslipidaemia", False),
+    )
+    baseline = replace(baseline, chemistry=chemistry)
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
     medications = _medicines(rng, has, onsets, spec.as_of, history_start, egfr_now)
     record = PatientRecord(

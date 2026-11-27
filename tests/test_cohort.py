@@ -87,7 +87,7 @@ def test_electrolytes_follow_a_new_ace_inhibitor_or_mra() -> None:
                     e
                     for e in record.episodes
                     if 7 <= (e.collected.date() - m.started).days <= 14
-                    and any(p.code == "EC" for p in e.panels)
+                    and any(p.code == "EUC" for p in e.panels)
                 ]
                 if m.started + timedelta(days=14) < SPEC.as_of:
                     assert checks, f"{record.person.id}: no electrolytes after {m.drug}"
@@ -111,7 +111,15 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
     assert any(s.startswith("PID|1||" + record.person.id + "^^^SHDSYN^MR~") for s in segments)
     assert f"{record.person.medicare}^^^AUSHIC^MC" in message
     obx = [s.split("|") for s in segments if s.startswith("OBX|")]
-    assert obx and all(f[3].split("^")[0] in LOINC.values() and f[3].endswith("^LN") for f in obx)
+    from synthetichealthdata.cohort.hl7 import LOCAL_CODES
+
+    def coded(field: str) -> bool:
+        code, *_, system = field.split("^")
+        return (system == "LN" and code in LOINC.values()) or (
+            system == "L" and code in LOCAL_CODES.values()
+        )
+
+    assert obx and all(coded(f[3]) for f in obx)
     assert all(f[14][-5] in "+-" for f in obx)
     assert message.count(SYNTHETIC_NOTE) == len(record.episodes[0].panels)
 
@@ -136,3 +144,66 @@ def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untype
         c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
     } <= {"119724091", "412389819", "171698302", "1458683894", "1638226305", "820638928"}
     assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == manifest["collections"]
+
+
+def _results(record):  # type: ignore[no-untyped-def]
+    for e in record.episodes:
+        for p in e.panels:
+            yield e, p, {r.analyte: r for r in p.results}
+
+
+def test_chemistry_is_internally_consistent(cohort) -> None:  # type: ignore[no-untyped-def]
+    seen = set()
+    for r in cohort:
+        for _, p, res in _results(r):
+            seen.add(p.code)
+            if p.code == "HBA1C":
+                ifcc, ngsp = res["hba1c_ifcc"].value, res["hba1c_ngsp"].value
+                assert ngsp == pytest.approx(0.0915 * ifcc + 2.15, abs=0.1)
+                if r.has("type_2_diabetes"):
+                    assert ifcc >= 42
+            if p.code == "LIPIDS":
+                tc, hdl, tg, ldl = (
+                    res[k].value for k in ("cholesterol", "hdl", "triglycerides", "ldl")
+                )
+                assert ldl == pytest.approx(tc - hdl - tg / 2.2, abs=0.2)
+            if p.code == "ACR":
+                assert p.specimen == "Urine"
+    assert {"EUC", "FBC", "LFT", "LIPIDS", "HBA1C", "ACR"} <= seen
+
+
+def test_panels_are_ordered_for_the_right_patients(cohort) -> None:  # type: ignore[no-untyped-def]
+    for r in cohort:
+        codes = {p.code for e in r.episodes for p in e.panels}
+        if "HBA1C" in codes:
+            assert r.has("type_2_diabetes")
+        if "ACR" in codes:
+            assert r.has("type_2_diabetes") or r.ckd_stage is not None
+        if "LIPIDS" in codes:
+            assert (
+                r.has("dyslipidaemia")
+                or r.has("type_2_diabetes")
+                or any(m.drug_class == "statin" for m in r.medications)
+            )
+
+
+def test_statins_lower_ldl() -> None:
+    from synthetichealthdata.cohort.physiology import Chemistry, _chemistry
+
+    c = Chemistry(
+        5.0, 9, 80, 25, 25, 22, 41, cholesterol=6.5, hdl=1.3, triglycerides=1.5, hba1c=36, uacr=1.0
+    )
+    rng = random.Random(1)
+    off = sum(_chemistry(c, {}, None, False, 80, rng)["ldl"] for _ in range(200)) / 200
+    on = sum(_chemistry(c, {"statin": 1.0}, None, False, 80, rng)["ldl"] for _ in range(200)) / 200
+    assert on == pytest.approx(off * 0.55, rel=0.08)
+
+
+def test_every_result_is_coded() -> None:
+    from synthetichealthdata.cohort.hl7 import LOCAL_CODES
+    from synthetichealthdata.cohort.physiology import ANALYTES, PANELS
+
+    in_panels = {a for _, _, analytes in PANELS.values() for a in analytes}
+    assert in_panels <= set(ANALYTES)
+    assert in_panels <= set(LOINC) | set(LOCAL_CODES)
+    assert not set(LOINC) & set(LOCAL_CODES)

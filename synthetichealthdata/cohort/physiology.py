@@ -6,6 +6,7 @@ projects' laboratories flag alike. Effect sizes come from cohort.toml and are il
 
 from __future__ import annotations
 
+import math
 import random
 from dataclasses import dataclass
 from datetime import date
@@ -54,11 +55,47 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("lymphocytes", "Lymphocytes", "10*9/L", (1.0, 4.0), (1.0, 4.0), 0.5, 10, 1),
         Analyte("platelets", "Platelets", "10*9/L", (150, 400), (150, 400), 20),
         Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
+        # Added for chronic disease monitoring. Reference limits are typical Australian
+        # adult values for illustration, not a laboratory's validated intervals.
+        Analyte("urea", "Urea", "mmol/L", (2.5, 8.0), (2.5, 8.0), decimals=1),
+        Analyte("bilirubin", "Bilirubin", "umol/L", (None, 20), (None, 20)),
+        Analyte("alp", "Alkaline phosphatase", "U/L", (30, 110), (30, 110)),
+        Analyte("ggt", "Gamma GT", "U/L", (None, 40), (None, 60)),
+        Analyte("alt", "ALT", "U/L", (None, 30), (None, 40)),
+        Analyte("ast", "AST", "U/L", (None, 35), (None, 35)),
+        Analyte("albumin", "Albumin", "g/L", (35, 50), (35, 50)),
+        Analyte("cholesterol", "Cholesterol", "mmol/L", (None, 5.5), (None, 5.5), decimals=1),
+        Analyte("triglycerides", "Triglycerides", "mmol/L", (None, 2.0), (None, 2.0), decimals=1),
+        Analyte("hdl", "HDL cholesterol", "mmol/L", (1.0, None), (1.0, None), decimals=1),
+        Analyte("ldl", "LDL cholesterol (calc)", "mmol/L", (None, 3.5), (None, 3.5), decimals=1),
+        Analyte("hba1c_ifcc", "HbA1c (IFCC)", "mmol/mol", (20, 41), (20, 41)),
+        Analyte("hba1c_ngsp", "HbA1c (NGSP)", "%", (4.0, 5.9), (4.0, 5.9), decimals=1),
+        # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women.
+        Analyte(
+            "uacr",
+            "Urine albumin/creatinine ratio",
+            "mg/mmol",
+            (None, 3.5),
+            (None, 2.5),
+            decimals=1,
+        ),
     )
 }
 
 PANELS = {
-    "EC": ("Electrolytes and creatinine", "CH", ("sodium", "potassium", "creatinine", "egfr")),
+    "EUC": (
+        "Electrolytes, urea and creatinine",
+        "CH",
+        ("sodium", "potassium", "urea", "creatinine", "egfr"),
+    ),
+    "LFT": (
+        "Liver function tests",
+        "CH",
+        ("bilirubin", "alp", "ggt", "alt", "ast", "albumin"),
+    ),
+    "LIPIDS": ("Lipid studies", "CH", ("cholesterol", "triglycerides", "hdl", "ldl")),
+    "HBA1C": ("Haemoglobin A1c", "CH", ("hba1c_ifcc", "hba1c_ngsp")),
+    "ACR": ("Urine albumin/creatinine ratio", "CH", ("uacr",)),
     "FBC": (
         "Full blood count",
         "HM",
@@ -122,6 +159,57 @@ class Baseline:
     lymphocytes: float
     platelets: float
     inr: float
+    chemistry: Chemistry | None = None
+    """Baselines of the analytes added later, drawn from a stream of their own so that adding
+    them changed nothing already drawn."""
+
+
+@dataclass(frozen=True)
+class Chemistry:
+    urea: float
+    bilirubin: float
+    alp: float
+    ggt: float
+    alt: float
+    ast: float
+    albumin: float
+    cholesterol: float
+    """Total cholesterol, untreated."""
+    hdl: float
+    triglycerides: float
+    hba1c: float
+    """IFCC mmol/mol, untreated: the level metformin and SGLT2 inhibitors bring down."""
+    uacr: float
+    """mg/mmol, before ACE inhibitors, ARBs or SGLT2 inhibitors."""
+
+
+def draw_chemistry(
+    rng: random.Random,
+    sex: str,
+    age: int,
+    ckd_stage: str | None,
+    diabetic: bool,
+    dyslipidaemic: bool,
+) -> Chemistry:
+    male = sex == "male"
+    tc = rng.gauss(5.2 + (0.3 if age >= 45 else 0.0), 0.8) + (1.1 if dyslipidaemic else 0.0)
+    uacr_median = {"G3a": 3.0, "G3b": 5.0, "G4": 15.0, "G5": 40.0}.get(ckd_stage or "", 0.8)
+    if diabetic:
+        uacr_median *= 2.0
+    return Chemistry(
+        urea=min(8.0, max(2.8, rng.gauss(5.4, 1.1))),
+        bilirubin=rng.lognormvariate(math.log(9), 0.35),
+        alp=max(35.0, rng.gauss(78, 18)),
+        ggt=rng.lognormvariate(math.log(30 if male else 20), 0.45),
+        alt=rng.lognormvariate(math.log(26 if male else 19), 0.35),
+        ast=rng.lognormvariate(math.log(23 if male else 20), 0.25),
+        albumin=rng.gauss(41, 2.5),
+        cholesterol=max(3.0, tc),
+        hdl=max(0.6, rng.gauss(1.25 if male else 1.55, 0.3)),
+        triglycerides=rng.lognormvariate(math.log(1.3 * (1.3 if diabetic else 1.0)), 0.4),
+        hba1c=(min(95.0, max(48.0, rng.gauss(66, 10))) if diabetic else rng.gauss(36, 2.5)),
+        uacr=rng.lognormvariate(math.log(uacr_median), 0.6),
+    )
 
 
 def draw_baseline(
@@ -205,9 +293,13 @@ def measure(
     values["inr"] = (
         max(0.8, rng.gauss(2.5, 0.45)) if on_warfarin else baseline.inr + rng.gauss(0, 0.05)
     )
+    if baseline.chemistry is not None:
+        values.update(_chemistry(baseline.chemistry, classes, stage, dialysis, values["egfr"], rng))
 
     results = []
     for key in analytes:
+        if key not in values:
+            continue  # an analyte added after this baseline was drawn
         a = ANALYTES[key]
         value = round(values[key], a.decimals)
         comparator = None
@@ -217,3 +309,50 @@ def measure(
         flag = "N" if comparator else a.flag(value, person.sex)
         results.append(Result(key, float(value), a.unit, low, high, flag, comparator))
     return tuple(results)
+
+
+def _chemistry(
+    c: Chemistry,
+    classes: dict[str, float],
+    stage: str | None,
+    dialysis: bool,
+    egfr: float,
+    rng: random.Random,
+) -> dict[str, float]:
+    """Today's chemistry: each baseline moved by kidney function and medicines, plus noise."""
+
+    def on(drug_class: str) -> float:
+        return classes.get(drug_class, 0.0)
+
+    if dialysis:
+        urea = rng.gauss(18, 4)
+    else:
+        urea = c.urea * (75 / max(egfr, 5)) ** 0.6 if egfr < 75 else c.urea
+        urea += 1.0 * on("loop_diuretic")
+    statin = on("statin")
+    hdl = c.hdl * rng.gauss(1.0, 0.04)
+    trig = c.triglycerides * (1 - 0.15 * statin) * rng.lognormvariate(0, 0.15)
+    ldl_untreated = max(0.8, c.cholesterol - c.hdl - c.triglycerides / 2.2)
+    ldl = ldl_untreated * (1 - 0.45 * statin) * rng.gauss(1.0, 0.06)
+    cholesterol = ldl + hdl + trig / 2.2  # Friedewald, in mmol/L, the other way round
+    hba1c = c.hba1c - 8 * on("metformin") - 6 * on("sglt2_inhibitor") + rng.gauss(0, 2.5)
+    # Treatment brings a diabetic HbA1c towards target, rarely below the diagnostic range.
+    hba1c = max(42.0 if c.hba1c >= 48 else 28.0, hba1c)
+    uacr = c.uacr * (1 - 0.35 * on("acei_arb")) * (1 - 0.3 * on("sglt2_inhibitor"))
+    albumin_drop = {"G4": 2.0, "G5": 4.0}.get(stage or "", 0.0)
+    return {
+        "urea": max(1.5, urea * rng.gauss(1.0, 0.08)),
+        "bilirubin": c.bilirubin * rng.lognormvariate(0, 0.15),
+        "alp": c.alp * rng.gauss(1.0, 0.06),
+        "ggt": c.ggt * rng.lognormvariate(0, 0.15),
+        "alt": c.alt * rng.lognormvariate(0, 0.15),
+        "ast": c.ast * rng.lognormvariate(0, 0.12),
+        "albumin": c.albumin - albumin_drop + rng.gauss(0, 1.2),
+        "cholesterol": cholesterol,
+        "triglycerides": trig,
+        "hdl": hdl,
+        "ldl": max(0.3, ldl),
+        "hba1c_ifcc": hba1c,
+        "hba1c_ngsp": 0.0915 * hba1c + 2.15,  # the IFCC-NGSP master equation
+        "uacr": max(0.1, uacr * rng.lognormvariate(0, 0.35)),
+    }
