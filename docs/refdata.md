@@ -67,10 +67,18 @@ The cache lives in the platform's user data directory: `~/.local/share/synthetic
 | Profile | Allows |
 |---|---|
 | `local` | Any source you have accepted, for use on your own machine |
-| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `loinc`, `hl7au-fhir-test-data` and `pbs-schedule-csv` |
+| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `hl7au-fhir-test-data` and `pbs-schedule-csv` |
 
 `cloud_llm_refusals()` lists sources whose content must not be put into a prompt for a cloud
 model.
+
+## LOINC
+
+By the maintainer's decision (27 November 2026), this project does not distribute LOINC content
+(names, descriptions, tables) until LOINC's licence is clarified. LOINC **codes** may be used in
+synthetic records: a code without LOINC's text is fair use. The cohort generator does exactly
+that, with its own test names. An imported LOINC release (`shd-refdata import loinc`) stays on
+your machine, and a corpus that reproduces its content is `local` only.
 
 ## Permissions beyond the licence
 

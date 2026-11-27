@@ -8,7 +8,9 @@ note on every report.
 
 LOINC codes: this material contains content from LOINC (http://loinc.org). LOINC is copyright
 Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the
-license at http://loinc.org/license.
+license at http://loinc.org/license. Only codes are used, beside the synthetic laboratory's own
+test names; no LOINC name or description is reproduced
+(project policy: see synthetichealthdata/refdata/sources/loinc.py).
 """
 
 from __future__ import annotations

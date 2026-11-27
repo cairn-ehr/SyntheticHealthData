@@ -70,8 +70,9 @@ def test_failed_download_leaves_no_file(transport: FakeTransport, tmp_path: Path
 
 def test_public_profile_fails_closed() -> None:
     known = known_restrictions()
-    assert violations(["loinc", "hl7au-fhir-test-data"], Profile.PUBLIC, known) == []
+    assert violations(["hl7au-fhir-test-data"], Profile.PUBLIC, known) == []
     problems = violations(["loinc", "amt-tsv", "mystery"], Profile.PUBLIC, known)
+    assert any("loinc" in p and "redistribution" in p for p in problems)
     assert any("amt-tsv" in p and "redistribution" in p for p in problems)
     assert any("mystery" in p and "unknown" in p for p in problems)
     with pytest.raises(ProfileViolation):

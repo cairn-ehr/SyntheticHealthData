@@ -115,7 +115,7 @@ def test_loinc_is_imported_not_fetched(make_refdata: Make, tmp_path: Path) -> No
     out = rd.import_file("loinc", release_zip, accept_licence="loinc")
     assert out.release.version == "2.81"
     assert (out.release.path / "Loinc_2.81.zip").exists()
-    assert out.release.restrictions["redistributable"] is True
+    assert out.release.restrictions["redistributable"] is False
 
 
 def test_cache_refuses_to_live_inside_a_repository(
