@@ -210,14 +210,29 @@ uv run python -m report_triage.adapters.postgres migrate
 ```
 
 ```bash
-uv run python -m report_triage.worker ../SyntheticHealthData/out/cohort1 --timezone Australia/Brisbane --synthetic
+uv run python -m report_triage.worker --timezone Australia/Brisbane --synthetic --cohort ../SyntheticHealthData/out/cohort1/cohort.sqlite
 ```
 
 - **What the worker does.** It stores every message and report, then triages whatever is
   waiting, oldest first. Each patient's earlier results come from what the feed has
   already delivered, so trends count.
+- **`--cohort` gives it the feed and the record.** It reads the messages from
+  `cohort.sqlite` as a laboratory would send them, and each patient's conditions and
+  medicines as they stood on the day of the report. So a rule that needs a known condition
+  or a recently started medicine has it. ReportTriage refuses a file that is not marked as
+  a synthetic cohort, and refuses `--cohort` without `--synthetic`.
 - **Safe to repeat.** You can run it again; nothing is stored or triaged twice.
-- **Output.** It prints counts only.
+- **Output.** It prints counts only. The last line says how many patients' records were
+  read, and how many of them could not be matched to a patient: expect none.
+
+The text files give the same result. Name the folder as the feed and `context.jsonl` as the
+record:
+
+```bash
+uv run python -m report_triage.worker ../SyntheticHealthData/out/cohort1 --timezone Australia/Brisbane --synthetic --record ../SyntheticHealthData/out/cohort1/context.jsonl
+```
+
+Without `--cohort` or `--record` the worker weighs earlier results only.
 
 To load a second, different cohort into the same database, generate it with **another
 seed**. The same seed gives the same patients and message identifiers again.
@@ -243,10 +258,15 @@ states and territories gives up to eight queues. To look at the screen without a
 
 ### 4.4 What ReportTriage does not read yet
 
-- **`context.jsonl`** (conditions and medicines). ReportTriage weighs trends from the feed
-  itself. A context reader for this file has not been written, so rules that need a known
-  condition or medicine (for example "on dialysis", "recently started spironolactone")
-  cannot use it yet.
+- **The `result` table of `cohort.sqlite`.** On purpose: ReportTriage reads results from the
+  messages, because its HL7 reader is what will meet a real laboratory. Its own tests use
+  the table to check that the reader got out of each message what the generator meant.
+- **Half the analytes.** It has no rule yet for urea, eGFR, LFTs, lipids, HbA1c or uACR.
+  Those results are stored and shown, and promoted only when the laboratory flags one
+  critical (`HH` or `LL`), and then to SOON.
+- **Conditions and medicines it has no use for.** Dyslipidaemia, statins, metformin, SGLT2
+  inhibitors, beta blockers and calcium channel blockers are in the record; no rule asks
+  about them.
 - **Letters and progress notes.** ReportTriage does not read correspondence from HL7 yet.
   They are in `documents.jsonl` and `documents/` for other uses.
 - **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`, because no

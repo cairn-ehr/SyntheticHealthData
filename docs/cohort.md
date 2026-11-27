@@ -273,6 +273,14 @@ ReportTriage repository):
 - **Promotions:** 2.7% of reports are IMMEDIATE on the value alone and 1.4% once each
   patient's earlier results from the feed are considered (SOON: 4.4% and 3.5%). ReportTriage's
   survey of a real laboratory feed found about 3% promoted.
+- **The record:** ReportTriage reads each patient's conditions and medicines from
+  `cohort.sqlite` (`--cohort`) or `context.jsonl` (`--record`), as they stood on the day of
+  each report. On a 60-patient cohort (seed 1) 95 results had conditions or medicines to
+  weigh, and they moved 22 findings: 10 up, 12 down.
+- **The messages against the `result` table:** ReportTriage's HL7 reader got out of every
+  message of that cohort what the table says it means: code, value, unit, comparator, flag
+  and reference range. One difference is by design: eGFR's lower bound of 60 is sent as
+  `>59`, as a laboratory prints it, and a reader keeps 59.
 - **After calibration (seed 1, 300 patients):** 1,627 messages read, none rejected, and every
   result LOINC-coded. 2.0% of reports are IMMEDIATE on the value alone and 1.0% with history
   (SOON: 4.9% and 3.0%).
