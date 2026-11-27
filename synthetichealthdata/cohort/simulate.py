@@ -1,0 +1,350 @@
+"""Draw a synthetic general-practice cohort: people, conditions, medicines and their tests.
+
+Deterministic: the same seed always gives the same cohort, and each patient is drawn from a
+stream of its own, so changing the size of a cohort never changes the patients already in it.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import random
+import sqlite3
+import tomllib
+from collections.abc import Iterator
+from dataclasses import dataclass, replace
+from datetime import date, datetime, time, timedelta
+from functools import cache
+from importlib.resources import files
+from pathlib import Path
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.model import (
+    Clinician,
+    ConditionEntry,
+    Episode,
+    MedicationEntry,
+    Panel,
+    PatientRecord,
+    Person,
+)
+from synthetichealthdata.cohort.physiology import PANELS, Baseline, draw_baseline, measure
+from synthetichealthdata.medical import facilities
+
+SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
+NAMES_DB = SEED_DIR.parent / "address_book.db"
+ZONES = {
+    "NSW": "Australia/Sydney",
+    "ACT": "Australia/Sydney",
+    "VIC": "Australia/Melbourne",
+    "QLD": "Australia/Brisbane",
+    "SA": "Australia/Adelaide",
+    "WA": "Australia/Perth",
+    "TAS": "Australia/Hobart",
+    "NT": "Australia/Darwin",
+}
+STREETS = (
+    "Banksia",
+    "Wattle",
+    "Jacaranda",
+    "Ironbark",
+    "Grevillea",
+    "Bottlebrush",
+    "Waratah",
+    "Kurrajong",
+    "Boronia",
+    "Callistemon",
+    "Melaleuca",
+    "Casuarina",
+)
+STREET_KINDS = ("Street", "Road", "Avenue", "Court", "Crescent", "Drive", "Place")
+AGE_WEIGHTS = {(18, 44): 0.30, (45, 64): 0.33, (65, 74): 0.20, (75, 95): 0.17}
+"""Ages of the adults a practice sees, weighted towards the older patients who attend more."""
+WARFARIN_FBC = 180
+
+
+@cache
+def parameters() -> dict[str, Any]:
+    text = files("synthetichealthdata.data").joinpath("cohort.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+@cache
+def name_pool() -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
+    """(female given names, male given names, surnames) from the bundled name list.
+
+    Given names and surnames are drawn independently, so no output pairs a row's names.
+    """
+    with sqlite3.connect(f"file:{NAMES_DB}?mode=ro", uri=True) as db:
+        rows = db.execute("SELECT firstname, surname, gender FROM addresses").fetchall()
+    female = tuple(sorted({g for f, _, sex in rows if sex == "F" and (g := _given(f))}))
+    male = tuple(sorted({g for f, _, sex in rows if sex == "M" and (g := _given(f))}))
+    surnames = tuple(sorted({s for _, s, _ in rows if s and _plausible(s)}))
+    return female, male, surnames
+
+
+def _plausible(name: str) -> bool:
+    """One or two capitalised parts of two letters or more: drops entries like "A K"."""
+    parts = name.split()
+    return 1 <= len(parts) <= 2 and all(
+        len(p) >= 2 and p[0].isupper() and all(c.isalpha() or c in "-'" for c in p) for p in parts
+    )
+
+
+def _given(name: str | None) -> str | None:
+    first = (name or "").split()[:1]
+    return first[0] if first and _plausible(first[0]) else None
+
+
+def stream(seed: int, *parts: object) -> random.Random:
+    key = ":".join(str(p) for p in (seed, *parts)).encode()
+    return random.Random(int.from_bytes(hashlib.sha256(key).digest()[:8], "big"))
+
+
+def weighted(rng: random.Random, options: dict[str, float]) -> str:
+    keys = sorted(options)
+    return rng.choices(keys, weights=[options[k] for k in keys])[0]
+
+
+@dataclass(frozen=True)
+class CohortSpec:
+    seed: int = 1
+    patients: int = 100
+    as_of: date = date(2026, 11, 1)
+    history_years: float = 3.0
+    chronic_share: float = 0.8
+    """Share of the cohort drawn to have at least one chronic condition: a practice's
+    monitored patients, not the population."""
+
+
+def _band(age: int) -> int:
+    bounds = parameters()["age_bands"]
+    for i in range(len(bounds) - 1):
+        if bounds[i] <= age < bounds[i + 1]:
+            return i
+    return len(bounds) - 2
+
+
+def draw_conditions(rng: random.Random, age: int) -> tuple[dict[str, bool], str | None]:
+    cfg = parameters()["conditions"]
+    has: dict[str, bool] = {}
+    band = _band(age)
+    for concept in (
+        "hypertension",
+        "type_2_diabetes",
+        "dyslipidaemia",
+        "ckd",
+        "atrial_fibrillation",
+        "heart_failure",
+    ):
+        c = cfg[concept]
+        p = c["prevalence"][band]
+        for other, factor in c.get("more_likely_with", {}).items():
+            if has.get(other):
+                p *= factor
+        has[concept] = rng.random() < min(p, 0.95)
+    stage = None
+    if has["ckd"]:
+        stage = weighted(rng, cfg["ckd"]["stages"])
+        if stage == "G5" and rng.random() < cfg["haemodialysis"]["share_of_g5"]:
+            has["haemodialysis"] = has["esrf"] = True
+    return has, stage
+
+
+def _person(seed: int, index: int, rng: random.Random, sex: str, age: int, as_of: date) -> Person:
+    female, male, surnames = name_pool()
+    birth = as_of - timedelta(days=int(age * 365.25 + rng.uniform(0, 364)))
+    place = rng.choice(facilities())
+    return Person(
+        id=f"SHD{index:06d}",
+        family=rng.choice(surnames),
+        given=rng.choice(female if sex == "female" else male),
+        sex=sex,
+        birth_date=birth,
+        ihi=ids.ihi(rng),
+        medicare=ids.medicare_card(rng) + str(rng.randint(1, 5)),
+        street=f"{rng.randint(1, 240)} {rng.choice(STREETS)} {rng.choice(STREET_KINDS)}",
+        suburb=place["suburb"] or "",
+        state=(place["state"] or "NSW").upper(),
+        postcode=place["postcode"] or "",
+    )
+
+
+def _practice(seed: int, state: str) -> tuple[Clinician, str]:
+    """The GP and the laboratory for a state: a few practices per cohort, kept stable."""
+    rng = stream(seed, "practice", state)
+    female, male, surnames = name_pool()
+    given = rng.choice(female + male)
+    gp = Clinician(
+        family=rng.choice(surnames),
+        given=given,
+        provider_number=ids.provider_number(rng),
+        hpii=ids.hpii(rng),
+        practice=f"{rng.choice(STREETS)} {state} Medical Centre",
+    )
+    return gp, f"Synthetic Pathology {state}"
+
+
+def _medicines(
+    rng: random.Random,
+    has: dict[str, bool],
+    onsets: dict[str, date],
+    as_of: date,
+    history_start: date,
+    egfr_now: float,
+) -> tuple[MedicationEntry, ...]:
+    p = parameters()
+    chosen: dict[str, MedicationEntry] = {}
+    for condition, classes in p["treatment"].items():
+        if not has.get(condition):
+            continue
+        for drug_class, probability in classes.items():
+            if drug_class in chosen or rng.random() >= probability:
+                continue
+            if drug_class == "metformin" and egfr_now < p["prescribing"]["metformin_min_egfr"]:
+                continue
+            drug = weighted(rng, p["medicines"][drug_class]["drugs"])
+            if rng.random() < p["prescribing"]["recent_start"]:
+                started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
+            else:
+                earliest = onsets[condition]
+                span = max(1, (as_of - earliest).days - 30)
+                started = earliest + timedelta(days=rng.randint(0, span))
+            concepts = tuple(p.get("drug_concepts", {}).get(drug, [drug_class]))
+            chosen[drug_class] = MedicationEntry(
+                drug=drug,
+                drug_class=drug_class,
+                concepts=concepts,
+                started=started,
+                drugref=p.get("drugref", {}).get(drug),
+            )
+    return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
+
+
+def _interval(record: PatientRecord, stage: str | None) -> int:
+    m = parameters()["monitoring"]
+    candidates = [m["default"]]
+    for concept in ("hypertension", "type_2_diabetes", "heart_failure"):
+        if record.has(concept):
+            candidates.append(m[concept])
+    if stage:
+        candidates.append(m[stage])
+    return int(min(candidates))
+
+
+def _collection_times(
+    rng: random.Random, record: PatientRecord, history_start: date, as_of: date
+) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...]]]:
+    """(day, panels, reasons) of every collection, oldest first."""
+    m = parameters()["monitoring"]
+    planned: dict[date, tuple[set[str], set[str]]] = {}
+
+    def plan(day: date, panel: str, reason: str) -> None:
+        if history_start <= day < as_of:
+            panels, reasons = planned.setdefault(day, (set(), set()))
+            panels.add(panel)
+            reasons.add(reason)
+
+    interval = _interval(record, record.ckd_stage)
+    day = history_start + timedelta(days=rng.randint(0, interval))
+    last_fbc: date | None = None
+    while day < as_of:
+        plan(day, "EC", "routine monitoring")
+        fbc_due = (
+            m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
+        )
+        if last_fbc is None or (day - last_fbc).days >= fbc_due - 30:
+            plan(day, "FBC", "routine monitoring")
+            last_fbc = day
+        day += timedelta(days=max(14, round(interval * rng.uniform(0.8, 1.2))))
+    for med in record.medications:
+        if med.drug_class in ("acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"):
+            after = rng.randint(*m["after_start_days"])
+            plan(med.started + timedelta(days=after), "EC", f"after starting {med.drug}")
+        if med.drug == "warfarin":
+            day = max(med.started, history_start) + timedelta(days=rng.randint(0, 27))
+            while day < as_of:
+                plan(day, "INR", "warfarin monitoring")
+                day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
+    for day in sorted(planned):
+        panels, reasons = planned[day]
+        yield day, tuple(sorted(panels)), tuple(sorted(reasons))
+
+
+def _episodes(
+    seed: int, record: PatientRecord, baseline: Baseline, history_start: date, as_of: date
+) -> tuple[Episode, ...]:
+    rng = stream(seed, "tests", record.person.id)
+    zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
+    effects = parameters()["effects"]
+    out = []
+    for n, (day, panel_codes, reasons) in enumerate(
+        _collection_times(rng, record, history_start, as_of), 1
+    ):
+        collected = datetime.combine(
+            day, time(rng.randint(7, 11), rng.choice((0, 15, 30, 45))), zone
+        )
+        issued = collected + timedelta(hours=rng.uniform(4, 30))
+        panels = []
+        for code in panel_codes:
+            title, section, analytes = PANELS[code]
+            results = measure(record, baseline, history_start, day, analytes, effects, rng)
+            panels.append(Panel(code=code, title=title, section=section, results=results))
+        out.append(
+            Episode(
+                id=f"{record.person.id}-{n:03d}",
+                collected=collected,
+                issued=issued.replace(minute=issued.minute, second=0, microsecond=0),
+                panels=tuple(panels),
+                reasons=reasons,
+            )
+        )
+    return tuple(out)
+
+
+def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]:
+    rng = stream(spec.seed, "patient", index)
+    history_start = spec.as_of - timedelta(days=round(spec.history_years * 365.25))
+    chronic = rng.random() < spec.chronic_share
+    for _ in range(200):
+        band = weighted(rng, {f"{a}-{b}": w for (a, b), w in AGE_WEIGHTS.items()})
+        low, high = (int(x) for x in band.split("-"))
+        age = rng.randint(low, high)
+        sex = rng.choice(("female", "male"))
+        has, stage = draw_conditions(rng, age)
+        if not chronic or any(has.values()):
+            break
+    person = _person(spec.seed, index, rng, sex, age, spec.as_of)
+    gp, laboratory = _practice(spec.seed, person.state)
+    cfg = parameters()["conditions"]
+    onsets: dict[str, date] = {}
+    conditions = []
+    for concept, present in has.items():
+        if not present:
+            continue
+        years_before = rng.uniform(0.5, min(25.0, max(1.0, age - 18)))
+        onset = spec.as_of - timedelta(days=round(years_before * 365.25))
+        onsets[concept] = onset
+        conditions.append(
+            ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
+        )
+    baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
+    egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
+    medications = _medicines(rng, has, onsets, spec.as_of, history_start, egfr_now)
+    record = PatientRecord(
+        person=person,
+        gp=gp,
+        laboratory=laboratory,
+        conditions=tuple(sorted(conditions, key=lambda c: (c.onset, c.concept))),
+        medications=medications,
+        ckd_stage=stage,
+    )
+    record = replace(
+        record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)
+    )
+    return record, baseline
+
+
+def draw_cohort(spec: CohortSpec) -> list[PatientRecord]:
+    return [draw_patient(spec, i)[0] for i in range(1, spec.patients + 1)]

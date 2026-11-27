@@ -1,0 +1,47 @@
+"""python -m synthetichealthdata.cohort OUT [--patients N] [--seed S] [--as-of YYYY-MM-DD]"""
+
+from __future__ import annotations
+
+import argparse
+from datetime import date
+from pathlib import Path
+
+from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(
+        prog="python -m synthetichealthdata.cohort",
+        description="Draw a synthetic Australian general-practice cohort and write its "
+        "pathology feed (HL7 v2.4), record context (JSON Lines) and manifest.",
+    )
+    p.add_argument("out", type=Path)
+    p.add_argument("--patients", type=int, default=100)
+    p.add_argument("--seed", type=int, default=1)
+    p.add_argument("--as-of", type=date.fromisoformat, default=date(2026, 11, 1))
+    p.add_argument("--years", type=float, default=3.0, help="length of each patient's history")
+    p.add_argument(
+        "--chronic-share",
+        type=float,
+        default=0.8,
+        help="share of patients with at least one chronic condition",
+    )
+    args = p.parse_args(argv)
+    spec = CohortSpec(
+        seed=args.seed,
+        patients=args.patients,
+        as_of=args.as_of,
+        history_years=args.years,
+        chronic_share=args.chronic_share,
+    )
+    manifest = write_cohort(draw_cohort(spec), spec, args.out)
+    print(
+        f"{manifest['patients']} patients, {manifest['collections']} collections, "
+        f"{manifest['reports']} reports -> {args.out}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
