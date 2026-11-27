@@ -14,7 +14,8 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(
         prog="python -m synthetichealthdata.cohort",
         description="Draw a synthetic Australian general-practice cohort and write its "
-        "pathology feed (HL7 v2.4), record context (JSON Lines) and manifest.",
+        "pathology feed (HL7 v2.4), record context (JSON Lines), manifest, and the "
+        "same cohort as one SQLite file.",
     )
     p.add_argument("out", type=Path)
     p.add_argument("--patients", type=int, default=100)

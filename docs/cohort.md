@@ -22,7 +22,9 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 |---|---|
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, oldest first, as a laboratory would send them (see below). |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
-| `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), and a statement that no priority bands are generated. |
+| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
+| `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
+| `cohort.sqlite` | The whole cohort in one SQLite file, written from the same records (see below). |
 
 ### `feed.hl7`
 
@@ -47,6 +49,72 @@ Each line records what the health record knows about a patient, in addition to t
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
 - medicines, with concept keys and drugref moieties where ReportTriage's seed has them;
 - the reason for each collection.
+
+### `cohort.sqlite`
+
+One file for one cohort, written once: it is written as `cohort.sqlite.partial` and renamed
+when complete. Open it read-only (`sqlite3 -readonly`, or the URI `file:…?mode=ro`). To
+change a cohort, generate it again. The text files are written from the same records, and a
+test holds them equal to what the database gives.
+
+**It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
+the file, and a reader should refuse a file without it:
+- `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
+- `PRAGMA user_version` is the database format, now `1`. A column is added by raising it;
+- the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
+
+All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
+offset, as in the feed. JSON columns hold JSON text. Foreign keys are declared, but SQLite
+enforces them only on a connection that has run `PRAGMA foreign_keys = ON`. LOINC appears as
+codes only. There are no priority bands.
+
+| Table | One row for | Columns |
+|---|---|---|
+| `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
+| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice`. Provider numbers are random and may repeat, so a clinician is identified by `id` |
+| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
+| `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
+| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `started`, `stopped` |
+| `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
+| `collection` | a collection | `id`, `patient_id`, `collected`, `issued`, `reasons` (JSON list), `content_digest` |
+| `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
+| `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
+| `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
+
+`message.hl7` holds each message's bytes as sent, ending in its carriage return.
+Concatenating them in `seq` order gives `feed.hl7` byte for byte. A consumer reads results
+from the message, because its HL7 reader is what will meet a real laboratory. The `result`
+table is the generator's statement of what each message means. Use it to ask questions, and
+to test that a reader got the meaning out of the message.
+
+**Views:**
+- `feed`: the messages in order.
+- `collection_condition`, `collection_medication`: for each collection, the conditions and
+  medicines the record held on the day it was collected.
+- `incidental_finding`: the documents that carry one, with the finding as JSON.
+- `gp`: the GPs, with provider numbers and their number of patients.
+
+```sql
+SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
+```
+
+**Content digest.** Two SQLite files with the same rows need not be the same bytes, so
+"same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
+every table except `manifest`, in the order `clinician`, `patient`, `patient_identifier`,
+`condition`, `medication`, `medication_concept`, `collection`, `panel`, `result`,
+`document`, `message`. For each table it hashes the table name and a newline, then each row
+ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
+followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
+
+A **collection's `content_digest`** covers what a clinician's label on it depends on:
+- its message;
+- the conditions and medicines held that day;
+- the digest of the patient's previous collection, and so all of their earlier results.
+
+A label kept elsewhere, keyed by collection id and this digest, is known to be stale when
+the generator changes the case.
 
 ### Documents
 

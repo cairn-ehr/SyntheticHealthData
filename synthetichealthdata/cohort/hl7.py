@@ -313,6 +313,11 @@ def encode_imaging(record: PatientRecord, doc: Document) -> str:
 
 def encode_feed(records: Iterable[PatientRecord]) -> str:
     """Every collection of every patient, in the order the laboratory would have sent them."""
+    return "".join(m + "\r" for _, _, m in feed_messages(records))
+
+
+def feed_messages(records: Iterable[PatientRecord]) -> list[tuple[datetime, str, str]]:
+    """(sent, the collection or document id, message) for every message, in feed order."""
     records = list(records)
     messages: list[tuple[datetime, str, str]] = [
         (e.issued, e.id, encode_episode(r, e)) for r in records for e in r.episodes
@@ -323,4 +328,4 @@ def encode_feed(records: Iterable[PatientRecord]) -> str:
         for d in r.documents
         if d.kind == "imaging_report"
     ]
-    return "".join(m + "\r" for _, _, m in sorted(messages, key=lambda m: (m[0], m[1])))
+    return sorted(messages, key=lambda m: (m[0], m[1]))
