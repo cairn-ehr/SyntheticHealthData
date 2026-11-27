@@ -16,7 +16,7 @@ from synthetic_demographics import (
     contact_relations,
     is_within_odds,
     is_female)
-from MedicalData import random_diagnosis, random_facility, random_speciality
+from synthetichealthdata.medical import random_diagnosis, random_facility, random_speciality, specialty_fits, writes_letters
 from RandomData import get_random_genderstring, randomize_date_format, get_randomized_time, get_random_date
 from textwrap import dedent
 import json
@@ -202,6 +202,7 @@ def generate_patient_data_for_template(template_type='progress_note'):
     data['contact_relation'] = random.choice(contact_relations)
     data['relation_phone'] = get_random_phone_number()
     data['age'] = calculate_age(data['dob'])
+    sex = patient_sex(data['gender'])
     data['dob'] = randomize_date_format(data['dob'])
     data['gender'] = get_random_genderstring(data['gender'], is_adult=data['age'] > 16) 
     
@@ -209,24 +210,33 @@ def generate_patient_data_for_template(template_type='progress_note'):
         if key.lower() not in ['id', 'address_id']:
             data[key] = address[key]
 
+    def diagnosis(domain=None):
+        return random_diagnosis(domain=domain, sex=sex, age=data['age'])
+
     match template_type:
         case 'gp_progress_note':
-            data['condition'] = random_diagnosis(include_paediatric=data['age']<16, include_female_only=data['gender'].lower()=='f')
+            data['condition'] = diagnosis()
         case 'specialist_report':
-            data['speciality'] = random_speciality(generalist_ratio=0.0)
             data['referring_doctor'] = random_name()
-            if 'gynae' in data['speciality'].lower() or 'obstetric' in data['speciality'].lower():
-                data['condition'] = random_diagnosis(include_female_only=True, include_paediatric=data['age']<16)
-            else:
-                data['condition'] = random_diagnosis(domain=data['speciality'], include_paediatric=data['age']<16)
+            # Redraw a specialty that would not see this patient (paediatrics for an adult)
+            # or sees nothing this patient could have (O&G for a man).
+            for _ in range(20):
+                data['speciality'] = random_speciality(generalist_ratio=0.0)
+                if not (writes_letters(data['speciality']) and specialty_fits(data['speciality'], data['age'])):
+                    continue
+                if found := diagnosis(data['speciality']):
+                    data['condition'] = found
+                    break
         case 'psychiatrist_report':
             data['speciality'] = 'Psychiatry'
-            data['condition'] = random_diagnosis(domain='Psychiatry', include_paediatric=data['age']<16)
+            data['condition'] = diagnosis('Psychiatry')
         case 'radiology_report':
             data['speciality'] = 'Radiology'
-            data['condition'] = random_diagnosis(include_paediatric=data['age']<16)
+            data['condition'] = diagnosis()
         case 'labtest_report':
             data['speciality'] = 'Pathology'
+    if isinstance(data.get('condition'), dict):
+        data['condition'] = condition_text(data['condition'])
 
     #remove any empty values from the dictionary before returning
     data = {k: v for k, v in data.items() if v is not None and str(v).strip() > ''}    
@@ -435,6 +445,15 @@ class LabtestReport(SyntheticHealthData):
         Investigation results do NOT count as identifoers and do NOT have to be masked.
         Answer with ONLY the report, no additional information, no additional comments."""
         return(prompt)
+
+
+def patient_sex(genderstring) -> str | None:
+    """"female", "male" or None (unknown or other), from the demographics' gender."""
+    if is_female(genderstring):
+        return 'female'
+    if str(genderstring).lower() in ['m', 'male', 'man', 'boy', 'xy']:
+        return 'male'
+    return None
 
 
 def condition_text(condition) -> str | None:
