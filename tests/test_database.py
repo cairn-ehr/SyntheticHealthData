@@ -37,8 +37,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     assert row.pop("id") == 1 and row.pop("database_format") == FORMAT
     manifest = json.loads((out / "manifest.json").read_text())
     assert {
-        k: json.loads(v) if k in ("spec", "documents", "files", "parameters", "medicines",
-                                  "cautions", "notices") else v
+        k: json.loads(v) if k in ("spec", "documents", "imaging_findings", "files",
+                                  "parameters", "medicines", "cautions", "notices") else v
         for k, v in row.items()
     } == manifest  # fmt: skip
     mem = sqlite3.connect(":memory:")
@@ -49,8 +49,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     )
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
-            "INSERT INTO manifest VALUES (1, 1, 1, 'g', 'real', '{}', 0, 0, 0, '{}', 0, '{}', "
-            "'', '{}', '{}', '[]', '[]', '')"
+            "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 0, 0, 0, '{}', 0, '{}', "
+            "'{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
@@ -178,6 +178,7 @@ def test_views_answer_the_common_questions(written) -> None:  # type: ignore[no-
     assert (
         db.execute("SELECT count(*) FROM incidental_finding").fetchone()[0]
         == (manifest["incidental_findings"])
+        == db.execute("SELECT count(*) FROM imaging_finding WHERE actionable").fetchone()[0]
     )
     assert {r[0] for r in db.execute("SELECT provider_number FROM gp")} == {
         r.gp.provider_number for r in records

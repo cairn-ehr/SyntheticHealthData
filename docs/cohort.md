@@ -60,7 +60,8 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `1`. A column is added by raising it;
+- `PRAGMA user_version` is the database format, now `2` (format 2 added the manifest's
+  `imaging_findings` and the `imaging_finding` view). A column is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -93,7 +94,10 @@ to test that a reader got the meaning out of the message.
 - `feed`: the messages in order.
 - `collection_condition`, `collection_medication`: for each collection, the conditions and
   medicines the record held on the day it was collected.
-- `incidental_finding`: the documents that carry one, with the finding as JSON.
+- `incidental_finding`: the documents that carry an actionable finding, with it as JSON.
+- `imaging_finding`: one row per planted finding, actionable or decoy: `document_id`,
+  `patient_id`, `title`, `written`, `key`, `finding`, `actionable` (1 or 0), `placement`
+  (`conclusion` or `findings_only`), and `details` (the whole fact as JSON).
 - `gp`: the GPs, with provider numbers and their number of patients.
 
 ```sql
@@ -124,11 +128,35 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Document | When | Content |
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. |
-| Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction. 8% carry an **actionable incidental finding**: a solid renal lesion with a CT recommendation, recorded in the facts. |
-| Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). |
+| Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). |
+| Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
+
+**Planted findings: the harder triage cases.** Imaging reports carry findings unrelated to
+why the study was asked for, drawn from `synthetichealthdata/data/imaging_findings.toml`,
+which is for clinical review like the other tables:
+
+| Kind | Renal ultrasound | Echocardiogram |
+|---|---|---|
+| Actionable | solid renal lesion (CT recommended), abdominal aortic aneurysm 5.0–6.4 cm, moderate hydronephrosis | apical LV thrombus (only with reduced LVEF), severe aortic stenosis |
+| Decoy | simple cyst (Bosniak I), small stable angiomyolipoma, "no sonographic evidence of malignancy" | trivial pericardial effusion, "no intracardiac thrombus", aortic sclerosis without stenosis |
+
+- About 10% of renal ultrasounds and 8% of echocardiograms carry an actionable finding.
+- About 40% of those are **buried**: stated in the findings only, under a routine
+  conclusion. This is the report where the line that matters is easy to miss. A finding that
+  replaces a base line also takes that line's conclusion out (buried hydronephrosis leaves no
+  "No obstruction."), so a report never contradicts itself.
+- About 30% carry a **decoy**: wording a keyword search would flag ("lesion", "thrombus",
+  "malignancy", "effusion") that is benign or a negative statement. Half of the decoys that
+  have a conclusion line repeat it there.
+
+These shares are knobs for test data, not prevalence estimates. The facts sidecar has
+`findings`, a list with one entry per planted finding: `key`, `finding`, `term` (a word the
+text keeps), `actionable`, `decoy`, `placement` (`conclusion` or `findings_only`), and the
+values drawn (`side`, `pole`, sizes and measurements). `incidental` is the actionable one,
+or null. Neither says what band a report should have.
 
 Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
 text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
@@ -136,13 +164,13 @@ Letters and notes are in `documents.jsonl` and `documents/` only, because Report
 not yet read correspondence from HL7 (REF^I12 would be next).
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
-incidental finding it states, as data. This is the ground truth for labelling and for
+planted finding it states, as data. This is the ground truth for labelling and for
 checking a rewrite. The clinical wording is conservative and illustrative; it is test
 data, not guidance.
 
 **Optional rewriting by a local model.** `--narrate MODEL` asks a local ollama model to
 reword each document in freer clinical prose. A rewrite is rejected, and the template kept,
-if it drops or adds any number, or drops a medicine, a problem or an incidental finding. The
+if it drops or adds any number, or drops a medicine, a problem or a planted finding. The
 document records which happened. Codes never pass through the model.
 
 ## How patients are drawn
@@ -288,7 +316,7 @@ ReportTriage repository):
   - uACR in mg/mmol uses the generic ratio term 32294-1.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. There are no discharge
-  summaries, no letters as HL7 REF^I12, and no incidental findings placed outside the
-  conclusion yet.
+  summaries and no letters as HL7 REF^I12. Planted findings are in renal ultrasounds and
+  echocardiograms only.
 - **Medicines are never stopped, and conditions never develop during the history.**
 - **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

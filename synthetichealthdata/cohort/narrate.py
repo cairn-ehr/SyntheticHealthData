@@ -61,9 +61,10 @@ def missing_facts(doc: Document, text: str) -> list[str]:
         name = problem.split(" (since")[0].split(" stage")[0].lower()
         if name not in lowered:
             problems.append(f"problem dropped: {name}")
-    incidental = doc.facts.get("incidental")
-    if incidental and incidental["finding"].split()[-1] not in lowered:
-        problems.append("incidental finding dropped")
+    for finding in doc.facts.get("findings", []):
+        if finding["term"].lower() not in lowered:
+            kind = "incidental finding" if finding["actionable"] else "decoy"
+            problems.append(f"{kind} dropped: {finding['finding']}")
     return problems
 
 

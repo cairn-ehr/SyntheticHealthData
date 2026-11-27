@@ -20,12 +20,11 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
 
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
-INCIDENTAL_SHARE = 0.08
-"""Share of renal ultrasounds that carry an actionable incidental finding."""
 
 SIG = {
     "metformin": "twice daily with meals",
@@ -320,6 +319,15 @@ def _letter(
     )
 
 
+def _planted_facts(planted: list[dict[str, Any]]) -> dict[str, Any]:
+    """`findings`: every planted finding, actionable or decoy. `incidental`: the actionable
+    one, or None, as before (the database's incidental_finding view reads it)."""
+    return {
+        "findings": planted,
+        "incidental": next((f for f in planted if f["actionable"]), None),
+    }
+
+
 def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
     record = ctx.record
     stage = ctx.ckd_stage() or "G3b"
@@ -327,40 +335,27 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
     left = round(rng.uniform(8.0, 9.4) if small else rng.uniform(9.6, 11.2), 1)
     right = round(left + rng.uniform(-0.6, 0.6), 1)
     findings = [
-        f"Right kidney {right} cm, left kidney {left} cm in length.",
+        ("lengths", f"Right kidney {right} cm, left kidney {left} cm in length."),
         (
+            "echogenicity",
             "Both kidneys show cortical thinning with increased echogenicity."
             if small
-            else "Mildly increased cortical echogenicity bilaterally."
+            else "Mildly increased cortical echogenicity bilaterally.",
         ),
-        "No hydronephrosis. No calculi seen.",
-        "The bladder is unremarkable.",
+        ("collecting_system", "No hydronephrosis. No calculi seen."),
+        ("bladder", "The bladder is unremarkable."),
     ]
     conclusion = [
-        ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
-        + " in keeping with chronic medical renal disease. No obstruction."
+        (
+            "kidneys",
+            ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
+            + " in keeping with chronic medical renal disease.",
+        ),
+        ("collecting_system", "No obstruction."),
     ]
-    incidental = None
-    if rng.random() < INCIDENTAL_SHARE:
-        size = round(rng.uniform(1.8, 3.5), 1)
-        side = rng.choice(("left", "right"))
-        pole = rng.choice(("upper", "lower"))
-        findings.insert(
-            1,
-            f"A {size} cm solid hypoechoic lesion arises from the {pole} pole of "
-            f"the {side} kidney, with internal vascularity.",
-        )
-        conclusion.append(
-            f"Indeterminate solid {side} renal lesion ({size} cm). "
-            "Further characterisation with contrast-enhanced CT is recommended."
-        )
-        incidental = {
-            "finding": "solid renal lesion",
-            "size_cm": size,
-            "side": side,
-            "actionable": True,
-            "outside_conclusion": False,
-        }
+    body, end, planted = plant(
+        "renal_us", rng, findings, conclusion, {"small" if small else "normal_size"}
+    )
     radiologist = _person(rng, f"Synthetic Imaging {record.person.state}")
     text = "\n".join(
         [
@@ -369,9 +364,9 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
             "obstruction.",
             "Technique: Real-time ultrasound of the kidneys and bladder.",
             "Findings:",
-            *findings,
+            *body,
             "Conclusion:",
-            *conclusion,
+            *end,
             f"Reported by Dr {radiologist.given} {radiologist.family}, radiologist.",
         ]
     )
@@ -390,7 +385,7 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
             "procedure": "USKIDNEY",
             "kidney_lengths_cm": [right, left],
             "stage": stage,
-            "incidental": incidental,
+            **_planted_facts(planted),
         },
     )
 
@@ -401,27 +396,38 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
     lvef = round(rng.uniform(25, 40)) if reduced else round(rng.uniform(52, 62))
     af = record.has("atrial_fibrillation")
     findings = [
-        "Left ventricle: "
-        + (
-            "dilated, with global systolic dysfunction"
-            if reduced
-            else "normal size, with concentric remodelling"
-        )
-        + f". LVEF {lvef}% (biplane).",
-        "Diastolic function: "
-        + (
-            "not assessable in atrial fibrillation."
-            if af
-            else "grade II diastolic dysfunction (elevated filling pressures)."
+        (
+            "lv",
+            "Left ventricle: "
+            + (
+                "dilated, with global systolic dysfunction"
+                if reduced
+                else "normal size, with concentric remodelling"
+            )
+            + f". LVEF {lvef}% (biplane).",
         ),
-        f"Left atrium: {'severely' if af else 'moderately'} dilated.",
-        "Right ventricle: normal size and function.",
-        "Valves: mild mitral regurgitation. No significant stenosis.",
+        (
+            "diastolic",
+            "Diastolic function: "
+            + (
+                "not assessable in atrial fibrillation."
+                if af
+                else "grade II diastolic dysfunction (elevated filling pressures)."
+            ),
+        ),
+        ("la", f"Left atrium: {'severely' if af else 'moderately'} dilated."),
+        ("rv", "Right ventricle: normal size and function."),
+        ("valves", "Valves: mild mitral regurgitation. No significant stenosis."),
     ]
-    conclusion = (
-        f"Heart failure with {'reduced' if reduced else 'preserved'} ejection fraction "
-        f"(LVEF {lvef}%)."
-    )
+    conclusion = [
+        (
+            "lv",
+            f"Heart failure with {'reduced' if reduced else 'preserved'} ejection fraction "
+            f"(LVEF {lvef}%).",
+        )
+    ]
+    state = {"reduced" if reduced else "preserved", "af" if af else "sinus"}
+    body, end, planted = plant("echo", rng, findings, conclusion, state)
     cardiologist = _person(rng, f"Synthetic Heart Clinic {record.person.state}")
     text = "\n".join(
         [
@@ -429,8 +435,9 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
             "Indication: Heart failure. Assess left ventricular function.",
             f"Rhythm during study: {'atrial fibrillation' if af else 'sinus rhythm'}.",
             "Findings:",
-            *findings,
-            f"Conclusion: {conclusion}",
+            *body,
+            "Conclusion:",
+            *end,
             f"Reported by Dr {cardiologist.given} {cardiologist.family}, cardiologist.",
         ]
     )
@@ -449,7 +456,7 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
             "procedure": "ECHO",
             "lvef": lvef,
             "reduced": reduced,
-            "incidental": None,
+            **_planted_facts(planted),
         },
     )
 
