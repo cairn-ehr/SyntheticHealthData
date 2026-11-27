@@ -1,0 +1,395 @@
+# Runbook: generating synthetic data and feeding it to ReportTriage
+
+This runbook is for anyone who wants synthetic Australian general-practice data, to
+demonstrate or test [ReportTriage](https://github.com/cairn-ehr/ReportTriage). It covers
+generating a cohort, what the files contain, and how to put them through ReportTriage. It
+also covers optional rewording by a local model, recalibration, and the licence rules that
+come with the data.
+
+For how the cohort is modelled, see [`docs/cohort.md`](../../cohort.md). For the licensed
+reference data, see [`docs/refdata.md`](../../refdata.md).
+
+> **Everything produced here is synthetic.** It describes no real person. Never mix it with
+> real patient data, and never run a real feed through the steps below that are marked
+> `--synthetic`.
+
+---
+
+## 1. Set up
+
+You need **git** and **[uv](https://docs.astral.sh/uv/)**. Python 3.11 or later is fetched
+by uv if you do not have it.
+
+```bash
+git clone https://github.com/cairn-ehr/SyntheticHealthData
+```
+
+```bash
+cd SyntheticHealthData
+```
+
+```bash
+uv sync
+```
+
+To update an existing clone later:
+
+```bash
+git pull && uv sync
+```
+
+Nothing needs to be downloaded before the first cohort. The calibrations from ABS and PBS
+data are committed in the repository.
+
+To check the installation (it takes a few seconds):
+
+```bash
+uv run pytest -q
+```
+
+---
+
+## 2. Generate a cohort
+
+```bash
+uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
+```
+
+It prints a one-line summary, for example
+`300 patients, 1591 collections, 4417 reports, 371 documents -> out/cohort1`.
+
+| Option | Default | What it does |
+|---|---|---|
+| `OUT` (first argument) | — | Folder to write into. Created if needed; files in it are overwritten. `out/` is git-ignored, so cohorts written there are never committed by accident. |
+| `--patients N` | 100 | Number of patients. |
+| `--seed S` | 1 | The same seed always gives the same cohort. Increasing `--patients` keeps every patient the smaller cohort had and adds more. |
+| `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
+| `--years Y` | 3 | Length of each patient's history. |
+| `--chronic-share F` | 0.8 | Share of patients with at least one chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. |
+| `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
+
+Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology reports,
+40 imaging reports and 330 letters and notes, in a few seconds.
+
+### Choosing parameters
+
+- **For a demonstration queue**, a few hundred patients with the default chronic share give
+  a realistic mix. About 2% of reports are promoted to IMMEDIATE on the value alone, and
+  about 1% once history is weighed.
+- **To test against population rates**, use `--chronic-share 0`.
+- **For a repeatable test set**, fix `--seed`, `--patients` and `--as-of`, and write them
+  down. They are also recorded in `manifest.json`.
+
+---
+
+## 3. What you get
+
+| File | Contents |
+|---|---|
+| `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
+| `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. |
+| `documents.jsonl` | One line per document (GP progress note, specialist letter, imaging report) with its text and a **facts sidecar**: exactly what the document states, as data. |
+| `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
+| `manifest.json` | Seed and parameters, counts, where each parameter came from, licence notices, and cautions. |
+
+### The HL7 feed
+
+- **Profile.** HL7 Australia's v2.4 profile (ADRM): `2.4^AUS…` in MSH-12.
+- **Patient identifiers** go in PID-3: the cohort's MRN (`SHDSYN^MR`), an IHI (`AUSHIC^NI`)
+  and an 11-digit Medicare number including the IRN (`AUSHIC^MC`).
+- **Ordering GP** is in ORC-12 and OBR-16, with a Medicare provider number (`AUSHICPR`).
+- **Results** carry LOINC codes and UCUM units, a reference range and a flag (H, L, HH, LL).
+  Every date-time carries its UTC offset.
+- **Panels:**
+  - EUC (sodium, potassium, urea, creatinine, eGFR)
+  - FBC
+  - LFT
+  - lipids
+  - HbA1c (both % and mmol/mol, % first)
+  - urine albumin/creatinine ratio
+  - INR
+- **Imaging** (renal ultrasound, echocardiogram) has OBR-24 `RUS` or `CUS`, and the report
+  text is in FT segments.
+- **Synthetic markers.** Every message is marked synthetic three ways: MSH-11 = `T`, the
+  sending application `SHD^SYNTHETIC`, and a note on every report.
+
+### Which patients get which documents
+
+| Document | Who | When |
+|---|---|---|
+| GP chronic condition review | everyone with routine results | a few days after the latest routine results |
+| Renal ultrasound | CKD G3b and worse | early in the history |
+| Echocardiogram, then a cardiology letter | heart failure | |
+| Nephrology letter | anyone whose eGFR falls below 30 | after the first such result |
+| Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result |
+
+About 8% of renal ultrasounds carry an **actionable incidental finding**, a solid renal
+lesion with a recommendation for CT. These are the "needle" cases for triage. Find them with:
+
+```bash
+grep '"incidental": {' out/cohort1/documents.jsonl
+```
+
+### Looking inside
+
+Count the messages. HL7 separates segments with carriage returns, so turn them into
+newlines first:
+
+```bash
+tr '\r' '\n' < out/cohort1/feed.hl7 | grep -c '^MSH'
+```
+
+Read one patient's record:
+
+```bash
+head -1 out/cohort1/context.jsonl | python -m json.tool
+```
+
+List the cohort's GPs and their provider numbers, which you need for the review screen
+(section 4.3):
+
+```bash
+uv run python -c "import json;print('\n'.join(sorted({json.loads(l)['gp']['provider_number']+'  Dr '+json.loads(l)['gp']['given']+' '+json.loads(l)['gp']['family'] for l in open('out/cohort1/context.jsonl')})))"
+```
+
+---
+
+## 4. Feed it to ReportTriage
+
+Clone ReportTriage beside this repository and set it up:
+
+```bash
+git clone https://github.com/cairn-ehr/ReportTriage
+```
+
+```bash
+cd ReportTriage && uv sync
+```
+
+The commands below are run from the ReportTriage folder, with the cohort at
+`../SyntheticHealthData/out/cohort1`.
+
+### 4.1 Survey: no database needed
+
+The survey reads the feed and prints counts only. It shows:
+- how messages were read;
+- how patients were identified;
+- which codes map to rules;
+- how many reports each band would promote, on the value alone and with earlier results
+  from the same feed.
+
+```bash
+uv run python -m report_triage.survey ../SyntheticHealthData/out/cohort1 --timezone Australia/Brisbane
+```
+
+What to expect from a 300-patient cohort:
+- every message is read and none is rejected;
+- 300 patients are told apart;
+- about 98% of results carry a LOINC code;
+- the analytes ReportTriage has no rules for yet are listed under "codes without a rule":
+  urea, eGFR, LFTs, lipids, HbA1c and uACR.
+
+The `--timezone` flag is required, but it only applies to date-times sent without an
+offset, and this feed sends none.
+
+### 4.2 Store and triage: PostgreSQL 18 or later
+
+Create the schema once, then run the worker. **`--synthetic` is essential**: without it the
+worker treats the feed as real patients.
+
+```bash
+export REPORT_TRIAGE_DSN=postgresql://USER@HOST:PORT/DATABASE
+```
+
+```bash
+uv run python -m report_triage.adapters.postgres migrate
+```
+
+```bash
+uv run python -m report_triage.worker ../SyntheticHealthData/out/cohort1 --timezone Australia/Brisbane --synthetic
+```
+
+- **What the worker does.** It stores every message and report, then triages whatever is
+  waiting, oldest first. Each patient's earlier results come from what the feed has
+  already delivered, so trends count.
+- **Safe to repeat.** You can run it again; nothing is stored or triaged twice.
+- **Output.** It prints counts only.
+
+To load a second, different cohort into the same database, generate it with **another
+seed**. The same seed gives the same patients and message identifiers again.
+
+### 4.3 Review screen
+
+The review queue is filtered by the clinicians each report names, so link your database
+login to one of the cohort's GPs. Use a provider number from the list in section 3, then
+open the review window. The review window is built from `gui/`, in Rust, which needs
+`cargo` installed.
+
+```bash
+uv run python -m report_triage.adapters.postgres reviewer YOUR_LOGIN --provider-number PROVIDER_NUMBER
+```
+
+```bash
+cd gui && REPORT_TRIAGE_REVIEW_DSN=$REPORT_TRIAGE_DSN cargo run -p review-app
+```
+
+The cohort has one GP practice, and one GP, per state, so a cohort spread over all eight
+states and territories gives up to eight queues. To look at the screen without a database:
+`cargo run -p review-app -- --demo`.
+
+### 4.4 What ReportTriage does not read yet
+
+- **`context.jsonl`** (conditions and medicines). ReportTriage weighs trends from the feed
+  itself. A context reader for this file has not been written, so rules that need a known
+  condition or medicine (for example "on dialysis", "recently started spironolactone")
+  cannot use it yet.
+- **Letters and progress notes.** ReportTriage does not read correspondence from HL7 yet.
+  They are in `documents.jsonl` and `documents/` for other uses.
+- **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`, because no
+  current LOINC term can be relied on. ReportTriage lists it per laboratory as a local
+  code. It has no HbA1c rule yet, so no site mapping is needed for now.
+
+### 4.5 Expected bands
+
+The generator never assigns priority bands. In ReportTriage, the expected band for a case
+is a clinician's judgement, written independently of the rules. The facts sidecar in
+`documents.jsonl` and the record in `context.jsonl` give you what you need to label a case:
+conditions, medicine start dates, earlier results and incidental findings.
+
+---
+
+## 5. Optional: freer prose from a local model
+
+The documents are written from templates. A local [ollama](https://ollama.com) model can
+reword them into more natural clinical prose:
+
+```bash
+uv sync --extra generate
+```
+
+```bash
+uv run python -m synthetichealthdata.cohort out/cohort2 --patients 100 --narrate qwen2.5:32b-instruct-q8_0
+```
+
+**The model rewords only.** A rewrite is rejected, and the template text kept, if it drops
+or changes any number, adds a number, or leaves out a medicine, a problem or an incidental
+finding. Codes never pass through the model. Each document's facts record the outcome:
+
+```bash
+grep -o '"narration": "[^"]*"' out/cohort2/documents.jsonl | sort | uniq -c
+```
+
+Many rejections mean the model is paraphrasing numbers or dropping content. Try a larger or
+instruction-tuned model.
+
+---
+
+## 6. Optional: recalibrate from newer data
+
+The committed calibrations come from:
+- ABS National Health Survey 2022: hypertension, diabetes, high cholesterol, heart failure;
+- ABS National Health Measures Survey 2022–24: CKD (measured eGFR below 60), and the HbA1c
+  target in `cohort.toml`;
+- PBS Date of Supply data 2025–26: which drug of each class is prescribed, and its PBS item.
+
+To rebuild them from the latest releases:
+
+```bash
+uv sync --extra calibrate
+```
+
+```bash
+uv run shd-refdata fetch abs-nhs-2022
+```
+
+```bash
+uv run shd-refdata fetch abs-nhms-2022-24
+```
+
+```bash
+uv run shd-refdata fetch pbs-date-of-supply
+```
+
+```bash
+uv run python -m synthetichealthdata.cohort.calibrate
+```
+
+- **Licence terms.** The first `fetch` of each source shows the licensor's own terms and asks
+  you to type the source's name to accept them. In a script, pass `--accept-licence SOURCE`
+  once you have read the terms with `uv run shd-refdata show SOURCE`.
+- **Where the data goes.** Downloads go to a per-user folder outside the repository (see it
+  with `uv run shd-refdata where`).
+- **What changes.** The calibration rewrites
+  `synthetichealthdata/data/cohort_calibration.toml`. Review the change with `git diff`
+  before committing it.
+
+Other `shd-refdata` commands:
+
+```bash
+uv run shd-refdata list
+```
+
+```bash
+uv run shd-refdata status
+```
+
+SNOMED CT-AU and AMT come from the NCTS with your own NCTS credentials (`NCTS_CLIENT_ID`,
+`NCTS_CLIENT_SECRET`). Releases you have already downloaded can be registered without
+fetching them again; the file is matched to the NCTS feed by its checksum:
+
+```bash
+uv run shd-refdata import snomed-ct-au-rf2-snapshot PATH/TO/NCTS_SCT_RF2_DISTRIBUTION_...zip
+```
+
+The cohort does not need SNOMED CT-AU today.
+
+---
+
+## 7. Adjusting the model
+
+Two files hold every clinical judgement in the generator, for review and editing:
+
+| File | Holds |
+|---|---|
+| `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c distribution, AF prevalence |
+| `synthetichealthdata/data/icpc2_chapters.toml` | For the older NER generator (`SyntheticHealthData.py`): which specialties see which ICPC-2 chapter, sex and age limits |
+
+After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence
+still matches the calibration and that diabetic HbA1c still matches the NHMS target. Then
+regenerate.
+
+---
+
+## 8. Licences and sharing a data set
+
+Before you give a generated data set to anyone outside the project, read its
+`manifest.json`:
+
+- **`notices`.** Attribution that must travel with the data (ABS CC BY 4.0, WHO ICD-11, LOINC).
+- **`cautions`.** Today this says that the PBS-derived content (drug choice and PBS item codes)
+  relies on permission that is **assumed pending written confirmation** from the Department
+  of Health, Disability and Ageing. When the permission is confirmed in writing, update
+  `synthetichealthdata/refdata/permissions.toml`; if it is refused, remove the grant and
+  regenerate.
+- **LOINC.** The data uses LOINC codes only, never LOINC's names or descriptions; this project
+  does not distribute LOINC content until its licence is clarified.
+- **Identifiers.** IHI, Medicare and provider numbers are valid in form, with correct check
+  digits, but no range is reserved for synthetic data, so a number could belong to a real
+  person. Keep the SYNTHETIC markers with the data, and never present it as real.
+- **Real hospitals.** Patient suburbs and postcodes come from the declared hospitals list.
+  Practice, laboratory, clinic and clinician names are invented.
+
+---
+
+## 9. Troubleshooting
+
+| Symptom | Cause and fix |
+|---|---|
+| `uv: command not found` | Install uv: see its documentation. |
+| `shd-refdata: the terms of … have not been accepted` | Read them with `uv run shd-refdata show SOURCE`, then accept with `uv run shd-refdata accept SOURCE`. |
+| `shd-refdata: … inside the git repository` | The download folder must be outside any repository. Unset `SHD_REFDATA_HOME`, or point it elsewhere. |
+| `… downloads with your own credentials … set NCTS_CLIENT_ID and NCTS_CLIENT_SECRET` | NCTS sources need credentials from your own NCTS account. |
+| `ModuleNotFoundError: openpyxl` when calibrating | Run `uv sync --extra calibrate` first. |
+| `ModuleNotFoundError: ollama` with `--narrate` | Run `uv sync --extra generate` first, and make sure the ollama server is running with the model pulled. |
+| ReportTriage worker treats the feed as real | You left out `--synthetic`. Clear that database before reloading. |
+| The same cohort loaded twice shows nothing new | Expected: the worker never stores a message twice. Use a different `--seed` for new data. |
