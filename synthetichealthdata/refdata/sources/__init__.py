@@ -7,13 +7,14 @@ from synthetichealthdata.refdata.sources.abs import abs_sources
 from synthetichealthdata.refdata.sources.hl7au import Hl7AuFhirTestData
 from synthetichealthdata.refdata.sources.loinc import Loinc
 from synthetichealthdata.refdata.sources.ncts import ncts_sources
-from synthetichealthdata.refdata.sources.pbs import PbsScheduleCsv
+from synthetichealthdata.refdata.sources.pbs import PbsDateOfSupply, PbsScheduleCsv
 from synthetichealthdata.refdata.spec import Restrictions, Source
 
 
 def all_sources() -> dict[str, Source]:
     sources: list[Source] = [
         PbsScheduleCsv(),
+        PbsDateOfSupply(),
         *ncts_sources(),
         Loinc(),
         Hl7AuFhirTestData(),

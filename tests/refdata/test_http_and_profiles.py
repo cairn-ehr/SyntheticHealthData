@@ -86,6 +86,7 @@ def test_pbs_is_public_only_through_the_assumed_grant() -> None:
     assert violations(["pbs-schedule-csv"], Profile.PUBLIC, known_restrictions()) == []
     own = {"pbs-schedule-csv": PbsScheduleCsv().restrictions}
     assert violations(["pbs-schedule-csv"], Profile.PUBLIC, own) != []
+    assert grants["pbs-date-of-supply"].status is GrantStatus.ASSUMED
     [caution] = cautions(["pbs-schedule-csv", "loinc"], grants)
     assert "assumed" in caution and "pending written confirmation" in caution
 

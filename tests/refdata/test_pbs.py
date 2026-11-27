@@ -92,3 +92,18 @@ def test_live_pbs_terms_and_bundle_listing() -> None:
     assert "all rights are reserved" in source.licence_text(http).text
     [artefact] = source.discover(http)
     assert artefact.url.endswith(".zip") or ".zip?" in artefact.url
+
+
+def test_date_of_supply_takes_the_latest_full_financial_year(transport: FakeTransport) -> None:
+    from synthetichealthdata.refdata.sources.pbs import DOS_PAGE, PbsDateOfSupply
+
+    page = """<a href="/statistics/dos-and-dop/files/dos-jul-2024-to-jun-2025-phrmcy-type.csv">a</a>
+    <a href="/statistics/dos-and-dop/files/dos-jul-2025-to-jun-2026-phrmcy-type.csv">b</a>
+    <a href="/statistics/dos-and-dop/files/dos-jul-2026-to-sep-2026_phrmcy_type.csv">part</a>"""
+    transport.add(DOS_PAGE, page.encode())
+    files = PbsDateOfSupply().discover(client(transport))
+    assert [a.name for a in files] == [
+        "dos-jul-2025-to-jun-2026-phrmcy-type.csv",
+        "pbs-item-drug-map.csv",
+    ]
+    assert {a.version for a in files} == {"2025-26"}

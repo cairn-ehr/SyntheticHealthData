@@ -144,6 +144,13 @@ def calibration() -> dict[str, Any]:
     return tomllib.loads(path.read_text("utf-8")).get("conditions", {}) if path.is_file() else {}
 
 
+@cache
+def calibration_medicines() -> dict[str, Any]:
+    """PBS-calibrated drug shares and items by class, or {} if none were generated."""
+    path = files("synthetichealthdata.data").joinpath("cohort_calibration.toml")
+    return tomllib.loads(path.read_text("utf-8")).get("medicines", {}) if path.is_file() else {}
+
+
 def marginal(concept: str, sex: str, band: int) -> float:
     """A condition's prevalence in the population: calibrated where possible, else illustrative."""
     found = calibration().get(concept)
@@ -237,7 +244,10 @@ def _medicines(
                 continue
             if drug_class == "metformin" and egfr_now < p["prescribing"]["metformin_min_egfr"]:
                 continue
-            drug = weighted(rng, p["medicines"][drug_class]["drugs"])
+            calibrated = calibration_medicines().get(drug_class)
+            options = calibrated["drugs"] if calibrated else p["medicines"][drug_class]["drugs"]
+            drug = weighted(rng, options)
+            item = calibrated["items"].get(drug) if calibrated else None
             if rng.random() < p["prescribing"]["recent_start"]:
                 started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
             else:
@@ -251,6 +261,7 @@ def _medicines(
                 concepts=concepts,
                 started=started,
                 drugref=p.get("drugref", {}).get(drug),
+                pbs_code=item["code"] if item else None,
             )
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
 

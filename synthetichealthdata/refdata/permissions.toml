@@ -19,3 +19,15 @@ The maintainer previously held explicit written permission to reuse PBS data for
 expects the same for this project. Written confirmation for this project has been requested; \
 until it arrives the permission is assumed on the maintainer's instruction."""
 reference = ""
+
+[[grant]]
+source = "pbs-date-of-supply"
+grantor = "Department of Health, Disability and Ageing"
+grantee = "SyntheticHealthData (cairn-ehr)"
+status = "assumed"
+allows = ["redistributable", "commercial_use", "verbatim_text_allowed", "cloud_llm_allowed"]
+recorded = "2026-11-27"
+basis = """\
+As for the PBS Schedule: the maintainer's instruction of 27 November 2026 to assume permission \
+for PBS data, pending written confirmation."""
+reference = ""

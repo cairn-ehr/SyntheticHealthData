@@ -168,3 +168,41 @@ def test_simulated_prevalence_matches_the_calibration() -> None:
             for concept in CHRONIC:
                 target = marginal(concept, sex, band)
                 assert seen[concept] / n == pytest.approx(target, abs=0.015), (concept, sex, age)
+
+
+def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:
+    from collections import Counter
+
+    from synthetichealthdata.cohort.calibrate import medicine_shares
+
+    counts = Counter({"009007C": 600, "01946K": 300, "02000X": 5, "08215J": 1000, "99999Z": 7})
+    items = {
+        "009007C": ("PERINDOPRIL", "Tablet 5 mg", "C09AA04"),
+        "01946K": ("RAMIPRIL", "Tablet 5 mg", "C09AA05"),
+        "02000X": ("FOSINOPRIL", "Tablet 10 mg", "C09AA09"),
+        "08215J": ("ATORVASTATIN", "Tablet 40 mg", "C10AA05"),
+    }
+    shares = medicine_shares(counts, items, {"acei_arb": ["C09AA", "C09CA"], "statin": ["C10AA"]})
+    acei = shares["acei_arb"]
+    assert acei["prescriptions"] == 905
+    assert acei["drugs"] == {"perindopril": round(600 / 900, 4), "ramipril": round(300 / 900, 4)}
+    assert acei["items"]["perindopril"] == {"code": "9007C", "form": "Tablet 5 mg"}
+    assert shares["statin"]["drugs"] == {"atorvastatin": 1.0}
+
+
+def test_committed_medicine_calibration_drives_prescribing() -> None:
+    from synthetichealthdata.cohort.export import medicine_provenance
+    from synthetichealthdata.cohort.simulate import CohortSpec, calibration_medicines, draw_cohort
+
+    meds = calibration_medicines()
+    assert {"acei_arb", "statin", "anticoagulant", "sglt2_inhibitor"} <= set(meds)
+    for cls, m in meds.items():
+        assert abs(sum(m["drugs"].values()) - 1) < 0.001, cls
+        assert set(m["items"]) == set(m["drugs"])
+    assert medicine_provenance()["statin"].startswith("pbs-date-of-supply")
+    cohort = draw_cohort(CohortSpec(seed=5, patients=120))
+    drawn = [m for r in cohort for m in r.medications]
+    assert drawn
+    for m in drawn:
+        assert m.drug in meds[m.drug_class]["drugs"]
+        assert m.pbs_code == meds[m.drug_class]["items"][m.drug]["code"]

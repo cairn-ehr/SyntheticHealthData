@@ -100,6 +100,10 @@ uv run shd-refdata fetch abs-nhms-2022-24
 ```
 
 ```bash
+uv run shd-refdata fetch pbs-date-of-supply
+```
+
+```bash
 uv run python -m synthetichealthdata.cohort.calibrate
 ```
 
@@ -117,7 +121,25 @@ The cohort's `chronic_share` (80% by default) then draws mostly from people with
 condition, as a practice's monitored patients are, so a cohort is deliberately richer in
 disease than the population.
 
-The other parameters (prescribing, effect sizes, monitoring intervals, AF prevalence) are in
+**Which drug of a class** a patient takes follows PBS prescription shares for the latest
+complete financial year, from the PBS Date of Supply data (`shd-refdata fetch
+pbs-date-of-supply`, 2025–26 today). For each class, prescriptions are summed by drug over
+the class's ATC codes in `cohort.toml`, and drugs below 2% of the class are dropped. Each
+drug also carries its most-supplied PBS item, which appears in `context.jsonl` as
+`pbs_item`. For example:
+- ACE inhibitors and ARBs (plain only): perindopril 27%, telmisartan 18%, candesartan 18%,
+  irbesartan 14%, ramipril 12%, olmesartan 7%, valsartan 3%;
+- statins: rosuvastatin 58%, atorvastatin 38%, simvastatin 4%;
+- anticoagulants: apixaban 57%, rivaroxaban 30%, warfarin 9%, dabigatran 4%.
+
+PBS data is used under the project's assumed permission, so the cohort manifest carries a
+caution until that permission is confirmed in writing.
+
+*Whether* a patient with a condition takes a class at all is still an illustrative
+probability. Prescription counts do not convert reliably to numbers of patients, because
+supply intervals vary (60-day dispensing).
+
+The other parameters (treatment probabilities, effect sizes, monitoring intervals, AF prevalence) are in
 [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are
 still **illustrative**. BEACH and PBS statistics are the next sources for them.
 
@@ -147,4 +169,4 @@ ReportTriage repository):
 - **No imaging reports, specialist letters or progress notes yet.** These will be rendered
   from the same record.
 - **Medicines are never stopped, and conditions never develop during the history.**
-- **Prescribing, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.**
+- **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

@@ -112,3 +112,45 @@ class PbsScheduleCsv(Source):
         missing = [t for t in REQUIRED_TABLES if t not in names]
         if missing:
             raise ValueError(f"{path.name} lacks {', '.join(missing)}")
+
+
+DOS_PAGE = f"{SITE}/statistics/dos-and-dop/dos-and-dop"
+DOS_YEAR = re.compile(r"files/dos-jul-(\d{4})-to-jun-(\d{4})-phrmcy-type\.csv", re.IGNORECASE)
+DOS_MAP = "pbs-item-drug-map.csv"
+
+
+class PbsDateOfSupply(PbsScheduleCsv):
+    """PBS and RPBS Date of Supply data: prescriptions supplied, by item code and month.
+
+    One full financial year (about 35 MB of CSV) and the item-to-drug map with ATC5 codes.
+    Used to calibrate which drug of a class the synthetic cohort is prescribed.
+    """
+
+    id = "pbs-date-of-supply"
+    title = "PBS Date of Supply data (prescriptions by item, latest full financial year)"
+
+    def discover(self, http: HttpClient) -> list[Artefact]:
+        http.limit("www.pbs.gov.au", 2.0)
+        page = http.get_text(DOS_PAGE)
+        years = sorted(
+            {(int(a), int(b)) for a, b in DOS_YEAR.findall(page) if int(b) == int(a) + 1}
+        )
+        if not years:
+            raise FetchFailed(
+                "no full-year Date of Supply file is listed on the PBS statistics page"
+            )
+        start, end = years[-1]
+        name = f"dos-jul-{start}-to-jun-{end}-phrmcy-type.csv"
+        version = f"{start}-{end % 100:02d}"
+        base = f"{SITE}/statistics/dos-and-dop/files"
+        return [
+            Artefact(name=name, url=f"{base}/{name}", version=version),
+            Artefact(name=DOS_MAP, url=f"{base}/{DOS_MAP}", version=version),
+        ]
+
+    def check(self, path: Path) -> None:
+        with path.open("r", encoding="utf-8-sig", errors="replace") as f:
+            header = f.readline()
+        wanted = ("ITEM_CODE", "PRESCRIPTIONS") if path.name != DOS_MAP else ("ITEM_CODE", "ATC5")
+        if not all(w in header for w in wanted):
+            raise ValueError(f"{path.name} does not look like PBS Date of Supply data")
