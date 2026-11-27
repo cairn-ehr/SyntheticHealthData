@@ -61,36 +61,51 @@ label = "End-stage renal failure"
 icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 
 # Medicines: the drugs a condition is treated with, as concept keys (ReportTriage's where
+# they exist) and generic names. "atc" defines the class for calibration: where
+# cohort_calibration.toml has a class, its drugs and their shares come from PBS Date of
+# Supply prescription counts (plain ACE inhibitors and ARBs only; combinations are not
+# drawn), and "drugs" below is the fallback.
+#
 # they exist) and generic names. drugref moiety ids are given only where ReportTriage's seed
 # has them. "choose" picks one drug from the list, weighted.
 [medicines.acei_arb]
+atc = ["C09AA", "C09CA"]
 drugs = { perindopril = 0.30, ramipril = 0.20, irbesartan = 0.15, candesartan = 0.20, telmisartan = 0.15 }
 
 [medicines.ccb]
+atc = ["C08CA"]
 drugs = { amlodipine = 1.0 }
 
 [medicines.thiazide_diuretic]
+atc = ["C03BA", "C03AA"]
 drugs = { indapamide = 1.0 }
 
 [medicines.loop_diuretic]
+atc = ["C03CA"]
 drugs = { furosemide = 1.0 }
 
 [medicines.mra]
+atc = ["C03DA"]
 drugs = { spironolactone = 0.85, eplerenone = 0.15 }
 
 [medicines.beta_blocker]
+atc = ["C07AB", "C07AG"]
 drugs = { bisoprolol = 0.6, metoprolol = 0.4 }
 
 [medicines.sglt2_inhibitor]
+atc = ["A10BK"]
 drugs = { empagliflozin = 0.55, dapagliflozin = 0.45 }
 
 [medicines.metformin]
+atc = ["A10BA02"]
 drugs = { metformin = 1.0 }
 
 [medicines.statin]
+atc = ["C10AA"]
 drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
 
 [medicines.anticoagulant]
+atc = ["B01AF", "B01AA03", "B01AE07"]
 drugs = { apixaban = 0.5, rivaroxaban = 0.3, warfarin = 0.2 }
 
 [drugref]

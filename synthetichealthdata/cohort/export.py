@@ -10,7 +10,15 @@ from typing import Any
 
 from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
 from synthetichealthdata.cohort.model import PatientRecord
-from synthetichealthdata.cohort.simulate import CHRONIC, CohortSpec, calibration
+from synthetichealthdata.cohort.simulate import (
+    CHRONIC,
+    CohortSpec,
+    calibration,
+    calibration_medicines,
+    parameters,
+)
+from synthetichealthdata.refdata.grants import load_grants
+from synthetichealthdata.refdata.profiles import cautions
 
 ICD11_ENTITY = "http://id.who.int/icd/entity"
 DRUGREF = "drugref-moiety"
@@ -61,6 +69,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "drug": m.drug,
                 "concepts": list(m.concepts),
                 "coding": {"system": DRUGREF, "code": m.drugref} if m.drugref else None,
+                "pbs_item": m.pbs_code,
                 "started": m.started.isoformat(),
                 "stopped": m.stopped.isoformat() if m.stopped else None,
                 "active": m.stopped is None,
@@ -77,6 +86,19 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             }
             for e in record.episodes
         ],
+    }
+
+
+def medicine_provenance() -> dict[str, str]:
+    """Where each class's drug choice came from: PBS dispensing, or the illustrative weights."""
+    calibrated = calibration_medicines()
+    return {
+        cls: (
+            f"pbs-date-of-supply {calibrated[cls]['release']} (prescription shares)"
+            if cls in calibrated
+            else "illustrative (synthetichealthdata/data/cohort.toml)"
+        )
+        for cls in parameters()["medicines"]
     }
 
 
@@ -116,6 +138,10 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
         },
         "labels": "none: expected priority bands are clinical judgements and are not generated",
         "parameters": parameter_provenance(),
+        "medicines": medicine_provenance(),
+        "cautions": cautions(
+            ["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()
+        ),
         "notices": [
             *(
                 [

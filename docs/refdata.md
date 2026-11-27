@@ -49,6 +49,7 @@ scripts, pass `--accept-licence SOURCE` once you have read the terms with `show`
 | Source id | What | How | Needs |
 |---|---|---|---|
 | `pbs-schedule-csv` | PBS Schedule, monthly "PBS API CSV files" bundle (about 5 MB) | Download from pbs.gov.au | Nothing beyond acceptance |
+| `pbs-date-of-supply` | PBS and RPBS prescriptions supplied by item, latest full financial year (about 36 MB), with the item-to-drug map (ATC5) | Download from pbs.gov.au | Nothing beyond acceptance |
 | `snomed-ct-au-rf2-snapshot` | SNOMED CT-AU RF2 snapshot, including AMT (about 400 MB) | NCTS syndication | `NCTS_CLIENT_ID`, `NCTS_CLIENT_SECRET` |
 | `amt-tsv` | AMT release as TSV (about 24 MB) | NCTS syndication | as above |
 | `sctau-refset-bundle` | SNOMED CT-AU reference sets, FHIR bundle | NCTS syndication | as above |
@@ -69,7 +70,7 @@ The cache lives in the platform's user data directory: `~/.local/share/synthetic
 | Profile | Allows |
 |---|---|
 | `local` | Any source you have accepted, for use on your own machine |
-| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `hl7au-fhir-test-data`, `abs-nhs-2022`, `abs-nhms-2022-24` and `pbs-schedule-csv` |
+| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `hl7au-fhir-test-data`, `abs-nhs-2022`, `abs-nhms-2022-24`, `pbs-schedule-csv` and `pbs-date-of-supply` |
 
 `cloud_llm_refusals()` lists sources whose content must not be put into a prompt for a cloud
 model.
@@ -91,7 +92,7 @@ named restriction flags for one source. It has one of two statuses:
 - `assumed`: requested in writing and not yet received;
 - `written`: received, with a reference.
 
-The PBS Schedule grant is **assumed** for now, on the maintainer's instruction. The maintainer
+The PBS grants (for the schedule and for the Date of Supply data) are **assumed** for now, on the maintainer's instruction. The maintainer
 held written permission to reuse PBS data for EasyGP, and written confirmation for this
 project has been requested.
 
