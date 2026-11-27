@@ -1,0 +1,189 @@
+# How ICPC-2 rubrics are drawn for synthetic patients. FOR CLINICAL REVIEW: every entry below is
+# a judgement, not a standard. Specialty names must match seed_data/medical_specialities_AU.txt.
+#
+# chapters.<letter>.specialties  specialties that commonly manage the chapter's problems; a
+#                                specialty listed nowhere draws from every chapter
+# chapters.<letter>.sex          "female" or "male" if only that sex can have the chapter's rubrics
+# chapters.<letter>.ages         [min, max] age in years, if the whole chapter is limited
+# rubrics.<code>.ages / .sex     the same, for single rubrics (they override the chapter)
+#
+# Process codes (-30 to -69) are never drawn: they describe what was done, not what is wrong.
+
+[chapters.A]
+title = "General and unspecified"
+specialties = ["General Practice", "General Medicine", "Infectious Diseases", "Medical Oncology",
+               "Palliative Medicine", "Emergency Medicine", "Geriatric Medicine"]
+
+[chapters.B]
+title = "Blood, blood forming organs and immune mechanism"
+specialties = ["General Practice", "General Medicine", "Haematology", "Immunology and Allergy"]
+
+[chapters.D]
+title = "Digestive"
+specialties = ["General Practice", "General Medicine", "Gastroenterology and Hepatology",
+               "General Surgery"]
+
+[chapters.F]
+title = "Eye"
+specialties = ["General Practice", "Ophthalmology"]
+
+[chapters.H]
+title = "Ear"
+specialties = ["General Practice", "Otolaryngology – Head and Neck Surgery"]
+
+[chapters.K]
+title = "Cardiovascular"
+specialties = ["General Practice", "General Medicine", "Cardiology", "Cardio-thoracic Surgery",
+               "Vascular Surgery", "Geriatric Medicine"]
+
+[chapters.L]
+title = "Musculoskeletal"
+specialties = ["General Practice", "Orthopaedic Surgery", "Rheumatology",
+               "Sport and Exercise Medicine", "Rehabilitation Medicine", "Pain Medicine"]
+
+[chapters.N]
+title = "Neurological"
+specialties = ["General Practice", "General Medicine", "Neurology", "Neurosurgery",
+               "Geriatric Medicine"]
+
+[chapters.P]
+title = "Psychological"
+specialties = ["General Practice", "Psychiatry", "Addiction Medicine"]
+
+[chapters.R]
+title = "Respiratory"
+specialties = ["General Practice", "General Medicine", "Respiratory and Sleep Medicine"]
+
+[chapters.S]
+title = "Skin"
+specialties = ["General Practice", "Dermatology", "Plastic Surgery"]
+
+[chapters.T]
+title = "Endocrine, metabolic and nutritional"
+specialties = ["General Practice", "General Medicine", "Endocrinology"]
+
+[chapters.U]
+title = "Urological"
+specialties = ["General Practice", "General Medicine", "Nephrology", "Urology"]
+
+[chapters.W]
+title = "Pregnancy, childbearing, family planning"
+specialties = ["General Practice", "Obstetrics and Gynaecology", "Maternal-Fetal Medicine",
+               "Reproductive Endocrinology and Infertility"]
+sex = "female"
+ages = [12, 55]
+
+[chapters.X]
+title = "Female genital (including breast)"
+specialties = ["General Practice", "Obstetrics and Gynaecology", "Gynaecological Oncology",
+               "Urogynaecology", "Sexual Health Medicine"]
+sex = "female"
+
+[chapters.Y]
+title = "Male genital"
+specialties = ["General Practice", "Urology", "Sexual Health Medicine"]
+sex = "male"
+
+[chapters.Z]
+title = "Social problems"
+specialties = ["General Practice"]
+
+[rubrics]
+A16 = { ages = [0, 2] }      # Irritable infant
+A93 = { ages = [0, 1] }      # Premature newborn
+A94 = { ages = [0, 1] }      # Perinatal morbidity other
+F80 = { ages = [0, 2] }      # Blocked lacrimal duct of infant
+P05 = { ages = [65, 120] }   # Senility, feeling/behaving old
+P11 = { ages = [0, 15] }     # Eating problem in child
+P22 = { ages = [0, 15] }     # Child behaviour symptom/complaint
+P23 = { ages = [10, 19] }    # Adolescent behaviour symptom/complaint
+T04 = { ages = [0, 15] }     # Feeding problem of infant/child
+T10 = { ages = [0, 17] }     # Growth delay
+A95 = { exclude = true }     # Perinatal mortality: not a condition a living patient has
+A96 = { exclude = true }     # Death
+A97 = { exclude = true }     # No disease
+A98 = { exclude = true }     # Health maintenance/preventive medicine: a reason for encounter
+
+# Minimum (and some maximum) ages for problems implausible earlier in life. These exist to stop
+# draws like macular degeneration at 7 or dementia at 30, not to rule out rare presentations.
+D74 = { ages = [40, 120] }   # Malignant neoplasm stomach
+D75 = { ages = [30, 120] }   # Malignant neoplasm colon/rectum
+D76 = { ages = [40, 120] }   # Malignant neoplasm pancreas
+F84 = { ages = [50, 120] }   # Macular degeneration
+F92 = { ages = [40, 120] }   # Cataract
+F93 = { ages = [40, 120] }   # Glaucoma
+K74 = { ages = [30, 120] }   # Ischaemic heart disease with angina
+K75 = { ages = [30, 120] }   # Acute myocardial infarction
+K76 = { ages = [30, 120] }   # Ischaemic heart disease without angina
+K77 = { ages = [40, 120] }   # Heart failure
+K78 = { ages = [30, 120] }   # Atrial fibrillation/flutter
+K86 = { ages = [18, 120] }   # Hypertension uncomplicated
+K87 = { ages = [18, 120] }   # Hypertension complicated
+K89 = { ages = [30, 120] }   # Transient cerebral ischaemia
+K90 = { ages = [30, 120] }   # Stroke/cerebrovascular accident
+K91 = { ages = [30, 120] }   # Cerebrovascular disease
+K92 = { ages = [40, 120] }   # Atherosclerosis/peripheral vascular disease
+K95 = { ages = [20, 120] }   # Varicose veins of leg
+K96 = { ages = [16, 120] }   # Haemorrhoids
+L89 = { ages = [40, 120] }   # Osteoarthrosis of hip
+L90 = { ages = [40, 120] }   # Osteoarthrosis of knee
+L91 = { ages = [40, 120] }   # Osteoarthrosis other
+L95 = { ages = [45, 120] }   # Osteoporosis
+N87 = { ages = [40, 120] }   # Parkinsonism
+P07 = { ages = [16, 120] }   # Sexual desire reduced
+P08 = { ages = [16, 120] }   # Sexual fulfilment reduced
+P09 = { ages = [14, 120] }   # Sexual preference concern
+P15 = { ages = [16, 120] }   # Chronic alcohol abuse
+P16 = { ages = [13, 120] }   # Acute alcohol abuse
+P17 = { ages = [13, 120] }   # Tobacco abuse
+P19 = { ages = [13, 120] }   # Drug abuse
+P70 = { ages = [55, 120] }   # Dementia
+R84 = { ages = [35, 120] }   # Malignant neoplasm bronchus/lung
+T90 = { ages = [18, 120] }   # Diabetes non-insulin dependent
+T92 = { ages = [20, 120] }   # Gout
+T93 = { ages = [18, 120] }   # Lipid disorder
+U76 = { ages = [40, 120] }   # Malignant neoplasm of bladder
+X11 = { ages = [40, 65] }    # Menopausal symptom/complaint
+X12 = { ages = [45, 120] }   # Postmenopausal bleeding
+X75 = { ages = [20, 120] }   # Malignant neoplasm cervix
+X76 = { ages = [25, 120] }   # Malignant neoplasm breast female
+Y06 = { ages = [40, 120] }   # Prostate symptom/complaint
+Y07 = { ages = [18, 120] }   # Impotence NOS
+Y77 = { ages = [45, 120] }   # Malignant neoplasm prostate
+Y85 = { ages = [45, 120] }   # Benign prostatic hypertrophy
+Z01 = { ages = [16, 120] }   # Poverty/financial problem (the patient's own)
+Z05 = { ages = [15, 120] }   # Work problem
+Z06 = { ages = [15, 120] }   # Unemployment problem
+Z12 = { ages = [14, 120] }   # Relationship problem with partner
+Z13 = { ages = [14, 120] }   # Partner's behaviour problem
+Z14 = { ages = [16, 120] }   # Partner illness problem
+Z15 = { ages = [16, 120] }   # Loss/death of partner problem
+Z16 = { ages = [16, 120] }   # Relationship problem with child
+Z18 = { ages = [16, 120] }   # Illness problem with child
+Z19 = { ages = [16, 120] }   # Loss/death of child problem
+
+X02 = { ages = [10, 55] }   # Menstrual pain
+X03 = { ages = [10, 55] }   # Intermenstrual pain
+X04 = { ages = [14, 120] }  # Painful intercourse female
+X05 = { ages = [10, 55] }   # Menstruation absent/scanty
+X06 = { ages = [10, 55] }   # Menstruation excessive
+X07 = { ages = [10, 55] }   # Menstruation irregular/frequent
+X08 = { ages = [10, 55] }   # Intermenstrual bleeding
+X09 = { ages = [10, 55] }   # Premenstrual symptom/complaint
+Y10 = { ages = [18, 120] }  # Infertility/subfertility male
+Y13 = { ages = [18, 120] }  # Sterilization male
+Y14 = { ages = [16, 120] }  # Family planning male other
+
+[letters]
+# Specialties that do not usually write consultation letters to a GP. The specialist report
+# template never draws them. Pathology and imaging reports have their own templates.
+exclude = [
+    "Anaesthesia", "Medical Administration", "Public Health Medicine",
+    "Intensive Care Medicine", "Paediatric Intensive Care Medicine",
+    "Emergency Medicine", "Paediatric Emergency Medicine",
+    "Pathology", "General Pathology", "Anatomical Pathology (including Cytopathology)",
+    "Chemical Pathology", "Microbiology", "Forensic Pathology",
+    "Radiology", "Diagnostic Radiology", "Diagnostic Ultrasound",
+    "Obstetrics and Gynaecological Ultrasound", "Clinical Pharmacology",
+    "Paediatric Clinical Pharmacology",
+]
