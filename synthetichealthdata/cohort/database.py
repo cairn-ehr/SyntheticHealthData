@@ -1,0 +1,346 @@
+"""Write a cohort as one SQLite file, from the same records as the text files.
+
+The format is described in docs/cohort.md. A consumer opens the file read-only and refuses it
+unless `PRAGMA application_id` is APPLICATION_ID and the manifest row says synthetic.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages
+from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
+
+APPLICATION_ID = 0x53484443
+"""'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
+FORMAT = 1
+"""The database's own format number, also PRAGMA user_version. Raised when a column is added."""
+
+SCHEMA = """
+CREATE TABLE manifest (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    database_format INTEGER NOT NULL,
+    format INTEGER NOT NULL,
+    generator TEXT NOT NULL,
+    provenance TEXT NOT NULL CHECK (provenance = 'synthetic'),
+    spec TEXT NOT NULL,
+    patients INTEGER NOT NULL,
+    collections INTEGER NOT NULL,
+    reports INTEGER NOT NULL,
+    documents TEXT NOT NULL,
+    incidental_findings INTEGER NOT NULL,
+    files TEXT NOT NULL,
+    labels TEXT NOT NULL,
+    parameters TEXT NOT NULL,
+    medicines TEXT NOT NULL,
+    cautions TEXT NOT NULL,
+    notices TEXT NOT NULL,
+    content_digest TEXT NOT NULL
+) STRICT;
+CREATE TABLE clinician (
+    id INTEGER PRIMARY KEY,
+    family TEXT NOT NULL,
+    given TEXT NOT NULL,
+    provider_number TEXT NOT NULL,
+    hpii TEXT NOT NULL,
+    practice TEXT NOT NULL
+) STRICT;
+CREATE TABLE patient (
+    id TEXT PRIMARY KEY,
+    family TEXT NOT NULL,
+    given TEXT NOT NULL,
+    sex TEXT NOT NULL,
+    birth_date TEXT NOT NULL,
+    street TEXT NOT NULL,
+    suburb TEXT NOT NULL,
+    state TEXT NOT NULL,
+    postcode TEXT NOT NULL,
+    gp_id INTEGER NOT NULL REFERENCES clinician (id),
+    laboratory TEXT NOT NULL,
+    ckd_stage_at_start TEXT
+) STRICT;
+CREATE TABLE patient_identifier (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    system TEXT NOT NULL,
+    value TEXT NOT NULL,
+    hl7 TEXT,
+    PRIMARY KEY (patient_id, n)
+) STRICT;
+CREATE TABLE condition (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    concept TEXT NOT NULL,
+    label TEXT NOT NULL,
+    icd11_entity TEXT,
+    onset TEXT NOT NULL,
+    PRIMARY KEY (patient_id, n)
+) STRICT;
+CREATE TABLE medication (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    drug TEXT NOT NULL,
+    drug_class TEXT NOT NULL,
+    drugref TEXT,
+    pbs_item TEXT,
+    started TEXT NOT NULL,
+    stopped TEXT,
+    PRIMARY KEY (patient_id, n)
+) STRICT;
+CREATE TABLE medication_concept (
+    patient_id TEXT NOT NULL,
+    medication_n INTEGER NOT NULL,
+    n INTEGER NOT NULL,
+    concept TEXT NOT NULL,
+    PRIMARY KEY (patient_id, medication_n, n),
+    FOREIGN KEY (patient_id, medication_n) REFERENCES medication (patient_id, n)
+) STRICT;
+CREATE TABLE collection (
+    id TEXT PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    collected TEXT NOT NULL,
+    issued TEXT NOT NULL,
+    reasons TEXT NOT NULL,
+    content_digest TEXT NOT NULL
+) STRICT;
+CREATE TABLE panel (
+    collection_id TEXT NOT NULL REFERENCES collection (id),
+    n INTEGER NOT NULL,
+    code TEXT NOT NULL,
+    title TEXT NOT NULL,
+    section TEXT NOT NULL,
+    specimen TEXT NOT NULL,
+    PRIMARY KEY (collection_id, n)
+) STRICT;
+CREATE TABLE result (
+    collection_id TEXT NOT NULL,
+    panel_n INTEGER NOT NULL,
+    n INTEGER NOT NULL,
+    analyte TEXT NOT NULL,
+    code TEXT NOT NULL,
+    code_system TEXT NOT NULL CHECK (code_system IN ('LN', 'L')),
+    value REAL NOT NULL,
+    unit TEXT NOT NULL,
+    reference_low REAL,
+    reference_high REAL,
+    flag TEXT NOT NULL,
+    comparator TEXT,
+    PRIMARY KEY (collection_id, panel_n, n),
+    FOREIGN KEY (collection_id, panel_n) REFERENCES panel (collection_id, n)
+) STRICT;
+CREATE TABLE document (
+    id TEXT PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    kind TEXT NOT NULL,
+    specialty TEXT,
+    written TEXT NOT NULL,
+    author_id INTEGER NOT NULL REFERENCES clinician (id),
+    recipient_id INTEGER REFERENCES clinician (id),
+    title TEXT NOT NULL,
+    text TEXT NOT NULL,
+    facts TEXT NOT NULL
+) STRICT;
+CREATE TABLE message (
+    seq INTEGER PRIMARY KEY,
+    sent TEXT NOT NULL,
+    collection_id TEXT REFERENCES collection (id),
+    document_id TEXT REFERENCES document (id),
+    hl7 BLOB NOT NULL,
+    CHECK ((collection_id IS NULL) != (document_id IS NULL))
+) STRICT;
+
+CREATE VIEW feed AS
+    SELECT seq, sent, collection_id, document_id, hl7 FROM message ORDER BY seq;
+CREATE VIEW collection_condition AS
+    SELECT c.id AS collection_id, c.patient_id, c.collected, k.concept, k.label, k.icd11_entity,
+           k.onset
+    FROM collection c JOIN condition k
+      ON k.patient_id = c.patient_id AND k.onset <= substr(c.collected, 1, 10)
+    ORDER BY c.id, k.n;
+CREATE VIEW collection_medication AS
+    SELECT c.id AS collection_id, c.patient_id, c.collected, m.n AS medication_n, m.drug,
+           m.drug_class, m.drugref, m.pbs_item, m.started, m.stopped
+    FROM collection c JOIN medication m
+      ON m.patient_id = c.patient_id AND m.started <= substr(c.collected, 1, 10)
+     AND (m.stopped IS NULL OR substr(c.collected, 1, 10) < m.stopped)
+    ORDER BY c.id, m.n;
+CREATE VIEW incidental_finding AS
+    SELECT id AS document_id, patient_id, kind, written, title,
+           json_extract(facts, '$.incidental') AS incidental
+    FROM document WHERE json_extract(facts, '$.incidental') IS NOT NULL
+    ORDER BY written, id;
+CREATE VIEW gp AS
+    SELECT cl.id AS clinician_id, cl.provider_number, cl.given, cl.family, cl.practice, cl.hpii,
+           count(*) AS patients
+    FROM clinician cl JOIN patient p ON p.gp_id = cl.id
+    GROUP BY cl.id ORDER BY cl.provider_number;
+"""
+
+KEYS = {
+    "clinician": "id",
+    "patient": "id",
+    "patient_identifier": "patient_id, n",
+    "condition": "patient_id, n",
+    "medication": "patient_id, n",
+    "medication_concept": "patient_id, medication_n, n",
+    "collection": "id",
+    "panel": "collection_id, n",
+    "result": "collection_id, panel_n, n",
+    "document": "id",
+    "message": "seq",
+}
+"""Every table but the manifest, in digest order, with the key its rows are digested in."""
+
+
+def _json(value: Any) -> str:
+    return json.dumps(value, ensure_ascii=False, sort_keys=True)
+
+
+def content_digest(db: sqlite3.Connection) -> str:
+    """SHA-256 over every row but the manifest's: per table in KEYS order, the table name and
+    then each row, ordered by its key, as a JSON array (BLOBs as hex), one per line."""
+    h = hashlib.sha256()
+    for table, key in KEYS.items():
+        h.update(table.encode() + b"\n")
+        for row in db.execute(f"SELECT * FROM {table} ORDER BY {key}"):
+            h.update(_json([v.hex() if isinstance(v, bytes) else v for v in row]).encode() + b"\n")
+    return "sha256:" + h.hexdigest()
+
+
+def _collection_digest(record: PatientRecord, e: Episode, message: str, before: str) -> str:
+    """What a label on this collection depends on: its message, the record on the day, and
+    (through the patient's previous collection's digest) every earlier collection."""
+    day = e.collected.date()
+    case = {
+        "message": message,
+        "conditions": [c.concept for c in record.conditions if c.onset <= day],
+        "medications": [[m.drug, m.started.isoformat()] for m in record.taking(day)],
+        "before": before,
+    }
+    return "sha256:" + hashlib.sha256(_json(case).encode()).hexdigest()
+
+
+def write_database(records: list[PatientRecord], manifest: dict[str, Any], path: Path) -> str:
+    """Write the cohort to `path`, atomically; returns its content digest."""
+    tmp = path.with_name(path.name + ".partial")
+    tmp.unlink(missing_ok=True)
+    db = sqlite3.connect(tmp)
+    try:
+        db.execute(f"PRAGMA application_id = {APPLICATION_ID}")
+        db.execute(f"PRAGMA user_version = {FORMAT}")
+        db.execute("PRAGMA foreign_keys = ON")
+        db.executescript(SCHEMA)
+        with db:
+            _insert(db, records)
+            digest = content_digest(db)
+            db.execute(
+                "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
+                ":provenance, :spec, :patients, :collections, :reports, :documents, "
+                ":incidental_findings, :files, :labels, :parameters, :medicines, :cautions, "
+                ":notices, :content_digest)",
+                {
+                    **{
+                        k: _json(v) if isinstance(v, dict | list) else v
+                        for k, v in manifest.items()
+                    },
+                    "database_format": FORMAT,
+                    "content_digest": digest,
+                },
+            )
+        problems = db.execute("PRAGMA foreign_key_check").fetchall()
+        if problems:
+            raise ValueError(f"cohort database has dangling references: {problems[:5]}")
+    except BaseException:
+        db.close()
+        tmp.unlink(missing_ok=True)
+        raise
+    db.close()
+    os.replace(tmp, path)
+    return digest
+
+
+def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
+    clinicians: dict[Clinician, int] = {}
+
+    def clinician(c: Clinician) -> int:
+        # Provider numbers are random and may repeat, so a clinician is told apart by every field.
+        if c not in clinicians:
+            clinicians[c] = len(clinicians) + 1
+            db.execute(
+                "INSERT INTO clinician VALUES (?, ?, ?, ?, ?, ?)",
+                (clinicians[c], c.family, c.given, c.provider_number, c.hpii, c.practice),
+            )
+        return clinicians[c]
+
+    from synthetichealthdata.cohort.export import context_of
+
+    messages = feed_messages(records)
+    message_of = {ident: text for _, ident, text in messages}
+    for r in records:
+        p = r.person
+        db.execute(
+            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
+             p.state, p.postcode, clinician(r.gp), r.laboratory, r.ckd_stage),
+        )  # fmt: skip
+        for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
+            db.execute(
+                "INSERT INTO patient_identifier VALUES (?, ?, ?, ?, ?)",
+                (p.id, n, i["system"], i["value"], i.get("hl7")),
+            )
+        for n, c in enumerate(r.conditions, 1):
+            db.execute(
+                "INSERT INTO condition VALUES (?, ?, ?, ?, ?, ?)",
+                (p.id, n, c.concept, c.label, c.icd11_entity, c.onset.isoformat()),
+            )
+        for n, m in enumerate(r.medications, 1):
+            db.execute(
+                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.started.isoformat(),
+                 m.stopped.isoformat() if m.stopped else None),
+            )  # fmt: skip
+            for k, concept in enumerate(m.concepts, 1):
+                db.execute(
+                    "INSERT INTO medication_concept VALUES (?, ?, ?, ?)", (p.id, n, k, concept)
+                )
+        before = ""
+        for e in r.episodes:
+            before = _collection_digest(r, e, message_of[e.id], before)
+            db.execute(
+                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?)",
+                (e.id, p.id, e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
+                 before),
+            )  # fmt: skip
+            for n, panel in enumerate(e.panels, 1):
+                db.execute(
+                    "INSERT INTO panel VALUES (?, ?, ?, ?, ?, ?)",
+                    (e.id, n, panel.code, panel.title, panel.section, panel.specimen),
+                )
+                for k, x in enumerate(panel.results, 1):
+                    loinc = x.analyte in LOINC
+                    db.execute(
+                        "INSERT INTO result VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                        (e.id, n, k, x.analyte,
+                         LOINC[x.analyte] if loinc else LOCAL_CODES[x.analyte],
+                         "LN" if loinc else "L", x.value, x.unit, x.reference_low,
+                         x.reference_high, x.flag, x.comparator),
+                    )  # fmt: skip
+        for d in r.documents:
+            db.execute(
+                "INSERT INTO document VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (d.id, p.id, d.kind, d.specialty, d.written.isoformat(), clinician(d.author),
+                 clinician(d.recipient) if d.recipient else None, d.title, d.text,
+                 _json(d.facts)),
+            )  # fmt: skip
+    collections = {e.id for r in records for e in r.episodes}
+    for seq, (sent, ident, text) in enumerate(messages, 1):
+        db.execute(
+            "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
+            (seq, sent.isoformat(), ident if ident in collections else None,
+             None if ident in collections else ident, (text + "\r").encode("utf-8")),
+        )  # fmt: skip

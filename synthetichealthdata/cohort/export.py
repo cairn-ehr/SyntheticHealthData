@@ -8,6 +8,7 @@ from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
+from synthetichealthdata.cohort.database import write_database
 from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.simulate import (
@@ -171,6 +172,8 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
             "documents.jsonl": "one line per document (progress notes, specialist letters, "
             "imaging reports), with the facts it states; imaging reports are also in feed.hl7",
             "documents/": "each document as plain text",
+            "cohort.sqlite": "the whole cohort in one SQLite file, the same rows as the files "
+            "above; see docs/cohort.md",
         },
         "labels": "none: expected priority bands are clinical judgements and are not generated",
         "parameters": parameter_provenance(),
@@ -197,5 +200,8 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
             "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
         ],
     }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest["content_digest"] = write_database(records, manifest, out / "cohort.sqlite")
+    (out / "manifest.json").write_text(
+        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
     return manifest

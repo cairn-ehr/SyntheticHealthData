@@ -91,6 +91,7 @@ Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology 
 | `documents.jsonl` | One line per document (GP progress note, specialist letter, imaging report) with its text and a **facts sidecar**: exactly what the document states, as data. |
 | `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
 | `manifest.json` | Seed and parameters, counts, where each parameter came from, licence notices, and cautions. |
+| `cohort.sqlite` | All of the above in one SQLite file, with views for the common questions. Its tables are described in [the cohort reference](../../cohort.md#cohortsqlite). |
 
 ### The HL7 feed
 
@@ -127,7 +128,7 @@ About 8% of renal ultrasounds carry an **actionable incidental finding**, a soli
 lesion with a recommendation for CT. These are the "needle" cases for triage. Find them with:
 
 ```bash
-grep '"incidental": {' out/cohort1/documents.jsonl
+sqlite3 -readonly out/cohort1/cohort.sqlite 'SELECT document_id, incidental FROM incidental_finding'
 ```
 
 ### Looking inside
@@ -149,8 +150,11 @@ List the cohort's GPs and their provider numbers, which you need for the review 
 (section 4.3):
 
 ```bash
-uv run python -c "import json;print('\n'.join(sorted({json.loads(l)['gp']['provider_number']+'  Dr '+json.loads(l)['gp']['given']+' '+json.loads(l)['gp']['family'] for l in open('out/cohort1/context.jsonl')})))"
+sqlite3 -readonly out/cohort1/cohort.sqlite 'SELECT provider_number, given, family, patients FROM gp'
 ```
+
+The `sqlite3` command comes with macOS and most Linux distributions. Without it, use
+`uv run python -c "import sqlite3; ..."`; Python reads SQLite with nothing added.
 
 ---
 

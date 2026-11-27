@@ -1,0 +1,210 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from synthetichealthdata.cohort.database import APPLICATION_ID, FORMAT, content_digest
+from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+
+SPEC = CohortSpec(seed=3, patients=40)
+
+
+@pytest.fixture(scope="module")
+def written(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, list[Any]]:
+    out = tmp_path_factory.mktemp("cohort")
+    records = draw_cohort(SPEC)
+    write_cohort(records, SPEC, out)
+    return out, records
+
+
+def _open(out: Path) -> sqlite3.Connection:
+    db = sqlite3.connect(f"file:{out / 'cohort.sqlite'}?mode=ro", uri=True)
+    db.row_factory = sqlite3.Row
+    return db
+
+
+def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written
+    db = _open(out)
+    assert db.execute("PRAGMA application_id").fetchone()[0] == APPLICATION_ID
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT
+    row = dict(db.execute("SELECT * FROM manifest").fetchone())
+    assert row.pop("id") == 1 and row.pop("database_format") == FORMAT
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert {
+        k: json.loads(v) if k in ("spec", "documents", "files", "parameters", "medicines",
+                                  "cautions", "notices") else v
+        for k, v in row.items()
+    } == manifest  # fmt: skip
+    mem = sqlite3.connect(":memory:")
+    mem.executescript(
+        "".join(
+            r[0] + ";" for r in db.execute("SELECT sql FROM sqlite_master WHERE name='manifest'")
+        )
+    )
+    with pytest.raises(sqlite3.IntegrityError):
+        mem.execute(
+            "INSERT INTO manifest VALUES (1, 1, 1, 'g', 'real', '{}', 0, 0, 0, '{}', 0, '{}', "
+            "'', '{}', '{}', '[]', '[]', '')"
+        )
+    assert not list(out.glob("*.partial"))
+
+
+def test_messages_are_the_feed_byte_for_byte(written) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written
+    rows = _open(out).execute("SELECT hl7 FROM feed").fetchall()
+    assert b"".join(r[0] for r in rows) == (out / "feed.hl7").read_bytes()
+
+
+def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
+    p = db.execute("SELECT * FROM patient WHERE id = ?", (pid,)).fetchone()
+    gp = db.execute(
+        "SELECT family, given, provider_number, hpii, practice FROM clinician WHERE id = ?",
+        (p["gp_id"],),
+    ).fetchone()
+
+    def q(sql: str) -> list[sqlite3.Row]:
+        return db.execute(sql, (pid,)).fetchall()
+
+    return {
+        "provenance": "synthetic",
+        "patient": {
+            "id": pid,
+            "identifiers": [
+                {
+                    "system": i["system"],
+                    "value": i["value"],
+                    **({"hl7": i["hl7"]} if i["hl7"] else {}),
+                }
+                for i in q("SELECT * FROM patient_identifier WHERE patient_id = ? ORDER BY n")
+            ],
+            "family": p["family"],
+            "given": p["given"],
+            "sex": p["sex"],
+            "birth_date": p["birth_date"],
+            "state": p["state"],
+        },
+        "gp": dict(gp),
+        "conditions": [
+            {
+                "concepts": [c["concept"]],
+                "label": c["label"],
+                "coding": {"system": "http://id.who.int/icd/entity", "code": c["icd11_entity"]}
+                if c["icd11_entity"]
+                else None,
+                "onset": c["onset"],
+                "active": True,
+            }
+            for c in q("SELECT * FROM condition WHERE patient_id = ? ORDER BY n")
+        ],
+        "medications": [
+            {
+                "drug": m["drug"],
+                "concepts": [
+                    k[0]
+                    for k in db.execute(
+                        "SELECT concept FROM medication_concept WHERE patient_id = ? "
+                        "AND medication_n = ? ORDER BY n",
+                        (pid, m["n"]),
+                    )
+                ],
+                "coding": {"system": "drugref-moiety", "code": m["drugref"]}
+                if m["drugref"]
+                else None,
+                "pbs_item": m["pbs_item"],
+                "started": m["started"],
+                "stopped": m["stopped"],
+                "active": m["stopped"] is None,
+            }
+            for m in q("SELECT * FROM medication WHERE patient_id = ? ORDER BY n")
+        ],
+        "ckd_stage_at_start": p["ckd_stage_at_start"],
+        "collections": [
+            {
+                "id": c["id"],
+                "collected": c["collected"],
+                "panels": [
+                    x[0]
+                    for x in db.execute(
+                        "SELECT code FROM panel WHERE collection_id = ? ORDER BY n", (c["id"],)
+                    )
+                ],
+                "reasons": json.loads(c["reasons"]),
+            }
+            for c in q("SELECT * FROM collection WHERE patient_id = ? ORDER BY collected, id")
+        ],
+    }
+
+
+def test_the_text_files_are_what_the_database_gives(written) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written
+    db = _open(out)
+    lines = [json.loads(line) for line in (out / "context.jsonl").read_text().splitlines()]
+    assert [_context(db, c["patient"]["id"]) for c in lines] == lines
+    documents = [json.loads(line) for line in (out / "documents.jsonl").read_text().splitlines()]
+    rows = db.execute(
+        "SELECT d.*, a.given || ' ' || a.family || ', ' || a.practice AS a, "
+        "r.given || ' ' || r.family AS r FROM document d JOIN clinician a ON a.id = d.author_id "
+        "LEFT JOIN clinician r ON r.id = d.recipient_id"
+    )
+    from_db = {
+        d["id"]: {
+            "provenance": "synthetic",
+            "id": d["id"],
+            "patient_id": d["patient_id"],
+            "kind": d["kind"],
+            "specialty": d["specialty"],
+            "written": d["written"],
+            "author": "Dr " + d["a"],
+            "recipient": "Dr " + d["r"] if d["r"] else None,
+            "title": d["title"],
+            "text": d["text"],
+            "facts": json.loads(d["facts"]),
+        }
+        for d in rows
+    }
+    assert {d["id"]: d for d in documents} == from_db
+
+
+def test_views_answer_the_common_questions(written) -> None:  # type: ignore[no-untyped-def]
+    out, records = written
+    db = _open(out)
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert (
+        db.execute("SELECT count(*) FROM incidental_finding").fetchone()[0]
+        == (manifest["incidental_findings"])
+    )
+    assert {r[0] for r in db.execute("SELECT provider_number FROM gp")} == {
+        r.gp.provider_number for r in records
+    }
+    for r in records:
+        for e in r.episodes:
+            taking = db.execute(
+                "SELECT drug FROM collection_medication WHERE collection_id = ?", (e.id,)
+            ).fetchall()
+            assert [t[0] for t in taking] == [m.drug for m in r.taking(e.collected.date())]
+            held = db.execute(
+                "SELECT concept FROM collection_condition WHERE collection_id = ?", (e.id,)
+            ).fetchall()
+            day = e.collected.date()
+            assert [h[0] for h in held] == [c.concept for c in r.conditions if c.onset <= day]
+
+
+def _digest(out: Path) -> str:
+    return str(json.loads((out / "manifest.json").read_text())["content_digest"])
+
+
+def test_same_seed_same_digest(written, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written
+    stored = _digest(out)
+    assert content_digest(_open(out)) == stored
+    write_cohort(draw_cohort(SPEC), SPEC, tmp_path / "again")
+    assert _digest(tmp_path / "again") == stored
+    other = CohortSpec(seed=4, patients=40)
+    write_cohort(draw_cohort(other), other, tmp_path / "other")
+    assert _digest(tmp_path / "other") != stored
