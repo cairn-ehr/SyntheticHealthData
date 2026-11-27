@@ -97,6 +97,8 @@ class Source(ABC):
     """Environment variables holding the user's credentials, for ENV_CREDENTIALS sources."""
     notes: str = ""
     """Anything a user should know before fetching, such as an out-of-date upstream release."""
+    importable: bool = False
+    """True if a file the user downloaded themselves may be imported instead of fetched."""
 
     @abstractmethod
     def licence_text(self, http: HttpClient) -> LicenceText:
@@ -116,6 +118,10 @@ class Source(ABC):
     def import_version(self, path: Path) -> str:
         """The release a user-supplied file holds. Only MANUAL_FILE sources import files."""
         raise NotImplementedError(f"{self.id} is downloaded, not imported")
+
+    def identify(self, http: HttpClient, path: Path, sha256: str, version: str | None) -> str:
+        """The release an imported file holds. Raise ValueError if it cannot be trusted."""
+        return version or self.import_version(path)
 
 
 class RefdataError(Exception):

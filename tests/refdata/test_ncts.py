@@ -162,3 +162,36 @@ def test_live_feed_lists_snomed_and_amt() -> None:
         [artefact] = source.discover(http)
         assert artefact.sha256 and len(artefact.sha256) == 64
         assert "Australian Digital Health Agency" in source.licence_text(http).text
+
+
+def test_import_registers_a_users_own_download_after_matching_the_feed(
+    make_refdata: Callable[..., tuple[Refdata, list[str]]],
+    transport: FakeTransport,
+    tmp_path: Path,
+) -> None:
+    transport.add(FEED_URL, feed(GOOD))
+    mine = tmp_path / "downloads" / "sctau-refset-bundle-20261130.json"
+    mine.parent.mkdir()
+    mine.write_bytes(BUNDLE)
+    rd, _ = make_refdata()
+    out = rd.import_file("sctau-refset-bundle", mine, accept_licence="sctau-refset-bundle")
+    assert out.release.version == "20261130"
+    assert (out.release.path / mine.name).read_bytes() == BUNDLE
+    assert transport.urls() == [FEED_URL]
+
+
+def test_import_refuses_a_file_the_feed_does_not_list(
+    make_refdata: Callable[..., tuple[Refdata, list[str]]],
+    transport: FakeTransport,
+    tmp_path: Path,
+) -> None:
+    transport.add(FEED_URL, feed(GOOD))
+    other = tmp_path / "sctau-refset-bundle-20250101.json"
+    other.write_bytes(b'{"resourceType": "Bundle", "changed": true}')
+    rd, _ = make_refdata()
+    with pytest.raises(FetchFailed, match="does not match"):
+        rd.import_file("sctau-refset-bundle", other, accept_licence="sctau-refset-bundle")
+    out = rd.import_file(
+        "sctau-refset-bundle", other, version="20250101", accept_licence="sctau-refset-bundle"
+    )
+    assert out.release.version == "20250101"

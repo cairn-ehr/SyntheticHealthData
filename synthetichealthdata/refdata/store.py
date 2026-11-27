@@ -88,6 +88,8 @@ class Store:
         staging: Path,
         files: list[dict[str, Any]],
         licence_sha256: str,
+        restrictions: Restrictions | None = None,
+        grant: dict[str, Any] | None = None,
     ) -> Release:
         """Make a fully downloaded and checked staging directory the cached release."""
         manifest = {
@@ -98,7 +100,8 @@ class Store:
             "licence_id": source.licence.id,
             "licence_url": source.licence.url,
             "licence_sha256": licence_sha256,
-            "restrictions": asdict(source.restrictions),
+            "restrictions": asdict(restrictions or source.restrictions),
+            "grant": grant,
         }
         (staging / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
         final = self.release_dir(source.id, version)

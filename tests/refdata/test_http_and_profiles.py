@@ -4,15 +4,18 @@ from pathlib import Path
 
 import pytest
 
+from synthetichealthdata.refdata.grants import GrantStatus, load_grants, parse_grants
 from synthetichealthdata.refdata.http import HttpClient, Throttle
 from synthetichealthdata.refdata.profiles import (
     Profile,
     ProfileViolation,
+    cautions,
     cloud_llm_refusals,
     require,
     violations,
 )
 from synthetichealthdata.refdata.sources import known_restrictions
+from synthetichealthdata.refdata.sources.pbs import PbsScheduleCsv
 from synthetichealthdata.refdata.spec import FetchFailed
 from tests.refdata.conftest import FakeTransport
 
@@ -68,11 +71,38 @@ def test_failed_download_leaves_no_file(transport: FakeTransport, tmp_path: Path
 def test_public_profile_fails_closed() -> None:
     known = known_restrictions()
     assert violations(["loinc", "hl7au-fhir-test-data"], Profile.PUBLIC, known) == []
-    problems = violations(["loinc", "pbs-schedule-csv", "mystery"], Profile.PUBLIC, known)
-    assert any("pbs-schedule-csv" in p and "redistribution" in p for p in problems)
+    problems = violations(["loinc", "amt-tsv", "mystery"], Profile.PUBLIC, known)
+    assert any("amt-tsv" in p and "redistribution" in p for p in problems)
     assert any("mystery" in p and "unknown" in p for p in problems)
     with pytest.raises(ProfileViolation):
         require(["snomed-ct-au-rf2-snapshot"], Profile.PUBLIC, known)
+
+
+def test_pbs_is_public_only_through_the_assumed_grant() -> None:
+    grants = load_grants()
+    grant = grants["pbs-schedule-csv"]
+    assert grant.status is GrantStatus.ASSUMED
+    assert violations(["pbs-schedule-csv"], Profile.PUBLIC, known_restrictions()) == []
+    own = {"pbs-schedule-csv": PbsScheduleCsv().restrictions}
+    assert violations(["pbs-schedule-csv"], Profile.PUBLIC, own) != []
+    [caution] = cautions(["pbs-schedule-csv", "loinc"], grants)
+    assert "assumed" in caution and "pending written confirmation" in caution
+
+
+def test_grants_are_validated() -> None:
+    base = """[[grant]]
+source = "x"
+grantor = "g"
+grantee = "p"
+recorded = "2026-11-27"
+basis = "b"
+"""
+    with pytest.raises(ValueError, match="unknown flags"):
+        parse_grants(base + 'status = "assumed"\nallows = ["share_alike"]\n')
+    with pytest.raises(ValueError, match="needs a reference"):
+        parse_grants(base + 'status = "written"\nallows = ["redistributable"]\n')
+    written = parse_grants(base + 'status = "written"\nallows = []\nreference = "letter"\n')
+    assert written["x"].caution() is None
 
 
 def test_local_profile_allows_any_known_source() -> None:
@@ -83,7 +113,9 @@ def test_local_profile_allows_any_known_source() -> None:
 
 def test_cloud_llm_refusals() -> None:
     known = known_restrictions()
-    assert cloud_llm_refusals(["loinc", "amt-tsv", "spia-fhir-bundle-stu3"], known) == [
+    assert cloud_llm_refusals(
+        ["loinc", "pbs-schedule-csv", "amt-tsv", "spia-fhir-bundle-stu3"], known
+    ) == [
         "amt-tsv",
         "spia-fhir-bundle-stu3",
     ]

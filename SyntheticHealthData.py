@@ -19,6 +19,10 @@ from synthetic_demographics import (
 from MedicalData import random_diagnosis, random_facility, random_speciality
 from RandomData import get_random_genderstring, randomize_date_format, get_randomized_time, get_random_date
 from textwrap import dedent
+import json
+from synthetichealthdata.pbs import PbsCatalogue, authority_code_for, fix_pbs_codes
+from synthetichealthdata.refdata.grants import load_grants
+from synthetichealthdata.refdata.profiles import cautions
 
 __version__= 0.06
 
@@ -244,6 +248,11 @@ class SyntheticHealthData:
             annotate_template(template: str, data: dict) -> tuple[str, dict]: Annotate the template with the data.
 
     """
+    pbs: PbsCatalogue | None = None
+    """The cached PBS Schedule (shd-refdata fetch pbs-schedule-csv). When present, invented PBS
+    codes in generated text are replaced with real ones and {pbs_authority} gets a real
+    streamlined authority code."""
+
     def __init__(self, prompt_template : str, model : str = DEFAULT_MODEL):
         self.prompt_template = prompt_template
         self.model= model
@@ -254,6 +263,7 @@ class SyntheticHealthData:
         data['prompt_data'] = [key for key in data.keys()]  #list of keys in the data dictionary
         #print(f"PROMPT_DATA: {data['prompt_data']}")
         prompt =  self.prompt_template.format(**data)
+        prompt += "\nName medicines, but never write PBS item codes or numbers yourself.\n"
         return(prompt)
 
     def generate(self, data : dict):
@@ -262,6 +272,10 @@ class SyntheticHealthData:
         response = ollama.generate(model=self.model, prompt=prompt, stream=False)['response']
         #remove all the bits between <think>.. </think> tags from the response from reasoning models:
         response = re.sub(r'<think>.*?</think>', '', response, flags=re.DOTALL)
+        if self.pbs is not None:
+            response, _ = fix_pbs_codes(response, self.pbs, data.get('condition'))
+            if '{pbs_authority}' in response:
+                data['pbs_authority'] = authority_code_for(response, self.pbs, data.get('condition'))
         note, annotation= self.annotate_template(template=response, data=data) 
         return(response, note, annotation)
     
@@ -446,6 +460,10 @@ def main(template='gp_progress_note', num_records=1, model=DEFAULT_MODEL, output
     response_ext = '.res'
     note_ext = '.txt'
     annotation_ext = '.ann'
+    SyntheticHealthData.pbs = PbsCatalogue.from_store()
+    if SyntheticHealthData.pbs is None:
+        print("No cached PBS Schedule: PBS codes will not be checked. "
+              "Run `uv run shd-refdata fetch pbs-schedule-csv` to fix that.")
     if not os.path.exists(output_dir):
         os.makedirs(output_dir)
         offset=0 
@@ -479,6 +497,23 @@ def main(template='gp_progress_note', num_records=1, model=DEFAULT_MODEL, output
         with open(os.path.join(output_dir, f"record_{num}{annotation_ext}"), 'w') as f:
             for a in annotation:
                 f.write(f"T{a['sequence_number']} {a['placeholder']} {a['start_pos']} {a['end_pos']} {a['value']}\n")
+    write_corpus_manifest(output_dir, model=model, template=template)
+
+
+def write_corpus_manifest(output_dir, model, template):
+    """Record which licensed reference data the corpus drew on, and what that obliges."""
+    used = {}
+    if SyntheticHealthData.pbs is not None:
+        used['pbs-schedule-csv'] = SyntheticHealthData.pbs.schedule
+    manifest = {
+        'generator_version': __version__,
+        'model': model,
+        'template': template,
+        'reference_data': used,
+        'cautions': cautions(used, load_grants()),
+    }
+    with open(os.path.join(output_dir, 'corpus_manifest.json'), 'w') as f:
+        json.dump(manifest, f, indent=2)
 
 
 

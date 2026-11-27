@@ -10,6 +10,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from enum import StrEnum
 
+from synthetichealthdata.refdata.grants import Grant
 from synthetichealthdata.refdata.spec import RefdataError, Restrictions
 
 
@@ -57,3 +58,8 @@ def require(used: Iterable[str], profile: Profile, known: Mapping[str, Restricti
 def cloud_llm_refusals(used: Iterable[str], known: Mapping[str, Restrictions]) -> list[str]:
     """Sources whose content must not be sent to a cloud language model."""
     return sorted(s for s in set(used) if (r := known.get(s)) is None or not r.cloud_llm_allowed)
+
+
+def cautions(used: Iterable[str], grants: Mapping[str, Grant]) -> list[str]:
+    """Lines a corpus manifest must carry: permissions it relies on that are not yet written."""
+    return [c for s in sorted(set(used)) if (g := grants.get(s)) and (c := g.caution())]

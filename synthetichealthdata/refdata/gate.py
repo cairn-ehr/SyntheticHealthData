@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
+from synthetichealthdata.refdata.grants import Grant
 from synthetichealthdata.refdata.ledger import Acceptance, Ledger
 from synthetichealthdata.refdata.spec import (
     AuthKind,
@@ -17,7 +18,7 @@ Prompt = Callable[[str], str]
 Say = Callable[[str], None]
 
 
-def describe(source: Source, text: LicenceText) -> str:
+def describe(source: Source, text: LicenceText, grant: Grant | None = None) -> str:
     """Everything a user should see before accepting: the licensor's words, then ours."""
     lic = source.licence
     lines = [
@@ -36,6 +37,15 @@ def describe(source: Source, text: LicenceText) -> str:
         "What this means for anything generated from it:",
         *(f"  {line}" for line in restriction_lines(source.restrictions)),
     ]
+    if grant is not None:
+        lines += [
+            "",
+            f"This project also holds a permission from {grant.grantor} ({grant.status.value}"
+            + (f", {grant.reference}" if grant.reference else "")
+            + f"): {grant.basis}",
+            "With it, anything generated from this source:",
+            *(f"  {line}" for line in restriction_lines(grant.apply(source.restrictions))),
+        ]
     if source.auth is AuthKind.ENV_CREDENTIALS:
         lines += [
             "",
@@ -77,6 +87,7 @@ def ensure_accepted(
     interactive: bool = False,
     prompt: Prompt = input,
     say: Say = print,
+    grant: Grant | None = None,
 ) -> Acceptance:
     """Return the user's acceptance of the current terms, asking for it if need be.
 
@@ -102,7 +113,7 @@ def ensure_accepted(
             f"`shd-refdata show {source.id}`, then run `shd-refdata accept {source.id}` "
             f"or pass --accept-licence {source.id}."
         )
-    say(describe(source, text))
+    say(describe(source, text, grant))
     if changed:
         say("\nThese terms have changed since you last accepted them.")
     answer = prompt(f"\nType {source.id} to accept these terms, anything else to decline: ")
