@@ -1,0 +1,219 @@
+"""Each patient's usual results, and how conditions, medicines and time move them.
+
+Reference intervals and critical limits match ReportTriage's synthetic laboratory, so both
+projects' laboratories flag alike. Effect sizes come from cohort.toml and are illustrative.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import dataclass
+from datetime import date
+from typing import Any
+
+from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
+
+
+@dataclass(frozen=True)
+class Analyte:
+    key: str
+    """ReportTriage's concept key, or ours where it has none (egfr)."""
+    display: str
+    unit: str
+    female: tuple[float | None, float | None]
+    male: tuple[float | None, float | None]
+    critical_low: float | None = None
+    critical_high: float | None = None
+    decimals: int = 0
+
+    def flag(self, value: float, sex: str) -> str:
+        low, high = self.female if sex == "female" else self.male
+        if self.critical_high is not None and value >= self.critical_high:
+            return "HH"
+        if self.critical_low is not None and value <= self.critical_low:
+            return "LL"
+        if high is not None and value > high:
+            return "H"
+        if low is not None and value < low:
+            return "L"
+        return "N"
+
+
+ANALYTES: dict[str, Analyte] = {
+    a.key: a
+    for a in (
+        Analyte("sodium", "Sodium", "mmol/L", (135, 145), (135, 145), 120, 160),
+        Analyte("potassium", "Potassium", "mmol/L", (3.5, 5.2), (3.5, 5.2), 2.5, 6.5, 1),
+        Analyte("creatinine", "Creatinine", "umol/L", (45, 90), (60, 110)),
+        Analyte("egfr", "eGFR", "mL/min/{1.73_m2}", (60, None), (60, None)),
+        Analyte("haemoglobin", "Haemoglobin", "g/L", (115, 165), (130, 180), critical_low=70),
+        Analyte(
+            "white_cell_count", "White cell count", "10*9/L", (4.0, 11.0), (4.0, 11.0), 1.0, 50, 1
+        ),
+        Analyte("neutrophils", "Neutrophils", "10*9/L", (2.0, 7.5), (2.0, 7.5), 0.5, None, 1),
+        Analyte("lymphocytes", "Lymphocytes", "10*9/L", (1.0, 4.0), (1.0, 4.0), 0.5, 10, 1),
+        Analyte("platelets", "Platelets", "10*9/L", (150, 400), (150, 400), 20),
+        Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
+    )
+}
+
+PANELS = {
+    "EC": ("Electrolytes and creatinine", "CH", ("sodium", "potassium", "creatinine", "egfr")),
+    "FBC": (
+        "Full blood count",
+        "HM",
+        ("haemoglobin", "white_cell_count", "neutrophils", "lymphocytes", "platelets"),
+    ),
+    "INR": ("INR", "HM", ("inr",)),
+}
+EGFR_REPORT_CAP = 90
+"""Australian laboratories report an eGFR above 90 as ">90"."""
+
+
+def egfr_ckd_epi_2021(creatinine_umol: float, age: int, sex: str) -> float:
+    """CKD-EPI 2021 (race-free) eGFR in mL/min/1.73 m2 from serum creatinine in umol/L."""
+    scr = creatinine_umol / 88.4
+    kappa, alpha = (0.7, -0.241) if sex == "female" else (0.9, -0.302)
+    ratio = scr / kappa
+    egfr = 142 * min(ratio, 1) ** alpha * max(ratio, 1) ** -1.200 * 0.9938**age
+    return float(egfr) * (1.012 if sex == "female" else 1.0)
+
+
+def creatinine_for(egfr: float, age: int, sex: str) -> float:
+    """The creatinine (umol/L) that CKD-EPI 2021 turns into this eGFR, by bisection."""
+    low, high = 10.0, 3000.0
+    for _ in range(60):
+        mid = (low + high) / 2
+        if egfr_ckd_epi_2021(mid, age, sex) > egfr:
+            low = mid
+        else:
+            high = mid
+    return (low + high) / 2
+
+
+def stage_of(egfr: float) -> str | None:
+    if egfr >= 60:
+        return None
+    if egfr >= 45:
+        return "G3a"
+    if egfr >= 30:
+        return "G3b"
+    if egfr >= 15:
+        return "G4"
+    return "G5"
+
+
+STAGE_RANGES = {"G3a": (45, 59), "G3b": (30, 44), "G4": (15, 29), "G5": (6, 14)}
+
+
+@dataclass(frozen=True)
+class Baseline:
+    """A patient's own usual values when no condition or medicine moves them."""
+
+    egfr: float
+    """At the start of the history."""
+    egfr_decline: float
+    """mL/min/1.73 m2 a year."""
+    potassium: float
+    sodium: float
+    haemoglobin: float
+    white_cell_count: float
+    neutrophil_share: float
+    lymphocytes: float
+    platelets: float
+    inr: float
+
+
+def draw_baseline(
+    rng: random.Random, sex: str, age: int, ckd_stage: str | None, diabetic: bool
+) -> Baseline:
+    if ckd_stage:
+        low, high = STAGE_RANGES[ckd_stage]
+        egfr = rng.uniform(low, high)
+        decline = max(0.0, rng.gauss(2.5, 1.5)) + (1.0 if diabetic else 0.0)
+    else:
+        egfr = max(62.0, rng.gauss(115 - 0.9 * max(0, age - 30), 10))
+        decline = max(0.0, rng.gauss(1.0, 0.5))
+    return Baseline(
+        egfr=egfr,
+        egfr_decline=decline,
+        potassium=rng.gauss(4.3, 0.25),
+        sodium=rng.gauss(140, 1.5),
+        haemoglobin=rng.gauss(135 if sex == "female" else 150, 9),
+        white_cell_count=max(3.5, rng.gauss(7.0, 1.4)),
+        neutrophil_share=min(0.75, max(0.45, rng.gauss(0.6, 0.06))),
+        lymphocytes=max(1.0, rng.gauss(2.0, 0.45)),
+        platelets=max(150.0, rng.gauss(260, 45)),
+        inr=rng.gauss(1.0, 0.05),
+    )
+
+
+def _ramp(med: MedicationEntry, day: date, days_to_full: int = 14) -> float:
+    """How much of a medicine's effect is present: it builds up over its first fortnight."""
+    elapsed = (day - med.started).days
+    return 0.0 if elapsed < 0 else min(1.0, elapsed / days_to_full)
+
+
+def measure(
+    record: PatientRecord,
+    baseline: Baseline,
+    history_start: date,
+    day: date,
+    analytes: tuple[str, ...],
+    effects: dict[str, Any],
+    rng: random.Random,
+) -> tuple[Result, ...]:
+    """The results a collection on this day would give, with test-to-test variation."""
+    person = record.person
+    age = person.age_on(day)
+    meds = record.taking(day)
+    classes = {m.drug_class: _ramp(m, day) for m in meds}
+    dialysis = record.has("haemodialysis")
+
+    years = (day - history_start).days / 365.25
+    egfr_true = baseline.egfr - baseline.egfr_decline * years
+    egfr_true = max(5.0, egfr_true)
+    stage = "G5" if dialysis else stage_of(egfr_true)
+
+    def shift(analyte: str) -> float:
+        table = effects.get(analyte, {})
+        total = sum(table.get(cls, 0.0) * weight for cls, weight in classes.items())
+        return float(total + (table.get(stage, 0.0) if stage else 0.0))
+
+    values: dict[str, float] = {}
+    if dialysis:
+        creatinine = rng.gauss(750, 120)
+    else:
+        creatinine = creatinine_for(egfr_true, age, person.sex)
+        creatinine *= 1 + sum(
+            effects.get("creatinine_relative", {}).get(cls, 0.0) * w for cls, w in classes.items()
+        )
+        creatinine *= rng.gauss(1.0, 0.05)
+    values["creatinine"] = creatinine
+    values["egfr"] = egfr_ckd_epi_2021(creatinine, age, person.sex)
+    values["potassium"] = baseline.potassium + shift("potassium") + rng.gauss(0, 0.2)
+    values["sodium"] = baseline.sodium + shift("sodium") + rng.gauss(0, 1.0)
+    values["haemoglobin"] = baseline.haemoglobin + shift("haemoglobin") + rng.gauss(0, 4)
+    wcc = max(1.5, baseline.white_cell_count + rng.gauss(0, 0.6))
+    values["white_cell_count"] = wcc
+    values["neutrophils"] = wcc * min(
+        0.85, max(0.3, baseline.neutrophil_share + rng.gauss(0, 0.04))
+    )
+    values["lymphocytes"] = max(0.4, baseline.lymphocytes + rng.gauss(0, 0.25))
+    values["platelets"] = max(30.0, baseline.platelets + rng.gauss(0, 15))
+    on_warfarin = any(m.drug == "warfarin" for m in meds)
+    values["inr"] = (
+        max(0.8, rng.gauss(2.5, 0.45)) if on_warfarin else baseline.inr + rng.gauss(0, 0.05)
+    )
+
+    results = []
+    for key in analytes:
+        a = ANALYTES[key]
+        value = round(values[key], a.decimals)
+        comparator = None
+        if key == "egfr" and value > EGFR_REPORT_CAP:
+            value, comparator = float(EGFR_REPORT_CAP), ">"
+        low, high = a.female if person.sex == "female" else a.male
+        flag = "N" if comparator else a.flag(value, person.sex)
+        results.append(Result(key, float(value), a.unit, low, high, flag, comparator))
+    return tuple(results)

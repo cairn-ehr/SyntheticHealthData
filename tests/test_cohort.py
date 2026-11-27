@@ -1,0 +1,138 @@
+from __future__ import annotations
+
+import json
+import random
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.hl7 import (
+    LOINC,
+    SYNTHETIC_NOTE,
+    encode_episode,
+    encode_feed,
+    escape,
+)
+from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi_2021
+from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, draw_patient
+
+SPEC = CohortSpec(seed=3, patients=60)
+
+
+@pytest.fixture(scope="module")
+def cohort():  # type: ignore[no-untyped-def]
+    return draw_cohort(SPEC)
+
+
+def test_identifier_algorithms_match_the_au_base_examples() -> None:
+    assert ids.luhn_valid("8003608833357361") and not ids.luhn_valid("8003608833357362")
+    assert ids.medicare_valid("32788511952") and not ids.medicare_valid("32788511852")
+    assert ids.provider_valid("2426621B") and not ids.provider_valid("2426621C")
+    rng = random.Random(1)
+    for _ in range(200):
+        assert ids.luhn_valid(ids.ihi(rng)) and ids.ihi(rng).startswith("800360")
+        assert ids.medicare_valid(ids.medicare_card(rng))
+        assert ids.provider_valid(ids.provider_number(rng))
+
+
+def test_ckd_epi_2021_round_trips() -> None:
+    for egfr in (8, 25, 52, 75, 105):
+        for sex in ("female", "male"):
+            creat = creatinine_for(egfr, 63, sex)
+            assert egfr_ckd_epi_2021(creat, 63, sex) == pytest.approx(egfr, abs=0.05)
+    # A 60-year-old man with creatinine 100 umol/L has an eGFR in the low 70s by CKD-EPI 2021.
+    assert 70 < egfr_ckd_epi_2021(100, 60, "male") < 78
+
+
+def test_cohorts_are_reproducible_and_stable_as_they_grow(cohort) -> None:  # type: ignore[no-untyped-def]
+    again = draw_cohort(SPEC)
+    assert again == cohort
+    bigger = draw_cohort(CohortSpec(seed=3, patients=80))
+    assert bigger[:60] == cohort
+    assert draw_cohort(CohortSpec(seed=4, patients=60)) != cohort
+
+
+def test_records_are_internally_consistent(cohort) -> None:  # type: ignore[no-untyped-def]
+    start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+    chronic = 0
+    for r in cohort:
+        assert r.person.age_on(SPEC.as_of) >= 18
+        assert ids.medicare_valid(r.person.medicare) and len(r.person.medicare) == 11
+        chronic += bool(r.conditions)
+        concepts = {c.concept for c in r.conditions}
+        if "haemodialysis" in concepts:
+            assert {"esrf", "ckd"} <= concepts and r.ckd_stage == "G5"
+        for m in r.medications:
+            assert m.started < SPEC.as_of
+        days = [e.collected for e in r.episodes]
+        assert days == sorted(days)
+        for e in r.episodes:
+            assert start <= e.collected.date() < SPEC.as_of
+            assert e.issued > e.collected
+            assert e.collected.utcoffset() is not None
+    assert chronic >= 0.6 * len(cohort)
+
+
+def test_electrolytes_follow_a_new_ace_inhibitor_or_mra() -> None:
+    start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+    seen = 0
+    for i in range(1, 400):
+        record, _ = draw_patient(SPEC, i)
+        for m in record.medications:
+            if m.drug_class in ("acei_arb", "mra") and m.started > start:
+                checks = [
+                    e
+                    for e in record.episodes
+                    if 7 <= (e.collected.date() - m.started).days <= 14
+                    and any(p.code == "EC" for p in e.panels)
+                ]
+                if m.started + timedelta(days=14) < SPEC.as_of:
+                    assert checks, f"{record.person.id}: no electrolytes after {m.drug}"
+                    seen += 1
+    assert seen > 5
+
+
+def test_metformin_is_not_started_in_severe_ckd() -> None:
+    for i in range(1, 500):
+        record, baseline = draw_patient(SPEC, i)
+        if any(m.drug == "metformin" for m in record.medications):
+            assert baseline.egfr - baseline.egfr_decline * SPEC.history_years >= 30
+
+
+def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> None:  # type: ignore[no-untyped-def]
+    record = next(r for r in cohort if r.episodes)
+    message = encode_episode(record, record.episodes[0])
+    segments = message.split("\r")
+    msh = segments[0].split("|")
+    assert msh[2] == "SHD^SYNTHETIC" and msh[10] == "T" and msh[11].startswith("2.4^AUS")
+    assert any(s.startswith("PID|1||" + record.person.id + "^^^SHDSYN^MR~") for s in segments)
+    assert f"{record.person.medicare}^^^AUSHIC^MC" in message
+    obx = [s.split("|") for s in segments if s.startswith("OBX|")]
+    assert obx and all(f[3].split("^")[0] in LOINC.values() and f[3].endswith("^LN") for f in obx)
+    assert all(f[14][-5] in "+-" for f in obx)
+    assert message.count(SYNTHETIC_NOTE) == len(record.episodes[0].panels)
+
+
+def test_feed_has_one_message_per_collection(cohort) -> None:  # type: ignore[no-untyped-def]
+    feed = encode_feed(cohort)
+    times = [line.split("|")[6] for line in feed.split("\r") if line.startswith("MSH|")]
+    assert len(times) == sum(len(r.episodes) for r in cohort)
+
+
+def test_escape_protects_delimiters() -> None:
+    assert escape("a|b^c&d~e\\f") == "a\\F\\b\\S\\c\\T\\d\\R\\e\\E\\f"
+
+
+def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    manifest = write_cohort(cohort, SPEC, tmp_path)
+    assert manifest["patients"] == 60 and manifest["labels"].startswith("none")
+    lines = (tmp_path / "context.jsonl").read_text().splitlines()
+    first = json.loads(lines[0])
+    assert first["provenance"] == "synthetic"
+    assert {
+        c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
+    } <= {"119724091", "412389819", "171698302", "1458683894", "1638226305", "820638928"}
+    assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == manifest["collections"]

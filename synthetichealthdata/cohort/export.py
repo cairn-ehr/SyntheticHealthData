@@ -1,0 +1,117 @@
+"""Write a cohort: the laboratory feed, each patient's record context, and a manifest."""
+
+from __future__ import annotations
+
+import json
+from dataclasses import asdict
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
+from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.simulate import CohortSpec
+
+ICD11_ENTITY = "http://id.who.int/icd/entity"
+DRUGREF = "drugref-moiety"
+PATIENT_SYSTEM = "urn:synthetichealthdata:patient"
+FORMAT = 1
+
+
+def context_of(record: PatientRecord) -> dict[str, Any]:
+    """What the health record knows about a patient besides their results.
+
+    Shaped for a ReportTriage context reader: conditions and medicines carry ReportTriage's
+    concept keys, ICD-11 entity codes and drugref moieties where they exist, and start dates.
+    """
+    p = record.person
+    return {
+        "provenance": "synthetic",
+        "patient": {
+            "id": p.id,
+            "identifiers": [
+                {"system": PATIENT_SYSTEM, "value": p.id, "hl7": f"{PATIENT_AUTHORITY}^MR"},
+                {"system": "http://ns.electronichealth.net.au/id/hi/ihi/1.0", "value": p.ihi},
+                {
+                    "system": "http://ns.electronichealth.net.au/id/medicare-number",
+                    "value": p.medicare,
+                },
+            ],
+            "family": p.family,
+            "given": p.given,
+            "sex": p.sex,
+            "birth_date": p.birth_date.isoformat(),
+            "state": p.state,
+        },
+        "gp": asdict(record.gp),
+        "conditions": [
+            {
+                "concepts": [c.concept],
+                "label": c.label,
+                "coding": {"system": ICD11_ENTITY, "code": c.icd11_entity}
+                if c.icd11_entity
+                else None,
+                "onset": c.onset.isoformat(),
+                "active": True,
+            }
+            for c in record.conditions
+        ],
+        "medications": [
+            {
+                "drug": m.drug,
+                "concepts": list(m.concepts),
+                "coding": {"system": DRUGREF, "code": m.drugref} if m.drugref else None,
+                "started": m.started.isoformat(),
+                "stopped": m.stopped.isoformat() if m.stopped else None,
+                "active": m.stopped is None,
+            }
+            for m in record.medications
+        ],
+        "ckd_stage_at_start": record.ckd_stage,
+        "collections": [
+            {
+                "id": e.id,
+                "collected": e.collected.isoformat(),
+                "panels": [x.code for x in e.panels],
+                "reasons": list(e.reasons),
+            }
+            for e in record.episodes
+        ],
+    }
+
+
+def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> dict[str, Any]:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
+    with (out / "context.jsonl").open("w", encoding="utf-8") as f:
+        for record in records:
+            f.write(json.dumps(context_of(record), ensure_ascii=False) + "\n")
+    manifest = {
+        "format": FORMAT,
+        "generator": "synthetichealthdata.cohort",
+        "provenance": "synthetic",
+        "spec": {
+            k: (v.isoformat() if isinstance(v, date | datetime) else v)
+            for k, v in asdict(spec).items()
+        },
+        "patients": len(records),
+        "collections": sum(len(r.episodes) for r in records),
+        "reports": sum(len(e.panels) for r in records for e in r.episodes),
+        "files": {
+            "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
+            "context.jsonl": "one line per patient: conditions, medicines and collections",
+        },
+        "labels": "none: expected priority bands are clinical judgements and are not generated",
+        "parameters": "illustrative, from synthetichealthdata/data/cohort.toml; not yet calibrated",
+        "notices": [
+            "Contains LOINC codes (" + ", ".join(sorted(LOINC.values())) + "). LOINC is "
+            "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
+            "cost under the license at http://loinc.org/license.",
+            "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "
+            "is given with its entity URI base http://id.who.int/icd/entity.",
+            "Identifiers (IHI, Medicare, provider numbers) are syntactically valid but synthetic; "
+            "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
+        ],
+    }
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    return manifest

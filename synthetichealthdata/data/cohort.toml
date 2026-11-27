@@ -1,0 +1,176 @@
+# Parameters of the synthetic general-practice cohort. FOR CLINICAL REVIEW.
+#
+# ILLUSTRATIVE VALUES. Prevalences, prescribing probabilities, effect sizes and monitoring
+# intervals below are plausible starting points, not calibrated estimates. They are to be
+# replaced from the ABS National Health Survey 2022 and National Health Measures Survey
+# 2022-24 data cubes, BEACH and PBS statistics (see reports/, "Australian aggregates
+# calibrate the patient state").
+#
+# Concept keys and their ICD-11 Foundation entity codes are ReportTriage's
+# (report_triage/data/terminology_au_seed.toml), so its terminology maps them unchanged.
+
+age_bands = [18, 45, 65, 75, 120]
+# Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
+
+[conditions.hypertension]
+label = "Hypertension"
+prevalence = [0.05, 0.25, 0.45, 0.60]
+
+[conditions.type_2_diabetes]
+label = "Type 2 diabetes"
+icd11_entity = "119724091"   # 5A11 Type 2 diabetes mellitus
+prevalence = [0.02, 0.08, 0.17, 0.20]
+
+[conditions.dyslipidaemia]
+label = "Dyslipidaemia"
+prevalence = [0.03, 0.20, 0.40, 0.45]
+
+[conditions.ckd]
+label = "Chronic kidney disease"
+icd11_entity = "412389819"   # GB61 Chronic kidney disease
+prevalence = [0.005, 0.03, 0.12, 0.30]
+more_likely_with = { type_2_diabetes = 2.0, hypertension = 1.5 }
+# eGFR category at entry to the cohort, as shares of everyone with CKD.
+stages = { G3a = 0.55, G3b = 0.30, G4 = 0.12, G5 = 0.03 }
+
+[conditions.atrial_fibrillation]
+label = "Atrial fibrillation"
+icd11_entity = "171698302"   # BC81.3 Atrial fibrillation
+prevalence = [0.002, 0.02, 0.07, 0.15]
+more_likely_with = { hypertension = 1.5 }
+
+[conditions.heart_failure]
+label = "Heart failure"
+icd11_entity = "1458683894"  # BD10-BD1Z Heart failure
+prevalence = [0.002, 0.01, 0.04, 0.10]
+more_likely_with = { atrial_fibrillation = 2.0, hypertension = 1.3, type_2_diabetes = 1.3 }
+
+[conditions.haemodialysis]
+label = "Dialysis (haemodialysis or peritoneal)"
+icd11_entity = "1638226305"  # QB42 Dependence on renal dialysis
+# Drawn only for CKD G5; with it comes esrf.
+share_of_g5 = 0.5
+
+[conditions.esrf]
+label = "End-stage renal failure"
+icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
+
+# Medicines: the drugs a condition is treated with, as concept keys (ReportTriage's where
+# they exist) and generic names. drugref moiety ids are given only where ReportTriage's seed
+# has them. "choose" picks one drug from the list, weighted.
+[medicines.acei_arb]
+drugs = { perindopril = 0.30, ramipril = 0.20, irbesartan = 0.15, candesartan = 0.20, telmisartan = 0.15 }
+
+[medicines.ccb]
+drugs = { amlodipine = 1.0 }
+
+[medicines.thiazide_diuretic]
+drugs = { indapamide = 1.0 }
+
+[medicines.loop_diuretic]
+drugs = { furosemide = 1.0 }
+
+[medicines.mra]
+drugs = { spironolactone = 0.85, eplerenone = 0.15 }
+
+[medicines.beta_blocker]
+drugs = { bisoprolol = 0.6, metoprolol = 0.4 }
+
+[medicines.sglt2_inhibitor]
+drugs = { empagliflozin = 0.55, dapagliflozin = 0.45 }
+
+[medicines.metformin]
+drugs = { metformin = 1.0 }
+
+[medicines.statin]
+drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
+
+[medicines.anticoagulant]
+drugs = { apixaban = 0.5, rivaroxaban = 0.3, warfarin = 0.2 }
+
+[drugref]
+warfarin = "69b0b39c-a2f7-5b36-8983-37d97c823990"  # UNII 5Q7ZVV76EI
+digoxin = "eb30f2e2-3218-5e47-b65e-d0085e99e0c1"   # UNII 73K4184T59
+
+# Further concept keys a drug carries besides its class (warfarin is also "warfarin").
+[drug_concepts]
+warfarin = ["anticoagulant", "warfarin"]
+
+# Who is treated with what: probability that a patient with the condition takes the class.
+[treatment.hypertension]
+acei_arb = 0.60
+ccb = 0.35
+thiazide_diuretic = 0.20
+
+[treatment.type_2_diabetes]
+metformin = 0.85
+sglt2_inhibitor = 0.35
+acei_arb = 0.40
+
+[treatment.dyslipidaemia]
+statin = 0.80
+
+[treatment.ckd]
+acei_arb = 0.70
+sglt2_inhibitor = 0.30
+
+[treatment.atrial_fibrillation]
+anticoagulant = 0.85
+beta_blocker = 0.50
+
+[treatment.heart_failure]
+acei_arb = 0.80
+beta_blocker = 0.70
+loop_diuretic = 0.70
+mra = 0.50
+sglt2_inhibitor = 0.50
+
+[prescribing]
+recent_start = 0.15
+# Probability that a medicine was started within the last `recent_days` of the history.
+recent_days = 90
+metformin_min_egfr = 30
+# Metformin is not prescribed below this eGFR.
+
+# Effects on the patient's usual values, applied while a medicine is taken. Shifts are in
+# the analyte's unit; creatinine is a relative change.
+[effects.potassium]
+acei_arb = 0.15
+mra = 0.35
+loop_diuretic = -0.25
+thiazide_diuretic = -0.30
+G3a = 0.10
+G3b = 0.20
+G4 = 0.40
+G5 = 0.80
+
+[effects.sodium]
+thiazide_diuretic = -3.0
+loop_diuretic = -1.0
+
+[effects.creatinine_relative]
+acei_arb = 0.10
+# The rise in creatinine expected when an ACE inhibitor or ARB is started (within 30%).
+
+[effects.haemoglobin]
+G3a = -3.0
+G3b = -6.0
+G4 = -15.0
+G5 = -25.0
+
+# Monitoring: how often (in days) a patient has blood tests, by the reason. The shortest
+# interval that applies wins. Every adult in the cohort has at least an annual check.
+[monitoring]
+default = 365
+hypertension = 365
+type_2_diabetes = 180
+heart_failure = 90
+G3a = 180
+G3b = 120
+G4 = 90
+G5 = 30
+warfarin_inr = 28
+after_start_days = [7, 14]
+# Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.
+fbc_every = 365
+# A full blood count goes with an annual check; more often in CKD G4-G5 and on warfarin.

@@ -1,0 +1,117 @@
+"""The state of a synthetic patient: who they are, what they have, what they take, what was tested.
+
+Every document about a patient is rendered from this one record, so a pathology report,
+a progress note and a specialist letter can never disagree about the facts.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import date, datetime
+
+
+@dataclass(frozen=True)
+class Person:
+    id: str
+    """The cohort's own patient number, also sent as the laboratory's MRN."""
+    family: str
+    given: str
+    sex: str
+    """"female" or "male"."""
+    birth_date: date
+    ihi: str
+    medicare: str
+    """Eleven digits: card number, check digit, issue number and the individual reference
+    number, so it identifies this person and not just their family's card."""
+    street: str
+    suburb: str
+    state: str
+    postcode: str
+
+    def age_on(self, day: date) -> int:
+        years = day.year - self.birth_date.year
+        return years - ((day.month, day.day) < (self.birth_date.month, self.birth_date.day))
+
+
+@dataclass(frozen=True)
+class Clinician:
+    family: str
+    given: str
+    provider_number: str
+    hpii: str
+    practice: str
+
+
+@dataclass(frozen=True)
+class ConditionEntry:
+    concept: str
+    label: str
+    icd11_entity: str | None
+    onset: date
+
+
+@dataclass(frozen=True)
+class MedicationEntry:
+    drug: str
+    drug_class: str
+    concepts: tuple[str, ...]
+    started: date
+    stopped: date | None = None
+    drugref: str | None = None
+    pbs_code: str | None = None
+
+    def active_on(self, day: date) -> bool:
+        return self.started <= day and (self.stopped is None or day < self.stopped)
+
+
+@dataclass(frozen=True)
+class Result:
+    analyte: str
+    value: float
+    unit: str
+    reference_low: float | None
+    reference_high: float | None
+    flag: str
+    """N, H, L, HH or LL, as the synthetic laboratory flags it."""
+    comparator: str | None = None
+    """">" when the laboratory reports only a bound, as for an eGFR above 90."""
+
+
+@dataclass(frozen=True)
+class Panel:
+    code: str
+    """The laboratory's own code for what was requested, such as EUC or FBC."""
+    title: str
+    section: str
+    """HL7 diagnostic service section: CH chemistry, HM haematology."""
+    results: tuple[Result, ...]
+
+
+@dataclass(frozen=True)
+class Episode:
+    """One collection: the panels requested together, collected and reported at once."""
+
+    id: str
+    collected: datetime
+    issued: datetime
+    panels: tuple[Panel, ...]
+    reasons: tuple[str, ...]
+    """Why the tests were done, in words, for the record and for later narration."""
+
+
+@dataclass(frozen=True)
+class PatientRecord:
+    person: Person
+    gp: Clinician
+    laboratory: str
+    conditions: tuple[ConditionEntry, ...]
+    medications: tuple[MedicationEntry, ...]
+    ckd_stage: str | None
+    """The eGFR category at the start of the history (G3a to G5), if the patient has CKD."""
+    episodes: tuple[Episode, ...] = field(default=())
+
+    def has(self, concept: str) -> bool:
+        return any(c.concept == concept for c in self.conditions)
+
+    def taking(self, day: date) -> list[MedicationEntry]:
+        return [m for m in self.medications if m.active_on(day)]
