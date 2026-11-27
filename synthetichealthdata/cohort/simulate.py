@@ -20,6 +20,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.model import (
     Clinician,
     ConditionEntry,
@@ -427,6 +428,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     record = replace(
         record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)
+    )
+    zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
+    record = replace(
+        record,
+        documents=documents_for(
+            record, stream(spec.seed, "documents", person.id), zone, spec.as_of
+        ),
     )
     return record, baseline
 

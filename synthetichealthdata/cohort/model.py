@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from typing import Any
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,24 @@ class Episode:
 
 
 @dataclass(frozen=True)
+class Document:
+    """A narrative document about a patient, rendered from the record and never the source of it."""
+
+    id: str
+    kind: str
+    """progress_note, specialist_letter or imaging_report."""
+    written: datetime
+    author: Clinician
+    title: str
+    text: str
+    facts: dict[str, Any]
+    """Exactly what the text states, as data: the record it was rendered from, for checking a
+    rewritten version and for labelling. Includes any incidental finding planted in it."""
+    recipient: Clinician | None = None
+    specialty: str | None = None
+
+
+@dataclass(frozen=True)
 class PatientRecord:
     person: Person
     gp: Clinician
@@ -110,6 +129,7 @@ class PatientRecord:
     ckd_stage: str | None
     """The eGFR category at the start of the history (G3a to G5), if the patient has CKD."""
     episodes: tuple[Episode, ...] = field(default=())
+    documents: tuple[Document, ...] = field(default=())
 
     def has(self, concept: str) -> bool:
         return any(c.concept == concept for c in self.conditions)

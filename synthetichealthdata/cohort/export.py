@@ -9,7 +9,7 @@ from pathlib import Path
 from typing import Any
 
 from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
-from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.simulate import (
     CHRONIC,
     CohortSpec,
@@ -115,8 +115,34 @@ def parameter_provenance() -> dict[str, str]:
     }
 
 
+def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
+    return {
+        "provenance": "synthetic",
+        "id": d.id,
+        "patient_id": record.person.id,
+        "kind": d.kind,
+        "specialty": d.specialty,
+        "written": d.written.isoformat(),
+        "author": f"Dr {d.author.given} {d.author.family}, {d.author.practice}",
+        "recipient": (f"Dr {d.recipient.given} {d.recipient.family}" if d.recipient else None),
+        "title": d.title,
+        "text": d.text,
+        "facts": d.facts,
+    }
+
+
 def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
+    folder = out / "documents"
+    folder.mkdir(exist_ok=True)
+    with (out / "documents.jsonl").open("w", encoding="utf-8") as f:
+        for record in records:
+            for d in record.documents:
+                f.write(json.dumps(document_of(record, d), ensure_ascii=False) + "\n")
+                (folder / f"{d.id}.txt").write_text(
+                    f"SYNTHETIC DATA. It describes no real person.\n\n{d.text}\n",
+                    encoding="utf-8",
+                )
     (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
     with (out / "context.jsonl").open("w", encoding="utf-8") as f:
         for record in records:
@@ -132,9 +158,19 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
         "patients": len(records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
+        "documents": {
+            kind: sum(1 for r in records for d in r.documents if d.kind == kind)
+            for kind in ("progress_note", "specialist_letter", "imaging_report")
+        },
+        "incidental_findings": sum(
+            1 for r in records for d in r.documents if d.facts.get("incidental")
+        ),
         "files": {
             "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
             "context.jsonl": "one line per patient: conditions, medicines and collections",
+            "documents.jsonl": "one line per document (progress notes, specialist letters, "
+            "imaging reports), with the facts it states; imaging reports are also in feed.hl7",
+            "documents/": "each document as plain text",
         },
         "labels": "none: expected priority bands are clinical judgements and are not generated",
         "parameters": parameter_provenance(),

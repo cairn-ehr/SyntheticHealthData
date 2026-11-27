@@ -46,6 +46,35 @@ Each line records what the health record knows about a patient, in addition to t
 - medicines, with concept keys and drugref moieties where ReportTriage's seed has them;
 - the reason for each collection.
 
+### Documents
+
+Every document is rendered from the patient's record as it stood on the day it was written,
+so it quotes that day's results and medicines and cannot contradict the record.
+
+| Document | When | Content |
+|---|---|---|
+| GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. |
+| Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction. 8% carry an **actionable incidental finding**: a solid renal lesion with a CT recommendation, recorded in the facts. |
+| Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). |
+| Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
+| Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
+| Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
+
+Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
+text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
+Letters and notes are in `documents.jsonl` and `documents/` only, because ReportTriage does
+not yet read correspondence from HL7 (REF^I12 would be next).
+
+Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
+incidental finding it states, as data. This is the ground truth for labelling and for
+checking a rewrite. The clinical wording is conservative and illustrative; it is test
+data, not guidance.
+
+**Optional rewriting by a local model.** `--narrate MODEL` asks a local ollama model to
+reword each document in freer clinical prose. A rewrite is rejected, and the template kept,
+if it drops or adds any number, or drops a medicine, a problem or an incidental finding. The
+document records which happened. Codes never pass through the model.
+
 ## How patients are drawn
 
 - **Conditions.** Each condition has a prevalence by age band, made more likely by related
@@ -187,7 +216,9 @@ ReportTriage repository):
   - HbA1c in mmol/mol is sent under the synthetic laboratory's own code (`HBA1CIFCC`),
     because no current LOINC term can be relied on for it.
   - uACR in mg/mmol uses the generic ratio term 32294-1.
-- **No imaging reports, specialist letters or progress notes yet.** These will be rendered
-  from the same record.
+- **Few document types so far.** There is one progress note per patient, and imaging and
+  letters only for CKD, heart failure and poorly controlled diabetes. There are no discharge
+  summaries, no letters as HL7 REF^I12, and no incidental findings placed outside the
+  conclusion yet.
 - **Medicines are never stopped, and conditions never develop during the history.**
 - **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

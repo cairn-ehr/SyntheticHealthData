@@ -1,0 +1,596 @@
+"""Narrative documents rendered from a patient's record: notes, letters, imaging reports.
+
+Every document is rendered from the record, so it can never disagree with the results,
+conditions or medicines. Each carries a facts sidecar listing what its text states, for
+checking a rewritten version (see narrate.py) and for labelling.
+
+The renderers are deterministic templates written in Australian general-practice and
+specialist style. Their clinical statements are deliberately conservative and descriptive.
+They are illustrative wording for test data, not clinical guidance, and are for review like
+everything else in the cohort.
+"""
+
+from __future__ import annotations
+
+import random
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
+
+GPCCMP_START = date(2025, 7, 1)
+"""GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
+INCIDENTAL_SHARE = 0.08
+"""Share of renal ultrasounds that carry an actionable incidental finding."""
+
+SIG = {
+    "metformin": "twice daily with meals",
+    "furosemide": "in the morning",
+    "apixaban": "twice daily",
+    "dabigatran": "twice daily",
+    "warfarin": "as directed by INR",
+    "metoprolol tartrate": "twice daily",
+}
+CONDITION_NAMES = {
+    "hypertension": "Hypertension",
+    "type_2_diabetes": "Type 2 diabetes",
+    "dyslipidaemia": "Dyslipidaemia",
+    "ckd": "Chronic kidney disease",
+    "atrial_fibrillation": "Atrial fibrillation",
+    "heart_failure": "Heart failure",
+    "haemodialysis": "Dialysis-dependent",
+    "esrf": "End-stage kidney disease",
+}
+
+
+def _day(d: date | datetime) -> str:
+    return d.strftime("%d/%m/%Y")
+
+
+@dataclass(frozen=True)
+class Context:
+    """What a document written on a given day can know: everything up to that day."""
+
+    record: PatientRecord
+    day: date
+
+    def results(self) -> dict[str, tuple[Result, Episode]]:
+        latest: dict[str, tuple[Result, Episode]] = {}
+        for e in self.record.episodes:
+            if e.collected.date() > self.day:
+                break
+            for p in e.panels:
+                for r in p.results:
+                    latest[r.analyte] = (r, e)
+        return latest
+
+    def first(self, analyte: str) -> tuple[Result, Episode] | None:
+        for e in self.record.episodes:
+            for p in e.panels:
+                for r in p.results:
+                    if r.analyte == analyte:
+                        return r, e
+        return None
+
+    def medicines(self) -> list[str]:
+        return [medicine_line(m.drug, m.drug_class) for m in self.record.taking(self.day)]
+
+    def problems(self) -> list[str]:
+        out = []
+        for c in self.record.conditions:
+            if c.onset <= self.day:
+                name = CONDITION_NAMES.get(c.concept, c.label)
+                if c.concept == "ckd":
+                    stage = self.ckd_stage()
+                    name += f" stage {stage}" if stage else ""
+                out.append(f"{name} (since {c.onset.year})")
+        return out
+
+    def ckd_stage(self) -> str | None:
+        if self.record.has("haemodialysis"):
+            return "G5D"
+        found = self.results().get("egfr")
+        if found is None:
+            return self.record.ckd_stage
+        r = found[0]
+        value = 91.0 if r.comparator else r.value
+        for limit, stage in ((15, "G5"), (30, "G4"), (45, "G3b"), (60, "G3a")):
+            if value < limit:
+                return stage
+        return None
+
+
+def medicine_line(drug: str, drug_class: str) -> str:
+    from synthetichealthdata.cohort.simulate import calibration_medicines
+
+    item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
+    strength = ""
+    if item:
+        found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?)\b", item["form"])
+        strength = f" {found.group(1)} {found.group(2)}" if found else ""
+    return f"{drug}{strength} {SIG.get(drug, 'daily')}"
+
+
+def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | None:
+    found = results.get(analyte)
+    if found is None:
+        return None
+    r = found[0]
+    return f"{r.comparator or ''}{r.value:g}"
+
+
+RESULT_LINES = (
+    ("egfr", "eGFR", ""),
+    ("creatinine", "creatinine", "umol/L"),
+    ("potassium", "K", "mmol/L"),
+    ("sodium", "Na", "mmol/L"),
+    ("hba1c", "HbA1c", ""),
+    ("ldl", "LDL", "mmol/L"),
+    ("uacr", "uACR", "mg/mmol"),
+    ("haemoglobin", "Hb", "g/L"),
+)
+
+
+def result_summary(results: dict[str, tuple[Result, Episode]]) -> tuple[list[str], dict[str, str]]:
+    """The results a note or letter quotes, in words, and the same as facts."""
+    shown: list[str] = []
+    facts: dict[str, str] = {}
+    for analyte, label, unit in RESULT_LINES:
+        if analyte == "hba1c":
+            pct, ifcc = _value(results, "hba1c_ngsp"), _value(results, "hba1c_ifcc")
+            if pct and ifcc:
+                facts["hba1c_ngsp"], facts["hba1c_ifcc"] = pct, ifcc
+                # % first: most Australian reports still lead with it.
+                shown.append(f"HbA1c {pct}% ({ifcc} mmol/mol)")
+            continue
+        v = _value(results, analyte)
+        if v is not None:
+            facts[analyte] = v
+            shown.append(f"{label} {v}{' ' + unit if unit else ''}")
+    return shown, facts
+
+
+def _listed(items: list[str], empty: str) -> list[str]:
+    return [f" - {x}" for x in items] if items else [f" - {empty}"]
+
+
+def _person(rng: random.Random, title_practice: str) -> Clinician:
+    from synthetichealthdata.cohort.simulate import name_pool
+
+    female, male, surnames = name_pool()
+    return Clinician(
+        family=rng.choice(surnames),
+        given=rng.choice(female + male),
+        provider_number=ids.provider_number(rng),
+        hpii=ids.hpii(rng),
+        practice=title_practice,
+    )
+
+
+def _moment(rng: random.Random, day: date, zone: ZoneInfo) -> datetime:
+    return datetime.combine(day, time(rng.randint(9, 16), rng.choice((0, 15, 30, 45))), zone)
+
+
+def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
+    record = ctx.record
+    results = ctx.results()
+    collected = max((e.collected for _, e in results.values()), default=None)
+    hypertensive = record.has("hypertension")
+    systolic = round(rng.gauss(138 if hypertensive else 124, 11))
+    diastolic = round(rng.gauss(82 if hypertensive else 76, 7))
+    pulse = round(rng.gauss(72, 9))
+    rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
+    plan_item = (
+        "GPCCMP reviewed (MBS item 967)"
+        if ctx.day >= GPCCMP_START
+        else ("GPMP reviewed (MBS item 732)")
+    )
+    plan: list[str] = []
+    shown, facts_results = result_summary(results)
+    stage = ctx.ckd_stage()
+    first_egfr = ctx.first("egfr")
+    if stage and stage != "G5D":
+        trend = ""
+        if first_egfr and "egfr" in results and not first_egfr[0].comparator:
+            trend = f" (was {first_egfr[0].value:g} on {_day(first_egfr[1].collected)})"
+        plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; avoid NSAIDs.")
+    if record.has("type_2_diabetes") and "hba1c_ifcc" in results:
+        hba1c = results["hba1c_ifcc"][0].value
+        if hba1c <= 53:
+            plan.append("Type 2 diabetes: HbA1c at target; continue current management.")
+        else:
+            plan.append(
+                "Type 2 diabetes: HbA1c above target; discussed diet and activity, "
+                "medication review at next visit."
+            )
+    if "potassium" in results and results["potassium"][0].value > 5.2:
+        plan.append("Potassium above range: repeat EUC in 1-2 weeks.")
+    if hypertensive:
+        plan.append(
+            "Hypertension: "
+            + (
+                "BP at target."
+                if systolic < 140
+                else "BP above target; home BP readings requested."
+            )
+        )
+    plan.append(plan_item + "; review in 3 months.")
+    text = "\n".join(
+        [
+            "Chronic condition management review",
+            f"S: Attends to review results{' collected ' + _day(collected) if collected else ''}. "
+            "Taking medicines as prescribed. No new symptoms reported.",
+            "Problems:",
+            *_listed(ctx.problems(), "none recorded"),
+            "Medications:",
+            *_listed(ctx.medicines(), "nil regular medications"),
+            f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}.",
+            "Results: " + ("; ".join(shown) if shown else "none on file."),
+            "A/P:",
+            *(f" - {p}" for p in plan),
+        ]
+    )
+    return Document(
+        id=f"{record.person.id}-NOTE-1",
+        kind="progress_note",
+        written=_moment(rng, ctx.day, zone),
+        author=record.gp,
+        title="Chronic condition management review",
+        text=text,
+        facts={
+            "problems": ctx.problems(),
+            "medications": ctx.medicines(),
+            "bp": f"{systolic}/{diastolic}",
+            "results": facts_results,
+            "plan": plan,
+        },
+    )
+
+
+def _letter(
+    ctx: Context,
+    rng: random.Random,
+    zone: ZoneInfo,
+    specialty: str,
+    clinic: str,
+    reason: str,
+    impression: str,
+    recommendations: list[str],
+    number: int,
+) -> Document:
+    record = ctx.record
+    p = record.person
+    specialist = _person(rng, clinic)
+    results = ctx.results()
+    investigations, _ = result_summary(results)
+    text = "\n".join(
+        [
+            f"{clinic}",
+            f"{_day(ctx.day)}",
+            "",
+            f"Dr {record.gp.given} {record.gp.family}",
+            f"{record.gp.practice}",
+            "",
+            f"Dear Dr {record.gp.family},",
+            "",
+            f"Re: {p.given} {p.family}, DOB {_day(p.birth_date)}",
+            "",
+            f"Thank you for referring {p.given}, whom I saw today regarding {reason}.",
+            "",
+            "Diagnoses:",
+            *_listed(ctx.problems(), "none recorded"),
+            "",
+            "Current medications:",
+            *_listed(ctx.medicines(), "nil regular medications"),
+            "",
+            "Investigations: " + ("; ".join(investigations) if investigations else "none to hand."),
+            "",
+            f"Impression: {impression}",
+            "",
+            "Recommendations:",
+            *(f" - {r}" for r in recommendations),
+            "",
+            "Kind regards,",
+            "",
+            f"Dr {specialist.given} {specialist.family}",
+            f"{specialty}",
+        ]
+    )
+    return Document(
+        id=f"{p.id}-LETTER-{number}",
+        kind="specialist_letter",
+        written=_moment(rng, ctx.day, zone),
+        author=specialist,
+        recipient=record.gp,
+        specialty=specialty,
+        title=f"{specialty} consultation letter",
+        text=text,
+        facts={
+            "reason": reason,
+            "problems": ctx.problems(),
+            "medications": ctx.medicines(),
+            "investigations": investigations,
+            "impression": impression,
+            "recommendations": recommendations,
+        },
+    )
+
+
+def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
+    record = ctx.record
+    stage = ctx.ckd_stage() or "G3b"
+    small = stage in ("G4", "G5", "G5D")
+    left = round(rng.uniform(8.0, 9.4) if small else rng.uniform(9.6, 11.2), 1)
+    right = round(left + rng.uniform(-0.6, 0.6), 1)
+    findings = [
+        f"Right kidney {right} cm, left kidney {left} cm in length.",
+        (
+            "Both kidneys show cortical thinning with increased echogenicity."
+            if small
+            else "Mildly increased cortical echogenicity bilaterally."
+        ),
+        "No hydronephrosis. No calculi seen.",
+        "The bladder is unremarkable.",
+    ]
+    conclusion = [
+        ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
+        + " in keeping with chronic medical renal disease. No obstruction."
+    ]
+    incidental = None
+    if rng.random() < INCIDENTAL_SHARE:
+        size = round(rng.uniform(1.8, 3.5), 1)
+        side = rng.choice(("left", "right"))
+        pole = rng.choice(("upper", "lower"))
+        findings.insert(
+            1,
+            f"A {size} cm solid hypoechoic lesion arises from the {pole} pole of "
+            f"the {side} kidney, with internal vascularity.",
+        )
+        conclusion.append(
+            f"Indeterminate solid {side} renal lesion ({size} cm). "
+            "Further characterisation with contrast-enhanced CT is recommended."
+        )
+        incidental = {
+            "finding": "solid renal lesion",
+            "size_cm": size,
+            "side": side,
+            "actionable": True,
+            "outside_conclusion": False,
+        }
+    radiologist = _person(rng, f"Synthetic Imaging {record.person.state}")
+    text = "\n".join(
+        [
+            "ULTRASOUND KIDNEYS AND BLADDER",
+            f"Clinical history: Chronic kidney disease {stage}. Assess renal size and exclude "
+            "obstruction.",
+            "Technique: Real-time ultrasound of the kidneys and bladder.",
+            "Findings:",
+            *findings,
+            "Conclusion:",
+            *conclusion,
+            f"Reported by Dr {radiologist.given} {radiologist.family}, radiologist.",
+        ]
+    )
+    return Document(
+        id=f"{record.person.id}-IMG-{number}",
+        kind="imaging_report",
+        written=_moment(rng, ctx.day, zone),
+        author=radiologist,
+        recipient=record.gp,
+        specialty="Diagnostic Radiology",
+        title="Ultrasound kidneys and bladder",
+        text=text,
+        facts={
+            "modality": "US",
+            "section": "RUS",
+            "procedure": "USKIDNEY",
+            "kidney_lengths_cm": [right, left],
+            "stage": stage,
+            "incidental": incidental,
+        },
+    )
+
+
+def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
+    record = ctx.record
+    reduced = rng.random() < 0.5
+    lvef = round(rng.uniform(25, 40)) if reduced else round(rng.uniform(52, 62))
+    af = record.has("atrial_fibrillation")
+    findings = [
+        "Left ventricle: "
+        + (
+            "dilated, with global systolic dysfunction"
+            if reduced
+            else "normal size, with concentric remodelling"
+        )
+        + f". LVEF {lvef}% (biplane).",
+        "Diastolic function: "
+        + (
+            "not assessable in atrial fibrillation."
+            if af
+            else "grade II diastolic dysfunction (elevated filling pressures)."
+        ),
+        f"Left atrium: {'severely' if af else 'moderately'} dilated.",
+        "Right ventricle: normal size and function.",
+        "Valves: mild mitral regurgitation. No significant stenosis.",
+    ]
+    conclusion = (
+        f"Heart failure with {'reduced' if reduced else 'preserved'} ejection fraction "
+        f"(LVEF {lvef}%)."
+    )
+    cardiologist = _person(rng, f"Synthetic Heart Clinic {record.person.state}")
+    text = "\n".join(
+        [
+            "TRANSTHORACIC ECHOCARDIOGRAM",
+            "Indication: Heart failure. Assess left ventricular function.",
+            f"Rhythm during study: {'atrial fibrillation' if af else 'sinus rhythm'}.",
+            "Findings:",
+            *findings,
+            f"Conclusion: {conclusion}",
+            f"Reported by Dr {cardiologist.given} {cardiologist.family}, cardiologist.",
+        ]
+    )
+    return Document(
+        id=f"{record.person.id}-IMG-{number}",
+        kind="imaging_report",
+        written=_moment(rng, ctx.day, zone),
+        author=cardiologist,
+        recipient=record.gp,
+        specialty="Cardiology",
+        title="Transthoracic echocardiogram",
+        text=text,
+        facts={
+            "modality": "ECHO",
+            "section": "CUS",
+            "procedure": "ECHO",
+            "lvef": lvef,
+            "reduced": reduced,
+            "incidental": None,
+        },
+    )
+
+
+def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+    for e in record.episodes:
+        for p in e.panels:
+            for r in p.results:
+                if r.analyte == analyte and not r.comparator and r.value < limit:
+                    return e
+    return None
+
+
+def _first_above(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+    for e in record.episodes:
+        for p in e.panels:
+            for r in p.results:
+                if r.analyte == analyte and r.value > limit:
+                    return e
+    return None
+
+
+def documents_for(
+    record: PatientRecord, rng: random.Random, zone: ZoneInfo, as_of: date
+) -> tuple[Document, ...]:
+    """Every document the record calls for, oldest first."""
+    docs: list[Document] = []
+    counts = {"imaging": 0, "letters": 0}
+
+    def after(e: Episode, low: int, high: int) -> date | None:
+        day = e.collected.date() + timedelta(days=rng.randint(low, high))
+        return day if day < as_of else None
+
+    def next_number(kind: str) -> int:
+        counts[kind] += 1
+        return counts[kind]
+
+    # Renal ultrasound early in the history, for CKD G3b and worse.
+    if record.episodes and (record.ckd_stage in ("G3b", "G4", "G5") or record.has("haemodialysis")):
+        scan_day = after(record.episodes[0], 10, 60)
+        if scan_day is not None:
+            docs.append(
+                renal_ultrasound(Context(record, scan_day), rng, zone, next_number("imaging"))
+            )
+
+    # Heart failure: an echocardiogram, then the cardiologist's letter that quotes it.
+    if record.has("heart_failure") and record.episodes:
+        echo_day = after(record.episodes[min(1, len(record.episodes) - 1)], 5, 30)
+        if echo_day is not None:
+            echo = echocardiogram(Context(record, echo_day), rng, zone, next_number("imaging"))
+            docs.append(echo)
+            seen = echo_day + timedelta(days=rng.randint(14, 45))
+            if seen < as_of:
+                kind = "reduced" if echo.facts["reduced"] else "preserved"
+                docs.append(
+                    _letter(
+                        Context(record, seen),
+                        rng,
+                        zone,
+                        "Cardiology",
+                        f"Synthetic Heart Clinic {record.person.state}",
+                        "heart failure",
+                        f"Heart failure with {kind} ejection fraction, LVEF "
+                        f"{echo.facts['lvef']}% on echocardiogram of {_day(echo_day)}.",
+                        [
+                            "Continue current heart failure therapy; up-titrate as tolerated.",
+                            "Daily weights; contact the GP if weight rises more than 2 kg in "
+                            "3 days.",
+                            "EUC 1-2 weeks after any dose change.",
+                            "Review in cardiology clinic in 3 months.",
+                        ],
+                        next_number("letters"),
+                    )
+                )
+
+    # Nephrology once eGFR first falls below 30.
+    low_egfr = _first_below(record, "egfr", 30)
+    renal_day = after(low_egfr, 28, 70) if low_egfr is not None else None
+    if renal_day is not None:
+        taking = record.taking(renal_day)
+        recs = [
+            "Continue ACE inhibitor or ARB if potassium remains below 5.5 mmol/L."
+            if any(m.drug_class == "acei_arb" for m in taking)
+            else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
+        ]
+        if not any(m.drug_class == "sglt2_inhibitor" for m in taking):
+            recs.append(
+                "Suggest an SGLT2 inhibitor for kidney protection while eGFR is 20 or above."
+            )
+        recs += [
+            "EUC, FBC and uACR every 3 months.",
+            "Discussed kidney replacement therapy options; education session arranged.",
+            "Review in renal clinic in 3 months.",
+        ]
+        docs.append(
+            _letter(
+                Context(record, renal_day),
+                rng,
+                zone,
+                "Nephrology",
+                f"Synthetic Renal Clinic {record.person.state}",
+                "progressive chronic kidney disease",
+                "Progressive chronic kidney disease, most likely related to diabetes and/or "
+                "hypertension. No features to suggest a rapidly progressive process.",
+                recs,
+                next_number("letters"),
+            )
+        )
+
+    # Endocrinology once HbA1c first rises above 64 mmol/mol.
+    high_hba1c = _first_above(record, "hba1c_ifcc", 64) if record.has("type_2_diabetes") else None
+    diabetes_day = after(high_hba1c, 30, 90) if high_hba1c is not None else None
+    if diabetes_day is not None:
+        docs.append(
+            _letter(
+                Context(record, diabetes_day),
+                rng,
+                zone,
+                "Endocrinology",
+                f"Synthetic Diabetes Centre {record.person.state}",
+                "type 2 diabetes above target",
+                "Type 2 diabetes with HbA1c above target despite current therapy.",
+                [
+                    "Intensify glucose-lowering therapy; options discussed include a GLP-1 "
+                    "receptor agonist.",
+                    "Diabetes educator and dietitian review.",
+                    "HbA1c in 3 months; annual uACR, lipids and retinal screening.",
+                    "Review in diabetes clinic in 4 months.",
+                ],
+                next_number("letters"),
+            )
+        )
+
+    # The GP's chronic condition review after the latest routine results.
+    routine = [e for e in record.episodes if "routine monitoring" in e.reasons]
+    review_day = after(routine[-1], 3, 10) if routine else None
+    if review_day is not None:
+        docs.append(progress_note(Context(record, review_day), rng, zone))
+
+    return tuple(sorted(docs, key=lambda d: d.written))
+
+
+def as_facts(record: PatientRecord) -> list[dict[str, Any]]:
+    return [{"id": d.id, "kind": d.kind, "facts": d.facts} for d in record.documents]

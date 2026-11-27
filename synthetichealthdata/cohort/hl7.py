@@ -18,7 +18,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import date, datetime
 
-from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord, Result
+from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.physiology import ANALYTES
 
 LOINC = {
@@ -216,9 +216,111 @@ def encode_episode(record: PatientRecord, episode: Episode, laboratory_code: str
     return "\r".join(segments)
 
 
+IMAGING_SERVICES = {
+    "USKIDNEY": "Ultrasound kidneys and bladder",
+    "ECHO": "Transthoracic echocardiogram",
+}
+
+
+def encode_imaging(record: PatientRecord, doc: Document) -> str:
+    """An imaging report as ORU^R01: OBR-24 names the imaging section (RUS, CUS), and the
+    report text is formatted text in OBX, one paragraph per line, with no observation code."""
+    facts = doc.facts
+    filler = f"{doc.id}^SHDIMG"
+    procedure = f"{facts['procedure']}^{escape(IMAGING_SERVICES[facts['procedure']])}^L"
+    reporter = "^".join(
+        [
+            doc.author.provider_number,
+            escape(doc.author.family),
+            escape(doc.author.given),
+            "",
+            "",
+            "Dr",
+            "",
+            "",
+            "AUSHICPR",
+        ]
+    )
+    segments = [
+        "|".join(
+            [
+                "MSH",
+                "^~\\&",
+                SENDING_APPLICATION,
+                f"{escape(doc.author.practice)}^SHDIMG^L",
+                escape(record.gp.practice),
+                "",
+                ts(doc.written),
+                "",
+                "ORU^R01^ORU_R01",
+                doc.id,
+                "T",
+                MSH_VERSION,
+                "",
+                "",
+                "AL",
+                "NE",
+                "AUS",
+            ]
+        ),
+        _pid(record),
+        "|".join(["PV1", "1", "O"]),
+        "|".join(
+            [
+                "ORC",
+                "RE",
+                "",
+                filler,
+                "",
+                "CM",
+                "",
+                "",
+                "",
+                ts(doc.written),
+                "",
+                "",
+                _clinician(record.gp),
+            ]
+        ),
+        "|".join(
+            [
+                "OBR",
+                "1",
+                "",
+                filler,
+                procedure,
+                "",
+                "",
+                ts(doc.written),
+                *[""] * 8,
+                _clinician(record.gp),
+                *[""] * 4,
+                reporter,
+                ts(doc.written),
+                "",
+                facts["section"],
+                "F",
+            ]
+        ),
+    ]
+    for n, line in enumerate(doc.text.split("\n"), start=1):
+        segments.append(
+            "|".join(["OBX", str(n), "FT", "", "", escape(line), "", "", "", "", "", "F"])
+        )
+    segments.append(f"NTE|1|L|{escape(SYNTHETIC_NOTE)}")
+    return "\r".join(segments)
+
+
 def encode_feed(records: Iterable[PatientRecord]) -> str:
     """Every collection of every patient, in the order the laboratory would have sent them."""
-    messages = sorted(
-        ((e.issued, r, e) for r in records for e in r.episodes), key=lambda m: (m[0], m[2].id)
-    )
-    return "".join(encode_episode(r, e) + "\r" for _, r, e in messages)
+    records = list(records)
+    messages: list[tuple[datetime, str, str]] = [
+        (e.issued, e.id, encode_episode(r, e)) for r in records for e in r.episodes
+    ]
+    messages += [
+        (d.written, d.id, encode_imaging(r, d))
+        for r in records
+        for d in r.documents
+        if d.kind == "imaging_report"
+    ]
+    return "".join(m + "\r" for _, _, m in sorted(messages, key=lambda m: (m[0], m[1])))
