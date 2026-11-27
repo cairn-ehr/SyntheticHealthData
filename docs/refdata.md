@@ -67,12 +67,49 @@ The cache lives in the platform's user data directory: `~/.local/share/synthetic
 | Profile | Allows |
 |---|---|
 | `local` | Any source you have accepted, for use on your own machine |
-| `public` | Only sources whose terms allow onward redistribution and commercial use, with no share-alike: today `loinc` and `hl7au-fhir-test-data` |
+| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `loinc`, `hl7au-fhir-test-data` and `pbs-schedule-csv` |
 
-A corpus that used PBS item codes is therefore **local** until the Department confirms an open
-licence for the schedule (see open question 2 in the research report).
 `cloud_llm_refusals()` lists sources whose content must not be put into a prompt for a cloud
 model.
+
+## Permissions beyond the licence
+
+[`synthetichealthdata/refdata/permissions.toml`](../synthetichealthdata/refdata/permissions.toml)
+records permissions the project holds beyond a source's published licence. Each grant turns on
+named restriction flags for one source. It has one of two statuses:
+
+- `assumed`: requested in writing and not yet received;
+- `written`: received, with a reference.
+
+The PBS Schedule grant is **assumed** for now, on the maintainer's instruction. The maintainer
+held written permission to reuse PBS data for EasyGP, and written confirmation for this
+project has been requested.
+
+While a grant is assumed, every corpus that relies on it lists the fact under `cautions` in
+its manifest (`profiles.cautions()`), and `shd-refdata show` and `status` display it. When
+the letter arrives, set `status = "written"` and add its reference. If permission is refused,
+delete the grant: the source's own restrictions then apply again.
+
+## PBS codes in generated notes
+
+`synthetichealthdata.pbs` reads the cached schedule. `SyntheticHealthData.py` loads it when
+it is present and then does three things:
+
+- **It asks the model not to write codes.** The prompt says to name medicines and never write
+  PBS codes.
+- **It corrects code claims the model writes anyway.** `fix_pbs_codes()` finds "(PBS code:
+  73219)", "[PBS Code: X8AD]", "authority code 12345" and similar claims:
+  - an item code becomes the real code of the medicine named just before it, at the strength
+    given if there is one;
+  - an authority code becomes that medicine's streamlined authority code, matched to the
+    patient's condition;
+  - a claim with no listed medicine before it is removed. For example, losartan is not on the
+    PBS.
+- **It fills the `{pbs_authority}` placeholder** with a real streamlined code for a medicine
+  the note names (`authority_code_for()`).
+
+Each output directory gets a `corpus_manifest.json`. It lists the schedule used and any
+cautions.
 
 ## Adding a source
 
