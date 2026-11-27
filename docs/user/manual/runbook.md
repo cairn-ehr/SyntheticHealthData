@@ -124,12 +124,33 @@ Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology 
 | Nephrology letter | anyone whose eGFR falls below 30 | after the first such result |
 | Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result |
 
-About 8% of renal ultrasounds carry an **actionable incidental finding**, a solid renal
-lesion with a recommendation for CT. These are the "needle" cases for triage. Find them with:
+Imaging reports carry **planted findings**, the harder cases for triage:
+
+- **Actionable** findings unrelated to the request: a solid renal lesion, an abdominal aortic
+  aneurysm or hydronephrosis on renal ultrasound; an LV thrombus or severe aortic stenosis on
+  echo. About 10% of renal ultrasounds and 8% of echos have one.
+- About 40% of those are **buried**: stated in the findings, with a routine conclusion.
+- **Decoys** that sound alarming but are not: a simple Bosniak I cyst, a stable
+  angiomyolipoma, "no evidence of malignancy", a trivial pericardial effusion, "no
+  intracardiac thrombus", aortic sclerosis without stenosis.
+
+The facts sidecar records each one: what it is, whether it is actionable, and whether it is
+in the conclusion or only in the findings. It does not say what band the report should get.
+The list of findings, their wording and shares are in
+`synthetichealthdata/data/imaging_findings.toml`. List them all with:
 
 ```bash
-sqlite3 -readonly out/cohort1/cohort.sqlite 'SELECT document_id, incidental FROM incidental_finding'
+sqlite3 -readonly out/cohort1/cohort.sqlite 'SELECT document_id, key, actionable, placement FROM imaging_finding'
 ```
+
+or only the actionable ones, buried or not:
+
+```bash
+sqlite3 -readonly out/cohort1/cohort.sqlite "SELECT document_id, key FROM imaging_finding WHERE actionable AND placement = 'findings_only'"
+```
+
+ReportTriage reads these reports today but does not yet assess imaging text, so for now they
+test the reader and wait for an imaging assessor.
 
 ### Looking inside
 
@@ -267,6 +288,12 @@ states and territories gives up to eight queues. To look at the screen without a
 - **Conditions and medicines it has no use for.** Dyslipidaemia, statins, metformin, SGLT2
   inhibitors, beta blockers and calcium channel blockers are in the record; no rule asks
   about them.
+- **`context.jsonl`** (conditions and medicines). ReportTriage weighs trends from the feed
+  itself. A context reader for this file has not been written, so rules that need a known
+  condition or medicine (for example "on dialysis", "recently started spironolactone")
+  cannot use it yet.
+- **What imaging reports say.** ReportTriage reads imaging reports, with their text, but has
+  no imaging assessor yet, so a planted finding does not change a band.
 - **Letters and progress notes.** ReportTriage does not read correspondence from HL7 yet.
   They are in `documents.jsonl` and `documents/` for other uses.
 - **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`, because no
@@ -278,7 +305,8 @@ states and territories gives up to eight queues. To look at the screen without a
 The generator never assigns priority bands. In ReportTriage, the expected band for a case
 is a clinician's judgement, written independently of the rules. The facts sidecar in
 `documents.jsonl` and the record in `context.jsonl` give you what you need to label a case:
-conditions, medicine start dates, earlier results and incidental findings.
+conditions, medicine start dates, earlier results, and planted imaging findings with
+where each one sits in the report.
 
 ---
 
@@ -296,7 +324,7 @@ uv run python -m synthetichealthdata.cohort out/cohort2 --patients 100 --narrate
 ```
 
 **The model rewords only.** A rewrite is rejected, and the template text kept, if it drops
-or changes any number, adds a number, or leaves out a medicine, a problem or an incidental
+or changes any number, adds a number, or leaves out a medicine, a problem or a planted
 finding. Codes never pass through the model. Each document's facts record the outcome:
 
 ```bash

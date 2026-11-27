@@ -1,0 +1,144 @@
+# Findings planted in synthetic imaging reports, to make triage harder.
+#
+# Two kinds:
+# - actionable: a finding that needs follow-up, unrelated to why the study was asked for.
+#   A share of them are "buried": stated in the findings only, with a routine conclusion,
+#   as in a report where the line that matters is easy to miss.
+# - decoy: wording that sounds alarming to a keyword search ("lesion", "thrombus",
+#   "malignancy", "effusion") but is benign or a negative statement.
+#
+# The shares are knobs for making test data, not prevalence estimates. The wording, sizes
+# and measurements are illustrative and for clinical review like everything in the cohort;
+# no priority band is generated for any of them.
+#
+# Each finding:
+#   key         stable identifier, recorded in the facts
+#   finding     what it is, in a few words, recorded in the facts
+#   term        a word the text must keep (a rewrite that drops it is rejected)
+#   weight      relative chance among the eligible findings of its kind
+#   text        the line in the findings; placeholders {side}, {pole} and each param
+#   conclusion  the line in the conclusion (actionable: unless buried; decoy: sometimes)
+#   params      name = [low, high, decimals], drawn uniformly
+#   replaces    a base line (slot) the text replaces; the conclusion line of the same slot,
+#               if any, is dropped so the report does not contradict itself
+#   after       the base line it follows (default: the last)
+#   requires    state the study must show (renal: small, normal_size; echo: reduced,
+#               preserved, af, sinus)
+#   conflicts   keys of findings that cannot appear in the same report
+
+[shares]
+buried = 0.4                # of actionable findings, share stated in the findings only
+decoy_in_conclusion = 0.5   # of decoys with a conclusion line, share that repeat it there
+
+[renal_us]
+actionable = 0.10           # share of renal ultrasounds with an actionable finding
+decoy = 0.30                # share with a decoy
+
+[[renal_us.actionable_findings]]
+key = "solid_renal_lesion"
+finding = "solid renal lesion"
+term = "lesion"
+weight = 0.5
+after = "echogenicity"
+params = { size_cm = [1.8, 3.5, 1] }
+text = "A {size_cm} cm solid hypoechoic lesion arises from the {pole} pole of the {side} kidney, with internal vascularity."
+conclusion = "Indeterminate solid {side} renal lesion ({size_cm} cm). Further characterisation with contrast-enhanced CT is recommended."
+
+[[renal_us.actionable_findings]]
+key = "abdominal_aortic_aneurysm"
+finding = "abdominal aortic aneurysm"
+term = "aneurysm"
+weight = 0.25
+after = "bladder"
+params = { diameter_cm = [5.0, 6.4, 1] }
+text = "Incidental note is made of an infrarenal abdominal aortic aneurysm, {diameter_cm} cm in maximum diameter."
+conclusion = "Infrarenal abdominal aortic aneurysm, {diameter_cm} cm. Referral to a vascular surgeon is recommended."
+
+[[renal_us.actionable_findings]]
+key = "hydronephrosis"
+finding = "hydronephrosis"
+term = "hydronephrosis"
+weight = 0.25
+replaces = "collecting_system"
+text = "Moderate {side} hydronephrosis, with dilated calyces and renal pelvis. The {side} ureter is not visualised. No calculi seen."
+conclusion = "Moderate {side} hydronephrosis. Assessment for a cause of obstruction is recommended."
+
+[[renal_us.decoys]]
+key = "simple_renal_cyst"
+finding = "simple renal cyst"
+term = "cyst"
+weight = 0.45
+after = "echogenicity"
+params = { size_cm = [1.0, 4.5, 1] }
+text = "A {size_cm} cm anechoic, thin-walled cyst at the {pole} pole of the {side} kidney, with posterior acoustic enhancement and no septation, solid component or vascularity (Bosniak I)."
+conclusion = "Simple {side} renal cyst (Bosniak I). No follow-up is required."
+
+[[renal_us.decoys]]
+key = "stable_angiomyolipoma"
+finding = "stable angiomyolipoma"
+term = "angiomyolipoma"
+weight = 0.25
+after = "echogenicity"
+params = { size_cm = [0.6, 1.4, 1] }
+text = "A {size_cm} cm well-defined echogenic lesion in the {pole} pole of the {side} kidney, unchanged from the previous ultrasound (report provided by the patient), in keeping with a small angiomyolipoma."
+conclusion = "Small stable {side} angiomyolipoma."
+conflicts = ["solid_renal_lesion"]
+
+[[renal_us.decoys]]
+key = "no_malignancy"
+finding = "negative statement: no renal mass"
+term = "malignancy"
+weight = 0.30
+after = "collecting_system"
+text = "No solid renal mass. No sonographic evidence of malignancy."
+conflicts = ["solid_renal_lesion"]
+
+[echo]
+actionable = 0.08           # share of echocardiograms with an actionable finding
+decoy = 0.30
+
+[[echo.actionable_findings]]
+key = "lv_thrombus"
+finding = "left ventricular thrombus"
+term = "thrombus"
+weight = 0.4
+after = "lv"
+requires = ["reduced"]
+params = { size_cm = [1.0, 2.4, 1] }
+text = "A {size_cm} cm echodense mass is seen at the akinetic left ventricular apex, in keeping with thrombus."
+conclusion = "Left ventricular apical thrombus ({size_cm} cm). Anticoagulation should be considered; please discuss with the treating cardiologist."
+
+[[echo.actionable_findings]]
+key = "severe_aortic_stenosis"
+finding = "severe aortic stenosis"
+term = "stenosis"
+weight = 0.6
+replaces = "valves"
+params = { peak_velocity_m_s = [4.1, 4.9, 1], mean_gradient_mmhg = [41, 62, 0], valve_area_cm2 = [0.6, 0.95, 2] }
+text = "Valves: mild mitral regurgitation. The aortic valve is heavily calcified with restricted opening, in keeping with severe stenosis: peak velocity {peak_velocity_m_s} m/s, mean gradient {mean_gradient_mmhg} mmHg, valve area {valve_area_cm2} cm²."
+conclusion = "Severe aortic stenosis. Referral for consideration of aortic valve intervention is recommended."
+
+[[echo.decoys]]
+key = "trivial_pericardial_effusion"
+finding = "trivial pericardial effusion"
+term = "effusion"
+weight = 0.4
+text = "Pericardium: trivial pericardial effusion, without haemodynamic significance."
+
+[[echo.decoys]]
+key = "no_thrombus"
+finding = "negative statement: no thrombus"
+term = "thrombus"
+weight = 0.35
+after = "lv"
+text = "No intracardiac thrombus is seen."
+conflicts = ["lv_thrombus"]
+
+[[echo.decoys]]
+key = "aortic_sclerosis"
+finding = "aortic sclerosis without stenosis"
+term = "sclerosis"
+weight = 0.25
+replaces = "valves"
+text = "Valves: mild mitral regurgitation. The aortic valve is mildly thickened and calcified (aortic sclerosis), with normal leaflet opening and no stenosis."
+conflicts = ["severe_aortic_stenosis"]

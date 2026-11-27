@@ -132,6 +132,18 @@ def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
     }
 
 
+def planted_counts(records: list[PatientRecord]) -> dict[str, int]:
+    """Planted imaging findings: actionable (of which buried) and decoys."""
+    planted = [f for r in records for d in r.documents for f in d.facts.get("findings", [])]
+    return {
+        "actionable": sum(1 for f in planted if f["actionable"]),
+        "actionable_buried": sum(
+            1 for f in planted if f["actionable"] and f["placement"] == "findings_only"
+        ),
+        "decoys": sum(1 for f in planted if f["decoy"]),
+    }
+
+
 def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     folder = out / "documents"
@@ -166,6 +178,7 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
         "incidental_findings": sum(
             1 for r in records for d in r.documents if d.facts.get("incidental")
         ),
+        "imaging_findings": planted_counts(records),
         "files": {
             "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
             "context.jsonl": "one line per patient: conditions, medicines and collections",

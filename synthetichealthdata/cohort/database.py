@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 1
+FORMAT = 2
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """
@@ -34,6 +34,7 @@ CREATE TABLE manifest (
     reports INTEGER NOT NULL,
     documents TEXT NOT NULL,
     incidental_findings INTEGER NOT NULL,
+    imaging_findings TEXT NOT NULL,
     files TEXT NOT NULL,
     labels TEXT NOT NULL,
     parameters TEXT NOT NULL,
@@ -174,6 +175,15 @@ CREATE VIEW incidental_finding AS
            json_extract(facts, '$.incidental') AS incidental
     FROM document WHERE json_extract(facts, '$.incidental') IS NOT NULL
     ORDER BY written, id;
+CREATE VIEW imaging_finding AS
+    SELECT d.id AS document_id, d.patient_id, d.title, d.written,
+           json_extract(f.value, '$.key') AS key,
+           json_extract(f.value, '$.finding') AS finding,
+           json_extract(f.value, '$.actionable') AS actionable,
+           json_extract(f.value, '$.placement') AS placement,
+           f.value AS details
+    FROM document d, json_each(d.facts, '$.findings') f
+    ORDER BY d.written, d.id, f.key;
 CREATE VIEW gp AS
     SELECT cl.id AS clinician_id, cl.provider_number, cl.given, cl.family, cl.practice, cl.hpii,
            count(*) AS patients
@@ -241,8 +251,8 @@ def write_database(records: list[PatientRecord], manifest: dict[str, Any], path:
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
                 ":provenance, :spec, :patients, :collections, :reports, :documents, "
-                ":incidental_findings, :files, :labels, :parameters, :medicines, :cautions, "
-                ":notices, :content_digest)",
+                ":incidental_findings, :imaging_findings, :files, :labels, :parameters, "
+                ":medicines, :cautions, :notices, :content_digest)",
                 {
                     **{
                         k: _json(v) if isinstance(v, dict | list) else v
