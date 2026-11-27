@@ -1,0 +1,170 @@
+from __future__ import annotations
+
+import random
+from collections import Counter
+from pathlib import Path
+
+import pytest
+
+from synthetichealthdata.cohort.calibrate import (
+    BANDS,
+    MEASURES,
+    NHMS_COLUMNS,
+    NHS_COLUMNS,
+    nhms_rows,
+    nhs_rows,
+    prevalence,
+    render,
+)
+from synthetichealthdata.cohort.export import parameter_provenance
+from synthetichealthdata.cohort.simulate import CHRONIC, calibration, draw_conditions, marginal
+
+openpyxl = pytest.importorskip("openpyxl")
+
+NHS_AGES = [
+    "0–14",
+    "15–24",
+    "25–34",
+    "35–44",
+    "45–54",
+    "55–64",
+    "65 years and over",
+    "15–44",
+    "25–44",
+    "45–64",
+    "65–74",
+    "75 years and over",
+]
+NHMS_AGES = [
+    "12–17",
+    "18–24",
+    "25–34",
+    "35–44",
+    "45–54",
+    "55–64",
+    "65–74",
+    "75 years and over",
+    "18–29",
+    "30–44",
+    "45–64",
+    "65 years and over",
+]
+
+
+def nhs_book(tmp_path: Path) -> object:
+    wb = openpyxl.Workbook()
+    for title, footnote, total in (
+        ("Table 3.5_Estimates Males", "(o)", "Total males, all ages(y)"),
+        ("Table 3.9_Estimates Females", "(o)", "Total females, all ages(y)"),
+    ):
+        ws = wb.create_sheet(title)
+        ws.append(["Australian Bureau of Statistics"])
+        ws.append(["National Health Survey, 2022 — Australia"])
+        ws.append([None, *NHS_AGES])
+        ws.append([f"Hypertension{footnote}", *[0] * 7, 30, 0, 200, 300, 400])
+        ws.append([total, *[0] * 7, 1000, 0, 1000, 1000, 1000])
+    path = tmp_path / "nhs.xlsx"
+    wb.save(path)
+    return openpyxl.load_workbook(path, read_only=True, data_only=True)
+
+
+def nhms_book(tmp_path: Path) -> object:
+    wb = openpyxl.Workbook()
+    ws = wb.create_sheet("Table 3.1_Estimates")
+    ws.append(["Table 3.1 Chronic disease biomarkers, by age and sex — 2022–24"])
+    ws.append([None, *NHMS_AGES])
+    for block, abnormal in (("Persons(b)", 9), ("Males", 4), ("Females", 5)):
+        ws.append([block])
+        ws.append(["eGFR"])
+        ws.append(
+            [
+                "Abnormal (<60 mL/min/1.73 m²)",
+                "na",
+                0,
+                "#1.0",
+                3,
+                0,
+                0,
+                20,
+                abnormal * 10,
+                0,
+                0,
+                10,
+                0,
+            ]
+        )
+        ws.append(
+            ["Total blood test results(c)", "na", 100, 100, 100, 0, 0, 100, 100, 0, 0, 100, 0]
+        )
+    path = tmp_path / "nhms.xlsx"
+    wb.save(path)
+    return openpyxl.load_workbook(path, read_only=True, data_only=True)
+
+
+def test_nhs_bands_ignore_footnotes_and_use_each_sheets_total(tmp_path: Path) -> None:
+    book = nhs_book(tmp_path)
+    m = next(x for x in MEASURES if x.concept == "hypertension")
+    assert prevalence(nhs_rows(book, "male"), m) == [0.03, 0.2, 0.3, 0.4]
+
+
+def test_nhms_bands_sum_estimates_across_age_groups(tmp_path: Path) -> None:
+    book = nhms_book(tmp_path)
+    m = next(x for x in MEASURES if x.concept == "ckd")
+    # 18-44 is 18-24, 25-34 and 35-44 summed: (0 + 1 + 3) / 300.
+    assert prevalence(nhms_rows(book, "female"), m) == [round(4 / 300, 4), 0.1, 0.2, 0.5]
+    assert prevalence(nhms_rows(book, "male"), m)[3] == 0.4
+
+
+def test_band_columns_cover_every_band() -> None:
+    assert set(NHS_COLUMNS) == set(NHMS_COLUMNS) == set(BANDS)
+
+
+def test_committed_calibration_is_complete_and_plausible() -> None:
+    found = calibration()
+    assert set(found) == {
+        "hypertension",
+        "type_2_diabetes",
+        "dyslipidaemia",
+        "heart_failure",
+        "ckd",
+    }
+    for concept, entry in found.items():
+        for sex in ("female", "male"):
+            values = entry[sex]
+            assert len(values) == 4 and all(0 <= v < 0.6 for v in values)
+            assert values[3] >= values[0], f"{concept} should be commoner in old age"
+    assert parameter_provenance()["atrial_fibrillation"].startswith("illustrative")
+    assert parameter_provenance()["ckd"].startswith("abs-nhms-2022-24")
+
+
+def test_render_round_trips(tmp_path: Path) -> None:
+    import tomllib
+
+    result = {
+        "ckd": {
+            "source": "abs-nhms-2022-24",
+            "release": "2022-24",
+            "table": "T",
+            "measure": "m",
+            "row": "r",
+            "columns": {b: ["x"] for b in BANDS},
+            "female": [0.0, 0.03, 0.12, 0.32],
+            "male": [0.005, 0.02, 0.12, 0.29],
+        }
+    }
+    parsed = tomllib.loads(render(result, __import__("datetime").date(2026, 11, 27)))
+    assert parsed["conditions"]["ckd"]["male"] == [0.005, 0.02, 0.12, 0.29]
+
+
+def test_simulated_prevalence_matches_the_calibration() -> None:
+    rng = random.Random(11)
+    n = 20000
+    for sex in ("female", "male"):
+        for age, band in ((70, 2), (82, 3)):
+            seen: Counter[str] = Counter()
+            for _ in range(n):
+                has, _ = draw_conditions(rng, age, sex)
+                seen.update(k for k in CHRONIC if has.get(k))
+            for concept in CHRONIC:
+                target = marginal(concept, sex, band)
+                assert seen[concept] / n == pytest.approx(target, abs=0.015), (concept, sex, age)

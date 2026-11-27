@@ -56,6 +56,8 @@ scripts, pass `--accept-licence SOURCE` once you have read the terms with `show`
 | `spia-fhir-bundle-stu3` | RCPA SPIA, FHIR STU3 bundle (the feed's only SPIA release, from 2019) | NCTS syndication | as above |
 | `loinc` | Full LOINC release | `shd-refdata import loinc Loinc_2.81.zip` after downloading from loinc.org | A loinc.org account |
 | `hl7au-fhir-test-data` | HL7 AU FHIR conformance fixtures (CC0) | GitHub archive of the current commit | Nothing |
+| `abs-nhs-2022` | ABS National Health Survey 2022, Table 3 (CC BY 4.0) | Download from abs.gov.au | Nothing |
+| `abs-nhms-2022-24` | ABS National Health Measures Survey 2022–24, Table 3 (CC BY 4.0) | Download from abs.gov.au | Nothing |
 
 Create NCTS client credentials in your NCTS account (Clients section). `NCTS_TOKEN_URL`
 overrides the token endpoint if the Agency moves it.
@@ -67,7 +69,7 @@ The cache lives in the platform's user data directory: `~/.local/share/synthetic
 | Profile | Allows |
 |---|---|
 | `local` | Any source you have accepted, for use on your own machine |
-| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `hl7au-fhir-test-data` and `pbs-schedule-csv` |
+| `public` | Only sources whose terms, together with any permission the project holds, allow onward redistribution and commercial use, with no share-alike. Today: `hl7au-fhir-test-data`, `abs-nhs-2022`, `abs-nhms-2022-24` and `pbs-schedule-csv` |
 
 `cloud_llm_refusals()` lists sources whose content must not be put into a prompt for a cloud
 model.
