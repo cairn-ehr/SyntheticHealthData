@@ -10,3 +10,5 @@ __pycache__/
 .ruff_cache/
 # Licensed reference data must never be committed; shd-refdata keeps it outside the repository.
 refdata-cache/
+# Generated synthetic cohorts (see docs/user/manual/runbook.md)
+out/

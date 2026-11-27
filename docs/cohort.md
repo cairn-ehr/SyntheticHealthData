@@ -1,5 +1,7 @@
 # Synthetic general-practice cohort
 
+To run it, and to feed it to ReportTriage, see the [runbook](user/manual/runbook.md).
+
 `synthetichealthdata.cohort` draws a cohort of synthetic adult patients. Each patient has
 one record:
 - chronic conditions with onset dates;
