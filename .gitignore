@@ -1,3 +1,11 @@
 /.DS_Store
 # too large for GitHub (>100MB)
 synthetic_demographics.sqlite3*
+# Python tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Licensed reference data must never be committed; shd-refdata keeps it outside the repository.
+refdata-cache/

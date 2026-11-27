@@ -1,0 +1,92 @@
+# Licence-gated reference data (`shd-refdata`)
+
+Most Australian reference data that synthetic records need cannot be bundled with this AGPL
+project: the PBS Schedule, SNOMED CT-AU and AMT, RCPA SPIA and the full LOINC release. Their
+licences forbid redistribution, but they do not forbid use. `shd-refdata` gets them onto your
+machine without the repository ever redistributing them. It works in four steps:
+
+1. It shows you the **licensor's own terms**: the PBS copyright page, or the rights statement
+   the NCTS feed publishes for each release. It then shows our summary and what the terms mean
+   for anything generated from the data.
+2. It records your acceptance against a SHA-256 of that exact wording. If the licensor changes
+   the wording, you are asked again. There is no blanket `--yes`. A non-interactive acceptance
+   must name the source: `--accept-licence pbs-schedule-csv`.
+3. It downloads into a per-user directory outside any repository and verifies the licensor's
+   published SHA-256 where there is one. It refuses to keep its cache inside a git work tree.
+4. It writes a manifest for each release recording the source's restrictions. Before writing
+   a corpus, a generator calls `synthetichealthdata.refdata.require(sources_used,
+   Profile.PUBLIC, ...)`, and that fails closed on anything that may not be published.
+
+Accepting terms in this tool does not grant you a licence. For sources whose licensor runs an
+account system (NCTS, loinc.org), you register and accept there. The tool then uses your own
+credentials, and the project never ships or shares any.
+
+## Install and use
+
+```bash
+uv sync
+```
+
+```bash
+uv run shd-refdata list
+```
+
+```bash
+uv run shd-refdata show pbs-schedule-csv
+```
+
+```bash
+uv run shd-refdata fetch pbs-schedule-csv
+```
+
+```bash
+uv run shd-refdata status
+```
+
+On a terminal, `fetch` and `accept` show the terms and ask you to type the source id. In
+scripts, pass `--accept-licence SOURCE` once you have read the terms with `show`.
+
+| Source id | What | How | Needs |
+|---|---|---|---|
+| `pbs-schedule-csv` | PBS Schedule, monthly "PBS API CSV files" bundle (about 5 MB) | Download from pbs.gov.au | Nothing beyond acceptance |
+| `snomed-ct-au-rf2-snapshot` | SNOMED CT-AU RF2 snapshot, including AMT (about 400 MB) | NCTS syndication | `NCTS_CLIENT_ID`, `NCTS_CLIENT_SECRET` |
+| `amt-tsv` | AMT release as TSV (about 24 MB) | NCTS syndication | as above |
+| `sctau-refset-bundle` | SNOMED CT-AU reference sets, FHIR bundle | NCTS syndication | as above |
+| `ncts-fhir-bundle-r4` | NCTS value sets, code systems and concept maps, FHIR R4 | NCTS syndication | as above |
+| `spia-fhir-bundle-stu3` | RCPA SPIA, FHIR STU3 bundle (the feed's only SPIA release, from 2019) | NCTS syndication | as above |
+| `loinc` | Full LOINC release | `shd-refdata import loinc Loinc_2.81.zip` after downloading from loinc.org | A loinc.org account |
+| `hl7au-fhir-test-data` | HL7 AU FHIR conformance fixtures (CC0) | GitHub archive of the current commit | Nothing |
+
+Create NCTS client credentials in your NCTS account (Clients section). `NCTS_TOKEN_URL`
+overrides the token endpoint if the Agency moves it.
+
+The cache lives in the platform's user data directory: `~/.local/share/synthetichealthdata/refdata` on Linux, `~/Library/Application Support/...` on macOS, `%LOCALAPPDATA%\...` on Windows. Set `SHD_REFDATA_HOME` to put it elsewhere. `shd-refdata where` prints it.
+
+## Output profiles
+
+| Profile | Allows |
+|---|---|
+| `local` | Any source you have accepted, for use on your own machine |
+| `public` | Only sources whose terms allow onward redistribution and commercial use, with no share-alike: today `loinc` and `hl7au-fhir-test-data` |
+
+A corpus that used PBS item codes is therefore **local** until the Department confirms an open
+licence for the schedule (see open question 2 in the research report).
+`cloud_llm_refusals()` lists sources whose content must not be put into a prompt for a cloud
+model.
+
+## Adding a source
+
+Subclass `synthetichealthdata.refdata.spec.Source` and add it to `all_sources()`. A source
+needs four things:
+
+- the licence, with the licensor's URL;
+- `licence_text()`, which returns the licensor's own words, or raises
+  `LicenceTextUnavailable` rather than guessing;
+- the restriction flags, set to `False` wherever there is doubt;
+- `discover()`, `fetch()` and `check()`, or `import_version()` for an import-only source.
+
+Tests use a fake transport and never touch the network. The live checks are marked `network`:
+
+```bash
+uv run pytest -m network
+```
