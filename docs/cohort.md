@@ -69,7 +69,9 @@ Each line records what the health record knows about a patient, in addition to t
   - INR runs at about 2.5 on warfarin.
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
   - HbA1c in diabetes starts from an untreated level and falls with metformin and SGLT2
-    inhibitors. Well-controlled patients below 42 mmol/mol occur, as they do in Australian
+    inhibitors. The untreated level is tuned so that about half of diabetic patients are at
+    or below 53 mmol/mol (7.0%), matching ABS NHMS 2022–24 Table 15.3 (50.9% of people with
+    known diabetes). Well-controlled patients below 42 mmol/mol occur, as they do in Australian
     practice with intensive treatment, and so does poor control. Reports give both units, %
     first then mmol/mol, because most Australian reports still lead with %. NGSP % is derived
     by the IFCC-NGSP master equation.

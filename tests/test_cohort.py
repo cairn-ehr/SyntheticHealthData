@@ -209,9 +209,11 @@ def test_every_result_is_coded() -> None:
     assert not set(LOINC) & set(LOCAL_CODES)
 
 
-def test_diabetic_control_spans_well_and_poorly_controlled() -> None:
+def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
+    from synthetichealthdata.cohort.simulate import parameters
+
     latest = []
-    for r in draw_cohort(CohortSpec(seed=3, patients=400)):
+    for r in draw_cohort(CohortSpec(seed=3, patients=600)):
         if not r.has("type_2_diabetes"):
             continue
         values = [
@@ -223,5 +225,7 @@ def test_diabetic_control_spans_well_and_poorly_controlled() -> None:
         ]
         if values:
             latest.append(values[-1])
+    target = parameters()["hba1c"]["target_share_at_or_below_53"]
+    assert sum(v <= 53 for v in latest) / len(latest) == pytest.approx(target, abs=0.08)
     assert any(v < 42 for v in latest), "well-controlled treated diabetes should occur"
     assert any(v > 64 for v in latest), "poorly controlled diabetes should occur"

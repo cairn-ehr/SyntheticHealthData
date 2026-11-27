@@ -191,7 +191,10 @@ def draw_chemistry(
     ckd_stage: str | None,
     diabetic: bool,
     dyslipidaemic: bool,
+    diabetic_hba1c: tuple[float, float] = (59.0, 10.0),
+    diabetic_range: tuple[float, float] = (48.0, 100.0),
 ) -> Chemistry:
+    """diabetic_hba1c is the (mean, sd) of untreated diabetic HbA1c, from cohort.toml."""
     male = sex == "male"
     tc = rng.gauss(5.2 + (0.3 if age >= 45 else 0.0), 0.8) + (1.1 if dyslipidaemic else 0.0)
     uacr_median = {"G3a": 3.0, "G3b": 5.0, "G4": 15.0, "G5": 40.0}.get(ckd_stage or "", 0.8)
@@ -208,7 +211,11 @@ def draw_chemistry(
         cholesterol=max(3.0, tc),
         hdl=max(0.6, rng.gauss(1.25 if male else 1.55, 0.3)),
         triglycerides=rng.lognormvariate(math.log(1.3 * (1.3 if diabetic else 1.0)), 0.4),
-        hba1c=(min(95.0, max(48.0, rng.gauss(66, 10))) if diabetic else rng.gauss(36, 2.5)),
+        hba1c=(
+            min(diabetic_range[1], max(diabetic_range[0], rng.gauss(*diabetic_hba1c)))
+            if diabetic
+            else rng.gauss(36, 2.5)
+        ),
         uacr=rng.lognormvariate(math.log(uacr_median), 0.6),
     )
 
