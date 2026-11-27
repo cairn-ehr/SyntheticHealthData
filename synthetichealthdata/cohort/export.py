@@ -10,7 +10,7 @@ from typing import Any
 
 from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
 from synthetichealthdata.cohort.model import PatientRecord
-from synthetichealthdata.cohort.simulate import CohortSpec
+from synthetichealthdata.cohort.simulate import CHRONIC, CohortSpec, calibration
 
 ICD11_ENTITY = "http://id.who.int/icd/entity"
 DRUGREF = "drugref-moiety"
@@ -80,6 +80,19 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
     }
 
 
+def parameter_provenance() -> dict[str, str]:
+    """Where each condition's prevalence came from: an ABS table, or the illustrative values."""
+    calibrated = calibration()
+    return {
+        concept: (
+            f"{calibrated[concept]['source']} ({calibrated[concept]['measure']})"
+            if concept in calibrated
+            else "illustrative (synthetichealthdata/data/cohort.toml)"
+        )
+        for concept in CHRONIC
+    }
+
+
 def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> dict[str, Any]:
     out.mkdir(parents=True, exist_ok=True)
     (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
@@ -102,8 +115,17 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
             "context.jsonl": "one line per patient: conditions, medicines and collections",
         },
         "labels": "none: expected priority bands are clinical judgements and are not generated",
-        "parameters": "illustrative, from synthetichealthdata/data/cohort.toml; not yet calibrated",
+        "parameters": parameter_provenance(),
         "notices": [
+            *(
+                [
+                    "Condition prevalence derived from Australian Bureau of Statistics, "
+                    "National Health Survey 2022 and National Health Measures Survey 2022-24, "
+                    "licensed under CC BY 4.0."
+                ]
+                if calibration()
+                else []
+            ),
             "Contains LOINC codes (" + ", ".join(sorted(LOINC.values())) + "). LOINC is "
             "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
             "cost under the license at http://loinc.org/license.",

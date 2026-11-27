@@ -6,6 +6,11 @@
 # 2022-24 data cubes, BEACH and PBS statistics (see reports/, "Australian aggregates
 # calibrate the patient state").
 #
+# CALIBRATED PREVALENCE: where synthetichealthdata/data/cohort_calibration.toml (generated from
+# ABS NHS 2022 and NHMS 2022-24 by `python -m synthetichealthdata.cohort.calibrate`) has a
+# condition, its sex- and age-specific figures replace the "prevalence" below, which then
+# serves only as a fallback. Today only atrial fibrillation uses its illustrative figures.
+#
 # Concept keys and their ICD-11 Foundation entity codes are ReportTriage's
 # (report_triage/data/terminology_au_seed.toml), so its terminology maps them unchanged.
 

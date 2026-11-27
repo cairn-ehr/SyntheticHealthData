@@ -71,13 +71,59 @@ Each line records what the health record knows about a patient, in addition to t
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
 
-Every parameter is in [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml).
-They are **illustrative**: plausible, not calibrated. They will be replaced from the ABS NHS
-2022 and NHMS 2022–24 data cubes, BEACH and PBS statistics.
+### Calibration
+
+Condition prevalence by sex and age band is calibrated from ABS data (CC BY 4.0):
+
+| Condition | Source | Measure |
+|---|---|---|
+| Hypertension | National Health Survey 2022, Table 3 | self-reported |
+| Diabetes | National Health Survey 2022, Table 3 | self-reported, type 1 and 2 together |
+| Dyslipidaemia | National Health Survey 2022, Table 3 | self-reported high cholesterol |
+| Heart failure | National Health Survey 2022, Table 3 | self-reported |
+| CKD (G3a and worse) | National Health Measures Survey 2022–24, Table 3 | measured eGFR < 60 |
+| Atrial fibrillation | none (in neither table on its own) | illustrative |
+
+Diagnosed conditions use self-report, which is what a GP record holds. CKD uses measured
+eGFR, because the cohort defines CKD by eGFR and self-report misses most of it.
+
+```bash
+uv sync --extra calibrate
+```
+
+```bash
+uv run shd-refdata fetch abs-nhs-2022
+```
+
+```bash
+uv run shd-refdata fetch abs-nhms-2022-24
+```
+
+```bash
+uv run python -m synthetichealthdata.cohort.calibrate
+```
+
+The last command writes [`synthetichealthdata/data/cohort_calibration.toml`](../synthetichealthdata/data/cohort_calibration.toml).
+Each figure there is rebuilt from the ABS estimates ('000s): it sums the ABS age groups that
+make up each cohort band and divides by their population, rather than averaging
+proportions. The file records the table, row and columns behind every number.
+
+Conditions also make each other more likely: CKD with diabetes and hypertension, heart
+failure with AF. To keep each condition's overall prevalence at the ABS figure, its base
+rate is divided by the mean of its multiplier. A test checks that the simulated prevalence
+matches the calibration in every sex and age band.
+
+The cohort's `chronic_share` (80% by default) then draws mostly from people with at least one
+condition, as a practice's monitored patients are, so a cohort is deliberately richer in
+disease than the population.
+
+The other parameters (prescribing, effect sizes, monitoring intervals, AF prevalence) are in
+[`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are
+still **illustrative**. BEACH and PBS statistics are the next sources for them.
 
 ## Checked against ReportTriage
 
-A 300-patient cohort (seed 1) read by ReportTriage's own survey
+A 300-patient cohort (seed 1, before calibration) read by ReportTriage's own survey
 (`uv run python -m report_triage.survey OUT --timezone Australia/Brisbane`, run from the
 ReportTriage repository):
 
@@ -88,6 +134,9 @@ ReportTriage repository):
 - **Promotions:** 2.7% of reports are IMMEDIATE on the value alone and 1.4% once each
   patient's earlier results from the feed are considered (SOON: 4.4% and 3.5%). ReportTriage's
   survey of a real laboratory feed found about 3% promoted.
+- **After calibration (seed 1, 300 patients):** 1,627 messages read, none rejected, and every
+  result LOINC-coded. 2.0% of reports are IMMEDIATE on the value alone and 1.0% with history
+  (SOON: 4.9% and 3.0%).
 
 ## What it does not do yet
 
@@ -98,4 +147,4 @@ ReportTriage repository):
 - **No imaging reports, specialist letters or progress notes yet.** These will be rendered
   from the same record.
 - **Medicines are never stopped, and conditions never develop during the history.**
-- **The parameters are not yet calibrated.**
+- **Prescribing, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.**
