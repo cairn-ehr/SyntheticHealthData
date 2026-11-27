@@ -273,9 +273,10 @@ class SyntheticHealthData:
         #remove all the bits between <think>.. </think> tags from the response from reasoning models:
         response = re.sub(r'<think>.*?</think>', '', response, flags=re.DOTALL)
         if self.pbs is not None:
-            response, _ = fix_pbs_codes(response, self.pbs, data.get('condition'))
+            condition = condition_text(data.get('condition'))
+            response, _ = fix_pbs_codes(response, self.pbs, condition)
             if '{pbs_authority}' in response:
-                data['pbs_authority'] = authority_code_for(response, self.pbs, data.get('condition'))
+                data['pbs_authority'] = authority_code_for(response, self.pbs, condition)
         note, annotation= self.annotate_template(template=response, data=data) 
         return(response, note, annotation)
     
@@ -434,6 +435,13 @@ class LabtestReport(SyntheticHealthData):
         Investigation results do NOT count as identifoers and do NOT have to be masked.
         Answer with ONLY the report, no additional information, no additional comments."""
         return(prompt)
+
+
+def condition_text(condition) -> str | None:
+    """The diagnosis as words. MedicalData.random_diagnosis() returns a dict (code, issue, domain)."""
+    if isinstance(condition, dict):
+        condition = condition.get('issue')
+    return str(condition).strip('"') if condition else None
 
 
 def make_filename(output_dir, num, ext):
