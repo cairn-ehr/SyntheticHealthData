@@ -77,7 +77,7 @@ def run(args: argparse.Namespace) -> int:
         print(rd.store.home)
     elif args.command == "show":
         source, text = rd.licence_text(args.source)
-        print(describe(source, text))
+        print(describe(source, text, rd.grants.get(source.id)))
         current = rd.ledger.is_current(source, text)
         print(f"\nAccepted: {'yes, these exact terms' if current else 'no'}")
     elif args.command == "accept":
@@ -120,7 +120,9 @@ def status(rd: Refdata) -> None:
         print(f"  cached:   {latest.version + ' at ' + str(latest.path) if latest else 'nothing'}")
         public = "yes" if not violations([s.id], Profile.PUBLIC, known) else "no"
         print(f"  usable in a public corpus: {public}")
-        for line in restriction_lines(s.restrictions):
+        if grant := rd.grants.get(s.id):
+            print(f"  project permission: {grant.status.value}, from {grant.grantor}")
+        for line in restriction_lines(known[s.id]):
             print(f"    {line}")
 
 

@@ -164,18 +164,23 @@ class NctsSource(Source):
     notes: str = ""
     auth: AuthKind = AuthKind.ENV_CREDENTIALS
     credential_env: tuple[str, ...] = (CLIENT_ID_ENV, CLIENT_SECRET_ENV)
+    importable: bool = True
     _feed: list[FeedEntry] | None = field(default=None, repr=False)
     _token: _Token = field(default_factory=_Token, repr=False)
 
-    def latest_entry(self, http: HttpClient) -> FeedEntry:
+    def entries(self, http: HttpClient) -> list[FeedEntry]:
+        """Every release of this kind that the feed lists."""
         if self._feed is None:
             http.limit(urlsplit(FEED_URL).netloc, 1.0)
             self._feed = parse_feed(http.get_bytes(FEED_URL))
-        matching = [
+        return [
             e
             for e in self._feed
             if e.category == self.category and e.content_item == self.content_item
         ]
+
+    def latest_entry(self, http: HttpClient) -> FeedEntry:
+        matching = self.entries(http)
         if not matching:
             raise FetchFailed(
                 f"the NCTS feed lists no {self.category} release of {self.content_item}"
@@ -212,6 +217,20 @@ class NctsSource(Source):
             dest,
             expected_sha256=artefact.sha256,
             headers={"Authorization": f"Bearer {token}"},
+        )
+
+    def identify(self, http: HttpClient, path: Path, sha256: str, version: str | None) -> str:
+        """Match a file the user downloaded with their own NCTS account to a feed release."""
+        for entry in self.entries(http):
+            if entry.sha256 and entry.sha256.lower() == sha256.lower():
+                if version and version != entry.release:
+                    raise ValueError(f"{path.name} is the {entry.release} release, not {version}")
+                return entry.release
+        if version:
+            return version
+        raise ValueError(
+            f"{path.name} does not match the SHA-256 of any {self.category} release the NCTS "
+            "feed lists (it keeps about six months). Give --version to import it unverified."
         )
 
     def check(self, path: Path) -> None:
