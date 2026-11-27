@@ -9,7 +9,13 @@ from pathlib import Path
 from typing import Any
 
 from synthetichealthdata.cohort.database import write_database
-from synthetichealthdata.cohort.hl7 import LOINC, PATIENT_AUTHORITY, encode_feed
+from synthetichealthdata.cohort.hl7 import (
+    LETTER_LOINC,
+    LOINC,
+    PATIENT_AUTHORITY,
+    encode_feed,
+    encode_letters,
+)
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.simulate import (
     CHRONIC,
@@ -144,7 +150,12 @@ def planted_counts(records: list[PatientRecord]) -> dict[str, int]:
     }
 
 
-def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> dict[str, Any]:
+def write_cohort(
+    records: list[PatientRecord], spec: CohortSpec, out: Path, letters_hl7: bool = False
+) -> dict[str, Any]:
+    """Write the cohort to `out`. The letters as REF^I12 are always in cohort.sqlite; with
+    `letters_hl7` they are also written to letters.hl7, which a laboratory reader given the
+    whole directory would count as rejected messages."""
     out.mkdir(parents=True, exist_ok=True)
     folder = out / "documents"
     folder.mkdir(exist_ok=True)
@@ -157,6 +168,11 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
                     encoding="utf-8",
                 )
     (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
+    letters = out / "letters.hl7"
+    if letters_hl7:
+        letters.write_text(encode_letters(records), encoding="utf-8", newline="")
+    else:
+        letters.unlink(missing_ok=True)
     with (out / "context.jsonl").open("w", encoding="utf-8") as f:
         for record in records:
             f.write(json.dumps(context_of(record), ensure_ascii=False) + "\n")
@@ -181,6 +197,15 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
         "imaging_findings": planted_counts(records),
         "files": {
             "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
+            **(
+                {
+                    "letters.hl7": "HL7 v2.4 REF^I12, one message per specialist letter to the "
+                    "GP, oldest first; kept apart from feed.hl7, which a laboratory reader takes "
+                    "whole"
+                }
+                if letters_hl7
+                else {}
+            ),
             "context.jsonl": "one line per patient: conditions, medicines and collections",
             "documents.jsonl": "one line per document (progress notes, specialist letters, "
             "imaging reports), with the facts it states; imaging reports are also in feed.hl7",
@@ -204,7 +229,9 @@ def write_cohort(records: list[PatientRecord], spec: CohortSpec, out: Path) -> d
                 if calibration()
                 else []
             ),
-            "Contains LOINC codes (" + ", ".join(sorted(LOINC.values())) + "). LOINC is "
+            "Contains LOINC codes ("
+            + ", ".join(sorted({*LOINC.values(), LETTER_LOINC}))
+            + "). LOINC is "
             "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
             "cost under the license at http://loinc.org/license.",
             "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "

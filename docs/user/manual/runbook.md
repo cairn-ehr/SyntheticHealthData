@@ -66,6 +66,7 @@ It prints a one-line summary, for example
 | `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
 | `--years Y` | 3 | Length of each patient's history. |
 | `--chronic-share F` | 0.8 | Share of patients with at least one chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. |
+| `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
 
 Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology reports,
@@ -87,6 +88,7 @@ Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology 
 | File | Contents |
 |---|---|
 | `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
+| `letters.hl7` | Only with `--letters-hl7`: every specialist letter as an HL7 v2.4 REF^I12 message, oldest first, as a GP receives them by secure messaging. The same messages are always in `cohort.sqlite` (`letter_message`). |
 | `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. |
 | `documents.jsonl` | One line per document (GP progress note, specialist letter, imaging report) with its text and a **facts sidecar**: exactly what the document states, as data. |
 | `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
@@ -295,7 +297,11 @@ states and territories gives up to eight queues. To look at the screen without a
 - **What imaging reports say.** ReportTriage reads imaging reports, with their text, but has
   no imaging assessor yet, so a planted finding does not change a band.
 - **Letters and progress notes.** ReportTriage does not read correspondence from HL7 yet.
-  They are in `documents.jsonl` and `documents/` for other uses.
+  Specialist letters are sent as REF^I12 too, ready for when it does: always in
+  `cohort.sqlite` (`letter_message`), and in `letters.hl7` with `--letters-hl7`. Don't give
+  the survey or the worker a directory that holds `letters.hl7`: they read every file in it,
+  take ORU^R01 only, and would count every letter as a rejected message. Progress notes are in
+  `documents.jsonl` and `documents/` only.
 - **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`, because no
   current LOINC term can be relied on. ReportTriage lists it per laboratory as a local
   code. It has no HbA1c rule yet, so no site mapping is needed for now.

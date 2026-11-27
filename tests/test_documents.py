@@ -7,7 +7,12 @@ from dataclasses import replace
 import pytest
 
 from synthetichealthdata.cohort.findings import catalogue, parse, plant
-from synthetichealthdata.cohort.hl7 import encode_imaging
+from synthetichealthdata.cohort.hl7 import (
+    LETTER_LOINC,
+    encode_imaging,
+    encode_letter,
+    letter_messages,
+)
 from synthetichealthdata.cohort.narrate import NUMBER, missing_facts, narrate
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
@@ -138,6 +143,32 @@ def test_imaging_is_sent_as_an_imaging_oru(cohort) -> None:  # type: ignore[no-u
     text = [s.split("|") for s in segments if s.startswith("OBX|")]
     assert all(f[2] == "FT" and f[3] == "" for f in text)
     assert segments[0].split("|")[10] == "T"
+
+
+def _unescape(field: str) -> str:
+    out = field.replace("\\.br\\", "\n")
+    for code, char in (("\\F\\", "|"), ("\\S\\", "^"), ("\\T\\", "&"), ("\\R\\", "~")):
+        out = out.replace(code, char)
+    return out.replace("\\E\\", "\\")
+
+
+def test_letters_are_sent_as_ref_i12(cohort) -> None:  # type: ignore[no-untyped-def]
+    letters = [(r, d) for r in cohort for d in r.documents if d.kind == "specialist_letter"]
+    assert letters
+    for r, d in letters:
+        segments = [s.split("|") for s in encode_letter(r, d).split("\r")]
+        assert [s[0] for s in segments] == ["MSH", "RF1", "PRD", "PRD", "PID", "OBR", "NTE", "OBX"]
+        msh, rf1, author, recipient, _, obr, nte, obx = segments
+        assert msh[8] == "REF^I12^REF_I12" and msh[9] == d.id and msh[10] == "T"
+        assert rf1[6] == f"{d.id}^SHDLTR" and obr[3] == rf1[6]
+        assert author[1] == "AP" and author[7] == f"{d.author.provider_number}^AUSHICPR"
+        assert recipient[1] == "IR" and recipient[7] == f"{r.gp.provider_number}^AUSHICPR"
+        assert obr[4].split("^")[0] == obx[3].split("^")[0] == LETTER_LOINC
+        assert obr[25] == "F" and obx[2] == "FT" and obx[11] == "F"
+        assert _unescape(obx[5]) == d.text
+        assert "SYNTHETIC" in nte[3]
+    sent = [m[0] for m in letter_messages(cohort)]
+    assert sent == sorted(sent) and len(sent) == len(letters)
 
 
 def test_narration_keeps_a_faithful_rewrite(cohort) -> None:  # type: ignore[no-untyped-def]

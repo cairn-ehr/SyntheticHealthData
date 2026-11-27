@@ -34,6 +34,12 @@ def main(argv: list[str] | None = None) -> int:
         help="rewrite documents with this local ollama model; a rewrite that changes a fact "
         "is rejected and the template kept",
     )
+    p.add_argument(
+        "--letters-hl7",
+        action="store_true",
+        help="also write the specialist letters as REF^I12 to letters.hl7 (they are always in "
+        "cohort.sqlite); keep that file away from a laboratory reader, which rejects them",
+    )
     args = p.parse_args(argv)
     spec = CohortSpec(
         seed=args.seed,
@@ -52,7 +58,7 @@ def main(argv: list[str] | None = None) -> int:
         records = [
             replace(r, documents=tuple(narrate(d, rewrite) for d in r.documents)) for r in records
         ]
-    manifest = write_cohort(records, spec, args.out)
+    manifest = write_cohort(records, spec, args.out, letters_hl7=args.letters_hl7)
     print(
         f"{manifest['patients']} patients, {manifest['collections']} collections, "
         f"{manifest['reports']} reports, {sum(manifest['documents'].values())} documents "
