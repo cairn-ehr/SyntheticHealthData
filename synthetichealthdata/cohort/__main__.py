@@ -27,6 +27,12 @@ def main(argv: list[str] | None = None) -> int:
         default=0.8,
         help="share of patients with at least one chronic condition",
     )
+    p.add_argument(
+        "--narrate",
+        metavar="MODEL",
+        help="rewrite documents with this local ollama model; a rewrite that changes a fact "
+        "is rejected and the template kept",
+    )
     args = p.parse_args(argv)
     spec = CohortSpec(
         seed=args.seed,
@@ -35,10 +41,21 @@ def main(argv: list[str] | None = None) -> int:
         history_years=args.years,
         chronic_share=args.chronic_share,
     )
-    manifest = write_cohort(draw_cohort(spec), spec, args.out)
+    records = draw_cohort(spec)
+    if args.narrate:
+        from dataclasses import replace
+
+        from synthetichealthdata.cohort.narrate import narrate, ollama_rewriter
+
+        rewrite = ollama_rewriter(args.narrate)
+        records = [
+            replace(r, documents=tuple(narrate(d, rewrite) for d in r.documents)) for r in records
+        ]
+    manifest = write_cohort(records, spec, args.out)
     print(
         f"{manifest['patients']} patients, {manifest['collections']} collections, "
-        f"{manifest['reports']} reports -> {args.out}"
+        f"{manifest['reports']} reports, {sum(manifest['documents'].values())} documents "
+        f"-> {args.out}"
     )
     return 0
 

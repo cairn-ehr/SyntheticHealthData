@@ -127,7 +127,8 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
 def test_feed_has_one_message_per_collection(cohort) -> None:  # type: ignore[no-untyped-def]
     feed = encode_feed(cohort)
     times = [line.split("|")[6] for line in feed.split("\r") if line.startswith("MSH|")]
-    assert len(times) == sum(len(r.episodes) for r in cohort)
+    imaging = sum(1 for r in cohort for d in r.documents if d.kind == "imaging_report")
+    assert len(times) == sum(len(r.episodes) for r in cohort) + imaging
 
 
 def test_escape_protects_delimiters() -> None:
@@ -143,7 +144,12 @@ def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untype
     assert {
         c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
     } <= {"119724091", "412389819", "171698302", "1458683894", "1638226305", "820638928"}
-    assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == manifest["collections"]
+    assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == (
+        manifest["collections"] + manifest["documents"]["imaging_report"]
+    )
+    documents = (tmp_path / "documents.jsonl").read_text().splitlines()
+    assert len(documents) == sum(manifest["documents"].values())
+    assert len(list((tmp_path / "documents").glob("*.txt"))) == len(documents)
 
 
 def _results(record):  # type: ignore[no-untyped-def]
