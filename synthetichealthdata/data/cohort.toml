@@ -194,3 +194,14 @@ after_start_days = [7, 14]
 # Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.
 fbc_every = 365
 # A full blood count goes with an annual check; more often in CKD G4-G5 and on warfarin.
+
+# HbA1c in diabetes (IFCC mmol/mol), before metformin (-8) and SGLT2 inhibitors (-6) are
+# applied. The mean is tuned so that the share of diabetic patients at or below 53 mmol/mol
+# (7.0%) matches ABS NHMS 2022-24 Table 15.3: 50.9% of people with known diabetes
+# (CC BY 4.0). A test holds the cohort to it.
+[hba1c]
+untreated_mean = 59
+untreated_sd = 10
+untreated_range = [48, 100]
+target_share_at_or_below_53 = 0.509
+
