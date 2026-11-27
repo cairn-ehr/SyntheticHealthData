@@ -52,3 +52,11 @@ seed_data/NCTS/SnomedCT_Release_AU1000036_20261130/Snapshot/Terminology/sct2_Rel
 seed_data/NCTS/SnomedCT_Release_AU1000036_20261130/Snapshot/Terminology/sct2_RelationshipConcreteValues_Snapshot_AU1000036_20261130.txt
 seed_data/NCTS/SnomedCT_Release_AU1000036_20261130/Snapshot/Terminology/sct2_sRefset_OWLExpressionSnapshot_AU1000036_20261130.txt
 seed_data/NCTS/SnomedCT_Release_AU1000036_20261130/Snapshot/Terminology/sct2_TextDefinition_Snapshot-en-au_AU1000036_20261130.txt
+# Python tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Licensed reference data must never be committed; shd-refdata keeps it outside the repository.
+refdata-cache/
