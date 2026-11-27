@@ -31,6 +31,9 @@ Messages follow the HL7 Australia localisation (ADRM), which this project implem
 - Each OBX carries a LOINC code, a UCUM unit, a reference range and a flag.
 - Every date-time carries its UTC offset.
 
+LOINC codes appear without LOINC's names or descriptions; the test names are the synthetic
+laboratory's own. This project does not distribute LOINC content until the licence is clarified.
+
 Every message is marked synthetic three ways:
 - MSH-11 = `T` (training);
 - the sending application is `SHD^SYNTHETIC`;

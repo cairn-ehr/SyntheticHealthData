@@ -2,6 +2,11 @@
 
 loinc.org puts its downloads behind a free account and its terms of use, and does not offer
 an automated route, so this source imports a file rather than fetching one.
+
+Project policy (the maintainer's decision, 27 November 2026): LOINC content is not distributed
+by this project until LOINC's licence is clarified. LOINC codes may be used in synthetic
+records: a code without LOINC's names and descriptions is fair use. So an imported release
+stays on the user's machine, and a corpus that reproduces its content is local only.
 """
 
 from __future__ import annotations
@@ -31,16 +36,18 @@ class Loinc(Source):
         url=LICENCE_URL,
         licensor="Regenstrief Institute, Inc.",
         summary=(
-            "Free to use and redistribute, including commercially, provided the copyright notice "
-            "and the terms are kept. Some parts carry third-party copyrights with their own "
-            "notices. Read the full terms at loinc.org, which this tool cannot fetch for you."
+            "Free to use, provided the copyright notice and the terms are kept; some parts carry "
+            "third-party copyrights with their own notices. Until the licence is clarified this "
+            "project does not redistribute LOINC content (names, descriptions, tables); LOINC "
+            "codes in synthetic records are used without it. Read the full terms at loinc.org, "
+            "which this tool cannot fetch for you."
         ),
     )
     restrictions = Restrictions(
-        redistributable=True,
+        redistributable=False,
         commercial_use=True,
         share_alike=False,
-        verbatim_text_allowed=True,
+        verbatim_text_allowed=False,
         cloud_llm_allowed=True,
         attribution=NOTICE,
     )
