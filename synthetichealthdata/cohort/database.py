@@ -73,6 +73,8 @@ CREATE TABLE patient (
     indigenous_status TEXT NOT NULL CHECK (indigenous_status IN ('1', '2', '3', '4', '9')),
     concession_card TEXT CHECK (concession_card IN ('PCC', 'CSHC', 'HCC')),
     death_date TEXT,
+    allergy_status TEXT NOT NULL
+        CHECK (allergy_status IN ('recorded', 'none_known', 'not_asked')),
     gp_id INTEGER NOT NULL REFERENCES clinician (id),
     laboratory TEXT NOT NULL REFERENCES organisation (name),
     ckd_stage_at_start TEXT
@@ -106,6 +108,21 @@ CREATE TABLE medication (
     directions TEXT,
     started TEXT NOT NULL,
     stopped TEXT,
+    reason_stopped TEXT,
+    PRIMARY KEY (patient_id, n)
+) STRICT;
+CREATE TABLE allergy (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    substance TEXT NOT NULL,
+    category TEXT NOT NULL CHECK (category IN ('drug', 'food', 'other')),
+    substance_group TEXT,
+    kind TEXT NOT NULL CHECK (kind IN ('allergy', 'adverse_effect')),
+    reaction TEXT,
+    severity TEXT CHECK (severity IN ('mild', 'moderate', 'severe')),
+    source TEXT NOT NULL CHECK (source IN ('patient_stated', 'documented')),
+    recorded TEXT NOT NULL,
+    drugref TEXT,
     PRIMARY KEY (patient_id, n)
 ) STRICT;
 CREATE TABLE medication_concept (
@@ -187,7 +204,7 @@ CREATE VIEW collection_condition AS
 CREATE VIEW collection_medication AS
     SELECT c.id AS collection_id, c.patient_id, c.collected, m.n AS medication_n, m.drug,
            m.drug_class, m.drugref, m.pbs_item, m.form, m.strength, m.directions, m.started,
-           m.stopped
+           m.stopped, m.reason_stopped
     FROM collection c JOIN medication m
       ON m.patient_id = c.patient_id AND m.started <= substr(c.collected, 1, 10)
      AND (m.stopped IS NULL OR substr(c.collected, 1, 10) < m.stopped)
@@ -220,6 +237,7 @@ KEYS = {
     "patient_identifier": "patient_id, n",
     "condition": "patient_id, n",
     "medication": "patient_id, n",
+    "allergy": "patient_id, n",
     "medication_concept": "patient_id, medication_n, n",
     "collection": "id",
     "panel": "collection_id, n",
@@ -334,10 +352,11 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
     for r in records:
         p = r.person
         db.execute(
-            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
              p.state, p.postcode, p.indigenous_status, p.concession_card,
-             p.death_date.isoformat() if p.death_date else None, clinician(r.gp),
+             p.death_date.isoformat() if p.death_date else None, r.allergy_status,
+             clinician(r.gp),
              organisation(r.laboratory), r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
@@ -352,15 +371,21 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
             )
         for n, m in enumerate(r.medications, 1):
             db.execute(
-                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.form, m.strength,
                  m.directions, m.started.isoformat(),
-                 m.stopped.isoformat() if m.stopped else None),
+                 m.stopped.isoformat() if m.stopped else None, m.reason_stopped),
             )  # fmt: skip
             for k, concept in enumerate(m.concepts, 1):
                 db.execute(
                     "INSERT INTO medication_concept VALUES (?, ?, ?, ?)", (p.id, n, k, concept)
                 )
+        for n, a in enumerate(r.allergies, 1):
+            db.execute(
+                "INSERT INTO allergy VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, a.substance, a.category, a.group, a.kind, a.reaction, a.severity,
+                 a.source, a.recorded.isoformat(), a.drugref),
+            )  # fmt: skip
         before = ""
         for e in r.episodes:
             before = _collection_digest(r, e, message_of[e.id], before)

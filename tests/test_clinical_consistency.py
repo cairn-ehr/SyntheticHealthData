@@ -10,7 +10,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.model import WITHHELD, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -86,7 +86,8 @@ def test_no_medicine_is_taken_below_its_egfr_limit(drawn) -> None:  # type: igno
     below: dict[str, list[bool]] = {c: [] for c in despite}
     for r, b in drawn:
         lowest = b.egfr - b.egfr_decline * SPEC.history_years
-        for m in r.medications:
+        taken = [m for m in r.medications if m.stopped is None or m.reason_stopped == WITHHELD]
+        for m in taken:
             limit = min_egfr(m.drug, m.drug_class)
             limited += limit > 0
             if m.drug_class in despite and not r.has("haemodialysis"):
@@ -94,11 +95,9 @@ def test_no_medicine_is_taken_below_its_egfr_limit(drawn) -> None:  # type: igno
             else:
                 assert lowest >= limit, (r.person.id, m.drug, lowest)
         if r.has("haemodialysis"):
-            classes = {m.drug_class for m in r.medications}
+            classes = {m.drug_class for m in taken}
             assert not classes & {"metformin", "sglt2_inhibitor", "mra"}
-            assert all(
-                m.drug == "warfarin" for m in r.medications if m.drug_class == "anticoagulant"
-            )
+            assert all(m.drug == "warfarin" for m in taken if m.drug_class == "anticoagulant")
     # A few take an SGLT2 inhibitor below its limit, as is seen in practice: a knob.
     assert set(despite) == {"sglt2_inhibitor"} and 0 < despite["sglt2_inhibitor"] <= 0.3
     assert 0 < sum(below["sglt2_inhibitor"]) < 0.05 * len(below["sglt2_inhibitor"])

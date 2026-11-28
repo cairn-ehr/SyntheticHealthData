@@ -151,9 +151,27 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
                 "directions": m["directions"],
                 "started": m["started"],
                 "stopped": m["stopped"],
+                "reason_stopped": m["reason_stopped"],
                 "active": m["stopped"] is None,
             }
             for m in q("SELECT * FROM medication WHERE patient_id = ? ORDER BY n")
+        ],
+        "allergy_status": p["allergy_status"],
+        "allergies": [
+            {
+                "substance": a["substance"],
+                "category": a["category"],
+                "group": a["substance_group"],
+                "kind": a["kind"],
+                "reaction": a["reaction"],
+                "severity": a["severity"],
+                "source": a["source"],
+                "recorded": a["recorded"],
+                "coding": {"system": "drugref-moiety", "code": a["drugref"]}
+                if a["drugref"]
+                else None,
+            }
+            for a in q("SELECT * FROM allergy WHERE patient_id = ? ORDER BY n")
         ],
         "ckd_stage_at_start": p["ckd_stage_at_start"],
         "collections": [

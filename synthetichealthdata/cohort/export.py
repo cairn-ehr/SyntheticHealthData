@@ -89,9 +89,25 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "directions": m.directions,
                 "started": m.started.isoformat(),
                 "stopped": m.stopped.isoformat() if m.stopped else None,
+                "reason_stopped": m.reason_stopped,
                 "active": m.stopped is None,
             }
             for m in record.medications
+        ],
+        "allergy_status": record.allergy_status,
+        "allergies": [
+            {
+                "substance": a.substance,
+                "category": a.category,
+                "group": a.group,
+                "kind": a.kind,
+                "reaction": a.reaction,
+                "severity": a.severity,
+                "source": a.source,
+                "recorded": a.recorded.isoformat(),
+                "coding": {"system": DRUGREF, "code": a.drugref} if a.drugref else None,
+            }
+            for a in record.allergies
         ],
         "ckd_stage_at_start": record.ckd_stage,
         "collections": [

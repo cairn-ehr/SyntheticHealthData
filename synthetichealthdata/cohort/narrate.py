@@ -1,7 +1,7 @@
 """Optional: rewrite a templated document in freer clinical prose with a local language model.
 
 The model only rewords. The facts come from the record and stay in the facts sidecar. A
-rewrite is accepted only if it keeps every number, medicine and problem the template states
+rewrite is accepted only if it keeps every number, medicine, allergy and problem the template states
 and adds no number of its own. Otherwise the template text is kept, and the document says
 why. That way a model can make the text read like a person wrote it, but it can never change
 a result, invent a code or drop an incidental finding.
@@ -57,6 +57,10 @@ def missing_facts(doc: Document, text: str) -> list[str]:
         drug = medicine.split(" ")[0].lower()
         if drug not in lowered:
             problems.append(f"medicine dropped: {drug}")
+    for allergy in doc.facts.get("allergies", []):
+        substance = allergy.split(" (")[0].lower()
+        if substance not in lowered:
+            problems.append(f"allergy dropped: {substance}")
     for problem in doc.facts.get("problems", []):
         name = problem.split(" (since")[0].split(" stage")[0].lower()
         if name not in lowered:

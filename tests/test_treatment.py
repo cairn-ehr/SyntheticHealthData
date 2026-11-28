@@ -8,7 +8,7 @@ from math import sqrt
 
 import pytest
 
-from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.model import WITHHELD, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -30,7 +30,13 @@ def drawn() -> list[tuple[PatientRecord, Baseline]]:
 
 
 def _classes(record: PatientRecord) -> set[str]:
-    return {m.drug_class for m in record.medications}
+    """The classes the patient takes, or took until a hospital withheld them: not those of a
+    medicine stopped or replaced before ([past_medicines])."""
+    return {
+        m.drug_class
+        for m in record.medications
+        if m.stopped is None or m.reason_stopped == WITHHELD
+    }
 
 
 def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: ignore[no-untyped-def]

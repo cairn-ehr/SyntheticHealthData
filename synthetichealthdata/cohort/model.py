@@ -59,6 +59,10 @@ class ConditionEntry:
     onset: date
 
 
+WITHHELD = "withheld in hospital during acute kidney injury"
+"""The reason_stopped of a medicine a hospital withheld and the record never restarted."""
+
+
 @dataclass(frozen=True)
 class MedicationEntry:
     drug: str
@@ -75,6 +79,8 @@ class MedicationEntry:
     gives the content of a pen and not a dose."""
     directions: str | None = None
     """How it is taken, such as "daily" or "twice daily with meals"."""
+    reason_stopped: str | None = None
+    """Why a stopped medicine was stopped, in a few words, where the record says."""
 
     @property
     def line(self) -> str:
@@ -83,6 +89,30 @@ class MedicationEntry:
 
     def active_on(self, day: date) -> bool:
         return self.started <= day and (self.stopped is None or day < self.stopped)
+
+
+@dataclass(frozen=True)
+class AllergyEntry:
+    """One line of the allergy and adverse reaction list."""
+
+    substance: str
+    """What the entry names, as written: a drug, a group of drugs, a food."""
+    category: str
+    """drug, food or other."""
+    group: str | None
+    """The group the substance belongs to (a key of [allergies.agents] in cohort.toml, such as
+    penicillins), or None for a medicine the patient took and reacted to."""
+    kind: str
+    """allergy or adverse_effect, as recorded: a record often calls an intolerance an
+    allergy."""
+    reaction: str | None
+    """What happened, or None where the entry does not say."""
+    source: str
+    """patient_stated or documented."""
+    recorded: date
+    severity: str | None = None
+    drugref: str | None = None
+    """The drugref moiety, for a single drug that has one."""
 
 
 @dataclass(frozen=True)
@@ -165,6 +195,14 @@ class PatientRecord:
     episodes: tuple[Episode, ...] = field(default=())
     documents: tuple[Document, ...] = field(default=())
     admissions: tuple[Admission, ...] = field(default=())
+    allergies: tuple[AllergyEntry, ...] = field(default=())
+    allergy_status: str = "not_asked"
+    """recorded (there are entries), none_known ("no known allergies" was recorded), or
+    not_asked."""
+
+    def allergic_to(self, group: str) -> bool:
+        """Whether any entry, of either kind, names this group of substances."""
+        return any(a.group == group for a in self.allergies)
 
     def has(self, concept: str) -> bool:
         return any(c.concept == concept for c in self.conditions)

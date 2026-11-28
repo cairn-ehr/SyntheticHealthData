@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import itertools
 from datetime import date
 
 import pytest
@@ -123,9 +124,19 @@ def test_admissions_stay_inside_the_history(cohort: list[PatientRecord]) -> None
             assert a.discharged >= date(2023, 1, 1)
 
 
-def test_a_class_is_never_in_the_record_twice() -> None:
+def test_a_class_is_never_taken_twice_at_once() -> None:
     """An admission that starts a class the record would have started later brings that start
-    forward instead of adding a second entry."""
+    forward instead of adding a second entry, and a replaced medicine stops the day its
+    replacement starts."""
     for r in draw_cohort(CohortSpec(seed=2, patients=600)):
-        classes = [m.drug_class for m in r.medications]
-        assert len(classes) == len(set(classes)), r.person.id
+        by_class: dict[str, list] = {}  # type: ignore[type-arg]
+        for m in r.medications:
+            by_class.setdefault(m.drug_class, []).append(m)
+        for entries in by_class.values():
+            entries.sort(key=lambda m: m.started)
+            for earlier, later in itertools.pairwise(entries):
+                assert earlier.stopped is not None and earlier.stopped <= later.started, (
+                    r.person.id,
+                    earlier,
+                    later,
+                )

@@ -24,7 +24,9 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
+from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
 from synthetichealthdata.cohort.model import (
+    WITHHELD,
     Admission,
     Clinician,
     ConditionEntry,
@@ -533,6 +535,27 @@ def moiety_of(drug: str) -> str | None:
     return ids.drugref_moiety(p["unii"][drug])
 
 
+def substance_moiety(substance: str) -> str | None:
+    """The drugref moiety of something an allergy entry names, or None where it is a group, a
+    combination or a substance with no UNII in [unii]."""
+    unii = parameters()["unii"].get(substance)
+    return ids.drugref_moiety(unii) if unii else None
+
+
+def class_drugs() -> dict[str, dict[str, float]]:
+    """Each class's drugs with their shares: PBS-calibrated where possible."""
+    calibrated = calibration_medicines()
+    return {
+        cls: dict(calibrated[cls]["drugs"] if cls in calibrated else m["drugs"])
+        for cls, m in parameters()["medicines"].items()
+    }
+
+
+def _past_entry(drug: str, drug_class: str, started: date) -> MedicationEntry:
+    item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
+    return _entry(drug, drug_class, started, item["code"] if item else None)
+
+
 STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b")
 
 
@@ -634,7 +657,7 @@ def _admit(
     cfg = parameters()["admissions"]
     age = record.person.age_on(history_start)
     dialysis = record.has("haemodialysis")
-    classes = {m.drug_class for m in record.medications}
+    classes = {m.drug_class for m in record.medications if m.stopped is None}
     eligible = {
         "heart_failure": record.has("heart_failure"),
         "acute_kidney_injury": not dialysis
@@ -668,11 +691,21 @@ def _admit(
         egfr = baseline.egfr - baseline.egfr_decline * span / 365.25
         conditions = {c.concept for c in record.conditions}
         taking = {m.drug_class for m in medications if m.active_on(discharged)}
+        # A class the patient stopped for an adverse effect is not started again.
+        effects = adverse_effects(parameters()["past_medicines"])
+        taking |= {m.drug_class for m in medications if m.reason_stopped in effects}
         for drug_class in cfg[reason]["start_first_missing"]:
             if drug_class in taking:
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr)
-            later = next((i for i, m in enumerate(medications) if m.drug_class == drug_class), None)
+            later = next(
+                (
+                    i
+                    for i, m in enumerate(medications)
+                    if m.drug_class == drug_class and m.stopped is None
+                ),
+                None,
+            )
             if later is not None:
                 # The record starts this class later in the history: the admission brings
                 # that start forward, so the class is never in the record twice.
@@ -686,7 +719,7 @@ def _admit(
     if reason == "acute_kidney_injury":
         for i, m in enumerate(medications):
             if m.drug_class in cfg[reason]["withhold"] and m.active_on(admitted):
-                medications[i] = replace(m, stopped=admitted)
+                medications[i] = replace(m, stopped=admitted, reason_stopped=WITHHELD)
                 withheld.append(m.drug_class)
     admission = Admission(reason, admitted, discharged, tuple(started), tuple(withheld))
     return replace(
@@ -789,7 +822,7 @@ def _collection_times(
             plan(med.started + timedelta(days=after), "EUC", f"after starting {med.drug}")
         if med.drug == "warfarin":
             day = max(med.started, history_start) + timedelta(days=rng.randint(0, 27))
-            while day < as_of:
+            while day < (med.stopped or as_of):
                 plan(day, "INR", "warfarin monitoring")
                 day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
     for day in sorted(planned):
@@ -913,11 +946,29 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         medications=medications,
         ckd_stage=stage,
     )
+    record = past_medicines(
+        stream(spec.seed, "past medicines", person.id),
+        record,
+        parameters()["past_medicines"],
+        class_drugs(),
+        _past_entry,
+        end,
+    )
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
+    record = allergy_list(
+        stream(spec.seed, "allergies", person.id),
+        record,
+        age,
+        _band(age),
+        parameters()["allergies"],
+        parameters()["past_medicines"],
+        substance_moiety,
+        end,
+    )
     record = replace(record, episodes=_episodes(spec.seed, record, baseline, history_start, end))
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
     record = replace(

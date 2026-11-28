@@ -20,7 +20,14 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
-from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
+from synthetichealthdata.cohort.model import (
+    AllergyEntry,
+    Clinician,
+    Document,
+    Episode,
+    PatientRecord,
+    Result,
+)
 from synthetichealthdata.cohort.physiology import ANALYTES
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -71,6 +78,16 @@ class Context:
     def medicines(self) -> list[str]:
         return [m.line for m in self.record.taking(self.day)]
 
+    def allergies(self) -> list[str]:
+        """The allergy list as a document states it on this day: one line per entry, or the
+        statement that none are known, or that the patient has not been asked."""
+        entries = [a for a in self.record.allergies if a.recorded <= self.day]
+        if entries:
+            return [allergy_line(a) for a in entries]
+        if self.record.allergy_status == "not_asked":
+            return ["allergy status not recorded"]
+        return ["no known allergies"]
+
     def problems(self) -> list[str]:
         out = []
         for c in self.record.conditions:
@@ -94,6 +111,15 @@ class Context:
             if value < limit:
                 return stage
         return None
+
+
+def allergy_line(a: AllergyEntry) -> str:
+    """An entry as a clinician writes it: "penicillin (rash)", "codeine (adverse effect:
+    nausea and vomiting)", "shellfish (reaction not known)"."""
+    reaction = a.reaction or "reaction not known"
+    if a.kind == "adverse_effect":
+        reaction = f"adverse effect: {reaction}" if a.reaction else "adverse effect, not described"
+    return f"{a.substance} ({reaction})"
 
 
 def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | None:
@@ -225,6 +251,8 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
             *_listed(ctx.problems(), "none recorded"),
             "Medications:",
             *_listed(ctx.medicines(), "nil regular medications"),
+            "Allergies and adverse reactions:",
+            *_listed(ctx.allergies(), "no known allergies"),
             f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}.",
             "Results: " + ("; ".join(shown) if shown else "none on file."),
             "A/P:",
@@ -241,6 +269,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         facts={
             "problems": ctx.problems(),
             "medications": ctx.medicines(),
+            "allergies": ctx.allergies(),
             "bp": f"{systolic}/{diastolic}",
             "results": facts_results,
             "plan": plan,

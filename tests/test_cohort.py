@@ -108,7 +108,7 @@ def test_electrolytes_follow_a_new_ace_inhibitor_or_mra() -> None:
 def test_metformin_is_not_started_in_severe_ckd() -> None:
     for i in range(1, 500):
         record, baseline = draw_patient(SPEC, i)
-        if any(m.drug == "metformin" for m in record.medications):
+        if any(m.drug == "metformin" and m.stopped is None for m in record.medications):
             assert baseline.egfr - baseline.egfr_decline * SPEC.history_years >= 30
 
 

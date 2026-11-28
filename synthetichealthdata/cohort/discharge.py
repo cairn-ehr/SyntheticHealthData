@@ -39,7 +39,6 @@ UNITS = {
     "acute_kidney_injury": "General Medicine",
     "pneumonia": "General Medicine",
 }
-SHORT_COURSE = "amoxicillin 1 g three times daily"
 """The oral step-down for moderate community-acquired pneumonia. Amoxicillin with clavulanic
 acid is not recommended for it in Australia (Tucker, Aust Prescr 2024;47:80-4)."""
 
@@ -79,6 +78,7 @@ def discharge_summary(
     actions: list[dict[str, Any]] = []
     results: dict[str, Any] = {}
     extra_medicines: list[str] = []
+    antibiotics: list[str] = []
 
     def action(key: str, text: str, term: str, within_days: int | None) -> None:
         actions.append({"key": key, "action": text, "term": term, "within_days": within_days})
@@ -175,14 +175,29 @@ def discharge_summary(
             f"{rng.randint(2, 6)} days of fever, productive cough and {side}-sided pleuritic "
             "chest pain."
         )
-        course.append(
-            "Treated with intravenous benzylpenicillin and oral doxycycline, stepped down to "
-            "oral amoxicillin once afebrile. Oxygen was weaned to room air."
+        # The antibiotic is the first the patient has no allergy entry against.
+        choices = parameters()["allergies"]["antibiotic_choice"]
+        group, short_course = next(
+            ((g, text) for g, text in choices.items() if not record.allergic_to(g)),
+            list(choices.items())[-1],
         )
+        antibiotic = short_course.split(" ")[0]
+        if group == "penicillins":
+            partner = "" if record.allergic_to("tetracyclines") else " and oral doxycycline"
+            course.append(
+                f"Treated with intravenous benzylpenicillin{partner}, stepped down to oral "
+                f"{antibiotic} once afebrile. Oxygen was weaned to room air."
+            )
+        else:
+            course.append(
+                f"Treated with {antibiotic}, as a reaction to penicillin is recorded. Oxygen "
+                "was weaned to room air."
+            )
+        antibiotics.append(antibiotic)
         if stay < 7:
             last_dose = a.discharged + timedelta(days=7 - stay)
             extra_medicines.append(
-                f"{SHORT_COURSE}, to complete 7 days in total (last dose {_day(last_dose)}) "
+                f"{short_course}, to complete 7 days in total (last dose {_day(last_dose)}) "
                 "[NEW, short course]"
             )
         else:
@@ -242,6 +257,9 @@ def discharge_summary(
             "Investigations:",
             *_listed(investigations, "nil"),
             "",
+            "Allergies and adverse reactions:",
+            *_listed(ctx.allergies(), "no known allergies"),
+            "",
             "Medications on discharge:",
             *_listed(discharge_medicines, "nil regular"),
             "Medication changes:",
@@ -275,6 +293,8 @@ def discharge_summary(
             },
             "problems": problems,
             "medications": discharge_medicines,
+            "allergies": ctx.allergies(),
+            "antibiotics": antibiotics,
             "medication_changes": [
                 {"drug": m.drug, "drug_class": m.drug_class, "change": "started"} for m in started
             ]

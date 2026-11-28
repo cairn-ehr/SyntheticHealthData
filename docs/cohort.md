@@ -123,7 +123,8 @@ the file, and a reader should refuse a file without it:
 - `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
-  table, a patient's `indigenous_status`, `concession_card` and `death_date`, and the
+  table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
+  a medicine's `reason_stopped`, the `allergy` table, and the
   manifest's `hl7_profile`, `practices`, `gps` and `deceased`. A table or column
   is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
@@ -138,10 +139,11 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
-| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped` |
+| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
+| `allergy` | a line of the allergy and adverse reaction list | `patient_id`, `n`, `substance`, `category`, `substance_group`, `kind`, `reaction`, `severity`, `source`, `recorded`, `drugref` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
 | `collection` | a collection | `id`, `patient_id`, `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
@@ -173,7 +175,7 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 **Content digest.** Two SQLite files with the same rows need not be the same bytes, so
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
 every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `patient_identifier`,
-`condition`, `medication`, `medication_concept`, `collection`, `panel`, `result`,
+`condition`, `medication`, `allergy`, `medication_concept`, `collection`, `panel`, `result`,
 `document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
 followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
@@ -357,6 +359,53 @@ document records which happened. Codes never pass through the model.
   with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
+- **Past medicines.** A record also holds medicines that were stopped or replaced, each with
+  `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
+  `cohort.toml`). On 5,000 patients (seed 5) there are about 870, three in ten with no
+  reason recorded:
+
+  | What | Share | Evidence |
+  |---|---|---|
+  | An ACE inhibitor stopped for cough, replaced by an ARB | 7% of patients now on an ARB | About 10% of people on an ACE inhibitor stop it for cough (4–19% in trials, none Australian); 39% of the class's PBS prescriptions are for an ACE inhibitor. |
+  | A statin changed for another | 28% of patients on a statin | Talic et al., *Cardiovasc Drugs Ther* 2022 (PBS 10% sample). Muscle aches as the reason for a quarter is a judgement. |
+  | Metformin stopped for diarrhoea or nausea | 11% of diabetic patients not on it | About 5% of those who start it (a UK review). |
+  | An SGLT2 inhibitor stopped | 18% of diabetic patients not on one | 28% stopped within 12 months (Ofori-Asenso et al., *Adv Ther* 2019, PBS data). Reasons are a judgement. |
+  | A calcium channel blocker stopped for ankle swelling | 3% of hypertensive patients not on one | About 6% on amlodipine (trials). |
+  | A statin stopped and not replaced | 40% of patients with dyslipidaemia and no statin | A judgement from 45% discontinuing within a year at 65 and over (Ofori-Asenso et al., *Br J Clin Pharmacol* 2019). |
+  | Warfarin before a direct oral anticoagulant | every such medicine the record would start before its PBS listing | Listed for atrial fibrillation on 1 August 2013 (rivaroxaban) and 1 September 2013 (apixaban, dabigatran): PBS DUSC, June 2016. |
+
+  A replaced medicine ends the day its replacement starts, so results follow it: the check of
+  electrolytes after starting the ARB is in the feed. PBS data record no reason for stopping,
+  so every reason is a judgement.
+- **Allergies and adverse reactions.** Each patient has an `allergy_status`: `recorded`
+  (there are entries), `none_known`, or `not_asked` (5%; the RACGP Standards ask for at
+  least 90% recorded). On 5,000 patients (seed 5), 24% have an entry, 1.5 each, and 8.6% have
+  one for a penicillin. An entry has the substance as written, its `category` (drug, food,
+  other), its group (`penicillins`, `opioids`…), `kind` (allergy or adverse effect, as
+  recorded: a record often calls an intolerance an allergy), the `reaction` (null where the
+  entry does not say, as for 39% of antibiotic entries), a `severity` in a quarter of them,
+  whether the patient stated it or a clinician documented it, and a drugref moiety where it
+  names a single drug that has one.
+
+  | What | Value | Evidence |
+  |---|---|---|
+  | Any entry, by age | 12%, 17%, 21%, 24%; ×1.3 for women, ×0.7 for men | A judgement between 22% of South Australian adults reporting a drug allergy (Yuson et al., *Intern Med J* 2022) and 15.6% of patients with a reaction in South Australia's hospital record (Foreman et al., *Pharmacol Res Perspect* 2020). No general-practice study exists. |
+  | Penicillins | a third of entries, 9% of patients | 9.3% of adults (Yuson 2022). |
+  | Opioids | 13% of entries | 22% of drug reactions in the hospital record, halved for general practice (a judgement). |
+  | Other antibiotics | cephalosporins 6%, sulfonamides 7%, macrolides 4%, tetracyclines 4% | Shares of antibiotic labels in Australian hospital patients (Trubiano et al., *Med J Aust* 2016). |
+  | Foods and other | 19% and 6% | 21.8% of recorded reactions were not drugs (Foreman 2020). Single foods, latex and contrast are judgements. |
+  | Reaction recorded | antibiotics: not known 39%, rash 25%, … | Trubiano 2016, Box 3; opioids from Inglis et al. 2021. |
+  | Recorded as an allergy | 85%; penicillins 95%, opioids 65% | Foreman 2020 and Inglis et al. |
+
+  A medicine stopped for an adverse effect is always on the list, as an adverse effect
+  documented the day it was stopped, and is not started again in hospital. The progress note
+  and the discharge summary state the list, and a rewrite that drops an entry is rejected.
+  The hospital's antibiotic for pneumonia respects it: doxycycline, not amoxicillin, for a
+  patient with a penicillin entry.
+
+  Morphine, codeine and aspirin entries are uncoded: FDA's substance register gives them no
+  WHO INN, and they are not on drugref's list of older drugs admitted without one, so whether
+  drugref has a moiety for them was not established.
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
   a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
@@ -662,8 +711,11 @@ ReportTriage repository):
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,
   and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
   `feed.hl7`).
-- **Medicines change only at an admission, and conditions never develop during the
-  history.**
+- **Conditions never develop during the history**, and a medicine's dose never changes. A
+  medicine's start date can be earlier than the medicine was available: only the direct oral
+  anticoagulants are held to their PBS listing.
+- **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
+  list, and nothing tests a reader's allergy check with a contraindicated prescription.
 - **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).
 - **Lipids outside diabetes are not checked against NHMS.** Lipids are tested only in
   patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not

@@ -336,6 +336,20 @@ spironolactone = "27O7W4T232"     # INN 987
 telmisartan = "U5SYW473RQ"        # INN 7144
 valsartan = "80M03YXJ7I"          # INN 7016
 warfarin = "5Q7ZVV76EI"           # INN 341
+# Substances an allergy entry can name ([allergies]), read from GSRS the same way. Morphine,
+# codeine and aspirin are not here: GSRS gives them no WHO INN, and they are not on drugref's
+# list of older drugs admitted without one, so whether drugref has a moiety for them was not
+# established. An entry for one of them is left uncoded.
+amoxicillin = "9EM05410Q9"        # INN 3230, on the anhydrous record
+flucloxacillin = "43B2M34G2V"
+cefalexin = "5SFF1W6677"          # INN 2400
+tramadol = "39J1LGJ30J"
+oxycodone = "CD35PMG570"
+ibuprofen = "WK2XYI10QM"
+diclofenac = "144O8QL0L1"
+erythromycin = "63937KV33D"
+roxithromycin = "21KOF230FA"
+doxycycline = "334895S862"        # INN 2125, on the anhydrous record
 "metoprolol tartrate" = "GEB06NHM23"
 "metoprolol succinate" = "GEB06NHM23"
 # Premixed insulin aspart with its protamine-crystallised form is one substance.
@@ -521,6 +535,220 @@ mra = ["spironolactone", "eplerenone"]
 # quarter of patients in 2025, or a third of those on any renin-angiotensin blocker.
 [prescribing.added.heart_failure.acei_arb]
 "sacubitril + valsartan" = 0.33
+
+# Medicines taken before the ones a patient takes now. Without these every medicine in a
+# record is current and none was ever stopped. PBS data record no reason for stopping, so
+# every reason below is a judgement, for clinical review.
+[past_medicines]
+# A direct oral anticoagulant cannot have been started for atrial fibrillation before it was
+# PBS-listed for it: rivaroxaban on 1 August 2013, apixaban and dabigatran on 1 September
+# 2013 (PBS Drug Utilisation Sub-Committee, "Novel oral anticoagulants: predicted vs actual
+# analysis", June 2016). A patient whose record starts one earlier took warfarin from then,
+# and changed within `changed_within_days` of the listing.
+listed = { rivaroxaban = 2013-08-01, apixaban = 2013-09-01, dabigatran = 2013-09-01 }
+before_listing = "warfarin"
+changed_within_days = 1095
+changed_reason = "changed to a direct oral anticoagulant"
+
+# A medicine replaced by another of its class. `share` is the share of patients now taking
+# one of `now` (any drug of the class if absent) who took one of `before` first.
+[[past_medicines.switched]]
+# ACE inhibitor cough. About 10% of people who take an ACE inhibitor stop it for cough (4% to
+# 19% across trials, none Australian). With 39% of the class's prescriptions for an ACE
+# inhibitor and 61% for an ARB (PBS, 2025-26), 10% of ever-users is 7% of those now on an ARB.
+drug_class = "acei_arb"
+now = ["candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"]
+before = { perindopril = 0.69, ramipril = 0.31 }
+share = 0.07
+reasons = { cough = 1.0 }
+adverse_effects = ["cough"]
+
+[[past_medicines.switched]]
+# 28% of Australians taking a statin had changed from another (Talic et al., Cardiovasc Drugs
+# Ther 2022, doi:10.1007/s10557-021-07199-7, PBS 10% sample). The previous statin is drawn
+# from the class's shares. Muscle symptoms as the reason for a quarter of changes is a
+# judgement.
+drug_class = "statin"
+share = 0.28
+reasons = { "muscle aches" = 0.25, "LDL cholesterol above target" = 0.45, "not recorded" = 0.30 }
+adverse_effects = ["muscle aches"]
+
+# A medicine stopped and not replaced. `share` is the share of patients with the condition
+# who do not take the class now, and took it before.
+[[past_medicines.ceased]]
+# Metformin is stopped for gastrointestinal effects by about 5% of those who start it (a UK
+# review; no Australian figure). With 68% of diabetic patients on it, that is 11% of the rest.
+condition = "type_2_diabetes"
+drug_class = "metformin"
+share = 0.11
+reasons = { diarrhoea = 0.6, nausea = 0.4 }
+adverse_effects = ["diarrhoea", "nausea"]
+
+[[past_medicines.ceased]]
+# 28% of Australians who started an SGLT2 inhibitor had stopped within 12 months (Ofori-Asenso
+# et al., Adv Ther 2019, doi:10.1007/s12325-019-01077-3, PBS data). With 32% of diabetic
+# patients on one, that is 18% of the rest. The reasons are a judgement.
+condition = "type_2_diabetes"
+drug_class = "sglt2_inhibitor"
+share = 0.18
+reasons = { "genital thrush" = 0.25, "not recorded" = 0.75 }
+adverse_effects = ["genital thrush"]
+
+[[past_medicines.ceased]]
+# Ankle swelling leads about 6% of people on amlodipine to stop it (trials, not Australian).
+# With 33% of hypertensive patients on a calcium channel blocker, that is 3% of the rest.
+condition = "hypertension"
+drug_class = "ccb"
+share = 0.03
+reasons = { "ankle swelling" = 1.0 }
+adverse_effects = ["ankle swelling"]
+
+[[past_medicines.ceased]]
+# Statins are often stopped: 45% of Australians aged 65 and over who started one had
+# discontinued within a year (Ofori-Asenso et al., Br J Clin Pharmacol 2019,
+# doi:10.1111/bcp.13797), and many restart. That 40% of people with dyslipidaemia who take
+# no statin once took one is a judgement from it, as are the reasons.
+condition = "dyslipidaemia"
+drug_class = "statin"
+share = 0.40
+reasons = { "muscle aches" = 0.2, "patient's choice" = 0.4, "not recorded" = 0.4 }
+adverse_effects = ["muscle aches"]
+
+# The allergy and adverse reaction list. No study of Australian general-practice records
+# gives how many adults have an entry, so the shares by age sit between two Australian
+# figures: 22% of South Australian adults say they are allergic to a drug (9.3% to
+# penicillin; Yuson et al., Intern Med J 2022, doi:10.1111/imj.15440), and 15.6% of 96,708
+# patients in South Australia's hospital record have a reaction recorded (Foreman et al.,
+# Pharmacol Res Perspect 2020, doi:10.1002/prp2.550). For clinical review.
+[allergies]
+# Share of patients with at least one entry, at 18-44, 45-64, 65-74 and 75 and over, before
+# the factor for sex (both studies found more in women and with age). A judgement.
+any_by_age = [0.12, 0.17, 0.21, 0.24]
+sex_factor = { female = 1.3, male = 0.7 }
+# How many entries a patient with any has: Foreman 2020 found 1.8 on average, 82% with one
+# or two.
+entries = { "1" = 0.55, "2" = 0.27, "3" = 0.18 }
+# Share of patients who have not been asked: no entry and no "no known allergies" either.
+# The RACGP Standards (5th edition, QI2.1) ask that known allergies be recorded for at least
+# 90% of active patient records.
+not_asked = 0.05
+# Share of entries the patient reported, against those a clinician saw or documented. A knob.
+patient_stated = 0.8
+# Share of entries with a severity: 26% in general-practice records (Cheah et al.).
+severity_recorded = 0.26
+# Share of entries recorded as an allergy, whatever the mechanism; the rest are recorded as
+# an adverse effect (intolerance). Foreman 2020: 86.5% allergy overall. Penicillin entries
+# 95% and opioid entries 65% (Inglis et al., both in the same hospital record).
+recorded_as_allergy = 0.85
+
+# What an entry names. `share` is the share of entries. Penicillins are about a third of
+# them, which puts a penicillin entry in about 9% of patients (Yuson: 9.3%). Opioids are the
+# second commonest in the hospital record (22% of drug reactions; halved here for general
+# practice, a judgement). Of antibiotic labels in Australian hospital patients, cephalosporins
+# were 11%, sulfonamides 13%, tetracyclines 7% and macrolides 7% (Trubiano et al., Med J Aust
+# 2016, doi:10.5694/mja15.01329). A fifth of entries were not drugs, mostly foods (Foreman).
+# NSAIDs, single foods, latex and contrast have no Australian figure: judgements.
+[allergies.agents.penicillins]
+share = 0.32
+substances = { penicillin = 0.7, amoxicillin = 0.2, flucloxacillin = 0.1 }
+reactions = "antibiotic"
+recorded_as_allergy = 0.95
+
+[allergies.agents.opioids]
+share = 0.13
+substances = { codeine = 0.45, morphine = 0.25, tramadol = 0.15, oxycodone = 0.15 }
+reactions = "opioid"
+recorded_as_allergy = 0.65
+
+[allergies.agents.sulfonamide_antibiotics]
+share = 0.07
+substances = { "trimethoprim + sulfamethoxazole" = 0.6, "sulfa antibiotics" = 0.4 }
+reactions = "antibiotic"
+recorded_as_allergy = 0.95
+
+[allergies.agents.cephalosporins]
+share = 0.06
+substances = { cefalexin = 0.7, cephalosporins = 0.3 }
+reactions = "antibiotic"
+
+[allergies.agents.macrolides]
+share = 0.04
+substances = { erythromycin = 0.6, roxithromycin = 0.4 }
+reactions = "antibiotic"
+
+[allergies.agents.tetracyclines]
+share = 0.04
+substances = { doxycycline = 1.0 }
+reactions = "antibiotic"
+
+[allergies.agents.nsaids]
+share = 0.09
+substances = { ibuprofen = 0.4, aspirin = 0.35, diclofenac = 0.25 }
+reactions = "nsaid"
+
+[allergies.agents.foods]
+share = 0.19
+category = "food"
+substances = { shellfish = 0.5, peanut = 0.3, "tree nuts" = 0.2 }
+reactions = "food"
+
+[allergies.agents.other]
+share = 0.06
+category = "other"
+substances = { latex = 0.4, "iodinated contrast" = 0.4, "adhesive dressings" = 0.2 }
+reactions = "other"
+
+# What happened, as recorded. "not known" is an entry with no reaction described: 39% of
+# antibiotic labels (Trubiano 2016, Box 3: unknown 39%, side effect 17%, immediate 16%,
+# benign rash 18%, severe delayed 10%; the split within those groups is a judgement). Opioid
+# entries: nausea or vomiting 28%, rash 5%, itch 5%, hallucinations 4%, anaphylaxis 3%
+# (Inglis et al. 2021). The others are judgements.
+[allergies.reactions.antibiotic]
+"not known" = 0.39
+rash = 0.25
+urticaria = 0.08
+"facial swelling" = 0.03
+anaphylaxis = 0.05
+"nausea and vomiting" = 0.10
+diarrhoea = 0.07
+"severe skin reaction" = 0.03
+
+[allergies.reactions.opioid]
+"not known" = 0.52
+"nausea and vomiting" = 0.30
+itch = 0.05
+rash = 0.05
+hallucinations = 0.05
+anaphylaxis = 0.03
+
+[allergies.reactions.nsaid]
+"not known" = 0.25
+urticaria = 0.20
+wheeze = 0.15
+"facial swelling" = 0.10
+"stomach upset" = 0.25
+anaphylaxis = 0.05
+
+[allergies.reactions.food]
+"not known" = 0.15
+urticaria = 0.35
+"facial swelling" = 0.20
+anaphylaxis = 0.20
+vomiting = 0.10
+
+[allergies.reactions.other]
+"not known" = 0.20
+rash = 0.50
+urticaria = 0.20
+anaphylaxis = 0.10
+
+# A medicine a hospital gives must not be one the patient is allergic to. The discharge
+# summary's antibiotic for pneumonia is the first of these the patient has no entry against,
+# by group ([allergies.agents]). Illustrative, not guidance.
+[allergies.antibiotic_choice]
+penicillins = "amoxicillin 1 g three times daily"
+tetracyclines = "doxycycline 100 mg twice daily"
+fluoroquinolones = "moxifloxacin 400 mg daily"
 
 # Dose. Which strength a patient takes is drawn from the drug's PBS prescription shares by
 # form and strength (cohort_calibration.toml, "strengths": apixaban 5 mg 72% and 2.5 mg 28%
