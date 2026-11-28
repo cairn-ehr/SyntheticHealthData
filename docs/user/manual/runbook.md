@@ -316,10 +316,10 @@ states and territories gives up to eight queues. To look at the screen without a
   the survey or the worker a directory that holds `letters.hl7`: they read every file in it,
   take ORU^R01 only, and would count every one as a rejected message. Progress notes are in
   `documents.jsonl` and `documents/` only.
-- **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`.
-  ReportTriage lists it per laboratory as a local code. It has no HbA1c rule yet, so no site
-  mapping is needed for now. The LOINC code to move to is 59261-8, which is in the RCPA SPIA
-  reference set (see the cohort reference).
+- **HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the term in the RCPA SPIA
+  reference set. ReportTriage's LOINC package lists HbA1c in per cent only, so its HbA1c
+  rule reads the per cent result (4548-4) and the mmol/mol result is passed over until
+  59261-8 is added there.
 
 ### 4.5 Expected bands
 

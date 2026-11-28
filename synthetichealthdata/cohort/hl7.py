@@ -50,20 +50,18 @@ LOINC = {
     "hdl": "14646-4",
     "ldl": "39469-2",
     "hba1c_ngsp": "4548-4",
+    # HbA1c in mmol/mol. LOINC now names 59261-8 for CDT standardisation, but it is the
+    # active term in mmol/mol and the one in the RCPA SPIA chemical pathology reference set
+    # (checked 2026-11-28 on CSIRO's Ontoserver, LOINC 2.83). 106634-9 is deprecated.
+    "hba1c_ifcc": "59261-8",
     # The albumin/creatinine ratio term whose unit is mg/mmol, and the only one of LOINC's
     # five in the RCPA SPIA chemical pathology reference set (checked 2026-11-28 on CSIRO's
     # Ontoserver, LOINC 2.83).
     "uacr": "32294-1",
 }
-LOCAL_CODES = {
-    # HbA1c in IFCC units: 106634-9 is deprecated, and 59261-8 is now named for CDT
-    # standardisation, but 59261-8 is active, in mmol/mol and in the RCPA SPIA chemical
-    # pathology reference set (checked 2026-11-28), so it is the code an Australian
-    # laboratory would send. The synthetic laboratory still sends its own code, as many
-    # laboratories do, until ReportTriage's terminology maps 59261-8; a site terminology
-    # maps the local one.
-    "hba1c_ifcc": "HBA1CIFCC",
-}
+LOCAL_CODES: dict[str, str] = {}
+"""Analytes sent under the synthetic laboratory's own code, as a laboratory does where no
+LOINC term fits. None today: HbA1c in mmol/mol was one until 59261-8 was confirmed."""
 REF_CODES = {
     "specialist_letter": ("11488-4", "Specialist letter"),
     "discharge_summary": ("18842-5", "Discharge summary"),

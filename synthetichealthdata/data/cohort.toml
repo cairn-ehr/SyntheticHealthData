@@ -298,6 +298,14 @@ mra = ["spironolactone", "eplerenone"]
 [prescribing.added.heart_failure.acei_arb]
 "sacubitril + valsartan" = 0.33
 
+# How the synthetic laboratory reports.
+[laboratory]
+ldl_equation = "friedewald"
+# "friedewald" or "sampson". Friedewald, with no LDL above a triglyceride of 4.5 mmol/L, is
+# what most Australian laboratories still used in 2025. Some have moved to the Sampson-NIH
+# equation, valid to 9.0 mmol/L (Alfred Health from May 2024; Sonic's Hobart Pathology
+# announced it in 2024). There is no national recommendation.
+
 # Effects on the patient's usual values, applied while a medicine is taken. Shifts are in
 # the analyte's unit; creatinine is a relative change.
 [effects.potassium]

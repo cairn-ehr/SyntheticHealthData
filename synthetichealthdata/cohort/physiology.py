@@ -1,7 +1,12 @@
 """Each patient's usual results, and how conditions, medicines and time move them.
 
-Reference intervals and critical limits match ReportTriage's synthetic laboratory, so both
-projects' laboratories flag alike. Effect sizes come from cohort.toml and are illustrative.
+The synthetic laboratory reports as an Australian one does. Reference intervals are the
+Australasian harmonised ones where there are any (AACB; Koerbin et al., Clin Chem Lab Med
+2019), and elsewhere typical of Australian laboratories, which differ from each other.
+Critical limits for sodium and potassium are the RCPA-AACB alert thresholds. ReportTriage
+decides on a result's value with limits of its own, so the two need not agree, and a
+laboratory whose critical flag differs from its limits is the case it has to handle.
+Effect sizes come from cohort.toml and are illustrative.
 """
 
 from __future__ import annotations
@@ -14,6 +19,9 @@ from typing import Any
 
 from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
 
+Interval = tuple[float | None, float | None]
+"""A reference interval as (low, high); None where the laboratory prints no limit."""
+
 
 @dataclass(frozen=True)
 class Analyte:
@@ -21,14 +29,27 @@ class Analyte:
     """ReportTriage's concept key, or ours where it has none (egfr)."""
     display: str
     unit: str
-    female: tuple[float | None, float | None]
-    male: tuple[float | None, float | None]
+    female: Interval
+    male: Interval
     critical_low: float | None = None
+    """At or below this the laboratory flags the result LL."""
     critical_high: float | None = None
+    """At or above this the laboratory flags the result HH."""
     decimals: int = 0
+    by_age: tuple[tuple[int, Interval, Interval], ...] = ()
+    """Where the interval changes with age: (from this age, female, male), youngest first.
+    `female` and `male` are then the interval below the first age given."""
 
-    def flag(self, value: float, sex: str) -> str:
-        low, high = self.female if sex == "female" else self.male
+    def interval(self, sex: str, age: int | None = None) -> Interval:
+        """The reference interval for a patient; without an age, that of the youngest."""
+        female, male = self.female, self.male
+        for from_age, f, m in self.by_age:
+            if age is not None and age >= from_age:
+                female, male = f, m
+        return female if sex == "female" else male
+
+    def flag(self, value: float, sex: str, age: int | None = None) -> str:
+        low, high = self.interval(sex, age)
         if self.critical_high is not None and value >= self.critical_high:
             return "HH"
         if self.critical_low is not None and value <= self.critical_low:
@@ -43,8 +64,11 @@ class Analyte:
 ANALYTES: dict[str, Analyte] = {
     a.key: a
     for a in (
-        Analyte("sodium", "Sodium", "mmol/L", (135, 145), (135, 145), 120, 160),
-        Analyte("potassium", "Potassium", "mmol/L", (3.5, 5.2), (3.5, 5.2), 2.5, 6.5, 1),
+        # Critical below 120 and above 155 (sodium), below 2.8 and above 6.2 (potassium):
+        # the alert thresholds of the RCPA-AACB High-Risk Results Working Party (draft
+        # position statement, 28 August 2025), written here as the nearest reported value.
+        Analyte("sodium", "Sodium", "mmol/L", (135, 145), (135, 145), 119, 156),
+        Analyte("potassium", "Potassium", "mmol/L", (3.5, 5.2), (3.5, 5.2), 2.7, 6.3, 1),
         Analyte("creatinine", "Creatinine", "umol/L", (45, 90), (60, 110)),
         Analyte("egfr", "eGFR", "mL/min/{1.73_m2}", (60, None), (60, None)),
         Analyte("haemoglobin", "Haemoglobin", "g/L", (115, 165), (130, 180), critical_low=70),
@@ -57,10 +81,19 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
         # Added for chronic disease monitoring. ALP, ALT, AST and GGT follow the Australasian
         # harmonised reference intervals for adults (AACB; Koerbin et al., Clin Chem Lab Med
-        # 2019), ALT and AST as measured without pyridoxal phosphate. Urea, bilirubin and
-        # albumin are typical Australian adult values: AACB's urea intervals vary with age
-        # and sex, and it has proposed none for albumin.
-        Analyte("urea", "Urea", "mmol/L", (2.5, 8.0), (2.5, 8.0), decimals=1),
+        # 2019), ALT and AST as measured without pyridoxal phosphate. Urea follows the AACB's
+        # recommended intervals by age and sex (same paper), which NSW Health Pathology
+        # among others has adopted. Bilirubin and albumin are typical Australian adult
+        # values: the AACB has proposed no interval for albumin.
+        Analyte(
+            "urea",
+            "Urea",
+            "mmol/L",
+            (3.0, 7.0),
+            (3.5, 8.0),
+            decimals=1,
+            by_age=((50, (3.5, 8.0), (4.0, 9.0)), (70, (4.0, 9.0), (4.5, 10.0))),
+        ),
         Analyte("bilirubin", "Bilirubin", "umol/L", (None, 20), (None, 20)),
         Analyte("alp", "Alkaline phosphatase", "U/L", (30, 110), (30, 110)),
         Analyte("ggt", "Gamma GT", "U/L", (5, 35), (5, 50)),
@@ -160,9 +193,29 @@ prevalence is calibrated to measured eGFR below 60 (ABS NHMS), so the patients w
 must measure 60 or more nearly always: the margin leaves room for three years' decline, the
 creatinine rise on an ACE inhibitor or ARB, and test-to-test variation. A few still dip
 below 60, as unrecognised early CKD does in practice."""
-LDL_MAX_TRIGLYCERIDES = 4.5
-"""mmol/L. Above this the Friedewald equation is invalid and laboratories do not report a
-calculated LDL."""
+LDL_MAX_TRIGLYCERIDES = {"friedewald": 4.5, "sampson": 9.0}
+"""mmol/L. Above this the equation is invalid and the laboratory reports no calculated LDL."""
+CHOLESTEROL_MG_DL = 38.67
+TRIGLYCERIDE_MG_DL = 88.57
+"""mg/dL per mmol/L, for the Sampson-NIH equation, which is fitted in mg/dL."""
+
+
+def ldl_friedewald(cholesterol: float, hdl: float, triglycerides: float) -> float:
+    """Calculated LDL cholesterol, all in mmol/L (Friedewald 1972)."""
+    return cholesterol - hdl - triglycerides / 2.2
+
+
+def ldl_sampson(cholesterol: float, hdl: float, triglycerides: float) -> float:
+    """Calculated LDL cholesterol by the Sampson-NIH equation, all in mmol/L (Sampson et al.,
+    JAMA Cardiol 2020;5:540-8). It reads a little higher than Friedewald when LDL is low and
+    triglycerides are high, and holds to a triglyceride of 9.0 mmol/L."""
+    tc, h = cholesterol * CHOLESTEROL_MG_DL, hdl * CHOLESTEROL_MG_DL
+    tg = triglycerides * TRIGLYCERIDE_MG_DL
+    ldl = tc / 0.948 - h / 0.971 - (tg / 8.56 + tg * (tc - h) / 2140 - tg * tg / 16100) - 9.44
+    return ldl / CHOLESTEROL_MG_DL
+
+
+LDL_EQUATIONS = {"friedewald": ldl_friedewald, "sampson": ldl_sampson}
 
 
 @dataclass(frozen=True)
@@ -224,13 +277,18 @@ def draw_chemistry(
     (median, times) in diabetes. All come from cohort.toml's [diabetes]; the defaults are
     the values used before it existed."""
     male = sex == "male"
+    # Usual urea rises with age, as its reference interval does: drawn within the interval
+    # of the patient's age and sex, before kidney disease and medicines move it.
+    urea_low, urea_high = ANALYTES["urea"].interval(sex, age)
+    assert urea_low is not None and urea_high is not None
+    urea_mid = (urea_low + urea_high) / 2
     tc = rng.gauss(5.2 + (0.3 if age >= 45 else 0.0), 0.8) + (1.1 if dyslipidaemic else 0.0)
     tc += diabetic_cholesterol_shift if diabetic else 0.0
     uacr_median = {"G3a": 3.0, "G3b": 5.0, "G4": 15.0, "G5": 40.0}.get(ckd_stage or "", 0.8)
     if diabetic:
         uacr_median *= diabetic_uacr_factor
     return Chemistry(
-        urea=min(8.0, max(2.8, rng.gauss(5.4, 1.1))),
+        urea=min(urea_high, max(urea_low, rng.gauss(urea_mid, (urea_high - urea_low) / 4))),
         bilirubin=rng.lognormvariate(math.log(9), 0.35),
         alp=max(35.0, rng.gauss(78, 18)),
         ggt=rng.lognormvariate(math.log(30 if male else 20), 0.45),
@@ -294,8 +352,14 @@ def measure(
     analytes: tuple[str, ...],
     effects: dict[str, Any],
     rng: random.Random,
+    laboratory: dict[str, Any] | None = None,
 ) -> tuple[Result, ...]:
-    """The results a collection on this day would give, with test-to-test variation."""
+    """The results a collection on this day would give, with test-to-test variation.
+
+    `laboratory` is cohort.toml's [laboratory]: how the synthetic laboratory reports
+    (which equation it calculates LDL by).
+    """
+    equation = (laboratory or {}).get("ldl_equation", "friedewald")
     person = record.person
     age = person.age_on(day)
     meds = record.taking(day)
@@ -356,14 +420,24 @@ def measure(
         if key not in values:
             continue  # an analyte added after this baseline was drawn
         a = ANALYTES[key]
-        if key == "ldl" and round(values["triglycerides"], 1) > LDL_MAX_TRIGLYCERIDES:
-            continue  # not calculated: the report carries the other three lipids only
+        if key == "ldl":
+            if round(values["triglycerides"], 1) > LDL_MAX_TRIGLYCERIDES[equation]:
+                continue  # not calculated: the report carries the other three lipids only
+            calculated = LDL_EQUATIONS[equation](
+                values["cholesterol"], values["hdl"], values["triglycerides"]
+            )
+            values["ldl"] = max(0.3, calculated)
         value = round(values[key], a.decimals)
         comparator = None
         if key == "egfr" and value > EGFR_REPORT_CAP:
             value, comparator = float(EGFR_REPORT_CAP), ">"
-        low, high = a.female if person.sex == "female" else a.male
-        flag = "N" if comparator else a.flag(value, person.sex)
+        low, high = a.interval(person.sex, age)
+        flag = "N" if comparator else a.flag(value, person.sex, age)
+        if key == "inr" and on_warfarin:
+            # The request says warfarin: the interval of people not anticoagulated does not
+            # apply, so none is printed and only a critical result is flagged.
+            low = high = None
+            flag = flag if flag == "HH" else "N"
         results.append(Result(key, float(value), a.unit, low, high, flag, comparator))
     return tuple(results)
 
