@@ -279,7 +279,7 @@ document records which happened. Codes never pass through the model.
   and the albuminuria category of the patient's usual uACR at the start of the history:
   yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
   months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
-  The day counts within KHA's ranges are illustrative.
+  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28).
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
 
@@ -307,10 +307,10 @@ at 45–64, 65–74 and 75 and over; women 0.5%, 4.0% and 12.2%; 0.1% for both a
 below 55. The cohort's own prevalence is higher, as for every condition, because most of it
 is drawn from patients with at least one chronic condition.
 
-Anticoagulation in AF is 52%: the share of all AF patients with an oral anticoagulant
-recorded in Australian general practice in 2018 (Bezabhe et al., *Front Pharmacol*
-2021;12:586370, MedicineInsight, CC BY 4.0). It had risen from 39.5% in 2009, so today's share
-is probably higher; whether to extrapolate is open.
+Anticoagulation in AF is 60%. In Australian general practice, 52.0% of all AF patients had
+an oral anticoagulant recorded in 2018, up from 39.5% in 2009 (Bezabhe et al., *Front
+Pharmacol* 2021;12:586370, MedicineInsight, CC BY 4.0); the maintainer decided to extrapolate
+the trend to 60% for the cohort's present (2026-11-28).
 
 ```bash
 uv sync --extra calibrate
