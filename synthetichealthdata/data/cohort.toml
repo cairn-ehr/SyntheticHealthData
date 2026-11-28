@@ -143,6 +143,13 @@ drugs = { "insulin glargine" = 1.0 }
 atc = ["C01AA05"]
 drugs = { digoxin = 1.0 }
 
+[medicines.arni]
+# Not a class of its own in [treatment]: sacubitril with valsartan joins acei_arb in heart
+# failure ([prescribing.added]). It is listed here so that the calibration reads its
+# strengths and PBS items from the supply data.
+atc = ["C09DX04"]
+drugs = { "sacubitril + valsartan" = 1.0 }
+
 [medicines.statin]
 atc = ["C10AA"]
 drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
@@ -395,6 +402,33 @@ mra = ["spironolactone", "eplerenone"]
 # quarter of patients in 2025, or a third of those on any renin-angiotensin blocker.
 [prescribing.added.heart_failure.acei_arb]
 "sacubitril + valsartan" = 0.33
+
+# Dose. Which strength a patient takes is drawn from the drug's PBS prescription shares by
+# form and strength (cohort_calibration.toml, "strengths": apixaban 5 mg 72% and 2.5 mg 28%
+# in 2025-26). How it is taken is set here: `default`, unless the drug or its class says
+# otherwise. Each strength is taken as one dose unit at the stated frequency; a dose is not
+# yet adjusted to kidney function, age or weight. For clinical review.
+[dosing]
+default = "daily"
+# An injected class is recorded without a strength: the PBS item gives the content of a pen
+# (semaglutide "4 mg in 3 mL"), not a dose, and an insulin dose is the patient's own.
+no_strength = ["glp1_ra", "insulin"]
+
+[dosing.directions]
+metformin = "twice daily with meals"
+furosemide = "in the morning"
+apixaban = "twice daily"
+dabigatran = "twice daily"
+warfarin = "as directed by INR"
+"metoprolol tartrate" = "twice daily"
+carvedilol = "twice daily"
+"sacubitril + valsartan" = "twice daily"
+glp1_ra = "subcutaneously once weekly"
+insulin = "subcutaneously as directed"
+
+# An extended-release form is taken differently, and is written "XR".
+[dosing.extended_release]
+metformin = "daily with the evening meal"
 
 # How the synthetic laboratory reports.
 [laboratory]

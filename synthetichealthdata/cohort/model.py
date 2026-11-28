@@ -60,6 +60,18 @@ class MedicationEntry:
     stopped: date | None = None
     drugref: str | None = None
     pbs_code: str | None = None
+    form: str | None = None
+    """The form and strength as the PBS item words it, such as "Tablet 40 mg"."""
+    strength: str | None = None
+    """The strength alone, such as "40 mg". None for an injected medicine, whose PBS item
+    gives the content of a pen and not a dose."""
+    directions: str | None = None
+    """How it is taken, such as "daily" or "twice daily with meals"."""
+
+    @property
+    def line(self) -> str:
+        """The medicine as a note lists it: "perindopril 5 mg daily"."""
+        return " ".join(x for x in (self.drug, self.strength, self.directions) if x)
 
     def active_on(self, day: date) -> bool:
         return self.started <= day and (self.stopped is None or day < self.stopped)

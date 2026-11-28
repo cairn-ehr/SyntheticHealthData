@@ -10,10 +10,16 @@ from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.documents import medicine_line
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, min_egfr, parameters
+from synthetichealthdata.cohort.simulate import (
+    CohortSpec,
+    _strengths,
+    draw_cohort,
+    draw_patient,
+    min_egfr,
+    parameters,
+)
 from synthetichealthdata.cohort.workdays import is_working_day, working_day
 
 SPEC = CohortSpec(seed=1, patients=2000)
@@ -159,11 +165,36 @@ def test_the_nephrologist_advises_what_the_kidney_function_allows(drawn) -> None
     assert dialysis and suggested
 
 
-def test_dosing_lines_follow_the_drug() -> None:
-    assert medicine_line("carvedilol", "beta_blocker") == "carvedilol 6.25 mg twice daily"
-    assert medicine_line("bisoprolol", "beta_blocker") == "bisoprolol 2.5 mg daily"
-    # The most-supplied PBS item is the 1 g extended-release tablet, taken once a day.
-    assert medicine_line("metformin", "metformin") == "metformin XR 1 g daily with the evening meal"
+def test_dose_is_in_the_record_and_follows_pbs_strength_shares() -> None:
+    """Issue 20: strength and directions are data, drawn from PBS shares, and the note's
+    medicine line is rendered from them."""
+    records = draw_cohort(CohortSpec(seed=5, patients=1500))
+    medicines = [m for r in records for m in r.medications]
+    assert all(m.directions for m in medicines)
+    no_strength = set(parameters()["dosing"]["no_strength"])
+    for m in medicines:
+        assert (m.strength is None) == (m.drug_class in no_strength), m
+        assert m.line == " ".join(x for x in (m.drug, m.strength, m.directions) if x)
+    lines = {m.line for m in medicines}
+    assert {"carvedilol 6.25 mg twice daily", "bisoprolol 2.5 mg daily"} <= lines
+    assert "metformin XR 1 g daily with the evening meal" in lines
+    assert "metformin 500 mg twice daily with meals" in lines
+    assert "semaglutide subcutaneously once weekly" in lines
+    assert "sacubitril + valsartan 49 mg/51 mg twice daily" in lines
+    # Apixaban: 72% of 2025-26 prescriptions were 5 mg and 28% 2.5 mg.
+    shares = {s["form"]: s["share"] for s in _strengths()["apixaban"]}
+    apixaban = [m for m in medicines if m.drug == "apixaban"]
+    low = sum(m.strength == "2.5 mg" for m in apixaban) / len(apixaban)
+    assert low == pytest.approx(shares["Tablet 2.5 mg"], abs=0.08)
+    # The PBS item is the one for the strength taken.
+    for m in apixaban:
+        assert m.pbs_code in {s["code"] for s in _strengths()["apixaban"] if s["form"] == m.form}
+    # Every note lists the medicines as the record has them.
+    for r in records[:200]:
+        for d in r.documents:
+            if d.kind == "progress_note":
+                day = d.written.date()
+                assert d.facts["medications"] == [m.line for m in r.taking(day)]
 
 
 def test_ward_pneumonia_is_not_scored_severe(drawn) -> None:  # type: ignore[no-untyped-def]

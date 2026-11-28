@@ -64,6 +64,8 @@ male = [0.0051, 0.0205, 0.1229, 0.2860]
 # Which drug of each class is prescribed: shares of PBS and RPBS prescriptions
 # supplied in 2025-26 (PBS Date of Supply data, (c) Commonwealth of Australia),
 # for drugs with at least 2% of their class, and each drug's most-supplied PBS item.
+# "strengths" gives each drug's forms and strengths with their shares of its
+# prescriptions (those with at least 5%), from which a patient's strength is drawn.
 # Used under the project's assumed permission for PBS data, pending written
 # confirmation (synthetichealthdata/refdata/permissions.toml).
 
@@ -74,6 +76,7 @@ atc = ["C09AA", "C09CA"]
 prescriptions = 23095751
 drugs = { "perindopril" = 0.2722, "telmisartan" = 0.1822, "candesartan" = 0.1821, "irbesartan" = 0.1440, "ramipril" = 0.1202, "olmesartan" = 0.0673, "valsartan" = 0.0319 }
 items = { "ramipril" = { code = "1946K", form = "Tablet 5 mg" }, "olmesartan" = { code = "2147B", form = "Tablet containing olmesartan medoxomil 20 mg" }, "perindopril" = { code = "9007C", form = "Tablet containing perindopril arginine 5 mg" }, "irbesartan" = { code = "8248D", form = "Tablet 300 mg" }, "candesartan" = { code = "8296P", form = "Tablet containing candesartan cilexetil 8 mg" }, "telmisartan" = { code = "8355R", form = "Tablet 40 mg" }, "valsartan" = { code = "9369D", form = "Tablet 80 mg" } }
+strengths = { "ramipril" = [{ code = "1946K", form = "Tablet 5 mg", share = 0.3017 }, { code = "1945J", form = "Tablet 2.5 mg", share = 0.2379 }, { code = "1316G", form = "Tablet 10 mg", share = 0.1971 }, { code = "8470T", form = "Capsule 10 mg", share = 0.1483 }, { code = "1944H", form = "Tablet 1.25 mg", share = 0.1150 }], "olmesartan" = [{ code = "2147B", form = "Tablet containing olmesartan medoxomil 20 mg", share = 0.5844 }, { code = "2148C", form = "Tablet containing olmesartan medoxomil 40 mg", share = 0.4156 }], "perindopril" = [{ code = "9007C", form = "Tablet containing perindopril arginine 5 mg", share = 0.3072 }, { code = "9008D", form = "Tablet containing perindopril arginine 10 mg", share = 0.2382 }, { code = "9006B", form = "Tablet containing perindopril arginine 2.5 mg", share = 0.1460 }, { code = "3051N", form = "Tablet containing perindopril erbumine 4 mg", share = 0.1348 }, { code = "8704D", form = "Tablet containing perindopril erbumine 8 mg", share = 0.1057 }, { code = "3050M", form = "Tablet containing perindopril erbumine 2 mg", share = 0.0681 }], "irbesartan" = [{ code = "8247C", form = "Tablet 150 mg", share = 0.3765 }, { code = "8248D", form = "Tablet 300 mg", share = 0.3705 }, { code = "8246B", form = "Tablet 75 mg", share = 0.2531 }], "candesartan" = [{ code = "8296P", form = "Tablet containing candesartan cilexetil 8 mg", share = 0.3037 }, { code = "8297Q", form = "Tablet containing candesartan cilexetil 16 mg", share = 0.2744 }, { code = "8295N", form = "Tablet containing candesartan cilexetil 4 mg", share = 0.2385 }, { code = "8889W", form = "Tablet containing candesartan cilexetil 32 mg", share = 0.1834 }], "telmisartan" = [{ code = "8355R", form = "Tablet 40 mg", share = 0.6034 }, { code = "8356T", form = "Tablet 80 mg", share = 0.3966 }], "valsartan" = [{ code = "9369D", form = "Tablet 80 mg", share = 0.4595 }, { code = "9370E", form = "Tablet 160 mg", share = 0.2792 }, { code = "9371F", form = "Tablet 320 mg", share = 0.1756 }, { code = "9368C", form = "Tablet 40 mg", share = 0.0857 }] }
 
 [medicines.ccb]
 source = "pbs-date-of-supply"
@@ -82,6 +85,7 @@ atc = ["C08CA"]
 prescriptions = 7439395
 drugs = { "amlodipine" = 0.6423, "lercanidipine" = 0.2739, "felodipine" = 0.0580, "nifedipine" = 0.0257 }
 items = { "nifedipine" = { code = "1906H", form = "Tablet 30 mg (controlled release)" }, "felodipine" = { code = "2366M", form = "Tablet 5 mg (extended release)" }, "amlodipine" = { code = "2751T", form = "Tablet 5 mg (as besilate)" }, "lercanidipine" = { code = "8534E", form = "Tablet containing lercanidipine hydrochloride 10 mg" } }
+strengths = { "nifedipine" = [{ code = "1906H", form = "Tablet 30 mg (controlled release)", share = 0.6902 }, { code = "1907J", form = "Tablet 60 mg (controlled release)", share = 0.3098 }], "felodipine" = [{ code = "2366M", form = "Tablet 5 mg (extended release)", share = 0.3929 }, { code = "2367N", form = "Tablet 10 mg (extended release)", share = 0.3809 }, { code = "2361G", form = "Tablet 2.5 mg (extended release)", share = 0.2262 }], "amlodipine" = [{ code = "2751T", form = "Tablet 5 mg (as besilate)", share = 0.6766 }, { code = "2752W", form = "Tablet 10 mg (as besilate)", share = 0.3234 }], "lercanidipine" = [{ code = "8534E", form = "Tablet containing lercanidipine hydrochloride 10 mg", share = 0.5338 }, { code = "8679T", form = "Tablet containing lercanidipine hydrochloride 20 mg", share = 0.4662 }] }
 
 [medicines.thiazide_diuretic]
 source = "pbs-date-of-supply"
@@ -90,6 +94,7 @@ atc = ["C03BA", "C03AA"]
 prescriptions = 454148
 drugs = { "hydrochlorothiazide" = 0.5043, "indapamide" = 0.4577, "chlortalidone" = 0.0380 }
 items = { "hydrochlorothiazide" = { code = "1484D", form = "Tablet 25 mg" }, "chlortalidone" = { code = "1585K", form = "Tablet 25 mg" }, "indapamide" = { code = "8532C", form = "Tablet containing indapamide hemihydrate 1.5 mg (sustained release)" } }
+strengths = { "hydrochlorothiazide" = [{ code = "1484D", form = "Tablet 25 mg", share = 1.0000 }], "chlortalidone" = [{ code = "1585K", form = "Tablet 25 mg", share = 1.0000 }], "indapamide" = [{ code = "8532C", form = "Tablet containing indapamide hemihydrate 1.5 mg (sustained release)", share = 0.7512 }, { code = "2436F", form = "Tablet containing indapamide hemihydrate 2.5 mg", share = 0.2488 }] }
 
 [medicines.loop_diuretic]
 source = "pbs-date-of-supply"
@@ -98,6 +103,7 @@ atc = ["C03CA"]
 prescriptions = 1651201
 drugs = { "furosemide" = 1.0000 }
 items = { "furosemide" = { code = "2412Y", form = "Tablet 40 mg" } }
+strengths = { "furosemide" = [{ code = "2412Y", form = "Tablet 40 mg", share = 0.6710 }, { code = "2414C", form = "Tablet 20 mg", share = 0.3290 }] }
 
 [medicines.mra]
 source = "pbs-date-of-supply"
@@ -106,6 +112,7 @@ atc = ["C03DA"]
 prescriptions = 1285874
 drugs = { "spironolactone" = 0.8282, "eplerenone" = 0.0866, "finerenone" = 0.0851 }
 items = { "spironolactone" = { code = "2339D", form = "Tablet 25 mg" }, "eplerenone" = { code = "8879H", form = "Tablet 25 mg" }, "finerenone" = { code = "13335W", form = "Tablet 10 mg" } }
+strengths = { "spironolactone" = [{ code = "2339D", form = "Tablet 25 mg", share = 0.8916 }, { code = "2340E", form = "Tablet 100 mg", share = 0.1084 }], "eplerenone" = [{ code = "8879H", form = "Tablet 25 mg", share = 0.8772 }, { code = "8880J", form = "Tablet 50 mg", share = 0.1228 }], "finerenone" = [{ code = "13335W", form = "Tablet 10 mg", share = 0.7291 }, { code = "13316W", form = "Tablet 20 mg", share = 0.2709 }] }
 
 [medicines.beta_blocker]
 source = "pbs-date-of-supply"
@@ -114,6 +121,7 @@ atc = ["C07AB", "C07AG"]
 prescriptions = 8333023
 drugs = { "bisoprolol" = 0.3222, "metoprolol tartrate" = 0.2901, "atenolol" = 0.2537, "nebivolol" = 0.0684, "carvedilol" = 0.0379, "metoprolol succinate" = 0.0278 }
 items = { "atenolol" = { code = "1081X", form = "Tablet 50 mg" }, "metoprolol tartrate" = { code = "1324Q", form = "Tablet containing metoprolol tartrate 50 mg" }, "carvedilol" = { code = "8256M", form = "Tablet 6.25 mg" }, "bisoprolol" = { code = "8604W", form = "Tablet containing bisoprolol fumarate 2.5 mg" }, "metoprolol succinate" = { code = "8733P", form = "Tablet 47.5 mg (controlled release)" }, "nebivolol" = { code = "9311C", form = "Tablet 5 mg (as hydrochloride)" } }
+strengths = { "atenolol" = [{ code = "1081X", form = "Tablet 50 mg", share = 1.0000 }], "metoprolol tartrate" = [{ code = "1324Q", form = "Tablet containing metoprolol tartrate 50 mg", share = 0.9013 }, { code = "1325R", form = "Tablet containing metoprolol tartrate 100 mg", share = 0.0987 }], "carvedilol" = [{ code = "8256M", form = "Tablet 6.25 mg", share = 0.3732 }, { code = "8258P", form = "Tablet 25 mg", share = 0.3171 }, { code = "8257N", form = "Tablet 12.5 mg", share = 0.2423 }, { code = "8255L", form = "Tablet 3.125 mg", share = 0.0675 }], "bisoprolol" = [{ code = "8604W", form = "Tablet containing bisoprolol fumarate 2.5 mg", share = 0.5165 }, { code = "8605X", form = "Tablet containing bisoprolol fumarate 5 mg", share = 0.3194 }, { code = "8606Y", form = "Tablet containing bisoprolol fumarate 10 mg", share = 0.1641 }], "metoprolol succinate" = [{ code = "8733P", form = "Tablet 47.5 mg (controlled release)", share = 0.4318 }, { code = "8734Q", form = "Tablet 95 mg (controlled release)", share = 0.3226 }, { code = "8735R", form = "Tablet 190 mg (controlled release)", share = 0.1887 }, { code = "8732N", form = "Tablet 23.75 mg (controlled release)", share = 0.0569 }], "nebivolol" = [{ code = "9311C", form = "Tablet 5 mg (as hydrochloride)", share = 0.4876 }, { code = "9316H", form = "Tablet 1.25 mg (as hydrochloride)", share = 0.3368 }, { code = "9312D", form = "Tablet 10 mg (as hydrochloride)", share = 0.1757 }] }
 
 [medicines.sglt2_inhibitor]
 source = "pbs-date-of-supply"
@@ -122,6 +130,7 @@ atc = ["A10BK"]
 prescriptions = 4782367
 drugs = { "empagliflozin" = 0.5029, "dapagliflozin" = 0.4971 }
 items = { "dapagliflozin" = { code = "10011X", form = "Tablet 10 mg (as propanediol monohydrate)" }, "empagliflozin" = { code = "10206E", form = "Tablet 10 mg" } }
+strengths = { "dapagliflozin" = [{ code = "10011X", form = "Tablet 10 mg (as propanediol monohydrate)", share = 1.0000 }], "empagliflozin" = [{ code = "10206E", form = "Tablet 10 mg", share = 0.6963 }, { code = "10202Y", form = "Tablet 25 mg", share = 0.3037 }] }
 
 [medicines.metformin]
 source = "pbs-date-of-supply"
@@ -130,6 +139,7 @@ atc = ["A10BA02"]
 prescriptions = 6099098
 drugs = { "metformin" = 1.0000 }
 items = { "metformin" = { code = "3439B", form = "Tablet (extended release) containing metformin hydrochloride 1 g" } }
+strengths = { "metformin" = [{ code = "3439B", form = "Tablet (extended release) containing metformin hydrochloride 1 g", share = 0.5143 }, { code = "9435N", form = "Tablet (extended release) containing metformin hydrochloride 500 mg", share = 0.2293 }, { code = "2430X", form = "Tablet containing metformin hydrochloride 500 mg", share = 0.1502 }, { code = "8607B", form = "Tablet containing metformin hydrochloride 1 g", share = 0.1061 }] }
 
 [medicines.sulfonylurea]
 source = "pbs-date-of-supply"
@@ -138,6 +148,7 @@ atc = ["A10BB"]
 prescriptions = 1793734
 drugs = { "gliclazide" = 0.9504, "glimepiride" = 0.0496 }
 items = { "gliclazide" = { code = "9302N", form = "Tablet 60 mg (modified release)" }, "glimepiride" = { code = "8452W", form = "Tablet 4 mg" } }
+strengths = { "gliclazide" = [{ code = "9302N", form = "Tablet 60 mg (modified release)", share = 0.8532 }, { code = "8535F", form = "Tablet 30 mg (modified release)", share = 0.1468 }], "glimepiride" = [{ code = "8452W", form = "Tablet 4 mg", share = 0.4279 }, { code = "8451T", form = "Tablet 2 mg", share = 0.2759 }, { code = "8450R", form = "Tablet 1 mg", share = 0.2169 }, { code = "8533D", form = "Tablet 3 mg", share = 0.0792 }] }
 
 [medicines.dpp4_inhibitor]
 source = "pbs-date-of-supply"
@@ -146,6 +157,7 @@ atc = ["A10BH"]
 prescriptions = 1525037
 drugs = { "linagliptin" = 0.5870, "sitagliptin" = 0.3916, "saxagliptin" = 0.0214 }
 items = { "linagliptin" = { code = "3387G", form = "Tablet 5 mg" }, "saxagliptin" = { code = "8983T", form = "Tablet 5 mg (as hydrochloride)" }, "sitagliptin" = { code = "9182G", form = "Tablet 100 mg" } }
+strengths = { "linagliptin" = [{ code = "3387G", form = "Tablet 5 mg", share = 1.0000 }], "saxagliptin" = [{ code = "8983T", form = "Tablet 5 mg (as hydrochloride)", share = 0.8813 }, { code = "10128C", form = "Tablet 2.5 mg (as hydrochloride)", share = 0.1187 }], "sitagliptin" = [{ code = "9182G", form = "Tablet 100 mg", share = 0.5882 }, { code = "9181F", form = "Tablet 50 mg", share = 0.2707 }, { code = "9180E", form = "Tablet 25 mg", share = 0.1411 }] }
 
 [medicines.glp1_ra]
 source = "pbs-date-of-supply"
@@ -154,6 +166,7 @@ atc = ["A10BJ"]
 prescriptions = 3534028
 drugs = { "semaglutide" = 0.9193, "dulaglutide" = 0.0807 }
 items = { "dulaglutide" = { code = "14150R", form = "Injection 1.5 mg in 0.5 mL single dose pre-filled pen" }, "semaglutide" = { code = "14163K", form = "Solution for injection 4 mg in 3 mL pre-filled pen" } }
+strengths = { "dulaglutide" = [{ code = "14150R", form = "Injection 1.5 mg in 0.5 mL single dose pre-filled pen", share = 1.0000 }], "semaglutide" = [{ code = "14163K", form = "Solution for injection 4 mg in 3 mL pre-filled pen", share = 0.8122 }, { code = "14846J", form = "Solution for injection 2 mg in 3 mL pre-filled pen", share = 0.1878 }] }
 
 [medicines.insulin]
 source = "pbs-date-of-supply"
@@ -162,6 +175,7 @@ atc = ["A10AE", "A10AD"]
 prescriptions = 655865
 drugs = { "insulin glargine" = 0.5157, "insulin degludec + insulin aspart" = 0.3192, "insulin aspart + insulin aspart protamine" = 0.1302, "insulin detemir" = 0.0348 }
 items = { "insulin aspart + insulin aspart protamine" = { code = "12238D", form = "Injections (human analogue), cartridges, 30 units-70 units per mL, 3 mL, 5" }, "insulin glargine" = { code = "11815W", form = "Injections (human analogue), cartridges, 100 units per mL, 3 mL, 5" }, "insulin detemir" = { code = "12236B", form = "Injections (human analogue), cartridges, 100 units per mL, 3 mL, 5" }, "insulin degludec + insulin aspart" = { code = "11426J", form = "Injections, cartridges, 70 units-30 units per mL, 3 mL, 5" } }
+strengths = { "insulin aspart + insulin aspart protamine" = [{ code = "12238D", form = "Injections (human analogue), cartridges, 30 units-70 units per mL, 3 mL, 5", share = 1.0000 }], "insulin glargine" = [{ code = "11815W", form = "Injections (human analogue), cartridges, 100 units per mL, 3 mL, 5", share = 0.7519 }, { code = "11302W", form = "Injections (human analogue), cartridges, 300 units per mL, 1.5 mL, 5", share = 0.1805 }, { code = "11308E", form = "Injections (human analogue), cartridge, 300 units per mL, 1.5 mL, 3", share = 0.0676 }], "insulin detemir" = [{ code = "12236B", form = "Injections (human analogue), cartridges, 100 units per mL, 3 mL, 5", share = 1.0000 }], "insulin degludec + insulin aspart" = [{ code = "11426J", form = "Injections, cartridges, 70 units-30 units per mL, 3 mL, 5", share = 1.0000 }] }
 
 [medicines.digoxin]
 source = "pbs-date-of-supply"
@@ -170,6 +184,16 @@ atc = ["C01AA05"]
 prescriptions = 282818
 drugs = { "digoxin" = 1.0000 }
 items = { "digoxin" = { code = "2605D", form = "Tablet 62.5 micrograms" } }
+strengths = { "digoxin" = [{ code = "2605D", form = "Tablet 62.5 micrograms", share = 0.8391 }, { code = "1322N", form = "Tablet 250 micrograms", share = 0.1609 }] }
+
+[medicines.arni]
+source = "pbs-date-of-supply"
+release = "2025-26"
+atc = ["C09DX04"]
+prescriptions = 906861
+drugs = { "sacubitril + valsartan" = 1.0000 }
+items = { "sacubitril + valsartan" = { code = "11123K", form = "Tablet containing sacubitril 24.3 mg with valsartan 25.7 mg" } }
+strengths = { "sacubitril + valsartan" = [{ code = "11123K", form = "Tablet containing sacubitril 24.3 mg with valsartan 25.7 mg", share = 0.4694 }, { code = "11131W", form = "Tablet containing sacubitril 48.6 mg with valsartan 51.4 mg", share = 0.3000 }, { code = "11122J", form = "Tablet containing sacubitril 97.2 mg with valsartan 102.8 mg", share = 0.2306 }] }
 
 [medicines.statin]
 source = "pbs-date-of-supply"
@@ -178,6 +202,7 @@ atc = ["C10AA"]
 prescriptions = 29391876
 drugs = { "rosuvastatin" = 0.5791, "atorvastatin" = 0.3763, "simvastatin" = 0.0446 }
 items = { "simvastatin" = { code = "8173E", form = "Tablet 40 mg" }, "rosuvastatin" = { code = "2628H", form = "Tablet 10 mg (as calcium)" }, "atorvastatin" = { code = "8215J", form = "Tablet 40 mg (as calcium)" } }
+strengths = { "simvastatin" = [{ code = "8173E", form = "Tablet 40 mg", share = 0.4206 }, { code = "2012X", form = "Tablet 20 mg", share = 0.3330 }, { code = "2011W", form = "Tablet 10 mg", share = 0.1456 }, { code = "8313M", form = "Tablet 80 mg", share = 0.1007 }], "rosuvastatin" = [{ code = "2628H", form = "Tablet 10 mg (as calcium)", share = 0.3774 }, { code = "2574L", form = "Tablet 20 mg (as calcium)", share = 0.2467 }, { code = "2606E", form = "Tablet 5 mg (as calcium)", share = 0.2409 }, { code = "2594M", form = "Tablet 40 mg (as calcium)", share = 0.1351 }], "atorvastatin" = [{ code = "8215J", form = "Tablet 40 mg (as calcium)", share = 0.3277 }, { code = "8214H", form = "Tablet 20 mg (as calcium)", share = 0.2932 }, { code = "8521L", form = "Tablet 80 mg (as calcium)", share = 0.1954 }, { code = "8213G", form = "Tablet 10 mg (as calcium)", share = 0.1837 }] }
 
 [medicines.anticoagulant]
 source = "pbs-date-of-supply"
@@ -186,3 +211,4 @@ atc = ["B01AF", "B01AA03", "B01AE07"]
 prescriptions = 8187580
 drugs = { "apixaban" = 0.5718, "rivaroxaban" = 0.2951, "warfarin" = 0.0893, "dabigatran" = 0.0438 }
 items = { "rivaroxaban" = { code = "2268J", form = "Tablet 20 mg" }, "warfarin" = { code = "2843P", form = "Tablet containing warfarin sodium 1 mg" }, "apixaban" = { code = "2735Y", form = "Tablet 5 mg" }, "dabigatran" = { code = "2753X", form = "Capsule 110 mg (as mesilate)" } }
+strengths = { "rivaroxaban" = [{ code = "2268J", form = "Tablet 20 mg", share = 0.6913 }, { code = "2691P", form = "Tablet 15 mg", share = 0.2049 }, { code = "11633G", form = "Tablet 10 mg", share = 0.1038 }], "warfarin" = [{ code = "2843P", form = "Tablet containing warfarin sodium 1 mg", share = 0.3394 }, { code = "2211J", form = "Tablet containing warfarin sodium 5 mg", share = 0.2729 }, { code = "2209G", form = "Tablet containing warfarin sodium 2 mg", share = 0.2581 }, { code = "2844Q", form = "Tablet containing warfarin sodium 3 mg", share = 0.1295 }], "apixaban" = [{ code = "2735Y", form = "Tablet 5 mg", share = 0.7188 }, { code = "2744K", form = "Tablet 2.5 mg", share = 0.2812 }], "dabigatran" = [{ code = "2753X", form = "Capsule 110 mg (as mesilate)", share = 0.6033 }, { code = "2769R", form = "Capsule 150 mg (as mesilate)", share = 0.3967 }] }

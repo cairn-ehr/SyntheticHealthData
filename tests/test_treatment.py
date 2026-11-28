@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from math import sqrt
 
@@ -118,7 +119,7 @@ def test_sacubitril_with_valsartan_is_for_heart_failure_alone(drawn) -> None:  #
             assert b.egfr - b.egfr_decline * SPEC.history_years >= 30
             note = next((d for d in r.documents if d.kind == "progress_note"), None)
             if note and any(m.drug == arni for m in r.taking(note.written.date())):
-                assert f"{arni} 49 mg/51 mg twice daily" in note.text
+                assert re.search(rf"{re.escape(arni)} \d+ mg/\d+ mg twice daily", note.text)
 
 
 def calibration_drugs(drug_class: str) -> set[str]:

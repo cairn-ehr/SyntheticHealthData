@@ -76,9 +76,10 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `3`. Format 2 added the manifest's
+- `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
-  table. A table or column is added by raising it;
+  table; format 4 added a medicine's `form`, `strength` and `directions`. A table or column
+  is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -93,7 +94,7 @@ codes only. There are no priority bands.
 | `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
-| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `started`, `stopped` |
+| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
 | `collection` | a collection | `id`, `patient_id`, `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
@@ -256,6 +257,19 @@ document records which happened. Codes never pass through the model.
   from the emergency department); how often is not known, so the share is a knob. In heart failure
   only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
   succinate, nebivolol), and not finerenone.
+- **Dose.** Each medicine has a strength and directions in the record (`strength`,
+  `directions`, and `form` as the PBS item words it), and a note's medicine line is those
+  joined: "perindopril 5 mg daily". The strength is drawn from the drug's PBS prescription
+  shares by form and strength in 2025–26, and `pbs_item` is the item for that strength: for
+  example apixaban 5 mg 72% and 2.5 mg 28%; rosuvastatin 10 mg 38%, 20 mg 25%, 5 mg 24%,
+  40 mg 14%; perindopril arginine 5 mg 31%, 10 mg 24%, 2.5 mg 15% and the erbumine salt the
+  rest. Forms below 5% of a drug's prescriptions are left out. Directions are in `[dosing]`
+  in `cohort.toml` (daily unless the drug says otherwise; an extended-release form is
+  written "XR"). An injected medicine has no strength, because its PBS item gives the
+  content of a pen. A combination's strengths are rounded as it is prescribed (sacubitril
+  with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg). A dose is not adjusted
+  to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
+  to those whose age, weight and creatinine call for it.
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
   a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,

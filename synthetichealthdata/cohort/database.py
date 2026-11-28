@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 3
+FORMAT = 4
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """
@@ -89,6 +89,9 @@ CREATE TABLE medication (
     drug_class TEXT NOT NULL,
     drugref TEXT,
     pbs_item TEXT,
+    form TEXT,
+    strength TEXT,
+    directions TEXT,
     started TEXT NOT NULL,
     stopped TEXT,
     PRIMARY KEY (patient_id, n)
@@ -171,7 +174,8 @@ CREATE VIEW collection_condition AS
     ORDER BY c.id, k.n;
 CREATE VIEW collection_medication AS
     SELECT c.id AS collection_id, c.patient_id, c.collected, m.n AS medication_n, m.drug,
-           m.drug_class, m.drugref, m.pbs_item, m.started, m.stopped
+           m.drug_class, m.drugref, m.pbs_item, m.form, m.strength, m.directions, m.started,
+           m.stopped
     FROM collection c JOIN medication m
       ON m.patient_id = c.patient_id AND m.started <= substr(c.collected, 1, 10)
      AND (m.stopped IS NULL OR substr(c.collected, 1, 10) < m.stopped)
@@ -317,8 +321,9 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
             )
         for n, m in enumerate(r.medications, 1):
             db.execute(
-                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.started.isoformat(),
+                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.form, m.strength,
+                 m.directions, m.started.isoformat(),
                  m.stopped.isoformat() if m.stopped else None),
             )  # fmt: skip
             for k, concept in enumerate(m.concepts, 1):

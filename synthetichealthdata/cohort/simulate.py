@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import math
 import random
+import re
 import sqlite3
 import tomllib
 from collections.abc import Iterator
@@ -417,6 +418,68 @@ def moiety_of(drug: str) -> str | None:
     return ids.drugref_moiety(p["unii"][drug])
 
 
+STRENGTH = re.compile(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b")
+
+
+@cache
+def _strengths() -> dict[str, list[dict[str, Any]]]:
+    """Each drug's forms and strengths with their PBS prescription shares, where calibrated."""
+    return {
+        drug: found
+        for cls in calibration_medicines().values()
+        for drug, found in cls.get("strengths", {}).items()
+    }
+
+
+def strength_of(form: str) -> str | None:
+    """The strength a PBS form states: "Tablet 40 mg" gives "40 mg". A combination's two
+    strengths are rounded to whole numbers, as it is prescribed and labelled: "sacubitril
+    48.6 mg with valsartan 51.4 mg" gives "49 mg/51 mg"."""
+    found = STRENGTH.findall(form)
+    if not found:
+        return None
+    if " with " in form:
+        return "/".join(f"{round(float(n))} {unit}" for n, unit in found)
+    return f"{found[0][0]} {found[0][1]}"
+
+
+def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
+    """Give every medicine its strength and directions ([dosing] in cohort.toml).
+
+    The strength is drawn from the drug's PBS prescription shares by form and strength, and
+    the PBS item becomes that strength's. One draw is taken per medicine.
+    """
+    cfg = parameters()["dosing"]
+    medications = []
+    for m in record.medications:
+        u = rng.random()
+        options = _strengths().get(m.drug, [])
+        directions = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class))
+        if not options:
+            medications.append(replace(m, directions=directions or cfg["default"]))
+            continue
+        chosen = options[-1]
+        for option in options:
+            u -= option["share"]
+            if u < 0:
+                chosen = option
+                break
+        strength = None if m.drug_class in cfg["no_strength"] else strength_of(chosen["form"])
+        if "extended release" in chosen["form"] and m.drug in cfg["extended_release"]:
+            strength = f"XR {strength}" if strength else "XR"
+            directions = cfg["extended_release"][m.drug]
+        medications.append(
+            replace(
+                m,
+                pbs_code=chosen["code"],
+                form=chosen["form"],
+                strength=strength,
+                directions=directions or cfg["default"],
+            )
+        )
+    return replace(record, medications=tuple(medications))
+
+
 def _leave_uncoded(rng: random.Random, record: PatientRecord) -> PatientRecord:
     """Take the code off a chosen share of conditions and medicines ([coding] in cohort.toml).
 
@@ -728,6 +791,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, spec.as_of
     )
+    record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
     record = replace(
         record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)

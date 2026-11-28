@@ -143,6 +143,9 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
                 if m["drugref"]
                 else None,
                 "pbs_item": m["pbs_item"],
+                "form": m["form"],
+                "strength": m["strength"],
+                "directions": m["directions"],
                 "started": m["started"],
                 "stopped": m["stopped"],
                 "active": m["stopped"] is None,

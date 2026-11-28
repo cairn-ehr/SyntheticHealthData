@@ -25,7 +25,6 @@ from synthetichealthdata.cohort.documents import (
     _listed,
     _moment,
     _person,
-    medicine_line,
 )
 from synthetichealthdata.cohort.model import Admission, Document
 
@@ -212,7 +211,7 @@ def discharge_summary(
 
     new_classes = {m.drug_class for m in started}
     discharge_medicines = [
-        medicine_line(m.drug, m.drug_class) + (" [NEW]" if m.drug_class in new_classes else "")
+        m.line + (" [NEW]" if m.drug_class in new_classes else "")
         for m in record.taking(a.discharged)
     ] + extra_medicines
     changes = [f"NEW: {m.drug}, for heart failure." for m in started] + [

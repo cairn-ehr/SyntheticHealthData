@@ -289,6 +289,31 @@ def item_map(map_csv: Path) -> dict[str, tuple[str, str, str]]:
         }
 
 
+MIN_STRENGTH_SHARE = 0.05
+"""Forms and strengths below this share of a drug's prescriptions are left out."""
+
+
+def _strengths(by_form: Counter[tuple[str, str]]) -> list[dict[str, Any]]:
+    """A drug's forms and strengths with their shares of its prescriptions, commonest first.
+
+    Items that differ only in pack or restriction share one form and strength: their
+    prescriptions are summed, and the most-supplied item's code stands for them.
+    """
+    totals: Counter[str] = Counter()
+    best: dict[str, tuple[int, str]] = {}
+    for (code, form), n in by_form.items():
+        totals[form] += n
+        if form not in best or (n, code) > best[form]:
+            best[form] = (n, code)
+    whole = sum(totals.values())
+    kept = {f: n for f, n in totals.items() if n / whole >= MIN_STRENGTH_SHARE}
+    kept_total = sum(kept.values())
+    return [
+        {"code": best[f][1].lstrip("0"), "form": f, "share": round(n / kept_total, 4)}
+        for f, n in sorted(kept.items(), key=lambda x: (-x[1], x[0]))
+    ]
+
+
 def medicine_shares(
     counts: Counter[str], items: dict[str, tuple[str, str, str]], classes: dict[str, list[str]]
 ) -> dict[str, dict[str, Any]]:
@@ -319,6 +344,7 @@ def medicine_shares(
                 for d in kept
                 for (code, form), _ in [by_item[d].most_common(1)[0]]
             },
+            "strengths": {d: _strengths(by_item[d]) for d in kept},
         }
     return out
 
@@ -377,6 +403,8 @@ def render(
             "# Which drug of each class is prescribed: shares of PBS and RPBS prescriptions",
             f"# supplied in {version} (PBS Date of Supply data, (c) Commonwealth of Australia),",
             "# for drugs with at least 2% of their class, and each drug's most-supplied PBS item.",
+            '# "strengths" gives each drug\'s forms and strengths with their shares of its',
+            "# prescriptions (those with at least 5%), from which a patient's strength is drawn.",
             "# Used under the project's assumed permission for PBS data, pending written",
             "# confirmation (synthetichealthdata/refdata/permissions.toml).",
         ]
@@ -387,6 +415,16 @@ def render(
                 f"form = {json.dumps(i['form'])} }}"
                 for d, i in m["items"].items()
             )
+            strengths = ", ".join(
+                f"{json.dumps(d)} = ["
+                + ", ".join(
+                    f"{{ code = {json.dumps(s['code'])}, form = {json.dumps(s['form'])}, "
+                    f"share = {s['share']:.4f} }}"
+                    for s in found
+                )
+                + "]"
+                for d, found in m["strengths"].items()
+            )
             lines += [
                 "",
                 f"[medicines.{cls}]",
@@ -396,6 +434,7 @@ def render(
                 f"prescriptions = {m['prescriptions']}",
                 f"drugs = {{ {drugs} }}",
                 f"items = {{ {items} }}",
+                f"strengths = {{ {strengths} }}",
             ]
     return "\n".join(lines) + "\n"
 

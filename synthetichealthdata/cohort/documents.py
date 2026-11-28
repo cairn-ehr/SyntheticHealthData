@@ -13,7 +13,6 @@ everything else in the cohort.
 from __future__ import annotations
 
 import random
-import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -28,26 +27,6 @@ from synthetichealthdata.cohort.workdays import working_day
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
 
-SIG = {
-    "metformin": "twice daily with meals",
-    "furosemide": "in the morning",
-    "apixaban": "twice daily",
-    "dabigatran": "twice daily",
-    "warfarin": "as directed by INR",
-    "metoprolol tartrate": "twice daily",
-    "carvedilol": "twice daily",
-    "vildagliptin": "twice daily",
-    # Not in the PBS drug shares (drawn only in heart failure), so its strength is given here.
-    "sacubitril + valsartan": "49 mg/51 mg twice daily",
-}
-INJECTED = {
-    "glp1_ra": "subcutaneously once weekly",
-    "insulin": "subcutaneously as directed",
-}
-"""Injected classes are written without a strength: the PBS item gives the pen's content, not
-a dose (semaglutide "4 mg in 3 mL"), and an insulin dose is the patient's own."""
-EXTENDED_RELEASE_SIG = {"metformin": "daily with the evening meal"}
-"""Dosing when the PBS item is an extended-release form (metformin XR is taken once a day)."""
 CONDITION_NAMES = {
     "hypertension": "Hypertension",
     "type_2_diabetes": "Type 2 diabetes",
@@ -90,7 +69,7 @@ class Context:
         return None
 
     def medicines(self) -> list[str]:
-        return [medicine_line(m.drug, m.drug_class) for m in self.record.taking(self.day)]
+        return [m.line for m in self.record.taking(self.day)]
 
     def problems(self) -> list[str]:
         out = []
@@ -115,21 +94,6 @@ class Context:
             if value < limit:
                 return stage
         return None
-
-
-def medicine_line(drug: str, drug_class: str) -> str:
-    from synthetichealthdata.cohort.simulate import calibration_medicines
-
-    item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
-    if drug_class in INJECTED:
-        return f"{drug} {INJECTED[drug_class]}"
-    strength, sig = "", SIG.get(drug, "daily")
-    if item:
-        found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b", item["form"])
-        strength = f" {found.group(1)} {found.group(2)}" if found else ""
-        if "extended release" in item["form"] and drug in EXTENDED_RELEASE_SIG:
-            strength, sig = f" XR{strength}", EXTENDED_RELEASE_SIG[drug]
-    return f"{drug}{strength} {sig}"
 
 
 def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | None:
