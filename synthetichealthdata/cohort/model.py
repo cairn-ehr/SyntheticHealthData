@@ -107,7 +107,7 @@ class Document:
 
     id: str
     kind: str
-    """progress_note, specialist_letter or imaging_report."""
+    """progress_note, specialist_letter, imaging_report or discharge_summary."""
     written: datetime
     author: Clinician
     title: str
@@ -117,6 +117,20 @@ class Document:
     rewritten version and for labelling. Includes any incidental finding planted in it."""
     recipient: Clinician | None = None
     specialty: str | None = None
+
+
+@dataclass(frozen=True)
+class Admission:
+    """A hospital stay, as the discharge summary will describe it."""
+
+    reason: str
+    """The admission's key in cohort.toml: heart_failure, acute_kidney_injury, pneumonia."""
+    admitted: date
+    discharged: date
+    started: tuple[str, ...] = ()
+    """Drug classes started at discharge (their entries start on the discharge day)."""
+    withheld: tuple[str, ...] = ()
+    """Drug classes withheld on admission (their entries stop on the admission day)."""
 
 
 @dataclass(frozen=True)
@@ -130,6 +144,7 @@ class PatientRecord:
     """The eGFR category at the start of the history (G3a to G5), if the patient has CKD."""
     episodes: tuple[Episode, ...] = field(default=())
     documents: tuple[Document, ...] = field(default=())
+    admissions: tuple[Admission, ...] = field(default=())
 
     def has(self, concept: str) -> bool:
         return any(c.concept == concept for c in self.conditions)

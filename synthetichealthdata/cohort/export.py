@@ -10,9 +10,9 @@ from typing import Any
 
 from synthetichealthdata.cohort.database import write_database
 from synthetichealthdata.cohort.hl7 import (
-    LETTER_LOINC,
     LOINC,
     PATIENT_AUTHORITY,
+    REF_CODES,
     encode_feed,
     encode_letters,
 )
@@ -189,7 +189,12 @@ def write_cohort(
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
         "documents": {
             kind: sum(1 for r in records for d in r.documents if d.kind == kind)
-            for kind in ("progress_note", "specialist_letter", "imaging_report")
+            for kind in (
+                "progress_note",
+                "specialist_letter",
+                "imaging_report",
+                "discharge_summary",
+            )
         },
         "incidental_findings": sum(
             1 for r in records for d in r.documents if d.facts.get("incidental")
@@ -199,16 +204,17 @@ def write_cohort(
             "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
             **(
                 {
-                    "letters.hl7": "HL7 v2.4 REF^I12, one message per specialist letter to the "
-                    "GP, oldest first; kept apart from feed.hl7, which a laboratory reader takes "
-                    "whole"
+                    "letters.hl7": "HL7 v2.4 REF^I12, one message per specialist letter or "
+                    "discharge summary to the GP, oldest first; kept apart from feed.hl7, "
+                    "which a laboratory reader takes whole"
                 }
                 if letters_hl7
                 else {}
             ),
             "context.jsonl": "one line per patient: conditions, medicines and collections",
             "documents.jsonl": "one line per document (progress notes, specialist letters, "
-            "imaging reports), with the facts it states; imaging reports are also in feed.hl7",
+            "imaging reports, discharge summaries), with the facts it states; imaging reports "
+            "are also in feed.hl7, letters and discharge summaries in cohort.sqlite as REF^I12",
             "documents/": "each document as plain text",
             "cohort.sqlite": "the whole cohort in one SQLite file, the same rows as the files "
             "above; see docs/cohort.md",
@@ -230,7 +236,7 @@ def write_cohort(
                 else []
             ),
             "Contains LOINC codes ("
-            + ", ".join(sorted({*LOINC.values(), LETTER_LOINC}))
+            + ", ".join(sorted({*LOINC.values(), *(c for c, _ in REF_CODES.values())}))
             + "). LOINC is "
             "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
             "cost under the license at http://loinc.org/license.",

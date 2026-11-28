@@ -37,8 +37,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--letters-hl7",
         action="store_true",
-        help="also write the specialist letters as REF^I12 to letters.hl7 (they are always in "
-        "cohort.sqlite); keep that file away from a laboratory reader, which rejects them",
+        help="also write the specialist letters and discharge summaries as REF^I12 to "
+        "letters.hl7 (they are always in cohort.sqlite); keep that file away from a laboratory "
+        "reader, which rejects them",
     )
     args = p.parse_args(argv)
     spec = CohortSpec(

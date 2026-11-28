@@ -22,6 +22,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.model import (
+    Admission,
     Clinician,
     ConditionEntry,
     Episode,
@@ -251,26 +252,105 @@ def _medicines(
                 continue
             if drug_class == "metformin" and egfr_now < p["prescribing"]["metformin_min_egfr"]:
                 continue
-            calibrated = calibration_medicines().get(drug_class)
-            options = calibrated["drugs"] if calibrated else p["medicines"][drug_class]["drugs"]
-            drug = weighted(rng, options)
-            item = calibrated["items"].get(drug) if calibrated else None
+            drug, pbs_code = _choose_drug(rng, drug_class)
             if rng.random() < p["prescribing"]["recent_start"]:
                 started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
             else:
                 earliest = onsets[condition]
                 span = max(1, (as_of - earliest).days - 30)
                 started = earliest + timedelta(days=rng.randint(0, span))
-            concepts = tuple(p.get("drug_concepts", {}).get(drug, [drug_class]))
-            chosen[drug_class] = MedicationEntry(
-                drug=drug,
-                drug_class=drug_class,
-                concepts=concepts,
-                started=started,
-                drugref=p.get("drugref", {}).get(drug),
-                pbs_code=item["code"] if item else None,
-            )
+            chosen[drug_class] = _entry(drug, drug_class, started, pbs_code)
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
+
+
+def _choose_drug(rng: random.Random, drug_class: str) -> tuple[str, str | None]:
+    """A drug of the class, by PBS dispensing shares where calibrated, and its PBS item."""
+    calibrated = calibration_medicines().get(drug_class)
+    options = calibrated["drugs"] if calibrated else parameters()["medicines"][drug_class]["drugs"]
+    drug = weighted(rng, options)
+    item = calibrated["items"].get(drug) if calibrated else None
+    return drug, item["code"] if item else None
+
+
+def _entry(drug: str, drug_class: str, started: date, pbs_code: str | None) -> MedicationEntry:
+    p = parameters()
+    return MedicationEntry(
+        drug=drug,
+        drug_class=drug_class,
+        concepts=tuple(p.get("drug_concepts", {}).get(drug, [drug_class])),
+        started=started,
+        drugref=p.get("drugref", {}).get(drug),
+        pbs_code=pbs_code,
+    )
+
+
+def _admit(
+    rng: random.Random,
+    record: PatientRecord,
+    baseline: Baseline,
+    history_start: date,
+    as_of: date,
+) -> PatientRecord:
+    """At most one hospital admission, and what it changes in the record's medicines.
+
+    The first eligible event in the history wins; each reason's time is exponential at its
+    yearly rate. Heart failure starts the first missing class of its list at discharge, as
+    kidney function allows; acute kidney injury withholds the listed classes from admission
+    onwards (the record never restarts them, as a GP may not have).
+    """
+    cfg = parameters()["admissions"]
+    age = record.person.age_on(history_start)
+    dialysis = record.has("haemodialysis")
+    classes = {m.drug_class for m in record.medications}
+    eligible = {
+        "heart_failure": record.has("heart_failure"),
+        "acute_kidney_injury": not dialysis
+        and (
+            record.has("ckd")
+            or (
+                age >= cfg["acute_kidney_injury"]["min_age_without_ckd"]
+                and bool(classes & {"acei_arb", "loop_diuretic", "thiazide_diuretic"})
+            )
+        ),
+        "pneumonia": age >= cfg["pneumonia"]["min_age"],
+    }
+    span = (as_of - history_start).days
+    times = {
+        reason: round(rng.expovariate(cfg[reason]["rate"]) * 365.25)
+        for reason, ok in eligible.items()
+        if ok
+    }
+    times = {r: t for r, t in times.items() if 30 <= t <= span - 45}
+    if not times:
+        return record
+    reason = min(times, key=lambda r: (times[r], r))
+    admitted = history_start + timedelta(days=times[reason])
+    low, high = cfg[reason]["stay"]
+    discharged = admitted + timedelta(days=rng.randint(low, high))
+    medications = list(record.medications)
+    started: list[str] = []
+    withheld: list[str] = []
+    if reason == "heart_failure" and not dialysis:
+        egfr = baseline.egfr - baseline.egfr_decline * (admitted - history_start).days / 365.25
+        allowed = {"loop_diuretic": 0.0, "sglt2_inhibitor": 20.0, "mra": 30.0}
+        taking = {m.drug_class for m in medications if m.active_on(discharged)}
+        for drug_class in cfg[reason]["start_first_missing"]:
+            if drug_class not in taking and egfr >= allowed[drug_class]:
+                drug, pbs_code = _choose_drug(rng, drug_class)
+                medications.append(_entry(drug, drug_class, discharged, pbs_code))
+                started.append(drug_class)
+                break
+    if reason == "acute_kidney_injury":
+        for i, m in enumerate(medications):
+            if m.drug_class in cfg[reason]["withhold"] and m.active_on(admitted):
+                medications[i] = replace(m, stopped=admitted)
+                withheld.append(m.drug_class)
+    admission = Admission(reason, admitted, discharged, tuple(started), tuple(withheld))
+    return replace(
+        record,
+        medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug))),
+        admissions=(admission,),
+    )
 
 
 def _interval(record: PatientRecord, stage: str | None) -> int:
@@ -324,6 +404,11 @@ def _collection_times(
         if diabetic:
             plan(day, "HBA1C", "diabetes review")
         day += timedelta(days=max(14, round(interval * rng.uniform(0.8, 1.2))))
+    low, high = parameters()["admissions"]["discharge_euc_days"]
+    for a in record.admissions:
+        plan(
+            a.discharged + timedelta(days=rng.randint(low, high)), "EUC", "after hospital discharge"
+        )
     for med in record.medications:
         if med.drug_class in ("acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"):
             after = rng.randint(*m["after_start_days"])
@@ -425,6 +510,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         conditions=tuple(sorted(conditions, key=lambda c: (c.onset, c.concept))),
         medications=medications,
         ckd_stage=stage,
+    )
+    record = _admit(
+        stream(spec.seed, "admissions", person.id), record, baseline, history_start, spec.as_of
     )
     record = replace(
         record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)

@@ -205,3 +205,33 @@ untreated_sd = 10
 untreated_range = [48, 100]
 target_share_at_or_below_53 = 0.509
 
+
+# Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
+# Rates are per patient-year among those eligible; lengths of stay are in days. All values
+# are illustrative knobs for test data, not calibrated incidence, and are for clinical review.
+[admissions]
+buried_share = 0.3
+# Share of GP actions (other than the routine GP review) stated only in the clinical course,
+# not in the follow-up section: the action a busy reader misses.
+discharge_euc_days = [5, 10]
+# The GP collects electrolytes this many days after discharge.
+
+[admissions.heart_failure]
+# Acute decompensated heart failure, in patients with heart failure.
+rate = 0.15
+stay = [3, 9]
+start_first_missing = ["loop_diuretic", "sglt2_inhibitor", "mra"]
+
+[admissions.acute_kidney_injury]
+# AKI with dehydration from gastroenteritis, in CKD or at 65 and over on an ACE inhibitor or
+# ARB, or a diuretic. Nephrotoxic and sick-day medicines are withheld.
+rate = 0.05
+stay = [2, 6]
+min_age_without_ckd = 65
+withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor"]
+
+[admissions.pneumonia]
+# Community-acquired pneumonia at 65 and over.
+rate = 0.02
+stay = [3, 7]
+min_age = 65

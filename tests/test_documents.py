@@ -8,7 +8,7 @@ import pytest
 
 from synthetichealthdata.cohort.findings import catalogue, parse, plant
 from synthetichealthdata.cohort.hl7 import (
-    LETTER_LOINC,
+    REF_CODES,
     encode_imaging,
     encode_letter,
     letter_messages,
@@ -153,8 +153,8 @@ def _unescape(field: str) -> str:
 
 
 def test_letters_are_sent_as_ref_i12(cohort) -> None:  # type: ignore[no-untyped-def]
-    letters = [(r, d) for r in cohort for d in r.documents if d.kind == "specialist_letter"]
-    assert letters
+    letters = [(r, d) for r in cohort for d in r.documents if d.kind in REF_CODES]
+    assert {d.kind for _, d in letters} == set(REF_CODES)
     for r, d in letters:
         segments = [s.split("|") for s in encode_letter(r, d).split("\r")]
         assert [s[0] for s in segments] == ["MSH", "RF1", "PRD", "PRD", "PID", "OBR", "NTE", "OBX"]
@@ -163,7 +163,7 @@ def test_letters_are_sent_as_ref_i12(cohort) -> None:  # type: ignore[no-untyped
         assert rf1[6] == f"{d.id}^SHDLTR" and obr[3] == rf1[6]
         assert author[1] == "AP" and author[7] == f"{d.author.provider_number}^AUSHICPR"
         assert recipient[1] == "IR" and recipient[7] == f"{r.gp.provider_number}^AUSHICPR"
-        assert obr[4].split("^")[0] == obx[3].split("^")[0] == LETTER_LOINC
+        assert obr[4].split("^")[0] == obx[3].split("^")[0] == REF_CODES[d.kind][0]
         assert obr[25] == "F" and obx[2] == "FT" and obx[11] == "F"
         assert _unescape(obx[5]) == d.text
         assert "SYNTHETIC" in nte[3]
