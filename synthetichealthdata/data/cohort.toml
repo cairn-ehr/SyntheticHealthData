@@ -147,68 +147,74 @@ digoxin = "eb30f2e2-3218-5e47-b65e-d0085e99e0c1"   # UNII 73K4184T59
 [drug_concepts]
 warfarin = ["anticoagulant", "warfarin"]
 
-# Who is treated with what: probability that a patient with the condition takes the class.
+# Who is treated with what: the probability that a class is drawn for a patient because of
+# the condition. A class already drawn for another condition is not drawn again, and a
+# medicine below its eGFR limit is not drawn at all, so these are not the shares of patients
+# who take each class: those are [treatment_targets], which these were fitted to reach
+# (2026-11-28, cohorts of 5,000 at seeds 3, 5 and 7). Refit them if the targets, the
+# prevalences or [prescribing] change.
 [treatment.hypertension]
-acei_arb = 0.80
+acei_arb = 0.69
 ccb = 0.33
-thiazide_diuretic = 0.32
-beta_blocker = 0.10
+thiazide_diuretic = 0.17
+beta_blocker = 0.12
 
 [treatment.type_2_diabetes]
-metformin = 0.74
-sulfonylurea = 0.12
-dpp4_inhibitor = 0.25
-sglt2_inhibitor = 0.38
-glp1_ra = 0.36
-insulin = 0.22
-statin = 0.66
-acei_arb = 0.32
+metformin = 0.83
+sulfonylurea = 0.14
+dpp4_inhibitor = 0.24
+sglt2_inhibitor = 0.31
+glp1_ra = 0.31
+insulin = 0.17
+statin = 0.51
+acei_arb = 0.34
 
 [treatment.dyslipidaemia]
-statin = 0.64
+statin = 0.65
 
 [treatment.ckd]
 acei_arb = 0.35
-sglt2_inhibitor = 0.06
-statin = 0.25
+sglt2_inhibitor = 0.10
+statin = 0.34
 
 [treatment.atrial_fibrillation]
 anticoagulant = 0.60
-beta_blocker = 0.50
-digoxin = 0.12
+beta_blocker = 0.46
+digoxin = 0.10
 
 [treatment.heart_failure]
-acei_arb = 0.45
-beta_blocker = 0.36
-loop_diuretic = 0.48
-mra = 0.22
-sglt2_inhibitor = 0.20
+acei_arb = 0.50
+beta_blocker = 0.44
+loop_diuretic = 0.39
+mra = 0.24
+sglt2_inhibitor = 0.29
 
 # What [treatment] is set to reach: the share of patients with each condition who take each
-# class in 2025, whatever it was prescribed for. A test holds the cohort to these.
+# class in 2025, whatever it was prescribed for. A test holds the cohort to these. How each
+# figure was reached is in docs/cohort.md, "Treatment in 2025".
 [treatment_targets.hypertension]
-acei_arb = 0.68
-ccb = 0.27
-thiazide_diuretic = 0.26
-beta_blocker = 0.13
+acei_arb = 0.72
+ccb = 0.33
+thiazide_diuretic = 0.17
+beta_blocker = 0.16
 
 [treatment_targets.type_2_diabetes]
-metformin = 0.65
-sulfonylurea = 0.13
-dpp4_inhibitor = 0.27
-sglt2_inhibitor = 0.38
-glp1_ra = 0.21
-insulin = 0.20
-statin = 0.68
-acei_arb = 0.55
+metformin = 0.68
+sulfonylurea = 0.14
+dpp4_inhibitor = 0.23
+sglt2_inhibitor = 0.32
+glp1_ra = 0.22
+insulin = 0.16
+statin = 0.62
+acei_arb = 0.52
 
 [treatment_targets.dyslipidaemia]
 statin = 0.70
 
 [treatment_targets.ckd]
 acei_arb = 0.60
-sglt2_inhibitor = 0.17
-statin = 0.50
+sglt2_inhibitor = 0.16
+statin = 0.52
 
 [treatment_targets.atrial_fibrillation]
 anticoagulant = 0.60
@@ -220,12 +226,15 @@ acei_arb = 0.70
 beta_blocker = 0.50
 loop_diuretic = 0.60
 mra = 0.25
-sglt2_inhibitor = 0.35
+sglt2_inhibitor = 0.40
 
-# Share of patients with the condition who take any medicine for it; the class
-# probabilities above then apply to them alone.
-[treatment_gate]
-hypertension = 0.80
+# The share of patients with the condition who take no medicine for it in 2025: no
+# blood-pressure-lowering class, and no glucose-lowering class. It is not set directly: it
+# follows from the probabilities above, each class being drawn on its own, and from
+# diet_alone_below.
+[treatment_untreated]
+hypertension = 0.13
+type_2_diabetes = 0.16
 
 # Classes that are commoner the worse the condition: second-line glucose-lowering medicines
 # are drawn in proportion to how far the untreated HbA1c lies above the bottom of its range
@@ -233,6 +242,10 @@ hypertension = 0.80
 [treatment_intensity.type_2_diabetes]
 classes = ["sulfonylurea", "dpp4_inhibitor", "sglt2_inhibitor", "glp1_ra", "insulin"]
 cap = 2.5
+first_line = ["metformin"]
+diet_alone_below = 50
+# Below this untreated HbA1c (mmol/mol; 6.7%) diabetes is managed by diet alone: none of the
+# classes above, nor the first-line one, is drawn for it.
 
 [prescribing]
 recent_start = 0.15
@@ -257,6 +270,7 @@ mra = 30
 apixaban = 25
 dabigatran = 30
 rivaroxaban = 15
+"sacubitril + valsartan" = 30
 
 # With the condition, only these drugs of a class are drawn: the beta blockers with a heart
 # failure indication in Australia (not atenolol or immediate-release metoprolol tartrate), and
@@ -265,6 +279,14 @@ rivaroxaban = 15
 [prescribing.indicated.heart_failure]
 beta_blocker = ["bisoprolol", "carvedilol", "metoprolol succinate", "nebivolol"]
 mra = ["spironolactone", "eplerenone"]
+
+# With the condition, a drug joins a class at this share of its prescriptions. Sacubitril with
+# valsartan is PBS-restricted to heart failure with reduced ejection fraction: 21.7% of
+# people on PBS heart failure medicines took it in April 2023 (PBS heart failure medicines
+# utilisation report, May 2024), and its supply rose a further 35% by 2025, so about a
+# quarter of patients in 2025, or a third of those on any renin-angiotensin blocker.
+[prescribing.added.heart_failure.acei_arb]
+"sacubitril + valsartan" = 0.33
 
 # Effects on the patient's usual values, applied while a medicine is taken. Shifts are in
 # the analyte's unit; creatinine is a relative change.
@@ -288,6 +310,11 @@ dpp4_inhibitor = 6
 sglt2_inhibitor = 6
 glp1_ra = 12
 insulin = 14
+
+# A titrated class lowers HbA1c no further than this (mmol/mol): insulin is dosed to a
+# target, so a patient on it is not driven to 36 mmol/mol by the other medicines' sum.
+[effects.hba1c_titrated_to]
+insulin = 50
 
 [effects.sodium]
 thiazide_diuretic = -3.0
@@ -327,10 +354,11 @@ after_start_days = [7, 14]
 fbc_every = 365
 # A full blood count goes with an annual check; more often in CKD G4-G5 and on warfarin.
 
-# HbA1c in diabetes (IFCC mmol/mol), before metformin (-8) and SGLT2 inhibitors (-6) are
-# applied. The mean is tuned so that the share of diabetic patients at or below 53 mmol/mol
-# (7.0%) matches ABS NHMS 2022-24: 50.9% of adults with known diabetes (release page,
-# Diabetes management; CC BY 4.0). A test holds the cohort to it.
+# HbA1c in diabetes (IFCC mmol/mol), before the glucose-lowering medicines taken are
+# applied ([effects.hba1c]). The mean is tuned so that the share of diabetic patients at or
+# below 53 mmol/mol (7.0%) matches ABS NHMS 2022-24: 50.9% of adults with known diabetes
+# (release page, Diabetes management; CC BY 4.0). A test holds the cohort to it. Retune it
+# whenever [treatment] or [effects.hba1c] changes.
 # Lipids and albuminuria in diabetes, against everyone else: triglyceride and uACR medians
 # are multiplied, HDL and untreated total cholesterol shifted (mmol/L). Illustrative values,
 # set so that the share of diabetic patients meeting each RACGP goal on their latest result
@@ -341,7 +369,7 @@ fbc_every = 365
 triglyceride_factor = 1.7
 hdl_shift = -0.12
 uacr_factor = 2.4
-cholesterol_shift = -0.8
+cholesterol_shift = -0.95
 
 # NHMS 2022-24 share of adults with known diabetes meeting each goal (95% CI in comments).
 # LDL counts only people who fasted 8 hours or more. With Friedewald LDL, as the synthetic
@@ -356,7 +384,7 @@ hdl_at_or_above_1 = 0.806
 acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
 
 [hba1c]
-untreated_mean = 65
+untreated_mean = 66.5
 untreated_sd = 12
 untreated_range = [48, 110]
 target_share_at_or_below_53 = 0.509
@@ -384,7 +412,7 @@ start_first_missing = ["loop_diuretic", "sglt2_inhibitor", "mra"]
 rate = 0.05
 stay = [2, 6]
 min_age_without_ckd = 65
-withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor"]
+withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea"]
 
 [admissions.pneumonia]
 # Community-acquired pneumonia at 65 and over.

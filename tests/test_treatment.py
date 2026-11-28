@@ -62,7 +62,11 @@ def test_second_line_diabetes_medicines_follow_the_untreated_hba1c(drawn) -> Non
 
     assert mean_second_line(ranked[-third:]) > 2 * mean_second_line(ranked[:third])
     none = sum(not _classes(r) & GLUCOSE_LOWERING for r, _ in diabetic) / len(diabetic)
-    assert 0.10 <= none <= 0.25, "diet alone: 15% (BEACH 2015) to 24% (Marson 2021)"
+    assert none == pytest.approx(parameters()["treatment_untreated"]["type_2_diabetes"], abs=0.05)
+    limit = parameters()["treatment_intensity"]["type_2_diabetes"]["diet_alone_below"]
+    mild = [r for r, b in diabetic if b.chemistry and b.chemistry.hba1c < limit]
+    # An SGLT2 inhibitor may still be taken for kidney disease or heart failure.
+    assert mild and not any(_classes(r) & (GLUCOSE_LOWERING - {"sglt2_inhibitor"}) for r in mild)
 
 
 def test_a_dpp4_inhibitor_and_a_glp1_agonist_are_not_taken_together(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -77,10 +81,11 @@ def test_untreated_hypertension_exists_and_treatment_is_often_combined(drawn) ->
     patients = [r for r, _ in drawn if r.has("hypertension")]
     counts = Counter(min(3, len(_classes(r) & lowering)) for r in patients)
     untreated = counts[0] / len(patients)
-    gate = parameters()["treatment_gate"]["hypertension"]
-    assert untreated == pytest.approx(1 - gate, abs=0.08)
+    assert untreated == pytest.approx(parameters()["treatment_untreated"]["hypertension"], abs=0.04)
+    # PBS antihypertensive utilisation report (July 2023): 50% one class, 35% two, 15% more.
     treated = len(patients) - counts[0]
-    assert 0.35 <= counts[1] / treated <= 0.65, "about half of treated patients take one class"
+    assert counts[1] / treated == pytest.approx(0.50, abs=0.08)
+    assert counts[3] / treated == pytest.approx(0.15, abs=0.06)
 
 
 def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -101,8 +106,52 @@ def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ign
     assert "gliclazide 60 mg daily" in lines and "digoxin 62.5 micrograms daily" in lines
 
 
+def test_sacubitril_with_valsartan_is_for_heart_failure_alone(drawn) -> None:  # type: ignore[no-untyped-def]
+    arni = "sacubitril + valsartan"
+    share = parameters()["prescribing"]["added"]["heart_failure"]["acei_arb"][arni]
+    blocked = [m.drug for r, _ in drawn if r.has("heart_failure") for m in r.medications]
+    blocked = [d for d in blocked if d in calibration_drugs("acei_arb") or d == arni]
+    assert blocked.count(arni) / len(blocked) == pytest.approx(share, abs=0.12)
+    for r, b in drawn:
+        if any(m.drug == arni for m in r.medications):
+            assert r.has("heart_failure")
+            assert b.egfr - b.egfr_decline * SPEC.history_years >= 30
+            note = next((d for d in r.documents if d.kind == "progress_note"), None)
+            if note and any(m.drug == arni for m in r.taking(note.written.date())):
+                assert f"{arni} 49 mg/51 mg twice daily" in note.text
+
+
+def calibration_drugs(drug_class: str) -> set[str]:
+    from synthetichealthdata.cohort.simulate import calibration_medicines
+
+    return set(calibration_medicines()[drug_class]["drugs"])
+
+
 def test_diabetes_is_calibrated_to_type_2_alone() -> None:
     found = calibration()["type_2_diabetes"]
     assert found["row"] == "Type 2" and "type 2" in found["measure"]
     # ABS NHS 2022: 1.18 million with type 2 of 1.35 million with any diabetes.
     assert found["male"][3] == pytest.approx(0.194, abs=0.002)
+
+
+def test_insulin_is_titrated_and_stops_at_its_target() -> None:
+    import random
+
+    from synthetichealthdata.cohort.physiology import Chemistry, _chemistry
+
+    effects = parameters()["effects"]
+    falls, floors = effects["hba1c"], effects["hba1c_titrated_to"]
+    rng = random.Random(4)
+
+    def usual(untreated: float, *classes: str) -> float:
+        c = Chemistry(5.0, 9, 80, 25, 25, 22, 41, 5.0, 1.3, 1.5, hba1c=untreated, uacr=1.0)
+        on = dict.fromkeys(classes, 1.0)
+        draws = [_chemistry(c, on, None, False, 80, rng, falls, floors) for _ in range(400)]
+        return sum(d["hba1c_ifcc"] for d in draws) / len(draws)
+
+    assert usual(90, "insulin") == pytest.approx(90 - falls["insulin"], abs=0.5)
+    # 70 less 12 and 8 is 50: insulin adds nothing more, where the plain sum would give 36.
+    assert usual(70, "glp1_ra", "metformin", "insulin") == pytest.approx(floors["insulin"], abs=0.5)
+    assert usual(70, "glp1_ra", "metformin") == pytest.approx(50, abs=0.5)
+    # Already below the target without it: insulin does not raise it either.
+    assert usual(52, "metformin", "insulin") == pytest.approx(44, abs=0.5)

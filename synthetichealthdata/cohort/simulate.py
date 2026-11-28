@@ -263,10 +263,11 @@ def _medicines(
 ) -> tuple[MedicationEntry, ...]:
     """The medicines each condition is treated with.
 
-    A condition may have a share who take nothing for it ([treatment_gate]), and classes
-    that are commoner the worse it is ([treatment_intensity]: second-line glucose-lowering
-    medicines by `untreated_hba1c`). Two classes that are not used together
-    ([prescribing.not_together]) are never both drawn.
+    Each class is drawn on its own, so some patients take nothing for a condition. A
+    condition may have classes that are commoner the worse it is ([treatment_intensity]:
+    second-line glucose-lowering medicines by `untreated_hba1c`, and none at all for the
+    mildest diabetes). Two classes that are not used together ([prescribing.not_together])
+    are never both drawn.
 
     `egfr_now` is the kidney function at the end of the history, its lowest: a medicine is
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
@@ -279,8 +280,6 @@ def _medicines(
     for condition, classes in p["treatment"].items():
         if not has.get(condition):
             continue
-        if rng.random() >= p.get("treatment_gate", {}).get(condition, 1.0):
-            continue  # takes nothing for this condition
         graded = p.get("treatment_intensity", {}).get(condition, {})
         factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
         for drug_class, probability in classes.items():
@@ -288,8 +287,14 @@ def _medicines(
                 continue
             if any(drug_class in pair and pair & set(chosen) for pair in apart):
                 continue
-            if drug_class in graded.get("classes", ()):
+            if untreated_hba1c is not None and drug_class in graded.get("classes", ()):
                 probability = min(0.95, probability * factor)
+            if (
+                untreated_hba1c is not None
+                and untreated_hba1c < graded.get("diet_alone_below", 0)
+                and drug_class in (*graded.get("classes", ()), *graded.get("first_line", ()))
+            ):
+                continue  # mild enough to be managed without a glucose-lowering medicine
             if rng.random() >= probability:
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr_now)
@@ -355,9 +360,10 @@ def _choose_drug(
     """A drug of the class, by PBS dispensing shares where calibrated, and its PBS item.
 
     A condition can narrow the class to the drugs indicated for it ([prescribing.indicated]:
-    only some beta blockers are for heart failure), and `egfr` rules out the drugs whose
-    limit it is below. None if no drug of the class is left. One draw is always taken from
-    `rng`, so a rule never shifts the draws that follow.
+    only some beta blockers are for heart failure), or add a drug used only with it
+    ([prescribing.added]: sacubitril with valsartan in heart failure, at the share given),
+    and `egfr` rules out the drugs whose limit it is below. None if no drug of the class is
+    left. One draw is always taken from `rng`, so a rule never shifts the draws that follow.
     """
     calibrated = calibration_medicines().get(drug_class)
     options = dict(
@@ -367,6 +373,11 @@ def _choose_drug(
         if condition in conditions and drug_class in classes:
             narrowed = {d: w for d, w in options.items() if d in classes[drug_class]}
             options = narrowed or options
+    for condition, classes in parameters()["prescribing"].get("added", {}).items():
+        if condition in conditions and drug_class in classes:
+            extra = {d: float(w) for d, w in classes[drug_class].items()}
+            scale = (1 - sum(extra.values())) / sum(options.values())
+            options = {d: w * scale for d, w in options.items()} | extra
     u = rng.random()
     if egfr is not None:
         options = {d: w for d, w in options.items() if egfr >= min_egfr(d, drug_class)}

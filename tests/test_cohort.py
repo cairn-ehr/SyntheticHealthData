@@ -282,7 +282,7 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     # Friedewald LDL cannot match both NHMS's total cholesterol and its fasting-only LDL figure:
     # LDL < 2.0 is held between that figure and the band a statin-treated cohort gives.
     assert goals["ldl_below_2_fasting"] <= share["ldl"] <= 0.75
-    assert 0.6 <= sum(statin) / len(statin) <= 0.9
+    assert 0.5 <= sum(statin) / len(statin) <= 0.75  # 62% in 2025 ([treatment_targets])
 
 
 def test_ckd_review_follows_the_kha_action_plans() -> None:

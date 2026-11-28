@@ -37,6 +37,8 @@ SIG = {
     "metoprolol tartrate": "twice daily",
     "carvedilol": "twice daily",
     "vildagliptin": "twice daily",
+    # Not in the PBS drug shares (drawn only in heart failure), so its strength is given here.
+    "sacubitril + valsartan": "49 mg/51 mg twice daily",
 }
 INJECTED = {
     "glp1_ra": "subcutaneously once weekly",

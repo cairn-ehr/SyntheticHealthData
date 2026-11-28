@@ -171,7 +171,7 @@ at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 | Admission | Who | What changes in the record |
 |---|---|---|
 | Acute decompensated heart failure (Cardiology) | heart failure | the first missing of a loop diuretic, an SGLT2 inhibitor (eGFR 20 or above) and an MRA (eGFR 30 or above) starts at discharge |
-| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin and SGLT2 inhibitor are withheld from admission, and never restarted in the record |
+| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin, SGLT2 inhibitor and sulfonylurea are withheld from admission, and never restarted in the record |
 | Community-acquired pneumonia (General Medicine) | 65 and over | none; a short antibiotic course is listed on discharge |
 
 The medicine changes are in the record, so later results, notes and letters follow them:
@@ -225,8 +225,13 @@ document records which happened. Codes never pass through the model.
   are drawn until they have one, and some of the rest have one by chance (about 88% in all).
   Every condition's onset is before the history begins. CKD
   has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
-- **Medicines.** Medicines are drawn by condition, following `cohort.toml` (ACE inhibitor or
-  ARB, CCB and thiazide for hypertension; anticoagulant for AF; and so on). 15% were started
+- **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
+  2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
+  DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
+  classes are commoner the higher the untreated HbA1c, and the mildest diabetes (untreated
+  HbA1c below 50 mmol/mol) is managed by diet alone. A DPP-4 inhibitor and a GLP-1 receptor
+  agonist are never taken together. Atrial fibrillation may be treated with digoxin, and
+  heart failure with sacubitril with valsartan. 15% were started
   in the last 90 days, the "recently started medicine" that ReportTriage weighs. No medicine
   is taken below its eGFR limit (`[prescribing.min_egfr]`: metformin 30, SGLT2 inhibitors 20,
   spironolactone and eplerenone 30, apixaban 25, dabigatran 30, rivaroxaban 15), so atrial
@@ -250,8 +255,11 @@ document records which happened. Codes never pass through the model.
   - Haemoglobin falls with CKD stage.
   - INR runs at about 2.5 on warfarin.
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
-  - HbA1c in diabetes starts from an untreated level and falls with metformin and SGLT2
-    inhibitors. The untreated level is tuned so that about half of diabetic patients are at
+  - HbA1c in diabetes starts from an untreated level and falls with each glucose-lowering
+    class taken (`[effects.hba1c]`: 6 mmol/mol for a DPP-4 or SGLT2 inhibitor, 8 for
+    metformin or a sulfonylurea, 12 for a GLP-1 receptor agonist, 14 for insulin, which is
+    titrated and lowers it no further than 50). The
+    untreated level is tuned so that about half of diabetic patients are at
     or below 53 mmol/mol (7.0%), matching ABS NHMS 2022–24 (50.9% of adults with known
     diabetes). Well-controlled patients below 42 mmol/mol occur, as they do in Australian
     practice with intensive treatment, and so does poor control. Reports give both units, %
@@ -263,17 +271,17 @@ document records which happened. Codes never pass through the model.
     harmonised decision limits (2018).
   - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
     triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
-    a statin with or without recorded dyslipidaemia (about 72% do). Together these are tuned so
+    a statin with or without recorded dyslipidaemia (about 62% do). Together these are tuned so
     that the share of diabetic patients meeting each RACGP goal on their latest result matches
     ABS NHMS 2022–24 for adults with known diabetes:
 
     | Goal | NHMS 2022–24 | Cohort (seed 3, 1,500 patients) |
     |---|---|---|
-    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 56.1% |
-    | Total cholesterol < 4.0 mmol/L | 48.3% | 51.1% |
-    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 50.0% |
-    | HDL ≥ 1.0 mmol/L | 80.6% | 79.3% |
-    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 67.9% |
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.2% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 51.6% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 50.8% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 78.7% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 59.1% |
     | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.2% |
 
     LDL cannot match as well: with the HDL and triglycerides above, a total cholesterol under
@@ -307,7 +315,7 @@ Condition prevalence by sex and age band is calibrated from ABS data (CC BY 4.0)
 | Condition | Source | Measure |
 |---|---|---|
 | Hypertension | National Health Survey 2022, Table 3 | self-reported |
-| Diabetes | National Health Survey 2022, Table 3 | self-reported, type 1 and 2 together |
+| Type 2 diabetes | National Health Survey 2022, Table 3 | self-reported type 2 (1.18 million people; type 1 and unknown type, 0.17 million, are not modelled) |
 | Dyslipidaemia | National Health Survey 2022, Table 3 | self-reported high cholesterol |
 | Heart failure | National Health Survey 2022, Table 3 | self-reported |
 | CKD (G3a and worse) | National Health Measures Survey 2022–24, Table 3 | measured eGFR < 60 |
@@ -377,13 +385,85 @@ drug also carries its most-supplied PBS item, which appears in `context.jsonl` a
 PBS data is used under the project's assumed permission, so the cohort manifest carries a
 caution until that permission is confirmed in writing.
 
-*Whether* a patient with a condition takes a class at all is still an illustrative
-probability. Prescription counts do not convert reliably to numbers of patients, because
-supply intervals vary (60-day dispensing).
+### Treatment in 2025
 
-The other parameters (treatment probabilities other than anticoagulation in AF, effect sizes, monitoring intervals) are in
+*Whether* a patient with a condition takes a class is set to represent calendar year 2025.
+`[treatment_targets]` in `cohort.toml` gives the share of patients with each condition who
+take each class, whatever it was prescribed for, and a test holds the cohort to it. The
+probabilities in `[treatment]` were fitted to reach those shares. They are lower than the
+shares, because a class is often drawn for another condition the patient has.
+
+No source gives these shares for 2025. Each was reached from the latest Australian patient
+count or share, carried forward by the change in PBS supply:
+
+```bash
+uv run python -m synthetichealthdata.cohort.pbs_trend FOLDER
+```
+
+`FOLDER` holds the PBS Date of Supply files for July 2020 to June 2026 and the item map. The
+tool sums months of supply by class and calendar year, counting a 60-day prescription as two
+months and a fixed-dose combination towards each ingredient's class:
+
+| Months of supply, millions | 2021 | 2023 | 2025 | Change 2021 to 2025 |
+|---|---|---|---|---|
+| Metformin | 9.19 | 9.96 | 10.87 | ×1.18 |
+| Sulfonylureas | 2.08 | 2.03 | 2.01 | ×0.97 |
+| DPP-4 inhibitors | 4.04 | 4.20 | 4.26 | ×1.05 |
+| SGLT2 inhibitors | 3.42 | 5.04 | 7.78 | ×2.28 |
+| GLP-1 receptor agonists | 1.30 | 2.41 | 3.43 | ×2.65 |
+| ACE inhibitors and ARBs | 38.88 | 40.81 | 42.64 | ×1.10 |
+| Sacubitril with valsartan | 0.51 | 0.75 | 1.01 | ×1.98 |
+| Mineralocorticoid antagonists | 0.84 | 1.01 | 1.29 | ×1.54 |
+| Statins | 32.98 | 36.55 | 40.58 | ×1.23 |
+| Direct oral anticoagulants | 6.20 | 7.27 | 8.37 | ×1.35 |
+| Digoxin (prescriptions) | 0.31 | 0.30 | 0.28 | ×0.92 |
+
+Studies of general-practice records (MedicineInsight) count only what one practice
+prescribed, and read lower than PBS counts of the same year. Where both exist the PBS count
+was used. Every figure below is an estimate for clinical review, good to about 5 points.
+
+| Condition | Class | 2025 | How it was reached |
+|---|---|---|---|
+| Type 2 diabetes | no glucose-lowering medicine | 16% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. |
+| | metformin | 68% | 1.14 million people in the last quarter of 2023 (PBS DUSC, semaglutide analysis, June 2024), about 86% of those supplied a diabetes medicine; supply up 7% by 2025, as was the number treated. Of the 84% treated that is 72%; set lower because metformin is also supplied for other reasons. |
+| | sulfonylurea | 14% | 0.24 million people (same source); supply flat. |
+| | DPP-4 inhibitor | 23% | 0.37 million people; supply up 1%. |
+| | SGLT2 inhibitor | 32% | 0.43 million people; supply up 37% by 2025. About a quarter of 2025 supply was on the heart failure and kidney disease listings (items first supplied when those began), and half of that was taken to be for people without diabetes. |
+| | GLP-1 receptor agonist | 22% | 0.25 million people; PBS supply up 27% by 2025, giving 19%. Raised because nearly half of GLP-1 use is private (Falster 2026). |
+| | insulin | 16% | ABS NHS 2022: 24.0% of people with diabetes took insulin daily, and 9.6% of them have type 1, leaving 16% of type 2. The insulin-treated share of NDSS type 2 registrants was falling slowly to 2023 (Hamblin 2024). |
+| | statin | 62% | 57.6% prescribed one in WA general practice to January 2022 (Mnatzaganian 2024); 60% in ANDA 2022. |
+| | ACE inhibitor or ARB | 52% | 48.3% in MedicineInsight 2019 (Wallace 2025). |
+| Hypertension | no blood pressure medicine | 13% | A judgement between two bounds from ABS NHS 2022 linked to the PBS: 94.5% of people reporting hypertension were dispensed a cardiovascular medicine (which includes statins), and 65% of all adults with hypertension, most of it not reported, an antihypertensive (AIHW 2026, read from search results only). |
+| | ACE inhibitor or ARB, CCB, thiazide | 72%, 33%, 17% | Of people dispensed an antihypertensive in July 2023, 83%, 38% and 19% (PBS antihypertensive utilisation report, November 2024; thiazides mostly in combinations); supply steady since. Half of treated patients take one class, 35% two, 15% more; the cohort gives 51%, 37% and 11%. |
+| | beta blocker | 16% | 26% of those dispensed an antihypertensive, for any reason; set lower for hypertension alone. A judgement. |
+| High cholesterol | statin | 70% | No Australian figure for people who report high cholesterol was found. A judgement. |
+| CKD (eGFR below 60) | ACE inhibitor or ARB | 60% | 55.3% in 2016 (Bezabhe 2020); 65.2% over 2011 to 2020 (Wallace 2025). |
+| | statin | 52% | 46.1% in 2016; 54.4% over 2011 to 2020 (same sources). |
+| | SGLT2 inhibitor | 16% | 4% in 2020–21, before the PBS listing for kidney disease (Neuen 2024); 18.5% of hospital patients with eGFR below 45 in 2024–25 (Wynter 2026). Built up from use in diabetes, the kidney disease listing and heart failure. |
+| Atrial fibrillation | anticoagulant | 60% | The maintainer's decision of 2026-11-28, from 52.0% in 2018. Continuing the 2009 to 2018 trend in a line gives 62%. |
+| | beta blocker | 50% | Any rate or rhythm control fell from 72% to 60% over 2009 to 2018 while beta blockers rose (Bezabhe 2021). |
+| | digoxin | 10% | 29% in 2009 and 15% in 2018 (same source); prescriptions down a further 8% from 2021 to 2025. |
+| Heart failure | ACE inhibitor, ARB or sacubitril with valsartan | 70% | 40% on an ACE inhibitor and 32% on an ARB in general practice over 2013 to 2018 (SHAPE). Sacubitril with valsartan is a third of these: 21.7% of people on PBS heart failure medicines in April 2023, and supply up 35% since. |
+| | beta blocker | 50% | 34% on one indicated for heart failure (SHAPE) and 50% on any (BEACH 2015). |
+| | loop diuretic | 60% | 57% (SHAPE); 70% on any diuretic (BEACH 2015). |
+| | mineralocorticoid antagonist | 25% | About 17% (SHAPE); supply of spironolactone and eplerenone up about 40% from 2021 to 2025. |
+| | SGLT2 inhibitor | 40% | In June 2023, 12% of people on PBS heart failure medicines took one on the heart failure listing and 8% on another (PBS heart failure medicines utilisation report, May 2024); supply on the heart failure listing about tripled by 2025. |
+
+Sources: PBS Drug Utilisation Sub-Committee, analysis of semaglutide, June 2024; PBS
+utilisation analyses of heart failure medicines (May 2024) and antihypertensives (November
+2024); ABS National Health Survey 2022; Falster et al. 2026, doi:10.1002/bcp.70715; Hamblin
+et al. 2024, PMID 39381086; Mnatzaganian et al. 2024, doi:10.1186/s12916-024-03698-0; Wallace
+et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541; Bezabhe et al. 2020,
+doi:10.3390/jcm9030783, and 2021, doi:10.1111/imj.15514; Neuen et al. 2024,
+doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026, doi:10.34067/KID.0000001323; the SHAPE
+study, ESC Heart Fail 2021, doi:10.1002/ehf2.13661; BEACH SAND abstracts 236 and 238 (2015).
+
+Which drug of a class is drawn still follows the PBS financial year 2025–26, the latest
+complete one, which overlaps 2025 by half.
+
+The other parameters (effect sizes, monitoring intervals) are in
 [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are
-still **illustrative**. BEACH and PBS statistics are the next sources for them.
+still **illustrative**.
 
 ## Checked against ReportTriage
 
@@ -440,4 +520,5 @@ ReportTriage repository):
   the survey's population. Among them, total cholesterol of 5.5 or more is found in about 25%
   at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
   26% at 75 and over), and does not differ by sex as it does in the survey.
-- **Treatment probabilities (other than anticoagulation in AF), effect sizes and monitoring intervals are not yet calibrated.** Published Australian general-practice figures are lower than several of them (metformin, SGLT2 inhibitors, heart failure therapy); see the open issue. Drug choice within a class is calibrated, and AF prevalence comes from a modelled, not a measured, Australian estimate.
+- **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension and SGLT2 inhibitors in CKD. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
+- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Blood pressure, weight and hypoglycaemia do not respond to the medicines taken.
