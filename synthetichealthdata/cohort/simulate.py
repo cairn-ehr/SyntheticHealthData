@@ -7,6 +7,7 @@ stream of its own, so changing the size of a cohort never changes the patients a
 from __future__ import annotations
 
 import hashlib
+import math
 import random
 import sqlite3
 import tomllib
@@ -258,8 +259,14 @@ def _medicines(
     as_of: date,
     history_start: date,
     egfr_now: float,
+    untreated_hba1c: float | None = None,
 ) -> tuple[MedicationEntry, ...]:
     """The medicines each condition is treated with.
+
+    A condition may have a share who take nothing for it ([treatment_gate]), and classes
+    that are commoner the worse it is ([treatment_intensity]: second-line glucose-lowering
+    medicines by `untreated_hba1c`). Two classes that are not used together
+    ([prescribing.not_together]) are never both drawn.
 
     `egfr_now` is the kidney function at the end of the history, its lowest: a medicine is
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
@@ -268,11 +275,22 @@ def _medicines(
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
     conditions = {c for c, present in has.items() if present}
+    apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
     for condition, classes in p["treatment"].items():
         if not has.get(condition):
             continue
+        if rng.random() >= p.get("treatment_gate", {}).get(condition, 1.0):
+            continue  # takes nothing for this condition
+        graded = p.get("treatment_intensity", {}).get(condition, {})
+        factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
         for drug_class, probability in classes.items():
-            if drug_class in chosen or rng.random() >= probability:
+            if drug_class in chosen:
+                continue
+            if any(drug_class in pair and pair & set(chosen) for pair in apart):
+                continue
+            if drug_class in graded.get("classes", ()):
+                probability = min(0.95, probability * factor)
+            if rng.random() >= probability:
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr_now)
             if found is None:
@@ -293,6 +311,39 @@ def min_egfr(drug: str, drug_class: str) -> float:
     by class, else none."""
     limits = parameters()["prescribing"]["min_egfr"]
     return float(limits.get(drug, limits.get(drug_class, 0.0)))
+
+
+@cache
+def _excess_scale() -> tuple[float, float, float]:
+    """(floor, cap, mean) of how far an untreated diabetic HbA1c lies above the floor of its
+    range, capped: the mean is taken over the distribution the cohort draws it from
+    (cohort.toml's [hba1c]), by numerical integration."""
+    cfg = parameters()["hba1c"]
+    mean, sd = float(cfg["untreated_mean"]), float(cfg["untreated_sd"])
+    low, high = (float(x) for x in cfg["untreated_range"])
+    step, steps = 0.001, 12000
+
+    def expected(cap: float) -> float:
+        total = weight = 0.0
+        for i in range(steps + 1):
+            z = -6.0 + i * step
+            density = math.exp(-0.5 * z * z)
+            h = min(high, max(low, mean + sd * z))
+            total += min(cap, h - low) * density
+            weight += density
+        return total / weight
+
+    ratio = float(parameters()["treatment_intensity"]["type_2_diabetes"].get("cap", 2.5))
+    cap = ratio * expected(math.inf)
+    return low, cap, expected(cap)
+
+
+def intensity(untreated_hba1c: float) -> float:
+    """How much commoner than average a second-line glucose-lowering medicine is at this
+    untreated HbA1c: proportional to its distance above the bottom of the range, with a mean
+    of 1 across diabetic patients, so each class keeps its overall share."""
+    low, cap, mean = _excess_scale()
+    return min(cap, max(0.0, untreated_hba1c - low)) / mean
 
 
 def _choose_drug(
@@ -604,7 +655,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     baseline = replace(baseline, chemistry=chemistry)
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
-    medications = _medicines(rng, has, onsets, spec.as_of, history_start, egfr_now)
+    medications = _medicines(
+        rng,
+        has,
+        onsets,
+        spec.as_of,
+        history_start,
+        egfr_now,
+        chemistry.hba1c if has.get("type_2_diabetes") else None,
+    )
     record = PatientRecord(
         person=person,
         gp=gp,

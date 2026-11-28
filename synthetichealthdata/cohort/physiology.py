@@ -338,7 +338,17 @@ def measure(
         max(0.8, rng.gauss(2.5, 0.45)) if on_warfarin else baseline.inr + rng.gauss(0, 0.05)
     )
     if baseline.chemistry is not None:
-        values.update(_chemistry(baseline.chemistry, classes, stage, dialysis, values["egfr"], rng))
+        values.update(
+            _chemistry(
+                baseline.chemistry,
+                classes,
+                stage,
+                dialysis,
+                values["egfr"],
+                rng,
+                effects.get("hba1c"),
+            )
+        )
 
     results = []
     for key in analytes:
@@ -357,6 +367,10 @@ def measure(
     return tuple(results)
 
 
+HBA1C_EFFECTS = {"metformin": 8.0, "sglt2_inhibitor": 6.0}
+"""The fall in HbA1c (mmol/mol) on each class when cohort.toml's [effects.hba1c] is not given."""
+
+
 def _chemistry(
     c: Chemistry,
     classes: dict[str, float],
@@ -364,8 +378,12 @@ def _chemistry(
     dialysis: bool,
     egfr: float,
     rng: random.Random,
+    hba1c_effects: dict[str, float] | None = None,
 ) -> dict[str, float]:
-    """Today's chemistry: each baseline moved by kidney function and medicines, plus noise."""
+    """Today's chemistry: each baseline moved by kidney function and medicines, plus noise.
+
+    hba1c_effects is the fall in HbA1c (mmol/mol) on each glucose-lowering class taken.
+    """
 
     def on(drug_class: str) -> float:
         return classes.get(drug_class, 0.0)
@@ -381,7 +399,8 @@ def _chemistry(
     ldl_untreated = max(0.8, c.cholesterol - c.hdl - c.triglycerides / 2.2)
     ldl = ldl_untreated * (1 - 0.45 * statin) * rng.gauss(1.0, 0.06)
     cholesterol = ldl + hdl + trig / 2.2  # Friedewald, in mmol/L, the other way round
-    hba1c = c.hba1c - 8 * on("metformin") - 6 * on("sglt2_inhibitor") + rng.gauss(0, 2.5)
+    lowering = HBA1C_EFFECTS if hba1c_effects is None else hba1c_effects
+    hba1c = c.hba1c - sum(fall * on(cls) for cls, fall in lowering.items()) + rng.gauss(0, 2.5)
     # No floor at the diagnostic threshold: with intensive treatment, well-controlled diabetic
     # patients below 42 mmol/mol are common in Australia (maintainer's correction, 2026-11-27).
     hba1c = max(28.0, hba1c)

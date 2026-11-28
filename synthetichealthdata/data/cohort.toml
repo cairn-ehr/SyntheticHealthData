@@ -109,6 +109,28 @@ drugs = { empagliflozin = 0.55, dapagliflozin = 0.45 }
 atc = ["A10BA02"]
 drugs = { metformin = 1.0 }
 
+[medicines.sulfonylurea]
+atc = ["A10BB"]
+drugs = { gliclazide = 0.95, glimepiride = 0.05 }
+
+[medicines.dpp4_inhibitor]
+atc = ["A10BH"]
+drugs = { linagliptin = 0.6, sitagliptin = 0.4 }
+
+[medicines.glp1_ra]
+atc = ["A10BJ"]
+drugs = { semaglutide = 0.9, dulaglutide = 0.1 }
+
+[medicines.insulin]
+# Long-acting and premixed insulins, as type 2 diabetes is treated; rapid-acting insulin
+# alone (A10AB) is the basal-bolus regimen of type 1 diabetes, which is not modelled.
+atc = ["A10AE", "A10AD"]
+drugs = { "insulin glargine" = 1.0 }
+
+[medicines.digoxin]
+atc = ["C01AA05"]
+drugs = { digoxin = 1.0 }
+
 [medicines.statin]
 atc = ["C10AA"]
 drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
@@ -127,45 +149,98 @@ warfarin = ["anticoagulant", "warfarin"]
 
 # Who is treated with what: probability that a patient with the condition takes the class.
 [treatment.hypertension]
-acei_arb = 0.60
-ccb = 0.35
-thiazide_diuretic = 0.20
+acei_arb = 0.80
+ccb = 0.33
+thiazide_diuretic = 0.32
+beta_blocker = 0.10
 
 [treatment.type_2_diabetes]
-metformin = 0.85
-statin = 0.70
-# Statins in diabetes whether or not dyslipidaemia is recorded; with dyslipidaemia's own 0.80,
-# about 72% of diabetic patients take one. Set with [diabetes] to the NHMS targets below.
-sglt2_inhibitor = 0.35
-acei_arb = 0.40
+metformin = 0.74
+sulfonylurea = 0.12
+dpp4_inhibitor = 0.25
+sglt2_inhibitor = 0.38
+glp1_ra = 0.36
+insulin = 0.22
+statin = 0.66
+acei_arb = 0.32
 
 [treatment.dyslipidaemia]
-statin = 0.80
+statin = 0.64
 
 [treatment.ckd]
-acei_arb = 0.70
-sglt2_inhibitor = 0.30
+acei_arb = 0.35
+sglt2_inhibitor = 0.06
+statin = 0.25
 
 [treatment.atrial_fibrillation]
 anticoagulant = 0.60
-# Share of AF patients with an oral anticoagulant: 52.0% recorded in Australian general
-# practice in 2018 (Bezabhe WM et al., Front Pharmacol 2021;12:586370, MedicineInsight, CC BY
-# 4.0), up from 39.5% in 2009; extrapolated to 60% for the cohort's present, by the
-# maintainer's decision (2026-11-28). Which drug comes from PBS dispensing
-# (cohort_calibration.toml).
 beta_blocker = 0.50
+digoxin = 0.12
 
 [treatment.heart_failure]
-acei_arb = 0.80
-beta_blocker = 0.70
-loop_diuretic = 0.70
-mra = 0.50
-sglt2_inhibitor = 0.50
+acei_arb = 0.45
+beta_blocker = 0.36
+loop_diuretic = 0.48
+mra = 0.22
+sglt2_inhibitor = 0.20
+
+# What [treatment] is set to reach: the share of patients with each condition who take each
+# class in 2025, whatever it was prescribed for. A test holds the cohort to these.
+[treatment_targets.hypertension]
+acei_arb = 0.68
+ccb = 0.27
+thiazide_diuretic = 0.26
+beta_blocker = 0.13
+
+[treatment_targets.type_2_diabetes]
+metformin = 0.65
+sulfonylurea = 0.13
+dpp4_inhibitor = 0.27
+sglt2_inhibitor = 0.38
+glp1_ra = 0.21
+insulin = 0.20
+statin = 0.68
+acei_arb = 0.55
+
+[treatment_targets.dyslipidaemia]
+statin = 0.70
+
+[treatment_targets.ckd]
+acei_arb = 0.60
+sglt2_inhibitor = 0.17
+statin = 0.50
+
+[treatment_targets.atrial_fibrillation]
+anticoagulant = 0.60
+beta_blocker = 0.50
+digoxin = 0.10
+
+[treatment_targets.heart_failure]
+acei_arb = 0.70
+beta_blocker = 0.50
+loop_diuretic = 0.60
+mra = 0.25
+sglt2_inhibitor = 0.35
+
+# Share of patients with the condition who take any medicine for it; the class
+# probabilities above then apply to them alone.
+[treatment_gate]
+hypertension = 0.80
+
+# Classes that are commoner the worse the condition: second-line glucose-lowering medicines
+# are drawn in proportion to how far the untreated HbA1c lies above the bottom of its range
+# (capped at `cap` times the average), keeping each class's overall share.
+[treatment_intensity.type_2_diabetes]
+classes = ["sulfonylurea", "dpp4_inhibitor", "sglt2_inhibitor", "glp1_ra", "insulin"]
+cap = 2.5
 
 [prescribing]
 recent_start = 0.15
 # Probability that a medicine was started within the last `recent_days` of the history.
 recent_days = 90
+# Classes not taken together: the PBS does not subsidise a DPP-4 inhibitor with a GLP-1
+# receptor agonist. The one listed later in [treatment] is not drawn once the other is.
+not_together = [["dpp4_inhibitor", "glp1_ra"]]
 
 # A medicine is not taken below this eGFR (mL/min/1.73 m2), by drug or by class. The limits are
 # those of Australian product information and PBS restrictions, with eGFR standing in for
@@ -176,6 +251,7 @@ recent_days = 90
 # patient with atrial fibrillation and advanced kidney disease takes. For clinical review.
 [prescribing.min_egfr]
 metformin = 30
+glp1_ra = 15
 sglt2_inhibitor = 20
 mra = 30
 apixaban = 25
@@ -201,6 +277,17 @@ G3a = 0.10
 G3b = 0.20
 G4 = 0.40
 G5 = 0.80
+
+# The fall in HbA1c (IFCC mmol/mol) on each glucose-lowering class, as add-on therapy.
+# Illustrative: about 0.5-0.7% for DPP-4 and SGLT2 inhibitors, 0.7% for metformin and
+# sulfonylureas, 1.1% for GLP-1 receptor agonists and 1.3% for basal insulin.
+[effects.hba1c]
+metformin = 8
+sulfonylurea = 8
+dpp4_inhibitor = 6
+sglt2_inhibitor = 6
+glp1_ra = 12
+insulin = 14
 
 [effects.sodium]
 thiazide_diuretic = -3.0
@@ -269,9 +356,9 @@ hdl_at_or_above_1 = 0.806
 acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
 
 [hba1c]
-untreated_mean = 59
-untreated_sd = 10
-untreated_range = [48, 100]
+untreated_mean = 65
+untreated_sd = 12
+untreated_range = [48, 110]
 target_share_at_or_below_53 = 0.509
 
 
