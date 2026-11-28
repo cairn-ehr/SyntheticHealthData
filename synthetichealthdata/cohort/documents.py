@@ -187,9 +187,12 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     record = ctx.record
     results = ctx.results()
     collected = max((e.collected for _, e in results.values()), default=None)
+    from synthetichealthdata.cohort.simulate import parameters
+    from synthetichealthdata.cohort.visits import blood_pressure
+
     hypertensive = record.has("hypertension")
-    systolic = round(rng.gauss(138 if hypertensive else 124, 11))
-    diastolic = round(rng.gauss(82 if hypertensive else 76, 7))
+    # The reading follows the medicines taken on the day ([blood_pressure] in cohort.toml).
+    systolic, diastolic = blood_pressure(record, ctx.day, rng, parameters()["blood_pressure"])
     pulse = round(rng.gauss(72, 9))
     rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
     # A care plan is for a patient with a chronic condition; without one this is a plain
@@ -233,7 +236,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
             "Hypertension: "
             + (
                 "BP at target."
-                if systolic < 140
+                if systolic < 140 and diastolic < 90
                 else "BP above target; home BP readings requested."
             )
         )
@@ -271,6 +274,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
             "medications": ctx.medicines(),
             "allergies": ctx.allergies(),
             "bp": f"{systolic}/{diastolic}",
+            "pulse": pulse,
             "results": facts_results,
             "plan": plan,
         },
@@ -419,8 +423,8 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
 
 def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
     record = ctx.record
-    reduced = rng.random() < 0.5
-    lvef = round(rng.uniform(25, 40)) if reduced else round(rng.uniform(52, 62))
+    # The record says which kind of heart failure it is, and treatment already follows it.
+    reduced, lvef = bool(record.heart_failure_reduced), int(record.lvef or 55)
     af = record.has("atrial_fibrillation")
     findings = [
         (

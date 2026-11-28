@@ -115,13 +115,26 @@ def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ign
 
 def test_sacubitril_with_valsartan_is_for_heart_failure_alone(drawn) -> None:  # type: ignore[no-untyped-def]
     arni = "sacubitril + valsartan"
-    share = parameters()["prescribing"]["added"]["heart_failure"]["acei_arb"][arni]
-    blocked = [m.drug for r, _ in drawn if r.has("heart_failure") for m in r.medications]
+    cfg = parameters()
+    # Drawn only with a reduced ejection fraction, so its share of all heart failure is the
+    # share there times the share of heart failure that is reduced.
+    share = (
+        cfg["prescribing"]["added"]["heart_failure_reduced"]["acei_arb"][arni]
+        * cfg["conditions"]["heart_failure"]["reduced_share"]
+    )
+    blocked = [
+        m.drug
+        for r, _ in drawn
+        if r.has("heart_failure")
+        for m in r.medications
+        if m.stopped is None or m.reason_stopped == WITHHELD
+    ]
     blocked = [d for d in blocked if d in calibration_drugs("acei_arb") or d == arni]
     assert blocked.count(arni) / len(blocked) == pytest.approx(share, abs=0.12)
     for r, b in drawn:
         if any(m.drug == arni for m in r.medications):
-            assert r.has("heart_failure")
+            # The PBS restricts it to a reduced ejection fraction.
+            assert r.has("heart_failure") and r.heart_failure_reduced
             assert b.egfr - b.egfr_decline * SPEC.history_years >= 30
             note = next((d for d in r.documents if d.kind == "progress_note"), None)
             if note and any(m.drug == arni for m in r.taking(note.written.date())):

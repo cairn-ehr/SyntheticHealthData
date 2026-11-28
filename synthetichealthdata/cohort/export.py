@@ -39,6 +39,13 @@ MEDICARE_SYSTEM = "http://ns.electronichealth.net.au/id/medicare-number"
 FORMAT = 1
 
 
+def heart_failure_type(record: PatientRecord) -> str | None:
+    """reduced or preserved ejection fraction, for a patient with heart failure."""
+    if record.heart_failure_reduced is None:
+        return None
+    return "reduced" if record.heart_failure_reduced else "preserved"
+
+
 def context_of(record: PatientRecord) -> dict[str, Any]:
     """What the health record knows about a patient besides their results.
 
@@ -138,6 +145,30 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             }
             for n, r in enumerate(record.registrations, 1)
         ],
+        "encounters": [
+            {
+                "id": v.id,
+                "occurred": v.when.isoformat(),
+                "clinician": f"Dr {v.clinician.given} {v.clinician.family}",
+                "mode": v.mode,
+                "reason": v.reason,
+                "document_id": v.document_id,
+            }
+            for v in record.encounters
+        ],
+        "observations": [
+            {
+                "taken": o.taken.isoformat(),
+                "kind": o.kind,
+                "value": o.value,
+                "value2": o.value2,
+                "unit": o.unit,
+                "encounter_id": o.encounter_id,
+                "document_id": o.document_id,
+            }
+            for o in record.observations
+        ],
+        "heart_failure_type": heart_failure_type(record),
         "ckd_stage_at_start": record.ckd_stage,
         "collections": [
             {
@@ -260,6 +291,7 @@ def write_cohort(
             for kind in ("laboratory", "duplicate")
         },
         "relatives": sum(1 for r in records if r.person.relative_of),
+        "encounters": sum(len(r.encounters) for r in records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
         "documents": {

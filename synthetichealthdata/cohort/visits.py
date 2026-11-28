@@ -1,0 +1,142 @@
+"""Visits to the GP, and what is measured at them.
+
+Blood pressure is in the record, and follows the medicines the patient takes on the day
+([blood_pressure] in cohort.toml). A progress note states the reading of its own visit, so
+the note and the record cannot differ.
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from dataclasses import replace
+from datetime import date, datetime, time, timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from synthetichealthdata.cohort.model import Clinician, Encounter, Observation, PatientRecord
+from synthetichealthdata.cohort.workdays import working_day
+
+BP_UNIT, RATE_UNIT = "mm[Hg]", "/min"
+
+
+def untreated_pressure(
+    rng: random.Random, hypertensive: bool, cfg: dict[str, Any]
+) -> tuple[float, float]:
+    """A patient's usual blood pressure without medicines. Systolic and diastolic move
+    together: one draw places the patient in both distributions, a second adds to diastolic."""
+    usual = cfg["with_hypertension" if hypertensive else "without_hypertension"]
+    z, own = rng.gauss(0, 1), rng.gauss(0, 1)
+    systolic = usual["systolic"][0] + usual["systolic"][1] * z
+    diastolic = usual["diastolic"][0] + usual["diastolic"][1] * (0.6 * z + 0.8 * own)
+    return systolic, diastolic
+
+
+def blood_pressure(
+    record: PatientRecord, day: date, rng: random.Random, cfg: dict[str, Any]
+) -> tuple[int, int]:
+    """A reading on `day`: the usual untreated pressure, less the fall for each lowering
+    class taken that day, with the variation of one reading."""
+    classes = {m.drug_class for m in record.taking(day)} & set(cfg["classes"])
+    fall_s, fall_d = cfg["fall_per_class"]
+    sd_s, sd_d = cfg["reading_sd"]
+    low_s, low_d = cfg["floor"]
+    systolic = record.untreated_bp[0] - fall_s * len(classes) + rng.gauss(0, sd_s)
+    diastolic = record.untreated_bp[1] - fall_d * len(classes) + rng.gauss(0, sd_d)
+    systolic = max(low_s, systolic)
+    return round(systolic), round(min(systolic - 20, max(low_d, diastolic)))
+
+
+def _poisson(rng: random.Random, mean: float) -> int:
+    limit, k, p = math.exp(-mean), 0, 1.0
+    while True:
+        p *= rng.random()
+        if p <= limit:
+            return k
+        k += 1
+
+
+def visits(
+    rng: random.Random,
+    record: PatientRecord,
+    colleagues: tuple[Clinician, ...],
+    age: int,
+    zone: ZoneInfo,
+    history_start: date,
+    end: date,
+    cfg: dict[str, Any],
+    pressure: dict[str, Any],
+) -> PatientRecord:
+    """Give the record its encounters and observations.
+
+    A visit for each routine collection (the request, up to a week before), one for each
+    progress note (carrying the pressure and pulse the note states), and further
+    consultations to bring the yearly number near the figure for the patient's age.
+    """
+    planned: list[tuple[datetime, str, str | None]] = []
+    for e in record.episodes:
+        if {"routine monitoring", "diabetes review"} & set(e.reasons):
+            day = working_day(e.collected.date() - timedelta(days=rng.randint(0, 7)))
+            if day > e.collected.date() or day < history_start:
+                day = e.collected.date()  # requested and collected on the one day
+            hour, minute = rng.randint(9, 16), rng.choice((0, 15, 30, 45))
+            when = datetime.combine(day, time(hour, minute), zone)
+            planned.append((min(when, e.collected), "pathology request", None))
+    noted: dict[str, Any] = {}
+    for d in record.documents:
+        if d.kind == "progress_note":
+            planned.append((d.written, "results review", d.id))
+            noted[d.id] = d.facts
+    years = max(0.1, (end - history_start).days / 365.25)
+    i = max(0, sum(age >= low for low in cfg["ages"]) - 1)
+    more = _poisson(rng, max(0.0, cfg["per_year"][i] * years - len(planned)))
+    span = (end - history_start).days
+    for _ in range(more):
+        day = working_day(history_start + timedelta(days=rng.randrange(max(1, span))))
+        if day < end:
+            hour, minute = rng.randint(9, 16), rng.choice((0, 15, 30, 45))
+            planned.append((datetime.combine(day, time(hour, minute), zone), "consultation", None))
+    others = [c for c in colleagues if c != record.gp]
+    encounters: list[Encounter] = []
+    observations: list[Observation] = []
+    for n, (when, reason, document_id) in enumerate(sorted(planned, key=lambda x: x[0]), 1):
+        draws = [rng.random() for _ in range(3)]
+        clinician = record.gp
+        if others and reason == "consultation" and draws[0] >= cfg["usual_gp"]:
+            clinician = others[rng.randrange(len(others))]
+        remote = reason == "consultation" and draws[1] < cfg["telehealth"]
+        encounter = Encounter(
+            id=f"{record.person.id}-V{n:03d}",
+            when=when,
+            clinician=clinician,
+            mode="telehealth" if remote else "in_person",
+            reason=reason,
+            document_id=document_id,
+        )
+        encounters.append(encounter)
+        reading: tuple[int, int] | None = None
+        pulse: int | None = None
+        if document_id is not None:
+            systolic, diastolic = noted[document_id]["bp"].split("/")
+            reading, pulse = (int(systolic), int(diastolic)), int(noted[document_id]["pulse"])
+        elif not remote and draws[2] < cfg["blood_pressure_recorded"]:
+            reading = blood_pressure(record, when.date(), rng, pressure)
+        if reading is not None:
+            observations.append(
+                Observation(when, "blood_pressure", reading[0], BP_UNIT, reading[1],
+                            encounter.id, document_id)
+            )  # fmt: skip
+        if pulse is not None:
+            observations.append(
+                Observation(when, "heart_rate", pulse, RATE_UNIT, None, encounter.id, document_id)
+            )
+    for d in record.documents:
+        if d.kind == "imaging_report" and "lvef" in d.facts:
+            observations.append(
+                Observation(d.written, "lvef", d.facts["lvef"], "%", None, None, d.id)
+            )
+    return replace(
+        record,
+        encounters=tuple(encounters),
+        observations=tuple(sorted(observations, key=lambda o: (o.taken, o.kind))),
+    )

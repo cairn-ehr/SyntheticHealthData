@@ -50,6 +50,7 @@ from synthetichealthdata.cohort.practice import (
     draw_practice,
     number_of_practices,
 )
+from synthetichealthdata.cohort.visits import untreated_pressure, visits
 from synthetichealthdata.cohort.workdays import working_day
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
@@ -491,6 +492,7 @@ def _medicines(
     history_start: date,
     egfr_now: float,
     untreated_hba1c: float | None = None,
+    also: frozenset[str] = frozenset(),
 ) -> tuple[MedicationEntry, ...]:
     """The medicines each condition is treated with.
 
@@ -507,7 +509,9 @@ def _medicines(
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
-    conditions = {c for c, present in has.items() if present}
+    # `also` holds what narrows a drug choice without being a condition of its own, such as
+    # heart_failure_reduced.
+    conditions = {c for c, present in has.items() if present} | also
     apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
     for condition, classes in p["treatment"].items():
         if not has.get(condition):
@@ -803,6 +807,8 @@ def _admit(
         # The lowest eGFR of the history, as in _medicines: the medicine is never outgrown.
         egfr = baseline.egfr - baseline.egfr_decline * span / 365.25
         conditions = {c.concept for c in record.conditions}
+        if record.heart_failure_reduced:
+            conditions.add("heart_failure_reduced")
         taking = {m.drug_class for m in medications if m.active_on(discharged)}
         # A class the patient stopped for an adverse effect is not started again.
         effects = adverse_effects(parameters()["past_medicines"])
@@ -1034,6 +1040,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         diabetic_cholesterol_shift=parameters()["diabetes"]["cholesterol_shift"],
     )
     baseline = replace(baseline, chemistry=chemistry)
+    # The kind of heart failure and the usual blood pressure, each from a stream of its own.
+    heart = stream(spec.seed, "heart", index)
+    failing = cfg["heart_failure"]
+    reduced = bool(has.get("heart_failure")) and heart.random() < failing["reduced_share"]
+    lvef = heart.randint(*failing["lvef_reduced" if reduced else "lvef_preserved"])
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
     medications = _medicines(
         rng,
@@ -1043,6 +1054,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         history_start,
         egfr_now,
         chemistry.hba1c if has.get("type_2_diabetes") else None,
+        frozenset({"heart_failure_reduced"}) if reduced else frozenset(),
     )
     known = stream(spec.seed, "identity", index, "registrations")
     former = practice.catchment[known.randrange(len(practice.catchment))]
@@ -1051,6 +1063,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         person=person,
         gp=gp,
         laboratory=laboratory,
+        untreated_bp=untreated_pressure(
+            stream(spec.seed, "pressure", index),
+            bool(has.get("hypertension")),
+            parameters()["blood_pressure"],
+        ),
+        heart_failure_reduced=reduced if has.get("heart_failure") else None,
+        lvef=lvef if has.get("heart_failure") else None,
         registrations=registrations(
             known,
             person,
@@ -1116,6 +1135,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = replace(
         record,
         documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
+    )
+    record = visits(
+        stream(spec.seed, "visits", person.id),
+        record,
+        practice.gps,
+        age,
+        zone,
+        history_start,
+        end,
+        parameters()["encounters"],
+        parameters()["blood_pressure"],
     )
     return record, baseline
 

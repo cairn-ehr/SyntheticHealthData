@@ -202,6 +202,36 @@ class Episode:
 
 
 @dataclass(frozen=True)
+class Encounter:
+    """A visit to the GP, or a consultation by telehealth."""
+
+    id: str
+    when: datetime
+    clinician: Clinician
+    mode: str
+    """in_person or telehealth."""
+    reason: str
+    """pathology request, results review or consultation."""
+    document_id: str | None = None
+    """The progress note written at it, if one was."""
+
+
+@dataclass(frozen=True)
+class Observation:
+    """Something measured at a visit or in a study, as data: a blood pressure, a pulse, an
+    ejection fraction."""
+
+    taken: datetime
+    kind: str
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute) or lvef (%)."""
+    value: float
+    unit: str
+    value2: float | None = None
+    encounter_id: str | None = None
+    document_id: str | None = None
+
+
+@dataclass(frozen=True)
 class Document:
     """A narrative document about a patient, rendered from the record and never the source of it."""
 
@@ -246,6 +276,16 @@ class PatientRecord:
     documents: tuple[Document, ...] = field(default=())
     admissions: tuple[Admission, ...] = field(default=())
     registrations: tuple[Registration, ...] = field(default=())
+    encounters: tuple[Encounter, ...] = field(default=())
+    observations: tuple[Observation, ...] = field(default=())
+    untreated_bp: tuple[float, float] = (122.0, 77.0)
+    """The patient's usual blood pressure without medicines. Not written out: what is
+    recorded is each reading."""
+    heart_failure_reduced: bool | None = None
+    """With heart failure: whether the ejection fraction is reduced. None without it."""
+    lvef: int | None = None
+    """With heart failure: the left ventricular ejection fraction, %, as an echocardiogram
+    measures it."""
     allergies: tuple[AllergyEntry, ...] = field(default=())
     allergy_status: str = "not_asked"
     """recorded (there are entries), none_known ("no known allergies" was recorded), or

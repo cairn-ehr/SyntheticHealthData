@@ -153,10 +153,11 @@ the file, and a reader should refuse a file without it:
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
-  a medicine's `reason_stopped`, the `allergy` and `registration` tables, a patient's
+  a medicine's `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation`
+  tables, a patient's `heart_failure_type`, a patient's
   `person_id`, `middle`, `birth_precision`, `relative_of` and `relation`, a collection's
   `registration_n`, and the
-  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations` and `relatives`. A table or column
+  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations`, `relatives` and `encounters`. A table or column
   is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
@@ -170,7 +171,7 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
@@ -181,6 +182,8 @@ codes only. There are no priority bands.
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -208,7 +211,7 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
 every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `registration`, `patient_identifier`,
 `condition`, `medication`, `allergy`, `medication_concept`, `collection`, `panel`, `result`,
-`document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
+`document`, `encounter`, `observation`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
 followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
 
@@ -400,6 +403,27 @@ document records which happened. Codes never pass through the model.
   practice is not known, so both shares are knobs.
 - **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
   and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
+- **Visits.** Each routine collection is requested at a visit to the GP up to a week
+  before, each progress note is written at one, and further consultations bring the yearly
+  number near the MBS figure for the patient's age (4.4 a year at 18–19, 9.6 at 65–74, 17.4
+  at 85 and over: GP services per patient in 2025). 16% of those are by telehealth
+  (Productivity Commission, *Report on Government Services 2026*). In a practice with several
+  GPs a quarter of consultations are with another GP (a knob). Only the review has a note.
+- **Blood pressure and pulse** are observations in the record, taken at visits in person. A
+  patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
+  lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
+  progress note states the reading of its own visit. Tuned so that 54% of treated patients
+  read below 140/90, as in May Measurement Month Australia 2017 to 2021 (53.2% to 54.7%;
+  Carnagarin et al.) and MedicineInsight 2017 (54.9% of diagnosed hypertension; Roseleur et
+  al., *J Hypertens* 2021): the cohort gives 54–56%, with a mean of 135/81 on treatment
+  (135.1/85.9 in May Measurement Month 2019). A test holds it. Nearly every patient with
+  hypertension has a reading in the last year, where MedicineInsight found 85.3%: the
+  cohort's records are more complete than real ones there.
+- **Heart failure** is of reduced or preserved ejection fraction (`heart_failure_type`),
+  half each, with an ejection fraction of 25–40% or 52–62% that the echocardiogram reports
+  and the record holds as an observation. Sacubitril with valsartan is drawn only with a
+  reduced ejection fraction, as the PBS restricts it. Other heart failure medicines do not
+  yet depend on the type. The half-and-half split is a round figure, for review.
 - **Past medicines.** A record also holds medicines that were stopped or replaced, each with
   `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
   `cohort.toml`). On 5,000 patients (seed 5) there are about 870, three in ten with no
@@ -744,6 +768,9 @@ ReportTriage repository):
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
+- **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
+  CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
+  in the GP's later results. Nothing follows a specialist's advice.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.
@@ -764,4 +791,4 @@ ReportTriage repository):
   at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
   26% at 75 and over), and does not differ by sex as it does in the survey.
 - **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension and SGLT2 inhibitors in CKD. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
-- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Blood pressure, weight and hypoglycaemia do not respond to the medicines taken.
+- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Weight and hypoglycaemia do not respond to the medicines taken.

@@ -37,6 +37,7 @@ CREATE TABLE manifest (
     deceased INTEGER NOT NULL,
     registrations TEXT NOT NULL,
     relatives INTEGER NOT NULL,
+    encounters INTEGER NOT NULL,
     collections INTEGER NOT NULL,
     reports INTEGER NOT NULL,
     documents TEXT NOT NULL,
@@ -84,6 +85,7 @@ CREATE TABLE patient (
     laboratory TEXT NOT NULL REFERENCES organisation (name),
     relative_of TEXT REFERENCES patient (id) DEFERRABLE INITIALLY DEFERRED,
     relation TEXT CHECK (relation IN ('twin', 'same_name')),
+    heart_failure_type TEXT CHECK (heart_failure_type IN ('reduced', 'preserved')),
     ckd_stage_at_start TEXT
 ) STRICT;
 CREATE TABLE registration (
@@ -209,6 +211,27 @@ CREATE TABLE document (
     text TEXT NOT NULL,
     facts TEXT NOT NULL
 ) STRICT;
+CREATE TABLE encounter (
+    id TEXT PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    occurred TEXT NOT NULL,
+    clinician_id INTEGER NOT NULL REFERENCES clinician (id),
+    mode TEXT NOT NULL CHECK (mode IN ('in_person', 'telehealth')),
+    reason TEXT NOT NULL,
+    document_id TEXT REFERENCES document (id)
+) STRICT;
+CREATE TABLE observation (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    taken TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('blood_pressure', 'heart_rate', 'lvef')),
+    value REAL NOT NULL,
+    value2 REAL,
+    unit TEXT NOT NULL,
+    encounter_id TEXT REFERENCES encounter (id),
+    document_id TEXT REFERENCES document (id),
+    PRIMARY KEY (patient_id, n)
+) STRICT;
 CREATE TABLE message (
     seq INTEGER PRIMARY KEY,
     sent TEXT NOT NULL,
@@ -275,6 +298,8 @@ KEYS = {
     "panel": "collection_id, n",
     "result": "collection_id, panel_n, n",
     "document": "id",
+    "encounter": "id",
+    "observation": "patient_id, n",
     "message": "seq",
     "letter_message": "seq",
 }
@@ -327,7 +352,7 @@ def write_database(
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
                 ":provenance, :spec, :hl7_profile, :patients, :practices, :gps, :deceased, "
-                ":registrations, :relatives, "
+                ":registrations, :relatives, :encounters, "
                 ":collections, :reports, :documents, :incidental_findings, :imaging_findings, "
                 ":files, :labels, :parameters, :medicines, :cautions, :notices, :content_digest)",
                 {
@@ -378,20 +403,21 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
             )
         return clinicians[c]
 
-    from synthetichealthdata.cohort.export import context_of
+    from synthetichealthdata.cohort.export import context_of, heart_failure_type
 
     messages = feed_messages(records, strict)
     message_of = {ident: text for _, ident, text in messages}
     for r in records:
         p = r.person
         db.execute(
-            f"INSERT INTO patient VALUES ({', '.join('?' * 21)})",
+            f"INSERT INTO patient VALUES ({', '.join('?' * 22)})",
             (p.id, p.id, p.family, p.given, p.middle, p.sex, p.birth_date.isoformat(),
              p.birth_precision, p.street, p.suburb,
              p.state, p.postcode, p.indigenous_status, p.concession_card,
              p.death_date.isoformat() if p.death_date else None, r.allergy_status,
              clinician(r.gp),
-             organisation(r.laboratory), p.relative_of, p.relation, r.ckd_stage),
+             organisation(r.laboratory), p.relative_of, p.relation, heart_failure_type(r),
+             r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
             db.execute(
@@ -457,6 +483,19 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
                 (d.id, p.id, d.kind, d.specialty, d.written.isoformat(), clinician(d.author),
                  clinician(d.recipient) if d.recipient else None, d.title, d.text,
                  _json(d.facts)),
+            )  # fmt: skip
+    for r in records:
+        for v in r.encounters:
+            db.execute(
+                "INSERT INTO encounter VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (v.id, r.person.id, v.when.isoformat(), clinician(v.clinician), v.mode,
+                 v.reason, v.document_id),
+            )  # fmt: skip
+        for n, o in enumerate(r.observations, 1):
+            db.execute(
+                "INSERT INTO observation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (r.person.id, n, o.taken.isoformat(), o.kind, o.value, o.value2, o.unit,
+                 o.encounter_id, o.document_id),
             )  # fmt: skip
     collections = {e.id for r in records for e in r.episodes}
     for seq, (sent, ident, text) in enumerate(messages, 1):

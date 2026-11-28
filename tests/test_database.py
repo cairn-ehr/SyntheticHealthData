@@ -51,7 +51,7 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
             "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 'compatible', 0, 0, 0, 0, "
-            "0, 0, '{}', 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
+            "0, 0, '{}', 0, 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
@@ -187,6 +187,34 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             }
             for x in q("SELECT * FROM registration WHERE patient_id = ? ORDER BY n")
         ],
+        "encounters": [
+            {
+                "id": v["id"],
+                "occurred": v["occurred"],
+                "clinician": "Dr {} {}".format(
+                    *db.execute(
+                        "SELECT given, family FROM clinician WHERE id = ?", (v["clinician_id"],)
+                    ).fetchone()
+                ),
+                "mode": v["mode"],
+                "reason": v["reason"],
+                "document_id": v["document_id"],
+            }
+            for v in q("SELECT * FROM encounter WHERE patient_id = ? ORDER BY occurred, id")
+        ],
+        "observations": [
+            {
+                "taken": o["taken"],
+                "kind": o["kind"],
+                "value": o["value"],
+                "value2": o["value2"],
+                "unit": o["unit"],
+                "encounter_id": o["encounter_id"],
+                "document_id": o["document_id"],
+            }
+            for o in q("SELECT * FROM observation WHERE patient_id = ? ORDER BY n")
+        ],
+        "heart_failure_type": p["heart_failure_type"],
         "ckd_stage_at_start": p["ckd_stage_at_start"],
         "collections": [
             {
