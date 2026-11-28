@@ -25,6 +25,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
+from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.model import (
     WITHHELD,
     Admission,
@@ -146,6 +147,11 @@ class CohortSpec:
     monitored patients, not the population. Some of the rest have one by chance, so the
     share of the cohort with a chronic condition is higher (about 88% at 0.8)."""
 
+    identity_noise: float = 0.0
+    """0 for clean identities: every message carries the practice's own record. 1 for the
+    rates of [identity] in cohort.toml: laboratories hold their own registration of each
+    patient, some people are registered twice, some facts are missing. Other values scale
+    the rates."""
     practices: int | None = None
     """How many practices the patients come from. None takes the number a cohort of this size
     would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
@@ -318,7 +324,9 @@ def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
     )
 
 
-def _enrol(spec: CohortSpec, index: int) -> tuple[Practice, Clinician, str, Locality]:
+def _enrol(
+    spec: CohortSpec, index: int, household: int | None = None
+) -> tuple[Practice, Clinician, str, Locality]:
     """The patient's practice, usual GP, laboratory and suburb, from a stream of their own.
 
     Patients are shared among a practice's GPs by workload. Most use the practice's main
@@ -329,6 +337,9 @@ def _enrol(spec: CohortSpec, index: int) -> tuple[Practice, Clinician, str, Loca
     rng = stream(spec.seed, "enrolment", index)
     practices = cohort_practices(spec)
     practice = practices[rng.randrange(len(practices))]
+    if household is not None:
+        # A relative attends the same practice and lives at the same address.
+        practice = _enrol(spec, household)[0]
     gp = rng.choices(practice.gps, weights=practice.workloads)[0]
     main = rng.random() < cfg["main_laboratory_share"]
     laboratory = practice.laboratories[0 if main else 1]
@@ -337,22 +348,86 @@ def _enrol(spec: CohortSpec, index: int) -> tuple[Practice, Clinician, str, Loca
         home = practice.catchment[0]
     else:
         home = rng.choices(near, weights=[x.people for x in near])[0]
+    if household is not None:
+        home = _enrol(spec, household)[3]
     return practice, gp, laboratory, home
 
 
+def _relation(spec: CohortSpec, index: int) -> str | None:
+    """twin or same_name if this patient is a relative of the one drawn just before, else
+    None. Only an even-numbered patient can be one, so nobody is a relative of a relative,
+    and each share in [identity.relatives] is doubled to make it a share of all patients."""
+    cfg = parameters()["identity"]["relatives"]
+    if index < 2 or index % 2:
+        return None
+    u = stream(spec.seed, "relative", index).random()
+    if u < 2 * cfg["twin"]:
+        return "twin"
+    return "same_name" if u < 2 * (cfg["twin"] + cfg["same_name"]) else None
+
+
+def _draw_self(
+    spec: CohortSpec, index: int, forced: tuple[int, str] | None = None
+) -> tuple[random.Random, int, str, dict[str, bool], str | None]:
+    """A patient's age, sex and conditions, and the stream they were drawn from, for the
+    draws that follow. `forced` gives the age and sex of a patient drawn as a relative."""
+    rng = stream(spec.seed, "patient", index)
+    chronic = rng.random() < spec.chronic_share
+    population = parameters()["population"]
+    for _ in range(200):
+        band = weighted(rng, population["age_weights"])
+        low, high = (int(x) for x in band.split("-"))
+        age = rng.randint(low, high)
+        sex = "female" if rng.random() < population["female_share"][band] else "male"
+        if forced is not None:
+            age, sex = forced
+        has, stage = draw_conditions(rng, age, sex)
+        if not chronic or any(has.values()):
+            break
+    return rng, age, sex, has, stage
+
+
+@cache
+def _first_of_household(spec: CohortSpec, index: int) -> tuple[Person, int]:
+    """The person and age of a patient who is not a relative: whom a relative is drawn from."""
+    history_start = spec.as_of - timedelta(days=round(spec.history_years * 365.25))
+    rng, age, sex, _, _ = _draw_self(spec, index)
+    home = _enrol(spec, index)[3]
+    return _person(spec, index, rng, sex, age, home, history_start), age
+
+
+def _relative(spec: CohortSpec, index: int) -> tuple[str, Person, int, str] | None:
+    """(relation, the other person, this patient's age, this patient's sex), or None."""
+    relation = _relation(spec, index)
+    if relation is None:
+        return None
+    cfg = parameters()["identity"]["relatives"]
+    other, other_age = _first_of_household(spec, index - 1)
+    rng = stream(spec.seed, "relative", index, "details")
+    same_sex, gap = rng.random(), rng.randint(*cfg["generation"])
+    if relation == "twin":
+        opposite = "male" if other.sex == "female" else "female"
+        sex = other.sex if same_sex < cfg["twin_same_sex"] else opposite
+        return relation, other, other_age, sex
+    age = other_age - gap if other_age - gap >= 18 else other_age + gap
+    return (relation, other, age, other.sex) if age <= 98 else None
+
+
 def _person(
+    spec: CohortSpec,
     index: int,
     rng: random.Random,
     sex: str,
     age: int,
-    as_of: date,
     home: Locality,
     history_start: date,
+    relative: tuple[str, Person] | None = None,
 ) -> Person:
+    as_of = spec.as_of
     birth = as_of - timedelta(days=int(age * 365.25 + rng.uniform(0, 364)))
     family, given = draw_name(rng, sex)
     status, card = _status(rng, sex, age, home.state)
-    return Person(
+    person = Person(
         id=f"SHD{index:06d}",
         family=family,
         given=given,
@@ -368,6 +443,44 @@ def _person(
         concession_card=card,
         death_date=_death(rng, sex, age, history_start, as_of),
     )
+    # What is and is not known about them, from a stream of its own ([identity]).
+    cfg = parameters()["identity"]
+    known = stream(spec.seed, "identity", index, "known")
+    draws = [known.random() for _ in range(6)]
+    middle = draw_name(known, sex)[1]
+    noise = spec.identity_noise
+    person = replace(person, middle=middle if draws[0] < cfg["middle_name"] else None)
+    if draws[1] < cfg["no_medicare"] * noise:
+        person = replace(person, medicare=None)
+    if draws[2] < cfg["no_ihi_at_practice"] * noise:
+        person = replace(person, ihi=None)
+    if draws[3] < cfg["birth_year_only"] * noise:
+        person = replace(person, birth_date=date(birth.year, 1, 1), birth_precision="year")
+    elif draws[3] < (cfg["birth_year_only"] + cfg["birth_default_day"]) * noise:
+        days = cfg["default_days"]
+        month, day = (int(x) for x in days[int(draws[4] * len(days))].split("-"))
+        person = replace(person, birth_date=date(birth.year, month, day), birth_precision="default")
+    if relative is None:
+        return person
+    relation, other = relative
+    shared = replace(
+        person,
+        family=other.family,
+        street=other.street,
+        suburb=other.suburb,
+        state=other.state,
+        postcode=other.postcode,
+        relative_of=other.id,
+        relation=relation,
+    )
+    if relation == "same_name":
+        return replace(shared, given=other.given)
+    # Twins: one date of birth, and one Medicare card with the next reference number.
+    card_number = other.medicare
+    if card_number is not None and person.medicare is not None:
+        irn = int(card_number[10]) % 9 + 1
+        shared = replace(shared, medicare=card_number[:10] + str(irn))
+    return replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
 
 
 def _medicines(
@@ -871,20 +984,13 @@ def _episodes(
 
 
 def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]:
-    rng = stream(spec.seed, "patient", index)
     history_start = spec.as_of - timedelta(days=round(spec.history_years * 365.25))
-    chronic = rng.random() < spec.chronic_share
-    population = parameters()["population"]
-    for _ in range(200):
-        band = weighted(rng, population["age_weights"])
-        low, high = (int(x) for x in band.split("-"))
-        age = rng.randint(low, high)
-        sex = "female" if rng.random() < population["female_share"][band] else "male"
-        has, stage = draw_conditions(rng, age, sex)
-        if not chronic or any(has.values()):
-            break
-    _, gp, laboratory, home = _enrol(spec, index)
-    person = _person(index, rng, sex, age, spec.as_of, home, history_start)
+    related = _relative(spec, index)
+    rng, age, sex, has, stage = _draw_self(spec, index, related[2:] if related else None)
+    practice, gp, laboratory, home = _enrol(spec, index, index - 1 if related else None)
+    person = _person(
+        spec, index, rng, sex, age, home, history_start, related[:2] if related else None
+    )
     # Everything after a death is left out: the record ends on that day.
     end = person.death_date or spec.as_of
     cfg = parameters()["conditions"]
@@ -938,10 +1044,28 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         egfr_now,
         chemistry.hba1c if has.get("type_2_diabetes") else None,
     )
+    known = stream(spec.seed, "identity", index, "registrations")
+    former = practice.catchment[known.randrange(len(practice.catchment))]
+    former_street = f"{known.randint(1, 240)} {known.choice(STREETS)} {known.choice(STREET_KINDS)}"
     record = PatientRecord(
         person=person,
         gp=gp,
         laboratory=laboratory,
+        registrations=registrations(
+            known,
+            person,
+            _band(age),
+            practice.name,
+            laboratory,
+            ids.luhn_number(known, 8),
+            f"{person.id}D",
+            spec.identity_noise,
+            parameters()["identity"],
+            name_pool()[2],
+            (former_street, former.suburb, former.state, former.postcode),
+            history_start,
+            end,
+        ),
         conditions=tuple(sorted(conditions, key=lambda c: (c.onset, c.concept))),
         medications=medications,
         ckd_stage=stage,
@@ -969,7 +1093,25 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         substance_moiety,
         end,
     )
-    record = replace(record, episodes=_episodes(spec.seed, record, baseline, history_start, end))
+    episodes = _episodes(spec.seed, record, baseline, history_start, end)
+    # Each collection is sent under the laboratory's registration of the day, if it has one.
+    held = [
+        (k, r.valid_from)
+        for k, r in enumerate(record.registrations)
+        if r.kind == "laboratory" and r.valid_from is not None
+    ]
+    record = replace(
+        record,
+        episodes=tuple(
+            replace(
+                e,
+                registration=max(
+                    (k for k, begins in held if begins <= e.collected.date()), default=None
+                ),
+            )
+            for e in episodes
+        ),
+    )
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
     record = replace(
         record,

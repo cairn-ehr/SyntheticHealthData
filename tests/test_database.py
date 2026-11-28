@@ -38,7 +38,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     manifest = json.loads((out / "manifest.json").read_text())
     assert {
         k: json.loads(v) if k in ("spec", "documents", "imaging_findings", "files",
-                                  "parameters", "medicines", "cautions", "notices") else v
+                                  "parameters", "medicines", "cautions", "notices",
+                                      "registrations") else v
         for k, v in row.items()
     } == manifest  # fmt: skip
     mem = sqlite3.connect(":memory:")
@@ -50,7 +51,7 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
             "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 'compatible', 0, 0, 0, 0, "
-            "0, 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
+            "0, 0, '{}', 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
@@ -101,6 +102,7 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
         "provenance": "synthetic",
         "patient": {
             "id": pid,
+            "person_id": p["person_id"],
             "identifiers": [
                 {
                     "system": i["system"],
@@ -111,8 +113,12 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             ],
             "family": p["family"],
             "given": p["given"],
+            "middle": p["middle"],
             "sex": p["sex"],
             "birth_date": p["birth_date"],
+            "birth_precision": p["birth_precision"],
+            "relative_of": p["relative_of"],
+            "relation": p["relation"],
             "death_date": p["death_date"],
             "state": p["state"],
             "indigenous_status": p["indigenous_status"],
@@ -173,10 +179,19 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             }
             for a in q("SELECT * FROM allergy WHERE patient_id = ? ORDER BY n")
         ],
+        "registrations": [
+            {
+                # A sqlite3.Row iterates over its values, so its keys are asked for.
+                **{k: x[k] for k in x.keys() if k != "patient_id"},  # noqa: SIM118
+                "differences": json.loads(x["differences"]),
+            }
+            for x in q("SELECT * FROM registration WHERE patient_id = ? ORDER BY n")
+        ],
         "ckd_stage_at_start": p["ckd_stage_at_start"],
         "collections": [
             {
                 "id": c["id"],
+                "registration": c["registration_n"],
                 "collected": c["collected"],
                 "panels": [
                     x[0]

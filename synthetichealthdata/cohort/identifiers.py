@@ -37,6 +37,12 @@ def _luhn_complete(stem: str) -> str:
     raise AssertionError("unreachable")
 
 
+def luhn_number(rng: random.Random, digits: int) -> str:
+    """A number of this many digits whose last is a Luhn check digit: a holder's own number
+    for a patient."""
+    return _luhn_complete("".join(rng.choice("0123456789") for _ in range(digits - 1)))
+
+
 def ihi(rng: random.Random) -> str:
     """A 16-digit Individual Healthcare Identifier."""
     return _luhn_complete(IHI_PREFIX + "".join(rng.choice("0123456789") for _ in range(9)))

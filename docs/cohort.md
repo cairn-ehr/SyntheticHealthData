@@ -110,6 +110,35 @@ On 300 patients (seed 1), 418 of 442 medicines and 328 of 381 conditions are cod
 
 Set a share to 0 for a fully coded cohort.
 
+### Identity noise
+
+By default every identity is clean: one record for each patient, complete, and the same
+header on every message. `--identity-noise 1` turns on what real records have, at the rates
+of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
+medicines and results are the same at any setting: only what is known and held about who
+they are changes. It is off by default because it changes what a message's PID carries, and
+ReportTriage has not been run against it.
+
+The practice's own record of a patient stays the truth, and `person_id` names the person.
+Around it are **registrations**: the same person as another holder has them, each with a
+list of what differs (`differences`), so a matcher or a resolver can be scored.
+
+| What | At noise 1 | Evidence |
+|---|---|---|
+| A laboratory's registration | Every patient has one, with the laboratory's own number. It is what each pathology message carries in PID: the practice's number is not in the message. | The ADRM: "Only the sender's identifier(s) and the receiver's identifier(s) should be transmitted". |
+| What the laboratory holds | IHI 30%, Medicare number 85% (30% of those without the reference number), middle name 40%; family name in capitals at 70% of laboratories | Knobs. The ADRM says the IHI "should be sent"; no figure for how often it is was found. |
+| Where it differs from the practice | Given name 5.4% (a short form for some), family name 1.2% (for a woman usually a former name), date of birth 0.7%, sex 0.02%, a former address 12–45% by age | Agreement between records of one person in linked New South Wales and Western Australian hospital data (Randall et al., *BMC Med Inform Decis Mak* 2013; Brown et al. 2017); 15% of Australians move in a year (ABS). |
+| A second registration at the laboratory | 5% of patients: from some day on, their results arrive under a new number, with fields changed | United States hospital indexes hold 8–12% duplicates; no Australian figure was found. A knob. |
+| A second chart at the practice | 5% of patients: a registration of kind `duplicate`, with nothing in it | As above. |
+| Which fields differ in a duplicate | Middle name 58%, an identifier 53% (mistyped, an expired card, or none), family name 24%, given name 23%, date of birth 6%, sex 6% | Just et al., *Perspect Health Inf Manag* 2016, confirmed duplicates in a United States index. |
+| Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
+| No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
+| Date of birth known to the year only, or a default day | 0.2%; 0.4% (1 January, 1 July or 30 June) | The defaults are the national convention (AIHW METeOR 287007). Frequencies are knobs. `birth_precision` says which. |
+
+Not done: a patient who is unidentified and identified later; a name in a different order;
+single-name people; identity noise in imaging reports and letters, which carry the
+practice's record.
+
 ### `cohort.sqlite`
 
 One file for one cohort, written once: it is written as `cohort.sqlite.partial` and renamed
@@ -124,8 +153,10 @@ the file, and a reader should refuse a file without it:
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
-  a medicine's `reason_stopped`, the `allergy` table, and the
-  manifest's `hl7_profile`, `practices`, `gps` and `deceased`. A table or column
+  a medicine's `reason_stopped`, the `allergy` and `registration` tables, a patient's
+  `person_id`, `middle`, `birth_precision`, `relative_of` and `relation`, a collection's
+  `registration_n`, and the
+  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations` and `relatives`. A table or column
   is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
@@ -139,13 +170,14 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
 | `allergy` | a line of the allergy and adverse reaction list | `patient_id`, `n`, `substance`, `category`, `substance_group`, `kind`, `reaction`, `severity`, `source`, `recorded`, `drugref` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
-| `collection` | a collection | `id`, `patient_id`, `collected`, `issued`, `reasons` (JSON list), `content_digest` |
+| `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
@@ -174,7 +206,7 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 
 **Content digest.** Two SQLite files with the same rows need not be the same bytes, so
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
-every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `patient_identifier`,
+every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `registration`, `patient_identifier`,
 `condition`, `medication`, `allergy`, `medication_concept`, `collection`, `panel`, `result`,
 `document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
@@ -359,6 +391,15 @@ document records which happened. Codes never pass through the model.
   with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
+- **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
+  one in two hundred a parent or child with the same given and family name. They live at one
+  address and attend one practice; twins share a date of birth and a Medicare card, with
+  different reference numbers. They are different people who look alike: `relative_of` and
+  `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of pairs
+  are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one
+  practice is not known, so both shares are knobs.
+- **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
+  and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
 - **Past medicines.** A record also holds medicines that were stopped or replaced, each with
   `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
   `cohort.toml`). On 5,000 patients (seed 5) there are about 870, three in ten with no

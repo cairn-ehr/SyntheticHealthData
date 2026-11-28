@@ -108,6 +108,139 @@ ages = [18, 45, 65, 75, 85]
 male = [0.00089, 0.00453, 0.01480, 0.04028, 0.13528]
 female = [0.00045, 0.00271, 0.00897, 0.02770, 0.11789]
 
+# Identity: how the same person is recorded by different holders, and people who look alike.
+# The practice's own record of a patient is clean, and is the truth. Around it are other
+# registrations of the same person: how each laboratory holds them, and sometimes a second
+# chart at the practice. Each says what differs. With --identity-noise 0 (the default) there
+# are none, and every message carries the practice's record, as before; 1 gives the rates
+# below, and other values scale them. Many are knobs: no Australian figure was found.
+[identity]
+# Share of people with a middle name on record: it was absent from 41% to 54% of New South
+# Wales and Western Australian hospital records (Brown et al., BMC Med Res Methodol 2017,
+# doi:10.1186/s12874-017-0370-0).
+middle_name = 0.5
+# Share of patients with no Medicare number. People on temporary visas that generally carry
+# no Medicare entitlement were 4.8% of residents at 30 June 2025 (ABS); some are covered by
+# reciprocal agreements. A knob below that.
+no_medicare = 0.03
+# Share of patients whose IHI the practice has not recorded. A knob.
+no_ihi_at_practice = 0.15
+# Dates of birth that are not known to the day. Where one is unknown a default day is
+# recorded: 1 January, 1 July or 30 June (AIHW METeOR 287007; 1 January for refugees, Royal
+# Children's Hospital Melbourne). No frequencies were found: knobs.
+birth_year_only = 0.002
+birth_default_day = 0.004
+default_days = ["01-01", "07-01", "06-30"]
+
+# A laboratory's registration of the patient, against the practice's record.
+[identity.laboratory]
+# Share of laboratories that print the family name in capitals. A knob.
+uppercase_family = 0.7
+# What a laboratory's PID-3 carries. The ADRM says the IHI "should be sent"; no figure for
+# how often it is was found. Knobs.
+ihi = 0.3
+medicare = 0.85
+medicare_without_irn = 0.3
+middle_name = 0.4
+# Where two records of one person disagree, in linked Western Australian and New South Wales
+# hospital data: the given name in 5.4% of pairs (0.8 points of it a nickname), the family
+# name in 1.2%, each part of the date of birth in 0.2% to 0.3%, sex in 0.02%, and the address
+# in 33% over ten years (Randall et al., BMC Med Inform Decis Mak 2013,
+# doi:10.1186/1472-6947-13-64; Brown et al. 2017).
+given_differs = 0.054
+nickname_share = 0.15
+family_differs = 0.012
+birth_date_differs = 0.007
+sex_differs = 0.0002
+# The laboratory still has an address the patient has left: 15% of Australians move in a
+# year (ABS, 2021 Census), far fewer when older; taken over three years and by age band
+# 18-44, 45-64, 65-74, 75 and over.
+old_address = [0.45, 0.25, 0.14, 0.12]
+
+# A second registration of the same person, with its own number: at the laboratory, whose
+# later messages then carry it, and at the practice, as a second chart with nothing in it.
+[identity.duplicates]
+# Share of patients with each. Hospital patient indexes in the United States hold 8% to 12%
+# duplicates; no Australian figure was found. Knobs.
+laboratory = 0.05
+practice = 0.05
+# Which fields differ in confirmed duplicate pairs: middle name 58%, an identifier 53%,
+# family name 24%, given name 23%, date of birth 6%, sex 6% (Just et al., Perspect Health Inf
+# Manag 2016, a United States hospital index; the paper's own figures vary a little between
+# its abstract and results). At least one always differs.
+fields = { middle = 0.58, identifier = 0.53, family = 0.24, given = 0.23, birth_date = 0.06, sex = 0.06 }
+
+# How a mistyped word goes wrong (the defaults of the Febrl data generator, which cites
+# studies of typing errors). "double" is two errors in one word.
+[identity.typing_errors]
+substitute = 0.55
+delete = 0.17
+insert = 0.13
+transpose = 0.05
+double = 0.10
+
+# A family name that changed: 80% of women take their husband's name at marriage (an
+# estimate quoted by a researcher; no Australian study was found). A differing family name
+# is, for a woman, a former name this often, and otherwise a misspelling.
+[identity.former_name]
+female = 0.8
+
+# Short forms a given name is known by. Only names in this list get one.
+[identity.nicknames]
+William = "Bill"
+Robert = "Bob"
+Margaret = "Peggy"
+Elizabeth = "Liz"
+Katherine = "Kate"
+Catherine = "Cathy"
+Michael = "Mick"
+Anthony = "Tony"
+Patricia = "Pat"
+Christopher = "Chris"
+Jennifer = "Jenny"
+Andrew = "Andy"
+Thomas = "Tom"
+James = "Jim"
+John = "Jack"
+Richard = "Dick"
+Susan = "Sue"
+Deborah = "Deb"
+Matthew = "Matt"
+Daniel = "Dan"
+Joseph = "Joe"
+Benjamin = "Ben"
+Samuel = "Sam"
+Alexander = "Alex"
+Victoria = "Vicky"
+Rebecca = "Bec"
+Stephen = "Steve"
+Steven = "Steve"
+Peter = "Pete"
+David = "Dave"
+Gregory = "Greg"
+Jessica = "Jess"
+Nicholas = "Nick"
+Timothy = "Tim"
+Kenneth = "Ken"
+Ronald = "Ron"
+Donald = "Don"
+Edward = "Ted"
+Barbara = "Barb"
+Pamela = "Pam"
+
+# People who are different and look alike. These are not noise and do not scale with it: a
+# share of patients are a relative of the patient drawn just before them, at one address and
+# on one Medicare card. 1.4% of Australian confinements are multiple births (ABS, Births
+# 2025), so 2.7% of people are a twin, and 68% of twin pairs are of the same sex (Wang et
+# al., BMC Pregnancy Childbirth 2018, doi:10.1186/s12884-018-1949-0). How often both twins,
+# or a parent and adult child of one name, attend one practice is not known: knobs.
+[identity.relatives]
+twin = 0.01
+twin_same_sex = 0.68
+same_name = 0.005
+# Years between a parent and a child of the same name.
+generation = [22, 38]
+
 # Practices, their GPs and the laboratories they use. A cohort is taken to be the adult
 # patients of its practices, so their number follows from its size.
 [practice]

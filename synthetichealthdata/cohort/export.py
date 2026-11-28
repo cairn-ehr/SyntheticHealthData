@@ -16,6 +16,7 @@ from synthetichealthdata.cohort.hl7 import (
     PROFILES,
     REF_CODES,
     REF_SNOMED,
+    authority,
     encode_feed,
     encode_letters,
 )
@@ -33,6 +34,8 @@ from synthetichealthdata.refdata.profiles import cautions
 ICD11_ENTITY = "http://id.who.int/icd/entity"
 DRUGREF = "drugref-moiety"
 PATIENT_SYSTEM = "urn:synthetichealthdata:patient"
+IHI_SYSTEM = "http://ns.electronichealth.net.au/id/hi/ihi/1.0"
+MEDICARE_SYSTEM = "http://ns.electronichealth.net.au/id/medicare-number"
 FORMAT = 1
 
 
@@ -48,18 +51,20 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
         "provenance": "synthetic",
         "patient": {
             "id": p.id,
+            "person_id": p.id,
             "identifiers": [
                 {"system": PATIENT_SYSTEM, "value": p.id, "hl7": f"{PATIENT_AUTHORITY}^MR"},
-                {"system": "http://ns.electronichealth.net.au/id/hi/ihi/1.0", "value": p.ihi},
-                {
-                    "system": "http://ns.electronichealth.net.au/id/medicare-number",
-                    "value": p.medicare,
-                },
+                *([{"system": IHI_SYSTEM, "value": p.ihi}] if p.ihi else []),
+                *([{"system": MEDICARE_SYSTEM, "value": p.medicare}] if p.medicare else []),
             ],
             "family": p.family,
             "given": p.given,
+            "middle": p.middle,
             "sex": p.sex,
             "birth_date": p.birth_date.isoformat(),
+            "birth_precision": p.birth_precision,
+            "relative_of": p.relative_of,
+            "relation": p.relation,
             "death_date": p.death_date.isoformat() if p.death_date else None,
             "state": p.state,
             "indigenous_status": p.indigenous_status,
@@ -109,10 +114,35 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             }
             for a in record.allergies
         ],
+        "registrations": [
+            {
+                "n": n,
+                "person_id": p.id,
+                "kind": r.kind,
+                "holder": r.holder,
+                "id": r.id,
+                "hl7": f"{authority(r.holder)}^MR",
+                "family": r.family,
+                "given": r.given,
+                "middle": r.middle,
+                "sex": r.sex,
+                "birth": r.birth,
+                "ihi": r.ihi,
+                "medicare": r.medicare,
+                "street": r.street,
+                "suburb": r.suburb,
+                "state": r.state,
+                "postcode": r.postcode,
+                "valid_from": r.valid_from.isoformat() if r.valid_from else None,
+                "differences": list(r.differences),
+            }
+            for n, r in enumerate(record.registrations, 1)
+        ],
         "ckd_stage_at_start": record.ckd_stage,
         "collections": [
             {
                 "id": e.id,
+                "registration": None if e.registration is None else e.registration + 1,
                 "collected": e.collected.isoformat(),
                 "panels": [x.code for x in e.panels],
                 "reasons": list(e.reasons),
@@ -225,6 +255,11 @@ def write_cohort(
         "practices": len({r.gp.practice for r in records}),
         "gps": len({r.gp for r in records}),
         "deceased": sum(1 for r in records if r.person.death_date),
+        "registrations": {
+            kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
+            for kind in ("laboratory", "duplicate")
+        },
+        "relatives": sum(1 for r in records if r.person.relative_of),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
         "documents": {

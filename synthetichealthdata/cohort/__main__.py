@@ -36,6 +36,15 @@ def main(argv: list[str] | None = None) -> int:
         "would come from, one practice for up to about 4,000 adults)",
     )
     p.add_argument(
+        "--identity-noise",
+        type=float,
+        default=0.0,
+        help="0 (default): every message carries the practice's clean record of the patient. "
+        "1: laboratories hold their own registration of each patient, some people are "
+        "registered twice, some facts are missing, at the rates of [identity] in cohort.toml; "
+        "the record says what differs. Other values scale the rates.",
+    )
+    p.add_argument(
         "--narrate",
         metavar="MODEL",
         help="rewrite documents with this local ollama model; a rewrite that changes a fact "
@@ -63,6 +72,7 @@ def main(argv: list[str] | None = None) -> int:
         history_years=args.years,
         chronic_share=args.chronic_share,
         practices=args.practices,
+        identity_noise=args.identity_noise,
     )
     records = draw_cohort(spec)
     if args.narrate:

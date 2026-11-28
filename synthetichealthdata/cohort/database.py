@@ -35,6 +35,8 @@ CREATE TABLE manifest (
     practices INTEGER NOT NULL,
     gps INTEGER NOT NULL,
     deceased INTEGER NOT NULL,
+    registrations TEXT NOT NULL,
+    relatives INTEGER NOT NULL,
     collections INTEGER NOT NULL,
     reports INTEGER NOT NULL,
     documents TEXT NOT NULL,
@@ -62,10 +64,13 @@ CREATE TABLE clinician (
 ) STRICT;
 CREATE TABLE patient (
     id TEXT PRIMARY KEY,
+    person_id TEXT NOT NULL,
     family TEXT NOT NULL,
     given TEXT NOT NULL,
+    middle TEXT,
     sex TEXT NOT NULL,
     birth_date TEXT NOT NULL,
+    birth_precision TEXT NOT NULL CHECK (birth_precision IN ('day', 'year', 'default')),
     street TEXT NOT NULL,
     suburb TEXT NOT NULL,
     state TEXT NOT NULL,
@@ -77,7 +82,32 @@ CREATE TABLE patient (
         CHECK (allergy_status IN ('recorded', 'none_known', 'not_asked')),
     gp_id INTEGER NOT NULL REFERENCES clinician (id),
     laboratory TEXT NOT NULL REFERENCES organisation (name),
+    relative_of TEXT REFERENCES patient (id) DEFERRABLE INITIALLY DEFERRED,
+    relation TEXT CHECK (relation IN ('twin', 'same_name')),
     ckd_stage_at_start TEXT
+) STRICT;
+CREATE TABLE registration (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    person_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('laboratory', 'duplicate')),
+    holder TEXT NOT NULL REFERENCES organisation (name),
+    id TEXT NOT NULL,
+    hl7 TEXT NOT NULL,
+    family TEXT NOT NULL,
+    given TEXT NOT NULL,
+    middle TEXT,
+    sex TEXT NOT NULL,
+    birth TEXT NOT NULL,
+    ihi TEXT,
+    medicare TEXT,
+    street TEXT NOT NULL,
+    suburb TEXT NOT NULL,
+    state TEXT NOT NULL,
+    postcode TEXT NOT NULL,
+    valid_from TEXT,
+    differences TEXT NOT NULL,
+    PRIMARY KEY (patient_id, n)
 ) STRICT;
 CREATE TABLE patient_identifier (
     patient_id TEXT NOT NULL REFERENCES patient (id),
@@ -136,6 +166,7 @@ CREATE TABLE medication_concept (
 CREATE TABLE collection (
     id TEXT PRIMARY KEY,
     patient_id TEXT NOT NULL REFERENCES patient (id),
+    registration_n INTEGER,
     collected TEXT NOT NULL,
     issued TEXT NOT NULL,
     reasons TEXT NOT NULL,
@@ -234,6 +265,7 @@ KEYS = {
     "organisation": "name",
     "clinician": "id",
     "patient": "id",
+    "registration": "patient_id, n",
     "patient_identifier": "patient_id, n",
     "condition": "patient_id, n",
     "medication": "patient_id, n",
@@ -295,6 +327,7 @@ def write_database(
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
                 ":provenance, :spec, :hl7_profile, :patients, :practices, :gps, :deceased, "
+                ":registrations, :relatives, "
                 ":collections, :reports, :documents, :incidental_findings, :imaging_findings, "
                 ":files, :labels, :parameters, :medicines, :cautions, :notices, :content_digest)",
                 {
@@ -352,18 +385,27 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
     for r in records:
         p = r.person
         db.execute(
-            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
+            f"INSERT INTO patient VALUES ({', '.join('?' * 21)})",
+            (p.id, p.id, p.family, p.given, p.middle, p.sex, p.birth_date.isoformat(),
+             p.birth_precision, p.street, p.suburb,
              p.state, p.postcode, p.indigenous_status, p.concession_card,
              p.death_date.isoformat() if p.death_date else None, r.allergy_status,
              clinician(r.gp),
-             organisation(r.laboratory), r.ckd_stage),
+             organisation(r.laboratory), p.relative_of, p.relation, r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
             db.execute(
                 "INSERT INTO patient_identifier VALUES (?, ?, ?, ?, ?)",
                 (p.id, n, i["system"], i["value"], i.get("hl7")),
             )
+        for x in context_of(r)["registrations"]:
+            db.execute(
+                f"INSERT INTO registration VALUES ({', '.join('?' * 20)})",
+                (p.id, x["n"], x["person_id"], x["kind"], organisation(x["holder"]), x["id"],
+                 x["hl7"], x["family"], x["given"], x["middle"], x["sex"], x["birth"], x["ihi"],
+                 x["medicare"], x["street"], x["suburb"], x["state"], x["postcode"],
+                 x["valid_from"], _json(x["differences"])),
+            )  # fmt: skip
         for n, c in enumerate(r.conditions, 1):
             db.execute(
                 "INSERT INTO condition VALUES (?, ?, ?, ?, ?, ?)",
@@ -390,8 +432,9 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
         for e in r.episodes:
             before = _collection_digest(r, e, message_of[e.id], before)
             db.execute(
-                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?)",
-                (e.id, p.id, e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
+                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (e.id, p.id, None if e.registration is None else e.registration + 1,
+                 e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
                  before),
             )  # fmt: skip
             for n, panel in enumerate(e.panels, 1):

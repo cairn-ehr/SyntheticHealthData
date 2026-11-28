@@ -1,0 +1,219 @@
+"""Identity noise with the truth kept (issue 19), against [identity] in cohort.toml."""
+
+from __future__ import annotations
+
+import random
+import sqlite3
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+import pytest
+
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.hl7 import authority, encode_episode
+from synthetichealthdata.cohort.identity import misdate, misnumber, mistype
+from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
+
+CLEAN = CohortSpec(seed=4, patients=400)
+NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0)
+
+
+@pytest.fixture(scope="module")
+def noisy():  # type: ignore[no-untyped-def]
+    return draw_cohort(NOISY)
+
+
+def _pid(record, episode) -> list[str]:  # type: ignore[no-untyped-def]
+    return encode_episode(record, episode).split("\r")[1].split("|")
+
+
+def test_errors_are_the_kinds_real_records_have() -> None:
+    rng = random.Random(1)
+    kinds = parameters()["identity"]["typing_errors"]
+    assert sum(kinds.values()) == pytest.approx(1.0)
+    for word in ("Nguyen", "Smith", "Papadopoulos", "Li"):
+        for _ in range(200):
+            wrong = mistype(rng, word, kinds)
+            assert wrong != word and abs(len(wrong) - len(word)) <= 2 and wrong[0] == word[0]
+    born = date(1950, 3, 7)
+    seen = {misdate(rng, born) for _ in range(300)}
+    assert born not in seen and date(1950, 7, 3) in seen  # day and month swapped
+    assert all(abs((d - born).days) < 400 for d in seen)
+    for _ in range(200):
+        wrong = misnumber(rng, "47925056034")
+        assert wrong != "47925056034" and len(wrong) == 11 and wrong.isdigit()
+
+
+def test_without_noise_every_identity_is_clean_and_complete() -> None:
+    for r in draw_cohort(CLEAN):
+        p = r.person
+        assert not r.registrations and all(e.registration is None for e in r.episodes)
+        assert p.medicare and p.ihi and p.birth_precision == "day"
+        if r.episodes:
+            pid = _pid(r, r.episodes[0])
+            assert pid[3].startswith(f"{p.id}^^^SHDSYN^MR~{p.ihi}^^^AUSHIC^NI~{p.medicare}^^^")
+            assert pid[7] == p.birth_date.strftime("%Y%m%d")
+
+
+def test_noise_leaves_the_practice_record_the_same_person(noisy) -> None:  # type: ignore[no-untyped-def]
+    """The patients, their conditions, medicines and results do not depend on the noise."""
+    clean = draw_cohort(CohortSpec(seed=4, patients=300))
+    for a, b in zip(clean, noisy[:300], strict=True):
+        assert (a.person.family, a.person.given, a.person.sex) == (
+            b.person.family,
+            b.person.given,
+            b.person.sex,
+        )
+        assert a.conditions == b.conditions and a.medications == b.medications
+        assert [e.panels for e in a.episodes] == [e.panels for e in b.episodes]
+
+
+def test_incomplete_facts_follow_their_rates(noisy) -> None:  # type: ignore[no-untyped-def]
+    cfg = parameters()["identity"]
+    n = len(noisy)
+    assert sum(r.person.medicare is None for r in noisy) / n == pytest.approx(
+        cfg["no_medicare"], abs=0.012
+    )
+    assert sum(r.person.ihi is None for r in noisy) / n == pytest.approx(
+        cfg["no_ihi_at_practice"], abs=0.025
+    )
+    assert sum(bool(r.person.middle) for r in noisy) / n == pytest.approx(
+        cfg["middle_name"], abs=0.04
+    )
+    precision = Counter(r.person.birth_precision for r in noisy)
+    assert 0 < precision["year"] + precision["default"] < 0.02 * n
+    for r in noisy:
+        p = r.person
+        if p.birth_precision == "year":
+            assert p.birth_text == str(p.birth_date.year)
+            if r.episodes and r.episodes[0].registration is None:
+                assert _pid(r, r.episodes[0])[7] == p.birth_text
+        if p.birth_precision == "default":
+            assert p.birth_date.strftime("%m-%d") in cfg["default_days"]
+
+
+def test_each_registration_says_how_it_differs(noisy) -> None:  # type: ignore[no-untyped-def]
+    cfg = parameters()["identity"]
+    n = len(noisy)
+    second = duplicate = 0
+    for r in noisy:
+        p = r.person
+        labs = [x for x in r.registrations if x.kind == "laboratory"]
+        assert labs and labs[0].holder == r.laboratory and labs[0].valid_from is not None
+        second += len(labs) > 1
+        duplicate += any(x.kind == "duplicate" for x in r.registrations)
+        for x in r.registrations:
+            said = " ".join(x.differences)
+            # What is said to differ does, and what is not said to differ does not.
+            assert (x.given != p.given) == ("given:" in said), (p.id, x)
+            # Capitals are compared in capitals: a dotless i has no lower-case way back.
+            assert (x.family.upper() != p.family.upper()) == (
+                "family: misspelt" in said or "family: former" in said
+            )
+            if "family: in capitals" in said:
+                assert x.family == x.family.upper()
+            assert (x.birth != p.birth_text) == ("birth date:" in said)
+            assert (x.sex != p.sex) == ("sex:" in said)
+            assert (x.middle != p.middle) == ("middle:" in said)
+            if "Medicare number:" in said:
+                assert x.medicare != p.medicare
+            if "IHI:" in said:
+                assert x.ihi is None and p.ihi
+            if "identifiers:" in said:
+                assert (x.medicare, x.ihi) == (None, None) != (p.medicare, p.ihi)
+            if x.medicare != p.medicare:
+                assert "Medicare number:" in said or "identifiers:" in said
+            if x.ihi != p.ihi:
+                assert "IHI:" in said or "identifiers:" in said
+            assert ((x.street, x.postcode) != (p.street, p.postcode)) == ("address:" in said)
+            if x.kind == "duplicate":
+                assert x.holder == r.gp.practice and x.id == f"{p.id}D" and x.differences
+    assert second / n == pytest.approx(cfg["duplicates"]["laboratory"], abs=0.015)
+    assert duplicate / n == pytest.approx(cfg["duplicates"]["practice"], abs=0.015)
+    kinds = Counter(d for r in noisy for x in r.registrations for d in x.differences)
+    for wanted in (
+        "given: misspelt",
+        "family: former name",
+        "birth date: mistyped",
+        "Medicare number: mistyped",
+        "Medicare number: expired card",
+        "address: a former one",
+        "IHI: not held",
+    ):
+        assert kinds[wanted] > 5, wanted
+
+
+def test_a_message_carries_the_laboratorys_registration_of_the_day(noisy) -> None:  # type: ignore[no-untyped-def]
+    changed = 0
+    for r in noisy[:800]:
+        labs = [(k, x) for k, x in enumerate(r.registrations) if x.kind == "laboratory"]
+        for e in r.episodes:
+            assert e.registration is not None
+            x = r.registrations[e.registration]
+            assert x.kind == "laboratory" and x.valid_from <= e.collected.date()
+            later = [y for _, y in labs if y.valid_from > x.valid_from]
+            assert all(y.valid_from > e.collected.date() for y in later)
+            pid = _pid(r, e)
+            assert pid[3].split("~")[0] == f"{x.id}^^^{authority(x.holder)}^MR"
+            assert r.person.id not in pid[3]
+            assert (f"{x.ihi}^^^AUSHIC^NI" in pid[3]) == bool(x.ihi)
+            assert (f"{x.medicare}^^^AUSHIC^MC" in pid[3]) == bool(x.medicare)
+            assert pid[7] == x.birth.replace("-", "")
+            assert pid[8] == ("F" if x.sex == "female" else "M")
+        changed += len({e.registration for e in r.episodes}) > 1
+    assert changed > 10  # some patients' later results arrive under a second number
+
+
+def test_relatives_look_alike_and_are_different_people() -> None:
+    records = draw_cohort(CohortSpec(seed=4, patients=3000))
+    by_id = {r.person.id: r for r in records}
+    cfg = parameters()["identity"]["relatives"]
+    found = Counter(r.person.relation for r in records)
+    assert found["twin"] / len(records) == pytest.approx(cfg["twin"], abs=0.006)
+    assert found["same_name"] / len(records) == pytest.approx(cfg["same_name"], abs=0.005)
+    same_sex = 0
+    for r in records:
+        p = r.person
+        if p.relation is None:
+            assert p.relative_of is None
+            continue
+        other = by_id[p.relative_of].person
+        assert other.relative_of is None and int(other.id[3:]) == int(p.id[3:]) - 1
+        assert p.family == other.family and r.gp.practice == by_id[other.id].gp.practice
+        assert (p.street, p.suburb, p.postcode) == (other.street, other.suburb, other.postcode)
+        assert p.ihi != other.ihi
+        if p.relation == "twin":
+            assert p.birth_date == other.birth_date
+            assert p.medicare[:10] == other.medicare[:10] and p.medicare[10] != other.medicare[10]
+            assert ids.medicare_valid(p.medicare)
+            same_sex += p.sex == other.sex
+        else:
+            assert p.given == other.given and p.sex == other.sex
+            low, high = cfg["generation"]
+            assert low <= abs(p.birth_date.year - other.birth_date.year) <= high + 1
+            assert p.medicare[:10] != other.medicare[:10]
+    assert 0.45 < same_sex / found["twin"] < 0.9
+
+
+def test_the_database_holds_the_truth_beside_each_registration(tmp_path: Path) -> None:
+    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0)
+    records = draw_cohort(spec)
+    manifest = write_cohort(records, spec, tmp_path)
+    assert manifest["registrations"]["laboratory"] >= 400
+    assert manifest["registrations"]["duplicate"] > 5
+    db = sqlite3.connect(f"file:{tmp_path / 'cohort.sqlite'}?mode=ro", uri=True)
+    assert db.execute("SELECT count(*) FROM patient WHERE person_id != id").fetchone()[0] == 0
+    rows = db.execute(
+        "SELECT c.id, c.patient_id, g.person_id, g.id, g.hl7, m.hl7 FROM collection c "
+        "JOIN registration g ON g.patient_id = c.patient_id AND g.n = c.registration_n "
+        "JOIN message m ON m.collection_id = c.id"
+    ).fetchall()
+    assert len(rows) == manifest["collections"]
+    for _, patient_id, person_id, number, hl7, message in rows:
+        assert person_id == patient_id
+        pid = message.decode("ascii").split("\r")[1]
+        assert f"|{number}^^^{hl7}" in pid and patient_id not in pid
+    kinds = dict(db.execute("SELECT kind, count(*) FROM registration GROUP BY kind"))
+    assert kinds == manifest["registrations"]

@@ -35,6 +35,7 @@ from synthetichealthdata.cohort.model import (
     Episode,
     Panel,
     PatientRecord,
+    Registration,
     Result,
 )
 from synthetichealthdata.cohort.physiology import ANALYTES
@@ -184,28 +185,46 @@ def _clinician(c: Clinician) -> str:
     )
 
 
-def _pid(record: PatientRecord) -> str:
+def authority(holder: str) -> str:
+    """The assigning authority a holder's own patient numbers are sent under: its initials."""
+    return "".join(word if word.isupper() else word[0] for word in holder.split()).upper()
+
+
+def _pid(record: PatientRecord, registration: Registration | None = None) -> str:
+    """PID from the practice's record of the patient, or from another holder's registration
+    of them: a laboratory sends its own number, name and address for the patient, and only
+    the national identifiers it holds."""
     p = record.person
-    identifiers = "~".join(
-        [
-            f"{p.id}^^^{PATIENT_AUTHORITY}^MR",
-            f"{p.ihi}^^^AUSHIC^NI",
-            f"{p.medicare}^^^AUSHIC^MC",
-        ]
-    )
-    address = "^".join([escape(p.street), "", escape(p.suburb), p.state, p.postcode, "AUS"])
-    sex = "F" if p.sex == "female" else "M"
+    if registration is None:
+        number = f"{p.id}^^^{PATIENT_AUTHORITY}^MR"
+        family, given, middle, sex, birth = p.family, p.given, p.middle, p.sex, p.birth_text
+        ihi, medicare = p.ihi, p.medicare
+        where = (p.street, p.suburb, p.state, p.postcode)
+    else:
+        r = registration
+        number = f"{r.id}^^^{authority(r.holder)}^MR"
+        family, given, middle, sex, birth = r.family, r.given, r.middle, r.sex, r.birth
+        ihi, medicare = r.ihi, r.medicare
+        where = (r.street, r.suburb, r.state, r.postcode)
+    identifiers = [number]
+    if ihi:
+        identifiers.append(f"{ihi}^^^AUSHIC^NI")
+    if medicare:
+        identifiers.append(f"{medicare}^^^AUSHIC^MC")
+    name = "^".join(escape(x) for x in (family, given, middle or "")).rstrip("^")
+    street, suburb, state, postcode = where
+    address = "^".join([escape(street), "", escape(suburb), state, postcode, "AUS"])
     return "|".join(
         [
             "PID",
             "1",
             "",
-            identifiers,
+            "~".join(identifiers),
             "",
-            f"{escape(p.family)}^{escape(p.given)}",
+            name,
             "",
-            _day(p.birth_date),
-            sex,
+            birth.replace("-", ""),
+            "F" if sex == "female" else "M",
             "",
             "",
             address,
@@ -308,7 +327,10 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     lab, gp = record.laboratory, record.gp
     segments = [
         _msh(lab, gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
-        _pid(record),
+        _pid(
+            record,
+            None if episode.registration is None else record.registrations[episode.registration],
+        ),
         _pv1(record),
     ]
     for i, panel in enumerate(episode.panels, start=1):

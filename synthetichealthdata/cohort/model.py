@@ -20,10 +20,12 @@ class Person:
     sex: str
     """"female" or "male"."""
     birth_date: date
-    ihi: str
-    medicare: str
+    ihi: str | None
+    """None where the practice has not recorded it."""
+    medicare: str | None
     """Eleven digits: card number, check digit, issue number and the individual reference
-    number, so it identifies this person and not just their family's card."""
+    number, so it identifies this person and not just their family's card. None for a person
+    with no Medicare number."""
     street: str
     suburb: str
     state: str
@@ -36,10 +38,55 @@ class Person:
     """PCC, CSHC or HCC (see cohort.toml), or None."""
     death_date: date | None = None
     """The day the patient died, if they died during the history."""
+    middle: str | None = None
+    birth_precision: str = "day"
+    """day; year, where only the year is known (the day and month are then 1 January and
+    mean nothing); or default, where the day and month are a default for an unknown date."""
+    relative_of: str | None = None
+    """The patient this one is a relative of, where the cohort drew them as one."""
+    relation: str | None = None
+    """twin, or same_name (a parent or child with the same given and family name)."""
+
+    @property
+    def birth_text(self) -> str:
+        """The date of birth as far as it is known: YYYY-MM-DD, or YYYY."""
+        return (
+            str(self.birth_date.year)
+            if self.birth_precision == "year"
+            else (self.birth_date.isoformat())
+        )
 
     def age_on(self, day: date) -> int:
         years = day.year - self.birth_date.year
         return years - ((day.month, day.day) < (self.birth_date.month, self.birth_date.day))
+
+
+@dataclass(frozen=True)
+class Registration:
+    """The same person as someone else holds them: a laboratory, or a second chart at the
+    practice. `differences` names what differs from the practice's record, which is the truth."""
+
+    kind: str
+    """laboratory or duplicate."""
+    holder: str
+    """The organisation whose registration it is."""
+    id: str
+    """The holder's own number for the patient."""
+    family: str
+    given: str
+    middle: str | None
+    sex: str
+    birth: str
+    """YYYY-MM-DD, or YYYY."""
+    ihi: str | None
+    medicare: str | None
+    street: str
+    suburb: str
+    state: str
+    postcode: str
+    valid_from: date | None = None
+    """For a laboratory's registration, the day its messages begin to carry it."""
+    differences: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -149,6 +196,9 @@ class Episode:
     panels: tuple[Panel, ...]
     reasons: tuple[str, ...]
     """Why the tests were done, in words, for the record and for later narration."""
+    registration: int | None = None
+    """Which of the patient's registrations the laboratory sent this under (its place in
+    PatientRecord.registrations), or None for the practice's own record."""
 
 
 @dataclass(frozen=True)
@@ -195,6 +245,7 @@ class PatientRecord:
     episodes: tuple[Episode, ...] = field(default=())
     documents: tuple[Document, ...] = field(default=())
     admissions: tuple[Admission, ...] = field(default=())
+    registrations: tuple[Registration, ...] = field(default=())
     allergies: tuple[AllergyEntry, ...] = field(default=())
     allergy_status: str = "not_asked"
     """recorded (there are entries), none_known ("no known allergies" was recorded), or
