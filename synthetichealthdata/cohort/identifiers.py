@@ -8,6 +8,7 @@ person: these numbers must only ever appear beside a SYNTHETIC marker.
 from __future__ import annotations
 
 import random
+import uuid
 
 IHI_PREFIX = "800360"
 HPII_PREFIX = "800361"
@@ -83,3 +84,17 @@ def provider_number(rng: random.Random) -> str:
     stem = "".join(rng.choice("0123456789") for _ in range(6))
     location = rng.choice(PROVIDER_LOCATIONS[:10])
     return stem + location + provider_check(stem, location)
+
+
+_DRUGREF_MOIETIES = uuid.uuid5(uuid.uuid5(uuid.NAMESPACE_DNS, "drugref.org"), "moiety")
+
+
+def drugref_moiety(unii: str) -> str:
+    """The drugref moiety id of a substance, from its FDA UNII.
+
+    drugref mints a moiety's id as a UUIDv5 of "UNII:<unii>" in a namespace derived from its
+    own domain name (drugref's src/drugref/ids.py, mint_moiety_uuid), so that every drugref
+    instance gives the same substance the same id. This repeats that derivation; nothing is
+    looked up.
+    """
+    return str(uuid.uuid5(_DRUGREF_MOIETIES, f"UNII:{unii.strip().upper()}"))

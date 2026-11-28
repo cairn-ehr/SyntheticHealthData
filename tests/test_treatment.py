@@ -92,8 +92,8 @@ def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ign
     seen = Counter(m.drug_class for r, _ in drawn for m in r.medications)
     for drug_class in ("sulfonylurea", "dpp4_inhibitor", "glp1_ra", "insulin", "digoxin"):
         assert seen[drug_class] > 10, drug_class
-    digoxin = next(m for r, _ in drawn for m in r.medications if m.drug == "digoxin")
-    assert digoxin.drugref == parameters()["drugref"]["digoxin"]
+    coded = {m.drugref for r, _ in drawn for m in r.medications if m.drug == "digoxin"}
+    assert coded - {None} == {"eb30f2e2-3218-5e47-b65e-d0085e99e0c1"}
     lines = {
         line.strip(" -")
         for r, _ in drawn

@@ -12,14 +12,21 @@
 # serves only as a fallback. Atrial fibrillation, which the ABS surveys do not cover, uses
 # published modelled prevalence by sex ("prevalence_by_sex", with its "source").
 #
-# Concept keys and their ICD-11 Foundation entity codes are ReportTriage's
-# (report_triage/data/terminology_au_seed.toml), so its terminology maps them unchanged.
+# Concept keys are ReportTriage's (report_triage/data/terminology_au_seed.toml), so its
+# terminology maps them unchanged, and so are the ICD-11 Foundation entity codes except those
+# of hypertension and dyslipidaemia, which its seed did not have. Every entity code was read
+# from WHO's ICD-11 API on 2026-11-28 and its title is in the comment beside it; a test holds
+# that every condition has one.
 
 age_bands = [18, 45, 65, 75, 120]
 # Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
 
 [conditions.hypertension]
 label = "Hypertension"
+icd11_entity = "761947693"   # BA00 Essential hypertension
+# WHO indexes "hypertension NOS", "HT" and "systemic hypertension" to this entity (ICD-11
+# Foundation, read 2026-11-28). Its parent, Hypertensive diseases (924915526), is a grouping
+# that also holds secondary hypertension and hypertensive heart and kidney disease.
 prevalence = [0.05, 0.25, 0.45, 0.60]
 
 [conditions.type_2_diabetes]
@@ -29,6 +36,11 @@ prevalence = [0.02, 0.08, 0.17, 0.20]
 
 [conditions.dyslipidaemia]
 label = "Dyslipidaemia"
+icd11_entity = "1191191920"  # 5C80-5C8Z Disorders of lipoprotein metabolism or certain specified lipidaemias
+# The entity WHO indexes "dyslipidaemia NOS" to (ICD-11 Foundation, read 2026-11-28). It is a
+# block, as heart failure's entity is. Narrower entities were not used, because the record
+# says only "dyslipidaemia": 5C80 Hyperlipoproteinaemia (2023062398, "hyperlipidaemia NOS")
+# and 5C80.0 Hypercholesterolaemia (875976032) would each say more than the record does.
 prevalence = [0.03, 0.20, 0.40, 0.45]
 
 [conditions.ckd]
@@ -75,8 +87,8 @@ icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 # Supply prescription counts (plain ACE inhibitors and ARBs only; combinations are not
 # drawn), and "drugs" below is the fallback.
 #
-# they exist) and generic names. drugref moiety ids are given only where ReportTriage's seed
-# has them. "choose" picks one drug from the list, weighted.
+# Each class's "drugs" are weights for choosing one of them. Every drug's substance is in
+# [unii] below.
 [medicines.acei_arb]
 atc = ["C09AA", "C09CA"]
 drugs = { perindopril = 0.30, ramipril = 0.20, irbesartan = 0.15, candesartan = 0.20, telmisartan = 0.15 }
@@ -139,9 +151,95 @@ drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
 atc = ["B01AF", "B01AA03", "B01AE07"]
 drugs = { apixaban = 0.5, rivaroxaban = 0.3, warfarin = 0.2 }
 
-[drugref]
-warfarin = "69b0b39c-a2f7-5b36-8983-37d97c823990"  # UNII 5Q7ZVV76EI
-digoxin = "eb30f2e2-3218-5e47-b65e-d0085e99e0c1"   # UNII 73K4184T59
+# Every drug's substance, as its FDA UNII. The drugref moiety a medicine is coded with (Cairn's
+# ADR-0059, system "drugref-moiety") is not stored: it is derived from the UNII exactly as
+# drugref mints it (synthetichealthdata.cohort.identifiers.drugref_moiety), and a test holds
+# the two ids ReportTriage's seed has (warfarin and digoxin).
+#
+# Each UNII was read from FDA's Global Substance Registration System
+# (gsrs.ncats.nih.gov, 2026-11-28) and is the record that carries the WHO INN beside it,
+# which is drugref's rule for what a moiety is. So a salt or ester is coded as its base
+# (perindopril arginine as perindopril, candesartan cilexetil as candesartan, dabigatran
+# etexilate as dabigatran, both metoprolol salts as metoprolol), and a prodrug as itself
+# (ramipril, not ramiprilat; simvastatin; sacubitril). Saxagliptin's INN is on the anhydrous
+# record (8I7IO46IVQ), not the monohydrate's (9GB927LAJW).
+[unii]
+amlodipine = "1J444QC288"         # INN 5729
+apixaban = "3Z9Y7UWC1J"           # INN 8626
+atenolol = "50VV3VW0TI"           # INN 3801
+atorvastatin = "A0JWA85V8F"       # INN 7259
+bisoprolol = "Y41JS2NL6U"         # INN 5225
+candesartan = "S8Q36MD2XX"        # INN 7239
+carvedilol = "0K47UL67F2"         # INN 5333
+chlortalidone = "Q0MQD1073Q"      # INN 1125
+dabigatran = "I0VM4M70GC"         # INN 8027
+dapagliflozin = "1ULL0QJ8UC"      # INN 8886
+digoxin = "73K4184T59"            # INN 389
+dulaglutide = "WTT295HSY5"        # INN 9164
+empagliflozin = "HDC1R2M35U"      # INN 9398
+eplerenone = "6995V82D0B"         # INN 7596
+felodipine = "OL961R6O2C"         # INN 4877
+finerenone = "DE2O63YV8R"         # INN 9634
+furosemide = "7LXU5N7ZO5"         # INN 1584
+gliclazide = "G4PX8C4HKV"         # INN 3056
+glimepiride = "6KY687524K"        # INN 5718
+hydrochlorothiazide = "0J48LPH2TH"# INN 841
+indapamide = "F089I0511L"         # INN 3333
+"insulin aspart" = "D933668QVX"   # INN 7541
+"insulin degludec" = "54Q18076QB" # INN 9170
+"insulin detemir" = "4FT78T86XV"  # INN 7735
+"insulin glargine" = "2ZM8CX04RZ" # INN 7548
+irbesartan = "J0E2756Z7N"         # INN 7229
+lercanidipine = "V7XTJ4R0BH"      # INN 6971
+linagliptin = "3X29ZEJ4R2"        # INN 9039
+metformin = "9100L32L2N"          # INN 965
+metoprolol = "GEB06NHM23"         # INN 3471
+nebivolol = "030Y90569U"          # INN 5969
+nifedipine = "I9ZF7L6G2L"         # INN 3222
+olmesartan = "8W1IQP3U10"         # INN 8612
+perindopril = "Y5GMK36KGY"        # INN 5754
+ramipril = "L35JN3I7SJ"           # INN 5561
+rivaroxaban = "9NDF7JZ4M3"        # INN 8428
+rosuvastatin = "413KH5ZJ73"       # INN 8021
+sacubitril = "17ERJ0MKGI"         # INN 9819
+saxagliptin = "8I7IO46IVQ"        # INN 8577
+semaglutide = "53AXN4NNHX"        # INN 9113
+simvastatin = "AGG2FN16EV"        # INN 6147
+sitagliptin = "QFP0P1DV7Z"        # INN 8692
+spironolactone = "27O7W4T232"     # INN 987
+telmisartan = "U5SYW473RQ"        # INN 7144
+valsartan = "80M03YXJ7I"          # INN 7016
+warfarin = "5Q7ZVV76EI"           # INN 341
+"metoprolol tartrate" = "GEB06NHM23"
+"metoprolol succinate" = "GEB06NHM23"
+# Premixed insulin aspart with its protamine-crystallised form is one substance.
+"insulin aspart + insulin aspart protamine" = "D933668QVX"
+
+# What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
+# must handle, so a chosen share of rows carry no code: the label and the concept keys stay,
+# and the truth is what they say.
+[coding]
+# A fixed-dose combination of two substances has no single moiety, and Cairn's coding carries
+# one (ADR-0059). These are never coded.
+uncoded_combinations = ["sacubitril + valsartan", "insulin degludec + insulin aspart"]
+# Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
+# prescribing software picks a medicine from its drug database, so a medicine is uncoded only
+# where a record was typed in or imported as text, and no figure for that was found.
+uncoded_medicines = 0.05
+# Share of conditions left uncoded, by concept. In 84 Victorian general practices in 2021 and
+# 2022, the diagnosis was free text, not a code, for 2.6% of patients with type 2 diabetes and
+# 22.6% of those with chronic kidney disease (asthma 36.7%, COPD 18.8%, dementia 14.7%; 26.4%
+# over the six conditions studied): Canaway et al., BMC Med Inform Decis Mak 2024;24:155,
+# doi:10.1186/s12911-024-02560-w (CC BY 4.0), Table 1. The study did not cover hypertension,
+# dyslipidaemia, atrial fibrillation or heart failure: their 15% is a judgement between the
+# two figures it gives for the conditions the cohort has. Kidney failure and dialysis follow
+# chronic kidney disease.
+[coding.uncoded_conditions]
+default = 0.15
+type_2_diabetes = 0.03
+ckd = 0.23
+esrf = 0.23
+haemodialysis = 0.23
 
 # Further concept keys a drug carries besides its class (warfarin is also "warfarin").
 [drug_concepts]

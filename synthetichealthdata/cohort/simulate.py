@@ -403,9 +403,40 @@ def _entry(drug: str, drug_class: str, started: date, pbs_code: str | None) -> M
         drug_class=drug_class,
         concepts=tuple(p.get("drug_concepts", {}).get(drug, [drug_class])),
         started=started,
-        drugref=p.get("drugref", {}).get(drug),
+        drugref=moiety_of(drug),
         pbs_code=pbs_code,
     )
+
+
+def moiety_of(drug: str) -> str | None:
+    """The drugref moiety a drug is coded with, from its UNII in cohort.toml's [unii]. None
+    for a fixed-dose combination of two substances, which has no single moiety."""
+    p = parameters()
+    if drug in p["coding"]["uncoded_combinations"]:
+        return None
+    return ids.drugref_moiety(p["unii"][drug])
+
+
+def _leave_uncoded(rng: random.Random, record: PatientRecord) -> PatientRecord:
+    """Take the code off a chosen share of conditions and medicines ([coding] in cohort.toml).
+
+    The label, the concept keys and the PBS item stay, so the record still says what the row
+    is: only the ICD-11 entity or the drugref moiety goes, as on a row a clinician typed
+    without picking a term. One draw is taken per row, coded or not.
+    """
+    cfg = parameters()["coding"]
+    shares = cfg["uncoded_conditions"]
+    conditions = tuple(
+        replace(c, icd11_entity=None)
+        if rng.random() < shares.get(c.concept, shares["default"])
+        else c
+        for c in record.conditions
+    )
+    medications = tuple(
+        replace(m, drugref=None) if rng.random() < cfg["uncoded_medicines"] else m
+        for m in record.medications
+    )
+    return replace(record, conditions=conditions, medications=medications)
 
 
 def _admit(
@@ -697,6 +728,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, spec.as_of
     )
+    record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
     record = replace(
         record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)
     )

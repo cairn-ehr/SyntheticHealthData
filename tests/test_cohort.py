@@ -17,7 +17,14 @@ from synthetichealthdata.cohort.hl7 import (
     escape,
 )
 from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, draw_patient
+from synthetichealthdata.cohort.simulate import (
+    CohortSpec,
+    calibration_medicines,
+    draw_cohort,
+    draw_patient,
+    moiety_of,
+    parameters,
+)
 
 SPEC = CohortSpec(seed=3, patients=60)
 
@@ -152,7 +159,7 @@ def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untype
     assert first["provenance"] == "synthetic"
     assert {
         c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
-    } <= {"119724091", "412389819", "171698302", "1458683894", "1638226305", "820638928"}
+    } <= {c["icd11_entity"] for c in parameters()["conditions"].values()}
     assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == (
         manifest["collections"] + manifest["documents"]["imaging_report"]
     )
@@ -308,3 +315,55 @@ def test_ckd_review_follows_the_kha_action_plans() -> None:
     # G4 is always red; G3a is yellow unless albuminuria makes it orange or red.
     assert median(gaps["G4"]) == pytest.approx(plan_days["red"], rel=0.25)
     assert plan_days["red"] < median(gaps["G3a"]) <= plan_days["yellow"] * 1.2
+
+
+def test_a_moiety_id_is_derived_from_the_unii_as_drugref_derives_it() -> None:
+    """The two ids ReportTriage's terminology seed holds, minted by drugref from the UNII."""
+    assert ids.drugref_moiety("5Q7ZVV76EI") == "69b0b39c-a2f7-5b36-8983-37d97c823990"  # warfarin
+    assert ids.drugref_moiety("73K4184T59") == "eb30f2e2-3218-5e47-b65e-d0085e99e0c1"  # digoxin
+    assert ids.drugref_moiety(" 5q7zvv76ei ") == ids.drugref_moiety("5Q7ZVV76EI")
+
+
+def test_every_drug_that_can_be_drawn_has_a_substance_or_is_a_named_combination() -> None:
+    p = parameters()
+    drawable = {d for cls in p["medicines"].values() for d in cls["drugs"]}
+    drawable |= {d for cls in calibration_medicines().values() for d in cls["drugs"]}
+    for conditions in p["prescribing"].get("added", {}).values():
+        drawable |= {d for cls in conditions.values() for d in cls}
+    combinations = set(p["coding"]["uncoded_combinations"])
+    assert combinations <= drawable
+    for drug in sorted(drawable):
+        if drug in combinations:
+            assert moiety_of(drug) is None
+            assert " + " in drug
+        else:
+            unii = p["unii"][drug]
+            assert len(unii) == 10 and unii.isalnum() and unii.isupper(), drug
+            assert moiety_of(drug) == ids.drugref_moiety(unii)
+
+
+def test_every_condition_has_an_icd11_entity() -> None:
+    for concept, cfg in parameters()["conditions"].items():
+        assert cfg["icd11_entity"].isdigit(), concept
+
+
+def test_a_chosen_share_of_rows_is_left_uncoded_and_the_rest_are_coded() -> None:
+    """[coding] in cohort.toml: combinations are never coded, and a share of everything else
+    is left without its code, keeping its label and concept keys."""
+    cfg = parameters()["coding"]
+    records = draw_cohort(CohortSpec(seed=5, patients=1500))
+    medicines = [m for r in records for m in r.medications]
+    single = [m for m in medicines if m.drug not in cfg["uncoded_combinations"]]
+    assert all(m.drugref is None for m in medicines if m.drug in cfg["uncoded_combinations"])
+    assert all(m.drugref in (None, moiety_of(m.drug)) for m in single)
+    assert all(m.concepts for m in medicines)
+    uncoded = sum(m.drugref is None for m in single) / len(single)
+    assert abs(uncoded - cfg["uncoded_medicines"]) < 0.02
+
+    shares = cfg["uncoded_conditions"]
+    conditions = [c for r in records for c in r.conditions]
+    for concept in ("hypertension", "type_2_diabetes", "ckd"):
+        rows = [c for c in conditions if c.concept == concept]
+        found = sum(c.icd11_entity is None for c in rows) / len(rows)
+        assert abs(found - shares.get(concept, shares["default"])) < 0.04, concept
+    assert all(c.label and c.concept for c in conditions)

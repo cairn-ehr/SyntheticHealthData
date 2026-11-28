@@ -49,8 +49,22 @@ Every message is marked synthetic three ways:
 
 Each line records what the health record knows about a patient, in addition to the results:
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
-- medicines, with concept keys and drugref moieties where ReportTriage's seed has them;
+- medicines, with concept keys, drugref moieties and PBS items;
 - the reason for each collection.
+
+**Coding.** Every condition has an ICD-11 Foundation entity and every single-substance
+medicine a drugref moiety (`coding`, with `system` and `code`). A chosen share of rows is
+left without its code, because "not yet coded" is a state a consumer must handle; such a row
+has `"coding": null` and keeps its label, concept keys and PBS item, which say what it is.
+On 300 patients (seed 1), 418 of 442 medicines and 328 of 381 conditions are coded.
+
+| What | How it is coded | Left uncoded | Evidence |
+|---|---|---|---|
+| Medicine | The drugref moiety of the substance: a UUIDv5 of its FDA UNII, derived as drugref mints it (`identifiers.drugref_moiety`). `[unii]` in `cohort.toml` gives each drug's UNII. | 5% of medicines (`[coding] uncoded_medicines`), and every fixed-dose combination of two substances. | UNIIs read from FDA's GSRS on 2026-11-28, each the record that carries the WHO INN, which is drugref's rule for a moiety: a salt or ester is coded as its base, a prodrug as itself. A test holds the derivation to the two ids ReportTriage's seed has (warfarin, digoxin). The 5% is a knob: Australian prescribing software picks from a drug database, and no figure for typed or imported medicines was found. |
+| Fixed-dose combination | Not coded: sacubitril with valsartan, and insulin degludec with insulin aspart. | Always. | Cairn's coding carries one moiety (its ADR-0059), and a combination has two. Premixed insulin aspart with its protamine form is one substance, and is coded. |
+| Condition | The ICD-11 Foundation entity in `[conditions]`. Hypertension is 761947693 (BA00 Essential hypertension), dyslipidaemia 1191191920 (the block 5C80–5C8Z). | Type 2 diabetes 3%, chronic kidney disease, kidney failure and dialysis 23%, the others 15% (`[coding.uncoded_conditions]`). | Entities read from WHO's ICD-11 API on 2026-11-28: WHO indexes "hypertension NOS" to BA00 and "dyslipidaemia NOS" to that block. In 84 Victorian general practices in 2021–22 the diagnosis was free text for 2.6% of patients with type 2 diabetes and 22.6% with CKD (Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w, Table 1). The study did not cover the other four conditions; 15% is a judgement between its two figures. |
+
+Set a share to 0 for a fully coded cohort.
 
 ### `cohort.sqlite`
 

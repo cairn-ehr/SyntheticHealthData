@@ -37,7 +37,8 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
     """What the health record knows about a patient besides their results.
 
     Shaped for a ReportTriage context reader: conditions and medicines carry ReportTriage's
-    concept keys, ICD-11 entity codes and drugref moieties where they exist, and start dates.
+    concept keys, an ICD-11 entity or a drugref moiety unless the row was left uncoded
+    ([coding] in cohort.toml), and start dates.
     """
     p = record.person
     return {
