@@ -1,0 +1,183 @@
+# SyntheticHealthData
+
+[![CI](https://github.com/cairn-ehr/SyntheticHealthData/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/cairn-ehr/SyntheticHealthData/actions/workflows/ci.yml)
+
+Synthetic Australian general-practice data for demonstrating and testing clinical software,
+in particular [ReportTriage](https://github.com/cairn-ehr/ReportTriage).
+
+A cohort is a set of adult patients. Each has chronic conditions, medicines, several years of
+pathology results, and the documents a GP receives or writes: imaging reports, specialist
+letters, discharge summaries and progress notes. The cohort is written as HL7 v2.4 messages
+in the HL7 Australia profile, as JSON Lines, and as one SQLite file.
+
+> **Everything produced here is synthetic.** It describes no real person, and it is not for
+> clinical use. Identifiers (IHI, Medicare and provider numbers) are valid in form, so a
+> number could by chance belong to a real person: keep the synthetic markers with the data,
+> and never mix it with real patient data.
+
+## Quick start
+
+You need **git** and **[uv](https://docs.astral.sh/uv/)**. uv fetches Python 3.11 or later
+if you do not have it.
+
+```bash
+git clone https://github.com/cairn-ehr/SyntheticHealthData
+```
+
+```bash
+cd SyntheticHealthData
+```
+
+```bash
+uv sync
+```
+
+```bash
+uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
+```
+
+That takes a few seconds and writes about 1,600 laboratory messages and 400 documents to
+`out/cohort1`. Nothing needs to be downloaded first: the calibrations are committed in the
+repository. `out/` is git-ignored.
+
+The [runbook](docs/user/manual/runbook.md) covers every option, what each file contains, and
+how to put a cohort through ReportTriage.
+
+## What a cohort contains
+
+| File | Contents |
+|---|---|
+| `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
+| `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
+| `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines (with PBS item codes) and the reason for each collection. |
+| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with a facts sidecar that states as data what the document says. |
+| `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
+| `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
+
+What is modelled:
+
+- **Conditions:** hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a
+  to G5, including dialysis), atrial fibrillation and heart failure.
+- **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
+  ratio and INR, with LOINC codes, UCUM units, reference ranges and flags.
+- **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,
+  cardiology, nephrology and endocrinology letters, and discharge summaries.
+- **Hard cases for triage:** recently started medicines, actionable imaging findings buried
+  in the body of a report, alarming-sounding decoys, and requests to the GP buried in a
+  discharge summary's clinical course.
+
+## How it works
+
+- **Structured first, then rendered.** Each patient has one record, and every report is
+  rendered from it. Reports cannot disagree with each other, or with the patient's
+  conditions and medicines.
+- **Calibrated to Australian data.** Prevalence comes from the ABS National Health Survey
+  2022 and National Health Measures Survey 2022–24. Drug choice and PBS item codes come from
+  PBS Date of Supply data. Treatment shares are estimates for calendar year 2025.
+- **Repeatable.** The same seed always gives the same cohort. A content digest in the
+  manifest lets you check that two cohorts are the same.
+- **No model writes facts.** A local [ollama](https://ollama.com) model can reword the
+  documents (`--narrate`). A rewrite that changes a number, or drops a medicine, a problem or
+  a finding, is rejected and the template text kept. Codes never pass through the model.
+- **No priority bands.** The expected band for a report is a clinician's judgement, written
+  independently of the generator.
+- **Marked synthetic.** Every HL7 message is marked three ways, and `cohort.sqlite` carries
+  a marker that a reader can check before accepting the file.
+
+The modelling, its sources and its known gaps are described in
+[docs/cohort.md](docs/cohort.md).
+
+## Licensed reference data
+
+Most Australian reference data cannot be redistributed with this project: the PBS Schedule,
+SNOMED CT-AU and AMT, RCPA SPIA and the full LOINC release. The `shd-refdata` tool shows you
+the licensor's own terms, records your acceptance, and downloads the data to a per-user
+folder outside the repository. A generator then refuses to publish anything the terms do
+not allow.
+
+```bash
+uv run shd-refdata list
+```
+
+See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this to run.
+
+## Repository layout
+
+| Path | Contents |
+|---|---|
+| `synthetichealthdata/cohort/` | The cohort generator: simulation, physiology, HL7, documents, SQLite export, calibration. |
+| `synthetichealthdata/data/` | The clinical parameters, as TOML. `cohort.toml` holds every clinical judgement in the generator, for review and editing. |
+| `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
+| `tests/` | The test suite. |
+| `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md) and the [reference data guide](docs/refdata.md). |
+| `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
+| `SyntheticHealthData.py`, `synthetic_demographics.py`, `RandomData.py` and the other files at the top level | The older generator of free-text notes for named-entity recognition, written by a local model. It needs `uv sync --extra generate`. `seed_data/` and `address_book.db` belong to it. |
+
+## Development
+
+```bash
+uv sync
+```
+
+```bash
+uv run pytest -q
+```
+
+```bash
+uv run ruff check
+```
+
+```bash
+uv run ruff format --check
+```
+
+```bash
+uv run mypy
+```
+
+Tests never touch the network. The checks against the real upstream servers are marked
+`network` and run only on request (`uv run pytest -m network`).
+
+After changing a clinical parameter, run the tests: they check, for example, that simulated
+prevalence still matches the calibration.
+
+### Continuous integration
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on
+every push to `main`. It has three checks:
+
+| Check | What it runs |
+|---|---|
+| `Lint and type-check` | `ruff check`, `ruff format --check` and `mypy` (strict) |
+| `Tests (Python 3.11)` | `pytest` on the oldest supported Python |
+| `Tests (Python 3.13)` | `pytest` on a current Python |
+
+Dependencies are installed with `uv sync --locked`, so a `pyproject.toml` that no longer
+matches `uv.lock` fails the build. Run `uv lock` and commit the result.
+
+### Branch rules
+
+`main` is meant to be protected by the ruleset in
+[`.github/rulesets/protect-main.json`](.github/rulesets/protect-main.json):
+
+- changes reach `main` only through a pull request;
+- the three CI checks must pass before merging;
+- `main` cannot be force-pushed or deleted.
+
+No approving review is required, so a sole maintainer can merge their own pull request once
+the checks are green.
+
+The file is a record of the rules, and GitHub does not read it. To apply or update them,
+import it under **Settings → Rules → Rulesets → New ruleset → Import a ruleset**. If a CI
+check is renamed, change its name in the ruleset as well, or pull requests will wait for a
+check that never reports.
+
+## Licence
+
+The code is licensed under the [GNU Affero General Public License](LICENSE), version 3 or
+later.
+
+Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes from the WHO,
+and LOINC codes. Each cohort's `manifest.json` lists them, with any cautions. Read
+[section 8 of the runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set)
+before giving a data set to anyone outside the project.
