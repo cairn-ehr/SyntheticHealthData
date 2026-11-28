@@ -123,7 +123,8 @@ the file, and a reader should refuse a file without it:
 - `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
-  table and the manifest's `hl7_profile`. A table or column
+  table, a patient's `indigenous_status`, `concession_card` and `death_date`, and the
+  manifest's `hl7_profile`, `practices`, `gps` and `deceased`. A table or column
   is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
@@ -137,7 +138,7 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped` |
@@ -276,6 +277,49 @@ if it drops or adds any number, or drops a medicine, a problem or a planted find
 document records which happened. Codes never pass through the model.
 
 ## How patients are drawn
+
+- **Who they are.** The cohort is the adults on a practice's books, each once. Age and sex
+  follow the people who saw a GP in 2025 (`[population]` in `cohort.toml`): 42% aged 18–44,
+  32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and 53–59% women depending on age. The
+  chronic share then makes the cohort older and less female, which is intended: about 14%,
+  34%, 24%, 20% and 7%, and 52% women (seeds 3 and 5, 5,000 patients).
+- **Practices and GPs.** A cohort is taken to be the adult patients of its practices, so
+  their number follows from its size: one full-time GP for 620 adults, 0.73 of full time per
+  GP, 5.9 GPs per practice. A cohort of 300 has one GP, 2,000 has four GPs in one practice,
+  and 10,000 has 22 GPs in four practices. `--practices N` spreads a cohort over more.
+  Patients are shared among a practice's GPs by workload. Half of GPs are women.
+- **Where.** A practice's state is drawn by population, and its suburb by the people the
+  2021 Census counted in the suburb's postal area, so a city suburb is far likelier than a
+  country town. 60% of its patients live in that suburb and the rest in the six nearest by
+  postcode. The suburbs are those of the declared hospitals in `seed_data`, which cover half
+  of the population.
+- **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
+  other. There are four synthetic networks, in each state.
+- **Names.** A given name and a surname are drawn separately from the bundled list. A given
+  name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
+  the two, so pairs from different naming traditions still occur.
+- **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
+  Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021 shares
+  of the patient's state and age. A fifth of patients have no status recorded (code 9).
+- **Concession card.** A Pensioner Concession Card, Commonwealth Seniors Health Card or
+  Health Care Card, at the June 2025 share of the patient's age: 73% at 65 and over.
+- **Deaths.** A patient may die during the history, at the yearly probability of their age
+  and sex. About 6% of a cohort does. The record ends that day: no tests, documents or new
+  medicines follow. The rates are those of all residents and do not depend on the patient's
+  conditions, so they are a floor.
+
+| Parameter | Value | Source |
+|---|---|---|
+| Age and sex of patients | see above | Department of Health, Disability and Ageing, *General Practice Workforce providing Primary Care services in Australia*, calendar years 2020 to 2025 (people with an MBS primary care service by a GP in 2025, by age); ABS *Patient Experiences 2024–25*, Table 2.1 (women among people who saw a GP, by age). BEACH 2015–16 counted encounters, not people: 56.6% with women. |
+| Adults per GP, GPs per practice, women among GPs | 620 per FTE; 0.73 FTE per GP; 5.9; 51% | Same workbook (22.85 million patients, 30,476 GP FTE, 41,862 GPs, 21,296 women); about 7,132 accredited practices (RACGP, *Health of the Nation 2025*). |
+| State shares | NSW 31.1%, Vic 25.6%, Qld 20.5%, WA 11.0%, SA 6.9%, Tas 2.1%, ACT 1.8%, NT 1.0% | ABS, *National, state and territory population*, March 2026, Table 4 (30 June 2025). |
+| People by suburb | `data/localities.csv` | ABS Census 2021, table G01 by postal area, fetched with `shd-refdata fetch abs-census-2021-poa` (CC BY 4.0). |
+| Main laboratory share; networks | 81%; 31%, 30%, 20%, 19% | BEACH 2015–16 (GPs with a collection centre at the practice); market shares from one analyst note (Morningstar, April 2024). Weak: no source says how many laboratories a practice uses. |
+| Indigenous status by state and age | 0.3% to 32% | ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021. Not carried forward to 2025. |
+| Status not recorded | 20% | A knob between 4.9% not stated in the 2021 Census and 44.5% missing in 95 general practices in 2011 (Ford et al., *Aust N Z J Public Health* 2019). For review. |
+| Concession cards by age | 14% to 73% | Department of Social Services, *Benefit and Payment Recipient Demographics*, June 2025 quarter (CC BY 3.0 AU). |
+| Yearly probability of death | 0.05% to 13.5% | ABS, *Life expectancy 2022–2024*, Table 9. |
+| Own suburb share, nearby suburbs | 60%, 6 | Knobs. No figure for practice catchments was looked for. |
 
 - **Conditions.** Each condition has a prevalence by age band, made more likely by related
   conditions (CKD by diabetes and hypertension, heart failure by AF). Most of the cohort
@@ -436,6 +480,10 @@ uv run shd-refdata fetch abs-nhs-2022
 
 ```bash
 uv run shd-refdata fetch abs-nhms-2022-24
+```
+
+```bash
+uv run shd-refdata fetch abs-census-2021-poa
 ```
 
 ```bash
@@ -602,6 +650,10 @@ ReportTriage repository):
   patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
   explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
   either (2026-11-28).
+- **DVA cards are not modelled.** The number of holders was read from a search result
+  only, and the file number's format was not verified.
+- **Indigenous status and concession cards are in the record only**, not in a message's
+  PID-10 or elsewhere, and a death is not followed by a late result.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.

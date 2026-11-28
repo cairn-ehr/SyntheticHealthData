@@ -1,0 +1,110 @@
+"""The practices of a cohort: where they are, their GPs, and the laboratories they use.
+
+A cohort is taken to be the adult patients of its practices, so the number of practices and
+of GPs follows from the number of patients ([practice] in cohort.toml). Practices are placed
+by state in proportion to population, and within a state by the people the Census counted in
+each suburb's postal area.
+"""
+
+from __future__ import annotations
+
+import csv
+import random
+from dataclasses import dataclass
+from functools import cache
+from importlib.resources import files
+from typing import Any
+
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.model import Clinician
+
+PRACTICE_KINDS = ("Medical Centre", "Family Practice", "Medical Practice", "Family Medical Centre")
+
+
+@dataclass(frozen=True)
+class Locality:
+    suburb: str
+    state: str
+    postcode: str
+    people: int
+
+
+@dataclass(frozen=True)
+class Practice:
+    name: str
+    locality: Locality
+    gps: tuple[Clinician, ...]
+    workloads: tuple[float, ...]
+    """Each GP's share of a full-time load, by which patients are shared among them."""
+    laboratories: tuple[str, ...]
+    """The main laboratory first, then the other one the practice's patients use."""
+    catchment: tuple[Locality, ...]
+    """The practice's own suburb first, then the nearest ones patients also come from."""
+
+
+@cache
+def localities() -> tuple[Locality, ...]:
+    """Every suburb a practice or patient can be placed in (data/localities.csv)."""
+    text = files("synthetichealthdata.data").joinpath("localities.csv").read_text("utf-8")
+    rows = csv.DictReader(line for line in text.splitlines() if not line.startswith("#"))
+    return tuple(Locality(r["suburb"], r["state"], r["postcode"], int(r["people"])) for r in rows)
+
+
+def number_of_practices(patients: int, cfg: dict[str, Any]) -> int:
+    """How many practices a cohort of this many adult patients comes from."""
+    gps = patients / float(cfg["adults_per_gp_fte"]) / float(cfg["fte_per_gp"])
+    return max(1, round(gps / float(cfg["gps_per_practice"])))
+
+
+def _nearby(home: Locality, count: int) -> tuple[Locality, ...]:
+    """The suburbs of the same state nearest to `home` by postcode, nearest first."""
+    others = [x for x in localities() if x.state == home.state and x != home]
+    others.sort(key=lambda x: (abs(int(x.postcode) - int(home.postcode)), x.suburb))
+    return tuple(others[:count])
+
+
+def draw_practice(
+    rng: random.Random,
+    cfg: dict[str, Any],
+    states: dict[str, float],
+    patients: float,
+    names: tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]],
+    streets: tuple[str, ...],
+    taken: set[str],
+) -> Practice:
+    """One practice with about `patients` adult patients. `taken` holds the names already
+    used in the cohort: an organisation's identifier is derived from its name, so two
+    practices must never share one."""
+    female, male, surnames = names
+    state = rng.choices(sorted(states), weights=[states[s] for s in sorted(states)])[0]
+    pool = [x for x in localities() if x.state == state]
+    home = rng.choices(pool, weights=[x.people for x in pool])[0]
+    name = f"{home.suburb} {rng.choice(PRACTICE_KINDS)}"
+    while name in taken:
+        name = f"{rng.choice(streets)} {rng.choice(('Street', 'Road'))} {name}"
+    taken.add(name)
+    count = max(1, round(patients / cfg["adults_per_gp_fte"] / cfg["fte_per_gp"]))
+    gps = tuple(
+        Clinician(
+            family=rng.choice(surnames),
+            given=rng.choice(female if rng.random() < cfg["female_gp_share"] else male),
+            provider_number=ids.provider_number(rng),
+            hpii=ids.hpii(rng),
+            practice=name,
+        )
+        for _ in range(count)
+    )
+    # Workloads from three sessions a week to full time; their mean is near fte_per_gp.
+    workloads = tuple(rng.uniform(0.45, 1.0) for _ in gps)
+    networks = cfg["laboratories"]
+    ordered = sorted(networks)
+    main = rng.choices(ordered, weights=[networks[n] for n in ordered])[0]
+    other = rng.choice([n for n in ordered if n != main])
+    return Practice(
+        name=name,
+        locality=home,
+        gps=gps,
+        workloads=workloads,
+        laboratories=(f"{main} {state}", f"{other} {state}"),
+        catchment=(home, *_nearby(home, int(cfg["nearby_suburbs"]))),
+    )

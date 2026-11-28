@@ -30,6 +30,12 @@ def main(argv: list[str] | None = None) -> int:
         help="share of patients with at least one chronic condition",
     )
     p.add_argument(
+        "--practices",
+        type=int,
+        help="how many practices the patients come from (default: what a cohort of this size "
+        "would come from, one practice for up to about 4,000 adults)",
+    )
+    p.add_argument(
         "--narrate",
         metavar="MODEL",
         help="rewrite documents with this local ollama model; a rewrite that changes a fact "
@@ -56,6 +62,7 @@ def main(argv: list[str] | None = None) -> int:
         as_of=args.as_of,
         history_years=args.years,
         chronic_share=args.chronic_share,
+        practices=args.practices,
     )
     records = draw_cohort(spec)
     if args.narrate:

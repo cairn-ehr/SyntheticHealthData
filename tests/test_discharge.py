@@ -121,3 +121,11 @@ def test_admissions_stay_inside_the_history(cohort: list[PatientRecord]) -> None
         for a in r.admissions:
             assert a.admitted < a.discharged < spec.as_of
             assert a.discharged >= date(2023, 1, 1)
+
+
+def test_a_class_is_never_in_the_record_twice() -> None:
+    """An admission that starts a class the record would have started later brings that start
+    forward instead of adding a second entry."""
+    for r in draw_cohort(CohortSpec(seed=2, patients=600)):
+        classes = [m.drug_class for m in r.medications]
+        assert len(classes) == len(set(classes)), r.person.id

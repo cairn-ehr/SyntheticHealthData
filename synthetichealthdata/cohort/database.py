@@ -32,6 +32,9 @@ CREATE TABLE manifest (
     spec TEXT NOT NULL,
     hl7_profile TEXT NOT NULL CHECK (hl7_profile IN ('compatible', 'strict')),
     patients INTEGER NOT NULL,
+    practices INTEGER NOT NULL,
+    gps INTEGER NOT NULL,
+    deceased INTEGER NOT NULL,
     collections INTEGER NOT NULL,
     reports INTEGER NOT NULL,
     documents TEXT NOT NULL,
@@ -67,6 +70,9 @@ CREATE TABLE patient (
     suburb TEXT NOT NULL,
     state TEXT NOT NULL,
     postcode TEXT NOT NULL,
+    indigenous_status TEXT NOT NULL CHECK (indigenous_status IN ('1', '2', '3', '4', '9')),
+    concession_card TEXT CHECK (concession_card IN ('PCC', 'CSHC', 'HCC')),
+    death_date TEXT,
     gp_id INTEGER NOT NULL REFERENCES clinician (id),
     laboratory TEXT NOT NULL REFERENCES organisation (name),
     ckd_stage_at_start TEXT
@@ -270,9 +276,9 @@ def write_database(
             digest = content_digest(db)
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
-                ":provenance, :spec, :hl7_profile, :patients, :collections, :reports, :documents, "
-                ":incidental_findings, :imaging_findings, :files, :labels, :parameters, "
-                ":medicines, :cautions, :notices, :content_digest)",
+                ":provenance, :spec, :hl7_profile, :patients, :practices, :gps, :deceased, "
+                ":collections, :reports, :documents, :incidental_findings, :imaging_findings, "
+                ":files, :labels, :parameters, :medicines, :cautions, :notices, :content_digest)",
                 {
                     **{
                         k: _json(v) if isinstance(v, dict | list) else v
@@ -328,9 +334,11 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
     for r in records:
         p = r.person
         db.execute(
-            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
-             p.state, p.postcode, clinician(r.gp), organisation(r.laboratory), r.ckd_stage),
+             p.state, p.postcode, p.indigenous_status, p.concession_card,
+             p.death_date.isoformat() if p.death_date else None, clinician(r.gp),
+             organisation(r.laboratory), r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
             db.execute(

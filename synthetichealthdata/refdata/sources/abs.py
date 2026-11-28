@@ -82,6 +82,27 @@ class AbsDataCube(Source):
             raise ValueError(f"{path.name} is not an Excel workbook")
 
 
+DATA_API = "https://data.api.abs.gov.au/rest/data"
+
+
+@dataclass
+class AbsDataApiTable(AbsDataCube):
+    """One table of the ABS Data API, as CSV. `cubes` holds one name, the file's; `query`
+    is the dataflow and key after /rest/data/."""
+
+    query: str = ""
+
+    def discover(self, http: HttpClient) -> list[Artefact]:
+        url = f"{DATA_API}/{self.query}?detail=dataonly&format=csv"
+        return [Artefact(name=self.cubes[0], url=url, version=self.version)]
+
+    def check(self, path: Path) -> None:
+        with path.open(encoding="utf-8") as f:
+            header = f.readline().strip().split(",")
+        if not {"REGION", "STATE", "OBS_VALUE"} <= set(header):
+            raise ValueError(f"{path.name} is not the ABS table expected: columns {header}")
+
+
 def abs_sources() -> list[AbsDataCube]:
     base = f"{SITE}/statistics/health/health-conditions-and-risks"
     return [
@@ -98,5 +119,13 @@ def abs_sources() -> list[AbsDataCube]:
             release_url=f"{base}/national-health-measures-survey/2022-24",
             version="2022-24",
             cubes=("NHMSDC03.xlsx",),
+        ),
+        AbsDataApiTable(
+            id="abs-census-2021-poa",
+            title="ABS Census 2021, people by postal area (table G01, persons)",
+            release_url=f"{DATA_API}/C21_G01_POA",
+            version="2021",
+            cubes=("C21_G01_POA_persons.csv",),
+            query="C21_G01_POA/3.P_1..POA.",
         ),
     ]

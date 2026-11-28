@@ -66,6 +66,7 @@ It prints a one-line summary, for example
 | `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
 | `--years Y` | 3 | Length of each patient's history. |
 | `--chronic-share F` | 0.8 | Share of patients with at least one chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. |
+| `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
 | `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
 | `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |

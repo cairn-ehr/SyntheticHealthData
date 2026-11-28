@@ -21,6 +21,125 @@
 age_bands = [18, 45, 65, 75, 120]
 # Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
 
+# Who the patients are. The cohort is the adults on a practice's books: each person once,
+# however often they attend.
+[population]
+# Ages of the adults who saw a GP in calendar year 2025 (people with at least one MBS
+# primary care service by a GP, by age at the service): Department of Health, Disability and
+# Ageing, "General Practice Workforce providing Primary Care services in Australia", calendar
+# years 2020 to 2025, sheet "National - Patients" (hwd.health.gov.au, read 2026-11-28). Ages
+# 18 and 19 are taken as two fifths of the 15-19 band.
+#
+# These are the weights before the cohort's chronic share is applied: by default 80% of
+# patients are redrawn until they have a chronic condition, and people with one are older and
+# more often men. The cohort itself is therefore older than these weights (about 14%, 34%,
+# 24%, 20% and 7%; seeds 3 and 5, 5,000 patients) and has fewer women (52%), and that is
+# intended.
+#
+# Counted by services rather than people, which weights a person by how often they attend,
+# the shares are 0.313, 0.287, 0.170, 0.154 and 0.076 and women are 58% (same source);
+# BEACH 2015-16 found 56.6% of encounters were with women.
+age_weights = { "18-44" = 0.422, "45-64" = 0.316, "65-74" = 0.138, "75-84" = 0.091, "85-98" = 0.034 }
+# Share of women among people who saw a GP in the last 12 months, by age: ABS Patient
+# Experiences 2024-25, Table 2.1 (CC BY 4.0), its ten-year groups averaged into these bands.
+# All ages 15 and over: 53.7%; the 2025 MBS patient counts give 52.8%.
+female_share = { "18-44" = 0.545, "45-64" = 0.530, "65-74" = 0.525, "75-84" = 0.523, "85-98" = 0.589 }
+
+# Where practices are: shares of the estimated resident population at 30 June 2025 (ABS,
+# National, state and territory population, March 2026, Table 4; CC BY 4.0). Within a state a
+# practice's suburb is drawn in proportion to the people the 2021 Census counted in its
+# postal area (synthetichealthdata/data/localities.csv).
+[population.states]
+NSW = 0.3111
+VIC = 0.2559
+QLD = 0.2054
+WA = 0.1103
+SA = 0.0689
+TAS = 0.0209
+ACT = 0.0176
+NT = 0.0096
+
+# Aboriginal and Torres Strait Islander status, recorded with the national standard's codes:
+# 1 Aboriginal but not Torres Strait Islander origin, 2 Torres Strait Islander but not
+# Aboriginal origin, 3 both, 4 neither, 9 not stated or inadequately described.
+[population.indigenous_status]
+# Share of residents who are Aboriginal or Torres Strait Islander, by state and by the
+# cohort's age bands 18-44, 45-64, 65-74 and 75 and over: ABS, Estimates of Aboriginal and
+# Torres Strait Islander Australians, 30 June 2021, Tables 1.1 and 1.3 (CC BY 4.0), with the
+# 15-44 group standing for 18-44. They are 2021 shares, not carried forward to 2025.
+NSW = [0.0450, 0.0297, 0.0183, 0.0097]
+VIC = [0.0129, 0.0084, 0.0051, 0.0026]
+QLD = [0.0577, 0.0359, 0.0205, 0.0111]
+SA = [0.0336, 0.0197, 0.0098, 0.0045]
+WA = [0.0493, 0.0308, 0.0168, 0.0082]
+TAS = [0.0677, 0.0430, 0.0260, 0.0150]
+NT = [0.3203, 0.2495, 0.1710, 0.1294]
+ACT = [0.0229, 0.0151, 0.0081, 0.0047]
+# Which origin, among Aboriginal and Torres Strait Islander people: 2021 Census, table G01
+# (742,793 Aboriginal, 33,461 Torres Strait Islander, 35,925 both).
+origin = { "1" = 0.914, "2" = 0.041, "3" = 0.045 }
+# Share of patients whose status the practice has not recorded (code 9), whatever it is.
+# A knob between two bounds, for clinical review: the 2021 Census has 4.9% not stated, and in
+# 95 general practices in 2011 the status was missing from 44.5% of the records of patients
+# aged 16 to 29 (Ford et al., Aust N Z J Public Health 2019, the ACCEPt trial). The RACGP's
+# accreditation benchmark is status recorded for 75% of active patients.
+not_stated = 0.20
+
+# Commonwealth concession cards, by the age bands 18-24, 25-34, 35-44, 45-54, 55-64 and 65
+# and over: holders at June 2025 as a share of residents (Department of Social Services,
+# Benefit and Payment Recipient Demographics, June 2025 quarter, CC BY 3.0 AU, over the ABS
+# population of 30 June 2025). 18-24 is taken from the source's 21-24 group. PCC is the
+# Pensioner Concession Card, CSHC the Commonwealth Seniors Health Card, and HCC a Health
+# Care Card, including the low income one. DVA cards are not modelled: the number of holders
+# was read from a search result only, and the file number's format was not verified.
+[population.concession]
+ages = [18, 25, 35, 45, 55, 65]
+PCC = [0.057, 0.077, 0.090, 0.109, 0.165, 0.593]
+CSHC = [0.0, 0.0, 0.0, 0.0, 0.0, 0.113]
+HCC = [0.134, 0.077, 0.084, 0.070, 0.047, 0.028]
+
+# Deaths: the yearly probability of dying, by sex and the bands 18-44, 45-64, 65-74, 75-84 and
+# 85 and over. ABS, Life expectancy 2022-2024, Table 9 (CC BY 4.0), single years of age
+# averaged over the 30 June 2025 population. These are the rates of all residents: the
+# cohort's patients are sicker, so they are a floor, and a death does not depend on the
+# patient's conditions. A patient who dies has no tests, visits or documents afterwards.
+[population.mortality]
+ages = [18, 45, 65, 75, 85]
+male = [0.00089, 0.00453, 0.01480, 0.04028, 0.13528]
+female = [0.00045, 0.00271, 0.00897, 0.02770, 0.11789]
+
+# Practices, their GPs and the laboratories they use. A cohort is taken to be the adult
+# patients of its practices, so their number follows from its size.
+[practice]
+# Adults who saw a GP in 2025, per full-time-equivalent GP: 750 patients of all ages, of whom
+# 83% were 15 or over (same Department of Health workbook, sheets "National - Patients" and
+# "National - Providers": 22.85 million patients, 30,476 GP FTE, 41,862 GPs).
+adults_per_gp_fte = 620
+fte_per_gp = 0.73
+# GPs per practice: 41,862 GPs over about 7,132 accredited practices (RACGP, General Practice:
+# Health of the Nation 2025). The two counts are from different sources and years.
+gps_per_practice = 5.9
+# 21,296 of 41,862 GPs in 2025 were women.
+female_gp_share = 0.51
+# Share of a practice's patients who live in its own suburb; the rest live in the nearest
+# suburbs by postcode, in the same state. A knob: no figure for catchments was looked for.
+own_suburb = 0.6
+nearby_suburbs = 6
+# A practice sends most of its pathology to one laboratory and the rest to another. 81% of
+# GPs had a collection centre at or beside the practice (BEACH 2015-16), taken as the share
+# of patients who use the practice's main laboratory.
+main_laboratory_share = 0.81
+
+# The synthetic laboratory networks, and the share of practices whose main laboratory each
+# is. The shares are those of Australia's three large private pathology groups and of all
+# others together (31%, 30%, 20% and 19% by revenue; a Morningstar analyst note, April 2024).
+# One analyst's figures, and no source says how many laboratories a practice uses.
+[practice.laboratories]
+"Synthetic Pathology" = 0.31
+"Wattle Synthetic Laboratories" = 0.30
+"Ironbark Synthetic Pathology" = 0.20
+"Banksia Synthetic Diagnostics" = 0.19
+
 [conditions.hypertension]
 label = "Hypertension"
 icd11_entity = "761947693"   # BA00 Essential hypertension

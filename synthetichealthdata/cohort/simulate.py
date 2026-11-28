@@ -12,6 +12,7 @@ import random
 import re
 import sqlite3
 import tomllib
+import unicodedata
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
@@ -40,8 +41,13 @@ from synthetichealthdata.cohort.physiology import (
     draw_chemistry,
     measure,
 )
+from synthetichealthdata.cohort.practice import (
+    Locality,
+    Practice,
+    draw_practice,
+    number_of_practices,
+)
 from synthetichealthdata.cohort.workdays import working_day
-from synthetichealthdata.medical import facilities
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
 NAMES_DB = SEED_DIR.parent / "address_book.db"
@@ -70,8 +76,6 @@ STREETS = (
     "Casuarina",
 )
 STREET_KINDS = ("Street", "Road", "Avenue", "Court", "Crescent", "Drive", "Place")
-AGE_WEIGHTS = {(18, 44): 0.30, (45, 64): 0.33, (65, 74): 0.20, (75, 95): 0.17}
-"""Ages of the adults a practice sees, weighted towards the older patients who attend more."""
 WARFARIN_FBC = 180
 
 
@@ -139,6 +143,10 @@ class CohortSpec:
     """Share of the cohort redrawn until it has at least one chronic condition: a practice's
     monitored patients, not the population. Some of the rest have one by chance, so the
     share of the cohort with a chronic condition is higher (about 88% at 0.8)."""
+
+    practices: int | None = None
+    """How many practices the patients come from. None takes the number a cohort of this size
+    would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
 
 
 def _band(age: int) -> int:
@@ -219,38 +227,145 @@ def draw_conditions(
     return has, stage
 
 
-def _person(seed: int, index: int, rng: random.Random, sex: str, age: int, as_of: date) -> Person:
+def _script(name: str) -> str:
+    """The script a name is written in: latin, greek or cyrillic."""
+    for ch in name:
+        if ch.isalpha() and not ch.isascii():
+            described = unicodedata.name(ch, "")
+            if described.startswith("GREEK"):
+                return "greek"
+            if described.startswith("CYRILLIC"):
+                return "cyrillic"
+    return "latin"
+
+
+@cache
+def _surnames_by_script() -> dict[str, tuple[str, ...]]:
+    found: dict[str, list[str]] = {}
+    for surname in name_pool()[2]:
+        found.setdefault(_script(surname), []).append(surname)
+    return {script: tuple(names) for script, names in found.items()}
+
+
+def draw_name(rng: random.Random, sex: str) -> tuple[str, str]:
+    """(family, given), each from the bundled list and never both from one row of it. A given
+    name in Greek or Cyrillic script takes a surname in the same script."""
     female, male, surnames = name_pool()
+    given = rng.choice(female if sex == "female" else male)
+    pool = _surnames_by_script().get(_script(given), surnames)
+    return rng.choice(pool), given
+
+
+def _in_band(ages: list[int], age: int) -> int:
+    """The index of the last of `ages` (ascending lower bounds) that `age` has reached."""
+    return max(0, sum(age >= low for low in ages) - 1)
+
+
+def _status(rng: random.Random, sex: str, age: int, state: str) -> tuple[str, str | None]:
+    """(Indigenous status code, concession card) for a patient ([population] in cohort.toml).
+    Three draws are always taken."""
+    cfg = parameters()["population"]
+    known, indigenous, card = rng.random(), rng.random(), rng.random()
+    status = cfg["indigenous_status"]
+    if known < status["not_stated"]:
+        code = "9"
+    elif indigenous < status[state][_band(age)]:
+        code = _pick(indigenous / status[state][_band(age)], status["origin"])
+    else:
+        code = "4"
+    concession = cfg["concession"]
+    i = _in_band(concession["ages"], age)
+    held = None
+    for kind in ("PCC", "CSHC", "HCC"):
+        card -= concession[kind][i]
+        if card < 0:
+            held = kind
+            break
+    return code, held
+
+
+def _death(rng: random.Random, sex: str, age: int, history_start: date, as_of: date) -> date | None:
+    """The day the patient died, if they died during the history: the yearly probability of
+    their sex and age ([population.mortality]) over its length. Two draws are always taken."""
+    m = parameters()["population"]["mortality"]
+    dies, when = rng.random(), rng.random()
+    span = (as_of - history_start).days
+    q = m[sex][_in_band(m["ages"], age)]
+    if span < 120 or dies >= 1 - (1 - q) ** (span / 365.25):
+        return None
+    return history_start + timedelta(days=60 + int(when * (span - 60)))
+
+
+@cache
+def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
+    """The practices of a cohort, the same for every patient of it."""
+    cfg = parameters()["practice"]
+    count = spec.practices or number_of_practices(spec.patients, cfg)
+    taken: set[str] = set()
+    return tuple(
+        draw_practice(
+            stream(spec.seed, "practice", k),
+            cfg,
+            parameters()["population"]["states"],
+            spec.patients / count,
+            name_pool(),
+            STREETS,
+            taken,
+        )
+        for k in range(count)
+    )
+
+
+def _enrol(spec: CohortSpec, index: int) -> tuple[Practice, Clinician, str, Locality]:
+    """The patient's practice, usual GP, laboratory and suburb, from a stream of their own.
+
+    Patients are shared among a practice's GPs by workload. Most use the practice's main
+    laboratory and live in its own suburb; the rest use the other laboratory, or live in one
+    of the nearest suburbs.
+    """
+    cfg = parameters()["practice"]
+    rng = stream(spec.seed, "enrolment", index)
+    practices = cohort_practices(spec)
+    practice = practices[rng.randrange(len(practices))]
+    gp = rng.choices(practice.gps, weights=practice.workloads)[0]
+    main = rng.random() < cfg["main_laboratory_share"]
+    laboratory = practice.laboratories[0 if main else 1]
+    near = practice.catchment[1:]
+    if rng.random() < cfg["own_suburb"] or not near:
+        home = practice.catchment[0]
+    else:
+        home = rng.choices(near, weights=[x.people for x in near])[0]
+    return practice, gp, laboratory, home
+
+
+def _person(
+    index: int,
+    rng: random.Random,
+    sex: str,
+    age: int,
+    as_of: date,
+    home: Locality,
+    history_start: date,
+) -> Person:
     birth = as_of - timedelta(days=int(age * 365.25 + rng.uniform(0, 364)))
-    place = rng.choice(facilities())
+    family, given = draw_name(rng, sex)
+    status, card = _status(rng, sex, age, home.state)
     return Person(
         id=f"SHD{index:06d}",
-        family=rng.choice(surnames),
-        given=rng.choice(female if sex == "female" else male),
+        family=family,
+        given=given,
         sex=sex,
         birth_date=birth,
         ihi=ids.ihi(rng),
         medicare=ids.medicare_card(rng) + str(rng.randint(1, 5)),
         street=f"{rng.randint(1, 240)} {rng.choice(STREETS)} {rng.choice(STREET_KINDS)}",
-        suburb=place["suburb"] or "",
-        state=(place["state"] or "NSW").upper(),
-        postcode=place["postcode"] or "",
+        suburb=home.suburb,
+        state=home.state,
+        postcode=home.postcode,
+        indigenous_status=status,
+        concession_card=card,
+        death_date=_death(rng, sex, age, history_start, as_of),
     )
-
-
-def _practice(seed: int, state: str) -> tuple[Clinician, str]:
-    """The GP and the laboratory for a state: a few practices per cohort, kept stable."""
-    rng = stream(seed, "practice", state)
-    female, male, surnames = name_pool()
-    given = rng.choice(female + male)
-    gp = Clinician(
-        family=rng.choice(surnames),
-        given=given,
-        provider_number=ids.provider_number(rng),
-        hpii=ids.hpii(rng),
-        practice=f"{rng.choice(STREETS)} {state} Medical Centre",
-    )
-    return gp, f"Synthetic Pathology {state}"
 
 
 def _medicines(
@@ -557,6 +672,13 @@ def _admit(
             if drug_class in taking:
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr)
+            later = next((i for i, m in enumerate(medications) if m.drug_class == drug_class), None)
+            if later is not None:
+                # The record starts this class later in the history: the admission brings
+                # that start forward, so the class is never in the record twice.
+                medications[later] = replace(medications[later], started=discharged)
+                started.append(drug_class)
+                break
             if found is not None:
                 medications.append(_entry(found[0], drug_class, discharged, found[1]))
                 started.append(drug_class)
@@ -719,16 +841,19 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     rng = stream(spec.seed, "patient", index)
     history_start = spec.as_of - timedelta(days=round(spec.history_years * 365.25))
     chronic = rng.random() < spec.chronic_share
+    population = parameters()["population"]
     for _ in range(200):
-        band = weighted(rng, {f"{a}-{b}": w for (a, b), w in AGE_WEIGHTS.items()})
+        band = weighted(rng, population["age_weights"])
         low, high = (int(x) for x in band.split("-"))
         age = rng.randint(low, high)
-        sex = rng.choice(("female", "male"))
+        sex = "female" if rng.random() < population["female_share"][band] else "male"
         has, stage = draw_conditions(rng, age, sex)
         if not chronic or any(has.values()):
             break
-    person = _person(spec.seed, index, rng, sex, age, spec.as_of)
-    gp, laboratory = _practice(spec.seed, person.state)
+    _, gp, laboratory, home = _enrol(spec, index)
+    person = _person(index, rng, sex, age, spec.as_of, home, history_start)
+    # Everything after a death is left out: the record ends on that day.
+    end = person.death_date or spec.as_of
     cfg = parameters()["conditions"]
     onsets: dict[str, date] = {}
     for concept, present in has.items():
@@ -775,7 +900,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         rng,
         has,
         onsets,
-        spec.as_of,
+        end,
         history_start,
         egfr_now,
         chemistry.hba1c if has.get("type_2_diabetes") else None,
@@ -789,19 +914,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         ckd_stage=stage,
     )
     record = _admit(
-        stream(spec.seed, "admissions", person.id), record, baseline, history_start, spec.as_of
+        stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
-    record = replace(
-        record, episodes=_episodes(spec.seed, record, baseline, history_start, spec.as_of)
-    )
+    record = replace(record, episodes=_episodes(spec.seed, record, baseline, history_start, end))
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
     record = replace(
         record,
-        documents=documents_for(
-            record, stream(spec.seed, "documents", person.id), zone, spec.as_of
-        ),
+        documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
     )
     return record, baseline
 

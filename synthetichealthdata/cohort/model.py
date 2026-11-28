@@ -28,6 +28,14 @@ class Person:
     suburb: str
     state: str
     postcode: str
+    indigenous_status: str = "9"
+    """Aboriginal and Torres Strait Islander status as the practice has recorded it, in the
+    national standard's codes: 1 Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither,
+    9 not stated."""
+    concession_card: str | None = None
+    """PCC, CSHC or HCC (see cohort.toml), or None."""
+    death_date: date | None = None
+    """The day the patient died, if they died during the history."""
 
     def age_on(self, day: date) -> int:
         years = day.year - self.birth_date.year

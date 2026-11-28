@@ -60,7 +60,10 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             "given": p.given,
             "sex": p.sex,
             "birth_date": p.birth_date.isoformat(),
+            "death_date": p.death_date.isoformat() if p.death_date else None,
             "state": p.state,
+            "indigenous_status": p.indigenous_status,
+            "concession_card": p.concession_card,
         },
         "gp": asdict(record.gp),
         "conditions": [
@@ -203,6 +206,9 @@ def write_cohort(
         },
         "hl7_profile": hl7_profile,
         "patients": len(records),
+        "practices": len({r.gp.practice for r in records}),
+        "gps": len({r.gp for r in records}),
+        "deceased": sum(1 for r in records if r.person.death_date),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
         "documents": {
@@ -263,6 +269,16 @@ def write_cohort(
                 if calibration()
                 else []
             ),
+            "Where patients and practices are placed, Aboriginal and Torres Strait Islander "
+            "status, and the probability of death are derived from Australian Bureau of "
+            "Statistics data (Census 2021; National, state and territory population, March "
+            "2026; Estimates of Aboriginal and Torres Strait Islander Australians, June 2021; "
+            "Life expectancy 2022-2024; Patient Experiences 2024-25), licensed under CC BY 4.0. "
+            "Concession card shares are derived from Department of Social Services, Benefit and "
+            "Payment Recipient Demographics, June 2025, licensed under CC BY 3.0 AU. The age "
+            "mix of patients and the number of GPs follow Department of Health, Disability and "
+            "Ageing, General Practice Workforce providing Primary Care services in Australia, "
+            "2025.",
             "Atrial fibrillation prevalence by age and sex from Ball J et al., Estimating the "
             "current and future prevalence of atrial fibrillation in the Australian adult "
             "population, Med J Aust 2015;202(1):32-35 (Box 1). Anticoagulation share in AF from "
