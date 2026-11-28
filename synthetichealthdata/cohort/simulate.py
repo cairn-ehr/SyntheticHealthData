@@ -271,7 +271,8 @@ def _medicines(
 
     `egfr_now` is the kidney function at the end of the history, its lowest: a medicine is
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
-    metformin, an SGLT2 inhibitor or a direct oral anticoagulant below its limit.
+    metformin or a direct oral anticoagulant below its limit. The exception is a class in
+    [prescribing.below_limit]: a share of patients take an SGLT2 inhibitor below its limit.
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
@@ -299,7 +300,14 @@ def _medicines(
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr_now)
             if found is None:
-                continue
+                # Below its eGFR limit. A share take it all the same ([prescribing.below_limit]),
+                # as happens in practice, but nobody on dialysis.
+                despite = p["prescribing"].get("below_limit", {}).get(drug_class, 0.0)
+                if has.get("haemodialysis") or rng.random() >= despite:
+                    continue
+                found = _choose_drug(rng, drug_class, conditions)
+                if found is None:
+                    continue
             drug, pbs_code = found
             if rng.random() < p["prescribing"]["recent_start"]:
                 started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))

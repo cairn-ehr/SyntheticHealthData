@@ -272,6 +272,16 @@ dabigatran = 30
 rivaroxaban = 15
 "sacubitril + valsartan" = 30
 
+# The share of patients below a class's eGFR limit who take it all the same. SGLT2 inhibitors
+# are seen in patients with CKD whose eGFR no longer allows them: the maintainer's
+# observation from emergency department practice (2026-11-28), with no figure for how often.
+# A quarter is a knob for test data, not an estimate: it puts a handful of such patients in a
+# cohort of 2,000, about 1 in 20 of those with an eGFR below 20. Once started, an SGLT2 inhibitor may be
+# continued below an eGFR of 20 until dialysis (KDIGO 2024), so not every such record is an
+# error; nobody on dialysis takes one. Set it to 0 to keep strictly to the limits.
+[prescribing.below_limit]
+sglt2_inhibitor = 0.25
+
 # With the condition, only these drugs of a class are drawn: the beta blockers with a heart
 # failure indication in Australia (not atenolol or immediate-release metoprolol tartrate), and
 # the mineralocorticoid antagonists used for it (finerenone is PBS-listed for chronic kidney

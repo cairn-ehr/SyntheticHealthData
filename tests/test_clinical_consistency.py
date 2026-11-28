@@ -76,18 +76,26 @@ def test_heart_failure_is_treated_with_the_drugs_indicated_for_it(drawn) -> None
 
 def test_no_medicine_is_taken_below_its_egfr_limit(drawn) -> None:  # type: ignore[no-untyped-def]
     limited = 0
+    despite = parameters()["prescribing"]["below_limit"]
+    below: dict[str, list[bool]] = {c: [] for c in despite}
     for r, b in drawn:
         lowest = b.egfr - b.egfr_decline * SPEC.history_years
         for m in r.medications:
             limit = min_egfr(m.drug, m.drug_class)
             limited += limit > 0
-            assert lowest >= limit, (r.person.id, m.drug, lowest)
+            if m.drug_class in despite and not r.has("haemodialysis"):
+                below[m.drug_class].append(lowest < limit)
+            else:
+                assert lowest >= limit, (r.person.id, m.drug, lowest)
         if r.has("haemodialysis"):
             classes = {m.drug_class for m in r.medications}
             assert not classes & {"metformin", "sglt2_inhibitor", "mra"}
             assert all(
                 m.drug == "warfarin" for m in r.medications if m.drug_class == "anticoagulant"
             )
+    # A few take an SGLT2 inhibitor below its limit, as is seen in practice: a knob.
+    assert set(despite) == {"sglt2_inhibitor"} and 0 < despite["sglt2_inhibitor"] <= 0.3
+    assert 0 < sum(below["sglt2_inhibitor"]) < 0.05 * len(below["sglt2_inhibitor"])
     assert limited > 100
     assert (
         min_egfr("apixaban", "anticoagulant") == 25 and min_egfr("warfarin", "anticoagulant") == 0

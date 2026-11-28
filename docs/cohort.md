@@ -235,7 +235,11 @@ document records which happened. Codes never pass through the model.
   in the last 90 days, the "recently started medicine" that ReportTriage weighs. No medicine
   is taken below its eGFR limit (`[prescribing.min_egfr]`: metformin 30, SGLT2 inhibitors 20,
   spironolactone and eplerenone 30, apixaban 25, dabigatran 30, rivaroxaban 15), so atrial
-  fibrillation with advanced kidney disease is anticoagulated with warfarin. In heart failure
+  fibrillation with advanced kidney disease is anticoagulated with warfarin. The one
+  exception is deliberate: a quarter of the patients for whom an SGLT2 inhibitor is drawn
+  below its limit take it all the same (`[prescribing.below_limit]`), a handful in a cohort
+  of 2,000 and never on dialysis. This is seen in practice (the maintainer's observation
+  from the emergency department); how often is not known, so the share is a knob. In heart failure
   only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
   succinate, nebivolol), and not finerenone.
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
@@ -425,7 +429,7 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 | Condition | Class | 2025 | How it was reached |
 |---|---|---|---|
 | Type 2 diabetes | no glucose-lowering medicine | 16% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. |
-| | metformin | 68% | 1.14 million people in the last quarter of 2023 (PBS DUSC, semaglutide analysis, June 2024), about 86% of those supplied a diabetes medicine; supply up 7% by 2025, as was the number treated. Of the 84% treated that is 72%; set lower because metformin is also supplied for other reasons. |
+| | metformin | 68% | 1.14 million people in the last quarter of 2023 (PBS DUSC, semaglutide analysis, June 2024), about 86% of those supplied a diabetes medicine; supply up 7% by 2025, as was the number treated. Of the 84% treated that is 72%; set lower because metformin is also supplied for other reasons. Kept by the maintainer (2026-11-28) until better statistics exist: metformin use in general practice is falling slightly as semaglutide prescribing rises, often outside the PBS indication. |
 | | sulfonylurea | 14% | 0.24 million people (same source); supply flat. |
 | | DPP-4 inhibitor | 23% | 0.37 million people; supply up 1%. |
 | | SGLT2 inhibitor | 32% | 0.43 million people; supply up 37% by 2025. About a quarter of 2025 supply was on the heart failure and kidney disease listings (items first supplied when those began), and half of that was taken to be for people without diabetes. |
@@ -440,7 +444,7 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 | CKD (eGFR below 60) | ACE inhibitor or ARB | 60% | 55.3% in 2016 (Bezabhe 2020); 65.2% over 2011 to 2020 (Wallace 2025). |
 | | statin | 52% | 46.1% in 2016; 54.4% over 2011 to 2020 (same sources). |
 | | SGLT2 inhibitor | 16% | 4% in 2020–21, before the PBS listing for kidney disease (Neuen 2024); 18.5% of hospital patients with eGFR below 45 in 2024–25 (Wynter 2026). Built up from use in diabetes, the kidney disease listing and heart failure. |
-| Atrial fibrillation | anticoagulant | 60% | The maintainer's decision of 2026-11-28, from 52.0% in 2018. Continuing the 2009 to 2018 trend in a line gives 62%. |
+| Atrial fibrillation | anticoagulant | 60% | The maintainer's decision of 2026-11-28, from 52.0% in 2018, confirmed for 2025. Continuing the 2009 to 2018 trend in a line gives 62%. |
 | | beta blocker | 50% | Any rate or rhythm control fell from 72% to 60% over 2009 to 2018 while beta blockers rose (Bezabhe 2021). |
 | | digoxin | 10% | 29% in 2009 and 15% in 2018 (same source); prescriptions down a further 8% from 2021 to 2025. |
 | Heart failure | ACE inhibitor, ARB or sacubitril with valsartan | 70% | 40% on an ACE inhibitor and 32% on an ARB in general practice over 2013 to 2018 (SHAPE). Sacubitril with valsartan is a third of these: 21.7% of people on PBS heart failure medicines in April 2023, and supply up 35% since. |
@@ -458,8 +462,8 @@ doi:10.3390/jcm9030783, and 2021, doi:10.1111/imj.15514; Neuen et al. 2024,
 doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026, doi:10.34067/KID.0000001323; the SHAPE
 study, ESC Heart Fail 2021, doi:10.1002/ehf2.13661; BEACH SAND abstracts 236 and 238 (2015).
 
-Which drug of a class is drawn still follows the PBS financial year 2025–26, the latest
-complete one, which overlaps 2025 by half.
+Which drug of a class is drawn follows the PBS financial year 2025–26, the latest complete
+one, which overlaps 2025 by half; the maintainer accepted the overlap (2026-11-28).
 
 The other parameters (effect sizes, monitoring intervals) are in
 [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are

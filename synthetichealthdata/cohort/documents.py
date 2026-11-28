@@ -536,7 +536,12 @@ def _nephrology_letter(
             if "acei_arb" in taking
             else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
         ]
-        if "sglt2_inhibitor" in taking:
+        if "sglt2_inhibitor" in taking and egfr < 20:
+            recs.append(
+                "The SGLT2 inhibitor would not be started at this eGFR, but may continue "
+                "until dialysis if tolerated."
+            )
+        elif "sglt2_inhibitor" in taking:
             recs.append("Continue the SGLT2 inhibitor for kidney protection.")
         elif egfr >= 20:
             recs.append(
