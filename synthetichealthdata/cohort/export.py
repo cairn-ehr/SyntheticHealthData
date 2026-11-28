@@ -235,6 +235,9 @@ def write_cohort(
                 if calibration()
                 else []
             ),
+            "Diabetes management goal shares (HbA1c, lipids, albumin/creatinine ratio) the "
+            "cohort is tuned to are from Australian Bureau of Statistics, National Health "
+            "Measures Survey 2022-24, licensed under CC BY 4.0.",
             "Contains LOINC codes ("
             + ", ".join(sorted({*LOINC.values(), *(c for c, _ in REF_CODES.values())}))
             + "). LOINC is "
