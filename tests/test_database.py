@@ -66,7 +66,12 @@ def test_letter_messages_are_letters_hl7_byte_for_byte(written) -> None:  # type
     db = _open(out)
     rows = db.execute("SELECT hl7 FROM letter_message ORDER BY seq").fetchall()
     assert b"".join(r[0] for r in rows) == (out / "letters.hl7").read_bytes()
-    letters = {d.id for r in records for d in r.documents if d.kind == "specialist_letter"}
+    letters = {
+        d.id
+        for r in records
+        for d in r.documents
+        if d.kind in ("specialist_letter", "discharge_summary")
+    }
     assert letters
     assert {r[0] for r in db.execute("SELECT document_id FROM letter_message")} == letters
     feed = (out / "feed.hl7").read_text(encoding="utf-8")

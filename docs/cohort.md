@@ -21,7 +21,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 | File | Contents |
 |---|---|
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, oldest first, as a laboratory would send them (see below). |
-| `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
+| `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
 | `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
@@ -85,7 +85,7 @@ codes only. There are no priority bands.
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
-| `letter_message` | a specialist letter as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
+| `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
 `message.hl7` holds each message's bytes as sent, ending in its carriage return.
 Concatenating them in `seq` order gives `feed.hl7` byte for byte. A consumer reads results
@@ -136,6 +136,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
+| Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
 
 **Planted findings: the harder triage cases.** Imaging reports carry findings unrelated to
 why the study was asked for, drawn from `synthetichealthdata/data/imaging_findings.toml`,
@@ -163,15 +164,39 @@ or null. Neither says what band a report should have.
 
 Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
 text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
-Specialist letters are also sent as REF^I12, as a GP receives them through secure
-messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
+**Discharge summaries.** A patient has at most one hospital admission in the history, drawn
+at illustrative yearly rates from `[admissions]` in `cohort.toml`:
+
+| Admission | Who | What changes in the record |
+|---|---|---|
+| Acute decompensated heart failure (Cardiology) | heart failure | the first missing of a loop diuretic, an SGLT2 inhibitor (eGFR 20 or above) and an MRA (eGFR 30 or above) starts at discharge |
+| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin and SGLT2 inhibitor are withheld from admission, and never restarted in the record |
+| Community-acquired pneumonia (General Medicine) | 65 and over | none; a short antibiotic course is listed on discharge |
+
+The medicine changes are in the record, so later results, notes and letters follow them:
+the GP's results after an AKI are those of a patient off their ACE inhibitor, and the
+summary's "NEW" medicine is in every later medicine list. The GP collects electrolytes 5 to
+10 days after discharge ("after hospital discharge"). The summary's own hospital results
+(NT-proBNP, admission and discharge creatinine, CRP) are in its text and facts only, not in
+the feed.
+
+The summary is written by a resident medical officer for the consultant, as in an Australian
+public hospital. Its **GP actions** (repeat EUC within a week; recommence the withheld
+medicines once creatinine is back to baseline; repeat chest X-ray in 6 weeks) are the
+triage-relevant part, and about 30% of them are **buried**: stated in the clinical course
+only, while the follow-up section asks for no more than a GP review. The facts give the
+admission, the medicine changes, the hospital results and each GP action with its
+`placement` (`follow_up` or `course_only`). No band is generated.
+
+Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them
+through secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
 with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
 one for the GP (`IR`), each with a Medicare provider number, PID, and an OBR group with the
-whole letter as one FT OBX coded LOINC 11488-4. They are never in `feed.hl7` or the `message`
+whole document as one FT OBX coded LOINC 11488-4 (letter) or 18842-5 (discharge summary). They are never in `feed.hl7` or the `message`
 table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
 letter as a rejected message. For the same reason `letters.hl7` is not written by default:
-the survey and the worker read every file in the directory they are given. Progress notes stay in `documents.jsonl` and `documents/`: they are
-written in the practice, not received.
+the survey and the worker read every file in the directory they are given. Progress notes
+stay in `documents.jsonl` and `documents/`: they are written in the practice, not received.
 
 The letter message has not yet been checked against the ADRM's simplified REF profile,
 whose text could not be read when it was written. The segments and their order follow the
@@ -338,9 +363,12 @@ ReportTriage repository):
     because no current LOINC term can be relied on for it.
   - uACR in mg/mmol uses the generic ratio term 32294-1.
 - **Few document types so far.** There is one progress note per patient, and imaging and
-  letters only for CKD, heart failure and poorly controlled diabetes. There are no discharge
-  summaries. Planted findings are in renal ultrasounds and echocardiograms only.
+  letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
+  in renal ultrasounds and echocardiograms only.
+- **At most one admission per patient, from three causes.** Admission rates and lengths of
+  stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
 - **Letters as REF^I12 are not checked against the ADRM's simplified REF profile** (see
   Documents).
-- **Medicines are never stopped, and conditions never develop during the history.**
+- **Medicines change only at an admission, and conditions never develop during the
+  history.**
 - **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

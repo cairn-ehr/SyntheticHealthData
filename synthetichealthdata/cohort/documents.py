@@ -590,6 +590,15 @@ def documents_for(
             )
         )
 
+    # A discharge summary for each hospital admission, on the day of discharge.
+    from synthetichealthdata.cohort.discharge import discharge_summary
+
+    for n, admission in enumerate(record.admissions, 1):
+        if admission.discharged < as_of:
+            docs.append(
+                discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
+            )
+
     # The GP's chronic condition review after the latest routine results.
     routine = [e for e in record.episodes if "routine monitoring" in e.reasons]
     review_day = after(routine[-1], 3, 10) if routine else None

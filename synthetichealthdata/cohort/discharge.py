@@ -1,0 +1,284 @@
+"""Discharge summaries: a hospital's account of an admission, sent to the GP.
+
+Written in the shape of an Australian public hospital discharge summary, by a resident
+medical officer on behalf of the admitting consultant: diagnoses, presenting complaint,
+clinical course, investigations, medicines on discharge with what changed, and follow-up.
+The admission and its medicine changes are in the record (simulate._admit); this module
+only describes them, so the summary can never disagree with what the GP's results show
+afterwards.
+
+GP actions are the triage-relevant part. Some are buried: stated in the clinical course
+only, while the follow-up section asks for nothing more than a GP review. The facts record
+each action and where it was placed. The clinical wording is illustrative, not guidance.
+"""
+
+from __future__ import annotations
+
+import random
+from datetime import timedelta
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from synthetichealthdata.cohort.documents import (
+    Context,
+    _day,
+    _listed,
+    _moment,
+    _person,
+    medicine_line,
+)
+from synthetichealthdata.cohort.model import Admission, Document
+
+DIAGNOSES = {
+    "heart_failure": "Acute decompensated heart failure",
+    "acute_kidney_injury": "Acute kidney injury (prerenal), secondary to dehydration from "
+    "gastroenteritis",
+    "pneumonia": "Community-acquired pneumonia, {side} lower lobe",
+}
+UNITS = {
+    "heart_failure": "Cardiology",
+    "acute_kidney_injury": "General Medicine",
+    "pneumonia": "General Medicine",
+}
+SHORT_COURSE = "amoxicillin 875 mg with clavulanic acid 125 mg twice daily"
+
+
+def _names(drugs: list[str]) -> str:
+    if len(drugs) <= 1:
+        return "".join(drugs)
+    return ", ".join(drugs[:-1]) + " and " + drugs[-1]
+
+
+def discharge_summary(
+    ctx: Context, admission: Admission, rng: random.Random, zone: ZoneInfo, number: int
+) -> Document:
+    """The discharge summary of `admission`; `ctx` is the record on the discharge day."""
+    from synthetichealthdata.cohort.simulate import parameters
+
+    record, a = ctx.record, admission
+    p = record.person
+    hospital = f"Synthetic General Hospital {p.state}"
+    unit = UNITS[a.reason]
+    rmo, consultant = _person(rng, hospital), _person(rng, hospital)
+    stay = (a.discharged - a.admitted).days
+    before = Context(record, a.admitted)
+    latest = before.results().get("creatinine")
+    baseline_creatinine = round(latest[0].value) if latest else 90
+    side = rng.choice(("left", "right"))
+    diagnosis = DIAGNOSES[a.reason].format(side=side)
+
+    started = [
+        m for m in record.medications if m.drug_class in a.started and m.started == a.discharged
+    ]
+    withheld = [
+        m for m in record.medications if m.drug_class in a.withheld and m.stopped == a.admitted
+    ]
+    course: list[str] = []
+    investigations: list[str] = []
+    actions: list[dict[str, Any]] = []
+    results: dict[str, Any] = {}
+    extra_medicines: list[str] = []
+
+    def action(key: str, text: str, term: str, within_days: int | None) -> None:
+        actions.append({"key": key, "action": text, "term": term, "within_days": within_days})
+
+    if a.reason == "heart_failure":
+        days, gain = rng.randint(3, 10), round(rng.uniform(2, 6), 1)
+        weight_in = round(rng.uniform(65, 115), 1)
+        weight_out = round(weight_in - gain - rng.uniform(0, 1.5), 1)
+        bnp = round(rng.uniform(2500, 15000), -2)
+        cr_in = round(baseline_creatinine * rng.uniform(1.05, 1.3))
+        cr_out = round(baseline_creatinine * rng.uniform(1.0, 1.2))
+        k_in = round(rng.uniform(3.6, 5.2), 1)
+        presenting = (
+            f"{days} days of increasing exertional breathlessness, orthopnoea and ankle "
+            f"swelling, with weight gain of about {gain} kg."
+        )
+        course.append(
+            "Treated with intravenous furosemide, with a good diuresis. Weight fell from "
+            f"{weight_in} kg on admission to {weight_out} kg at discharge. Breathlessness "
+            "settled, and the patient was mobilising independently on room air at discharge."
+        )
+        if started:
+            course.append(f"{started[0].drug.capitalize()} was started for heart failure.")
+            action(
+                "repeat_euc",
+                f"Please repeat EUC within 1 week, as {started[0].drug} was started.",
+                "repeat EUC",
+                7,
+            )
+        else:
+            action("repeat_euc", "Please repeat EUC within 1 week after diuresis.", "repeat EUC", 7)
+        investigations += [
+            f"NT-proBNP {bnp:g} ng/L.",
+            "Chest X-ray: cardiomegaly with pulmonary venous congestion and small bilateral "
+            "pleural effusions.",
+            f"Creatinine {cr_in} umol/L and potassium {k_in} mmol/L on admission; creatinine "
+            f"{cr_out} umol/L at discharge.",
+        ]
+        results = {
+            "nt_probnp_ng_l": bnp,
+            "weight_kg": [weight_in, weight_out],
+            "creatinine_umol_l": [cr_in, cr_out],
+            "potassium_mmol_l": k_in,
+        }
+    elif a.reason == "acute_kidney_injury":
+        peak = round(baseline_creatinine * rng.uniform(2.0, 3.0))
+        out = round(baseline_creatinine * rng.uniform(1.2, 1.5))
+        k_in = round(rng.uniform(4.8, 5.9) if withheld else rng.uniform(3.6, 5.0), 1)
+        presenting = (
+            f"{rng.randint(2, 4)} days of vomiting and diarrhoea, with reduced oral intake and "
+            "light-headedness on standing."
+        )
+        course.append("Treated with intravenous fluids.")
+        if withheld:
+            names = _names([m.drug for m in withheld])
+            verb = "was" if len(withheld) == 1 else "were"
+            course.append(f"{names[0].upper() + names[1:]} {verb} withheld on admission.")
+        course.append(
+            f"Creatinine improved from {peak} to {out} umol/L (baseline {baseline_creatinine} "
+            "umol/L). Diarrhoea settled, and the patient was eating and drinking normally at "
+            "discharge."
+        )
+        action(
+            "repeat_euc",
+            "Please repeat EUC within 1 week to confirm kidney function is recovering.",
+            "repeat EUC",
+            7,
+        )
+        if withheld:
+            action(
+                "recommence_withheld",
+                f"Please recommence {_names([m.drug for m in withheld])} once creatinine is "
+                "back to baseline.",
+                "recommence",
+                None,
+            )
+        investigations += [
+            f"Creatinine {peak} umol/L on admission (baseline {baseline_creatinine} umol/L), "
+            f"{out} umol/L at discharge.",
+            f"Potassium {k_in} mmol/L on admission.",
+            "Faecal culture and PCR: no pathogens detected.",
+        ]
+        results = {
+            "creatinine_umol_l": [peak, out],
+            "baseline_creatinine_umol_l": baseline_creatinine,
+            "potassium_mmol_l": k_in,
+        }
+    else:
+        crp, wcc = round(rng.uniform(80, 280)), round(rng.uniform(11, 19), 1)
+        curb65 = 1 + rng.randint(0, 2)
+        presenting = (
+            f"{rng.randint(2, 6)} days of fever, productive cough and {side}-sided pleuritic "
+            "chest pain."
+        )
+        course.append(
+            "Treated with intravenous benzylpenicillin and oral doxycycline, stepped down to "
+            "oral amoxicillin with clavulanic acid once afebrile. Oxygen was weaned to room air."
+        )
+        if stay < 7:
+            last_dose = a.discharged + timedelta(days=7 - stay)
+            extra_medicines.append(
+                f"{SHORT_COURSE}, to complete 7 days in total (last dose {_day(last_dose)}) "
+                "[NEW, short course]"
+            )
+        else:
+            course.append("The 7-day course of antibiotics was completed in hospital.")
+        action(
+            "repeat_chest_xray",
+            "Please arrange a repeat chest X-ray in 6 weeks to confirm resolution.",
+            "repeat chest X-ray",
+            42,
+        )
+        investigations += [
+            f"Chest X-ray: {side} lower lobe consolidation.",
+            f"CRP {crp} mg/L, white cell count {wcc} x10^9/L. CURB-65 score {curb65}.",
+            "Blood cultures: no growth at 5 days.",
+        ]
+        results = {"crp_mg_l": crp, "white_cell_count": wcc, "curb65": curb65}
+
+    buried_share = parameters()["admissions"]["buried_share"]
+    weights = ", with daily weights" if a.reason == "heart_failure" else ""
+    follow_up = [f"GP review within 1 week of discharge{weights}."]
+    for x in actions:
+        x["placement"] = "course_only" if rng.random() < buried_share else "follow_up"
+        (course if x["placement"] == "course_only" else follow_up).append(x["action"])
+    if a.reason == "heart_failure":
+        follow_up.append("Cardiology outpatient review in 6 weeks.")
+
+    new_classes = {m.drug_class for m in started}
+    discharge_medicines = [
+        medicine_line(m.drug, m.drug_class) + (" [NEW]" if m.drug_class in new_classes else "")
+        for m in record.taking(a.discharged)
+    ] + extra_medicines
+    changes = [f"NEW: {m.drug}, for heart failure." for m in started] + [
+        f"WITHHELD: {m.drug}, during acute kidney injury." for m in withheld
+    ]
+    problems = [
+        x for x in before.problems() if not (a.reason == "heart_failure" and x.startswith("Heart"))
+    ]
+    text = "\n".join(
+        [
+            f"{hospital.upper()}",
+            "DISCHARGE SUMMARY",
+            f"Patient: {p.given} {p.family}, DOB {_day(p.birth_date)}",
+            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
+            f"Length of stay: {stay} days",
+            f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",
+            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
+            "",
+            f"Principal diagnosis: {diagnosis}",
+            "Comorbidities:",
+            *_listed(problems, "nil"),
+            "",
+            f"Presenting complaint: {presenting}",
+            "",
+            "Clinical course:",
+            " ".join(course),
+            "",
+            "Investigations:",
+            *_listed(investigations, "nil"),
+            "",
+            "Medications on discharge:",
+            *_listed(discharge_medicines, "nil regular"),
+            "Medication changes:",
+            *_listed(changes, "no changes to regular medicines"),
+            "",
+            "Follow-up:",
+            *_listed(follow_up, "nil"),
+            "",
+            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
+            f"{consultant.family}, {unit}",
+        ]
+    )
+    return Document(
+        id=f"{p.id}-DS-{number}",
+        kind="discharge_summary",
+        written=_moment(rng, a.discharged, zone),
+        author=rmo,
+        recipient=record.gp,
+        specialty=unit,
+        title="Discharge summary",
+        text=text,
+        facts={
+            "admission": {
+                "reason": a.reason,
+                "diagnosis": diagnosis,
+                "hospital": hospital,
+                "unit": unit,
+                "admitted": a.admitted.isoformat(),
+                "discharged": a.discharged.isoformat(),
+                "length_of_stay_days": stay,
+            },
+            "problems": problems,
+            "medications": discharge_medicines,
+            "medication_changes": [
+                {"drug": m.drug, "drug_class": m.drug_class, "change": "started"} for m in started
+            ]
+            + [
+                {"drug": m.drug, "drug_class": m.drug_class, "change": "withheld"} for m in withheld
+            ],
+            "hospital_results": results,
+            "gp_actions": actions,
+        },
+    )
