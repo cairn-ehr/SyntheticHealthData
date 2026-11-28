@@ -317,9 +317,9 @@ states and territories gives up to eight queues. To look at the screen without a
   take ORU^R01 only, and would count every one as a rejected message. Progress notes are in
   `documents.jsonl` and `documents/` only.
 - **HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the term in the RCPA SPIA
-  reference set. ReportTriage's LOINC package lists HbA1c in per cent only, so its HbA1c
-  rule reads the per cent result (4548-4) and the mmol/mol result is passed over until
-  59261-8 is added there.
+  reference set, beside the per cent result (4548-4). ReportTriage reads both from its pull
+  request 84 on, and judges the pair as one result; an older one reads the per cent result
+  only.
 
 ### 4.5 Expected bands
 

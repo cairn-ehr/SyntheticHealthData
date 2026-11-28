@@ -257,15 +257,18 @@ document records which happened. Codes never pass through the model.
     diuretics.
   - Sodium falls with thiazides.
   - Haemoglobin falls with CKD stage.
-  - INR runs at about 2.5 on warfarin. The request says warfarin, so the report prints no
-    reference interval and flags only a critical result (8.0 or more): the interval of
-    people not anticoagulated (0.9–1.3) would flag every such patient high.
+  - INR runs at about 2.5 on warfarin. The report prints no reference interval and flags
+    only a critical result (8.0 or more). The interval of people not anticoagulated
+    (0.9–1.3) does not apply, and laboratories often do not have the indication for
+    warfarin, so they cannot give a therapeutic range and do not flag against one (the
+    maintainer, 2026-11-28).
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
     Its usual level and its reference interval rise with age and differ by sex, as the AACB
     recommends (men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0,
     3.5–8.0, 4.0–9.0).
   - Sodium and potassium are flagged critical (`LL`, `HH`) at the RCPA-AACB alert
-    thresholds: sodium below 120 or above 155, potassium below 2.8 or above 6.2 mmol/L.
+    thresholds (a draft of August 2025, accepted by the maintainer on 2026-11-28): sodium
+    below 120 or above 155, potassium below 2.8 or above 6.2 mmol/L.
     ReportTriage's own limits differ (potassium 2.5 and 6.5), so a laboratory's critical
     flag and its band need not agree. No result in a typical cohort is that extreme.
   - HbA1c in diabetes starts from an untreated level and falls with each glucose-lowering
@@ -509,11 +512,11 @@ ReportTriage repository):
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **ReportTriage does not yet map HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the
-  term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28, CSIRO
-  Ontoserver, LOINC 2.83). ReportTriage's LOINC package lists HbA1c in per cent only
-  (4548-4, 17856-6), so it reads the per cent result and passes over the other. uACR in
-  mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
+- **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
+  59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
+  CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
+  both units once, from its pull request 84; before it, only the per cent result is read.
+  uACR in mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
@@ -526,7 +529,8 @@ ReportTriage repository):
   Sampson-NIH one by one (Alfred Health from May 2024, Sonic's Hobart Pathology announced
   it in 2024); there is no national recommendation. Sampson lowers the share of diabetic
   patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
-  explain the gap to NHMS's 29%.
+  explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
+  either (2026-11-28).
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.
