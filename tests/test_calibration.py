@@ -192,7 +192,12 @@ def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:
 
 def test_committed_medicine_calibration_drives_prescribing() -> None:
     from synthetichealthdata.cohort.export import medicine_provenance
-    from synthetichealthdata.cohort.simulate import CohortSpec, calibration_medicines, draw_cohort
+    from synthetichealthdata.cohort.simulate import (
+        CohortSpec,
+        calibration_medicines,
+        draw_cohort,
+        parameters,
+    )
 
     meds = calibration_medicines()
     assert {"acei_arb", "statin", "anticoagulant", "sglt2_inhibitor"} <= set(meds)
@@ -203,7 +208,15 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
     cohort = draw_cohort(CohortSpec(seed=5, patients=120))
     drawn = [m for r in cohort for m in r.medications]
     assert drawn
+    added = {
+        drug
+        for classes in parameters()["prescribing"]["added"].values()
+        for drugs in classes.values()
+        for drug in drugs
+    }
     for m in drawn:
+        if m.drug in added:  # drawn only with a condition, at a share cohort.toml gives
+            continue
         assert m.drug in meds[m.drug_class]["drugs"]
         assert m.pbs_code == meds[m.drug_class]["items"][m.drug]["code"]
 

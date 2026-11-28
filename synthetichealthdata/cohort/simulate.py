@@ -7,6 +7,7 @@ stream of its own, so changing the size of a cohort never changes the patients a
 from __future__ import annotations
 
 import hashlib
+import math
 import random
 import sqlite3
 import tomllib
@@ -258,25 +259,55 @@ def _medicines(
     as_of: date,
     history_start: date,
     egfr_now: float,
+    untreated_hba1c: float | None = None,
 ) -> tuple[MedicationEntry, ...]:
     """The medicines each condition is treated with.
 
+    Each class is drawn on its own, so some patients take nothing for a condition. A
+    condition may have classes that are commoner the worse it is ([treatment_intensity]:
+    second-line glucose-lowering medicines by `untreated_hba1c`, and none at all for the
+    mildest diabetes). Two classes that are not used together ([prescribing.not_together])
+    are never both drawn.
+
     `egfr_now` is the kidney function at the end of the history, its lowest: a medicine is
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
-    metformin, an SGLT2 inhibitor or a direct oral anticoagulant below its limit.
+    metformin or a direct oral anticoagulant below its limit. The exception is a class in
+    [prescribing.below_limit]: a share of patients take an SGLT2 inhibitor below its limit.
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
     conditions = {c for c, present in has.items() if present}
+    apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
     for condition, classes in p["treatment"].items():
         if not has.get(condition):
             continue
+        graded = p.get("treatment_intensity", {}).get(condition, {})
+        factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
         for drug_class, probability in classes.items():
-            if drug_class in chosen or rng.random() >= probability:
+            if drug_class in chosen:
+                continue
+            if any(drug_class in pair and pair & set(chosen) for pair in apart):
+                continue
+            if untreated_hba1c is not None and drug_class in graded.get("classes", ()):
+                probability = min(0.95, probability * factor)
+            if (
+                untreated_hba1c is not None
+                and untreated_hba1c < graded.get("diet_alone_below", 0)
+                and drug_class in (*graded.get("classes", ()), *graded.get("first_line", ()))
+            ):
+                continue  # mild enough to be managed without a glucose-lowering medicine
+            if rng.random() >= probability:
                 continue
             found = _choose_drug(rng, drug_class, conditions, egfr_now)
             if found is None:
-                continue
+                # Below its eGFR limit. A share take it all the same ([prescribing.below_limit]),
+                # as happens in practice, but nobody on dialysis.
+                despite = p["prescribing"].get("below_limit", {}).get(drug_class, 0.0)
+                if has.get("haemodialysis") or rng.random() >= despite:
+                    continue
+                found = _choose_drug(rng, drug_class, conditions)
+                if found is None:
+                    continue
             drug, pbs_code = found
             if rng.random() < p["prescribing"]["recent_start"]:
                 started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
@@ -295,6 +326,39 @@ def min_egfr(drug: str, drug_class: str) -> float:
     return float(limits.get(drug, limits.get(drug_class, 0.0)))
 
 
+@cache
+def _excess_scale() -> tuple[float, float, float]:
+    """(floor, cap, mean) of how far an untreated diabetic HbA1c lies above the floor of its
+    range, capped: the mean is taken over the distribution the cohort draws it from
+    (cohort.toml's [hba1c]), by numerical integration."""
+    cfg = parameters()["hba1c"]
+    mean, sd = float(cfg["untreated_mean"]), float(cfg["untreated_sd"])
+    low, high = (float(x) for x in cfg["untreated_range"])
+    step, steps = 0.001, 12000
+
+    def expected(cap: float) -> float:
+        total = weight = 0.0
+        for i in range(steps + 1):
+            z = -6.0 + i * step
+            density = math.exp(-0.5 * z * z)
+            h = min(high, max(low, mean + sd * z))
+            total += min(cap, h - low) * density
+            weight += density
+        return total / weight
+
+    ratio = float(parameters()["treatment_intensity"]["type_2_diabetes"].get("cap", 2.5))
+    cap = ratio * expected(math.inf)
+    return low, cap, expected(cap)
+
+
+def intensity(untreated_hba1c: float) -> float:
+    """How much commoner than average a second-line glucose-lowering medicine is at this
+    untreated HbA1c: proportional to its distance above the bottom of the range, with a mean
+    of 1 across diabetic patients, so each class keeps its overall share."""
+    low, cap, mean = _excess_scale()
+    return min(cap, max(0.0, untreated_hba1c - low)) / mean
+
+
 def _choose_drug(
     rng: random.Random,
     drug_class: str,
@@ -304,9 +368,10 @@ def _choose_drug(
     """A drug of the class, by PBS dispensing shares where calibrated, and its PBS item.
 
     A condition can narrow the class to the drugs indicated for it ([prescribing.indicated]:
-    only some beta blockers are for heart failure), and `egfr` rules out the drugs whose
-    limit it is below. None if no drug of the class is left. One draw is always taken from
-    `rng`, so a rule never shifts the draws that follow.
+    only some beta blockers are for heart failure), or add a drug used only with it
+    ([prescribing.added]: sacubitril with valsartan in heart failure, at the share given),
+    and `egfr` rules out the drugs whose limit it is below. None if no drug of the class is
+    left. One draw is always taken from `rng`, so a rule never shifts the draws that follow.
     """
     calibrated = calibration_medicines().get(drug_class)
     options = dict(
@@ -316,6 +381,11 @@ def _choose_drug(
         if condition in conditions and drug_class in classes:
             narrowed = {d: w for d, w in options.items() if d in classes[drug_class]}
             options = narrowed or options
+    for condition, classes in parameters()["prescribing"].get("added", {}).items():
+        if condition in conditions and drug_class in classes:
+            extra = {d: float(w) for d, w in classes[drug_class].items()}
+            scale = (1 - sum(extra.values())) / sum(options.values())
+            options = {d: w * scale for d, w in options.items()} | extra
     u = rng.random()
     if egfr is not None:
         options = {d: w for d, w in options.items() if egfr >= min_egfr(d, drug_class)}
@@ -604,7 +674,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     baseline = replace(baseline, chemistry=chemistry)
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
-    medications = _medicines(rng, has, onsets, spec.as_of, history_start, egfr_now)
+    medications = _medicines(
+        rng,
+        has,
+        onsets,
+        spec.as_of,
+        history_start,
+        egfr_now,
+        chemistry.hba1c if has.get("type_2_diabetes") else None,
+    )
     record = PatientRecord(
         person=person,
         gp=gp,

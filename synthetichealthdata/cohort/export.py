@@ -241,6 +241,9 @@ def write_cohort(
             "current and future prevalence of atrial fibrillation in the Australian adult "
             "population, Med J Aust 2015;202(1):32-35 (Box 1). Anticoagulation share in AF from "
             "Bezabhe WM et al., Front Pharmacol 2021;12:586370, licensed under CC BY 4.0.",
+            "Treatment shares are estimates for 2025 from PBS utilisation reports, the ABS "
+            "National Health Survey 2022 and published Australian studies, carried forward by "
+            "PBS Date of Supply data (docs/cohort.md, Treatment in 2025).",
             "CKD review intervals follow the clinical action plans of Kidney Health Australia, "
             "Chronic Kidney Disease (CKD) Management in Primary Care, 5th edition, 2024.",
             "Diabetes management goal shares (HbA1c, lipids, albumin/creatinine ratio) the "

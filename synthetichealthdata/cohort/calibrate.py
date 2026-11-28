@@ -11,8 +11,9 @@ result is written to synthetichealthdata/data/cohort_calibration.toml, with the 
 and columns behind every number. ABS material is CC BY 4.0, so the file may be committed.
 
 Which survey measures each condition is a choice made here and stated in the file:
-- diagnosed conditions (hypertension, diabetes, high cholesterol, heart failure) use the
-  National Health Survey 2022, self-reported, which is what a GP record holds;
+- diagnosed conditions (hypertension, type 2 diabetes, high cholesterol, heart failure) use
+  the National Health Survey 2022, self-reported, which is what a GP record holds. Diabetes
+  is the survey's "Type 2" row: type 1 and diabetes of unknown type are not modelled;
 - CKD uses the National Health Measures Survey 2022-24, measured eGFR < 60, because CKD in
   the cohort is defined by eGFR and self-report misses most of it.
 Atrial fibrillation is in neither table on its own and stays illustrative.
@@ -97,8 +98,8 @@ MEASURES = (
         "type_2_diabetes",
         "abs-nhs-2022",
         "NHSDC03.xlsx",
-        "self-reported diabetes mellitus (type 1, type 2 and type unknown together)",
-        "Total diabetes mellitus(c)",
+        "self-reported type 2 diabetes mellitus",
+        "Type 2",
         None,
         ALL_AGES,
         NHS_COLUMNS,

@@ -36,7 +36,16 @@ SIG = {
     "warfarin": "as directed by INR",
     "metoprolol tartrate": "twice daily",
     "carvedilol": "twice daily",
+    "vildagliptin": "twice daily",
+    # Not in the PBS drug shares (drawn only in heart failure), so its strength is given here.
+    "sacubitril + valsartan": "49 mg/51 mg twice daily",
 }
+INJECTED = {
+    "glp1_ra": "subcutaneously once weekly",
+    "insulin": "subcutaneously as directed",
+}
+"""Injected classes are written without a strength: the PBS item gives the pen's content, not
+a dose (semaglutide "4 mg in 3 mL"), and an insulin dose is the patient's own."""
 EXTENDED_RELEASE_SIG = {"metformin": "daily with the evening meal"}
 """Dosing when the PBS item is an extended-release form (metformin XR is taken once a day)."""
 CONDITION_NAMES = {
@@ -112,6 +121,8 @@ def medicine_line(drug: str, drug_class: str) -> str:
     from synthetichealthdata.cohort.simulate import calibration_medicines
 
     item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
+    if drug_class in INJECTED:
+        return f"{drug} {INJECTED[drug_class]}"
     strength, sig = "", SIG.get(drug, "daily")
     if item:
         found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b", item["form"])
@@ -525,7 +536,12 @@ def _nephrology_letter(
             if "acei_arb" in taking
             else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
         ]
-        if "sglt2_inhibitor" in taking:
+        if "sglt2_inhibitor" in taking and egfr < 20:
+            recs.append(
+                "The SGLT2 inhibitor would not be started at this eGFR, but may continue "
+                "until dialysis if tolerated."
+            )
+        elif "sglt2_inhibitor" in taking:
             recs.append("Continue the SGLT2 inhibitor for kidney protection.")
         elif egfr >= 20:
             recs.append(
