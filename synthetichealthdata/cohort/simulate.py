@@ -587,6 +587,7 @@ def _episodes(
     rng = stream(seed, "tests", record.person.id)
     zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
     effects = parameters()["effects"]
+    laboratory = parameters().get("laboratory")
     out = []
     for n, (day, panel_codes, reasons) in enumerate(
         _collection_times(
@@ -601,7 +602,9 @@ def _episodes(
         panels = []
         for code in panel_codes:
             title, section, analytes = PANELS[code]
-            results = measure(record, baseline, history_start, day, analytes, effects, rng)
+            results = measure(
+                record, baseline, history_start, day, analytes, effects, rng, laboratory
+            )
             specimen = "Urine" if code == "ACR" else "Blood"
             panels.append(
                 Panel(code=code, title=title, section=section, results=results, specimen=specimen)

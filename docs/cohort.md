@@ -257,8 +257,20 @@ document records which happened. Codes never pass through the model.
     diuretics.
   - Sodium falls with thiazides.
   - Haemoglobin falls with CKD stage.
-  - INR runs at about 2.5 on warfarin.
+  - INR runs at about 2.5 on warfarin. The report prints no reference interval and flags
+    only a critical result (8.0 or more). The interval of people not anticoagulated
+    (0.9–1.3) does not apply, and laboratories often do not have the indication for
+    warfarin, so they cannot give a therapeutic range and do not flag against one (the
+    maintainer, 2026-11-28).
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
+    Its usual level and its reference interval rise with age and differ by sex, as the AACB
+    recommends (men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0,
+    3.5–8.0, 4.0–9.0).
+  - Sodium and potassium are flagged critical (`LL`, `HH`) at the RCPA-AACB alert
+    thresholds (a draft of August 2025, accepted by the maintainer on 2026-11-28): sodium
+    below 120 or above 155, potassium below 2.8 or above 6.2 mmol/L.
+    ReportTriage's own limits differ (potassium 2.5 and 6.5), so a laboratory's critical
+    flag and its band need not agree. No result in a typical cohort is that extreme.
   - HbA1c in diabetes starts from an untreated level and falls with each glucose-lowering
     class taken (`[effects.hba1c]`: 6 mmol/mol for a DPP-4 or SGLT2 inhibitor, 8 for
     metformin or a sulfonylurea, 12 for a GLP-1 receptor agonist, 14 for insulin, which is
@@ -271,7 +283,9 @@ document records which happened. Codes never pass through the model.
     by the IFCC-NGSP master equation.
   - Lipids: statins lower LDL by about 45% and triglycerides a little. LDL is calculated
     by Friedewald, so the four lipid results always agree. Above a triglyceride of 4.5
-    mmol/L the equation is invalid and no LDL is reported. Results are flagged at the AACB's
+    mmol/L the equation is invalid and no LDL is reported. `[laboratory] ldl_equation =
+    "sampson"` in `cohort.toml` reports by the Sampson-NIH equation instead, to a
+    triglyceride of 9.0. Results are flagged at the AACB's
     harmonised decision limits (2018).
   - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
     triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
@@ -498,17 +512,25 @@ ReportTriage repository):
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **HbA1c in mmol/mol is still sent under the laboratory's own code (`HBA1CIFCC`).** The
-  check against RCPA SPIA is done (2026-11-28, CSIRO Ontoserver, LOINC 2.83): LOINC 59261-8 is
-  active, in mmol/mol and in the SPIA chemical pathology reference set, and is the code to
-  move to once ReportTriage's terminology maps it. uACR in mg/mmol is 32294-1, the only
-  albumin/creatinine term in the SPIA set.
-- **Reference intervals are partly illustrative.** ALP, ALT, AST, GGT, sodium, potassium and
-  creatinine follow the Australasian harmonised intervals. Urea is not age- and sex-specific
-  as the AACB recommends, and the critical limits (potassium 2.5 and 6.5, sodium 120 and 160)
-  are ReportTriage's, not the RCPA-AACB draft alert thresholds (2.8 and 6.2; 120 and 155).
-- **Which LDL equation.** Australian laboratories are moving from Friedewald to Sampson-NIH
-  one by one (Alfred Health, Sonic's Hobart Pathology); there is no national recommendation.
+- **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
+  59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
+  CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
+  both units once, from its pull request 84; before it, only the per cent result is read.
+  uACR in mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
+- **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
+  potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
+  AACB-recommended intervals. Haematology has no national intervals: the cohort's
+  (lymphocytes 1.0–4.0, platelets 150–400, neutrophils 2.0–7.5) are common ones, and NSW
+  Health Pathology's differ (1.5–4.0, 150–450, 1.7–7.0). Albumin (35–50) has none either.
+  Critical limits for haemoglobin, white cells, platelets and INR are the laboratory's own;
+  no national ones were found. An eGFR above 90 is sent as `>90`; some laboratories write
+  `≥90`.
+- **Friedewald is the default LDL equation.** Australian laboratories are moving to
+  Sampson-NIH one by one (Alfred Health from May 2024, Sonic's Hobart Pathology announced
+  it in 2024); there is no national recommendation. Sampson lowers the share of diabetic
+  patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
+  explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
+  either (2026-11-28).
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.
