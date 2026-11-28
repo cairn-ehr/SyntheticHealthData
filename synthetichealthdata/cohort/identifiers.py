@@ -7,6 +7,7 @@ person: these numbers must only ever appear beside a SYNTHETIC marker.
 
 from __future__ import annotations
 
+import hashlib
 import random
 import uuid
 
@@ -44,6 +45,17 @@ def ihi(rng: random.Random) -> str:
 def hpii(rng: random.Random) -> str:
     """A 16-digit HPI-I for a clinician."""
     return _luhn_complete(HPII_PREFIX + "".join(rng.choice("0123456789") for _ in range(9)))
+
+
+def hpio_for(name: str) -> str:
+    """The 16-digit HPI-O of an organisation, always the same for the same name.
+
+    An organisation (a practice, a laboratory, a hospital) is known in the cohort by its
+    name alone, so its identifier is derived from the name: every message and table that
+    names it carries the same number, with nothing to keep in step.
+    """
+    number = int.from_bytes(hashlib.sha256(name.encode("utf-8")).digest()[:8], "big") % 10**9
+    return _luhn_complete(f"{HPIO_PREFIX}{number:09d}")
 
 
 def medicare_check(first_eight: str) -> str:

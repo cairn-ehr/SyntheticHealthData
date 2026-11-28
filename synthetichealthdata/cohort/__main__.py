@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.hl7 import PROFILES
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
 
@@ -41,6 +42,13 @@ def main(argv: list[str] | None = None) -> int:
         "letters.hl7 (they are always in cohort.sqlite); keep that file away from a laboratory "
         "reader, which rejects them",
     )
+    p.add_argument(
+        "--hl7-profile",
+        choices=PROFILES,
+        default="compatible",
+        help="'strict' follows the ADRM where the default does not: no NTE, a display segment "
+        "in every result group, SNOMED CT-AU document types in letters (docs/cohort.md)",
+    )
     args = p.parse_args(argv)
     spec = CohortSpec(
         seed=args.seed,
@@ -59,7 +67,9 @@ def main(argv: list[str] | None = None) -> int:
         records = [
             replace(r, documents=tuple(narrate(d, rewrite) for d in r.documents)) for r in records
         ]
-    manifest = write_cohort(records, spec, args.out, letters_hl7=args.letters_hl7)
+    manifest = write_cohort(
+        records, spec, args.out, letters_hl7=args.letters_hl7, hl7_profile=args.hl7_profile
+    )
     print(
         f"{manifest['patients']} patients, {manifest['collections']} collections, "
         f"{manifest['reports']} reports, {sum(manifest['documents'].values())} documents "

@@ -29,13 +29,19 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 
 ### `feed.hl7`
 
-Messages follow the HL7 Australia localisation (ADRM), which this project implements but does not reproduce:
-- MSH-12 carries the AUS profile; the receiving practice is the receiving facility (MSH-6).
+Messages follow the HL7 Australia localisation (ADRM 2021.1), which this project implements
+but does not reproduce:
+- MSH-12 carries the AUS profile and MSH-21 the standard's id (`HL7AUSD-STD-OO-ADRM-2021.1`).
+- The laboratory is the sending facility (MSH-4) and the practice the receiving facility
+  (MSH-6), each as its name and HPI-O: `Name^1.2.36.1.2001.1003.0.<HPI-O>^ISO`.
 - PV1 marks an outpatient and names the GP the message is for (PV1-9).
 - PID-3 holds the MRN, IHI and an 11-digit Medicare number (with the IRN).
-- The ordering GP appears in ORC-12 and OBR-16, with a provider number.
+- The ordering GP appears in ORC-12 and OBR-16, with a provider number typed `UPIN`.
+- Each filler number names the organisation that issued it.
 - Each OBX carries a LOINC code, a unit coded `UCUM`, a reference range and a flag.
 - Every date-time carries its UTC offset.
+- Every message is ASCII. A name that is not is romanised in the message, as on a Medicare
+  card ("Nguyễn Đức" is sent as "Nguyen Duc"); the record keeps it as written.
 
 LOINC codes appear without LOINC's names or descriptions; the test names are the synthetic
 laboratory's own. This project does not distribute LOINC content until the licence is clarified.
@@ -43,7 +49,45 @@ laboratory's own. This project does not distribute LOINC content until the licen
 Every message is marked synthetic three ways:
 - MSH-11 = `T` (training);
 - the sending application is `SHD^SYNTHETIC`;
-- every report carries an NTE.
+- every report carries the words SYNTHETIC DATA: in an NTE, or in the strict profile in a
+  report comment and as the first line of the display segment.
+
+**Two profiles.** `--hl7-profile compatible` (the default) keeps result messages in the shape
+ReportTriage was checked against. `--hl7-profile strict` follows the standard on three points
+where the default does not, and each waits on something outside this repository:
+
+| Point | Compatible | Strict | Waits on |
+|---|---|---|---|
+| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | ReportTriage reading it |
+| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage reading it |
+| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | ReportTriage, which reads the narrative from the FT segments |
+| Document type of a letter (OBR-4) | LOINC 11488-4 or 18842-5 | SNOMED CT-AU 183561008 or 1135761000168101 | a decision on distributing SNOMED CT-AU codes |
+
+The manifest records the profile (`hl7_profile`). A strict cohort's manifest carries the
+SNOMED CT notice and a caution.
+
+**What was decided against the ADRM, and on what evidence.** The standard's text was read in
+full on 2026-11-28 (HL7 Australia's wiki, space `OOADRM20211`, all 24 pages, with the example
+messages of appendix 6). Section and conformance point numbers are the standard's.
+
+| Point | Decision | Evidence |
+|---|---|---|
+| Character set | ASCII always; names romanised (`cohort/translit.py`). | HL7au:00048.1: with MSH-18 empty "the message must contain only characters in the range ASCII 32 to ASCII 127". Appendix 8, A8.6: 8859/1 and UTF-8 "are unsupported by this profile". Sections 3.1.1.5 and 3.1.1.6 forbid the `\X`, `\C` and `\M` escapes, so there is no conformant way to send an accented name. |
+| NTE | None in a letter. In a result, only in the compatible profile. | HL7au:000023: "The NTE segment must NOT be used in messages", for orders, results and referrals. Section 4.6.1 gives the replacement: a report comment in an OBX, LOINC 8251-1. |
+| Display segment | In every letter; in every result group in the strict profile. | HL7au:000008: "The message must contain at least one OBX display segment per OBR/OBX group." HL7au:000008.1.5 puts it last. Section 4.5 allows a report that is its display segment alone. |
+| Imaging OBX-3 | Empty (compatible), or the display segment alone (strict). | The standard has no imaging appendix, no complete imaging example and no code for narrative text. Appendix 3 says a made-up code must be marked `L`, never `LN`. |
+| MSH-12 of a result | `HL7AU-OO-201701`, unchanged. | HL7au:000040.3 gives this value and the standard's two current ORU examples carry it. Table 01043 lists `HL7AU-OO-ORU-201701`, which no example uses. The standard disagrees with itself. |
+| MSH-21 | `HL7AUSD-STD-OO-ADRM-2021.1`. | Section 2.1.9.21: "The sender should specify in this field the appropriate version of this specification". |
+| Sending and receiving facility | Name and HPI-O as an ISO OID, for every organisation. No NATA number. | Section 3.14.3: "The usual Universal ID type in Australian Pathology is AUSNATA", then "Alternatively when SMD is used the HPI-O can be used". HL7au:000043.1 gives the OID form. A NATA accreditation number is a claim a synthetic laboratory cannot make, and four- and five-digit numbers would often be a real laboratory's. HPI-Os are derived from the organisation's name (`identifiers.hpio_for`) and are in the `organisation` table. |
+| Filler numbers, RF1-6 | Identifier with the issuing organisation's name, OID and `ISO`. | HL7au:000004.1 requires all four components; section 7.3.2.6 requires RF1-6 to be scoped by the originating organisation. |
+| Clinician (XCN) | `number^family^given^^^Dr^^^AUSHICPR^L^^^UPIN`. | HL7au:00044.7.3 and 00044.7.4: the name type and identifier type "must be valued". Chapter 6: "UPIN must be used for Australian Medicare Provider numbers." OBR-32 is a CM with no such positions, and is unchanged. |
+| Local codes | Coding system `L`, unchanged. | Section 4.4.1.4 prefers `NATA<number>` for an accredited laboratory's own codes; table 0396 gives `L`. `L` is the only one a sender with no accreditation can use truthfully. |
+| RF1 of a letter | `P^Pending`, `R^Routine`, and `GRF^General Referral` for a specialist's letter, `DRF^Discharge Referral` for a discharge summary. | Table 0281 has GRF, DRF and NOT, and the standard never says which is for which document. DRF is its only value for a discharge. All four of its example messages are from a specialist to a GP and carry `P^Pending` and GRF. `NOT` (notification) would also be defensible for a reply letter. |
+| Author and recipient (PRD-7) | The Medicare provider number (`^AUSHICPR^UPIN`), then the HPI-I at the HPI-O (`<hpii>@<hpio>^AUSHIC^NPIO`). | Table 7.3.3.7.1 lists both forms. HL7au:00104.7.1.3 forbids a bare HPI-I. HL7au:00104.1.1 and 00104.2.1: exactly one AP and one IR. |
+| Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
+
+Still to check: ReportTriage's survey against a cohort from this version, in both profiles.
+This session could not read ReportTriage.
 
 ### `context.jsonl`
 
@@ -78,7 +122,8 @@ the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
 - `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
-  table; format 4 added a medicine's `form`, `strength` and `directions`. A table or column
+  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
+  table and the manifest's `hl7_profile`. A table or column
   is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
@@ -90,7 +135,8 @@ codes only. There are no priority bands.
 | Table | One row for | Columns |
 |---|---|---|
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
-| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice`. Provider numbers are random and may repeat, so a clinician is identified by `id` |
+| `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
+| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
 | `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
@@ -125,7 +171,7 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 
 **Content digest.** Two SQLite files with the same rows need not be the same bytes, so
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
-every table except `manifest`, in the order `clinician`, `patient`, `patient_identifier`,
+every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `patient_identifier`,
 `condition`, `medication`, `medication_concept`, `collection`, `panel`, `result`,
 `document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
@@ -207,20 +253,17 @@ admission, the medicine changes, the hospital results and each GP action with it
 Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them
 through secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
 with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
-one for the GP (`IR`), each with a Medicare provider number, PID, an OBR group (OBR-4 LOINC
-11488-4 for a letter or 18842-5 for a discharge summary, section `PHY`) with the whole
-document as one FT display segment (`TXT^Display format in text^AUSPDI`), and PV1. They are never in `feed.hl7` or the `message`
+one for the GP (`IR`), each with a Medicare provider number and an HPI-I at an HPI-O, PID, an
+OBR group (section `PHY`) with the whole document as one FT display segment
+(`TXT^Display format in text^AUSPDI`), and PV1. The display text begins with the words
+SYNTHETIC DATA and a blank line, then the document in ASCII. They are never in `feed.hl7` or the `message`
 table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
 letter as a rejected message. For the same reason `letters.hl7` is not written by default:
 the survey and the worker read every file in the directory they are given. Progress notes
 stay in `documents.jsonl` and `documents/`: they are written in the practice, not received.
 
-The letter message was checked against the text of the ADRM 2021.1 simplified REF profile
-(appendix 8) on 2026-11-28. MSH-12 names the profile (`HL7AU-OO-REF-SIMPLIFIED-201706`),
-PRD-1 is coded from table 0286, PRD-7 types the provider number `UPIN`, and PV1 follows the
-observations. Three differences remain, each an open issue: the profile wants a SNOMED CT-AU
-document type in OBR-4, allows no NTE (which carries the synthetic marker here), and allows
-ASCII only.
+The letter follows the ADRM's simplified REF profile (appendix 8), level 2. What was decided
+on each point, and why, is in the table under `feed.hl7` above.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -564,8 +607,9 @@ ReportTriage repository):
   in renal ultrasounds and echocardiograms only.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
-- **Letters as REF^I12 differ from the ADRM's simplified REF profile in three ways** (see
-  Documents).
+- **Results differ from the ADRM in the default profile** on the NTE and the display segment,
+  and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
+  `feed.hl7`).
 - **Medicines change only at an admission, and conditions never develop during the
   history.**
 - **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).

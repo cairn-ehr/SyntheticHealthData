@@ -10,9 +10,12 @@ from typing import Any
 
 from synthetichealthdata.cohort.database import write_database
 from synthetichealthdata.cohort.hl7 import (
+    COMMENT_LOINC,
     LOINC,
     PATIENT_AUTHORITY,
+    PROFILES,
     REF_CODES,
+    REF_SNOMED,
     encode_feed,
     encode_letters,
 )
@@ -157,11 +160,19 @@ def planted_counts(records: list[PatientRecord]) -> dict[str, int]:
 
 
 def write_cohort(
-    records: list[PatientRecord], spec: CohortSpec, out: Path, letters_hl7: bool = False
+    records: list[PatientRecord],
+    spec: CohortSpec,
+    out: Path,
+    letters_hl7: bool = False,
+    hl7_profile: str = "compatible",
 ) -> dict[str, Any]:
     """Write the cohort to `out`. The letters as REF^I12 are always in cohort.sqlite; with
     `letters_hl7` they are also written to letters.hl7, which a laboratory reader given the
-    whole directory would count as rejected messages."""
+    whole directory would count as rejected messages. `hl7_profile` is "compatible" or
+    "strict" (see synthetichealthdata.cohort.hl7)."""
+    if hl7_profile not in PROFILES:
+        raise ValueError(f"hl7_profile must be one of {PROFILES}, not {hl7_profile!r}")
+    strict = hl7_profile == "strict"
     out.mkdir(parents=True, exist_ok=True)
     folder = out / "documents"
     folder.mkdir(exist_ok=True)
@@ -173,10 +184,10 @@ def write_cohort(
                     f"SYNTHETIC DATA. It describes no real person.\n\n{d.text}\n",
                     encoding="utf-8",
                 )
-    (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
+    (out / "feed.hl7").write_text(encode_feed(records, strict), encoding="ascii", newline="")
     letters = out / "letters.hl7"
     if letters_hl7:
-        letters.write_text(encode_letters(records), encoding="utf-8", newline="")
+        letters.write_text(encode_letters(records, strict), encoding="ascii", newline="")
     else:
         letters.unlink(missing_ok=True)
     with (out / "context.jsonl").open("w", encoding="utf-8") as f:
@@ -190,6 +201,7 @@ def write_cohort(
             k: (v.isoformat() if isinstance(v, date | datetime) else v)
             for k, v in asdict(spec).items()
         },
+        "hl7_profile": hl7_profile,
         "patients": len(records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
@@ -207,7 +219,8 @@ def write_cohort(
         ),
         "imaging_findings": planted_counts(records),
         "files": {
-            "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
+            "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM 2021.1), one message per collection or imaging "
+            "report, oldest first, in ASCII",
             **(
                 {
                     "letters.hl7": "HL7 v2.4 REF^I12, one message per specialist letter or "
@@ -228,9 +241,18 @@ def write_cohort(
         "labels": "none: expected priority bands are clinical judgements and are not generated",
         "parameters": parameter_provenance(),
         "medicines": medicine_provenance(),
-        "cautions": cautions(
-            ["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()
-        ),
+        "cautions": [
+            *cautions(["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()),
+            *(
+                [
+                    "The letters carry SNOMED CT-AU document type codes (hl7_profile strict). "
+                    "Whether a data set containing them may be given to others, and under which "
+                    "licence, has not been decided for this project: check before sharing."
+                ]
+                if strict
+                else []
+            ),
+        ],
         "notices": [
             *(
                 [
@@ -254,17 +276,37 @@ def write_cohort(
             "cohort is tuned to are from Australian Bureau of Statistics, National Health "
             "Measures Survey 2022-24, licensed under CC BY 4.0.",
             "Contains LOINC codes ("
-            + ", ".join(sorted({*LOINC.values(), *(c for c, _ in REF_CODES.values())}))
+            + ", ".join(
+                sorted(
+                    {*LOINC.values(), COMMENT_LOINC}
+                    if strict
+                    else {*LOINC.values(), *(c for c, _ in REF_CODES.values())}
+                )
+            )
             + "). LOINC is "
             "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
             "cost under the license at http://loinc.org/license.",
+            *(
+                [
+                    "Contains SNOMED CT-AU codes ("
+                    + ", ".join(sorted(c for c, _ in REF_SNOMED.values()))
+                    + "). This material includes SNOMED Clinical Terms (SNOMED CT), which is "
+                    "used by permission of SNOMED International. SNOMED CT-AU is licensed in "
+                    "Australia through the National Clinical Terminology Service; a recipient "
+                    "needs that licence."
+                ]
+                if strict
+                else []
+            ),
             "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "
             "is given with its entity URI base http://id.who.int/icd/entity.",
             "Identifiers (IHI, Medicare, provider numbers) are syntactically valid but synthetic; "
             "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
         ],
     }
-    manifest["content_digest"] = write_database(records, manifest, out / "cohort.sqlite")
+    manifest["content_digest"] = write_database(
+        records, manifest, out / "cohort.sqlite", strict=strict
+    )
     (out / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

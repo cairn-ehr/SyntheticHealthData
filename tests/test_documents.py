@@ -6,15 +6,20 @@ from dataclasses import replace
 
 import pytest
 
+from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import catalogue, parse, plant
 from synthetichealthdata.cohort.hl7 import (
     REF_CODES,
+    SYNTHETIC_NOTE,
     encode_imaging,
     encode_letter,
+    entity,
     letter_messages,
+    organisation,
 )
 from synthetichealthdata.cohort.narrate import NUMBER, missing_facts, narrate
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+from synthetichealthdata.cohort.translit import to_ascii
 
 
 @pytest.fixture(scope="module")
@@ -159,25 +164,26 @@ def test_letters_are_sent_as_ref_i12(cohort) -> None:  # type: ignore[no-untyped
     assert {d.kind for _, d in letters} == set(REF_CODES)
     for r, d in letters:
         segments = [s.split("|") for s in encode_letter(r, d).split("\r")]
-        assert [s[0] for s in segments] == [
-            *("MSH", "RF1", "PRD", "PRD", "PID", "OBR", "NTE", "OBX", "PV1")
-        ]
-        msh, rf1, author, recipient, _, obr, nte, obx, pv1 = segments
+        # The simplified REF profile's structure (appendix 8, A8.5): no NTE anywhere.
+        assert [s[0] for s in segments] == ["MSH", "RF1", "PRD", "PRD", "PID", "OBR", "OBX", "PV1"]
+        msh, rf1, author, recipient, _, obr, obx, pv1 = segments
         assert msh[8] == "REF^I12^REF_I12" and msh[9] == d.id and msh[10] == "T"
-        # The ADRM's simplified REF profile: its own MSH-12, the practice in MSH-6.
         assert msh[11].endswith("^HL7AU-OO-REF-SIMPLIFIED-201706&&L")
-        assert msh[4] == "" and msh[5] == r.gp.practice
-        assert rf1[6] == f"{d.id}^SHDLTR" and obr[3] == rf1[6]
+        assert msh[3] == organisation(d.author.practice) and msh[5] == organisation(r.gp.practice)
+        assert rf1[6] == entity(d.id, d.author.practice) and obr[3] == rf1[6]
+        assert rf1[3].startswith("DRF^" if d.kind == "discharge_summary" else "GRF^")
         assert author[1] == "AP^Authoring Provider^HL70286"
-        assert author[7] == f"{d.author.provider_number}^AUSHICPR^UPIN"
+        assert author[7].split("~")[0] == f"{d.author.provider_number}^AUSHICPR^UPIN"
         assert recipient[1] == "IR^Intended Recipient^HL70286"
-        assert recipient[7] == f"{r.gp.provider_number}^AUSHICPR^UPIN"
+        routes = recipient[7].split("~")
+        assert routes[0] == f"{r.gp.provider_number}^AUSHICPR^UPIN"
+        assert routes[1] == f"{r.gp.hpii}@{ids.hpio_for(r.gp.practice)}^AUSHIC^NPIO"
         assert obr[4].split("^")[0] == REF_CODES[d.kind][0] and obr[24] == "PHY"
         assert obx[3] == "TXT^Display format in text^AUSPDI"
         assert obr[25] == "F" and obx[2] == "FT" and obx[11] == "F"
         assert pv1[2] == "O"
-        assert _unescape(obx[5]) == d.text
-        assert "SYNTHETIC" in nte[3]
+        # The display text is the synthetic marker, a blank line, and the document in ASCII.
+        assert _unescape(obx[5]) == f"{SYNTHETIC_NOTE}\n\n{to_ascii(d.text)}"
     sent = [m[0] for m in letter_messages(cohort)]
     assert sent == sorted(sent) and len(sent) == len(letters)
 

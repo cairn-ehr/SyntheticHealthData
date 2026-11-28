@@ -13,6 +13,7 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages, letter_messages
 from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
@@ -29,6 +30,7 @@ CREATE TABLE manifest (
     generator TEXT NOT NULL,
     provenance TEXT NOT NULL CHECK (provenance = 'synthetic'),
     spec TEXT NOT NULL,
+    hl7_profile TEXT NOT NULL CHECK (hl7_profile IN ('compatible', 'strict')),
     patients INTEGER NOT NULL,
     collections INTEGER NOT NULL,
     reports INTEGER NOT NULL,
@@ -43,13 +45,17 @@ CREATE TABLE manifest (
     notices TEXT NOT NULL,
     content_digest TEXT NOT NULL
 ) STRICT;
+CREATE TABLE organisation (
+    name TEXT PRIMARY KEY,
+    hpio TEXT NOT NULL UNIQUE
+) STRICT;
 CREATE TABLE clinician (
     id INTEGER PRIMARY KEY,
     family TEXT NOT NULL,
     given TEXT NOT NULL,
     provider_number TEXT NOT NULL,
     hpii TEXT NOT NULL,
-    practice TEXT NOT NULL
+    practice TEXT NOT NULL REFERENCES organisation (name)
 ) STRICT;
 CREATE TABLE patient (
     id TEXT PRIMARY KEY,
@@ -62,7 +68,7 @@ CREATE TABLE patient (
     state TEXT NOT NULL,
     postcode TEXT NOT NULL,
     gp_id INTEGER NOT NULL REFERENCES clinician (id),
-    laboratory TEXT NOT NULL,
+    laboratory TEXT NOT NULL REFERENCES organisation (name),
     ckd_stage_at_start TEXT
 ) STRICT;
 CREATE TABLE patient_identifier (
@@ -202,6 +208,7 @@ CREATE VIEW gp AS
 """
 
 KEYS = {
+    "organisation": "name",
     "clinician": "id",
     "patient": "id",
     "patient_identifier": "patient_id, n",
@@ -246,7 +253,9 @@ def _collection_digest(record: PatientRecord, e: Episode, message: str, before: 
     return "sha256:" + hashlib.sha256(_json(case).encode()).hexdigest()
 
 
-def write_database(records: list[PatientRecord], manifest: dict[str, Any], path: Path) -> str:
+def write_database(
+    records: list[PatientRecord], manifest: dict[str, Any], path: Path, strict: bool = False
+) -> str:
     """Write the cohort to `path`, atomically; returns its content digest."""
     tmp = path.with_name(path.name + ".partial")
     tmp.unlink(missing_ok=True)
@@ -257,11 +266,11 @@ def write_database(records: list[PatientRecord], manifest: dict[str, Any], path:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
         with db:
-            _insert(db, records)
+            _insert(db, records, strict)
             digest = content_digest(db)
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
-                ":provenance, :spec, :patients, :collections, :reports, :documents, "
+                ":provenance, :spec, :hl7_profile, :patients, :collections, :reports, :documents, "
                 ":incidental_findings, :imaging_findings, :files, :labels, :parameters, "
                 ":medicines, :cautions, :notices, :content_digest)",
                 {
@@ -285,8 +294,15 @@ def write_database(records: list[PatientRecord], manifest: dict[str, Any], path:
     return digest
 
 
-def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
+def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool = False) -> None:
     clinicians: dict[Clinician, int] = {}
+    organisations: set[str] = set()
+
+    def organisation(name: str) -> str:
+        if name not in organisations:
+            organisations.add(name)
+            db.execute("INSERT INTO organisation VALUES (?, ?)", (name, ids.hpio_for(name)))
+        return name
 
     def clinician(c: Clinician) -> int:
         # Provider numbers are random and may repeat, so a clinician is told apart by every field.
@@ -294,20 +310,27 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
             clinicians[c] = len(clinicians) + 1
             db.execute(
                 "INSERT INTO clinician VALUES (?, ?, ?, ?, ?, ?)",
-                (clinicians[c], c.family, c.given, c.provider_number, c.hpii, c.practice),
+                (
+                    clinicians[c],
+                    c.family,
+                    c.given,
+                    c.provider_number,
+                    c.hpii,
+                    organisation(c.practice),
+                ),
             )
         return clinicians[c]
 
     from synthetichealthdata.cohort.export import context_of
 
-    messages = feed_messages(records)
+    messages = feed_messages(records, strict)
     message_of = {ident: text for _, ident, text in messages}
     for r in records:
         p = r.person
         db.execute(
             "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
             (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
-             p.state, p.postcode, clinician(r.gp), r.laboratory, r.ckd_stage),
+             p.state, p.postcode, clinician(r.gp), organisation(r.laboratory), r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
             db.execute(
@@ -364,10 +387,10 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
         db.execute(
             "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
             (seq, sent.isoformat(), ident if ident in collections else None,
-             None if ident in collections else ident, (text + "\r").encode("utf-8")),
+             None if ident in collections else ident, (text + "\r").encode("ascii")),
         )  # fmt: skip
-    for seq, (sent, ident, text) in enumerate(letter_messages(records), 1):
+    for seq, (sent, ident, text) in enumerate(letter_messages(records, strict), 1):
         db.execute(
             "INSERT INTO letter_message VALUES (?, ?, ?, ?)",
-            (seq, sent.isoformat(), ident, (text + "\r").encode("utf-8")),
+            (seq, sent.isoformat(), ident, (text + "\r").encode("ascii")),
         )

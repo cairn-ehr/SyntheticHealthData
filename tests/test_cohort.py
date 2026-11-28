@@ -119,7 +119,7 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
     msh = segments[0].split("|")
     assert msh[2] == "SHD^SYNTHETIC" and msh[10] == "T" and msh[11].startswith("2.4^AUS")
     # The receiving practice is the receiving facility (MSH-6), not the application (MSH-5).
-    assert msh[4] == "" and msh[5] == record.gp.practice
+    assert msh[4] == "" and msh[5].split("^")[0] == record.gp.practice
     assert msh[14:19] == ["AL", "AL", "AUS", "", "en^English^ISO639"]
     pv1 = next(s for s in segments if s.startswith("PV1|")).split("|")
     assert pv1[2] == "O" and pv1[9].startswith(record.gp.provider_number + "^")

@@ -49,8 +49,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     )
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
-            "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 0, 0, 0, '{}', 0, '{}', "
-            "'{}', '', '{}', '{}', '[]', '[]', '')"
+            "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 'compatible', 0, 0, 0, "
+            "'{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
