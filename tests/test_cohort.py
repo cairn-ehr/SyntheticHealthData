@@ -235,3 +235,41 @@ def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
     assert sum(v <= 53 for v in latest) / len(latest) == pytest.approx(target, abs=0.08)
     assert any(v < 42 for v in latest), "well-controlled treated diabetes should occur"
     assert any(v > 64 for v in latest), "poorly controlled diabetes should occur"
+
+
+def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
+    """The latest result of each diabetic patient, against ABS NHMS 2022-24's RACGP goals."""
+    from synthetichealthdata.cohort.simulate import parameters
+
+    goals = parameters()["diabetes"]["nhms_goals"]
+
+    def met(analyte: str, value: float, sex: str) -> bool:
+        return {
+            "hba1c_ifcc": value <= 53,
+            "cholesterol": value < 4.0,
+            "ldl": value < 2.0,
+            "triglycerides": value < 2.0,
+            "hdl": value >= 1.0,
+            "uacr": value < (2.5 if sex == "male" else 3.5),
+        }[analyte]
+
+    hits: dict[str, list[bool]] = {}
+    statin = []
+    for r in draw_cohort(CohortSpec(seed=3, patients=1500)):
+        if not r.has("type_2_diabetes"):
+            continue
+        statin.append(any(m.drug_class == "statin" for m in r.medications))
+        latest = {x.analyte: x for e in r.episodes for p in e.panels for x in p.results}
+        for analyte, x in latest.items():
+            if analyte in ("hba1c_ifcc", "cholesterol", "ldl", "triglycerides", "hdl", "uacr"):
+                hits.setdefault(analyte, []).append(met(analyte, x.value, r.person.sex))
+    share = {k: sum(v) / len(v) for k, v in hits.items()}
+    assert share["hba1c_ifcc"] == pytest.approx(goals["hba1c_at_or_below_7_percent"], abs=0.08)
+    assert share["cholesterol"] == pytest.approx(goals["total_cholesterol_below_4"], abs=0.08)
+    assert share["triglycerides"] == pytest.approx(goals["triglycerides_below_2_fasting"], abs=0.08)
+    assert share["hdl"] == pytest.approx(goals["hdl_at_or_above_1"], abs=0.08)
+    assert share["uacr"] == pytest.approx(goals["acr_below_2_5_male_3_5_female"], abs=0.08)
+    # Friedewald LDL cannot match both NHMS's total cholesterol and its fasting-only LDL figure:
+    # LDL < 2.0 is held between that figure and the band a statin-treated cohort gives.
+    assert goals["ldl_below_2_fasting"] <= share["ldl"] <= 0.75
+    assert 0.6 <= sum(statin) / len(statin) <= 0.9

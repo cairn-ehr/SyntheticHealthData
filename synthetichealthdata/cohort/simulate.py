@@ -499,6 +499,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             parameters()["hba1c"]["untreated_range"][0],
             parameters()["hba1c"]["untreated_range"][1],
         ),
+        diabetic_triglyceride_factor=parameters()["diabetes"]["triglyceride_factor"],
+        diabetic_hdl_shift=parameters()["diabetes"]["hdl_shift"],
+        diabetic_uacr_factor=parameters()["diabetes"]["uacr_factor"],
+        diabetic_cholesterol_shift=parameters()["diabetes"]["cholesterol_shift"],
     )
     baseline = replace(baseline, chemistry=chemistry)
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years

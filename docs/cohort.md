@@ -237,13 +237,35 @@ document records which happened. Codes never pass through the model.
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
   - HbA1c in diabetes starts from an untreated level and falls with metformin and SGLT2
     inhibitors. The untreated level is tuned so that about half of diabetic patients are at
-    or below 53 mmol/mol (7.0%), matching ABS NHMS 2022–24 Table 15.3 (50.9% of people with
-    known diabetes). Well-controlled patients below 42 mmol/mol occur, as they do in Australian
+    or below 53 mmol/mol (7.0%), matching ABS NHMS 2022–24 (50.9% of adults with known
+    diabetes). Well-controlled patients below 42 mmol/mol occur, as they do in Australian
     practice with intensive treatment, and so does poor control. Reports give both units, %
     first then mmol/mol, because most Australian reports still lead with %. NGSP % is derived
     by the IFCC-NGSP master equation.
   - Lipids: statins lower LDL by about 45% and triglycerides a little. LDL is calculated
     by Friedewald, so the four lipid results always agree.
+  - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
+    triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
+    a statin with or without recorded dyslipidaemia (about 72% do). Together these are tuned so
+    that the share of diabetic patients meeting each RACGP goal on their latest result matches
+    ABS NHMS 2022–24 for adults with known diabetes:
+
+    | Goal | NHMS 2022–24 | Cohort (seed 3, 1,500 patients) |
+    |---|---|---|
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.8% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 49.3% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 49.6% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 79.0% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.1% |
+    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.0% |
+
+    LDL cannot match as well: with the HDL and triglycerides above, a total cholesterol under
+    4.0 needs a Friedewald LDL under about 1.8, so the two NHMS figures cannot both hold in
+    one population under Friedewald. NHMS's LDL counts only people who fasted, and may be
+    calculated another way (Martin-Hopkins or Sampson read higher than Friedewald when LDL is
+    low and triglycerides high). Total cholesterol, measured in everyone, was matched; which
+    LDL equation the synthetic laboratory should use is open. A test holds every row but LDL
+    to within 8 points, and LDL between 29% and 75%.
   - uACR rises with CKD stage and diabetes, and falls with ACE inhibitors, ARBs and SGLT2
     inhibitors. Its specimen is urine (OBR-15).
   - Albumin falls a little in CKD G4–G5.
@@ -371,4 +393,9 @@ ReportTriage repository):
   Documents).
 - **Medicines change only at an admission, and conditions never develop during the
   history.**
+- **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).
+- **Lipids outside diabetes are not checked against NHMS.** Lipids are tested only in
+  patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not
+  the survey's population. Among them, total cholesterol of 5.5 or more is more common at 65
+  and over than NHMS reports for all Australians of that age (40% against 28%).
 - **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

@@ -124,6 +124,9 @@ thiazide_diuretic = 0.20
 
 [treatment.type_2_diabetes]
 metformin = 0.85
+statin = 0.70
+# Statins in diabetes whether or not dyslipidaemia is recorded; with dyslipidaemia's own 0.80,
+# about 72% of diabetic patients take one. Set with [diabetes] to the NHMS targets below.
 sglt2_inhibitor = 0.35
 acei_arb = 0.40
 
@@ -197,8 +200,32 @@ fbc_every = 365
 
 # HbA1c in diabetes (IFCC mmol/mol), before metformin (-8) and SGLT2 inhibitors (-6) are
 # applied. The mean is tuned so that the share of diabetic patients at or below 53 mmol/mol
-# (7.0%) matches ABS NHMS 2022-24 Table 15.3: 50.9% of people with known diabetes
-# (CC BY 4.0). A test holds the cohort to it.
+# (7.0%) matches ABS NHMS 2022-24: 50.9% of adults with known diabetes (release page,
+# Diabetes management; CC BY 4.0). A test holds the cohort to it.
+# Lipids and albuminuria in diabetes, against everyone else: triglyceride and uACR medians
+# are multiplied, HDL and untreated total cholesterol shifted (mmol/L). Illustrative values,
+# set so that the share of diabetic patients meeting each RACGP goal on their latest result
+# matches ABS NHMS 2022-24, "Proportion of people aged 18 years and over with known diabetes
+# who met selected RACGP diabetes management goals" (release page, Diabetes management;
+# CC BY 4.0). A test holds the cohort to the shares in [diabetes.nhms_goals].
+[diabetes]
+triglyceride_factor = 1.7
+hdl_shift = -0.12
+uacr_factor = 2.4
+cholesterol_shift = -0.8
+
+# NHMS 2022-24 share of adults with known diabetes meeting each goal (95% CI in comments).
+# LDL counts only people who fasted 8 hours or more. With Friedewald LDL, as the synthetic
+# laboratory reports it, matching total cholesterol leaves LDL < 2.0 about twice as common
+# as NHMS's fasting figure; the test holds LDL to a wider band and docs/cohort.md says why.
+[diabetes.nhms_goals]
+hba1c_at_or_below_7_percent = 0.509         # 43.7-58.1
+total_cholesterol_below_4 = 0.483           # 41.0-55.6
+ldl_below_2_fasting = 0.293                 # 24.5-34.1
+triglycerides_below_2_fasting = 0.462
+hdl_at_or_above_1 = 0.806
+acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
+
 [hba1c]
 untreated_mean = 59
 untreated_sd = 10

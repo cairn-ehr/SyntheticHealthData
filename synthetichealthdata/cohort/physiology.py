@@ -193,13 +193,21 @@ def draw_chemistry(
     dyslipidaemic: bool,
     diabetic_hba1c: tuple[float, float] = (59.0, 10.0),
     diabetic_range: tuple[float, float] = (48.0, 100.0),
+    diabetic_triglyceride_factor: float = 1.3,
+    diabetic_hdl_shift: float = 0.0,
+    diabetic_uacr_factor: float = 2.0,
+    diabetic_cholesterol_shift: float = 0.0,
 ) -> Chemistry:
-    """diabetic_hba1c is the (mean, sd) of untreated diabetic HbA1c, from cohort.toml."""
+    """diabetic_hba1c is the (mean, sd) of untreated diabetic HbA1c; the diabetic_* factors
+    move triglycerides (median, times), HDL and total cholesterol (mmol/L, plus) and uACR
+    (median, times) in diabetes. All come from cohort.toml's [diabetes]; the defaults are
+    the values used before it existed."""
     male = sex == "male"
     tc = rng.gauss(5.2 + (0.3 if age >= 45 else 0.0), 0.8) + (1.1 if dyslipidaemic else 0.0)
+    tc += diabetic_cholesterol_shift if diabetic else 0.0
     uacr_median = {"G3a": 3.0, "G3b": 5.0, "G4": 15.0, "G5": 40.0}.get(ckd_stage or "", 0.8)
     if diabetic:
-        uacr_median *= 2.0
+        uacr_median *= diabetic_uacr_factor
     return Chemistry(
         urea=min(8.0, max(2.8, rng.gauss(5.4, 1.1))),
         bilirubin=rng.lognormvariate(math.log(9), 0.35),
@@ -209,8 +217,12 @@ def draw_chemistry(
         ast=rng.lognormvariate(math.log(23 if male else 20), 0.25),
         albumin=rng.gauss(41, 2.5),
         cholesterol=max(3.0, tc),
-        hdl=max(0.6, rng.gauss(1.25 if male else 1.55, 0.3)),
-        triglycerides=rng.lognormvariate(math.log(1.3 * (1.3 if diabetic else 1.0)), 0.4),
+        hdl=max(
+            0.6, rng.gauss((1.25 if male else 1.55) + (diabetic_hdl_shift if diabetic else 0), 0.3)
+        ),
+        triglycerides=rng.lognormvariate(
+            math.log(1.3 * (diabetic_triglyceride_factor if diabetic else 1.0)), 0.4
+        ),
         hba1c=(
             min(diabetic_range[1], max(diabetic_range[0], rng.gauss(*diabetic_hba1c)))
             if diabetic
