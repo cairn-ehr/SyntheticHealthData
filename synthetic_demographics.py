@@ -640,7 +640,7 @@ def create_synthetic_person(age=None, gender=None, state=None, postcode=None, db
         if person['age'] > 20 and is_within_odds(0.5):
             person['maidenname'] = get_random_names(db_name=db_name, how_many=1)[0]['surname']
     
-    person['title'] = 'Mr' if gender =='male' else 'Mrs' if is_within_odds(0.85) else 'Miss'
+    person['title'] = 'Mr' if gender == 'M' else 'Mrs' if is_within_odds(0.85) else 'Miss'
     
     #allocate names and addresses
     try:
@@ -681,7 +681,7 @@ def person_details(id, db_name=DBNAME):
 def create_population(how_many=10, male2female_ratio=0.5, age_distribution=None, db_name=DBNAME):
     population = []
     for _ in tqdm(range(how_many), desc='Creating population'):
-        gender = 'male' if is_within_odds(male2female_ratio) else 'female'
+        gender = 'M' if is_within_odds(male2female_ratio) else 'F'  # the codes the database and get_random_names use
         age = random.choice(age_distribution) if age_distribution else random.randint(0, 105)
         person = create_synthetic_person(gender=gender, age=age, db_name=db_name)
         person_id = create_person(person, db_name=db_name)
@@ -716,7 +716,7 @@ def get_population(how_many=10, state=None, postcode=None,  db_name=DBNAME):
         list: A list of dictionaries containing the person and address details.
     """
     #do we have enough people in the database to fulfill request?
-    people_missing = how_many -  count_population_in_database(state=state, postcode=postcode, db_name=DBNAME)
+    people_missing = how_many -  count_population_in_database(state=state, postcode=postcode, db_name=db_name)
     if people_missing > 0:
         #we don't have enough people, we have to create some extra people first
         print(f"Generating {people_missing} synthetic people to make up the numbers")

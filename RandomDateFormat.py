@@ -107,7 +107,8 @@ def get_random_date_format(date):
         )
     elif pattern.count('month') == 1 and 'th of' in pattern:
         month = date.strftime('%B')
-        result = pattern.format(
+        # "1st of", "22nd of": the pattern's "th" stands for the day's own suffix
+        result = pattern.replace('{day}th', '{day}' + day_suffix).format(
             day=day,
             month=month,
             year=year

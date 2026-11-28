@@ -16,7 +16,7 @@ from synthetichealthdata.cohort.hl7 import (
     encode_feed,
     escape,
 )
-from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi_2021
+from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, draw_patient
 
 SPEC = CohortSpec(seed=3, patients=60)
@@ -38,13 +38,15 @@ def test_identifier_algorithms_match_the_au_base_examples() -> None:
         assert ids.provider_valid(ids.provider_number(rng))
 
 
-def test_ckd_epi_2021_round_trips() -> None:
+def test_ckd_epi_2009_round_trips() -> None:
     for egfr in (8, 25, 52, 75, 105):
         for sex in ("female", "male"):
             creat = creatinine_for(egfr, 63, sex)
-            assert egfr_ckd_epi_2021(creat, 63, sex) == pytest.approx(egfr, abs=0.05)
-    # A 60-year-old man with creatinine 100 umol/L has an eGFR in the low 70s by CKD-EPI 2021.
-    assert 70 < egfr_ckd_epi_2021(100, 60, "male") < 78
+            assert egfr_ckd_epi(creat, 63, sex) == pytest.approx(egfr, abs=0.05)
+    # CKD-EPI 2009 without the race coefficient, as Australian laboratories report it: a
+    # 60-year-old man with creatinine 100 umol/L is at 70, a woman of 50 with 70 at 87.
+    assert egfr_ckd_epi(100, 60, "male") == pytest.approx(70.2, abs=0.3)
+    assert egfr_ckd_epi(70, 50, "female") == pytest.approx(87.3, abs=0.3)
 
 
 def test_cohorts_are_reproducible_and_stable_as_they_grow(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -86,7 +88,8 @@ def test_electrolytes_follow_a_new_ace_inhibitor_or_mra() -> None:
                 checks = [
                     e
                     for e in record.episodes
-                    if 7 <= (e.collected.date() - m.started).days <= 14
+                    # 7 to 14 days, or the next working day after a Sunday or holiday.
+                    if 7 <= (e.collected.date() - m.started).days <= 14 + 3
                     and any(p.code == "EUC" for p in e.panels)
                 ]
                 if m.started + timedelta(days=14) < SPEC.as_of:
@@ -108,6 +111,11 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
     segments = message.split("\r")
     msh = segments[0].split("|")
     assert msh[2] == "SHD^SYNTHETIC" and msh[10] == "T" and msh[11].startswith("2.4^AUS")
+    # The receiving practice is the receiving facility (MSH-6), not the application (MSH-5).
+    assert msh[4] == "" and msh[5] == record.gp.practice
+    assert msh[14:19] == ["AL", "AL", "AUS", "", "en^English^ISO639"]
+    pv1 = next(s for s in segments if s.startswith("PV1|")).split("|")
+    assert pv1[2] == "O" and pv1[9].startswith(record.gp.provider_number + "^")
     assert any(s.startswith("PID|1||" + record.person.id + "^^^SHDSYN^MR~") for s in segments)
     assert f"{record.person.medicare}^^^AUSHIC^MC" in message
     obx = [s.split("|") for s in segments if s.startswith("OBX|")]
@@ -121,6 +129,7 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
 
     assert obx and all(coded(f[3]) for f in obx)
     assert all(f[14][-5] in "+-" for f in obx)
+    assert all(f[6].endswith("^UCUM") for f in obx)
     assert message.count(SYNTHETIC_NOTE) == len(record.episodes[0].panels)
 
 
@@ -169,10 +178,11 @@ def test_chemistry_is_internally_consistent(cohort) -> None:  # type: ignore[no-
                 assert ifcc >= 28
                 assert [x.analyte for x in p.results] == ["hba1c_ngsp", "hba1c_ifcc"]
             if p.code == "LIPIDS":
-                tc, hdl, tg, ldl = (
-                    res[k].value for k in ("cholesterol", "hdl", "triglycerides", "ldl")
-                )
-                assert ldl == pytest.approx(tc - hdl - tg / 2.2, abs=0.2)
+                tc, hdl, tg = (res[k].value for k in ("cholesterol", "hdl", "triglycerides"))
+                # A calculated LDL is not reported when triglycerides are above 4.5 mmol/L.
+                assert ("ldl" in res) == (tg <= 4.5)
+                if "ldl" in res:
+                    assert res["ldl"].value == pytest.approx(tc - hdl - tg / 2.2, abs=0.2)
             if p.code == "ACR":
                 assert p.specimen == "Urine"
     assert {"EUC", "FBC", "LFT", "LIPIDS", "HBA1C", "ACR"} <= seen

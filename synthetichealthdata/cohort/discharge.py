@@ -40,7 +40,9 @@ UNITS = {
     "acute_kidney_injury": "General Medicine",
     "pneumonia": "General Medicine",
 }
-SHORT_COURSE = "amoxicillin 875 mg with clavulanic acid 125 mg twice daily"
+SHORT_COURSE = "amoxicillin 1 g three times daily"
+"""The oral step-down for moderate community-acquired pneumonia. Amoxicillin with clavulanic
+acid is not recommended for it in Australia (Tucker, Aust Prescr 2024;47:80-4)."""
 
 
 def _names(drugs: list[str]) -> str:
@@ -167,14 +169,16 @@ def discharge_summary(
         }
     else:
         crp, wcc = round(rng.uniform(80, 280)), round(rng.uniform(11, 19), 1)
-        curb65 = 1 + rng.randint(0, 2)
+        # Ward-managed pneumonia at 65 and over: a point for age and at most one more. A score
+        # of 3 or above is severe pneumonia, which this course does not describe.
+        curb65 = 1 + rng.randint(0, 2) // 2
         presenting = (
             f"{rng.randint(2, 6)} days of fever, productive cough and {side}-sided pleuritic "
             "chest pain."
         )
         course.append(
             "Treated with intravenous benzylpenicillin and oral doxycycline, stepped down to "
-            "oral amoxicillin with clavulanic acid once afebrile. Oxygen was weaned to room air."
+            "oral amoxicillin once afebrile. Oxygen was weaned to room air."
         )
         if stay < 7:
             last_dose = a.discharged + timedelta(days=7 - stay)
