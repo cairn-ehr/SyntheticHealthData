@@ -112,14 +112,16 @@ def medicine_provenance() -> dict[str, str]:
 def parameter_provenance() -> dict[str, str]:
     """Where each condition's prevalence came from: an ABS table, or the illustrative values."""
     calibrated = calibration()
-    return {
-        concept: (
-            f"{calibrated[concept]['source']} ({calibrated[concept]['measure']})"
-            if concept in calibrated
-            else "illustrative (synthetichealthdata/data/cohort.toml)"
-        )
-        for concept in CHRONIC
-    }
+    conditions = parameters()["conditions"]
+
+    def where(concept: str) -> str:
+        if concept in calibrated:
+            return f"{calibrated[concept]['source']} ({calibrated[concept]['measure']})"
+        if "source" in conditions[concept]:
+            return str(conditions[concept]["source"])
+        return "illustrative (synthetichealthdata/data/cohort.toml)"
+
+    return {concept: where(concept) for concept in CHRONIC}
 
 
 def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
@@ -235,6 +237,12 @@ def write_cohort(
                 if calibration()
                 else []
             ),
+            "Atrial fibrillation prevalence by age and sex from Ball J et al., Estimating the "
+            "current and future prevalence of atrial fibrillation in the Australian adult "
+            "population, Med J Aust 2015;202(1):32-35 (Box 1). Anticoagulation share in AF from "
+            "Bezabhe WM et al., Front Pharmacol 2021;12:586370, licensed under CC BY 4.0.",
+            "CKD review intervals follow the clinical action plans of Kidney Health Australia, "
+            "Chronic Kidney Disease (CKD) Management in Primary Care, 5th edition, 2024.",
             "Diabetes management goal shares (HbA1c, lipids, albumin/creatinine ratio) the "
             "cohort is tuned to are from Australian Bureau of Statistics, National Health "
             "Measures Survey 2022-24, licensed under CC BY 4.0.",

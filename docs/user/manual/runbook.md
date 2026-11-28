@@ -422,7 +422,7 @@ Two files hold every clinical judgement in the generator, for review and editing
 
 | File | Holds |
 |---|---|
-| `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c distribution, AF prevalence |
+| `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c, lipid and uACR settings, AF prevalence by sex (from Ball et al. 2015), admissions |
 | `synthetichealthdata/data/icpc2_chapters.toml` | For the older NER generator (`SyntheticHealthData.py`): which specialties see which ICPC-2 chapter, sex and age limits |
 
 After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence

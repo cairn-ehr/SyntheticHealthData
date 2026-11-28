@@ -133,7 +133,7 @@ def test_committed_calibration_is_complete_and_plausible() -> None:
             values = entry[sex]
             assert len(values) == 4 and all(0 <= v < 0.6 for v in values)
             assert values[3] >= values[0], f"{concept} should be commoner in old age"
-    assert parameter_provenance()["atrial_fibrillation"].startswith("illustrative")
+    assert parameter_provenance()["atrial_fibrillation"].startswith("Ball et al.")
     assert parameter_provenance()["ckd"].startswith("abs-nhms-2022-24")
 
 
@@ -206,3 +206,16 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
     for m in drawn:
         assert m.drug in meds[m.drug_class]["drugs"]
         assert m.pbs_code == meds[m.drug_class]["items"][m.drug]["code"]
+
+
+def test_af_prevalence_is_published_and_by_sex() -> None:
+    from synthetichealthdata.cohort.simulate import marginal, parameters
+
+    by_sex = parameters()["conditions"]["atrial_fibrillation"]["prevalence_by_sex"]
+    for band in range(4):
+        assert marginal("atrial_fibrillation", "male", band) == by_sex["male"][band]
+        assert marginal("atrial_fibrillation", "female", band) >= 0
+    # Ball et al. 2015, Box 1: commoner in men, rising steeply with age.
+    assert all(m >= f for m, f in zip(by_sex["male"], by_sex["female"], strict=True))
+    assert by_sex["male"] == sorted(by_sex["male"]) and by_sex["female"] == sorted(by_sex["female"])
+    assert 0.12 <= by_sex["female"][3] <= by_sex["male"][3] <= 0.18
