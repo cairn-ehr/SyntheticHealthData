@@ -22,6 +22,8 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
+from synthetichealthdata.cohort.physiology import ANALYTES
+from synthetichealthdata.cohort.workdays import working_day
 
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
@@ -33,7 +35,10 @@ SIG = {
     "dabigatran": "twice daily",
     "warfarin": "as directed by INR",
     "metoprolol tartrate": "twice daily",
+    "carvedilol": "twice daily",
 }
+EXTENDED_RELEASE_SIG = {"metformin": "daily with the evening meal"}
+"""Dosing when the PBS item is an extended-release form (metformin XR is taken once a day)."""
 CONDITION_NAMES = {
     "hypertension": "Hypertension",
     "type_2_diabetes": "Type 2 diabetes",
@@ -107,11 +112,13 @@ def medicine_line(drug: str, drug_class: str) -> str:
     from synthetichealthdata.cohort.simulate import calibration_medicines
 
     item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
-    strength = ""
+    strength, sig = "", SIG.get(drug, "daily")
     if item:
-        found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?)\b", item["form"])
+        found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b", item["form"])
         strength = f" {found.group(1)} {found.group(2)}" if found else ""
-    return f"{drug}{strength} {SIG.get(drug, 'daily')}"
+        if "extended release" in item["form"] and drug in EXTENDED_RELEASE_SIG:
+            strength, sig = f" XR{strength}", EXTENDED_RELEASE_SIG[drug]
+    return f"{drug}{strength} {sig}"
 
 
 def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | None:
@@ -119,7 +126,8 @@ def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | No
     if found is None:
         return None
     r = found[0]
-    return f"{r.comparator or ''}{r.value:g}"
+    # As the laboratory prints it: an HbA1c of 8.0%, a potassium of 4.0, not "8" and "4".
+    return f"{r.comparator or ''}{r.value:.{ANALYTES[r.analyte].decimals}f}"
 
 
 RESULT_LINES = (
@@ -183,6 +191,10 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     diastolic = round(rng.gauss(82 if hypertensive else 76, 7))
     pulse = round(rng.gauss(72, 9))
     rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
+    # A care plan is for a patient with a chronic condition; without one this is a plain
+    # review of results, and no chronic condition management item is claimed.
+    chronic = bool(ctx.problems())
+    title = "Chronic condition management review" if chronic else "Results review"
     plan_item = (
         "GPCCMP reviewed (MBS item 967)"
         if ctx.day >= GPCCMP_START
@@ -196,7 +208,14 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         trend = ""
         if first_egfr and "egfr" in results and not first_egfr[0].comparator:
             trend = f" (was {first_egfr[0].value:g} on {_day(first_egfr[1].collected)})"
-        plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; avoid NSAIDs.")
+        if record.has("ckd"):
+            plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; avoid NSAIDs.")
+        else:
+            # One eGFR below 60 is not yet CKD: it has to persist for three months.
+            plan.append(
+                f"eGFR {results['egfr'][0].value:g}{trend}, no CKD recorded: repeat EUC with "
+                "uACR to confirm, CKD if it persists beyond 3 months; avoid NSAIDs."
+            )
     if record.has("type_2_diabetes") and "hba1c_ifcc" in results:
         hba1c = results["hba1c_ifcc"][0].value
         if hba1c <= 53:
@@ -217,12 +236,16 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
                 else "BP above target; home BP readings requested."
             )
         )
-    plan.append(plan_item + "; review in 3 months.")
+    if chronic:
+        plan.append(plan_item + "; review in 3 months.")
+    else:
+        plan.append("No chronic condition recorded; routine review in 12 months.")
+    medicines = "Taking medicines as prescribed." if ctx.medicines() else "No regular medicines."
     text = "\n".join(
         [
-            "Chronic condition management review",
+            title,
             f"S: Attends to review results{' collected ' + _day(collected) if collected else ''}. "
-            "Taking medicines as prescribed. No new symptoms reported.",
+            f"{medicines} No new symptoms reported.",
             "Problems:",
             *_listed(ctx.problems(), "none recorded"),
             "Medications:",
@@ -238,7 +261,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         kind="progress_note",
         written=_moment(rng, ctx.day, zone),
         author=record.gp,
-        title="Chronic condition management review",
+        title=title,
         text=text,
         facts={
             "problems": ctx.problems(),
@@ -461,6 +484,70 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
     )
 
 
+def _nephrology_letter(
+    ctx: Context, rng: random.Random, zone: ZoneInfo, next_number: Any
+) -> Document:
+    """The nephrologist's letter, from the record on the day: what is advised depends on
+    whether the patient is on dialysis, the eGFR then, and the medicines then taken."""
+    record = ctx.record
+    taking = {m.drug_class for m in record.taking(ctx.day)}
+    found = ctx.results().get("egfr")
+    egfr = found[0].value if found else 0.0
+    causes = [
+        name
+        for concept, name in (("type_2_diabetes", "diabetes"), ("hypertension", "hypertension"))
+        if any(c.concept == concept and c.onset <= ctx.day for c in record.conditions)
+    ]
+    cause = (
+        "most likely related to " + " and ".join(causes)
+        if causes
+        else "of uncertain cause; urine microscopy and renal ultrasound reviewed"
+    )
+    if record.has("haemodialysis"):
+        reason = "kidney failure on dialysis"
+        impression = f"Dialysis-dependent kidney failure, {cause}. Stable on dialysis."
+        recs = [
+            "Continue dialysis as scheduled; fluid, potassium and phosphate restriction "
+            "reviewed with the renal dietitian.",
+            "Routine dialysis bloods are taken through the unit; please copy us in on "
+            "results from the practice.",
+            "Avoid NSAIDs; check doses of renally cleared medicines before prescribing.",
+            "Review in renal clinic in 3 months.",
+        ]
+    else:
+        reason = "progressive chronic kidney disease"
+        impression = (
+            f"Progressive chronic kidney disease, {cause}. No features to suggest a rapidly "
+            "progressive process."
+        )
+        recs = [
+            "Continue ACE inhibitor or ARB if potassium remains below 5.5 mmol/L."
+            if "acei_arb" in taking
+            else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
+        ]
+        if "sglt2_inhibitor" in taking:
+            recs.append("Continue the SGLT2 inhibitor for kidney protection.")
+        elif egfr >= 20:
+            recs.append(
+                "Suggest an SGLT2 inhibitor for kidney protection while eGFR is 20 or above."
+            )
+        recs.append("EUC, FBC and uACR every 3 months.")
+        if egfr < 20:
+            recs.append("Discussed kidney replacement therapy options; education session arranged.")
+        recs.append("Review in renal clinic in 3 months.")
+    return _letter(
+        ctx,
+        rng,
+        zone,
+        "Nephrology",
+        f"Synthetic Renal Clinic {record.person.state}",
+        reason,
+        impression,
+        recs,
+        next_number("letters"),
+    )
+
+
 def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
     for e in record.episodes:
         for p in e.panels:
@@ -487,7 +574,7 @@ def documents_for(
     counts = {"imaging": 0, "letters": 0}
 
     def after(e: Episode, low: int, high: int) -> date | None:
-        day = e.collected.date() + timedelta(days=rng.randint(low, high))
+        day = working_day(e.collected.date() + timedelta(days=rng.randint(low, high)))
         return day if day < as_of else None
 
     def next_number(kind: str) -> int:
@@ -508,7 +595,7 @@ def documents_for(
         if echo_day is not None:
             echo = echocardiogram(Context(record, echo_day), rng, zone, next_number("imaging"))
             docs.append(echo)
-            seen = echo_day + timedelta(days=rng.randint(14, 45))
+            seen = working_day(echo_day + timedelta(days=rng.randint(14, 45)))
             if seen < as_of:
                 kind = "reduced" if echo.facts["reduced"] else "preserved"
                 docs.append(
@@ -536,35 +623,7 @@ def documents_for(
     low_egfr = _first_below(record, "egfr", 30)
     renal_day = after(low_egfr, 28, 70) if low_egfr is not None else None
     if renal_day is not None:
-        taking = record.taking(renal_day)
-        recs = [
-            "Continue ACE inhibitor or ARB if potassium remains below 5.5 mmol/L."
-            if any(m.drug_class == "acei_arb" for m in taking)
-            else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
-        ]
-        if not any(m.drug_class == "sglt2_inhibitor" for m in taking):
-            recs.append(
-                "Suggest an SGLT2 inhibitor for kidney protection while eGFR is 20 or above."
-            )
-        recs += [
-            "EUC, FBC and uACR every 3 months.",
-            "Discussed kidney replacement therapy options; education session arranged.",
-            "Review in renal clinic in 3 months.",
-        ]
-        docs.append(
-            _letter(
-                Context(record, renal_day),
-                rng,
-                zone,
-                "Nephrology",
-                f"Synthetic Renal Clinic {record.person.state}",
-                "progressive chronic kidney disease",
-                "Progressive chronic kidney disease, most likely related to diabetes and/or "
-                "hypertension. No features to suggest a rapidly progressive process.",
-                recs,
-                next_number("letters"),
-            )
-        )
+        docs.append(_nephrology_letter(Context(record, renal_day), rng, zone, next_number))
 
     # Endocrinology once HbA1c first rises above 64 mmol/mol.
     high_hba1c = _first_above(record, "hba1c_ifcc", 64) if record.has("type_2_diabetes") else None

@@ -332,18 +332,18 @@ class SyntheticHealthData:
 
 
 class GPProgressNote(SyntheticHealthData):
-    def __init__(self, prompt_template=GP_PROGRESSNOTE_TEMPLATE):
-        super().__init__(prompt_template)
+    def __init__(self, prompt_template=GP_PROGRESSNOTE_TEMPLATE, model=DEFAULT_MODEL):
+        super().__init__(prompt_template, model)
     
     def create_prompt(self, data : dict):
         prompt = super().create_prompt(data)
-        if is_female(data['gender']) and is_within_odds(10):
+        if is_female(data['gender']) and is_within_odds(0.1):
          prompt += "Include a sentence that the patient's maiden name was {maidenname}.\n"
 
-        if is_within_odds(15):
+        if is_within_odds(0.15):
             prompt += "Include a sentence that the patient's alias is {alias}.\n"
 
-        if is_within_odds(8):
+        if is_within_odds(0.08):
             prompt += """"Include that the patient said to contact them through their {contact_relation} on {relation_phone}"\n"""
         
 
@@ -356,19 +356,19 @@ class GPProgressNote(SyntheticHealthData):
     
 
 class SpecialistReport(SyntheticHealthData):
-    def __init__(self, prompt_template=SPECIALIST_REPORT_TEMPLATE):
-        super().__init__(prompt_template)
+    def __init__(self, prompt_template=SPECIALIST_REPORT_TEMPLATE, model=DEFAULT_MODEL):
+        super().__init__(prompt_template, model)
     
     def create_prompt(self, data : dict):
         prompt=super().create_prompt(data)
 
-        if is_female(data['gender']) and is_within_odds(5):
+        if is_female(data['gender']) and is_within_odds(0.05):
             prompt += "Include a sentence that the patient's maiden name was {maidenname}.\n"
 
-        if is_within_odds(6):
+        if is_within_odds(0.06):
             prompt += "Include a sentence that the patient's alias is {alias}.\n"
 
-        if is_within_odds(3):
+        if is_within_odds(0.03):
             prompt += """"Include that the patient said to contact them through their {contact_relation} on {relation_phone}"\n"""
         
 
@@ -382,19 +382,19 @@ class SpecialistReport(SyntheticHealthData):
 
     
 class PsychiatristReport(SyntheticHealthData):
-    def __init__(self, prompt_template=PSYCHIATRIST_REPORT_TEMPLATE):
-        super().__init__(prompt_template)
+    def __init__(self, prompt_template=PSYCHIATRIST_REPORT_TEMPLATE, model=DEFAULT_MODEL):
+        super().__init__(prompt_template, model)
     
     def create_prompt(self, data : dict):
         prompt=super().create_prompt(data)
 
-        if is_female(data['gender']) and is_within_odds(5):
+        if is_female(data['gender']) and is_within_odds(0.05):
             prompt += "Include a sentence that the patient's maiden name was {maidenname}.\n"
 
-        if is_within_odds(6):
+        if is_within_odds(0.06):
             prompt += "Include a sentence that the patient's alias is {alias}.\n"
 
-        if is_within_odds(3):
+        if is_within_odds(0.03):
             prompt += """"Include that the patient said to contact them through their {contact_relation} on {relation_phone}"\n"""
         
 
@@ -407,20 +407,20 @@ class PsychiatristReport(SyntheticHealthData):
 
 
 class RadiologyReport(SyntheticHealthData):
-    def __init__(self, prompt_template=RADIOLOGY_REPORT_TEMPLATE):
-        super().__init__(prompt_template)
+    def __init__(self, prompt_template=RADIOLOGY_REPORT_TEMPLATE, model=DEFAULT_MODEL):
+        super().__init__(prompt_template, model)
     
     def create_prompt(self, data : dict):
         del(data['pbs_authority'])
         prompt=super().create_prompt(data)
 
-        if is_female(data['gender']) and is_within_odds(5):
+        if is_female(data['gender']) and is_within_odds(0.05):
             prompt += "Include a sentence that the patient's maiden name was {maidenname}.\n"
 
-        if is_within_odds(6):
+        if is_within_odds(0.06):
             prompt += "Include a sentence that the patient's alias is {alias}.\n"
 
-        if is_within_odds(3):
+        if is_within_odds(0.03):
             prompt += """"Include that the patient said to contact them through their {contact_relation} on {relation_phone}"\n"""
         
 
@@ -432,8 +432,8 @@ class RadiologyReport(SyntheticHealthData):
         return(prompt)
     
 class LabtestReport(SyntheticHealthData):
-    def __init__(self, prompt_template=LABTEST_REPORT_TEMPLATE):
-        super().__init__(prompt_template)
+    def __init__(self, prompt_template=LABTEST_REPORT_TEMPLATE, model=DEFAULT_MODEL):
+        super().__init__(prompt_template, model)
     
     def create_prompt(self, data : dict):
         del(data['pbs_authority'])
@@ -468,11 +468,9 @@ def make_filename(output_dir, num, ext):
 
 def highest_file_number(output_dir):
     files = os.listdir(output_dir)
-    if files:
-        maxnum = max([int(f.split('_')[1].split('.')[0]) for f in files if f.endswith('.txt')])
-        return maxnum
-    else:
-        return 0
+    numbers = [int(f.split('_')[1].split('.')[0]) for f in files if f.startswith('record_') and f.endswith('.txt')]
+    # -1 when there are no records yet, so that numbering starts at 0
+    return max(numbers) if numbers else -1
 
 def main(template='gp_progress_note', num_records=1, model=DEFAULT_MODEL, output_dir='synthetic_records'):  
     """
@@ -514,7 +512,7 @@ def main(template='gp_progress_note', num_records=1, model=DEFAULT_MODEL, output
             sys.exit(1)
 
     for num in tqdm(range(offset, offset+num_records), desc="Generating records"):  
-        note = generator()
+        note = generator(model=model)
         patient_data = generate_patient_data_for_template(template_type=template)
         response, note, annotation = note.generate(patient_data)
         with open(os.path.join(output_dir, f"record_{num}{response_ext}"), 'w') as f:

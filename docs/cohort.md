@@ -30,10 +30,11 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 ### `feed.hl7`
 
 Messages follow the HL7 Australia localisation (ADRM), which this project implements but does not reproduce:
-- MSH-12 carries the AUS profile.
+- MSH-12 carries the AUS profile; the receiving practice is the receiving facility (MSH-6).
+- PV1 marks an outpatient and names the GP the message is for (PV1-9).
 - PID-3 holds the MRN, IHI and an 11-digit Medicare number (with the IRN).
 - The ordering GP appears in ORC-12 and OBR-16, with a provider number.
-- Each OBX carries a LOINC code, a UCUM unit, a reference range and a flag.
+- Each OBX carries a LOINC code, a unit coded `UCUM`, a reference range and a flag.
 - Every date-time carries its UTC offset.
 
 LOINC codes appear without LOINC's names or descriptions; the test names are the synthetic
@@ -130,7 +131,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 
 | Document | When | Content |
 |---|---|---|
-| GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. |
+| GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
 | Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
@@ -191,17 +192,20 @@ admission, the medicine changes, the hospital results and each GP action with it
 Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them
 through secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
 with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
-one for the GP (`IR`), each with a Medicare provider number, PID, and an OBR group with the
-whole document as one FT OBX coded LOINC 11488-4 (letter) or 18842-5 (discharge summary). They are never in `feed.hl7` or the `message`
+one for the GP (`IR`), each with a Medicare provider number, PID, an OBR group (OBR-4 LOINC
+11488-4 for a letter or 18842-5 for a discharge summary, section `PHY`) with the whole
+document as one FT display segment (`TXT^Display format in text^AUSPDI`), and PV1. They are never in `feed.hl7` or the `message`
 table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
 letter as a rejected message. For the same reason `letters.hl7` is not written by default:
 the survey and the worker read every file in the directory they are given. Progress notes
 stay in `documents.jsonl` and `documents/`: they are written in the practice, not received.
 
-The letter message has not yet been checked against the ADRM's simplified REF profile,
-whose text could not be read when it was written. The segments and their order follow the
-HL7 v2.4 base REF_I12 message, MSH-12 names the ADRM's general profile, and PRD-7 carries
-the provider number with `AUSHICPR`. Check these before relying on them.
+The letter message was checked against the text of the ADRM 2021.1 simplified REF profile
+(appendix 8) on 2026-11-28. MSH-12 names the profile (`HL7AU-OO-REF-SIMPLIFIED-201706`),
+PRD-1 is coded from table 0286, PRD-7 types the provider number `UPIN`, and PV1 follows the
+observations. Three differences remain, each an open issue: the profile wants a SNOMED CT-AU
+document type in OBR-4, allows no NTE (which carries the synthetic marker here), and allows
+ASCII only.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -216,19 +220,30 @@ document records which happened. Codes never pass through the model.
 ## How patients are drawn
 
 - **Conditions.** Each condition has a prevalence by age band, made more likely by related
-  conditions (CKD by diabetes and hypertension, heart failure by AF). Most of the cohort (80%
-  by default) has at least one chronic condition, like a practice's monitored patients. CKD
+  conditions (CKD by diabetes and hypertension, heart failure by AF). Most of the cohort
+  has at least one chronic condition, like a practice's monitored patients: 80% by default
+  are drawn until they have one, and some of the rest have one by chance (about 88% in all).
+  Every condition's onset is before the history begins. CKD
   has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml` (ACE inhibitor or
   ARB, CCB and thiazide for hypertension; anticoagulant for AF; and so on). 15% were started
-  in the last 90 days, the "recently started medicine" that ReportTriage weighs. Metformin is
-  not prescribed below an eGFR of 30.
+  in the last 90 days, the "recently started medicine" that ReportTriage weighs. No medicine
+  is taken below its eGFR limit (`[prescribing.min_egfr]`: metformin 30, SGLT2 inhibitors 20,
+  spironolactone and eplerenone 30, apixaban 25, dabigatran 30, rivaroxaban 15), so atrial
+  fibrillation with advanced kidney disease is anticoagulated with warfarin. In heart failure
+  only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
+  succinate, nebivolol), and not finerenone.
+- **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
+  a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
   ALT, AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c
   (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR.
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
-    inverting CKD-EPI 2021, and eGFR above 90 is reported as ">90".
+    inverting CKD-EPI 2009 without its race coefficient, the equation Australian
+    laboratories report (LOINC 62238-1), and eGFR above 90 is reported as ">90". A patient
+    without CKD starts above 70, so few measure below 60 during the history: CKD prevalence
+    is calibrated to measured eGFR below 60, and the rest of the cohort must not add to it.
   - Potassium rises with ACE inhibitors and ARBs, MRAs and CKD stage, and falls with
     diuretics.
   - Sodium falls with thiazides.
@@ -243,7 +258,9 @@ document records which happened. Codes never pass through the model.
     first then mmol/mol, because most Australian reports still lead with %. NGSP % is derived
     by the IFCC-NGSP master equation.
   - Lipids: statins lower LDL by about 45% and triglycerides a little. LDL is calculated
-    by Friedewald, so the four lipid results always agree.
+    by Friedewald, so the four lipid results always agree. Above a triglyceride of 4.5
+    mmol/L the equation is invalid and no LDL is reported. Results are flagged at the AACB's
+    harmonised decision limits (2018).
   - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
     triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
     a statin with or without recorded dyslipidaemia (about 72% do). Together these are tuned so
@@ -252,12 +269,12 @@ document records which happened. Codes never pass through the model.
 
     | Goal | NHMS 2022–24 | Cohort (seed 3, 1,500 patients) |
     |---|---|---|
-    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.8% |
-    | Total cholesterol < 4.0 mmol/L | 48.3% | 49.3% |
-    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 49.6% |
-    | HDL ≥ 1.0 mmol/L | 80.6% | 79.0% |
-    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.1% |
-    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.0% |
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 56.1% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 51.1% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 50.0% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 79.3% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 67.9% |
+    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.2% |
 
     LDL cannot match as well: with the HDL and triglycerides above, a total cholesterol under
     4.0 needs a Friedewald LDL under about 1.8, so the two NHMS figures cannot both hold in
@@ -397,23 +414,30 @@ ReportTriage repository):
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Two codes to check against RCPA SPIA.** Every LOINC code was checked against LOINC's long
-  common names through the NLM Clinical Tables service. Two choices need checking:
-  - HbA1c in mmol/mol is sent under the synthetic laboratory's own code (`HBA1CIFCC`),
-    because no current LOINC term can be relied on for it.
-  - uACR in mg/mmol uses the generic ratio term 32294-1.
+- **HbA1c in mmol/mol is still sent under the laboratory's own code (`HBA1CIFCC`).** The
+  check against RCPA SPIA is done (2026-11-28, CSIRO Ontoserver, LOINC 2.83): LOINC 59261-8 is
+  active, in mmol/mol and in the SPIA chemical pathology reference set, and is the code to
+  move to once ReportTriage's terminology maps it. uACR in mg/mmol is 32294-1, the only
+  albumin/creatinine term in the SPIA set.
+- **Reference intervals are partly illustrative.** ALP, ALT, AST, GGT, sodium, potassium and
+  creatinine follow the Australasian harmonised intervals. Urea is not age- and sex-specific
+  as the AACB recommends, and the critical limits (potassium 2.5 and 6.5, sodium 120 and 160)
+  are ReportTriage's, not the RCPA-AACB draft alert thresholds (2.8 and 6.2; 120 and 155).
+- **Which LDL equation.** Australian laboratories are moving from Friedewald to Sampson-NIH
+  one by one (Alfred Health, Sonic's Hobart Pathology); there is no national recommendation.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
-- **Letters as REF^I12 are not checked against the ADRM's simplified REF profile** (see
+- **Letters as REF^I12 differ from the ADRM's simplified REF profile in three ways** (see
   Documents).
 - **Medicines change only at an admission, and conditions never develop during the
   history.**
 - **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).
 - **Lipids outside diabetes are not checked against NHMS.** Lipids are tested only in
   patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not
-  the survey's population. Among them, total cholesterol of 5.5 or more is more common at 65
-  and over than NHMS reports for all Australians of that age (40% against 28%).
-- **Treatment probabilities (other than anticoagulation in AF), effect sizes and monitoring intervals are not yet calibrated.** Drug choice within a class is calibrated, and AF prevalence comes from a modelled, not a measured, Australian estimate.
+  the survey's population. Among them, total cholesterol of 5.5 or more is found in about 25%
+  at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
+  26% at 75 and over), and does not differ by sex as it does in the survey.
+- **Treatment probabilities (other than anticoagulation in AF), effect sizes and monitoring intervals are not yet calibrated.** Published Australian general-practice figures are lower than several of them (metformin, SGLT2 inhibitors, heart failure therapy); see the open issue. Drug choice within a class is calibrated, and AF prevalence comes from a modelled, not a measured, Australian estimate.

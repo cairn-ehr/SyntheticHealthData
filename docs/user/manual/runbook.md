@@ -101,7 +101,8 @@ Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology 
 - **Patient identifiers** go in PID-3: the cohort's MRN (`SHDSYN^MR`), an IHI (`AUSHIC^NI`)
   and an 11-digit Medicare number including the IRN (`AUSHIC^MC`).
 - **Ordering GP** is in ORC-12 and OBR-16, with a Medicare provider number (`AUSHICPR`).
-- **Results** carry LOINC codes and UCUM units, a reference range and a flag (H, L, HH, LL).
+- **Results** carry LOINC codes and units coded `UCUM`, a reference range and a flag (H, L,
+  HH, LL). eGFR is CKD-EPI 2009 (LOINC 62238-1), as Australian laboratories report it.
   Every date-time carries its UTC offset.
 - **Panels:**
   - EUC (sodium, potassium, urea, creatinine, eGFR)
@@ -315,9 +316,10 @@ states and territories gives up to eight queues. To look at the screen without a
   the survey or the worker a directory that holds `letters.hl7`: they read every file in it,
   take ORU^R01 only, and would count every one as a rejected message. Progress notes are in
   `documents.jsonl` and `documents/` only.
-- **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`, because no
-  current LOINC term can be relied on. ReportTriage lists it per laboratory as a local
-  code. It has no HbA1c rule yet, so no site mapping is needed for now.
+- **HbA1c in mmol/mol.** It is sent under the laboratory's own code `HBA1CIFCC`.
+  ReportTriage lists it per laboratory as a local code. It has no HbA1c rule yet, so no site
+  mapping is needed for now. The LOINC code to move to is 59261-8, which is in the RCPA SPIA
+  reference set (see the cohort reference).
 
 ### 4.5 Expected bands
 

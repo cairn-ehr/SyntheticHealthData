@@ -55,19 +55,24 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("lymphocytes", "Lymphocytes", "10*9/L", (1.0, 4.0), (1.0, 4.0), 0.5, 10, 1),
         Analyte("platelets", "Platelets", "10*9/L", (150, 400), (150, 400), 20),
         Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
-        # Added for chronic disease monitoring. Reference limits are typical Australian
-        # adult values for illustration, not a laboratory's validated intervals.
+        # Added for chronic disease monitoring. ALP, ALT, AST and GGT follow the Australasian
+        # harmonised reference intervals for adults (AACB; Koerbin et al., Clin Chem Lab Med
+        # 2019), ALT and AST as measured without pyridoxal phosphate. Urea, bilirubin and
+        # albumin are typical Australian adult values: AACB's urea intervals vary with age
+        # and sex, and it has proposed none for albumin.
         Analyte("urea", "Urea", "mmol/L", (2.5, 8.0), (2.5, 8.0), decimals=1),
         Analyte("bilirubin", "Bilirubin", "umol/L", (None, 20), (None, 20)),
         Analyte("alp", "Alkaline phosphatase", "U/L", (30, 110), (30, 110)),
-        Analyte("ggt", "Gamma GT", "U/L", (None, 40), (None, 60)),
-        Analyte("alt", "ALT", "U/L", (None, 30), (None, 40)),
-        Analyte("ast", "AST", "U/L", (None, 35), (None, 35)),
+        Analyte("ggt", "Gamma GT", "U/L", (5, 35), (5, 50)),
+        Analyte("alt", "ALT", "U/L", (5, 35), (5, 40)),
+        Analyte("ast", "AST", "U/L", (5, 30), (5, 35)),
         Analyte("albumin", "Albumin", "g/L", (35, 50), (35, 50)),
+        # Lipids are flagged at the decision limits of the AACB guideline for harmonised
+        # lipid reporting (2018), which are neither reference intervals nor treatment targets.
         Analyte("cholesterol", "Cholesterol", "mmol/L", (None, 5.5), (None, 5.5), decimals=1),
         Analyte("triglycerides", "Triglycerides", "mmol/L", (None, 2.0), (None, 2.0), decimals=1),
-        Analyte("hdl", "HDL cholesterol", "mmol/L", (1.0, None), (1.0, None), decimals=1),
-        Analyte("ldl", "LDL cholesterol (calc)", "mmol/L", (None, 3.5), (None, 3.5), decimals=1),
+        Analyte("hdl", "HDL cholesterol", "mmol/L", (1.2, None), (1.0, None), decimals=1),
+        Analyte("ldl", "LDL cholesterol (calc)", "mmol/L", (None, 3.0), (None, 3.0), decimals=1),
         Analyte("hba1c_ifcc", "HbA1c (IFCC)", "mmol/mol", (20, 41), (20, 41)),
         Analyte("hba1c_ngsp", "HbA1c (NGSP)", "%", (4.0, 5.9), (4.0, 5.9), decimals=1),
         # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women.
@@ -108,21 +113,28 @@ EGFR_REPORT_CAP = 90
 """Australian laboratories report an eGFR above 90 as ">90"."""
 
 
-def egfr_ckd_epi_2021(creatinine_umol: float, age: int, sex: str) -> float:
-    """CKD-EPI 2021 (race-free) eGFR in mL/min/1.73 m2 from serum creatinine in umol/L."""
+def egfr_ckd_epi(creatinine_umol: float, age: int, sex: str) -> float:
+    """eGFR in mL/min/1.73 m2 from serum creatinine in umol/L, by the CKD-EPI 2009 equation
+    without its race coefficient.
+
+    This is the equation Australian laboratories report (Australasian Creatinine Consensus
+    Working Group, Med J Aust 2012;197:224-5; still "the default equation used by pathology
+    laboratories" in Med J Aust 2025;222:74-81). The 2021 refit, used in the United States,
+    has not been adopted in Australia, and reads a few mL/min higher.
+    """
     scr = creatinine_umol / 88.4
-    kappa, alpha = (0.7, -0.241) if sex == "female" else (0.9, -0.302)
+    kappa, alpha = (0.7, -0.329) if sex == "female" else (0.9, -0.411)
     ratio = scr / kappa
-    egfr = 142 * min(ratio, 1) ** alpha * max(ratio, 1) ** -1.200 * 0.9938**age
-    return float(egfr) * (1.012 if sex == "female" else 1.0)
+    egfr = 141 * min(ratio, 1) ** alpha * max(ratio, 1) ** -1.209 * 0.993**age
+    return float(egfr) * (1.018 if sex == "female" else 1.0)
 
 
 def creatinine_for(egfr: float, age: int, sex: str) -> float:
-    """The creatinine (umol/L) that CKD-EPI 2021 turns into this eGFR, by bisection."""
+    """The creatinine (umol/L) that CKD-EPI turns into this eGFR, by bisection."""
     low, high = 10.0, 3000.0
     for _ in range(60):
         mid = (low + high) / 2
-        if egfr_ckd_epi_2021(mid, age, sex) > egfr:
+        if egfr_ckd_epi(mid, age, sex) > egfr:
             low = mid
         else:
             high = mid
@@ -142,6 +154,15 @@ def stage_of(egfr: float) -> str | None:
 
 
 STAGE_RANGES = {"G3a": (45, 59), "G3b": (30, 44), "G4": (15, 29), "G5": (6, 14)}
+NON_CKD_FLOOR = 70.0
+"""Usual eGFR at the start of the history of a patient without CKD is drawn above this. CKD
+prevalence is calibrated to measured eGFR below 60 (ABS NHMS), so the patients without it
+must measure 60 or more nearly always: the margin leaves room for three years' decline, the
+creatinine rise on an ACE inhibitor or ARB, and test-to-test variation. A few still dip
+below 60, as unrecognised early CKD does in practice."""
+LDL_MAX_TRIGLYCERIDES = 4.5
+"""mmol/L. Above this the Friedewald equation is invalid and laboratories do not report a
+calculated LDL."""
 
 
 @dataclass(frozen=True)
@@ -240,7 +261,10 @@ def draw_baseline(
         egfr = rng.uniform(low, high)
         decline = max(0.0, rng.gauss(2.5, 1.5)) + (1.0 if diabetic else 0.0)
     else:
-        egfr = max(62.0, rng.gauss(115 - 0.9 * max(0, age - 30), 10))
+        egfr = rng.gauss(115 - 0.9 * max(0, age - 30), 10)
+        if egfr < NON_CKD_FLOOR:
+            # Fold the low tail back above the floor, compressed, so no value piles up on it.
+            egfr = NON_CKD_FLOOR + 0.4 * (NON_CKD_FLOOR - egfr)
         decline = max(0.0, rng.gauss(1.0, 0.5))
     return Baseline(
         egfr=egfr,
@@ -298,7 +322,7 @@ def measure(
         )
         creatinine *= rng.gauss(1.0, 0.05)
     values["creatinine"] = creatinine
-    values["egfr"] = egfr_ckd_epi_2021(creatinine, age, person.sex)
+    values["egfr"] = egfr_ckd_epi(creatinine, age, person.sex)
     values["potassium"] = baseline.potassium + shift("potassium") + rng.gauss(0, 0.2)
     values["sodium"] = baseline.sodium + shift("sodium") + rng.gauss(0, 1.0)
     values["haemoglobin"] = baseline.haemoglobin + shift("haemoglobin") + rng.gauss(0, 4)
@@ -321,6 +345,8 @@ def measure(
         if key not in values:
             continue  # an analyte added after this baseline was drawn
         a = ANALYTES[key]
+        if key == "ldl" and round(values["triglycerides"], 1) > LDL_MAX_TRIGLYCERIDES:
+            continue  # not calculated: the report carries the other three lipids only
         value = round(values[key], a.decimals)
         comparator = None
         if key == "egfr" and value > EGFR_REPORT_CAP:

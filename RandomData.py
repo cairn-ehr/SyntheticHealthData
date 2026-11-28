@@ -47,7 +47,7 @@ def get_random_date(from_days_ago=365):
     datetime.date: A random date within the specified range.
     """
     end_date = dt.date.today()
-    start_date = end_date - dt.timedelta(days=365)  # one year ago
+    start_date = end_date - dt.timedelta(days=from_days_ago)
     return start_date + dt.timedelta(days=random.randint(0, from_days_ago))
 
 
@@ -79,7 +79,7 @@ def get_randomized_time(working_hours_only=False, working_hours=range(8, 18)):
         hour = random.choice(working_hours)
     else:
         hour = random.randint(0, 23)
-        minute = random.randint(0, 59)
+    minute = random.randint(0, 59)
     time=dt.time(hour, minute)
     #create a string with random time formats, varying between 24hr and 12 hr with am/pm etc, while minding the working hours, and also varying leading zeros
     #do it similar to the randomized_date_format function, using the hour and minute generated above

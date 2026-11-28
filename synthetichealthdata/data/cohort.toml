@@ -166,8 +166,29 @@ sglt2_inhibitor = 0.50
 recent_start = 0.15
 # Probability that a medicine was started within the last `recent_days` of the history.
 recent_days = 90
-metformin_min_egfr = 30
-# Metformin is not prescribed below this eGFR.
+
+# A medicine is not taken below this eGFR (mL/min/1.73 m2), by drug or by class. The limits are
+# those of Australian product information and PBS restrictions, with eGFR standing in for
+# creatinine clearance: metformin is contraindicated below 30; SGLT2 inhibitors are not
+# started below 20 to 25 and are stopped at dialysis; spironolactone and eplerenone are
+# avoided below 30; apixaban is contraindicated below a creatinine clearance of 25,
+# dabigatran below 30 and rivaroxaban below 15. Warfarin has no limit, so it is what a
+# patient with atrial fibrillation and advanced kidney disease takes. For clinical review.
+[prescribing.min_egfr]
+metformin = 30
+sglt2_inhibitor = 20
+mra = 30
+apixaban = 25
+dabigatran = 30
+rivaroxaban = 15
+
+# With the condition, only these drugs of a class are drawn: the beta blockers with a heart
+# failure indication in Australia (not atenolol or immediate-release metoprolol tartrate), and
+# the mineralocorticoid antagonists used for it (finerenone is PBS-listed for chronic kidney
+# disease with type 2 diabetes, not heart failure). For clinical review.
+[prescribing.indicated.heart_failure]
+beta_blocker = ["bisoprolol", "carvedilol", "metoprolol succinate", "nebivolol"]
+mra = ["spironolactone", "eplerenone"]
 
 # Effects on the patient's usual values, applied while a medicine is taken. Shifts are in
 # the analyte's unit; creatinine is a relative change.

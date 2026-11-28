@@ -38,6 +38,7 @@ from synthetichealthdata.cohort.physiology import (
     draw_chemistry,
     measure,
 )
+from synthetichealthdata.cohort.workdays import working_day
 from synthetichealthdata.medical import facilities
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
@@ -115,6 +116,17 @@ def weighted(rng: random.Random, options: dict[str, float]) -> str:
     return rng.choices(keys, weights=[options[k] for k in keys])[0]
 
 
+def _pick(u: float, options: dict[str, float]) -> str:
+    """The option that a uniform draw `u` in [0, 1) lands on, as `weighted` chooses."""
+    keys = sorted(options)
+    target = u * sum(options[k] for k in keys)
+    for k in keys:
+        target -= options[k]
+        if target < 0:
+            return k
+    return keys[-1]
+
+
 @dataclass(frozen=True)
 class CohortSpec:
     seed: int = 1
@@ -122,8 +134,9 @@ class CohortSpec:
     as_of: date = date(2026, 11, 1)
     history_years: float = 3.0
     chronic_share: float = 0.8
-    """Share of the cohort drawn to have at least one chronic condition: a practice's
-    monitored patients, not the population."""
+    """Share of the cohort redrawn until it has at least one chronic condition: a practice's
+    monitored patients, not the population. Some of the rest have one by chance, so the
+    share of the cohort with a chronic condition is higher (about 88% at 0.8)."""
 
 
 def _band(age: int) -> int:
@@ -246,17 +259,25 @@ def _medicines(
     history_start: date,
     egfr_now: float,
 ) -> tuple[MedicationEntry, ...]:
+    """The medicines each condition is treated with.
+
+    `egfr_now` is the kidney function at the end of the history, its lowest: a medicine is
+    drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
+    metformin, an SGLT2 inhibitor or a direct oral anticoagulant below its limit.
+    """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
+    conditions = {c for c, present in has.items() if present}
     for condition, classes in p["treatment"].items():
         if not has.get(condition):
             continue
         for drug_class, probability in classes.items():
             if drug_class in chosen or rng.random() >= probability:
                 continue
-            if drug_class == "metformin" and egfr_now < p["prescribing"]["metformin_min_egfr"]:
+            found = _choose_drug(rng, drug_class, conditions, egfr_now)
+            if found is None:
                 continue
-            drug, pbs_code = _choose_drug(rng, drug_class)
+            drug, pbs_code = found
             if rng.random() < p["prescribing"]["recent_start"]:
                 started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
             else:
@@ -267,11 +288,40 @@ def _medicines(
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
 
 
-def _choose_drug(rng: random.Random, drug_class: str) -> tuple[str, str | None]:
-    """A drug of the class, by PBS dispensing shares where calibrated, and its PBS item."""
+def min_egfr(drug: str, drug_class: str) -> float:
+    """The eGFR below which a medicine is not taken ([prescribing.min_egfr]), by drug, else
+    by class, else none."""
+    limits = parameters()["prescribing"]["min_egfr"]
+    return float(limits.get(drug, limits.get(drug_class, 0.0)))
+
+
+def _choose_drug(
+    rng: random.Random,
+    drug_class: str,
+    conditions: set[str] | frozenset[str] = frozenset(),
+    egfr: float | None = None,
+) -> tuple[str, str | None] | None:
+    """A drug of the class, by PBS dispensing shares where calibrated, and its PBS item.
+
+    A condition can narrow the class to the drugs indicated for it ([prescribing.indicated]:
+    only some beta blockers are for heart failure), and `egfr` rules out the drugs whose
+    limit it is below. None if no drug of the class is left. One draw is always taken from
+    `rng`, so a rule never shifts the draws that follow.
+    """
     calibrated = calibration_medicines().get(drug_class)
-    options = calibrated["drugs"] if calibrated else parameters()["medicines"][drug_class]["drugs"]
-    drug = weighted(rng, options)
+    options = dict(
+        calibrated["drugs"] if calibrated else parameters()["medicines"][drug_class]["drugs"]
+    )
+    for condition, classes in parameters()["prescribing"].get("indicated", {}).items():
+        if condition in conditions and drug_class in classes:
+            narrowed = {d: w for d, w in options.items() if d in classes[drug_class]}
+            options = narrowed or options
+    u = rng.random()
+    if egfr is not None:
+        options = {d: w for d, w in options.items() if egfr >= min_egfr(d, drug_class)}
+        if not options:
+            return None
+    drug = _pick(u, options)
     item = calibrated["items"].get(drug) if calibrated else None
     return drug, item["code"] if item else None
 
@@ -335,13 +385,16 @@ def _admit(
     started: list[str] = []
     withheld: list[str] = []
     if reason == "heart_failure" and not dialysis:
-        egfr = baseline.egfr - baseline.egfr_decline * (admitted - history_start).days / 365.25
-        allowed = {"loop_diuretic": 0.0, "sglt2_inhibitor": 20.0, "mra": 30.0}
+        # The lowest eGFR of the history, as in _medicines: the medicine is never outgrown.
+        egfr = baseline.egfr - baseline.egfr_decline * span / 365.25
+        conditions = {c.concept for c in record.conditions}
         taking = {m.drug_class for m in medications if m.active_on(discharged)}
         for drug_class in cfg[reason]["start_first_missing"]:
-            if drug_class not in taking and egfr >= allowed[drug_class]:
-                drug, pbs_code = _choose_drug(rng, drug_class)
-                medications.append(_entry(drug, drug_class, discharged, pbs_code))
+            if drug_class in taking:
+                continue
+            found = _choose_drug(rng, drug_class, conditions, egfr)
+            if found is not None:
+                medications.append(_entry(found[0], drug_class, discharged, found[1]))
                 started.append(drug_class)
                 break
     if reason == "acute_kidney_injury":
@@ -406,6 +459,7 @@ def _collection_times(
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
     def plan(day: date, panel: str, reason: str) -> None:
+        day = working_day(day)
         if history_start <= day < as_of:
             panels, reasons = planned.setdefault(day, (set(), set()))
             panels.add(panel)
@@ -510,16 +564,23 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     gp, laboratory = _practice(spec.seed, person.state)
     cfg = parameters()["conditions"]
     onsets: dict[str, date] = {}
-    conditions = []
     for concept, present in has.items():
         if not present:
             continue
-        years_before = rng.uniform(0.5, min(25.0, max(1.0, age - 18)))
-        onset = spec.as_of - timedelta(days=round(years_before * 365.25))
-        onsets[concept] = onset
-        conditions.append(
-            ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
-        )
+        # Every condition predates the history. Its tests, physiology and documents run from
+        # the history's first day, so an onset inside the history would leave collections
+        # ("diabetes review") and letters dated before the diagnosis they are about.
+        longest = min(25.0, max(1.0, age - 18))
+        years_before = spec.history_years + rng.uniform(0.1, max(1.0, longest - spec.history_years))
+        onsets[concept] = spec.as_of - timedelta(days=round(years_before * 365.25))
+    if "haemodialysis" in onsets:
+        # Kidney disease, then kidney failure, then dialysis: never the other way round.
+        onsets["esrf"] = max(onsets["ckd"], onsets["esrf"])
+        onsets["haemodialysis"] = max(onsets["esrf"], onsets["haemodialysis"])
+    conditions = [
+        ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
+        for concept, onset in onsets.items()
+    ]
     baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
     chemistry = draw_chemistry(
         stream(spec.seed, "chemistry", index),

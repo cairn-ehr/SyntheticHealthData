@@ -140,6 +140,8 @@ def test_imaging_is_sent_as_an_imaging_oru(cohort) -> None:  # type: ignore[no-u
     segments = encode_imaging(r, d).split("\r")
     obr = next(s for s in segments if s.startswith("OBR|")).split("|")
     assert obr[24] in ("RUS", "CUS") and obr[25] == "F"
+    # The reporting doctor is the principal result interpreter (OBR-32), not a filler field.
+    assert obr[21] == "" and obr[32].startswith(d.author.provider_number + "&")
     text = [s.split("|") for s in segments if s.startswith("OBX|")]
     assert all(f[2] == "FT" and f[3] == "" for f in text)
     assert segments[0].split("|")[10] == "T"
@@ -157,14 +159,23 @@ def test_letters_are_sent_as_ref_i12(cohort) -> None:  # type: ignore[no-untyped
     assert {d.kind for _, d in letters} == set(REF_CODES)
     for r, d in letters:
         segments = [s.split("|") for s in encode_letter(r, d).split("\r")]
-        assert [s[0] for s in segments] == ["MSH", "RF1", "PRD", "PRD", "PID", "OBR", "NTE", "OBX"]
-        msh, rf1, author, recipient, _, obr, nte, obx = segments
+        assert [s[0] for s in segments] == [
+            *("MSH", "RF1", "PRD", "PRD", "PID", "OBR", "NTE", "OBX", "PV1")
+        ]
+        msh, rf1, author, recipient, _, obr, nte, obx, pv1 = segments
         assert msh[8] == "REF^I12^REF_I12" and msh[9] == d.id and msh[10] == "T"
+        # The ADRM's simplified REF profile: its own MSH-12, the practice in MSH-6.
+        assert msh[11].endswith("^HL7AU-OO-REF-SIMPLIFIED-201706&&L")
+        assert msh[4] == "" and msh[5] == r.gp.practice
         assert rf1[6] == f"{d.id}^SHDLTR" and obr[3] == rf1[6]
-        assert author[1] == "AP" and author[7] == f"{d.author.provider_number}^AUSHICPR"
-        assert recipient[1] == "IR" and recipient[7] == f"{r.gp.provider_number}^AUSHICPR"
-        assert obr[4].split("^")[0] == obx[3].split("^")[0] == REF_CODES[d.kind][0]
+        assert author[1] == "AP^Authoring Provider^HL70286"
+        assert author[7] == f"{d.author.provider_number}^AUSHICPR^UPIN"
+        assert recipient[1] == "IR^Intended Recipient^HL70286"
+        assert recipient[7] == f"{r.gp.provider_number}^AUSHICPR^UPIN"
+        assert obr[4].split("^")[0] == REF_CODES[d.kind][0] and obr[24] == "PHY"
+        assert obx[3] == "TXT^Display format in text^AUSPDI"
         assert obr[25] == "F" and obx[2] == "FT" and obx[11] == "F"
+        assert pv1[2] == "O"
         assert _unescape(obx[5]) == d.text
         assert "SYNTHETIC" in nte[3]
     sent = [m[0] for m in letter_messages(cohort)]
