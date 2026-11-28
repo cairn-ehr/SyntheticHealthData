@@ -9,7 +9,8 @@
 # CALIBRATED PREVALENCE: where synthetichealthdata/data/cohort_calibration.toml (generated from
 # ABS NHS 2022 and NHMS 2022-24 by `python -m synthetichealthdata.cohort.calibrate`) has a
 # condition, its sex- and age-specific figures replace the "prevalence" below, which then
-# serves only as a fallback. Today only atrial fibrillation uses its illustrative figures.
+# serves only as a fallback. Atrial fibrillation, which the ABS surveys do not cover, uses
+# published modelled prevalence by sex ("prevalence_by_sex", with its "source").
 #
 # Concept keys and their ICD-11 Foundation entity codes are ReportTriage's
 # (report_triage/data/terminology_au_seed.toml), so its terminology maps them unchanged.
@@ -41,7 +42,15 @@ stages = { G3a = 0.55, G3b = 0.30, G4 = 0.12, G5 = 0.03 }
 [conditions.atrial_fibrillation]
 label = "Atrial fibrillation"
 icd11_entity = "171698302"   # BC81.3 Atrial fibrillation
-prevalence = [0.002, 0.02, 0.07, 0.15]
+# The ABS surveys do not ask about AF, and there is no national count (AIHW). The rates are
+# Ball J et al., Med J Aust 2015;202(1):32-35, Box 1: international (chiefly Rotterdam Study)
+# age- and sex-specific prevalence applied to Australians aged 55 and over, folded into these
+# bands with approximate 2014 population weights. Below 55 the article gives about 0.1%;
+# 45-54 is taken as 0.3% (men) and 0.2% (women), an assumption. For clinical review.
+prevalence_by_sex = { male = [0.001, 0.010, 0.060, 0.149], female = [0.001, 0.005, 0.040, 0.122] }
+source = "Ball et al., Med J Aust 2015;202:32-35, Box 1 (modelled prevalence)"
+prevalence = [0.001, 0.0075, 0.050, 0.135]
+# Both sexes, a fallback only.
 more_likely_with = { hypertension = 1.5 }
 
 [conditions.heart_failure]
@@ -138,7 +147,12 @@ acei_arb = 0.70
 sglt2_inhibitor = 0.30
 
 [treatment.atrial_fibrillation]
-anticoagulant = 0.85
+anticoagulant = 0.60
+# Share of AF patients with an oral anticoagulant: 52.0% recorded in Australian general
+# practice in 2018 (Bezabhe WM et al., Front Pharmacol 2021;12:586370, MedicineInsight, CC BY
+# 4.0), up from 39.5% in 2009; extrapolated to 60% for the cohort's present, by the
+# maintainer's decision (2026-11-28). Which drug comes from PBS dispensing
+# (cohort_calibration.toml).
 beta_blocker = 0.50
 
 [treatment.heart_failure]
@@ -188,10 +202,17 @@ default = 365
 hypertension = 365
 type_2_diabetes = 180
 heart_failure = 90
-G3a = 180
-G3b = 120
-G4 = 90
+# CKD follows Kidney Health Australia's colour-coded clinical action plans (CKD Management in
+# Primary Care, 5th edition, 2024), by eGFR category and albuminuria at the start of the
+# history: yellow (G3a with A1) every 12 months, orange (G3b with A1, G3a-G3b with A2) every
+# 3-6 months, red (A3 at any eGFR, or eGFR below 30) every 1-3 months. The day counts within
+# those ranges (135 and 60) were confirmed by the maintainer (2026-11-28); G5 is monthly, at
+# the red plan's shortest.
+ckd_plan = { yellow = 365, orange = 135, red = 60 }
 G5 = 30
+# uACR (mg/mmol) above which albuminuria is A2 and A3, as KHA gives them.
+albuminuria_a2 = { male = 2.5, female = 3.5 }
+albuminuria_a3 = { male = 25.0, female = 35.0 }
 warfarin_inr = 28
 after_start_days = [7, 14]
 # Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.

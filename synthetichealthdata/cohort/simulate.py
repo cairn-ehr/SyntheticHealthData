@@ -160,11 +160,15 @@ def calibration_medicines() -> dict[str, Any]:
 
 
 def marginal(concept: str, sex: str, band: int) -> float:
-    """A condition's prevalence in the population: calibrated where possible, else illustrative."""
+    """A condition's prevalence in the population: ABS-calibrated where possible, then a
+    published figure by sex, else illustrative."""
     found = calibration().get(concept)
     if found is not None:
         return float(found[sex][band])
-    return float(parameters()["conditions"][concept]["prevalence"][band])
+    cfg = parameters()["conditions"][concept]
+    if "prevalence_by_sex" in cfg:
+        return float(cfg["prevalence_by_sex"][sex][band])
+    return float(cfg["prevalence"][band])
 
 
 def _expected_factor(concept: str, sex: str, band: int) -> float:
@@ -353,19 +357,49 @@ def _admit(
     )
 
 
-def _interval(record: PatientRecord, stage: str | None) -> int:
+def albuminuria(record: PatientRecord, baseline: Baseline, day: date) -> str:
+    """A1, A2 or A3 from the patient's usual uACR on `day`, with the medicines then taken."""
+    m = parameters()["monitoring"]
+    c = baseline.chemistry
+    if c is None:
+        return "A1"
+    classes = {x.drug_class for x in record.taking(day)}
+    uacr = c.uacr * (0.65 if "acei_arb" in classes else 1.0)
+    uacr *= 0.7 if "sglt2_inhibitor" in classes else 1.0
+    sex = record.person.sex
+    if uacr > m["albuminuria_a3"][sex]:
+        return "A3"
+    return "A2" if uacr >= m["albuminuria_a2"][sex] else "A1"
+
+
+def ckd_plan(stage: str, category: str) -> str:
+    """Kidney Health Australia's action plan colour for a CKD stage (G3a to G5) and A1-A3."""
+    if category == "A3" or stage in ("G4", "G5"):
+        return "red"
+    if stage == "G3b" or category == "A2":
+        return "orange"
+    return "yellow"
+
+
+def _interval(record: PatientRecord, stage: str | None, category: str = "A1") -> int:
     m = parameters()["monitoring"]
     candidates = [m["default"]]
     for concept in ("hypertension", "type_2_diabetes", "heart_failure"):
         if record.has(concept):
             candidates.append(m[concept])
-    if stage:
-        candidates.append(m[stage])
+    if stage == "G5":
+        candidates.append(m["G5"])
+    elif stage:
+        candidates.append(m["ckd_plan"][ckd_plan(stage, category)])
     return int(min(candidates))
 
 
 def _collection_times(
-    rng: random.Random, record: PatientRecord, history_start: date, as_of: date
+    rng: random.Random,
+    record: PatientRecord,
+    history_start: date,
+    as_of: date,
+    category: str = "A1",
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...]]]:
     """(day, panels, reasons) of every collection, oldest first."""
     m = parameters()["monitoring"]
@@ -377,7 +411,7 @@ def _collection_times(
             panels.add(panel)
             reasons.add(reason)
 
-    interval = _interval(record, record.ckd_stage)
+    interval = _interval(record, record.ckd_stage, category)
     day = history_start + timedelta(days=rng.randint(0, interval))
     diabetic = record.has("type_2_diabetes")
     on_statin = any(x.drug_class == "statin" for x in record.medications)
@@ -431,7 +465,10 @@ def _episodes(
     effects = parameters()["effects"]
     out = []
     for n, (day, panel_codes, reasons) in enumerate(
-        _collection_times(rng, record, history_start, as_of), 1
+        _collection_times(
+            rng, record, history_start, as_of, albuminuria(record, baseline, history_start)
+        ),
+        1,
     ):
         collected = datetime.combine(
             day, time(rng.randint(7, 11), rng.choice((0, 15, 30, 45))), zone

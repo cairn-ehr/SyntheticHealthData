@@ -273,3 +273,28 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     # LDL < 2.0 is held between that figure and the band a statin-treated cohort gives.
     assert goals["ldl_below_2_fasting"] <= share["ldl"] <= 0.75
     assert 0.6 <= sum(statin) / len(statin) <= 0.9
+
+
+def test_ckd_review_follows_the_kha_action_plans() -> None:
+    from itertools import pairwise
+    from statistics import median
+
+    from synthetichealthdata.cohort.simulate import ckd_plan, parameters
+
+    assert ckd_plan("G3a", "A1") == "yellow"
+    assert ckd_plan("G3a", "A2") == ckd_plan("G3b", "A1") == ckd_plan("G3b", "A2") == "orange"
+    assert ckd_plan("G3a", "A3") == ckd_plan("G4", "A1") == ckd_plan("G5", "A2") == "red"
+    plan_days = parameters()["monitoring"]["ckd_plan"]
+    assert 365 >= plan_days["yellow"] > 180 >= plan_days["orange"] >= 90 >= plan_days["red"] >= 30
+
+    gaps: dict[str, list[int]] = {}
+    for r in draw_cohort(CohortSpec(seed=2, patients=1500)):
+        if r.ckd_stage not in ("G3a", "G4") or r.has("haemodialysis"):
+            continue
+        if any(r.has(c) for c in ("type_2_diabetes", "heart_failure")):
+            continue  # their own intervals are shorter
+        routine = [e.collected.date() for e in r.episodes if "routine monitoring" in e.reasons]
+        gaps.setdefault(r.ckd_stage, []).extend((b - a).days for a, b in pairwise(routine))
+    # G4 is always red; G3a is yellow unless albuminuria makes it orange or red.
+    assert median(gaps["G4"]) == pytest.approx(plan_days["red"], rel=0.25)
+    assert plan_days["red"] < median(gaps["G3a"]) <= plan_days["yellow"] * 1.2

@@ -273,8 +273,13 @@ document records which happened. Codes never pass through the model.
     variation.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
-  diabetes or CKD. Otherwise monitoring follows the condition and the eGFR category: annual for
-  everyone, 6-monthly for diabetes, 3-monthly for heart failure, and up to monthly for CKD G5.
+  diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
+  for diabetes, 3-monthly for heart failure. CKD follows Kidney Health Australia's colour-coded
+  clinical action plans (*CKD Management in Primary Care*, 5th edition, 2024), by eGFR category
+  and the albuminuria category of the patient's usual uACR at the start of the history:
+  yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
+  months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
+  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28).
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
 
@@ -289,10 +294,23 @@ Condition prevalence by sex and age band is calibrated from ABS data (CC BY 4.0)
 | Dyslipidaemia | National Health Survey 2022, Table 3 | self-reported high cholesterol |
 | Heart failure | National Health Survey 2022, Table 3 | self-reported |
 | CKD (G3a and worse) | National Health Measures Survey 2022–24, Table 3 | measured eGFR < 60 |
-| Atrial fibrillation | none (in neither table on its own) | illustrative |
+| Atrial fibrillation | Ball et al., *Med J Aust* 2015;202:32–35, Box 1 (the ABS surveys do not cover AF) | modelled prevalence by sex at 55 and over; about 0.1% below 55 |
 
 Diagnosed conditions use self-report, which is what a GP record holds. CKD uses measured
 eGFR, because the cohort defines CKD by eGFR and self-report misses most of it.
+
+AF has no national count (AIHW). Ball et al. applied international, chiefly Rotterdam Study,
+age- and sex-specific rates to Australians aged 55 and over. Their five-year rates are folded
+into the cohort's bands with approximate 2014 population weights: men 1.0%, 6.0% and 14.9%
+at 45–64, 65–74 and 75 and over; women 0.5%, 4.0% and 12.2%; 0.1% for both at 18–44. The
+45–54 rate (0.3% men, 0.2% women) is an assumption; the article gives only "about 0.1%"
+below 55. The cohort's own prevalence is higher, as for every condition, because most of it
+is drawn from patients with at least one chronic condition.
+
+Anticoagulation in AF is 60%. In Australian general practice, 52.0% of all AF patients had
+an oral anticoagulant recorded in 2018, up from 39.5% in 2009 (Bezabhe et al., *Front
+Pharmacol* 2021;12:586370, MedicineInsight, CC BY 4.0); the maintainer decided to extrapolate
+the trend to 60% for the cohort's present (2026-11-28).
 
 ```bash
 uv sync --extra calibrate
@@ -346,7 +364,7 @@ caution until that permission is confirmed in writing.
 probability. Prescription counts do not convert reliably to numbers of patients, because
 supply intervals vary (60-day dispensing).
 
-The other parameters (treatment probabilities, effect sizes, monitoring intervals, AF prevalence) are in
+The other parameters (treatment probabilities other than anticoagulation in AF, effect sizes, monitoring intervals) are in
 [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are
 still **illustrative**. BEACH and PBS statistics are the next sources for them.
 
@@ -398,4 +416,4 @@ ReportTriage repository):
   patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not
   the survey's population. Among them, total cholesterol of 5.5 or more is more common at 65
   and over than NHMS reports for all Australians of that age (40% against 28%).
-- **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.
+- **Treatment probabilities (other than anticoagulation in AF), effect sizes and monitoring intervals are not yet calibrated.** Drug choice within a class is calibrated, and AF prevalence comes from a modelled, not a measured, Australian estimate.
