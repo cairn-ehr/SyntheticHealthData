@@ -21,6 +21,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 | File | Contents |
 |---|---|
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, oldest first, as a laboratory would send them (see below). |
+| `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
 | `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
@@ -60,8 +61,9 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `2` (format 2 added the manifest's
-  `imaging_findings` and the `imaging_finding` view). A column is added by raising it;
+- `PRAGMA user_version` is the database format, now `3`. Format 2 added the manifest's
+  `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
+  table. A table or column is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -83,6 +85,7 @@ codes only. There are no priority bands.
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
+| `letter_message` | a specialist letter as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
 `message.hl7` holds each message's bytes as sent, ending in its carriage return.
 Concatenating them in `seq` order gives `feed.hl7` byte for byte. A consumer reads results
@@ -108,7 +111,7 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
 every table except `manifest`, in the order `clinician`, `patient`, `patient_identifier`,
 `condition`, `medication`, `medication_concept`, `collection`, `panel`, `result`,
-`document`, `message`. For each table it hashes the table name and a newline, then each row
+`document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
 followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
 
@@ -160,8 +163,20 @@ or null. Neither says what band a report should have.
 
 Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
 text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
-Letters and notes are in `documents.jsonl` and `documents/` only, because ReportTriage does
-not yet read correspondence from HL7 (REF^I12 would be next).
+Specialist letters are also sent as REF^I12, as a GP receives them through secure
+messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
+with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
+one for the GP (`IR`), each with a Medicare provider number, PID, and an OBR group with the
+whole letter as one FT OBX coded LOINC 11488-4. They are never in `feed.hl7` or the `message`
+table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
+letter as a rejected message. For the same reason `letters.hl7` is not written by default:
+the survey and the worker read every file in the directory they are given. Progress notes stay in `documents.jsonl` and `documents/`: they are
+written in the practice, not received.
+
+The letter message has not yet been checked against the ADRM's simplified REF profile,
+whose text could not be read when it was written. The segments and their order follow the
+HL7 v2.4 base REF_I12 message, MSH-12 names the ADRM's general profile, and PRD-7 carries
+the provider number with `AUSHICPR`. Check these before relying on them.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -324,7 +339,8 @@ ReportTriage repository):
   - uACR in mg/mmol uses the generic ratio term 32294-1.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. There are no discharge
-  summaries and no letters as HL7 REF^I12. Planted findings are in renal ultrasounds and
-  echocardiograms only.
+  summaries. Planted findings are in renal ultrasounds and echocardiograms only.
+- **Letters as REF^I12 are not checked against the ADRM's simplified REF profile** (see
+  Documents).
 - **Medicines are never stopped, and conditions never develop during the history.**
 - **Treatment probabilities, effect sizes, monitoring intervals and AF prevalence are not yet calibrated.** Drug choice within a class is calibrated.

@@ -13,12 +13,12 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
-from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages
+from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages, letter_messages
 from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 2
+FORMAT = 3
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """
@@ -154,6 +154,12 @@ CREATE TABLE message (
     hl7 BLOB NOT NULL,
     CHECK ((collection_id IS NULL) != (document_id IS NULL))
 ) STRICT;
+CREATE TABLE letter_message (
+    seq INTEGER PRIMARY KEY,
+    sent TEXT NOT NULL,
+    document_id TEXT NOT NULL UNIQUE REFERENCES document (id),
+    hl7 BLOB NOT NULL
+) STRICT;
 
 CREATE VIEW feed AS
     SELECT seq, sent, collection_id, document_id, hl7 FROM message ORDER BY seq;
@@ -203,6 +209,7 @@ KEYS = {
     "result": "collection_id, panel_n, n",
     "document": "id",
     "message": "seq",
+    "letter_message": "seq",
 }
 """Every table but the manifest, in digest order, with the key its rows are digested in."""
 
@@ -354,3 +361,8 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
             (seq, sent.isoformat(), ident if ident in collections else None,
              None if ident in collections else ident, (text + "\r").encode("utf-8")),
         )  # fmt: skip
+    for seq, (sent, ident, text) in enumerate(letter_messages(records), 1):
+        db.execute(
+            "INSERT INTO letter_message VALUES (?, ?, ?, ?)",
+            (seq, sent.isoformat(), ident, (text + "\r").encode("utf-8")),
+        )

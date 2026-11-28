@@ -18,7 +18,7 @@ SPEC = CohortSpec(seed=3, patients=40)
 def written(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, list[Any]]:
     out = tmp_path_factory.mktemp("cohort")
     records = draw_cohort(SPEC)
-    write_cohort(records, SPEC, out)
+    write_cohort(records, SPEC, out, letters_hl7=True)
     return out, records
 
 
@@ -59,6 +59,27 @@ def test_messages_are_the_feed_byte_for_byte(written) -> None:  # type: ignore[n
     out, _ = written
     rows = _open(out).execute("SELECT hl7 FROM feed").fetchall()
     assert b"".join(r[0] for r in rows) == (out / "feed.hl7").read_bytes()
+
+
+def test_letter_messages_are_letters_hl7_byte_for_byte(written) -> None:  # type: ignore[no-untyped-def]
+    out, records = written
+    db = _open(out)
+    rows = db.execute("SELECT hl7 FROM letter_message ORDER BY seq").fetchall()
+    assert b"".join(r[0] for r in rows) == (out / "letters.hl7").read_bytes()
+    letters = {d.id for r in records for d in r.documents if d.kind == "specialist_letter"}
+    assert letters
+    assert {r[0] for r in db.execute("SELECT document_id FROM letter_message")} == letters
+    feed = (out / "feed.hl7").read_text(encoding="utf-8")
+    assert "REF^I12" not in feed
+
+
+def test_letters_hl7_is_written_only_when_asked(tmp_path: Path) -> None:
+    spec = CohortSpec(seed=3, patients=5)
+    records = draw_cohort(spec)
+    write_cohort(records, spec, tmp_path, letters_hl7=True)
+    assert (tmp_path / "letters.hl7").is_file()
+    manifest = write_cohort(records, spec, tmp_path)
+    assert not (tmp_path / "letters.hl7").exists() and "letters.hl7" not in manifest["files"]
 
 
 def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
