@@ -87,7 +87,8 @@ class Registration:
     practice. `differences` names what differs from the practice's record, which is the truth."""
 
     kind: str
-    """laboratory or duplicate."""
+    """laboratory, duplicate, or unidentified: how a hospital registered a patient who
+    arrived unable to say who they were, until they were identified."""
     holder: str
     """The organisation whose registration it is."""
     id: str
@@ -105,7 +106,11 @@ class Registration:
     state: str
     postcode: str
     valid_from: date | None = None
-    """For a laboratory's registration, the day its messages begin to carry it."""
+    """For a laboratory's registration, the day its messages begin to carry it; for an
+    unidentified patient's, the day of admission."""
+    valid_to: date | None = None
+    """The day the holder replaced it with the person's own record: for an unidentified
+    patient's registration, the day they were identified."""
     differences: tuple[str, ...] = ()
 
 

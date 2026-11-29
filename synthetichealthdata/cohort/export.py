@@ -144,6 +144,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "state": r.state,
                 "postcode": r.postcode,
                 "valid_from": r.valid_from.isoformat() if r.valid_from else None,
+                "valid_to": r.valid_to.isoformat() if r.valid_to else None,
                 "differences": list(r.differences),
             }
             for n, r in enumerate(record.registrations, 1)
@@ -296,7 +297,7 @@ def write_cohort(
         "deceased": sum(1 for r in records if r.person.death_date),
         "registrations": {
             kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
-            for kind in ("laboratory", "duplicate")
+            for kind in ("laboratory", "duplicate", "unidentified")
         },
         "relatives": sum(1 for r in records if r.person.relative_of),
         "encounters": sum(len(r.encounters) for r in records),

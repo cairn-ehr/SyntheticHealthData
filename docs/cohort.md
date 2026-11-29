@@ -136,10 +136,15 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 | Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
 | No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
 | Date of birth known to the year only, or a default day | 0.2%; 0.4% (1 January, 1 July or 30 June) | The defaults are the national convention (AIHW METeOR 287007). Frequencies are knobs. `birth_precision` says which. |
+| A patient who arrives at hospital unidentified | One admission in ten: a registration of kind `unidentified`, held by the hospital under UNKNOWN, UNKNOWN MALE or UNKNOWN FEMALE and its own number, with a guessed year of birth (out by up to 7 years) and nothing else. It runs from the day of admission (`valid_from`) to the day the patient was identified (`valid_to`), that day or one of the next two | A knob, and far more than happens: no figure was looked for, and how a hospital writes the placeholder varies. |
 
-Not done: a patient who is unidentified and identified later; a name in a different order;
-single-name people; identity noise in imaging reports and letters, which carry the
-practice's record.
+The discharge summary of such an admission says how the hospital first held the patient
+("registered as UNKNOWN, UNKNOWN MALE (hospital number …); identified on …, and the records
+were merged"), and its facts have `admission.arrived_as`. No message is sent under the
+placeholder: the hospital's own results are not in the feed.
+
+Not done: a name in a different order; single-name people; identity noise in imaging
+reports, histology, cultures and letters, which carry the practice's record.
 
 ### `cohort.sqlite`
 
@@ -152,7 +157,8 @@ test holds them equal to what the database gives.
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
 - `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
-  `gender`, `preferred_name` and `next_of_kin`. Format 2 added the manifest's
+  `gender`, `preferred_name` and `next_of_kin`, and a registration's `valid_to` and its kind
+  `unidentified`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
@@ -175,7 +181,7 @@ codes only. There are no priority bands.
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
 | `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
-| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate` or `unidentified`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |

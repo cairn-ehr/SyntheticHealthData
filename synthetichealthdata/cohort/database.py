@@ -96,7 +96,7 @@ CREATE TABLE registration (
     patient_id TEXT NOT NULL REFERENCES patient (id),
     n INTEGER NOT NULL,
     person_id TEXT NOT NULL,
-    kind TEXT NOT NULL CHECK (kind IN ('laboratory', 'duplicate')),
+    kind TEXT NOT NULL CHECK (kind IN ('laboratory', 'duplicate', 'unidentified')),
     holder TEXT NOT NULL REFERENCES organisation (name),
     id TEXT NOT NULL,
     hl7 TEXT NOT NULL,
@@ -112,6 +112,7 @@ CREATE TABLE registration (
     state TEXT NOT NULL,
     postcode TEXT NOT NULL,
     valid_from TEXT,
+    valid_to TEXT,
     differences TEXT NOT NULL,
     PRIMARY KEY (patient_id, n)
 ) STRICT;
@@ -433,11 +434,11 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
             )
         for x in context_of(r)["registrations"]:
             db.execute(
-                f"INSERT INTO registration VALUES ({', '.join('?' * 20)})",
+                f"INSERT INTO registration VALUES ({', '.join('?' * 21)})",
                 (p.id, x["n"], x["person_id"], x["kind"], organisation(x["holder"]), x["id"],
                  x["hl7"], x["family"], x["given"], x["middle"], x["sex"], x["birth"], x["ihi"],
                  x["medicare"], x["street"], x["suburb"], x["state"], x["postcode"],
-                 x["valid_from"], _json(x["differences"])),
+                 x["valid_from"], x["valid_to"], _json(x["differences"])),
             )  # fmt: skip
         for n, c in enumerate(r.conditions, 1):
             db.execute(

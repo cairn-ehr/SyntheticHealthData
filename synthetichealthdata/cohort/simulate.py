@@ -25,7 +25,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
-from synthetichealthdata.cohort.identity import registrations
+from synthetichealthdata.cohort.identity import registrations, unidentified
 from synthetichealthdata.cohort.model import (
     WITHHELD,
     Admission,
@@ -1377,6 +1377,19 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
+    # A patient who arrived at hospital unidentified has the hospital's placeholder among
+    # their registrations: last, so that the laboratory's keep their places.
+    for n, a in enumerate(record.admissions):
+        placeholder = unidentified(
+            stream(spec.seed, "identity", index, "unidentified", n),
+            person,
+            a.admitted,
+            a.discharged,
+            spec.identity_noise,
+            parameters()["identity"],
+        )
+        if placeholder is not None:
+            record = replace(record, registrations=(*record.registrations, placeholder))
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
     record = _restart(record)

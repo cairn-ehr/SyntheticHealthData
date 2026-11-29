@@ -74,6 +74,22 @@ def discharge_summary(
         m for m in record.medications if m.drug_class in a.withheld and m.stopped == a.admitted
     ]
     course: list[str] = []
+    # A patient who arrived unidentified: the summary says under what name and number the
+    # hospital first held them, so that a reader can tie its earlier records to this one.
+    placeholder = next(
+        (
+            x
+            for x in record.registrations
+            if x.kind == "unidentified" and x.valid_from == a.admitted
+        ),
+        None,
+    )
+    if placeholder is not None and placeholder.valid_to is not None:
+        course.append(
+            f"The patient arrived unable to give a history and was registered as "
+            f"{placeholder.family}, {placeholder.given} (hospital number {placeholder.id}); "
+            f"identified on {_day(placeholder.valid_to)}, and the records were merged."
+        )
     investigations: list[str] = []
     actions: list[dict[str, Any]] = []
     results: dict[str, Any] = {}
@@ -295,6 +311,16 @@ def discharge_summary(
                 "admitted": a.admitted.isoformat(),
                 "discharged": a.discharged.isoformat(),
                 "length_of_stay_days": stay,
+                "arrived_as": (
+                    {
+                        "family": placeholder.family,
+                        "given": placeholder.given,
+                        "hospital_number": placeholder.id,
+                        "identified": placeholder.valid_to.isoformat(),
+                    }
+                    if placeholder is not None and placeholder.valid_to is not None
+                    else None
+                ),
             },
             "problems": problems,
             "medications": discharge_medicines,
