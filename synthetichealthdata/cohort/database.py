@@ -20,7 +20,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 5
+FORMAT = 6
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """

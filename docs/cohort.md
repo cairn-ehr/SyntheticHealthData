@@ -194,7 +194,10 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
+- `PRAGMA user_version` is the database format, now `6`. Format 6 added a document's
+  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
+  counts in the manifest's `registrations`), and allowed an empty `given` for a person with
+  one name. Format 5 added a patient's
   `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
   `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
