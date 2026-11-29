@@ -84,6 +84,14 @@ synthetic records: a code without LOINC's text is fair use. The cohort generator
 that, with its own test names. An imported LOINC release (`shd-refdata import loinc`) stays on
 your machine, and a corpus that reproduces its content is `local` only.
 
+With a release zip from loinc.org anywhere under `seed_data/LOINC/` (git ignores the folder),
+`tests/test_loinc_release.py` checks every code the cohort sends: that it is in the release,
+active, quantitative for a result, of the property its unit measures (substance or mass
+concentration, count, ratio), on the right specimen, and for the right analyte: its component
+must name the analyte, in plain words of the test's own, more specifically than it names any
+other. It is skipped where no release is present, as in CI. Release 2.83 passed on
+2026-11-30.
+
 ## Permissions beyond the licence
 
 [`synthetichealthdata/refdata/permissions.toml`](../synthetichealthdata/refdata/permissions.toml)
