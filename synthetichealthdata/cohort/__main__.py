@@ -48,8 +48,15 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--narrate",
         metavar="MODEL",
-        help="rewrite documents with this local ollama model; a rewrite that changes a fact "
+        help="rewrite documents with this local model; a rewrite that changes a fact "
         "is rejected and the template kept",
+    )
+    p.add_argument(
+        "--narrate-url",
+        metavar="URL",
+        default="http://127.0.0.1:8000/v1",
+        help="OpenAI-compatible server for --narrate (default %(default)s, oMLX; ollama is "
+        "http://127.0.0.1:11434/v1)",
     )
     p.add_argument(
         "--letters-hl7",
@@ -79,11 +86,15 @@ def main(argv: list[str] | None = None) -> int:
     if args.narrate:
         from dataclasses import replace
 
-        from synthetichealthdata.cohort.narrate import narrate, ollama_rewriter
+        from synthetichealthdata.cohort.narrate import local_rewriter, narrate
 
-        rewrite = ollama_rewriter(args.narrate)
+        rewrite = local_rewriter(args.narrate, args.narrate_url)
         records = [
-            replace(r, documents=tuple(narrate(d, rewrite) for d in r.documents)) for r in records
+            replace(
+                r,
+                documents=tuple(narrate(d, rewrite, r.person) for d in r.documents),
+            )
+            for r in records
         ]
     manifest = write_cohort(
         records, spec, args.out, letters_hl7=args.letters_hl7, hl7_profile=args.hl7_profile

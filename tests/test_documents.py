@@ -1,8 +1,11 @@
 from __future__ import annotations
 
+import json
 import random
 import re
+import threading
 from dataclasses import replace
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -17,7 +20,7 @@ from synthetichealthdata.cohort.hl7 import (
     letter_messages,
     organisation,
 )
-from synthetichealthdata.cohort.narrate import NUMBER, missing_facts, narrate
+from synthetichealthdata.cohort.narrate import NUMBER, local_rewriter, missing_facts, narrate
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 from synthetichealthdata.cohort.translit import to_ascii
 
@@ -216,6 +219,45 @@ def test_narration_keeps_a_faithful_rewrite(cohort) -> None:  # type: ignore[no-
     out = narrate(d, faithful)
     assert out.text.startswith("Reviewed today.")
     assert out.facts["narration"] == "rewritten, facts checked"
+    letter, patient = next(
+        (d, r.person) for r in cohort for d in r.documents if d.kind == "specialist_letter"
+    )
+    prompts: list[str] = []
+
+    def renaming(prompt: str) -> str:
+        prompts.append(prompt)
+        return letter.text.replace(patient.family, "Smith")
+
+    out = narrate(letter, renaming, patient)
+    pronouns = {"male": "he/him", "female": "she/her"}.get(patient.gender or "", "they/them")
+    assert f"use {pronouns}." in prompts[0]
+    assert out.text == letter.text and f"name changed: {patient.family}" in out.facts["narration"]
+
+
+def test_local_rewriter_speaks_openai_chat_and_drops_thinking() -> None:
+    seen: dict[str, object] = {}
+
+    class Server(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            seen["path"] = self.path
+            seen["body"] = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+            reply = {"choices": [{"message": {"content": "<think>hm</think>\nBP 142/88."}}]}
+            data = json.dumps(reply).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = HTTPServer(("127.0.0.1", 0), Server)
+    threading.Thread(target=server.handle_request, daemon=True).start()
+    rewrite = local_rewriter("m", f"http://127.0.0.1:{server.server_port}/v1/")
+    assert rewrite("note") == "BP 142/88."
+    server.server_close()
+    assert seen["path"] == "/v1/chat/completions"
+    assert seen["body"] == {"model": "m", "messages": [{"role": "user", "content": "note"}]}
 
 
 def test_narration_rejects_a_rewrite_that_changes_a_fact(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -234,6 +276,26 @@ def test_narration_rejects_a_rewrite_that_changes_a_fact(cohort) -> None:  # typ
     out = narrate(d, careless)
     assert out.text == d.text
     assert "rejected" in out.facts["narration"] and "999" in out.facts["narration"]
+
+
+def test_missing_facts_checks_names_sentence_end_numbers_and_characters(cohort) -> None:  # type: ignore[no-untyped-def]
+    d = next(d for r in cohort for d in r.documents if d.kind == "specialist_letter")
+    patient = next(r.person for r in cohort if d in r.documents)
+    names = (patient.given, patient.family)
+    assert missing_facts(d, d.text, names) == []
+    assert NUMBER.findall("eGFR 27.") == ["27"] and NUMBER.findall("K 4.8.") == ["4.8"]
+    renamed = d.text.replace(d.author.family, d.author.family + "x")
+    assert f"name changed: {d.author.family}" in missing_facts(d, renamed, names)
+    assert f"name changed: {patient.family}" in missing_facts(
+        d, d.text.replace(patient.family, "Smith"), names
+    )
+    # A name is checked only where the template states it as a word ("Ma" is not in "Marginal").
+    inside = replace(d, text=f"{d.author.family}ia osteophytes.", facts={})
+    assert missing_facts(inside, "Osteophytes.") == []
+    assert missing_facts(d, d.text + "\n\u2265 **x**")[-2:] == [
+        "characters added: U+2265",
+        "markdown added",
+    ]
 
 
 def test_missing_facts_notices_a_dropped_finding(cohort) -> None:  # type: ignore[no-untyped-def]

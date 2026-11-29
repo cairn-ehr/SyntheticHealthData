@@ -70,7 +70,8 @@ It prints a one-line summary, for example
 | `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. ReportTriage has not been run against a noisy cohort. |
 | `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
 | `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
-| `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
+| `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
+| `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
 Rough sizes: 300 patients give about 1,200 laboratory messages, 4,200 pathology reports,
 50 imaging reports, 100 histology and urine culture reports and 320 letters and notes, in a
@@ -339,27 +340,30 @@ where each one sits in the report.
 
 ## 5. Optional: freer prose from a local model
 
-The documents are written from templates. A local [ollama](https://ollama.com) model can
-reword them into more natural clinical prose:
+The documents are written from templates. A local model behind any OpenAI-compatible
+server (oMLX, ollama, LM Studio, llama.cpp, vLLM) can reword them into more natural clinical
+prose. No extra packages are needed. `--narrate-url` defaults to oMLX at
+`http://127.0.0.1:8000/v1`:
 
 ```bash
-uv sync --extra generate
+uv run python -m synthetichealthdata.cohort out/cohort2 --patients 100 --narrate Inkling-2-Mini-oQ4e-mtp
 ```
 
-```bash
-uv run python -m synthetichealthdata.cohort out/cohort2 --patients 100 --narrate qwen2.5:32b-instruct-q8_0
-```
+For ollama, add `--narrate-url http://127.0.0.1:11434/v1` and name an ollama model.
 
 **The model rewords only.** A rewrite is rejected, and the template text kept, if it drops
-or changes any number, adds a number, or leaves out a medicine, a problem or a planted
-finding. Codes never pass through the model. Each document's facts record the outcome:
+or changes any number, adds a number, changes a person's name, adds a character the
+template does not use (markdown, `µ`, `≥`, typographic spaces), or leaves out a medicine, a
+problem or a planted finding. Codes never pass through the model. Each document's facts record the outcome:
 
 ```bash
 grep -o '"narration": "[^"]*"' out/cohort2/documents.jsonl | sort | uniq -c
 ```
 
-Many rejections mean the model is paraphrasing numbers or dropping content. Try a larger or
-instruction-tuned model.
+Many rejections mean the model is paraphrasing numbers, dropping content or adding
+typography. On 10 test documents (2026-11-30), Inkling-2-Mini-oQ4e-mtp had all 10 accepted
+at about 40 s each; gpt-oss-20b had 3 accepted (non-ASCII spaces and hyphens, abbreviated
+problems); Qwen3.8-27B was faithful but about 5 minutes a document.
 
 ---
 
@@ -469,6 +473,6 @@ Before you give a generated data set to anyone outside the project, read its
 | `shd-refdata: … inside the git repository` | The download folder must be outside any repository. Unset `SHD_REFDATA_HOME`, or point it elsewhere. |
 | `… downloads with your own credentials … set NCTS_CLIENT_ID and NCTS_CLIENT_SECRET` | NCTS sources need credentials from your own NCTS account. |
 | `ModuleNotFoundError: openpyxl` when calibrating | Run `uv sync --extra calibrate` first. |
-| `ModuleNotFoundError: ollama` with `--narrate` | Run `uv sync --extra generate` first, and make sure the ollama server is running with the model pulled. |
+| `Connection refused` with `--narrate` | The model server is not running at `--narrate-url`. Start it, or pass the right URL. |
 | ReportTriage worker treats the feed as real | You left out `--synthetic`. Clear that database before reloading. |
 | The same cohort loaded twice shows nothing new | Expected: the worker never stores a message twice. Use a different `--seed` for new data. |

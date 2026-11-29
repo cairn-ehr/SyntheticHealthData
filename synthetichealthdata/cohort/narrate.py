@@ -1,29 +1,43 @@
 """Optional: rewrite a templated document in freer clinical prose with a local language model.
 
 The model only rewords. The facts come from the record and stay in the facts sidecar. A
-rewrite is accepted only if it keeps every number, medicine, allergy and problem the template states
-and adds no number of its own. Otherwise the template text is kept, and the document says
-why. That way a model can make the text read like a person wrote it, but it can never change
-a result, invent a code or drop an incidental finding.
+rewrite is accepted only if it keeps every number, name, medicine, allergy and problem the
+template states, and adds no number and no character the template does not use. Otherwise
+the template text is kept, and the document says why. That way a model can make the text
+read like a person wrote it, but it can never change a result, invent a code or drop an
+incidental finding.
 
-Only local models are used here (ollama). The documents are synthetic, but keeping
-generation local means no account or key is needed.
+Only local models are used here, through any OpenAI-compatible server (oMLX, ollama, LM
+Studio, llama.cpp, vLLM). The documents are synthetic, but keeping generation local means no
+account or key is needed.
 """
 
 from __future__ import annotations
 
+import json
 import re
+import urllib.request
 from dataclasses import replace
 from typing import Protocol
 
-from synthetichealthdata.cohort.model import Document
+from synthetichealthdata.cohort.model import Document, Person
 
-NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?![\w.])")
-INSTRUCTIONS = """Rewrite the following {kind} as an experienced Australian {author} would write it,
-in natural clinical prose with Australian spelling and the usual abbreviations. Keep every
-number, date, medicine, dose, diagnosis and finding exactly as given. Do not add any number,
-code, result, medicine or finding that is not in the text. Keep the same sections. Answer with
-the rewritten text only.
+# A full stop after a number ends the sentence; only a digit after it makes a decimal.
+NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?!\w|\.\d)")
+INSTRUCTIONS = """You are an experienced Australian {author}. Rewrite the {kind} below the way
+you would really write it: in your own words and your usual layout. You may turn lists into
+sentences, merge or reorder sections and vary the phrasing. Use Australian spelling. Where
+you refer to the patient with a pronoun, use {pronouns}.
+
+A program checks your text against the original, so:
+- Copy every number and date exactly as written, in the same format. Add no number of your own.
+- Keep every name of a person or an organisation exactly as spelled.
+- Name every medicine, allergy, problem, result and finding in the same words as the original.
+  You may add an abbreviation after a term, never instead of it.
+- Add no medicine, result, finding, code or advice that is not in the original.
+- Plain text only: no markdown, no bold, no special symbols. Keep units as written.
+
+Answer with the rewritten text only.
 
 {text}
 """
@@ -33,19 +47,41 @@ class Rewriter(Protocol):
     def __call__(self, prompt: str) -> str: ...
 
 
-def ollama_rewriter(model: str) -> Rewriter:
-    import ollama  # type: ignore[import-not-found]  # optional: uv sync --extra generate
+def local_rewriter(model: str, base_url: str) -> Rewriter:
+    """Ask an OpenAI-compatible chat endpoint at base_url (for example http://127.0.0.1:8000/v1)."""
+    url = base_url.rstrip("/") + "/chat/completions"
 
     def rewrite(prompt: str) -> str:
-        reply = ollama.generate(model=model, prompt=prompt, stream=False)["response"]
+        body = {"model": model, "messages": [{"role": "user", "content": prompt}]}
+        request = urllib.request.Request(
+            url, json.dumps(body).encode(), {"Content-Type": "application/json"}
+        )
+        with urllib.request.urlopen(request, timeout=600) as response:
+            reply = json.load(response)["choices"][0]["message"]["content"] or ""
+        # Some servers return a reasoning model's thinking inline rather than in its own field.
         return re.sub(r"<think>.*?</think>", "", str(reply), flags=re.DOTALL).strip()
 
     return rewrite
 
 
-def missing_facts(doc: Document, text: str) -> list[str]:
-    """What a rewrite lost or added, compared with the templated text ([] if nothing)."""
+def _says(text: str, name: str) -> bool:
+    return re.search(rf"\b{re.escape(name)}\b", text) is not None
+
+
+def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list[str]:
+    """What a rewrite lost or added, compared with the templated text ([] if nothing).
+
+    names: the patient's names, which the document does not carry; the author's and the
+    recipient's are taken from it. Only the names the template states are checked."""
     problems: list[str] = []
+    people = [n for c in (doc.author, doc.recipient) if c for n in (c.given, c.family)]
+    for name in dict.fromkeys(n for n in (*names, *people) if n and _says(doc.text, n)):
+        if not _says(text, name):
+            problems.append(f"name changed: {name}")
+    if added := sorted({c for c in text if not c.isascii()} - set(doc.text)):
+        problems.append("characters added: " + " ".join(f"U+{ord(c):04X}" for c in added))
+    if "**" in text and "**" not in doc.text:
+        problems.append("markdown added")
     original = set(NUMBER.findall(doc.text))
     rewritten = set(NUMBER.findall(text))
     if lost := sorted(original - rewritten):
@@ -84,12 +120,21 @@ AUTHORS = {
 }
 
 
-def narrate(doc: Document, rewrite: Rewriter) -> Document:
+PRONOUNS = {"male": "he/him", "female": "she/her"}
+
+
+def narrate(doc: Document, rewrite: Rewriter, patient: Person | None = None) -> Document:
+    """patient: whom the document is about, for the names to keep and the pronouns to use."""
+    gender = patient and (patient.gender or patient.sex)
     prompt = INSTRUCTIONS.format(
-        kind=doc.title.lower(), author=AUTHORS.get(doc.kind, "clinician"), text=doc.text
+        kind=doc.title.lower(),
+        author=AUTHORS.get(doc.kind, "clinician"),
+        pronouns=PRONOUNS.get(gender or "", "they/them"),
+        text=doc.text,
     )
-    text = rewrite(prompt)
-    problems = missing_facts(doc, text)
+    names = (patient.given, patient.family, patient.preferred_name or "") if patient else ()
+    text = "\n".join(line.rstrip() for line in rewrite(prompt).splitlines())
+    problems = missing_facts(doc, text, names)
     if problems:
         return replace(
             doc,

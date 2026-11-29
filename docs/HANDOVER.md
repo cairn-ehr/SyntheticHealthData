@@ -17,7 +17,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   none rejected, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 259 tests pass (2 `network` tests deselected); ruff, ruff format and mypy strict are clean. CI runs
+- **Gates:** 261 tests pass (2 `network` tests deselected); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 
