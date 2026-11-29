@@ -927,6 +927,17 @@ copd = 0.19
 # Further concept keys a drug carries besides its class (warfarin is also "warfarin").
 [drug_concepts]
 warfarin = ["anticoagulant", "warfarin"]
+# ReportTriage's key for the antidepressants that lower sodium (`ssri_snri` in its seed
+# terminology, a cause it weighs for a low sodium; read on 2026-11-29). The class key comes
+# first. Mirtazapine is neither an SSRI nor an SNRI.
+escitalopram = ["antidepressant", "ssri_snri"]
+sertraline = ["antidepressant", "ssri_snri"]
+fluoxetine = ["antidepressant", "ssri_snri"]
+citalopram = ["antidepressant", "ssri_snri"]
+paroxetine = ["antidepressant", "ssri_snri"]
+venlafaxine = ["antidepressant", "ssri_snri"]
+desvenlafaxine = ["antidepressant", "ssri_snri"]
+duloxetine = ["antidepressant", "ssri_snri"]
 
 # Who is treated with what: the probability that a class is drawn for a patient because of
 # the condition. A class already drawn for another condition is not drawn again, and a
