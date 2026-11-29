@@ -608,8 +608,10 @@ def _medicines(
     # heart_failure_reduced.
     conditions = {c for c, present in has.items() if present} | also
     apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
+    # A kind of a condition (heart_failure_reduced) is treated from the condition's onset.
+    onsets = onsets | {kind: onsets[kind.rsplit("_", 1)[0]] for kind in also}
     for condition, classes in p["treatment"].items():
-        if not has.get(condition):
+        if condition not in conditions:
             continue
         graded = p.get("treatment_intensity", {}).get(condition, {})
         factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
@@ -1324,7 +1326,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         history_start,
         egfr_now,
         chemistry.hba1c if has.get("type_2_diabetes") else None,
-        frozenset({"heart_failure_reduced"}) if reduced else frozenset(),
+        frozenset(
+            {"heart_failure_reduced" if reduced else "heart_failure_preserved"}
+            if has.get("heart_failure")
+            else ()
+        ),
     )
     known = stream(spec.seed, "identity", index, "registrations")
     former = practice.catchment[known.randrange(len(practice.catchment))]

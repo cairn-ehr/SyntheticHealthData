@@ -949,10 +949,19 @@ digoxin = 0.10
 
 [treatment.heart_failure]
 acei_arb = 0.51
-beta_blocker = 0.33
-loop_diuretic = 0.44
-mra = 0.24
+loop_diuretic = 0.42
 sglt2_inhibitor = 0.30
+
+# Heart failure by ejection fraction (issue 27: a patient with a preserved ejection fraction
+# was as likely to take a beta blocker and an MRA as one with a reduced one). These two
+# classes are drawn by type; the names are those of the patient's `heart_failure_type`.
+[treatment.heart_failure_reduced]
+beta_blocker = 0.56
+mra = 0.40
+
+[treatment.heart_failure_preserved]
+beta_blocker = 0.18
+mra = 0.10
 
 # The further conditions (issue 27), fitted with the rest. Depression's probability is below
 # its target and anxiety's above the 0.33 of anxiety alone, because many patients have both.
@@ -1069,6 +1078,20 @@ beta_blocker = 0.50
 loop_diuretic = 0.60
 mra = 0.25
 sglt2_inhibitor = 0.40
+
+# By ejection fraction. Beta blockers and MRAs improve survival where it is reduced, and
+# have no such evidence where it is preserved (the Australian heart failure guidelines of
+# 2018, Atherton et al., Heart Lung Circ 2018, as recalled: not read for this). No Australian
+# share by type was found: these are judgements, set so that with half of heart failure
+# reduced the two types average the shares above. Many patients with a preserved ejection
+# fraction take a beta blocker for atrial fibrillation, hypertension or coronary disease.
+[treatment_targets.heart_failure_reduced]
+beta_blocker = 0.65
+mra = 0.38
+
+[treatment_targets.heart_failure_preserved]
+beta_blocker = 0.35
+mra = 0.12
 
 # The further conditions (issue 27). How each figure was reached is in docs/cohort.md,
 # "Treatment in 2025", and the research note beside it.

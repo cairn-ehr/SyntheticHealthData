@@ -557,8 +557,12 @@ document records which happened. Codes never pass through the model.
 - **Heart failure** is of reduced or preserved ejection fraction (`heart_failure_type`),
   half each, with an ejection fraction of 25–40% or 52–62% that the echocardiogram reports
   and the record holds as an observation. Sacubitril with valsartan is drawn only with a
-  reduced ejection fraction, as the PBS restricts it. Other heart failure medicines do not
-  yet depend on the type. The half-and-half split is a round figure, for review.
+  reduced ejection fraction, as the PBS restricts it. A beta blocker and an MRA are commoner
+  where it is reduced (65% and 38%) than where it is preserved (35% and 12%): judgements,
+  set so that the two types average the shares for heart failure as a whole, because no
+  Australian share by type was found. ACE inhibitors and ARBs, loop diuretics and SGLT2
+  inhibitors do not depend on the type. The half-and-half split is a round figure, for
+  review.
 - **Past medicines.** A record also holds medicines that were stopped or replaced, each with
   `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
   `cohort.toml`). On 5,000 patients (seed 5) there are about 570, a third with no
@@ -887,9 +891,9 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 | | beta blocker | 50% | Any rate or rhythm control fell from 72% to 60% over 2009 to 2018 while beta blockers rose (Bezabhe 2021). |
 | | digoxin | 10% | 29% in 2009 and 15% in 2018 (same source); prescriptions down a further 8% from 2021 to 2025. |
 | Heart failure | ACE inhibitor, ARB or sacubitril with valsartan | 70% | 40% on an ACE inhibitor and 32% on an ARB in general practice over 2013 to 2018 (SHAPE). Sacubitril with valsartan is a third of these: 21.7% of people on PBS heart failure medicines in April 2023, and supply up 35% since. |
-| | beta blocker | 50% | 34% on one indicated for heart failure (SHAPE) and 50% on any (BEACH 2015). |
+| | beta blocker | 50% | 34% on one indicated for heart failure (SHAPE) and 50% on any (BEACH 2015). By ejection fraction: 65% where reduced and 35% where preserved, a judgement. |
 | | loop diuretic | 60% | 57% (SHAPE); 70% on any diuretic (BEACH 2015). |
-| | mineralocorticoid antagonist | 25% | About 17% (SHAPE); supply of spironolactone and eplerenone up about 40% from 2021 to 2025. |
+| | mineralocorticoid antagonist | 25% | About 17% (SHAPE); supply of spironolactone and eplerenone up about 40% from 2021 to 2025. By ejection fraction: 38% where reduced and 12% where preserved, a judgement. |
 | | SGLT2 inhibitor | 40% | In June 2023, 12% of people on PBS heart failure medicines took one on the heart failure listing and 8% on another (PBS heart failure medicines utilisation report, May 2024); supply on the heart failure listing about tripled by 2025. |
 | Ischaemic heart disease | statin, beta blocker, ACE inhibitor or ARB | 78%, 50%, 65% | Assembled, with no single source: of 130,926 general-practice patients with coronary disease in 2014–18, 44% of women and 61% of men were prescribed three or more of the four classes (Lee et al., *Heart* 2019, abstract only); 12 months after a heart attack treated by stent, statins covered 79% of days, ACE inhibitors or ARBs 62% and beta blockers 53% (Livori et al., *Heart Lung Circ* 2024). The weakest of the further conditions. |
 | | antiplatelet | 72% | Three quarters (aspirin 92% at discharge after an acute coronary syndrome: Chow et al., *Heart Asia* 2019), less the patients who take an anticoagulant instead. An estimate. |
