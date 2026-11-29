@@ -54,13 +54,16 @@ Every message is marked synthetic three ways:
 
 **Two profiles.** `--hl7-profile compatible` (the default) keeps result messages in the shape
 ReportTriage was checked against. `--hl7-profile strict` follows the standard on three points
-where the default does not, and each waits on something outside this repository:
+where the default does not. The first three no longer wait on anything: ReportTriage reads
+a strict cohort from its pull request 89 (2026-11-29), which takes the display segment as
+the report's text and not as a result. Whether strict becomes the default is the
+maintainer's to decide; the fourth waits on a decision of its own:
 
 | Point | Compatible | Strict | Waits on |
 |---|---|---|---|
-| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | ReportTriage reading it |
-| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage reading it |
-| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | ReportTriage, which reads the narrative from the FT segments |
+| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | nothing: ReportTriage reads it as a comment and as narrative |
+| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage's pull request 89 being merged; before it, each is counted as a result |
+| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | the same pull request, which reads the narrative from the display segment |
 | Document type of a letter (OBR-4) | LOINC 11488-4 or 18842-5 | SNOMED CT-AU 183561008 or 1135761000168101 | a decision on distributing SNOMED CT-AU codes |
 
 The manifest records the profile (`hl7_profile`). A strict cohort's manifest carries the
@@ -86,10 +89,8 @@ messages of appendix 6). Section and conformance point numbers are the standard'
 | Author and recipient (PRD-7) | The Medicare provider number (`^AUSHICPR^UPIN`), then the HPI-I at the HPI-O (`<hpii>@<hpio>^AUSHIC^NPIO`). | Table 7.3.3.7.1 lists both forms. HL7au:00104.7.1.3 forbids a bare HPI-I. HL7au:00104.1.1 and 00104.2.1: exactly one AP and one IR. |
 | Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
 
-Still to check: ReportTriage's survey against a cohort from this version, in both profiles.
-No session that changed the generator since could read ReportTriage, and the further
-conditions of issue 27 changed who the patients are (fewer results for each: about four
-collections a patient over three years, where there were five or six).
+ReportTriage was run against a cohort of this version on 2026-11-29, in both profiles:
+see Checked against ReportTriage.
 
 ### `context.jsonl`
 
@@ -301,8 +302,9 @@ Imaging reports are also written to `feed.hl7` as ORU^R01, with the text in FT s
 OBR-24 naming the diagnostic service section (HL7 table 0074): `RUS` and `CUS` for the two
 ultrasounds, `RAD` for plain films and `CT`. ReportTriage read the first two as imaging
 reports, with their narrative. Histology and urine cultures are sent the same way with
-`SP` and `MB`, from the laboratory; whether ReportTriage reads those sections has not been
-checked.
+`SP` and `MB`, from the laboratory. ReportTriage reads each as a pathology report with its
+text and no results (checked 2026-11-29); it has no rule that reads a narrative, so their
+findings do not move a band there.
 **Discharge summaries.** A patient has at most one hospital admission in the history, drawn
 at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 
@@ -509,8 +511,13 @@ document records which happened. Codes never pass through the model.
   history: their tests, staging and letters run from its first day, and nothing yet
   describes the event a diagnosis begins with. The
   concept keys of the further conditions and of their medicine classes are this project's
-  own: ReportTriage's terminology could not be read when they were added, and may not know
-  them.
+  own. ReportTriage's terminology was read on 2026-11-29: it knows none of them and passes
+  over them, and it knows an SSRI or SNRI as `ssri_snri`, a cause it weighs for a low
+  sodium, so those eight antidepressants carry that key beside `antidepressant`
+  (`[drug_concepts]`). ReportTriage has keys the cohort never sends, among them
+  `potassium_supplement`, `trimethoprim`, `carbamazepine`, `amiodarone`, `methotrexate`,
+  `clozapine`, `type_1_diabetes`, `cirrhosis` and its haematological conditions: no cohort
+  exercises the rules that read them.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -1034,8 +1041,9 @@ ReportTriage repository):
   the histology of a skin excision. Organisms, susceptibilities and diagnoses are not coded
   (SNOMED CT-AU codes would bring its licence), urine microscopy is not sent as numeric
   results, and a positive culture or a melanoma changes nothing else in the record: no
-  antibiotic course, no new condition, no wider excision. ReportTriage may have no rule for
-  the added blood tests or for these sections: it could not be read.
+  antibiotic course, no new condition, no wider excision. ReportTriage has no rule for the
+  added blood tests or for a report's text (read 2026-11-29): 52% of a cohort's results
+  are for an analyte it has a rule for.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
