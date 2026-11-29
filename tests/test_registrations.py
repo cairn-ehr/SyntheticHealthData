@@ -629,3 +629,19 @@ def test_a_name_moved_to_the_given_field_takes_what_differs_about_it_along() -> 
         "family: a placeholder",
         "given: the only name",
     )
+
+
+def test_a_middle_name_is_not_both_missing_and_an_initial() -> None:
+    """Found in review, in older code: a second registration that left the middle name out
+    and then had an initial put there said both."""
+    from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+
+    seen = 0
+    for record in draw_cohort(CohortSpec(seed=1, patients=1500, identity_noise=1.0)):
+        for x in record.registrations:
+            if "middle: an initial added" in x.differences:
+                seen += 1
+                assert x.middle and "middle: missing" not in x.differences
+            if "middle: missing" in x.differences:
+                assert not x.middle
+    assert seen > 5

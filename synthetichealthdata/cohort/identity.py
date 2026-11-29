@@ -193,7 +193,9 @@ def _differ(
     if field == "middle":
         if reg.middle:
             return replace(reg, middle=None, differences=(*add, "middle: missing"))
-        return replace(reg, middle=reg.given[:1], differences=(*add, "middle: an initial added"))
+        # A middle name the holder had left out is no longer missing: something stands there.
+        said = tuple(d for d in add if d != "middle: missing")
+        return replace(reg, middle=reg.given[:1], differences=(*said, "middle: an initial added"))
     if field == "birth_date":
         wrong = misdate(rng, person.birth_date)
         return replace(reg, birth=wrong.isoformat(), differences=(*add, "birth date: mistyped"))
