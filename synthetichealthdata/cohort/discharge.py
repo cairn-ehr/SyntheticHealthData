@@ -109,8 +109,13 @@ def discharge_summary(
         weight_in = round(rng.uniform(65, 115), 1)
         weight_out = round(weight_in - gain - rng.uniform(0, 1.5), 1)
         bnp = round(rng.uniform(2500, 15000), -2)
-        cr_in = round(baseline_creatinine * rng.uniform(1.05, 1.3))
-        cr_out = round(baseline_creatinine * rng.uniform(1.0, 1.2))
+        # The admission says where the creatinine was on arrival and at discharge, so that
+        # the GP's results afterwards start from there. The two draws are still taken, so
+        # that the rest of the summary is what it was before the admission said so.
+        drawn = rng.uniform(1.05, 1.3), rng.uniform(1.0, 1.2)
+        in_factor, out_factor = a.creatinine_factors or drawn
+        cr_in = round(baseline_creatinine * in_factor)
+        cr_out = round(baseline_creatinine * out_factor)
         k_in = round(rng.uniform(3.6, 5.2), 1)
         presenting = (
             f"{days} days of increasing exertional breathlessness, orthopnoea and ankle "

@@ -300,9 +300,10 @@ class Admission:
     withheld: tuple[str, ...] = ()
     """Drug classes withheld on admission (their entries stop on the admission day)."""
     creatinine_factors: tuple[float, float] | None = None
-    """For an acute kidney injury: creatinine at its peak and at discharge, each as a
-    multiple of the patient's usual creatinine. The discharge summary states them, and the
-    GP's results after discharge start from the second."""
+    """Creatinine during the stay and at discharge, each as a multiple of the patient's usual
+    creatinine: its peak for an acute kidney injury, its level on admission for a
+    decompensation of heart failure. The discharge summary states them, and the GP's results
+    after discharge start from the second. None for an admission that does not move it."""
     restarted: date | None = None
     """The day the GP restarted the withheld medicines, if they were restarted."""
 

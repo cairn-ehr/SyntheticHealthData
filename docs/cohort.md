@@ -333,6 +333,16 @@ leaves lasting loss. While it resolves:
 - a low eGFR does not stage chronic kidney disease or prompt the nephrology letter, for 60
   days after discharge.
 
+**A decompensation of heart failure does too, more gently** (issue 27). The admission
+holds the creatinine on arrival and at discharge (1.05 to 1.3 times and 1.0 to 1.2 times the
+patient's usual level: `[admissions.heart_failure]`, illustrative), as the summary always
+stated them, and the GP's results now start from the second and settle with the same time
+constant: about half of the excess is left at the check a week after discharge. eGFR and
+urea move with it. A result of the 60 days after discharge does not stage chronic kidney
+disease or prompt the nephrology letter, but the review does not call it a kidney injury.
+Nothing else of the decompensation is carried on: no low sodium or potassium after
+diuresis, no weight at the GP's visits, and no second admission.
+
 A withheld medicine that is restarted is a new entry in the record with the same drug,
 strength, directions and coding; the withheld entry stays, stopped on the day of admission.
 Electrolytes are checked 7 to 14 days after an ACE inhibitor, ARB, MRA or diuretic restarts,
@@ -1044,8 +1054,9 @@ ReportTriage repository):
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
-- **A decompensation of heart failure leaves no trace in the GP's later results**, as an
-  acute kidney injury now does. A discharge summary's hospital results are observations of
+- **A decompensation of heart failure leaves only its creatinine in the GP's later
+  results** (see Documents): sodium, potassium and weight do not follow it. A discharge
+  summary's hospital results are observations of
   the record, dated the day of admission or of discharge at the hour the summary was
   written, because the summary gives no times; they are not in the feed.
 - **Only some of a specialist's advice is followed.** A GP starts a glucose-lowering

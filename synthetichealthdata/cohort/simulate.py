@@ -998,6 +998,12 @@ def _admit(
         admission = replace(
             admission, creatinine_factors=(peak, out), restarted=day if again else None
         )
+    if reason == "heart_failure" and not dialysis:
+        # The creatinine on admission and at discharge, which the GP's results then settle
+        # from. Two draws, taken last. Not on dialysis, where creatinine means nothing.
+        arrived = rng.uniform(*cfg[reason]["admission_creatinine"])
+        left = rng.uniform(*cfg[reason]["discharge_creatinine"])
+        admission = replace(admission, creatinine_factors=(arrived, left))
     return replace(
         record,
         medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug))),
@@ -1588,9 +1594,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     weighed = 0
     while True:
         letters = [
-            d
-            for d in first.documents
-            if d.kind == "specialist_letter" and d.specialty in ADVISING
+            d for d in first.documents if d.kind == "specialist_letter" and d.specialty in ADVISING
         ]
         if weighed >= len(letters):
             break

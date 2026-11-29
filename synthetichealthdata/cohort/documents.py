@@ -164,17 +164,26 @@ def _day(d: date | datetime) -> str:
 
 
 AKI_RECOVERY_WINDOW = 60
-"""Days after discharge from an acute kidney injury in which a result still shows it: an
-eGFR of those days does not stage chronic kidney disease or prompt a nephrology referral."""
+"""Days after discharge from an acute kidney injury, or a decompensation of heart failure,
+in which a result still shows it: an eGFR of those days does not stage chronic kidney
+disease or prompt a nephrology referral."""
 
 
-def recovering(record: PatientRecord, day: date) -> Admission | None:
-    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+def unsettled(record: PatientRecord, day: date) -> Admission | None:
+    """The admission whose effect on the creatinine a result of `day` still shows, if any:
+    an acute kidney injury, or a decompensation of heart failure and its diuresis. Such a
+    result is not the patient's usual kidney function."""
     for a in record.admissions:
         window = a.discharged + timedelta(days=AKI_RECOVERY_WINDOW)
         if a.creatinine_factors is not None and a.admitted <= day <= window:
             return a
     return None
+
+
+def recovering(record: PatientRecord, day: date) -> Admission | None:
+    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+    a = unsettled(record, day)
+    return a if a is not None and a.reason == "acute_kidney_injury" else None
 
 
 @dataclass(frozen=True)
@@ -229,12 +238,12 @@ class Context:
     def ckd_stage(self) -> str | None:
         if self.record.has("haemodialysis"):
             return "G5D"
-        # The latest eGFR that is not one of an acute kidney injury or its recovery.
+        # The latest eGFR that is not one of an acute kidney injury or its recovery, or of
+        # the weeks after a decompensation of heart failure.
         usual = [
             r
             for e in self.record.episodes
-            if e.collected.date() <= self.day
-            and recovering(self.record, e.collected.date()) is None
+            if e.collected.date() <= self.day and unsettled(self.record, e.collected.date()) is None
             for p in e.panels
             for r in p.results
             if r.analyte == "egfr"
@@ -759,9 +768,10 @@ def _nephrology_letter(
 
 def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
     """The first collection with the analyte below the limit, leaving out those of an acute
-    kidney injury and its recovery, when a low eGFR is not chronic kidney disease."""
+    kidney injury and its recovery and of the weeks after a decompensation of heart failure,
+    when a low eGFR is not chronic kidney disease."""
     for e in record.episodes:
-        if recovering(record, e.collected.date()) is not None:
+        if unsettled(record, e.collected.date()) is not None:
             continue
         for p in e.panels:
             for r in p.results:
