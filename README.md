@@ -62,7 +62,8 @@ What is modelled:
   osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
   osteoporosis, each with the medicines it is treated with in 2025.
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
-  ratio and INR, with LOINC codes, UCUM units, reference ranges and flags.
+  ratio and INR, and now and then thyroid function, iron studies, vitamin D, vitamin B12,
+  CRP and PSA, with LOINC codes, UCUM units, reference ranges and flags.
 - **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,
   cardiology, nephrology and endocrinology letters, and discharge summaries.
 - **The record:** medicines with strength and directions, medicines that were stopped or

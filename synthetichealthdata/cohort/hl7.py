@@ -80,6 +80,20 @@ LOINC = {
     # five in the RCPA SPIA chemical pathology reference set (checked 2026-11-28 on CSIRO's
     # Ontoserver, LOINC 2.83).
     "uacr": "32294-1",
+    # The tests a GP adds to a routine collection (issue 27). Each is the term for the
+    # analyte in the RCPA SPIA chemical pathology reference set, and active (checked
+    # 2026-11-29 on CSIRO's Ontoserver, LOINC 2.83). The set has no term for total
+    # 25-hydroxyvitamin D: it has D3 and D2 apart, and D3 is what is sent.
+    "tsh": "3016-3",
+    "ft4": "14920-3",
+    "ferritin": "2276-4",
+    "iron": "14798-3",
+    "transferrin": "3034-6",
+    "transferrin_saturation": "14801-5",
+    "vitamin_d": "14635-7",
+    "b12": "14685-2",
+    "crp": "1988-5",
+    "psa": "2857-1",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no

@@ -1473,6 +1473,19 @@ acei_arb = 0.10
 nsaid = 0.04
 # A regular NSAID raises creatinine a little. Illustrative.
 
+# Relative changes in the tests a GP adds to a routine collection ([requests]). Metformin
+# lowered vitamin B12 by 19% over four years in a randomised trial (de Jager et al., BMJ
+# 2010;340:c2181, doi:10.1136/bmj.c2181, the Netherlands); a proton pump inhibitor a little
+# (illustrative). Ferritin rises in advanced kidney disease, as an acute-phase protein
+# (illustrative).
+[effects.extras_relative.b12]
+metformin = -0.19
+ppi = -0.05
+
+[effects.extras_relative.ferritin]
+G4 = 0.5
+G5 = 1.0
+
 [effects.haemoglobin]
 G3a = -3.0
 G3b = -6.0
@@ -1502,6 +1515,58 @@ after_start_days = [7, 14]
 # Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.
 fbc_every = 365
 # A full blood count goes with an annual check; more often in CKD G4-G5 and on warfarin.
+
+# Tests a GP adds to a routine collection (issue 27): the probability, in each year of the
+# history, that a patient has the test with one of that year's routine collections, by sex
+# and the age bands 18-44, 45-64, 65-74 and 75 and over. `with_class` and `with_condition`
+# raise it for patients who take a class or have a condition. No collection is added.
+#
+# No Australian table gives the share of adults tested each year for each analyte. These
+# are approximations from Medicare test counts and BEACH order rates, low to medium in
+# confidence, set out in research_notes/Open issues, November 2026/
+# conditions_and_treatment.md, section 6.2: thyroid function 7.8 million tests in 2016-17
+# (about a quarter of adults a year, more in women and with age); iron studies 6.7 million
+# requests in 2017-18 (a fifth, more in women under 50); vitamin D 159 tests per 1,000
+# people in 2019, women 214 and men 105 (Gordon et al., Med J Aust 2020,
+# doi:10.5694/mja2.50619); vitamin B12 and CRP from BEACH 2015-16 order rates; PSA from 48%
+# of men aged 50 to 69 tested in five years (Kohar et al., Cancer Epidemiol 2023,
+# doi:10.1016/j.canep.2023.102338). For clinical review.
+[requests.TFT]
+reason = "thyroid function"
+female = [0.28, 0.30, 0.32, 0.32]
+male = [0.17, 0.20, 0.24, 0.24]
+# On levothyroxine TSH is checked every year, and at the first routine collection six
+# weeks or more after it starts (Walsh et al., Med J Aust 2016, doi:10.5694/mja16.00545).
+with_class = { levothyroxine = 1.0 }
+
+[requests.IRON]
+reason = "iron studies"
+female = [0.30, 0.18, 0.17, 0.17]
+male = [0.12, 0.15, 0.17, 0.17]
+
+[requests.VITD]
+reason = "vitamin D"
+female = [0.17, 0.19, 0.21, 0.25]
+male = [0.09, 0.10, 0.11, 0.15]
+# Vitamin D is checked before and during treatment of osteoporosis. A judgement.
+with_condition = { osteoporosis = 0.5 }
+
+[requests.B12]
+reason = "vitamin B12"
+female = [0.08, 0.08, 0.08, 0.08]
+male = [0.08, 0.08, 0.08, 0.08]
+# A judgement: long-term metformin is a reason to check it (de Jager et al., BMJ 2010).
+with_class = { metformin = 0.15 }
+
+[requests.CRP]
+reason = "CRP"
+female = [0.08, 0.08, 0.08, 0.08]
+male = [0.08, 0.08, 0.08, 0.08]
+
+[requests.PSA]
+reason = "PSA after discussion"
+female = [0.0, 0.0, 0.0, 0.0]
+male = [0.03, 0.18, 0.18, 0.12]
 
 # HbA1c in diabetes (IFCC mmol/mol), before the glucose-lowering medicines taken are
 # applied ([effects.hba1c]). The mean is tuned so that the share of diabetic patients at or

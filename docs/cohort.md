@@ -528,7 +528,10 @@ document records which happened. Codes never pass through the model.
   a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
   ALT, AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c
-  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR.
+  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR. Six more are added to
+  a routine collection now and then (see Added tests): thyroid function (TSH, with free T4
+  where there is thyroid disease or the TSH is outside its interval), iron studies
+  (ferritin, iron, transferrin, transferrin saturation), vitamin D, vitamin B12, CRP and PSA.
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
     inverting CKD-EPI 2009 without its race coefficient, the equation Australian
@@ -596,6 +599,36 @@ document records which happened. Codes never pass through the model.
   - Albumin falls a little in CKD G4–G5.
   - A medicine's effect builds over its first fortnight, and every test adds its own
     variation.
+- **Added tests.** In each year of the history a patient may have each of six tests with
+  that year's first routine collection (`[requests]` in `cohort.toml`). No collection is
+  added for them, and they are drawn from streams of their own, so a collection's other
+  results are what they would be without them. On 6,000 patients (seed 5):
+
+  | Test | Tested in a year | Outside the interval | Evidence |
+  |---|---|---|---|
+  | Thyroid function | 34% of women, 20% of men; everyone on levothyroxine | TSH: 24% on levothyroxine (22% above, 3% below); 7% of the rest above | 7.8 million Medicare thyroid tests in 2016–17; a quarter of people on thyroxine had an abnormal TSH (Empson et al., *Intern Med J* 2007); subclinical hypothyroidism in 5% (Walsh et al., *Med J Aust* 2016) |
+  | Iron studies | 20% of women, 12% of men | ferritin below 30 ug/L in 23% of women under 50 and 1–3% of others; above its limit in about 12% | 6.7 million requests in 2017–18. The low-ferritin share is illustrative: no Australian adult figure was read |
+  | Vitamin D | 21% of women, 11% of men; half of patients with osteoporosis | 23% below 50 nmol/L | 159 tests per 1,000 people in 2019, women 214 and men 105 (Gordon et al., *Med J Aust* 2020); 23% of adults deficient (ABS, *Australian Health Survey: Biomedical Results for Nutrients* 2011–12) |
+  | Vitamin B12 | 8%; 15% on metformin | 1% below 150 pmol/L; 5% on metformin | BEACH 2015–16 order rates; metformin lowered B12 by 19% (de Jager et al., *BMJ* 2010, a Dutch trial) |
+  | CRP | 6–8% | 10% above 5 mg/L | BEACH 2015–16 order rates; illustrative |
+  | PSA | 12% of men (18% at 45–74) | 7% above the limit for age | 48% of men aged 50–69 tested in five years (Kohar et al., *Cancer Epidemiol* 2023); limits and rise with age from Oesterling et al., *JAMA* 1993, a United States community |
+
+  The shares tested are approximations from test counts, not measured shares of people: no
+  Australian table gives those. None of these analytes has a harmonised reference interval:
+  the ones used are common among Australian laboratories (TSH 0.40–4.00 mIU/L, free T4 10–20
+  pmol/L, ferritin 30–200 ug/L in women and 30–300 in men, vitamin D 50 nmol/L or more, B12
+  150–700 pmol/L, CRP below 5 mg/L, PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and
+  70). The usual values behind them are illustrative (`physiology.draw_extras`).
+  - TSH on levothyroxine takes six weeks to settle from the untreated level, and is checked
+    at the first routine collection after that.
+  - Iron and transferrin follow ferritin: with ferritin below 30 the iron is low and the
+    transferrin high, and the saturation is calculated from the two, so the four results
+    agree. Haemoglobin does not yet follow iron stores.
+  - The progress note quotes the added tests of the year before it and acts on those
+    outside their interval: a TSH out of range on levothyroxine, a low ferritin (with
+    referral for gastroscopy and colonoscopy discussed for a man or a woman of 50 or more),
+    a low vitamin D or B12, a PSA above the range for age. A specialist's letter does not
+    quote them.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
   diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
@@ -846,6 +879,10 @@ ReportTriage repository):
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
   both units once, from its pull request 84; before it, only the per cent result is read.
   uACR in mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
+- **No microbiology or histopathology.** A urine culture or a skin excision's histology is
+  a narrative report with coded organisms or a diagnosis, which the generator does not write
+  yet, so the positive culture and the unexpected malignancy of issue 27 cannot occur.
+  ReportTriage may have no rule for the added tests: its analyte list could not be read.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
@@ -868,8 +905,8 @@ ReportTriage repository):
   CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
   in the GP's later results. Nothing follows a specialist's advice.
 - **The further conditions are in the record and the progress note only.** They have their
-  medicines and a line in the review's plan, but no tests of their own (no TSH on
-  levothyroxine, no spirometry), no imaging, no letters and no admissions (no exacerbation
+  medicines and a line in the review's plan, but apart from TSH on levothyroxine no tests of
+  their own (no spirometry, no bone densitometry), no imaging, no letters and no admissions (no exacerbation
   of COPD, no heart attack). Their severity is not modelled, and nor is who among people
   with osteoarthritis has had a joint replaced. Depression and anxiety are present or not:
   no episode begins or resolves.

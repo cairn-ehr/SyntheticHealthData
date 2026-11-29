@@ -72,8 +72,10 @@ It prints a one-line summary, for example
 | `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
 
-Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology reports,
-40 imaging reports and 330 letters and notes, in a few seconds.
+Rough sizes: 300 patients give about 1,200 laboratory messages, 4,200 pathology reports,
+10 imaging reports and 320 letters and notes, in a few seconds. (Fewer messages and imaging
+reports than before the further conditions of issue 27 were added: fewer of the patients
+have kidney disease, diabetes or heart failure, which are monitored most often.)
 
 ### Choosing parameters
 

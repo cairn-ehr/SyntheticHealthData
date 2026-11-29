@@ -39,10 +39,13 @@ from synthetichealthdata.cohort.model import (
 )
 from synthetichealthdata.cohort.physiology import (
     PANELS,
+    REQUESTED,
     Baseline,
     draw_baseline,
     draw_chemistry,
+    draw_extras,
     measure,
+    measure_extras,
 )
 from synthetichealthdata.cohort.practice import (
     Locality,
@@ -947,8 +950,10 @@ def _collection_times(
     history_start: date,
     as_of: date,
     category: str = "A1",
+    requests: random.Random | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...]]]:
-    """(day, panels, reasons) of every collection, oldest first."""
+    """(day, panels, reasons) of every collection, oldest first. `requests` is the stream
+    the added tests are drawn from ([requests]); without it none is added."""
     m = parameters()["monitoring"]
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
@@ -1000,22 +1005,78 @@ def _collection_times(
             while day < (med.stopped or as_of):
                 plan(day, "INR", "warfarin monitoring")
                 day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
+    if requests is not None:
+        _request(requests, record, history_start, as_of, planned)
     for day in sorted(planned):
         panels, reasons = planned[day]
         yield day, tuple(sorted(panels)), tuple(sorted(reasons))
+
+
+def _request(
+    rng: random.Random,
+    record: PatientRecord,
+    history_start: date,
+    as_of: date,
+    planned: dict[date, tuple[set[str], set[str]]],
+) -> None:
+    """Add the tests a GP requests now and then to routine collections ([requests]).
+
+    In each year of the history each test is added, at its probability for the patient, to
+    the year's first routine collection. Thyroid function is also added to the first routine
+    collection six weeks or more after levothyroxine starts. No collection is created, and
+    one draw is taken per test and year from a stream of its own, so the other tests of a
+    collection are what they were.
+    """
+    cfg = parameters()["requests"]
+    routine = sorted(d for d, (_, reasons) in planned.items() if "routine monitoring" in reasons)
+    age = record.person.age_on(history_start)
+    band, sex = _band(age), record.person.sex
+    held = {c.concept for c in record.conditions}
+    year = 0
+    while history_start + timedelta(days=365 * year) < as_of:
+        start = history_start + timedelta(days=365 * year)
+        window = [d for d in routine if start <= d < start + timedelta(days=365)]
+        taking = {m.drug_class for m in record.taking(window[0])} if window else set()
+        for panel in REQUESTED:
+            rule = cfg[panel]
+            p = float(rule[sex][band])
+            for drug_class, share in rule.get("with_class", {}).items():
+                p = max(p, share) if drug_class in taking else p
+            for concept, share in rule.get("with_condition", {}).items():
+                p = max(p, share) if concept in held else p
+            if rng.random() < p and window:
+                planned[window[0]][0].add(panel)
+                planned[window[0]][1].add(rule["reason"])
+        year += 1
+    for med in record.medications:
+        if med.drug_class == "levothyroxine" and med.started >= history_start:
+            settled = med.started + timedelta(days=42)
+            later = [
+                d for d in routine if d >= settled and (med.stopped is None or d < med.stopped)
+            ]
+            if later:
+                planned[later[0]][0].add("TFT")
+                planned[later[0]][1].add(f"after starting {med.drug}")
 
 
 def _episodes(
     seed: int, record: PatientRecord, baseline: Baseline, history_start: date, as_of: date
 ) -> tuple[Episode, ...]:
     rng = stream(seed, "tests", record.person.id)
+    # The added tests have streams of their own, so that they change no other result.
+    added = stream(seed, "added tests", record.person.id)
     zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
     effects = parameters()["effects"]
     laboratory = parameters().get("laboratory")
     out = []
     for n, (day, panel_codes, reasons) in enumerate(
         _collection_times(
-            rng, record, history_start, as_of, albuminuria(record, baseline, history_start)
+            rng,
+            record,
+            history_start,
+            as_of,
+            albuminuria(record, baseline, history_start),
+            stream(seed, "requests", record.person.id),
         ),
         1,
     ):
@@ -1026,9 +1087,17 @@ def _episodes(
         panels = []
         for code in panel_codes:
             title, section, analytes = PANELS[code]
-            results = measure(
-                record, baseline, history_start, day, analytes, effects, rng, laboratory
-            )
+            if code in REQUESTED:
+                assert baseline.extras is not None
+                results = measure_extras(
+                    record, baseline.extras, history_start, day, analytes, effects, added
+                )
+                if not results:
+                    continue  # PSA requested for a woman: never, but nothing to report
+            else:
+                results = measure(
+                    record, baseline, history_start, day, analytes, effects, rng, laboratory
+                )
             specimen = "Urine" if code == "ACR" else "Blood"
             panels.append(
                 Panel(code=code, title=title, section=section, results=results, specimen=specimen)
@@ -1095,7 +1164,8 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         diabetic_uacr_factor=parameters()["diabetes"]["uacr_factor"],
         diabetic_cholesterol_shift=parameters()["diabetes"]["cholesterol_shift"],
     )
-    baseline = replace(baseline, chemistry=chemistry)
+    extras = draw_extras(stream(spec.seed, "extras", index), sex, age)
+    baseline = replace(baseline, chemistry=chemistry, extras=extras)
     # The kind of heart failure and the usual blood pressure, each from a stream of its own.
     heart = stream(spec.seed, "heart", index)
     failing = cfg["heart_failure"]
