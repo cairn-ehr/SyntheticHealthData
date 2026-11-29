@@ -25,7 +25,16 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
-from synthetichealthdata.cohort.identity import registrations, unidentified
+from synthetichealthdata.cohort.identity import (
+    addressed,
+    elsewhere,
+    known_to_hospital,
+    misname,
+    registrations,
+    senders,
+    sent_under,
+    unidentified,
+)
 from synthetichealthdata.cohort.model import (
     CEASED,
     WITHHELD,
@@ -38,6 +47,7 @@ from synthetichealthdata.cohort.model import (
     Panel,
     PatientRecord,
     Person,
+    Registration,
 )
 from synthetichealthdata.cohort.physiology import (
     PANELS,
@@ -156,9 +166,10 @@ class CohortSpec:
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the
-    rates of [identity] in cohort.toml: laboratories hold their own registration of each
-    patient, some people are registered twice, some facts are missing. Other values scale
-    the rates."""
+    rates of [identity] in cohort.toml: each laboratory, imaging practice, clinic and
+    hospital holds its own registration of a patient and sends under it, some people are
+    registered twice, some facts are missing, a few people have only one name. Other values
+    scale the rates."""
     practices: int | None = None
     """How many practices the patients come from. None takes the number a cohort of this size
     would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
@@ -478,6 +489,12 @@ def _person(
         month, day = (int(x) for x in days[int(draws[4] * len(days))].split("-"))
         person = replace(person, birth_date=date(birth.year, month, day), birth_precision="default")
     if relative is None:
+        # A person with only one name ([identity.single_name]): the name they were given is
+        # recorded as the family name, and the given name is left blank. Never one of two
+        # relatives, who share a family name or a whole name.
+        single = draws[5] < cfg["single_name"]["share"] * noise
+        if single and _relation(spec, index + 1) is None:
+            person = replace(person, family=person.given, given="", middle=None)
         return _social(spec, index, person, age, None)
     relation, other = relative
     shared = replace(
@@ -559,7 +576,8 @@ def _social(
         else:
             kin_sex = "female" if u[7] < 0.5 else "male"
         family, given = names[kin_sex]
-        if u[8] < cfg["same_family_name"][relationship]:
+        # The one name of a person with only one is not a family's name: nobody shares it.
+        if u[8] < cfg["same_family_name"][relationship] and person.given:
             family = person.family
         kin = NextOfKin(family, given, relationship)
     return replace(person, gender=gender, preferred_name=preferred, next_of_kin=kin)
@@ -1324,6 +1342,66 @@ def _episodes(
     return tuple(out)
 
 
+def _with_senders(
+    spec: CohortSpec,
+    index: int,
+    record: PatientRecord,
+    band: int,
+    old_home: tuple[str, str, str, str],
+) -> tuple[Registration, ...]:
+    """The patient as each organisation that may send a document about them holds them
+    (identity.senders): none without identity noise. Each is drawn from a stream of its own,
+    named by the holder, so that none changes another or anything else of the patient.
+
+    The imaging practice's and every clinic's are drawn here, before it is known which of
+    them the patient will attend: `identity.addressed` drops those that sent nothing. The
+    hospital's is drawn for a patient who was admitted, and begins when the hospital knew
+    who they were.
+    """
+    if spec.identity_noise <= 0:
+        return ()
+    person = record.person
+    since = known_to_hospital(record.admissions, record.registrations)
+    found: list[Registration] = []
+    for kind, holder in senders(person.state):
+        if kind == "hospital" and since is None:
+            continue
+        rng = stream(spec.seed, "identity", index, "sender", holder)
+        held = elsewhere(
+            rng,
+            person,
+            kind,
+            holder,
+            ids.luhn_number(rng, 8),
+            band,
+            spec.identity_noise,
+            parameters()["identity"],
+            name_pool()[2],
+            old_home,
+        )
+        found.append(replace(held, valid_from=since) if kind == "hospital" else held)
+    return tuple(found)
+
+
+def _names_as_held(
+    spec: CohortSpec, index: int, person: Person, held: tuple[Registration, ...]
+) -> tuple[Registration, ...]:
+    """Each registration with the names in the fields its holder has them in
+    (identity.misname): swapped in a few, and for a person with one name held in one of
+    several ways. Each from a stream named by the holder and its number for the patient, so
+    that a registration is the same whichever others the patient has."""
+    return tuple(
+        misname(
+            stream(spec.seed, "identity", index, "names", x.holder, x.id),
+            x,
+            person,
+            spec.identity_noise,
+            parameters()["identity"],
+        )
+        for x in held
+    )
+
+
 def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]:
     history_start = spec.as_of - timedelta(days=round(spec.history_years * 365.25))
     related = _relative(spec, index)
@@ -1410,6 +1488,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     known = stream(spec.seed, "identity", index, "registrations")
     former = practice.catchment[known.randrange(len(practice.catchment))]
     former_street = f"{known.randint(1, 240)} {known.choice(STREETS)} {known.choice(STREET_KINDS)}"
+    old_home = (former_street, former.suburb, former.state, former.postcode)
     record = PatientRecord(
         person=person,
         gp=gp,
@@ -1432,7 +1511,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             spec.identity_noise,
             parameters()["identity"],
             name_pool()[2],
-            (former_street, former.suburb, former.state, former.postcode),
+            old_home,
             history_start,
             end,
         ),
@@ -1453,7 +1532,8 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
     # A patient who arrived at hospital unidentified has the hospital's placeholder among
-    # their registrations: last, so that the laboratory's keep their places.
+    # their registrations: after the laboratory's and a second chart, so that those keep
+    # their places.
     for n, a in enumerate(record.admissions):
         placeholder = unidentified(
             stream(spec.seed, "identity", index, "unidentified", n),
@@ -1465,6 +1545,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         if placeholder is not None:
             record = replace(record, registrations=(*record.registrations, placeholder))
+    # Then the registrations of the others who may send a document about the patient, so
+    # that every registration above keeps its place; and how each holder has the names.
+    record = replace(
+        record,
+        registrations=_names_as_held(
+            spec,
+            index,
+            person,
+            (*record.registrations, *_with_senders(spec, index, record, _band(age), old_home)),
+        ),
+    )
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
     record = _restart(record)
@@ -1484,20 +1575,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         """The record's tests, documents and visits, from its conditions and medicines."""
         episodes = _episodes(spec.seed, record, baseline, history_start, end)
         # Each collection is sent under the laboratory's registration of the day, if any.
-        held = [
-            (k, r.valid_from)
-            for k, r in enumerate(record.registrations)
-            if r.kind == "laboratory" and r.valid_from is not None
-        ]
         record = replace(
             record,
             episodes=tuple(
-                replace(
-                    e,
-                    registration=max(
-                        (k for k, begins in held if begins <= e.collected.date()), default=None
-                    ),
-                )
+                replace(e, registration=sent_under(record, record.laboratory, e.collected.date()))
                 for e in episodes
             ),
         )
@@ -1516,10 +1597,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             _band(age),
             parameters()["reports"],
         )
-        return replace(
+        record = replace(
             record,
             documents=tuple(sorted((*record.documents, *further), key=lambda d: d.written)),
         )
+        # Each document is sent under its sender's registration, and the registrations of
+        # those who sent nothing are dropped.
+        return addressed(record)
 
     first = course(record)
     # What a specialist advised and the GP then started. The medicine is not of a class that

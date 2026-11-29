@@ -96,7 +96,8 @@ CREATE TABLE registration (
     patient_id TEXT NOT NULL REFERENCES patient (id),
     n INTEGER NOT NULL,
     person_id TEXT NOT NULL,
-    kind TEXT NOT NULL CHECK (kind IN ('laboratory', 'duplicate', 'unidentified')),
+    kind TEXT NOT NULL CHECK (kind IN (
+        'laboratory', 'duplicate', 'unidentified', 'imaging', 'clinic', 'hospital')),
     holder TEXT NOT NULL REFERENCES organisation (name),
     id TEXT NOT NULL,
     hl7 TEXT NOT NULL,

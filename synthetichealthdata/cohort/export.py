@@ -20,6 +20,7 @@ from synthetichealthdata.cohort.hl7 import (
     encode_feed,
     encode_letters,
 )
+from synthetichealthdata.cohort.identity import KINDS
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.simulate import (
     CHRONIC,
@@ -297,7 +298,7 @@ def write_cohort(
         "deceased": sum(1 for r in records if r.person.death_date),
         "registrations": {
             kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
-            for kind in ("laboratory", "duplicate", "unidentified")
+            for kind in KINDS
         },
         "relatives": sum(1 for r in records if r.person.relative_of),
         "encounters": sum(len(r.encounters) for r in records),
