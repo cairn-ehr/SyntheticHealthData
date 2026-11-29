@@ -61,7 +61,8 @@ def test_every_message_is_ascii(cohort, strict: bool) -> None:  # type: ignore[n
     assert foreign
     r = next(r for r in foreign if r.episodes)
     pid = next(s for s in _segments(encode_episode(r, r.episodes[0])) if s[0] == "PID")
-    assert pid[5] == f"{to_ascii(r.person.family)}^{to_ascii(r.person.given)}"
+    name = [r.person.family, r.person.given, *([r.person.middle] if r.person.middle else [])]
+    assert pid[5] == "^".join(to_ascii(part) for part in name)
 
 
 def test_organisations_are_sent_by_hpio_and_identifiers_are_qualified(cohort) -> None:  # type: ignore[no-untyped-def]

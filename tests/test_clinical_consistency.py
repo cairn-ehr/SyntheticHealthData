@@ -171,11 +171,16 @@ def test_dose_is_in_the_record_and_follows_pbs_strength_shares() -> None:
     medicines = [m for r in records for m in r.medications]
     assert all(m.directions for m in medicines)
     no_strength = set(parameters()["dosing"]["no_strength"])
+    patches = parameters()["dosing"]["no_strength_forms"]
     for m in medicines:
-        assert (m.strength is None) == (m.drug_class in no_strength), m
+        # An injected class and a patch have no strength: the PBS item gives a content.
+        without = m.drug_class in no_strength or any(x in (m.form or "") for x in patches)
+        assert (m.strength is None) == without, m
         assert m.line == " ".join(x for x in (m.drug, m.strength, m.directions) if x)
     lines = {m.line for m in medicines}
-    assert {"carvedilol 6.25 mg twice daily", "bisoprolol 2.5 mg daily"} <= lines
+    assert "bisoprolol 2.5 mg daily" in lines
+    carvedilol = {x for x in lines if x.startswith("carvedilol")}
+    assert carvedilol and all(x.endswith(" mg twice daily") for x in carvedilol)
     assert "metformin XR 1 g daily with the evening meal" in lines
     assert "metformin 500 mg twice daily with meals" in lines
     assert "semaglutide subcutaneously once weekly" in lines
@@ -184,7 +189,10 @@ def test_dose_is_in_the_record_and_follows_pbs_strength_shares() -> None:
     shares = {s["form"]: s["share"] for s in _strengths()["apixaban"]}
     apixaban = [m for m in medicines if m.drug == "apixaban"]
     low = sum(m.strength == "2.5 mg" for m in apixaban) / len(apixaban)
-    assert low == pytest.approx(shares["Tablet 2.5 mg"], abs=0.08)
+    share = shares["Tablet 2.5 mg"]
+    # Within 8 points, or sampling error where few of the cohort take it.
+    slack = max(0.08, 3 * (share * (1 - share) / len(apixaban)) ** 0.5)
+    assert low == pytest.approx(share, abs=slack)
     # The PBS item is the one for the strength taken.
     for m in apixaban:
         assert m.pbs_code in {s["code"] for s in _strengths()["apixaban"] if s["form"] == m.form}

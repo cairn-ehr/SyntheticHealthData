@@ -48,10 +48,12 @@ def test_ages_and_sexes_follow_the_people_who_saw_a_gp_in_2025(plain) -> None:  
     assert women == pytest.approx(0.54, abs=0.03)
 
 
-def test_the_monitored_cohort_is_older_and_has_fewer_women_as_documented(monitored) -> None:  # type: ignore[no-untyped-def]
+def test_the_monitored_cohort_is_a_little_older_and_more_female_as_documented(monitored) -> None:  # type: ignore[no-untyped-def]
+    """Drawing most patients until they have one of the sixteen conditions makes the cohort
+    older than the people who saw a GP (27% aged 65 and over) and a little more female."""
     old = sum(r.person.age_on(SPEC.as_of) >= 65 for r in monitored) / len(monitored)
     women = sum(r.person.sex == "female" for r in monitored) / len(monitored)
-    assert 0.45 < old < 0.57 and 0.49 < women < 0.55
+    assert 0.33 < old < 0.41 and 0.53 < women < 0.59
 
 
 def test_practices_and_gps_follow_from_the_size_of_the_cohort() -> None:

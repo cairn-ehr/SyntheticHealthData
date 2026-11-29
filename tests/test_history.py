@@ -139,7 +139,8 @@ def test_the_allergy_list_follows_its_parameters(cohort) -> None:  # type: ignor
             assert a.drugref == (substance_moiety(a.substance) if a.category == "drug" else None)
     assert any(a.drugref for a in drawn) and any(a.drugref is None for a in drawn)
     assert substance_moiety("amoxicillin") and substance_moiety("penicillin") is None
-    assert substance_moiety("morphine") is None  # no WHO INN in GSRS: see cohort.toml
+    # No WHO INN in GSRS, and a drugref moiety all the same since its gate was widened.
+    assert substance_moiety("morphine") == "300238c2-d957-56ad-98e0-0c5b93204fef"
 
 
 def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort) -> None:  # type: ignore[no-untyped-def]

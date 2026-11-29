@@ -18,6 +18,23 @@ Which survey measures each condition is a choice made here and stated in the fil
   the cohort is defined by eGFR and self-report misses most of it.
 Atrial fibrillation is in neither table on its own and stays illustrative.
 
+The further conditions of issue 27 use the National Health Survey too. Where its row is wider
+than what a GP's record holds, the estimate is multiplied by a `scale`, and the file says so:
+- "Depression / feeling depressed" and "Anxiety disorders / feeling anxious, nervous or
+  tense" count feelings as well as diagnoses: 12.4% and 17.1% of people of all ages, against
+  8.0% and 5.8% with the diagnosis in general practice (Harrison et al., PLoS One 2017,
+  doi:10.1371/journal.pone.0172935, BEACH 2012-16). Scales 0.65 and 0.34;
+- "Back problems (dorsopathies)" holds sciatica, disc disorders and curvature: 19.9% of
+  adults, against chronic back pain in 6.7% of adult general-practice patients
+  (Gonzalez-Chica et al., BMC Musculoskelet Disord 2018, doi:10.1186/s12891-018-1941-x) and
+  4.1% of the population (Harrison 2017). Scale 0.3;
+- "Disorders of thyroid gland" holds every thyroid disorder. Treated hypothyroidism is taken
+  as 0.8 of it, about 4.6% of adults: 2.23 million levothyroxine prescriptions in 2025 put
+  4.7% to 5.5% of adults on it (derived, with a pack assumed to last 200 days). BEACH's
+  3.6% at 45-64 would give 0.5. For clinical review;
+- "Osteoporosis" includes osteopenia.
+Gastro-oesophageal reflux disease is not in the survey: cohort.toml gives it by sex.
+
 Which drug of a class is prescribed is calibrated from PBS Date of Supply data (`shd-refdata
 fetch pbs-date-of-supply`): prescriptions supplied in one financial year, summed by drug for
 the class's ATC codes (cohort.toml). Each drug also gets its most-supplied PBS item. PBS data
@@ -61,6 +78,8 @@ class Measure:
     denominator: str
     columns: dict[str, tuple[str, ...]]
     """For each cohort band, the ABS age columns whose estimates are summed."""
+    scale: float = 1.0
+    """What the row's share is multiplied by, where the row is wider than the condition."""
 
 
 NHS_COLUMNS: dict[str, tuple[str, ...]] = {
@@ -133,6 +152,60 @@ MEASURES = (
         "eGFR",
         "Total blood test results(c)",
         NHMS_COLUMNS,
+    ),
+    *(
+        Measure(
+            concept,
+            "abs-nhs-2022",
+            "NHSDC03.xlsx",
+            description,
+            row,
+            None,
+            ALL_AGES,
+            NHS_COLUMNS,
+            scale,
+        )
+        for concept, description, row, scale in (
+            (
+                "ischaemic_heart_disease",
+                "self-reported ischaemic heart disease (angina, heart attack and other)",
+                "Total ischaemic heart diseases",
+                1.0,
+            ),
+            ("asthma", "self-reported asthma", "Asthma", 1.0),
+            (
+                "copd",
+                "self-reported chronic obstructive pulmonary disease",
+                "Chronic obstructive pulmonary disease (COPD)",
+                1.0,
+            ),
+            ("osteoarthritis", "self-reported osteoarthritis", "Osteoarthritis", 1.0),
+            (
+                "chronic_back_pain",
+                "self-reported back problems, scaled to chronic back pain as a GP records it",
+                "Back problems (dorsopathies)",
+                0.3,
+            ),
+            (
+                "depression",
+                "self-reported depression or feeling depressed, scaled to diagnosed depression",
+                "Depression / feeling depressed",
+                0.65,
+            ),
+            (
+                "anxiety",
+                "self-reported anxiety or feeling anxious, scaled to diagnosed anxiety",
+                "Anxiety disorders / feeling anxious, nervous or tense",
+                0.34,
+            ),
+            (
+                "hypothyroidism",
+                "self-reported disorders of the thyroid gland, scaled to treated hypothyroidism",
+                "Disorders of thyroid gland",
+                0.8,
+            ),
+            ("osteoporosis", "self-reported osteoporosis or osteopenia", "Osteoporosis", 1.0),
+        )
     ),
 )
 SEXES = ("female", "male")
@@ -220,7 +293,7 @@ def prevalence(rows: Sequence[Row], m: Measure) -> list[float]:
         cols = [header[c] for c in m.columns[band]]
         top = sum(_number(rows[numerator][c]) for c in cols)
         bottom = sum(_number(rows[denominator][c]) for c in cols)
-        out.append(round(top / bottom, 4) if bottom else 0.0)
+        out.append(round(m.scale * top / bottom, 4) if bottom else 0.0)
     return out
 
 
@@ -249,6 +322,7 @@ def calibrate(store: Store | None = None) -> dict[str, dict[str, Any]]:
             "table": NHS_TITLE if m.source == "abs-nhs-2022" else NHMS_TITLE,
             "measure": m.description,
             "row": m.row,
+            "scale": m.scale,
             "columns": {b: list(m.columns[b]) for b in BANDS},
             **{sex: prevalence(reader(book, sex), m) for sex in SEXES},
         }
@@ -261,10 +335,25 @@ DOS_ENCODING = "cp1252"
 """The Date of Supply files are not UTF-8 (drug names such as "Boostrix®")."""
 
 
-def medicine_classes() -> dict[str, list[str]]:
+def _medicines() -> dict[str, Any]:
     text = files("synthetichealthdata.data").joinpath("cohort.toml").read_text("utf-8")
-    meds = tomllib.loads(text)["medicines"]
-    return {cls: list(m["atc"]) for cls, m in meds.items() if m.get("atc")}
+    found: dict[str, Any] = tomllib.loads(text)["medicines"]
+    return found
+
+
+def medicine_classes() -> dict[str, list[str]]:
+    return {cls: list(m["atc"]) for cls, m in _medicines().items() if m.get("atc")}
+
+
+def listed_shares() -> dict[str, dict[str, float]]:
+    """The classes whose drugs are drawn at the weights cohort.toml lists (`shares =
+    "listed"`), not at their shares of prescriptions, with those weights summing to 1."""
+    out = {}
+    for cls, m in _medicines().items():
+        if m.get("shares") == "listed":
+            total = sum(m["drugs"].values())
+            out[cls] = {d: w / total for d, w in m["drugs"].items()}
+    return out
 
 
 def prescriptions_by_item(supply_csv: Path) -> Counter[str]:
@@ -315,8 +404,16 @@ def _strengths(by_form: Counter[tuple[str, str]]) -> list[dict[str, Any]]:
 
 
 def medicine_shares(
-    counts: Counter[str], items: dict[str, tuple[str, str, str]], classes: dict[str, list[str]]
+    counts: Counter[str],
+    items: dict[str, tuple[str, str, str]],
+    classes: dict[str, list[str]],
+    listed: dict[str, dict[str, float]] | None = None,
 ) -> dict[str, dict[str, Any]]:
+    """Each class's drugs with their shares of its prescriptions, PBS items and strengths.
+
+    A class in `listed` keeps exactly the drugs listed for it, at the weights given: only
+    their items and strengths come from the supply data.
+    """
     out: dict[str, dict[str, Any]] = {}
     for cls, prefixes in classes.items():
         by_drug: Counter[str] = Counter()
@@ -333,12 +430,19 @@ def medicine_shares(
             continue
         kept = {d: n for d, n in by_drug.items() if n / total >= MIN_SHARE}
         kept_total = sum(kept.values())
+        shares = {d: n / kept_total for d, n in sorted(kept.items(), key=lambda x: -x[1])}
+        weights = (listed or {}).get(cls)
+        if weights is not None:
+            missing = sorted(set(weights) - set(by_drug))
+            if missing:
+                raise ValueError(f"{cls}: no PBS supply of {', '.join(missing)}")
+            kept = {d: by_drug[d] for d in weights}
+            shares = dict(sorted(weights.items(), key=lambda x: -x[1]))
         out[cls] = {
             "atc": prefixes,
             "prescriptions": total,
-            "drugs": {
-                d: round(n / kept_total, 4) for d, n in sorted(kept.items(), key=lambda x: -x[1])
-            },
+            "listed": weights is not None,
+            "drugs": {d: round(share, 4) for d, share in shares.items()},
             "items": {
                 d: {"code": code.lstrip("0"), "form": form}
                 for d in kept
@@ -356,7 +460,9 @@ def calibrate_medicines(store: Store | None = None) -> tuple[str, dict[str, dict
         raise SystemExit("run `shd-refdata fetch pbs-date-of-supply` first")
     supply = next(release.path / f["name"] for f in release.files if f["name"].startswith("dos-"))
     mapping = release.path / "pbs-item-drug-map.csv"
-    shares = medicine_shares(prescriptions_by_item(supply), item_map(mapping), medicine_classes())
+    shares = medicine_shares(
+        prescriptions_by_item(supply), item_map(mapping), medicine_classes(), listed_shares()
+    )
     return release.version, shares
 
 
@@ -442,6 +548,7 @@ def render(
             f'table = "{r["table"]}"',
             f'measure = "{r["measure"]}"',
             f'row = "{r["row"]}"',
+            *([f"scale = {r['scale']}"] if r.get("scale", 1.0) != 1.0 else []),
             "columns = { "
             + ", ".join(
                 f'"{b}" = [{", ".join(chr(34) + c + chr(34) for c in cols)}]'
@@ -457,6 +564,8 @@ def render(
             "# Which drug of each class is prescribed: shares of PBS and RPBS prescriptions",
             f"# supplied in {version} (PBS Date of Supply data, (c) Commonwealth of Australia),",
             "# for drugs with at least 2% of their class, and each drug's most-supplied PBS item.",
+            "# A class marked `listed = true` is drawn at the weights cohort.toml lists for it,",
+            "# which are repeated here; only its items and strengths are from the supply data.",
             '# "strengths" gives each drug\'s forms and strengths with their shares of its',
             "# prescriptions (those with at least 5%), from which a patient's strength is drawn.",
             "# Used under the project's assumed permission for PBS data, pending written",
@@ -486,6 +595,7 @@ def render(
                 f'release = "{version}"',
                 f"atc = [{', '.join(json.dumps(a) for a in m['atc'])}]",
                 f"prescriptions = {m['prescriptions']}",
+                *(["listed = true"] if m.get("listed") else []),
                 f"drugs = {{ {drugs} }}",
                 f"items = {{ {items} }}",
                 f"strengths = {{ {strengths} }}",

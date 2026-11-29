@@ -121,18 +121,18 @@ def test_band_columns_cover_every_band() -> None:
 
 def test_committed_calibration_is_complete_and_plausible() -> None:
     found = calibration()
-    assert set(found) == {
-        "hypertension",
-        "type_2_diabetes",
-        "dyslipidaemia",
-        "heart_failure",
-        "ckd",
-    }
+    # Every condition but the two the ABS surveys do not ask about.
+    assert set(found) == set(CHRONIC) - {"atrial_fibrillation", "gord"}
+    # Asthma is as common at every age, and depression and anxiety are commoner in the young.
+    level = {"asthma", "depression", "anxiety"}
     for concept, entry in found.items():
         for sex in ("female", "male"):
             values = entry[sex]
             assert len(values) == 4 and all(0 <= v < 0.6 for v in values)
-            assert values[3] >= values[0], f"{concept} should be commoner in old age"
+            if concept not in level:
+                assert values[3] >= values[0], f"{concept} should be commoner in old age"
+    assert found["depression"]["scale"] == 0.65 and "scale" not in found["asthma"]
+    assert parameter_provenance()["gord"].startswith("Harrison et al.")
     assert parameter_provenance()["atrial_fibrillation"].startswith("Ball et al.")
     assert parameter_provenance()["ckd"].startswith("abs-nhms-2022-24")
 
@@ -168,6 +168,47 @@ def test_simulated_prevalence_matches_the_calibration() -> None:
             for concept in CHRONIC:
                 target = marginal(concept, sex, band)
                 assert seen[concept] / n == pytest.approx(target, abs=0.015), (concept, sex, age)
+
+
+def test_a_row_wider_than_the_condition_is_scaled(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    book = nhs_book(tmp_path)
+    m = next(x for x in MEASURES if x.concept == "hypertension")
+    assert prevalence(nhs_rows(book, "male"), replace(m, scale=0.5)) == [0.015, 0.1, 0.15, 0.2]
+    scaled = {x.concept: x.scale for x in MEASURES if x.scale != 1.0}
+    assert scaled == {
+        "chronic_back_pain": 0.3,
+        "depression": 0.65,
+        "anxiety": 0.34,
+        "hypothyroidism": 0.8,
+    }
+
+
+def test_a_listed_class_keeps_its_drugs_at_the_weights_given() -> None:
+    from collections import Counter
+
+    from synthetichealthdata.cohort.calibrate import listed_shares, medicine_shares
+
+    # Aspirin is bought over the counter: 1% of the class's prescriptions, most of its users.
+    counts = Counter({"0001A": 10, "0002B": 900, "0003C": 90})
+    items = {
+        "0001A": ("ASPIRIN", "Tablet 100 mg", "B01AC06"),
+        "0002B": ("CLOPIDOGREL", "Tablet 75 mg", "B01AC04"),
+        "0003C": ("PRASUGREL", "Tablet 10 mg", "B01AC22"),
+    }
+    weights = {"aspirin": 0.75, "clopidogrel": 0.25}
+    found = medicine_shares(counts, items, {"antiplatelet": ["B01AC"]}, {"antiplatelet": weights})
+    assert found["antiplatelet"]["drugs"] == weights and found["antiplatelet"]["listed"]
+    assert set(found["antiplatelet"]["strengths"]) == set(weights)
+    assert found["antiplatelet"]["items"]["aspirin"] == {"code": "1A", "form": "Tablet 100 mg"}
+    with pytest.raises(ValueError, match="no PBS supply of ticagrelor"):
+        medicine_shares(
+            counts, items, {"antiplatelet": ["B01AC"]}, {"antiplatelet": {"ticagrelor": 1}}
+        )
+    listed = listed_shares()
+    assert set(listed) == {"antiplatelet", "bone_medicine"}
+    assert all(sum(w.values()) == pytest.approx(1.0) for w in listed.values())
 
 
 def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:

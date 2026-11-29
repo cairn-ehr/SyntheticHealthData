@@ -56,8 +56,11 @@ how to put a cohort through ReportTriage.
 
 What is modelled:
 
-- **Conditions:** hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a
-  to G5, including dialysis), atrial fibrillation and heart failure.
+- **Conditions:** sixteen of the chronic problems Australian GPs manage most often:
+  hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a to G5, including
+  dialysis), atrial fibrillation, heart failure, ischaemic heart disease, asthma, COPD,
+  osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
+  osteoporosis, each with the medicines it is treated with in 2025.
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
   ratio and INR, with LOINC codes, UCUM units, reference ranges and flags.
 - **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,

@@ -43,7 +43,55 @@ CONDITION_NAMES = {
     "heart_failure": "Heart failure",
     "haemodialysis": "Dialysis-dependent",
     "esrf": "End-stage kidney disease",
+    "copd": "COPD",
+    "gord": "Gastro-oesophageal reflux",
 }
+"""What a note calls a condition, where that is not its label in cohort.toml."""
+
+PLAN_LINES = (
+    ("ischaemic_heart_disease", "Ischaemic heart disease: no chest pain reported"),
+    ("asthma", "Asthma: no night waking or activity limitation reported"),
+    ("copd", "COPD: no exacerbation since last review"),
+    ("osteoarthritis", "Osteoarthritis: exercise and weight management discussed"),
+    ("chronic_back_pain", "Chronic low back pain: encouraged to stay active"),
+    ("depression", "Depression: mood stable"),
+    ("anxiety", "Anxiety: symptoms manageable"),
+    ("gord", "Reflux: symptoms controlled"),
+    ("hypothyroidism", "Hypothyroidism: clinically euthyroid"),
+    ("osteoporosis", "Osteoporosis: calcium and vitamin D intake and falls risk reviewed"),
+)
+"""The plan line a review opens with for each of the further conditions (issue 27), in the
+order they are written. What follows the colon depends on the medicines taken that day."""
+
+PLAN_MEDICINES = {
+    "ischaemic_heart_disease": ("antiplatelet", "statin", "beta_blocker", "nitrate", "gtn"),
+    "asthma": ("ics_laba", "ics", "triple_inhaler", "saba"),
+    "copd": ("triple_inhaler", "laba_lama", "lama", "ics_laba", "saba"),
+    "osteoarthritis": ("paracetamol", "nsaid", "opioid", "pregabalin"),
+    "chronic_back_pain": ("paracetamol", "nsaid", "opioid", "pregabalin"),
+    "depression": ("antidepressant",),
+    "anxiety": ("antidepressant",),
+    "gord": ("ppi",),
+    "hypothyroidism": ("levothyroxine",),
+    "osteoporosis": ("bone_medicine",),
+}
+"""The classes a plan line names as continued, where the patient takes one."""
+
+
+def condition_plans(record: PatientRecord, day: date) -> list[str]:
+    """A plan line for each of the further conditions the record held on the day, naming the
+    medicines taken for it: "Reflux: symptoms controlled; continue pantoprazole."."""
+    taking = {m.drug_class: m.drug for m in record.taking(day)}
+    held = {c.concept for c in record.conditions if c.onset <= day}
+    out = []
+    for concept, opening in PLAN_LINES:
+        if concept not in held:
+            continue
+        drugs = [taking[c] for c in PLAN_MEDICINES[concept] if c in taking]
+        unique = list(dict.fromkeys(drugs))
+        ending = f"continue {', '.join(unique)}" if unique else "no regular medicine for it"
+        out.append(f"{opening}; {ending}.")
+    return out
 
 
 def _day(d: date | datetime) -> str:
@@ -212,13 +260,17 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         trend = ""
         if first_egfr and "egfr" in results and not first_egfr[0].comparator:
             trend = f" (was {first_egfr[0].value:g} on {_day(first_egfr[1].collected)})"
+        # A patient who takes an NSAID is told so: the note must not advise against a
+        # medicine it lists without a word.
+        nsaid = next((m.drug for m in record.taking(ctx.day) if m.drug_class == "nsaid"), None)
+        nsaids = f"on {nsaid}: NSAID use to be reviewed" if nsaid else "avoid NSAIDs"
         if record.has("ckd"):
-            plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; avoid NSAIDs.")
+            plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; {nsaids}.")
         else:
             # One eGFR below 60 is not yet CKD: it has to persist for three months.
             plan.append(
                 f"eGFR {results['egfr'][0].value:g}{trend}, no CKD recorded: repeat EUC with "
-                "uACR to confirm, CKD if it persists beyond 3 months; avoid NSAIDs."
+                f"uACR to confirm, CKD if it persists beyond 3 months; {nsaids}."
             )
     if record.has("type_2_diabetes") and "hba1c_ifcc" in results:
         hba1c = results["hba1c_ifcc"][0].value
@@ -240,6 +292,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
                 else "BP above target; home BP readings requested."
             )
         )
+    plan.extend(condition_plans(record, ctx.day))
     if chronic:
         plan.append(plan_item + "; review in 3 months.")
     else:

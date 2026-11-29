@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import random
 from datetime import timedelta
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -232,11 +233,18 @@ def test_every_result_is_coded() -> None:
     assert not set(LOINC) & set(LOCAL_CODES)
 
 
+@cache
+def _diabetes_cohort():  # type: ignore[no-untyped-def]
+    """Large enough for about 150 diabetic patients: one in ten of the cohort has diabetes
+    since the further conditions of issue 27 were added."""
+    return draw_cohort(CohortSpec(seed=3, patients=1500))
+
+
 def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
     from synthetichealthdata.cohort.simulate import parameters
 
     latest = []
-    for r in draw_cohort(CohortSpec(seed=3, patients=600)):
+    for r in _diabetes_cohort():
         if not r.has("type_2_diabetes"):
             continue
         values = [
@@ -272,7 +280,7 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
 
     hits: dict[str, list[bool]] = {}
     statin = []
-    for r in draw_cohort(CohortSpec(seed=3, patients=1500)):
+    for r in _diabetes_cohort():
         if not r.has("type_2_diabetes"):
             continue
         statin.append(any(m.drug_class == "statin" for m in r.medications))

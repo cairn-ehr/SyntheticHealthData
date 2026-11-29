@@ -144,9 +144,9 @@ class CohortSpec:
     as_of: date = date(2026, 11, 1)
     history_years: float = 3.0
     chronic_share: float = 0.8
-    """Share of the cohort redrawn until it has at least one chronic condition: a practice's
-    monitored patients, not the population. Some of the rest have one by chance, so the
-    share of the cohort with a chronic condition is higher (about 88% at 0.8)."""
+    """Share of the cohort redrawn until it has at least one of the conditions: the patients
+    a practice sees, not the population. Some of the rest have one by chance, so the share
+    of the cohort with a condition is higher (about 92% at 0.8)."""
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the
@@ -173,6 +173,16 @@ CHRONIC = (
     "ckd",
     "atrial_fibrillation",
     "heart_failure",
+    "ischaemic_heart_disease",
+    "asthma",
+    "copd",
+    "osteoarthritis",
+    "chronic_back_pain",
+    "depression",
+    "anxiety",
+    "gord",
+    "hypothyroidism",
+    "osteoporosis",
 )
 """Drawn in this order, so a condition can depend on those before it."""
 
@@ -506,9 +516,22 @@ def _medicines(
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
     metformin or a direct oral anticoagulant below its limit. The exception is a class in
     [prescribing.below_limit]: a share of patients take an SGLT2 inhibitor below its limit.
+
+    A regimen ([treatment_regimen]) is drawn after the classes of the conditions: at most one
+    of its classes, for the patients of its group ([treatment_groups]).
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
+
+    def start(drug_class: str, found: tuple[str, str | None], earliest: date) -> None:
+        drug, pbs_code = found
+        if rng.random() < p["prescribing"]["recent_start"]:
+            started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
+        else:
+            span = max(1, (as_of - earliest).days - 30)
+            started = earliest + timedelta(days=rng.randint(0, span))
+        chosen[drug_class] = _entry(drug, drug_class, started, pbs_code)
+
     # `also` holds what narrows a drug choice without being a condition of its own, such as
     # heart_failure_reduced.
     conditions = {c for c, present in has.items() if present} | also
@@ -543,14 +566,25 @@ def _medicines(
                 found = _choose_drug(rng, drug_class, conditions)
                 if found is None:
                     continue
-            drug, pbs_code = found
-            if rng.random() < p["prescribing"]["recent_start"]:
-                started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
-            else:
-                earliest = onsets[condition]
-                span = max(1, (as_of - earliest).days - 30)
-                started = earliest + timedelta(days=rng.randint(0, span))
-            chosen[drug_class] = _entry(drug, drug_class, started, pbs_code)
+            start(drug_class, found, onsets[condition])
+    for group, regimen in p.get("treatment_regimen", {}).items():
+        rule = p["treatment_groups"][group]
+        if not all(has.get(c) for c in rule["with"]) or any(
+            has.get(c) for c in rule.get("without", ())
+        ):
+            continue
+        # One draw decides which class of the regimen, if any; a second which drug of it.
+        u = rng.random()
+        picked = None
+        for drug_class, share in regimen.items():
+            u -= share
+            if u < 0:
+                picked = drug_class
+                break
+        found = _choose_drug(rng, picked, conditions, egfr_now) if picked else None
+        if picked is None or found is None or picked in chosen:
+            continue
+        start(picked, found, onsets[rule["with"][0]])
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
 
 
@@ -686,16 +720,32 @@ def _strengths() -> dict[str, list[dict[str, Any]]]:
     }
 
 
-def strength_of(form: str) -> str | None:
-    """The strength a PBS form states: "Tablet 40 mg" gives "40 mg". A combination's two
-    strengths are rounded to whole numbers, as it is prescribed and labelled: "sacubitril
-    48.6 mg with valsartan 51.4 mg" gives "49 mg/51 mg"."""
+def strength_of(form: str, drug: str = "") -> str | None:
+    """The strength a PBS form states: "Tablet 40 mg" gives "40 mg".
+
+    A combination's strengths are joined in the order of its name, whatever the order of the
+    form: "codeine phosphate hemihydrate 30 mg with paracetamol 500 mg" gives "500 mg/30 mg"
+    for paracetamol + codeine. Those of a drug in [dosing] `rounded` are rounded to whole
+    numbers, as it is prescribed and labelled: "sacubitril 48.6 mg with valsartan 51.4 mg"
+    gives "49 mg/51 mg".
+    """
     found = STRENGTH.findall(form)
     if not found:
         return None
-    if " with " in form:
+    parts = drug.split(" + ")
+    if len(parts) == 1:
+        return f"{found[0][0]} {found[0][1]}"
+    pieces = re.split(r" with | and ", form)
+    ordered = []
+    for ingredient in parts:
+        stated = [STRENGTH.search(x) for x in pieces if ingredient.split()[-1] in x.lower()]
+        if len(stated) == 1 and stated[0] is not None:
+            ordered.append(stated[0].groups())
+    if len(ordered) == len(parts):
+        found = ordered
+    if drug in parameters()["dosing"].get("rounded", ()):
         return "/".join(f"{round(float(n))} {unit}" for n, unit in found)
-    return f"{found[0][0]} {found[0][1]}"
+    return "/".join(f"{n} {unit}" for n, unit in found)
 
 
 def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
@@ -719,8 +769,14 @@ def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
             if u < 0:
                 chosen = option
                 break
-        strength = None if m.drug_class in cfg["no_strength"] else strength_of(chosen["form"])
-        if "extended release" in chosen["form"] and m.drug in cfg["extended_release"]:
+        form = chosen["form"]
+        strength = None if m.drug_class in cfg["no_strength"] else strength_of(form, m.drug)
+        if any(words in form for words in cfg.get("no_strength_forms", ())):
+            strength = None
+        for words, how in cfg.get("forms", {}).get(m.drug, {}).items():
+            if words in form:
+                directions = how
+        if "extended release" in form and m.drug in cfg["extended_release"]:
             strength = f"XR {strength}" if strength else "XR"
             directions = cfg["extended_release"][m.drug]
         medications.append(

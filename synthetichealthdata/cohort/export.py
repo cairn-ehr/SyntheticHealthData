@@ -188,7 +188,12 @@ def medicine_provenance() -> dict[str, str]:
     calibrated = calibration_medicines()
     return {
         cls: (
-            f"pbs-date-of-supply {calibrated[cls]['release']} (prescription shares)"
+            f"pbs-date-of-supply {calibrated[cls]['release']} "
+            + (
+                "(items and strengths; drug weights from cohort.toml)"
+                if calibrated[cls].get("listed")
+                else "(prescription shares)"
+            )
             if cls in calibrated
             else "illustrative (synthetichealthdata/data/cohort.toml)"
         )
