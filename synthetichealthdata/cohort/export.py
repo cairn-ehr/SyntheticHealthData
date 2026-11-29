@@ -305,6 +305,7 @@ def write_cohort(
                 "progress_note",
                 "specialist_letter",
                 "imaging_report",
+                "pathology_report",
                 "discharge_summary",
             )
         },

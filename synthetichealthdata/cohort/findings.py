@@ -33,6 +33,7 @@ FIELDS = frozenset(
         "after",
         "requires",
         "conflicts",
+        "buried",
     }
 )
 
@@ -51,6 +52,9 @@ class Entry:
     requires: frozenset[str]
     conflicts: frozenset[str]
     actionable: bool
+    can_bury: bool = True
+    """False for an actionable finding that is always in the conclusion, because the report
+    would have none without it (`buried = false` in the catalogue)."""
 
     def placeholders(self) -> set[str]:
         names = set()
@@ -92,6 +96,7 @@ def _entry(raw: dict[str, Any], actionable: bool, where: str) -> Entry:
         requires=frozenset(raw.get("requires", ())),
         conflicts=frozenset(raw.get("conflicts", ())),
         actionable=actionable,
+        can_bury=bool(raw.get("buried", True)),
     )
     if unknown := entry.placeholders() - PLACEHOLDERS - set(params):
         raise ValueError(f"{where}: unknown placeholders {sorted(unknown)}")
@@ -191,7 +196,7 @@ def plant(
         values = _values(rng, entry)
         line = entry.text.format(**values)
         if entry.actionable:
-            stated = rng.random() >= cat.buried_share
+            stated = rng.random() >= cat.buried_share or not entry.can_bury
         else:
             stated = entry.conclusion is not None and rng.random() < cat.decoy_in_conclusion_share
         if entry.replaces:

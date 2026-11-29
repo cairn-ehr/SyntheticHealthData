@@ -20,7 +20,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 
 | File | Contents |
 |---|---|
-| `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, oldest first, as a laboratory would send them (see below). |
+| `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
@@ -183,7 +183,7 @@ codes only. There are no priority bands.
 | `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
-| `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
@@ -199,8 +199,11 @@ to test that a reader got the meaning out of the message.
 - `feed`: the messages in order.
 - `collection_condition`, `collection_medication`: for each collection, the conditions and
   medicines the record held on the day it was collected.
-- `incidental_finding`: the documents that carry an actionable finding, with it as JSON.
-- `imaging_finding`: one row per planted finding, actionable or decoy: `document_id`,
+- `incidental_finding`: the documents that carry an actionable finding, with it as JSON. A
+  urine culture that grew an organism is one of them, though its finding is the answer to
+  the request and not incidental.
+- `imaging_finding`: one row per planted finding, actionable or decoy, in imaging and in
+  narrative pathology reports: `document_id`,
   `patient_id`, `title`, `written`, `key`, `finding`, `actionable` (1 or 0), `placement`
   (`conclusion` or `findings_only`), and `details` (the whole fact as JSON).
 - `gp`: the GPs, with provider numbers and their number of patients.
@@ -239,17 +242,40 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
 | Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
+| Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
+| Knee X-ray | Once in the history for 40% of patients with osteoarthritis | Joint space, osteophytes, effusion, bones. May carry a planted finding. |
+| CT lumbar spine | Once in the history for a quarter of patients with chronic back pain | Alignment, discs, canal, bones, retroperitoneum. May carry a planted finding. |
+| Skin histology | A few days after an excision: 1% of patients a year at 18–44, rising to 8% at 75 and over | Specimen, clinical notes, macroscopic and microscopic description, diagnosis. The usual report is a basal or squamous cell carcinoma completely excised, a naevus or a seborrhoeic keratosis. May carry a planted finding. |
+| Urine microscopy and culture | Two or three days after collection: 12–18% of women and 3–10% of men a year | Microscopy, culture, and for an organism what it is susceptible and resistant to. |
+
+The last five were added for issue 27 (`cohort/reports.py`, `[reports]` in `cohort.toml`).
+How often each is done is a knob for test data: the imaging rates lean on BEACH (imaging at
+25 per 100 knee osteoarthritis problems, 13% of back-complaint contacts, chest X-ray the
+commonest single test) and the culture rate on BEACH order rates; the excision rate was not
+looked up. Histology and culture reports have the kind `pathology_report`, come from the
+patient's laboratory, and are text, as an imaging report is: an organism and its
+susceptibilities are in the text and the facts, not in coded OBX segments.
 
 **Planted findings: the harder triage cases.** Imaging reports carry findings unrelated to
 why the study was asked for, drawn from `synthetichealthdata/data/imaging_findings.toml`,
 which is for clinical review like the other tables:
 
-| Kind | Renal ultrasound | Echocardiogram |
+| Study | Actionable | Decoy |
 |---|---|---|
-| Actionable | solid renal lesion (CT recommended), abdominal aortic aneurysm 5.0–6.4 cm, moderate hydronephrosis | apical LV thrombus (only with reduced LVEF), severe aortic stenosis |
-| Decoy | simple cyst (Bosniak I), small stable angiomyolipoma, "no sonographic evidence of malignancy" | trivial pericardial effusion, "no intracardiac thrombus", aortic sclerosis without stenosis |
+| Renal ultrasound | solid renal lesion (CT recommended), abdominal aortic aneurysm 5.0–6.4 cm, moderate hydronephrosis | simple cyst (Bosniak I), small stable angiomyolipoma, "no sonographic evidence of malignancy" |
+| Echocardiogram | apical LV thrombus (only with reduced LVEF), severe aortic stenosis | trivial pericardial effusion, "no intracardiac thrombus", aortic sclerosis without stenosis |
+| Chest X-ray | pulmonary nodule, bulky hilum, consolidation not resolved six weeks after pneumonia (CT recommended for each) | calcified granuloma, old healed rib fractures, "no pulmonary mass or suspicious lesion" |
+| Knee X-ray | aggressive-appearing lucent lesion of the distal femur, subchondral insufficiency fracture | chondrocalcinosis, enchondroma |
+| CT lumbar spine | abdominal aortic aneurysm, indeterminate sclerotic vertebral lesion, partly imaged solid renal mass | vertebral haemangioma, Schmorl's nodes, "no destructive bone lesion ... to suggest malignancy" |
+| Skin histology | invasive melanoma where a benign lesion or a carcinoma was expected (wide local excision recommended); carcinoma at the excision margin (re-excision recommended) | mildly dysplastic naevus with "no melanoma", "no evidence of dysplasia or malignancy" |
+| Urine culture | *Escherichia coli* (one in four resistant to trimethoprim), *Klebsiella pneumoniae*, *Enterococcus faecalis*, and an ESBL-producing *E. coli* susceptible only to nitrofurantoin | mixed growth suggesting contamination |
 
-- About 10% of renal ultrasounds and 8% of echocardiograms carry an actionable finding.
+- About 10% of renal ultrasounds and skin histology reports, 8% of echocardiograms, chest
+  X-rays and CTs of the lumbar spine and 4% of knee X-rays carry an actionable finding. A
+  third of urine cultures grow an organism (`[reports.urine_culture]` in `cohort.toml`:
+  illustrative, Australian resistance rates were not looked up).
+- A finding that replaces the line a conclusion rests on is never buried (`buried = false`):
+  a melanoma is always in the diagnosis, and unresolved consolidation in the conclusion.
 - About 40% of those are **buried**: stated in the findings only, under a routine
   conclusion. This is the report where the line that matters is easy to miss. A finding that
   replaces a base line also takes that line's conclusion out (buried hydronephrosis leaves no
@@ -264,8 +290,12 @@ text keeps), `actionable`, `decoy`, `placement` (`conclusion` or `findings_only`
 values drawn (`side`, `pole`, sizes and measurements). `incidental` is the actionable one,
 or null. Neither says what band a report should have.
 
-Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
-text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
+Imaging reports are also written to `feed.hl7` as ORU^R01, with the text in FT segments and
+OBR-24 naming the diagnostic service section (HL7 table 0074): `RUS` and `CUS` for the two
+ultrasounds, `RAD` for plain films and `CT`. ReportTriage read the first two as imaging
+reports, with their narrative. Histology and urine cultures are sent the same way with
+`SP` and `MB`, from the laboratory; whether ReportTriage reads those sections has not been
+checked.
 **Discharge summaries.** A patient has at most one hospital admission in the history, drawn
 at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 
@@ -879,10 +909,12 @@ ReportTriage repository):
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
   both units once, from its pull request 84; before it, only the per cent result is read.
   uACR in mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
-- **No microbiology or histopathology.** A urine culture or a skin excision's histology is
-  a narrative report with coded organisms or a diagnosis, which the generator does not write
-  yet, so the positive culture and the unexpected malignancy of issue 27 cannot occur.
-  ReportTriage may have no rule for the added tests: its analyte list could not be read.
+- **Microbiology and histopathology are text only**, and of two kinds: a urine culture and
+  the histology of a skin excision. Organisms, susceptibilities and diagnoses are not coded
+  (SNOMED CT-AU codes would bring its licence), urine microscopy is not sent as numeric
+  results, and a positive culture or a melanoma changes nothing else in the record: no
+  antibiotic course, no new condition, no wider excision. ReportTriage may have no rule for
+  the added blood tests or for these sections: it could not be read.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
@@ -904,15 +936,17 @@ ReportTriage repository):
 - **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
   CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
   in the GP's later results. Nothing follows a specialist's advice.
-- **The further conditions are in the record and the progress note only.** They have their
-  medicines and a line in the review's plan, but apart from TSH on levothyroxine no tests of
-  their own (no spirometry, no bone densitometry), no imaging, no letters and no admissions (no exacerbation
+- **The further conditions have little beyond the record and the progress note.** They have
+  their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
+  X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no
+  admission (no exacerbation
   of COPD, no heart attack). Their severity is not modelled, and nor is who among people
   with osteoarthritis has had a joint replaced. Depression and anxiety are present or not:
   no episode begins or resolves.
-- **Few document types so far.** There is one progress note per patient, and imaging and
-  letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
-  in renal ultrasounds and echocardiograms only.
+- **Still few document types.** There is one progress note per patient, and letters only
+  for CKD, heart failure and poorly controlled diabetes. No MRI, mammography, bone
+  densitometry or cytology, and no letter from a psychiatrist, respiratory physician,
+  orthopaedic surgeon or cardiologist about the further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,

@@ -53,6 +53,7 @@ from synthetichealthdata.cohort.practice import (
     draw_practice,
     number_of_practices,
 )
+from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.visits import untreated_pressure, visits
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -1261,6 +1262,20 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = replace(
         record,
         documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
+    )
+    # Plain films, CT, histology and urine cultures, from a stream of their own, so that the
+    # documents above are what they were without them.
+    further = further_reports(
+        record,
+        stream(spec.seed, "reports", person.id),
+        zone,
+        history_start,
+        end,
+        _band(age),
+        parameters()["reports"],
+    )
+    record = replace(
+        record, documents=tuple(sorted((*record.documents, *further), key=lambda d: d.written))
     )
     record = visits(
         stream(spec.seed, "visits", person.id),

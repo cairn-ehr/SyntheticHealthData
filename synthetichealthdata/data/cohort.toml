@@ -1605,6 +1605,102 @@ untreated_range = [48, 110]
 target_share_at_or_below_53 = 0.509
 
 
+# Further reports a GP receives (issue 27): plain films and CT, the histology of an excised
+# skin lesion, and urine microscopy and culture. Every value here is a knob for test data,
+# not an estimate, unless it says otherwise; all are for clinical review. What is planted in
+# the imaging and histology reports is in imaging_findings.toml.
+[reports]
+# Share of patients with the condition who have the study during the history. In BEACH
+# 2010-16 imaging was ordered at 25 per 100 knee osteoarthritis problems managed, 88% of it
+# X-ray (Bennell et al., Lancet Reg Health West Pac 2021), and in 2015-16 at 13% of contacts
+# for a back complaint, with CT of the lumbar spine the commonest CT a GP ordered (Britt et
+# al. 2016, Tables 12.4 and 12.5); chest X-ray was the commonest single imaging test.
+chest_xray_with_copd = 0.5
+knee_xray_with_osteoarthritis = 0.4
+ct_lumbar_with_back_pain = 0.25
+# Share of pneumonia admissions followed by the chest X-ray the discharge summary asks the
+# GP to arrange in 6 weeks.
+chest_xray_after_pneumonia = 0.8
+# Yearly probability that a patient has a skin lesion excised and sent for histology, at
+# 18-44, 45-64, 65-74 and 75 and over. No figure was looked up.
+skin_excision_yearly = [0.01, 0.03, 0.06, 0.08]
+
+[reports.urine_culture]
+# Yearly probability of a urine culture, by sex and the same age bands: about 0.10 of adults
+# a year, women 0.14 and men 0.05, from BEACH 2015-16 order rates (research note, section
+# 6.2: low confidence).
+yearly = { female = [0.14, 0.12, 0.14, 0.18], male = [0.03, 0.04, 0.07, 0.10] }
+
+# What a culture finds. `weight` is the relative chance. One with an `organism` is the
+# report's actionable finding; `contaminated` marks the decoy. Organisms and susceptibility
+# patterns are illustrative: about a third of cultures grow a significant organism here,
+# three quarters of them Escherichia coli, one in four of those resistant to trimethoprim.
+# Australian community resistance rates (the AURA reports) were not looked up.
+[[reports.urine_culture.results]]
+key = "no_growth"
+weight = 0.45
+culture = "No growth."
+
+[[reports.urine_culture.results]]
+key = "mixed_growth"
+weight = 0.20
+contaminated = true
+finding = "mixed growth, probable contamination"
+term = "contamination"
+culture = "Mixed growth of three organisms, 10^6 to 10^7 CFU/L."
+comment = "Mixed growth suggests contamination of the specimen. Please repeat if clinically indicated."
+
+[[reports.urine_culture.results]]
+key = "escherichia_coli"
+weight = 0.19
+organism = "Escherichia coli"
+finding = "Escherichia coli urinary tract infection"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin", "trimethoprim"]
+resistant = ["amoxicillin"]
+
+[[reports.urine_culture.results]]
+key = "escherichia_coli_trimethoprim_resistant"
+weight = 0.06
+organism = "Escherichia coli"
+finding = "Escherichia coli resistant to trimethoprim"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin"]
+resistant = ["amoxicillin", "trimethoprim"]
+
+[[reports.urine_culture.results]]
+key = "klebsiella_pneumoniae"
+weight = 0.04
+organism = "Klebsiella pneumoniae"
+finding = "Klebsiella pneumoniae urinary tract infection"
+term = "klebsiella"
+culture = "Klebsiella pneumoniae, 10^7 to 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+resistant = ["amoxicillin", "nitrofurantoin"]
+
+[[reports.urine_culture.results]]
+key = "enterococcus_faecalis"
+weight = 0.03
+organism = "Enterococcus faecalis"
+finding = "Enterococcus faecalis urinary tract infection"
+term = "enterococcus"
+culture = "Enterococcus faecalis, 10^7 to 10^8 CFU/L."
+susceptible = ["amoxicillin", "nitrofurantoin"]
+resistant = ["cefalexin", "trimethoprim"]
+
+[[reports.urine_culture.results]]
+key = "esbl_escherichia_coli"
+weight = 0.03
+organism = "Escherichia coli"
+finding = "ESBL-producing Escherichia coli"
+term = "esbl"
+culture = "Escherichia coli, greater than 10^8 CFU/L, producing an extended-spectrum beta-lactamase (ESBL)."
+susceptible = ["nitrofurantoin"]
+resistant = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+comment = "Multi-resistant organism. Nitrofurantoin is the only oral agent tested that it is susceptible to; please contact the microbiologist for advice."
+
 # Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
 # Rates are per patient-year among those eligible; lengths of stay are in days. All values
 # are illustrative knobs for test data, not calibrated incidence, and are for clinical review.

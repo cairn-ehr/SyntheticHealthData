@@ -237,7 +237,8 @@ class Document:
 
     id: str
     kind: str
-    """progress_note, specialist_letter, imaging_report or discharge_summary."""
+    """progress_note, specialist_letter, imaging_report, pathology_report (histology or
+    microbiology, as text) or discharge_summary."""
     written: datetime
     author: Clinician
     title: str

@@ -1,4 +1,4 @@
-# Findings planted in synthetic imaging reports, to make triage harder.
+# Findings planted in synthetic imaging and histopathology reports, to make triage harder.
 #
 # Two kinds:
 # - actionable: a finding that needs follow-up, unrelated to why the study was asked for.
@@ -23,8 +23,11 @@
 #               if any, is dropped so the report does not contradict itself
 #   after       the base line it follows (default: the last)
 #   requires    state the study must show (renal: small, normal_size; echo: reduced,
-#               preserved, af, sinus)
+#               preserved, af, sinus; chest X-ray: after_pneumonia, routine; skin histology:
+#               carcinoma, naevus, benign)
 #   conflicts   keys of findings that cannot appear in the same report
+#   buried      false for an actionable finding that is always stated in the conclusion,
+#               because it replaces the line the conclusion rests on
 
 [shares]
 buried = 0.4                # of actionable findings, share stated in the findings only
@@ -142,3 +145,224 @@ weight = 0.25
 replaces = "valves"
 text = "Valves: mild mitral regurgitation. The aortic valve is mildly thickened and calcified (aortic sclerosis), with normal leaflet opening and no stenosis."
 conflicts = ["severe_aortic_stenosis"]
+
+# Further reports (issue 27): plain films and CT, where incidental findings are commonest,
+# and the histology of an excised skin lesion. Added 2026-11-29.
+
+[chest_xray]
+actionable = 0.08
+decoy = 0.30
+
+[[chest_xray.actionable_findings]]
+key = "pulmonary_nodule"
+finding = "pulmonary nodule"
+term = "nodule"
+weight = 0.5
+after = "lungs"
+params = { size_mm = [9, 24, 0] }
+text = "A {size_mm} mm non-calcified nodule projects over the {side} {pole} zone."
+conclusion = "{size_mm} mm {side} {pole} zone pulmonary nodule. CT of the chest is recommended."
+
+[[chest_xray.actionable_findings]]
+key = "bulky_hilum"
+finding = "bulky hilum"
+term = "hilum"
+weight = 0.25
+after = "lungs"
+text = "The {side} hilum is bulky and lobulated in contour."
+conclusion = "Bulky {side} hilum. CT of the chest is recommended to exclude a hilar mass or lymphadenopathy."
+
+[[chest_xray.actionable_findings]]
+key = "persisting_consolidation"
+finding = "consolidation not resolved at 6 weeks"
+term = "consolidation"
+weight = 2.0
+replaces = "lungs"
+requires = ["after_pneumonia"]
+buried = false
+text = "Persisting consolidation in the lower zone on the side of the recent pneumonia, little changed from the admission film."
+conclusion = "Lower zone consolidation has not resolved at 6 weeks. CT of the chest is recommended to exclude an underlying lesion."
+
+[[chest_xray.decoys]]
+key = "calcified_granuloma"
+finding = "calcified granuloma"
+term = "granuloma"
+weight = 0.35
+after = "lungs"
+conflicts = ["pulmonary_nodule"]
+params = { size_mm = [4, 8, 0] }
+text = "A {size_mm} mm densely calcified focus in the {side} {pole} zone is in keeping with an old granuloma."
+conclusion = "Calcified granuloma, of no clinical significance."
+
+[[chest_xray.decoys]]
+key = "healed_rib_fractures"
+finding = "old healed rib fractures"
+term = "fractures"
+weight = 0.3
+after = "bones"
+text = "Old healed fractures of the {side} posterior ribs."
+
+[[chest_xray.decoys]]
+key = "no_lung_mass"
+finding = "no mass or suspicious lesion"
+term = "lesion"
+weight = 0.35
+after = "lungs"
+conflicts = ["pulmonary_nodule", "bulky_hilum", "persisting_consolidation"]
+text = "No pulmonary mass or suspicious lesion is identified."
+conclusion = "No radiographic evidence of malignancy."
+
+[knee_xray]
+actionable = 0.04
+decoy = 0.25
+
+[[knee_xray.actionable_findings]]
+key = "aggressive_bone_lesion"
+finding = "aggressive-appearing bone lesion"
+term = "lesion"
+weight = 0.4
+after = "osteophytes"
+params = { size_mm = [18, 45, 0] }
+text = "A {size_mm} mm ill-defined lucent lesion in the distal femoral metaphysis, with a wide zone of transition and cortical thinning."
+conclusion = "Aggressive-appearing lucent lesion of the distal femur. Urgent MRI and specialist referral are recommended."
+
+[[knee_xray.actionable_findings]]
+key = "insufficiency_fracture"
+finding = "subchondral insufficiency fracture"
+term = "fracture"
+weight = 0.6
+replaces = "bones"
+text = "A linear band of sclerosis beneath the medial tibial plateau, in keeping with a subchondral insufficiency fracture."
+conclusion = "Subchondral insufficiency fracture of the medial tibial plateau. Protected weight bearing and orthopaedic review are recommended."
+
+[[knee_xray.decoys]]
+key = "chondrocalcinosis"
+finding = "chondrocalcinosis"
+term = "chondrocalcinosis"
+weight = 0.6
+after = "osteophytes"
+text = "Chondrocalcinosis of the menisci."
+conclusion = "Chondrocalcinosis, in keeping with calcium pyrophosphate deposition."
+
+[[knee_xray.decoys]]
+key = "enchondroma"
+finding = "enchondroma"
+term = "enchondroma"
+weight = 0.4
+after = "osteophytes"
+conflicts = ["aggressive_bone_lesion"]
+params = { size_mm = [12, 30, 0] }
+text = "A {size_mm} mm well-defined lesion with chondroid calcification in the distal femoral shaft, in keeping with an enchondroma. No aggressive features."
+conclusion = "Incidental enchondroma. No follow-up is required."
+
+[ct_lumbar]
+actionable = 0.08
+decoy = 0.30
+
+[[ct_lumbar.actionable_findings]]
+key = "aortic_aneurysm_on_ct"
+finding = "abdominal aortic aneurysm"
+term = "aneurysm"
+weight = 0.4
+replaces = "retroperitoneum"
+params = { diameter_cm = [5.0, 6.2, 1] }
+text = "The infrarenal abdominal aorta is aneurysmal, {diameter_cm} cm in maximum diameter. No retroperitoneal haematoma."
+conclusion = "Incidental infrarenal abdominal aortic aneurysm, {diameter_cm} cm. Referral to a vascular surgeon is recommended."
+
+[[ct_lumbar.actionable_findings]]
+key = "sclerotic_vertebral_lesion"
+finding = "indeterminate sclerotic vertebral lesion"
+term = "lesion"
+weight = 0.35
+replaces = "bones"
+params = { size_mm = [9, 22, 0] }
+text = "A {size_mm} mm sclerotic lesion in the L3 vertebral body, without the features of a bone island. No fracture."
+conclusion = "Indeterminate sclerotic lesion of L3. MRI is recommended to exclude a metastasis."
+
+[[ct_lumbar.actionable_findings]]
+key = "renal_mass_on_ct"
+finding = "partly imaged solid renal mass"
+term = "mass"
+weight = 0.25
+replaces = "retroperitoneum"
+params = { size_cm = [2.5, 4.5, 1] }
+text = "A {size_cm} cm solid mass arises from the {pole} pole of the {side} kidney, at the edge of the scan."
+conclusion = "Partly imaged solid {side} renal mass ({size_cm} cm). Contrast-enhanced CT of the kidneys is recommended."
+
+[[ct_lumbar.decoys]]
+key = "vertebral_haemangioma"
+finding = "vertebral haemangioma"
+term = "haemangioma"
+weight = 0.4
+after = "bones"
+conflicts = ["sclerotic_vertebral_lesion"]
+params = { size_mm = [8, 20, 0] }
+text = "A {size_mm} mm lesion in the L2 vertebral body with coarsened vertical trabeculae, typical of a haemangioma."
+conclusion = "Incidental vertebral haemangioma. No follow-up is required."
+
+[[ct_lumbar.decoys]]
+key = "schmorl_nodes"
+finding = "Schmorl's nodes"
+term = "schmorl"
+weight = 0.3
+after = "discs"
+text = "Schmorl's nodes at the L1 and L2 endplates."
+
+[[ct_lumbar.decoys]]
+key = "no_destructive_lesion"
+finding = "no destructive lesion or paravertebral mass"
+term = "malignancy"
+weight = 0.3
+after = "bones"
+conflicts = ["sclerotic_vertebral_lesion", "renal_mass_on_ct"]
+text = "No destructive bone lesion or paravertebral mass to suggest malignancy."
+
+# Histology of an excised skin lesion. The base report is the usual one: a benign naevus, a
+# seborrhoeic keratosis, or a basal or squamous cell carcinoma completely excised. The
+# actionable ones need a second procedure.
+[skin_histology]
+actionable = 0.10
+decoy = 0.30
+
+[[skin_histology.actionable_findings]]
+key = "invasive_melanoma"
+finding = "invasive melanoma"
+term = "melanoma"
+weight = 0.35
+replaces = "microscopic"
+buried = false
+params = { breslow_mm = [0.9, 2.6, 1] }
+text = "Sections show an invasive superficial spreading melanoma, Breslow thickness {breslow_mm} mm, Clark level IV, without ulceration. Mitotic rate 2 per mm2. No lymphovascular invasion."
+conclusion = "Invasive melanoma, Breslow thickness {breslow_mm} mm. Wide local excision is recommended, with referral to consider sentinel node biopsy."
+
+[[skin_histology.actionable_findings]]
+key = "incomplete_excision"
+finding = "carcinoma at the excision margin"
+term = "margin"
+weight = 0.65
+replaces = "margins"
+requires = ["carcinoma"]
+text = "Tumour extends to the inked peripheral margin. The deep margin is clear."
+conclusion = "Incompletely excised: tumour at the peripheral margin. Re-excision is recommended."
+
+[[skin_histology.decoys]]
+key = "no_malignancy_on_histology"
+finding = "no dysplasia or malignancy"
+term = "malignancy"
+weight = 0.6
+after = "microscopic"
+requires = ["benign"]
+conflicts = ["invasive_melanoma"]
+text = "There is no evidence of dysplasia or malignancy."
+conclusion = "No evidence of malignancy."
+
+[[skin_histology.decoys]]
+key = "dysplastic_naevus"
+finding = "mildly dysplastic naevus, no melanoma"
+term = "dysplastic"
+weight = 0.4
+after = "microscopic"
+requires = ["naevus"]
+conflicts = ["invasive_melanoma"]
+text = "There is mild architectural and cytological atypia, in keeping with a mildly dysplastic naevus. No melanoma in situ or invasive melanoma is seen."
+conclusion = "Mildly dysplastic features only. No melanoma."

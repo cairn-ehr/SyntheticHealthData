@@ -12,6 +12,7 @@ from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import (
     LOINC,
+    NARRATIVE_KINDS,
     SYNTHETIC_NOTE,
     encode_episode,
     encode_feed,
@@ -144,8 +145,9 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
 def test_feed_has_one_message_per_collection(cohort) -> None:  # type: ignore[no-untyped-def]
     feed = encode_feed(cohort)
     times = [line.split("|")[6] for line in feed.split("\r") if line.startswith("MSH|")]
-    imaging = sum(1 for r in cohort for d in r.documents if d.kind == "imaging_report")
-    assert len(times) == sum(len(r.episodes) for r in cohort) + imaging
+    # Imaging and narrative pathology reports are in the feed too, each as one message.
+    narrative = sum(1 for r in cohort for d in r.documents if d.kind in NARRATIVE_KINDS)
+    assert narrative and len(times) == sum(len(r.episodes) for r in cohort) + narrative
 
 
 def test_escape_protects_delimiters() -> None:
@@ -162,7 +164,9 @@ def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untype
         c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
     } <= {c["icd11_entity"] for c in parameters()["conditions"].values()}
     assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == (
-        manifest["collections"] + manifest["documents"]["imaging_report"]
+        manifest["collections"]
+        + manifest["documents"]["imaging_report"]
+        + manifest["documents"]["pathology_report"]
     )
     documents = (tmp_path / "documents.jsonl").read_text().splitlines()
     assert len(documents) == sum(manifest["documents"].values())

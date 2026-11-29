@@ -73,7 +73,8 @@ It prints a one-line summary, for example
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
 
 Rough sizes: 300 patients give about 1,200 laboratory messages, 4,200 pathology reports,
-10 imaging reports and 320 letters and notes, in a few seconds. (Fewer messages and imaging
+50 imaging reports, 100 histology and urine culture reports and 320 letters and notes, in a
+few seconds. (Fewer messages and imaging
 reports than before the further conditions of issue 27 were added: fewer of the patients
 have kidney disease, diabetes or heart failure, which are monitored most often.)
 

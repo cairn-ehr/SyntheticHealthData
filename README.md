@@ -64,8 +64,9 @@ What is modelled:
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
   ratio and INR, and now and then thyroid function, iron studies, vitamin D, vitamin B12,
   CRP and PSA, with LOINC codes, UCUM units, reference ranges and flags.
-- **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,
-  cardiology, nephrology and endocrinology letters, and discharge summaries.
+- **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms, chest
+  and knee X-rays, CT of the lumbar spine, skin histology, urine cultures, cardiology,
+  nephrology and endocrinology letters, and discharge summaries.
 - **The record:** medicines with strength and directions, medicines that were stopped or
   replaced and why, an allergy and adverse reaction list, visits to the GP, blood pressure
   that follows the medicines taken, and for a few patients a death during the history.
@@ -76,8 +77,9 @@ What is modelled:
   of a patient in its messages, people registered twice, missing identifiers, dates of birth
   known only to the year. The record says what differs from the truth.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
-  in the body of a report, alarming-sounding decoys, and requests to the GP buried in a
-  discharge summary's clinical course.
+  in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
+  expected, a urine culture growing a multi-resistant organism, and requests to the GP
+  buried in a discharge summary's clinical course.
 
 ## How it works
 
