@@ -21,6 +21,8 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.model import (
+    WITHHELD,
+    Admission,
     AllergyEntry,
     Clinician,
     Document,
@@ -151,6 +153,20 @@ def _day(d: date | datetime) -> str:
     return d.strftime("%d/%m/%Y")
 
 
+AKI_RECOVERY_WINDOW = 60
+"""Days after discharge from an acute kidney injury in which a result still shows it: an
+eGFR of those days does not stage chronic kidney disease or prompt a nephrology referral."""
+
+
+def recovering(record: PatientRecord, day: date) -> Admission | None:
+    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+    for a in record.admissions:
+        window = a.discharged + timedelta(days=AKI_RECOVERY_WINDOW)
+        if a.creatinine_factors is not None and a.admitted <= day <= window:
+            return a
+    return None
+
+
 @dataclass(frozen=True)
 class Context:
     """What a document written on a given day can know: everything up to that day."""
@@ -203,10 +219,19 @@ class Context:
     def ckd_stage(self) -> str | None:
         if self.record.has("haemodialysis"):
             return "G5D"
-        found = self.results().get("egfr")
-        if found is None:
+        # The latest eGFR that is not one of an acute kidney injury or its recovery.
+        usual = [
+            r
+            for e in self.record.episodes
+            if e.collected.date() <= self.day
+            and recovering(self.record, e.collected.date()) is None
+            for p in e.panels
+            for r in p.results
+            if r.analyte == "egfr"
+        ]
+        if not usual:
             return self.record.ckd_stage
-        r = found[0]
+        r = usual[-1]
         value = 91.0 if r.comparator else r.value
         for limit, stage in ((15, "G5"), (30, "G4"), (45, "G3b"), (60, "G3a")):
             if value < limit:
@@ -333,7 +358,23 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     recent = {a: r for a, (r, e) in results.items() if e.collected.date() >= since}
     stage = ctx.ckd_stage()
     first_egfr = ctx.first("egfr")
-    if stage and stage != "G5D":
+    injury = recovering(record, ctx.day)
+    if injury is not None and injury.discharged <= ctx.day:
+        # The latest results are those of a kidney that is recovering: say so, and say what
+        # is still withheld. The stage is left for a later review.
+        waiting = sorted(
+            m.drug
+            for m in record.medications
+            if m.reason_stopped == WITHHELD
+            and m.stopped == injury.admitted
+            and (injury.restarted is None or ctx.day < injury.restarted)
+        )
+        plan.append(
+            f"Acute kidney injury, discharged {_day(injury.discharged)}: kidney function "
+            "recovering; repeat EUC in 2 weeks"
+            + (f"; {', '.join(waiting)} still withheld." if waiting else ".")
+        )
+    elif stage and stage != "G5D":
         trend = ""
         if first_egfr and "egfr" in results and not first_egfr[0].comparator:
             trend = f" (was {first_egfr[0].value:g} on {_day(first_egfr[1].collected)})"
@@ -693,7 +734,11 @@ def _nephrology_letter(
 
 
 def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+    """The first collection with the analyte below the limit, leaving out those of an acute
+    kidney injury and its recovery, when a low eGFR is not chronic kidney disease."""
     for e in record.episodes:
+        if recovering(record, e.collected.date()) is not None:
+            continue
         for p in e.panels:
             for r in p.results:
                 if r.analyte == analyte and not r.comparator and r.value < limit:

@@ -1724,6 +1724,16 @@ rate = 0.05
 stay = [2, 6]
 min_age_without_ckd = 65
 withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea"]
+# Creatinine at its peak and at discharge, as multiples of the patient's usual creatinine.
+# The summary states both, and the GP's results after discharge start from the second and
+# fall back to the usual level over a few weeks (physiology.AKI_RECOVERY_DAYS).
+peak_creatinine = [2.0, 3.0]
+discharge_creatinine = [1.2, 1.5]
+# The summary asks the GP to recommence the withheld medicines once creatinine is back to
+# baseline. That share of patients have them restarted, this many days after discharge; the
+# rest never do, as happens. Knobs.
+restart_share = 0.7
+restart_days = [21, 56]
 
 [admissions.pneumonia]
 # Community-acquired pneumonia at 65 and over.

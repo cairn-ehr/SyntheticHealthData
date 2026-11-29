@@ -302,7 +302,7 @@ at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 | Admission | Who | What changes in the record |
 |---|---|---|
 | Acute decompensated heart failure (Cardiology) | heart failure | the first missing of a loop diuretic, an SGLT2 inhibitor (eGFR 20 or above) and an MRA (eGFR 30 or above) starts at discharge |
-| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin, SGLT2 inhibitor and sulfonylurea are withheld from admission, and never restarted in the record |
+| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin, SGLT2 inhibitor and sulfonylurea are withheld from admission; the GP restarts them 3 to 8 weeks after discharge for 70% of patients, and never for the rest |
 | Community-acquired pneumonia (General Medicine) | 65 and over | none; a short antibiotic course is listed on discharge |
 
 The medicine changes are in the record, so later results, notes and letters follow them:
@@ -311,6 +311,23 @@ summary's "NEW" medicine is in every later medicine list. The GP collects electr
 10 days after discharge ("after hospital discharge"). The summary's own hospital results
 (NT-proBNP, admission and discharge creatinine, CRP) are in its text and facts only, not in
 the feed.
+
+**An acute kidney injury runs its course in the GP's results** (issue 27). The admission
+holds how high the creatinine went and where it was at discharge (2 to 3 times and 1.2 to
+1.5 times the patient's usual level: `[admissions.acute_kidney_injury]`), the summary states
+those figures, and the GP's results start from the second: about half of the excess is left
+at the check a week after discharge, and almost none after a month (a time constant of 10
+days, illustrative). eGFR and urea move with it. Recovery is always complete: no injury
+leaves lasting loss. While it resolves:
+- the progress note says "kidney function recovering" and names what is still withheld,
+  where it would otherwise stage chronic kidney disease on the latest eGFR;
+- a low eGFR does not stage chronic kidney disease or prompt the nephrology letter, for 60
+  days after discharge.
+
+A withheld medicine that is restarted is a new entry in the record with the same drug,
+strength, directions and coding; the withheld entry stays, stopped on the day of admission.
+Electrolytes are checked 7 to 14 days after an ACE inhibitor, ARB, MRA or diuretic restarts,
+as after any start. The restart is on a drawn day: it does not wait for a result.
 
 The summary is written by a resident medical officer for the consultant, as in an Australian
 public hospital. Its **GP actions** (repeat EUC within a week; recommence the withheld
@@ -934,8 +951,12 @@ ReportTriage repository):
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
 - **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
-  CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
-  in the GP's later results. Nothing follows a specialist's advice.
+  CRP, weights), not in the `observation` table. A decompensation of heart failure leaves no
+  trace in the GP's later results, as an acute kidney injury now does.
+- **Nothing follows a specialist's advice.** The endocrinologist recommends intensifying
+  treatment and the nephrologist an SGLT2 inhibitor, and the medicines do not change. Doing
+  it would move the shares of patients on each class, which are fitted to their 2025
+  targets, so it needs those refitted with it.
 - **The further conditions have little beyond the record and the progress note.** They have
   their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
   X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no
@@ -948,7 +969,7 @@ ReportTriage repository):
   densitometry or cytology, and no letter from a psychiatrist, respiratory physician,
   orthopaedic surgeon or cardiologist about the further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
-  stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
+  stay are illustrative, not calibrated incidence.
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,
   and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
   `feed.hl7`).

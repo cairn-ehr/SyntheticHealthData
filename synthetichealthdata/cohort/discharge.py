@@ -124,8 +124,13 @@ def discharge_summary(
             "potassium_mmol_l": k_in,
         }
     elif a.reason == "acute_kidney_injury":
-        peak = round(baseline_creatinine * rng.uniform(2.0, 3.0))
-        out = round(baseline_creatinine * rng.uniform(1.2, 1.5))
+        # The admission says how high the creatinine went and where it was at discharge, so
+        # that the GP's results afterwards start from there. The two draws are still taken,
+        # so that the rest of the summary is what it was before the admission said so.
+        drawn = (rng.uniform(2.0, 3.0), rng.uniform(1.2, 1.5))
+        peak_factor, out_factor = a.creatinine_factors or drawn
+        peak = round(baseline_creatinine * peak_factor)
+        out = round(baseline_creatinine * out_factor)
         k_in = round(rng.uniform(4.8, 5.9) if withheld else rng.uniform(3.6, 5.0), 1)
         presenting = (
             f"{rng.randint(2, 4)} days of vomiting and diarrhoea, with reduced oral intake and "

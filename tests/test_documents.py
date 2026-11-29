@@ -62,7 +62,11 @@ def test_letters_never_list_medicines_not_yet_started(cohort) -> None:  # type: 
     for r in cohort:
         for d in r.documents:
             if d.kind == "specialist_letter":
-                later = [m.drug for m in r.medications if m.started > d.written.date()]
+                day = d.written.date()
+                # Not a medicine a hospital withheld and the GP restarted later: that one
+                # was taken before, and may be listed.
+                taken = {m.drug for m in r.medications if m.started <= day}
+                later = [m.drug for m in r.medications if m.started > day and m.drug not in taken]
                 listed = d.text.split("Current medications:")[1].split("Investigations:")[0]
                 assert not any(re.search(rf"\b{re.escape(x)}\b", listed) for x in later)
 

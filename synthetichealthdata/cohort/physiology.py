@@ -581,6 +581,7 @@ def measure(
             effects.get("creatinine_relative", {}).get(cls, 0.0) * w for cls, w in classes.items()
         )
         creatinine *= rng.gauss(1.0, 0.05)
+        creatinine *= _after_kidney_injury(record, day)
     values["creatinine"] = creatinine
     values["egfr"] = egfr_ckd_epi(creatinine, age, person.sex)
     values["potassium"] = baseline.potassium + shift("potassium") + rng.gauss(0, 0.2)
@@ -636,6 +637,27 @@ def measure(
             flag = flag if flag == "HH" else "N"
         results.append(Result(key, float(value), a.unit, low, high, flag, comparator))
     return tuple(results)
+
+
+AKI_RECOVERY_DAYS = 10.0
+"""After an acute kidney injury the creatinine falls back to the patient's usual level with
+this time constant: a third of the excess at discharge remains after 10 days, and a
+twentieth after a month. Illustrative; recovery is always complete here."""
+
+
+def _after_kidney_injury(record: PatientRecord, day: date) -> float:
+    """What the creatinine is multiplied by on `day` because of an acute kidney injury: its
+    peak during the admission, and afterwards the level at discharge falling back to 1."""
+    factor = 1.0
+    for a in record.admissions:
+        if a.creatinine_factors is None or day < a.admitted:
+            continue
+        peak, out = a.creatinine_factors
+        if day < a.discharged:
+            factor *= peak
+        else:
+            factor *= 1 + (out - 1) * math.exp(-(day - a.discharged).days / AKI_RECOVERY_DAYS)
+    return factor
 
 
 HBA1C_EFFECTS = {"metformin": 8.0, "sglt2_inhibitor": 6.0}

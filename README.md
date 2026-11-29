@@ -47,10 +47,10 @@ how to put a cohort through ReportTriage.
 
 | File | Contents |
 |---|---|
-| `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
+| `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
 | `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
 | `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations and the reason for each collection. |
-| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with a facts sidecar that states as data what the document says. |
+| `documents.jsonl`, `documents/` | Each note, letter, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
 | `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
 

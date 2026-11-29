@@ -901,10 +901,42 @@ def _admit(
                 medications[i] = replace(m, stopped=admitted, reason_stopped=WITHHELD)
                 withheld.append(m.drug_class)
     admission = Admission(reason, admitted, discharged, tuple(started), tuple(withheld))
+    if reason == "acute_kidney_injury":
+        # How high the creatinine went and where it was at discharge, and whether and when
+        # the GP restarts what was withheld. Four draws, taken last.
+        aki = cfg[reason]
+        peak, out = rng.uniform(*aki["peak_creatinine"]), rng.uniform(*aki["discharge_creatinine"])
+        restart, after = rng.random(), rng.randint(*aki["restart_days"])
+        day = working_day(discharged + timedelta(days=after))
+        again = withheld and restart < aki["restart_share"] and day < as_of - timedelta(days=7)
+        admission = replace(
+            admission, creatinine_factors=(peak, out), restarted=day if again else None
+        )
     return replace(
         record,
         medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug))),
         admissions=(admission,),
+    )
+
+
+def _restart(record: PatientRecord) -> PatientRecord:
+    """Restart the medicines a hospital withheld, on the day the admission gives.
+
+    Each is the same medicine as before, with its strength, directions and coding: the
+    withheld entry stays in the record, stopped on the day of admission, and a new one
+    begins. Nothing is drawn.
+    """
+    medications = list(record.medications)
+    for a in record.admissions:
+        if a.restarted is None:
+            continue
+        for m in record.medications:
+            if m.reason_stopped == WITHHELD and m.stopped == a.admitted:
+                medications.append(
+                    replace(m, started=a.restarted, stopped=None, reason_stopped=None)
+                )
+    return replace(
+        record, medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug)))
     )
 
 
@@ -1229,6 +1261,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
+    record = _restart(record)
     record = allergy_list(
         stream(spec.seed, "allergies", person.id),
         record,
