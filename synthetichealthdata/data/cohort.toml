@@ -940,12 +940,12 @@ thiazide_diuretic = 0.17
 beta_blocker = 0.09
 
 [treatment.type_2_diabetes]
-metformin = 0.81
+metformin = 0.82
 sulfonylurea = 0.14
-dpp4_inhibitor = 0.22
-sglt2_inhibitor = 0.28
-glp1_ra = 0.34
-insulin = 0.16
+dpp4_inhibitor = 0.23
+sglt2_inhibitor = 0.23
+glp1_ra = 0.13
+insulin = 0.13
 statin = 0.50
 acei_arb = 0.32
 
@@ -954,7 +954,7 @@ statin = 0.64
 
 [treatment.ckd]
 acei_arb = 0.34
-sglt2_inhibitor = 0.09
+sglt2_inhibitor = 0.03
 statin = 0.31
 
 [treatment.atrial_fibrillation]
@@ -965,7 +965,7 @@ digoxin = 0.10
 [treatment.heart_failure]
 acei_arb = 0.51
 loop_diuretic = 0.42
-sglt2_inhibitor = 0.30
+sglt2_inhibitor = 0.29
 
 # Heart failure by ejection fraction (issue 27: a patient with a preserved ejection fraction
 # was as likely to take a beta blocker and an MRA as one with a reduced one). These two
@@ -1163,7 +1163,7 @@ bone_medicine = 0.55
 # diet_alone_below.
 [treatment_untreated]
 hypertension = 0.13
-type_2_diabetes = 0.16
+type_2_diabetes = 0.14
 
 # Classes that are commoner the worse the condition: second-line glucose-lowering medicines
 # are drawn in proportion to how far the untreated HbA1c lies above the bottom of its range
@@ -1728,8 +1728,10 @@ hdl_at_or_above_1 = 0.806
 acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
 
 [hba1c]
-# 66.5 until 2026-11-29, when [treatment] was refitted for the further conditions.
-untreated_mean = 66.0
+# 66.5 until 2026-11-29, when [treatment] was refitted for the further conditions; 67.0
+# since advice from an endocrinologist is followed, which lowers the HbA1c of the patients
+# it was highest in.
+untreated_mean = 67.0
 untreated_sd = 12
 untreated_range = [48, 110]
 target_share_at_or_below_53 = 0.509
@@ -1830,6 +1832,25 @@ culture = "Escherichia coli, greater than 10^8 CFU/L, producing an extended-spec
 susceptible = ["nitrofurantoin"]
 resistant = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
 comment = "Multi-resistant organism. Nitrofurantoin is the only oral agent tested that it is susceptible to; please contact the microbiologist for advice."
+
+# What a GP does with a specialist's advice (issue 27: nothing followed it). For the share
+# `followed` of a specialty's letters that advise a medicine, the GP starts it so many days
+# after the letter. Knobs: no figure for how often such advice is acted on was looked for.
+# The nephrologist's is set lower so that, with the patients who take an SGLT2 inhibitor for
+# diabetes or heart failure, kidney disease stays near its 2025 share.
+# - The endocrinologist advises intensifying glucose-lowering treatment: the first of
+#   `endocrinology` the patient does not take and may take (not a GLP-1 receptor agonist
+#   with a DPP-4 inhibitor, and nothing below its eGFR limit).
+# - The nephrologist suggests an SGLT2 inhibitor where the patient takes none and the eGFR
+#   allows one.
+# The medicines so started are part of the shares in [treatment_targets], which [treatment]
+# was refitted to reach with them. Advice to consider an ACE inhibitor or ARB is not acted
+# on: starting one adds a collection, which would change the results the letter rests on.
+[advice]
+followed = { Endocrinology = 0.6, Nephrology = 0.4 }
+days = [14, 42]
+endocrinology = ["glp1_ra", "sglt2_inhibitor", "insulin"]
+nephrology = ["sglt2_inhibitor"]
 
 # Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
 # Rates are per patient-year among those eligible; lengths of stay are in days. All values

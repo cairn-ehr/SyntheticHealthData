@@ -361,6 +361,29 @@ stay in `documents.jsonl` and `documents/`: they are written in the practice, no
 The letter follows the ADRM's simplified REF profile (appendix 8), level 2. What was decided
 on each point, and why, is in the table under `feed.hl7` above.
 
+**A GP acts on a specialist's advice** (issue 27). For 60% of an endocrinologist's letters
+that advise a medicine, and 40% of a nephrologist's, the GP starts it two to six weeks
+later (`[advice]` in `cohort.toml`; knobs):
+- after the endocrinologist's letter, the first of a GLP-1 receptor agonist, an SGLT2
+  inhibitor and insulin that the patient does not take and may take (no GLP-1 receptor
+  agonist with a DPP-4 inhibitor, nothing below its eGFR limit);
+- after the nephrologist's, an SGLT2 inhibitor, where the letter suggested one.
+
+The medicine is in the record from that day, with a strength and directions, so the results
+after it follow it (HbA1c falls on a GLP-1 receptor agonist), and so do later notes and
+medicine lists. Everything before its first day is exactly as it would have been: these
+classes add no collection, so the history is drawn again from the same streams and only
+what comes after differs. A test holds that, for the letter itself and every earlier
+result. The medicines started this way are part of the 2025 treatment shares, which the
+probabilities in `[treatment]` were refitted to reach with them, and the untreated HbA1c
+retuned. A class the patient stopped before is not tried again on advice.
+
+This reaches many patients, because the letters do: a third of diabetic patients have an
+endocrinologist's letter in a three-year history (every patient whose HbA1c passes 64
+mmol/mol is referred, which is more than happens), so about a quarter of diabetic patients
+have a medicine started on advice, and one patient in eleven with chronic kidney disease an
+SGLT2 inhibitor. For review: lower `followed`, or refer fewer patients.
+
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
 checking a rewrite. The clinical wording is conservative and illustrative; it is test
@@ -879,7 +902,7 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 
 | Condition | Class | 2025 | How it was reached |
 |---|---|---|---|
-| Type 2 diabetes | no glucose-lowering medicine | 16% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. |
+| Type 2 diabetes | no glucose-lowering medicine | 14% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. It was 16% until some untreated patients began to be treated on an endocrinologist's advice. |
 | | metformin | 68% | 1.14 million people in the last quarter of 2023 (PBS DUSC, semaglutide analysis, June 2024), about 86% of those supplied a diabetes medicine; supply up 7% by 2025, as was the number treated. Of the 84% treated that is 72%; set lower because metformin is also supplied for other reasons. Kept by the maintainer (2026-11-28) until better statistics exist: metformin use in general practice is falling slightly as semaglutide prescribing rises, often outside the PBS indication. |
 | | sulfonylurea | 14% | 0.24 million people (same source); supply flat. |
 | | DPP-4 inhibitor | 23% | 0.37 million people; supply up 1%. |
@@ -1004,10 +1027,12 @@ ReportTriage repository):
   acute kidney injury now does. A discharge summary's hospital results are observations of
   the record, dated the day of admission or of discharge at the hour the summary was
   written, because the summary gives no times; they are not in the feed.
-- **Nothing follows a specialist's advice.** The endocrinologist recommends intensifying
-  treatment and the nephrologist an SGLT2 inhibitor, and the medicines do not change. Doing
-  it would move the shares of patients on each class, which are fitted to their 2025
-  targets, so it needs those refitted with it.
+- **Only some of a specialist's advice is followed.** A GP starts a glucose-lowering
+  medicine after the endocrinologist's letter and an SGLT2 inhibitor after the
+  nephrologist's (see Documents). The nephrologist's advice to consider an ACE inhibitor or
+  ARB is not acted on, because starting one adds a collection; nor is the cardiologist's to
+  up-titrate, because a dose never changes. No medicine is stopped on advice, and no letter
+  answers the GP's action.
 - **The further conditions have little beyond the record and the progress note.** They have
   their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
   X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no

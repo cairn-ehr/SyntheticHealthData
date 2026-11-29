@@ -21,6 +21,8 @@ from synthetichealthdata.cohort.hl7 import (
 from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
+    _draw_self,
+    _relative,
     calibration_medicines,
     draw_cohort,
     draw_patient,
@@ -239,9 +241,17 @@ def test_every_result_is_coded() -> None:
 
 @cache
 def _diabetes_cohort():  # type: ignore[no-untyped-def]
-    """Large enough for about 150 diabetic patients: one in ten of the cohort has diabetes
-    since the further conditions of issue 27 were added."""
-    return draw_cohort(CohortSpec(seed=3, patients=1500))
+    """The diabetic patients of a cohort of 6,000, about 600: one patient in ten has
+    diabetes since the further conditions of issue 27 were added, and a share that is held
+    to within 8 points needs several hundred. Only they are drawn in full."""
+    spec = CohortSpec(seed=3, patients=6000)
+    found = []
+    for i in range(1, spec.patients + 1):
+        related = _relative(spec, i)
+        has = _draw_self(spec, i, related[2:] if related else None)[3]
+        if has.get("type_2_diabetes"):
+            found.append(draw_patient(spec, i)[0])
+    return found
 
 
 def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
