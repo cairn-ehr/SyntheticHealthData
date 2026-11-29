@@ -1,7 +1,9 @@
 /.DS_Store
 # too large for GitHub (>100MB)
 synthetic_demographics.sqlite3*
+#License prohibits distribution
 seed_data/NCTS/
+seed_data/LOINC/
 # Python tooling
 .venv/
 __pycache__/
