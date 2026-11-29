@@ -151,7 +151,8 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
+- `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
+  `gender`, `preferred_name` and `next_of_kin`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
@@ -173,7 +174,7 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
@@ -498,6 +499,29 @@ document records which happened. Codes never pass through the model.
   `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of pairs
   are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one
   practice is not known, so both shares are knobs.
+- **Gender.** `sex` is the sex the record holds and messages carry, and what a reference
+  interval follows. `gender` is the person's gender: for most the same, and for 0.5% to 1.8%
+  by age not (trans men, trans women and non-binary people in the shares of ABS, *Estimates
+  and characteristics of LGBTI+ populations in Australia* 2022, an experimental estimate).
+  Most of them go by a name of their gender (`preferred_name`); the given name is the one
+  the record was made with. Gender is in the record only: PID-8 of a message is `sex`.
+  Variations of sex characteristics and pronouns are not drawn.
+- **The name a person goes by.** `preferred_name` is set where it is not the given name:
+  the usual short form for 60% of people whose given name has one in the list (William as
+  Bill), and the middle name for 8% of people who have one. Knobs: a third of the inpatients
+  of one Victorian hospital preferred a name other than their legal first name (Parsons et
+  al., *BMJ Open* 2016), and no population figure exists. The list of short forms is short,
+  so only a few per cent of a cohort have a preferred name. Letters and messages use the
+  given name.
+- **Next of kin.** Four records in five have one (a knob): the family and given name and
+  what they are to the patient. A partner is named by nine in ten of people who live with
+  one, by sex and age as the 2021 Census found (three quarters of men aged 45 to 84; a fifth
+  of women of 85 and over); otherwise a parent, a child, a sibling, another relative or a
+  friend, by age. Whom people name is not measured anywhere: that part is a judgement. A
+  twin or same-name relative drawn with the cohort is always the next of kin, with their
+  patient number. No telephone number is drawn: the numbers the regulator reserves for
+  fiction could not be confirmed (its site could not be reached), and any other number
+  could be a real person's.
 - **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
   and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
 - **Visits.** Each routine collection is requested at a visit to the GP up to a week

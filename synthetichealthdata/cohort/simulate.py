@@ -33,6 +33,7 @@ from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
     MedicationEntry,
+    NextOfKin,
     Panel,
     PatientRecord,
     Person,
@@ -476,7 +477,7 @@ def _person(
         month, day = (int(x) for x in days[int(draws[4] * len(days))].split("-"))
         person = replace(person, birth_date=date(birth.year, month, day), birth_precision="default")
     if relative is None:
-        return person
+        return _social(spec, index, person, age, None)
     relation, other = relative
     shared = replace(
         person,
@@ -489,13 +490,78 @@ def _person(
         relation=relation,
     )
     if relation == "same_name":
-        return replace(shared, given=other.given)
+        return _social(spec, index, replace(shared, given=other.given), age, other)
     # Twins: one date of birth, and one Medicare card with the next reference number.
     card_number = other.medicare
     if card_number is not None and person.medicare is not None:
         irn = int(card_number[10]) % 9 + 1
         shared = replace(shared, medicare=card_number[:10] + str(irn))
-    return replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
+    twin = replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
+    return _social(spec, index, twin, age, other)
+
+
+def _social(
+    spec: CohortSpec, index: int, person: Person, age: int, relative: Person | None
+) -> Person:
+    """Give a person their gender, the name they go by and their next of kin ([identity.gender],
+    [identity.preferred_name] and [next_of_kin] in cohort.toml), from a stream of their own:
+    fourteen draws whoever they are."""
+    p = parameters()
+    rng = stream(spec.seed, "identity", index, "social")
+    u = [rng.random() for _ in range(10)]
+    names = {sex: draw_name(rng, sex) for sex in ("female", "male")}
+    sex = person.sex
+    other_sex = "male" if sex == "female" else "female"
+
+    cfg = p["identity"]["gender"]
+    gender = sex
+    if u[0] < cfg["differs"][_in_band(cfg["ages"], age)]:
+        kinds = cfg["kinds"]
+        binary = kinds["man"] if sex == "female" else kinds["woman"]
+        gender = _pick(u[1], {other_sex: binary, "non-binary": kinds["non_binary"] / 2})
+
+    cfg = p["identity"]["preferred_name"]
+    short = p["identity"]["nicknames"].get(person.given)
+    preferred = None
+    if gender != sex and u[2] < cfg["with_gender"]:
+        # A name of their gender; for a non-binary person, of either list.
+        preferred = names[gender if gender in names else ("female", "male")[u[3] < 0.5]][1]
+    elif short and u[2] < cfg["short_form"]:
+        preferred = short
+    elif person.middle and u[3] < cfg["middle_name"]:
+        preferred = person.middle
+
+    cfg = p["next_of_kin"]
+    kin = None
+    if relative is not None:
+        # The relative the cohort drew them with: a twin, or a parent or child.
+        if person.relation == "twin":
+            relationship = "sibling"
+        else:
+            relationship = "parent" if relative.birth_date < person.birth_date else "child"
+        kin = NextOfKin(relative.family, relative.given, relationship, relative.id)
+    elif u[4] < cfg["recorded"]:
+        partnered = u[5] < cfg["partnered"][sex][_in_band(cfg["ages"], age)]
+        if partnered:
+            group = "partnered"
+        else:
+            group = (
+                "alone_under_40"
+                if age < 40
+                else "alone_40_to_64"
+                if age < 65
+                else "alone_65_and_over"
+            )
+        relationship = _pick(u[6], cfg["named"][group])
+        if relationship == "spouse":
+            kin_sex = sex if u[7] < cfg["same_sex_partner"] else other_sex
+        else:
+            kin_sex = "female" if u[7] < 0.5 else "male"
+        family, given = names[kin_sex]
+        if u[8] < cfg["same_family_name"][relationship]:
+            family = person.family
+        kin = NextOfKin(family, given, relationship)
+    return replace(person, gender=gender, preferred_name=preferred, next_of_kin=kin)
 
 
 def _medicines(

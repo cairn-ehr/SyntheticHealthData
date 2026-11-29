@@ -12,6 +12,19 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class NextOfKin:
+    """Whom the practice has recorded as the patient's next of kin."""
+
+    family: str
+    given: str
+    relationship: str
+    """spouse, child, parent, sibling, other_relative or friend: what they are to the
+    patient."""
+    patient_id: str | None = None
+    """Their own patient number, where they are a patient of the cohort too."""
+
+
+@dataclass(frozen=True)
 class Person:
     id: str
     """The cohort's own patient number, also sent as the laboratory's MRN."""
@@ -46,6 +59,13 @@ class Person:
     """The patient this one is a relative of, where the cohort drew them as one."""
     relation: str | None = None
     """twin, or same_name (a parent or child with the same given and family name)."""
+    gender: str | None = None
+    """male, female or non-binary: the person's gender, which for most is their `sex`. `sex`
+    is the sex the record holds and messages carry, and what a reference interval follows."""
+    preferred_name: str | None = None
+    """The name the person goes by, where it is not their given name: a short form, a middle
+    name, or a name of their gender."""
+    next_of_kin: NextOfKin | None = None
 
     @property
     def birth_text(self) -> str:

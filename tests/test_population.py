@@ -138,3 +138,70 @@ def test_status_cards_and_deaths(monitored) -> None:  # type: ignore[no-untyped-
         assert all(d.written.date() <= day for d in r.documents)
         assert all(m.started <= day for m in r.medications)
         assert all(a.discharged <= day for a in r.admissions)
+
+
+def test_gender_and_the_name_a_person_goes_by(monitored) -> None:  # type: ignore[no-untyped-def]
+    """Issue 20: sex was female or male only, and there was no gender or preferred name."""
+    cfg = parameters()["identity"]
+    people = [r.person for r in monitored]
+    assert {p.gender for p in people} <= {"male", "female", "non-binary"}
+    differs = [p for p in people if p.gender != p.sex]
+    # 0.5% to 1.8% by age (ABS 2022): under 1% of a cohort this old.
+    assert 0.002 < len(differs) / len(people) < 0.02
+    # Most go by a name of their gender, which is not the name the record was made with.
+    named = [p for p in differs if p.preferred_name]
+    assert len(named) >= 0.5 * len(differs)
+    assert all(p.preferred_name != p.given for p in people if p.preferred_name)
+    short = [p for p in people if p.given in cfg["nicknames"] and p.gender == p.sex]
+    by_short_form = [p for p in short if p.preferred_name == cfg["nicknames"][p.given]]
+    assert len(short) > 30
+    assert len(by_short_form) / len(short) == pytest.approx(
+        cfg["preferred_name"]["short_form"], abs=0.2
+    )
+    by_middle = [p for p in people if p.preferred_name and p.preferred_name == p.middle]
+    assert by_middle and len(by_middle) < 0.08 * len(people)
+
+
+def test_next_of_kin_follows_who_people_live_with(monitored) -> None:  # type: ignore[no-untyped-def]
+    cfg = parameters()["next_of_kin"]
+    people = {r.person.id: r.person for r in monitored}
+    alone = [p for p in people.values() if p.relative_of is None]
+    kin = [p for p in alone if p.next_of_kin]
+    assert len(kin) / len(alone) == pytest.approx(cfg["recorded"], abs=0.04)
+    relationships = {"spouse", "child", "parent", "sibling", "other_relative", "friend"}
+    assert {p.next_of_kin.relationship for p in kin} == relationships
+
+    def share(group, relationship: str) -> float:  # type: ignore[no-untyped-def]
+        group = list(group)
+        return sum(p.next_of_kin.relationship == relationship for p in group) / len(group)
+
+    def aged(low: int, high: int, sex: str | None = None):  # type: ignore[no-untyped-def]
+        return [
+            p for p in kin if low <= p.age_on(SPEC.as_of) < high and (sex is None or p.sex == sex)
+        ]
+
+    # Three quarters of men aged 45 to 74 live with a partner, and nine in ten of those
+    # name them; a fifth of women of 85 and over do (2021 Census).
+    assert share(aged(45, 75, "male"), "spouse") == pytest.approx(0.66, abs=0.08)
+    assert share(aged(85, 120, "female"), "spouse") < 0.35
+    assert share(aged(85, 120, "female"), "child") > 0.45
+    assert share(aged(18, 30), "parent") > 0.3
+    spouses = [p for p in kin if p.next_of_kin.relationship == "spouse"]
+    same = sum(p.next_of_kin.family == p.family for p in spouses) / len(spouses)
+    assert same == pytest.approx(cfg["same_family_name"]["spouse"], abs=0.06)
+    assert not any(
+        p.next_of_kin.family == p.family for p in kin if p.next_of_kin.relationship == "friend"
+    )
+    # A relative drawn with the cohort is the next of kin, and is named as they are recorded.
+    related = [p for p in people.values() if p.relative_of]
+    assert related
+    for p in related:
+        other = people[p.relative_of]
+        assert p.next_of_kin.patient_id == other.id
+        assert (p.next_of_kin.family, p.next_of_kin.given) == (other.family, other.given)
+        if p.relation == "twin":
+            assert p.next_of_kin.relationship == "sibling"
+        else:
+            older = other.birth_date < p.birth_date
+            assert p.next_of_kin.relationship == ("parent" if older else "child")
+    assert all(p.next_of_kin.patient_id is None for p in kin)

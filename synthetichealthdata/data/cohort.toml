@@ -234,6 +234,32 @@ Pamela = "Pam"
 # 2025), so 2.7% of people are a twin, and 68% of twin pairs are of the same sex (Wang et
 # al., BMC Pregnancy Childbirth 2018, doi:10.1186/s12884-018-1949-0). How often both twins,
 # or a parent and adult child of one name, attend one practice is not known: knobs.
+# Gender, where it differs from the sex recorded at birth, which is what `sex` holds: the
+# share of people at 18-24, 25-34, 35-44, 45-54, 55-64, 65-74 and 75 and over (ABS,
+# Estimates and characteristics of LGBTI+ populations in Australia, 2022, experimental;
+# CC BY 4.0; its youngest group is 16-24). Of them 37.5% are trans men, 29.3% trans women and
+# 32.7% non-binary (same source). The values of `gender` are male, female and non-binary,
+# after the ABS Standard for Sex, Gender, Variations of Sex Characteristics and Sexual
+# Orientation Variables, 2020. Variations of sex characteristics and pronouns are not drawn.
+[identity.gender]
+ages = [18, 25, 35, 45, 55, 65, 75]
+differs = [0.018, 0.012, 0.007, 0.007, 0.006, 0.006, 0.005]
+kinds = { man = 0.375, woman = 0.293, non_binary = 0.327 }
+
+# The name a person goes by. About a third of 300 inpatients of one Victorian hospital, most
+# of them older, preferred a name other than their legal first name: 22.6% a short form of
+# it and 11.6% another name (Parsons et al., BMJ Open 2016, doi:10.1136/bmjopen-2015-008473);
+# a general-practice study it cites found 3.4% preferred another name. No population figure
+# exists. Knobs, set below the hospital's shares.
+[identity.preferred_name]
+# Of people whose given name has a usual short form ([identity.nicknames]), the share who go
+# by it. The list is short, so few of a cohort have one.
+short_form = 0.6
+# Of people with a middle name, the share who go by it.
+middle_name = 0.08
+# Of people whose gender is not the sex recorded, the share who go by a name of their gender.
+with_gender = 0.8
+
 [identity.relatives]
 twin = 0.01
 twin_same_sex = 0.68
@@ -243,6 +269,32 @@ generation = [22, 38]
 
 # Blood pressure, in mmHg. A patient has a usual untreated pressure; each blood-pressure-
 # lowering class taken lowers it, and every reading adds its own variation.
+# The next of kin a practice records. `recorded` is the share of records with one: a knob.
+# A relative drawn with the cohort (a twin, or a parent or child of the same name) is always
+# the next of kin. Otherwise the choice starts from who lives with a partner, by sex and the
+# ages 18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75-84 and 85 and over: 2021 Census,
+# "Relationship in household by age by sex" (ABS, CC BY 4.0; people in private dwellings, so
+# not those in residential aged care; 18-24 was not read and is a guess). Whom people then
+# name is not measured anywhere: `named` is a judgement. No telephone number is drawn: the
+# numbers the regulator reserves for fiction could not be confirmed when this was written,
+# and any other number could be a real person's.
+[next_of_kin]
+recorded = 0.8
+ages = [18, 25, 35, 45, 55, 65, 75, 85]
+# Share of couples of the same sex, and of kin who share the patient's family name. Knobs.
+same_sex_partner = 0.015
+same_family_name = { spouse = 0.75, child = 0.8, parent = 0.9, sibling = 0.7, other_relative = 0.4, friend = 0.0 }
+
+[next_of_kin.partnered]
+male = [0.10, 0.520, 0.747, 0.733, 0.722, 0.742, 0.741, 0.607]
+female = [0.15, 0.614, 0.743, 0.696, 0.658, 0.615, 0.475, 0.199]
+
+[next_of_kin.named]
+partnered = { spouse = 0.9, child = 0.1 }
+alone_under_40 = { parent = 0.6, sibling = 0.25, friend = 0.15 }
+alone_40_to_64 = { child = 0.35, sibling = 0.30, parent = 0.15, friend = 0.20 }
+alone_65_and_over = { child = 0.65, sibling = 0.15, other_relative = 0.10, friend = 0.10 }
+
 [blood_pressure]
 # People without hypertension: May Measurement Month Australia 2019 found 124.1/79.5 in
 # adults not on antihypertensives, some of whom had untreated hypertension (Carnagarin et

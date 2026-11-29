@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import sqlite3
+from dataclasses import asdict
 from pathlib import Path
 from typing import Any
 
@@ -19,7 +20,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 4
+FORMAT = 5
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """
@@ -70,6 +71,9 @@ CREATE TABLE patient (
     given TEXT NOT NULL,
     middle TEXT,
     sex TEXT NOT NULL,
+    gender TEXT NOT NULL CHECK (gender IN ('male', 'female', 'non-binary')),
+    preferred_name TEXT,
+    next_of_kin TEXT,
     birth_date TEXT NOT NULL,
     birth_precision TEXT NOT NULL CHECK (birth_precision IN ('day', 'year', 'default')),
     street TEXT NOT NULL,
@@ -410,8 +414,11 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
     for r in records:
         p = r.person
         db.execute(
-            f"INSERT INTO patient VALUES ({', '.join('?' * 22)})",
-            (p.id, p.id, p.family, p.given, p.middle, p.sex, p.birth_date.isoformat(),
+            f"INSERT INTO patient VALUES ({', '.join('?' * 25)})",
+            (p.id, p.id, p.family, p.given, p.middle, p.sex, p.gender or p.sex,
+             p.preferred_name,
+             _json(asdict(p.next_of_kin)) if p.next_of_kin else None,
+             p.birth_date.isoformat(),
              p.birth_precision, p.street, p.suburb,
              p.state, p.postcode, p.indigenous_status, p.concession_card,
              p.death_date.isoformat() if p.death_date else None, r.allergy_status,

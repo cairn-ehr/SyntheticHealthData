@@ -72,7 +72,8 @@ What is modelled:
   that follows the medicines taken, and for a few patients a death during the history.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs placed by population, Aboriginal and Torres Strait Islander status,
-  concession cards, and a few twins and same-name relatives.
+  concession cards, gender, the name a person goes by, next of kin, and a few twins and
+  same-name relatives.
 - **Identity noise, on request** (`--identity-noise 1`): each laboratory's own registration
   of a patient in its messages, people registered twice, missing identifiers, dates of birth
   known only to the year. The record says what differs from the truth.
