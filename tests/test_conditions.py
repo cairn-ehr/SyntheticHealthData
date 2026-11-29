@@ -151,6 +151,15 @@ def test_directions_follow_the_drug_and_its_form(drawn) -> None:  # type: ignore
     ) in (by_drug["denosumab"])
     lines = {m.line for r, _ in drawn for m in r.medications}
     assert "levothyroxine 100 micrograms in the morning before food" in lines
+    # Directions that go with the form.
+    naproxen = by_drug.get("naproxen", set())
+    assert naproxen
+    for form, _, directions in naproxen:
+        slow = bool(form and "sustained release" in form)
+        assert directions == ("daily" if slow else "twice daily")
+    assert "tiotropium 2.5 micrograms 2 inhalations once daily" in lines
+    assert "tiotropium 18 micrograms inhaled once daily" in lines
+    assert not any(x.startswith("budesonide 1 mg inhaled") for x in lines)
     assert "budesonide + formoterol 200 micrograms/6 micrograms inhaled twice daily" in lines
 
 

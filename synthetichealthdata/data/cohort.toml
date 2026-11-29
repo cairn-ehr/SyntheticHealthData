@@ -1501,6 +1501,7 @@ laba_lama = "inhaled once daily"
 triple_inhaler = "inhaled twice daily"
 "fluticasone furoate + umeclidinium + vilanterol" = "inhaled once daily"
 diclofenac = "twice daily"
+naproxen = "twice daily"
 indometacin = "twice daily"
 ibuprofen = "three times daily"
 paracetamol = "2 tablets four times daily as needed"
@@ -1533,6 +1534,22 @@ alendronate = "once weekly"
 
 [dosing.forms.risedronate]
 "150 mg" = "once monthly"
+
+[dosing.forms.naproxen]
+"sustained release" = "daily"
+
+[dosing.forms.indometacin]
+"Suppository" = "rectally at night"
+
+[dosing.forms.budesonide]
+"Nebuliser" = "nebulised twice daily"
+
+# The soft-mist inhaler delivers a dose in two actuations.
+[dosing.forms.tiotropium]
+"Solution for oral inhalation" = "2 inhalations once daily"
+
+[dosing.forms."tiotropium + olodaterol"]
+"Solution for oral inhalation" = "2 inhalations once daily"
 
 # An extended-release form is taken differently, and is written "XR".
 [dosing.extended_release]
