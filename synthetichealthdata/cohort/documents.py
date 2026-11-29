@@ -102,6 +102,16 @@ def condition_plans(
         tsh = (recent or {}).get("tsh")
         if concept == "hypothyroidism" and tsh is not None and "levothyroxine" in taking:
             opening = f"Hypothyroidism: {THYROID_PLANS[tsh.flag]}"
+        elif concept == "hypothyroidism" and tsh is not None:
+            # Not treated: the line says what the TSH is, and never "euthyroid" beside a
+            # TSH above its interval.
+            out.append(
+                "Hypothyroidism: TSH in range without levothyroxine; repeat TSH in 12 months."
+                if tsh.flag == "N"
+                else "Hypothyroidism: TSH out of range and not on levothyroxine; repeat with "
+                "free T4 in 6-8 weeks and discuss treatment."
+            )
+            continue
         drugs = [taking[c] for c in PLAN_MEDICINES[concept] if c in taking]
         unique = list(dict.fromkeys(drugs))
         ending = f"continue {', '.join(unique)}" if unique else "no regular medicine for it"
@@ -412,6 +422,18 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
                 else "BP above target; home BP readings requested."
             )
         )
+    # An NSAID with an anticoagulant or heart failure is said to need review, as it is with
+    # reduced kidney function above.
+    taken = {m.drug_class: m.drug for m in record.taking(ctx.day)}
+    reviewed = any("NSAID use to be reviewed" in line for line in plan)
+    if "nsaid" in taken and not reviewed:
+        failing = any(
+            c.concept == "heart_failure" and c.onset <= ctx.day for c in record.conditions
+        )
+        beside = "an anticoagulant" if "anticoagulant" in taken else None
+        beside = beside or ("heart failure" if failing else None)
+        if beside:
+            plan.append(f"On {taken['nsaid']} with {beside}: NSAID use to be reviewed.")
     plan.extend(condition_plans(record, ctx.day, recent))
     plan.extend(result_plans(record, ctx.day, recent))
     if chronic:

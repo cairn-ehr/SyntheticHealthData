@@ -423,9 +423,9 @@ release = "2025-26"
 atc = ["B01AC"]
 prescriptions = 2730288
 listed = true
-drugs = { "aspirin" = 0.7400, "clopidogrel" = 0.2200, "ticagrelor" = 0.0400 }
-items = { "aspirin" = { code = "8202Q", form = "Tablet 100 mg" }, "clopidogrel" = { code = "8358X", form = "Tablet 75 mg (as hydrogen sulfate)" }, "ticagrelor" = { code = "1418P", form = "Tablet 90 mg" } }
-strengths = { "aspirin" = [{ code = "8202Q", form = "Tablet 100 mg", share = 0.9269 }, { code = "4077N", form = "Tablet 100 mg (enteric coated)", share = 0.0731 }], "clopidogrel" = [{ code = "8358X", form = "Tablet 75 mg (as hydrogen sulfate)", share = 0.9209 }, { code = "9354H", form = "Tablet 75 mg (as besilate)", share = 0.0791 }], "ticagrelor" = [{ code = "1418P", form = "Tablet 90 mg", share = 1.0000 }] }
+drugs = { "aspirin" = 0.7700, "clopidogrel" = 0.2300 }
+items = { "aspirin" = { code = "8202Q", form = "Tablet 100 mg" }, "clopidogrel" = { code = "8358X", form = "Tablet 75 mg (as hydrogen sulfate)" } }
+strengths = { "aspirin" = [{ code = "8202Q", form = "Tablet 100 mg", share = 0.9269 }, { code = "4077N", form = "Tablet 100 mg (enteric coated)", share = 0.0731 }], "clopidogrel" = [{ code = "8358X", form = "Tablet 75 mg (as hydrogen sulfate)", share = 0.9209 }, { code = "9354H", form = "Tablet 75 mg (as besilate)", share = 0.0791 }] }
 
 [medicines.nitrate]
 source = "pbs-date-of-supply"

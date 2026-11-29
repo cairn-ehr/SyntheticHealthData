@@ -27,6 +27,7 @@ from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
 from synthetichealthdata.cohort.identity import registrations, unidentified
 from synthetichealthdata.cohort.model import (
+    CEASED,
     WITHHELD,
     Admission,
     Clinician,
@@ -543,7 +544,7 @@ def _social(
     elif u[4] < cfg["recorded"]:
         partnered = u[5] < cfg["partnered"][sex][_in_band(cfg["ages"], age)]
         if partnered:
-            group = "partnered"
+            group = "partnered_under_45" if age < 45 else "partnered"
         else:
             group = (
                 "alone_under_40"
@@ -659,6 +660,11 @@ def _medicines(
         if picked is None or found is None or picked in chosen:
             continue
         start(picked, found, onsets[rule["with"][0]])
+    # A drug that already holds another class is not taken beside it ([prescribing] holds).
+    for drug, held in p["prescribing"].get("holds", {}).items():
+        if any(m.drug == drug for m in chosen.values()):
+            for drug_class in held:
+                chosen.pop(drug_class, None)
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
 
 
@@ -834,7 +840,12 @@ def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
 def _dosed(m: MedicationEntry, u: float) -> MedicationEntry:
     """The medicine with a strength and directions: `u`, a uniform draw, picks the strength."""
     cfg = parameters()["dosing"]
-    options = _strengths().get(m.drug, [])
+    options = [
+        o
+        for o in _strengths().get(m.drug, [])
+        if not any(words in o["form"] for words in cfg.get("not_drawn_forms", ()))
+    ]
+    u *= sum(o["share"] for o in options)
     directions = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class))
     if not options:
         return replace(m, directions=directions or cfg["default"])
@@ -910,7 +921,7 @@ def _admit(
             record.has("ckd")
             or (
                 age >= cfg["acute_kidney_injury"]["min_age_without_ckd"]
-                and bool(classes & {"acei_arb", "loop_diuretic", "thiazide_diuretic"})
+                and bool(classes & {"acei_arb", "loop_diuretic", "thiazide_diuretic", "nsaid"})
             )
         ),
         "pneumonia": age >= cfg["pneumonia"]["min_age"],
@@ -966,7 +977,8 @@ def _admit(
     if reason == "acute_kidney_injury":
         for i, m in enumerate(medications):
             if m.drug_class in cfg[reason]["withhold"] and m.active_on(admitted):
-                medications[i] = replace(m, stopped=admitted, reason_stopped=WITHHELD)
+                why = CEASED if m.drug_class in cfg[reason]["cease"] else WITHHELD
+                medications[i] = replace(m, stopped=admitted, reason_stopped=why)
                 withheld.append(m.drug_class)
     admission = Admission(reason, admitted, discharged, tuple(started), tuple(withheld))
     if reason == "acute_kidney_injury":
@@ -976,7 +988,8 @@ def _admit(
         peak, out = rng.uniform(*aki["peak_creatinine"]), rng.uniform(*aki["discharge_creatinine"])
         restart, after = rng.random(), rng.randint(*aki["restart_days"])
         day = working_day(discharged + timedelta(days=after))
-        again = withheld and restart < aki["restart_share"] and day < as_of - timedelta(days=7)
+        to_restart = [c for c in withheld if c not in aki["cease"]]
+        again = to_restart and restart < aki["restart_share"] and day < as_of - timedelta(days=7)
         admission = replace(
             admission, creatinine_factors=(peak, out), restarted=day if again else None
         )
@@ -998,7 +1011,12 @@ def _treated_for() -> dict[str, frozenset[str]]:
     for group, regimen in p.get("treatment_regimen", {}).items():
         for drug_class in regimen:
             found.setdefault(drug_class, set()).update(p["treatment_groups"][group]["with"])
-    return {drug_class: frozenset(conditions) for drug_class, conditions in found.items()}
+    # A kind of a condition (heart_failure_reduced) stands for the condition.
+    known = p["conditions"]
+    return {
+        drug_class: frozenset(c if c in known else c.rsplit("_", 1)[0] for c in conditions)
+        for drug_class, conditions in found.items()
+    }
 
 
 def _not_before_diagnosis(record: PatientRecord) -> PatientRecord:
@@ -1085,7 +1103,12 @@ def _restart(record: PatientRecord) -> PatientRecord:
         if a.restarted is None:
             continue
         for m in record.medications:
-            if m.reason_stopped == WITHHELD and m.stopped == a.admitted:
+            # Not a medicine the record replaces after the admission: an ACE inhibitor that
+            # was to be changed for an ARB is not restarted beside it.
+            replaced = any(
+                x.drug_class == m.drug_class and x.started > a.admitted for x in record.medications
+            )
+            if m.reason_stopped == WITHHELD and m.stopped == a.admitted and not replaced:
                 medications.append(
                     replace(m, started=a.restarted, stopped=None, reason_stopped=None)
                 )

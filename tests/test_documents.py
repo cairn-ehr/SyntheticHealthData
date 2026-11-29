@@ -100,7 +100,7 @@ BASE = [
     ("microscopic", "Naevus."),
     ("margins", "Excised."),
 ]
-STATES = {"reduced", "after_pneumonia", "carcinoma", "benign", "naevus"}
+STATES = {"reduced", "after_pneumonia", "carcinoma", "benign", "naevus", "aged_55_or_over"}
 
 
 @pytest.mark.parametrize(

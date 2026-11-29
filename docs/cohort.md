@@ -336,7 +336,11 @@ leaves lasting loss. While it resolves:
 A withheld medicine that is restarted is a new entry in the record with the same drug,
 strength, directions and coding; the withheld entry stays, stopped on the day of admission.
 Electrolytes are checked 7 to 14 days after an ACE inhibitor, ARB, MRA or diuretic restarts,
-as after any start. The restart is on a drawn day: it does not wait for a result.
+as after any start. The restart is on a drawn day: it does not wait for a result. An NSAID
+is stopped for good (`reason_stopped` "stopped in hospital after acute kidney injury"), the
+summary says NSAIDs should be avoided, and a patient of 65 or over on one is among those who
+may be admitted. A medicine the record replaces after the admission (an ACE inhibitor
+changed for an ARB) is not restarted beside its replacement.
 
 The summary is written by a resident medical officer for the consultant, as in an Australian
 public hospital. Its **GP actions** (repeat EUC within a week; recommence the withheld
@@ -470,7 +474,8 @@ document records which happened. Codes never pass through the model.
   back as the patient was an adult. Eleven conditions may then begin during the history
   (`may_begin_in_history` in `cohort.toml`): hypertension, dyslipidaemia, asthma, COPD,
   osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
-  osteoporosis. About an eighth of them do in a three-year history. That fits hypertension:
+  osteoporosis. About 15% of them do in a three-year history (more than three years in
+  25, because the young have fewer adult years to spread an onset over). That fits hypertension:
   AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2% of adults against
   a quarter who have it, a mean duration of about 12 years. For the others no incidence was
   looked up. Such a condition is in the record from its onset: the problem list of a
@@ -517,7 +522,9 @@ document records which happened. Codes never pass through the model.
 
   Only prescribed medicines are in the record: paracetamol, ibuprofen, aspirin and salbutamol
   bought without a prescription are not, and nor are the proton pump inhibitors taken without
-  recorded reflux (about a third of them: Miller et al., *Aust Fam Physician* 2015).
+  recorded reflux (about a third of them: Miller et al., *Aust Fam Physician* 2015). A strength
+  is drawn by its share of prescriptions, not by what it is for: the higher strength of a
+  triple inhaler, which is for asthma, can be drawn in COPD.
   Antidepressants lower sodium a little and NSAIDs raise creatinine a little
   (`[effects]`, illustrative).
 - **Dose.** Each medicine has a strength and directions in the record (`strength`,
@@ -853,8 +860,8 @@ drug also carries its most-supplied PBS item, which appears in `context.jsonl` a
 
 Two classes are not drawn by prescriptions, because prescriptions mislead for them, and
 `cohort.toml` lists their weights (`shares = "listed"`): antiplatelets, because aspirin is
-mostly bought without a prescription (aspirin 74%, clopidogrel 22%, ticagrelor 4%, an
-estimate), and bone medicines, because denosumab is two prescriptions a year and a weekly
+mostly bought without a prescription (aspirin 77% and clopidogrel 23%, an estimate;
+ticagrelor is not drawn, because it is taken with aspirin for a year and not alone), and bone medicines, because denosumab is two prescriptions a year and a weekly
 tablet thirteen (by people in 2025: denosumab 82%, risedronate 9%, alendronate 5%,
 zoledronic acid 4%). Opioid shares are of prescriptions, so short courses weigh as much as
 regular use: immediate-release oxycodone (28%) and paracetamol with codeine (24%) are

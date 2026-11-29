@@ -135,6 +135,10 @@ WITHHELD = "withheld in hospital during acute kidney injury"
 """The reason_stopped of a medicine a hospital withheld and the record never restarted."""
 
 
+CEASED = "stopped in hospital after acute kidney injury"
+"""The reason_stopped of a medicine a hospital stopped for good: an NSAID."""
+
+
 @dataclass(frozen=True)
 class MedicationEntry:
     drug: str

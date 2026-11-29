@@ -26,7 +26,7 @@ age_bands = [18, 45, 65, 75, 120]
 # adult. For the others it is then pushed back before the history begins, because their
 # tests and letters run from its first day (HbA1c in diabetes, the staging of kidney
 # disease, the echocardiogram of heart failure); ischaemic heart disease would need the
-# event it began with. For these it is left where it falls, so about an eighth of them
+# event it began with. For these it is left where it falls, so about 15% of them
 # begin during a three-year history, and their medicines start after they do. Hypertension
 # fits: 2.2% of adults a year are newly hypertensive against a quarter who are (AusDiab,
 # 1999 to 2012: 29 per 1,000 person-years at risk), a mean duration of about 12 years.
@@ -328,6 +328,8 @@ male = [0.10, 0.520, 0.747, 0.733, 0.722, 0.742, 0.741, 0.607]
 female = [0.15, 0.614, 0.743, 0.696, 0.658, 0.615, 0.475, 0.199]
 
 [next_of_kin.named]
+# A child is named only by a patient old enough to have an adult one.
+partnered_under_45 = { spouse = 0.95, parent = 0.05 }
 partnered = { spouse = 0.9, child = 0.1 }
 alone_under_40 = { parent = 0.6, sibling = 0.25, friend = 0.15 }
 alone_40_to_64 = { child = 0.35, sibling = 0.30, parent = 0.15, friend = 0.20 }
@@ -720,13 +722,14 @@ drugs = { pregabalin = 1.0 }
 [medicines.antiplatelet]
 # Aspirin is mostly bought without a prescription, so its PBS share (9% of the class) says
 # nothing about who takes it. The weights are an estimate for ischaemic heart disease in
-# general practice: aspirin for about 60% of patients, clopidogrel 18%, ticagrelor 3%
-# (research note, section 3.6: assembled from Hespe et al. 2020, Chow et al. 2019 and PBS
-# supply, no single source). Two antiplatelets together, as in the year after a stent, are
-# not drawn. For clinical review.
+# general practice: aspirin for about 60% of patients and clopidogrel 18% (research note,
+# section 3.6: assembled from Hespe et al. 2020, Chow et al. 2019 and PBS supply, no single
+# source). Two antiplatelets together, as in the year after a stent, are not drawn, and so
+# neither is ticagrelor, which is taken with aspirin for that year and not alone for longer.
+# For clinical review.
 atc = ["B01AC"]
 shares = "listed"
-drugs = { aspirin = 0.74, clopidogrel = 0.22, ticagrelor = 0.04 }
+drugs = { aspirin = 0.77, clopidogrel = 0.23 }
 
 [medicines.nitrate]
 # A long-acting nitrate taken regularly.
@@ -1183,6 +1186,9 @@ recent_days = 90
 # Classes not taken together: the PBS does not subsidise a DPP-4 inhibitor with a GLP-1
 # receptor agonist. The one listed later in [treatment] is not drawn once the other is.
 not_together = [["dpp4_inhibitor", "glp1_ra"], ["anticoagulant", "antiplatelet"]]
+# A drug that already holds another class: regular paracetamol is not taken beside paracetamol
+# with codeine, which would pass 4 g a day. The class is dropped where the drug is drawn.
+holds = { "paracetamol + codeine" = ["paracetamol"] }
 # An antiplatelet is not added to an anticoagulant: in atrial fibrillation with stable
 # coronary disease the anticoagulant alone is recommended (AFIRE, N Engl J Med 2019; the
 # 2018 Australian atrial fibrillation guidelines). The year after a stent, when both are
@@ -1471,6 +1477,9 @@ no_strength = ["glp1_ra", "insulin"]
 # Nor is a patch: its PBS item gives what the patch contains ("Transdermal patch 5 mg" of
 # buprenorphine delivers 5 micrograms an hour), not a dose.
 no_strength_forms = ["Transdermal patch"]
+# Forms that are not drawn: budesonide nebules are two fifths of its PBS prescriptions, and
+# are not how an adult's asthma is treated in general practice.
+not_drawn_forms = ["Nebuliser suspension"]
 # A combination's strengths are written as the PBS item gives them, in the order of its
 # name. These are rounded to whole numbers, as they are prescribed and labelled.
 rounded = ["sacubitril + valsartan"]
@@ -1540,9 +1549,6 @@ alendronate = "once weekly"
 
 [dosing.forms.indometacin]
 "Suppository" = "rectally at night"
-
-[dosing.forms.budesonide]
-"Nebuliser" = "nebulised twice daily"
 
 # The soft-mist inhaler delivers a dose in two actuations.
 [dosing.forms.tiotropium]
@@ -1874,7 +1880,10 @@ start_first_missing = ["loop_diuretic", "sglt2_inhibitor", "mra"]
 rate = 0.05
 stay = [2, 6]
 min_age_without_ckd = 65
-withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea"]
+withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea", "nsaid"]
+# Of those, the classes the hospital stops for good and nobody restarts. A patient of 65 or
+# over on an NSAID is also among those who may be admitted with an acute kidney injury.
+cease = ["nsaid"]
 # Creatinine at its peak and at discharge, as multiples of the patient's usual creatinine.
 # The summary states both, and the GP's results after discharge start from the second and
 # fall back to the usual level over a few weeks (physiology.AKI_RECOVERY_DAYS).

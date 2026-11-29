@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
 
@@ -59,7 +59,10 @@ def test_the_summary_and_the_record_agree_on_medicines(cohort: list[PatientRecor
             if m.drug_class in a.withheld and m.stopped == a.admitted:
                 assert not m.active_on(a.discharged)
                 assert m.drug not in discharge_list
-                assert f"WITHHELD: {m.drug}" in d.text
+                # An NSAID is stopped for good; the rest are to be recommenced.
+                word = "CEASED" if m.drug_class == "nsaid" else "WITHHELD"
+                assert f"{word}: {m.drug}" in d.text
+                assert (m.reason_stopped == CEASED) == (m.drug_class == "nsaid")
             if m.drug_class in a.started and m.started == a.discharged:
                 assert f"{m.drug}" in discharge_list and "[NEW]" in discharge_list
         for m in r.taking(a.discharged):
@@ -101,10 +104,13 @@ def test_buried_actions_are_only_in_the_clinical_course(cohort: list[PatientReco
 def test_withheld_medicines_are_to_be_recommenced(cohort: list[PatientRecord]) -> None:
     found = 0
     for r, d in _summaries(cohort):
-        if r.admissions[0].withheld:
+        if set(r.admissions[0].withheld) - {"nsaid"}:
             found += 1
             keys = {x["key"] for x in d.facts["gp_actions"]}
             assert {"repeat_euc", "recommence_withheld"} <= keys
+        if "nsaid" in r.admissions[0].withheld:
+            assert "avoid_nsaids" in {x["key"] for x in d.facts["gp_actions"]}
+            assert "NSAIDs should be avoided" in d.text
     assert found
 
 
@@ -194,7 +200,7 @@ def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> No
 
 def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord]) -> None:
     cfg = parameters()["admissions"]["acute_kidney_injury"]
-    withheld = [r for r in injured if r.admissions[0].withheld]
+    withheld = [r for r in injured if set(r.admissions[0].withheld) - {"nsaid"}]
     # Leave out those discharged too late in the history, or who died, to be restarted.
     spec_end = CohortSpec(seed=4).as_of
     could = [
@@ -209,11 +215,22 @@ def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord])
     for r in withheld:
         [a] = r.admissions
         stopped = [m for m in r.medications if m.stopped == a.admitted]
-        assert stopped and all(m.reason_stopped for m in stopped)
+        assert stopped and all(m.reason_stopped in (WITHHELD, CEASED) for m in stopped)
+        # An NSAID is never restarted, nor a medicine the record replaced after the admission.
+        stopped = [
+            m
+            for m in stopped
+            if m.reason_stopped == WITHHELD
+            and not any(
+                x.drug_class == m.drug_class and x.started > a.admitted and x.drug != m.drug
+                for x in r.medications
+            )
+        ]
         again = [m for m in r.medications if m.started == a.restarted and m.stopped is None]
         if a.restarted is None:
             assert not any(
-                m.started > a.discharged and m.drug_class in a.withheld for m in r.medications
+                m.started > a.discharged and m.drug in {x.drug for x in stopped}
+                for m in r.medications
             )
             continue
         low, high = cfg["restart_days"]

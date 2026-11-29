@@ -23,8 +23,8 @@
 #               if any, is dropped so the report does not contradict itself
 #   after       the base line it follows (default: the last)
 #   requires    state the study must show (renal: small, normal_size; echo: reduced,
-#               preserved, af, sinus; chest X-ray: after_pneumonia, routine; skin histology:
-#               carcinoma, naevus, benign)
+#               preserved, af, sinus; chest X-ray: after_pneumonia, routine; CT lumbar spine:
+#               aged_55_or_over; skin histology: carcinoma, naevus, benign)
 #   conflicts   keys of findings that cannot appear in the same report
 #   buried      false for an actionable finding that is always stated in the conclusion,
 #               because it replaces the line the conclusion rests on
@@ -265,6 +265,7 @@ finding = "abdominal aortic aneurysm"
 term = "aneurysm"
 weight = 0.4
 replaces = "retroperitoneum"
+requires = ["aged_55_or_over"]
 params = { diameter_cm = [5.0, 6.2, 1] }
 text = "The infrarenal abdominal aorta is aneurysmal, {diameter_cm} cm in maximum diameter. No retroperitoneal haematoma."
 conclusion = "Incidental infrarenal abdominal aortic aneurysm, {diameter_cm} cm. Referral to a vascular surgeon is recommended."
@@ -285,6 +286,7 @@ finding = "partly imaged solid renal mass"
 term = "mass"
 weight = 0.25
 replaces = "retroperitoneum"
+requires = ["aged_55_or_over"]
 params = { size_cm = [2.5, 4.5, 1] }
 text = "A {size_cm} cm solid mass arises from the {pole} pole of the {side} kidney, at the edge of the scan."
 conclusion = "Partly imaged solid {side} renal mass ({size_cm} cm). Contrast-enhanced CT of the kidneys is recommended."

@@ -220,3 +220,34 @@ def test_the_note_has_a_plan_for_each_condition_naming_its_medicines(drawn) -> N
             )
             assert line.endswith(ending)
     assert all(seen[c] > 20 for c in openings)
+
+
+def test_findings_of_the_review_stay_fixed(drawn) -> None:  # type: ignore[no-untyped-def]
+    """An independent review of 2026-11-29 found each of these in the cohort."""
+    from synthetichealthdata.cohort.simulate import _treated_for
+
+    # A kind of heart failure stands for heart failure, so its onset counts for a beta blocker.
+    assert "heart_failure" in _treated_for()["beta_blocker"]
+    assert not any("reduced" in c or "preserved" in c for c in _treated_for()["beta_blocker"])
+    untreated = said = 0
+    for r, _ in drawn:
+        current = {m.drug_class: m.drug for m in r.medications if m.stopped is None}
+        # Regular paracetamol is not taken beside paracetamol with codeine.
+        if current.get("opioid") == "paracetamol + codeine":
+            assert "paracetamol" not in current
+        # Ticagrelor is not taken alone for years, and budesonide is not nebulised.
+        assert current.get("antiplatelet") != "ticagrelor"
+        assert not any("Nebuliser" in (m.form or "") for m in r.medications)
+        for d in r.documents:
+            if d.kind != "progress_note":
+                continue
+            taking = {m.drug_class for m in r.taking(d.written.date())}
+            if "TSH" in d.facts["results"] or "tsh" in d.facts["results"]:
+                line = next((x for x in d.facts["plan"] if x.startswith("Hypothyroidism:")), None)
+                if line and "levothyroxine" not in taking:
+                    untreated += 1
+                    assert "euthyroid" not in line and "TSH" in line
+            if "nsaid" in taking and "anticoagulant" in taking:
+                said += 1
+                assert "NSAID use to be reviewed" in d.text
+    assert untreated + said > 0

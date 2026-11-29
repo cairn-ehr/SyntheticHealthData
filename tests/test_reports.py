@@ -157,3 +157,36 @@ def test_a_rewrite_that_drops_an_organism_is_rejected(cohort) -> None:  # type: 
     assert missing_facts(d, trimmed) == [
         "incidental finding dropped: ESBL-producing Escherichia coli"
     ]
+
+
+def test_reports_fit_the_patient_they_are_about(cohort) -> None:  # type: ignore[no-untyped-def]
+    """Found in review: a film said bone density was normal in osteoporosis, a CT found an
+    aortic aneurysm at 29, and a GP's report was dated during a hospital stay."""
+    osteopenic = young_ct = 0
+    for r, d in _reports(cohort):
+        day = d.written.date()
+        if d.title.startswith("X-ray"):
+            porotic = any(c.concept == "osteoporosis" and c.onset <= day for c in r.conditions)
+            assert ("Bone density is normal" in d.text) != porotic or "fracture" in str(
+                d.facts["findings"]
+            )
+            osteopenic += "The bones are osteopenic" in d.text
+        if d.title == "CT lumbar spine" and r.person.age_on(day) < 55:
+            young_ct += 1
+            keys = {f["key"] for f in d.facts["findings"]}
+            assert not keys & {"aortic_aneurysm_on_ct", "renal_mass_on_ct"}
+        if d.facts["procedure"] == "URINEMCS":
+            assert not r.has("haemodialysis")
+        if d.facts["procedure"] == "HISTO":
+            # The ellipse is wide enough for the lesion it bears.
+            width, lesion = (
+                int(d.text.split(" x ")[1]),
+                int(d.text.split("bearing a ")[1].split(" mm")[0]),
+            )
+            assert width > lesion
+        ordered = date.fromisoformat(d.facts["collected"]) if "collected" in d.facts else day
+        follow_up = d.facts.get("indication") == "pneumonia follow-up"
+        for a in r.admissions:
+            if not follow_up:
+                assert not a.admitted <= ordered <= a.discharged + timedelta(days=42), d.id
+    assert osteopenic > 5 and young_ct > 5

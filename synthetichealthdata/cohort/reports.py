@@ -158,7 +158,13 @@ def knee_xray(
         ("joint_space", f"{grade} narrowing of the medial tibiofemoral joint space."),
         ("osteophytes", "Marginal osteophytes at the medial and patellofemoral compartments."),
         ("effusion", "No joint effusion."),
-        ("bones", "Bone density is normal. No fracture."),
+        (
+            "bones",
+            # Not "normal" where the record holds osteoporosis.
+            "The bones are osteopenic. No fracture."
+            if any(c.concept == "osteoporosis" and c.onset <= day for c in record.conditions)
+            else "Bone density is normal. No fracture.",
+        ),
     ]
     conclusion = [("joint_space", f"{grade} medial compartment and patellofemoral osteoarthritis.")]
     body, end, planted = plant("knee_xray", rng, findings, conclusion, set())
@@ -202,7 +208,9 @@ def ct_lumbar_spine(
             "Degenerative disc disease at L4/5 and L5/S1, without high-grade canal stenosis.",
         )
     ]
-    body, end, planted = plant("ct_lumbar", rng, findings, conclusion, set())
+    # An aortic aneurysm or a renal mass is a finding of later life.
+    state = {"aged_55_or_over"} if record.person.age_on(day) >= 55 else set()
+    body, end, planted = plant("ct_lumbar", rng, findings, conclusion, state)
     lines = [
         "CT LUMBAR SPINE",
         f"Clinical history: Chronic low back pain with {side} leg pain. Assess for nerve root "
@@ -233,8 +241,10 @@ def skin_histology(
     diagnosis = _pick(rng, {k: v[0] for k, v in SKIN_LESIONS.items()})
     _, clinical, microscopic, summary, state = SKIN_LESIONS[diagnosis]
     site = rng.choice(SKIN_SITES)
-    size = rng.randint(6, 18)
+    lesion = rng.randint(4, 14)
     margin, deep = round(rng.uniform(1.0, 4.0), 1), round(rng.uniform(1.5, 5.0), 1)
+    # An ellipse wide enough for the lesion and the margin on each side, three times as long.
+    width = lesion + round(2 * margin) + 1
     carcinoma = "carcinoma" in state
     findings = [
         ("microscopic", microscopic),
@@ -257,8 +267,8 @@ def skin_histology(
             "HISTOPATHOLOGY",
             f"Specimen: Skin, {site}, excision. Collected {_day(excised)}.",
             f"Clinical notes: {clinical}",
-            f"Macroscopic: An ellipse of skin {size + 8} x {size} x {rng.randint(4, 8)} mm bearing "
-            f"a {size - 3} mm lesion.",
+            f"Macroscopic: An ellipse of skin {3 * width} x {width} x {rng.randint(4, 8)} mm "
+            f"bearing a {lesion} mm lesion.",
             "Microscopic:",
             *body,
             "Diagnosis:",
@@ -391,12 +401,21 @@ def further_reports(
         numbers[kind] += 1
         return numbers[kind]
 
+    def in_hospital(day: date) -> bool:
+        """Whether the patient is in hospital that day, or within six weeks of leaving: a GP
+        does not excise a lesion, send a urine or order a film for a long-standing problem
+        then, and a film so soon after a pneumonia would not be clear."""
+        return any(
+            a.admitted <= day <= a.discharged + timedelta(days=42) for a in record.admissions
+        )
+
     def some_day() -> date | None:
-        """A working day in the history, with a week left for the report to come back."""
+        """A working day in the history, with a week left for the report to come back and
+        not around a hospital admission."""
         if span < 45:
             return None
         day = working_day(history_start + timedelta(days=rng.randint(14, span - 14)))
-        return day if day < as_of - timedelta(days=8) else None
+        return day if day < as_of - timedelta(days=8) and not in_hospital(day) else None
 
     # The repeat chest X-ray a discharge summary asks for, six weeks after pneumonia.
     for summary in record.documents:
@@ -429,10 +448,16 @@ def further_reports(
         start = history_start + timedelta(days=365 * year)
         excised, cultured = rng.random(), rng.random()
         days = [working_day(start + timedelta(days=rng.randint(0, 350))) for _ in range(2)]
-        if excised < cfg["skin_excision_yearly"][band] and days[0] < as_of - timedelta(days=10):
+        free = [not in_hospital(day) for day in days]
+        if (
+            excised < cfg["skin_excision_yearly"][band]
+            and days[0] < as_of - timedelta(days=10)
+            and free[0]
+        ):
             out.append(skin_histology(record, rng, zone, days[0], number("pathology")))
-        yearly = cfg["urine_culture"]["yearly"][sex][band]
-        if cultured < yearly and days[1] < as_of - timedelta(days=5):
+        # No midstream urine from a patient on dialysis.
+        yearly = 0.0 if record.has("haemodialysis") else cfg["urine_culture"]["yearly"][sex][band]
+        if cultured < yearly and days[1] < as_of - timedelta(days=5) and free[1]:
             out.append(
                 urine_culture(record, rng, zone, days[1], number("pathology"), cfg["urine_culture"])
             )

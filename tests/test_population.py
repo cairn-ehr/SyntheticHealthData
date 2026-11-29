@@ -205,3 +205,10 @@ def test_next_of_kin_follows_who_people_live_with(monitored) -> None:  # type: i
             older = other.birth_date < p.birth_date
             assert p.next_of_kin.relationship == ("parent" if older else "child")
     assert all(p.next_of_kin.patient_id is None for p in kin)
+
+
+def test_only_a_patient_old_enough_names_a_child(monitored) -> None:  # type: ignore[no-untyped-def]
+    for r in monitored:
+        kin = r.person.next_of_kin
+        if kin and kin.relationship == "child" and r.person.relative_of is None:
+            assert r.person.age_on(SPEC.as_of) >= 40

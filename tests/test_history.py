@@ -9,7 +9,7 @@ import pytest
 
 from synthetichealthdata.cohort.documents import allergy_line
 from synthetichealthdata.cohort.history import adverse_effects
-from synthetichealthdata.cohort.model import WITHHELD, AllergyEntry, Document
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, AllergyEntry, Document
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -28,7 +28,9 @@ def cohort():  # type: ignore[no-untyped-def]
 
 
 def _past(record):  # type: ignore[no-untyped-def]
-    return [m for m in record.medications if m.stopped and m.reason_stopped != WITHHELD]
+    return [
+        m for m in record.medications if m.stopped and m.reason_stopped not in (WITHHELD, CEASED)
+    ]
 
 
 def test_medicines_were_stopped_and_replaced_in_the_stated_shares(cohort) -> None:  # type: ignore[no-untyped-def]
