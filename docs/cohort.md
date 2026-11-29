@@ -466,10 +466,13 @@ planted finding it states, as data. This is the ground truth for labelling and f
 checking a rewrite. The clinical wording is conservative and illustrative; it is test
 data, not guidance.
 
-**Optional rewriting by a local model.** `--narrate MODEL` asks a local ollama model to
-reword each document in freer clinical prose. A rewrite is rejected, and the template kept,
-if it drops or adds any number, or drops a medicine, a problem or a planted finding. The
-document records which happened. Codes never pass through the model.
+**Optional rewriting by a local model.** `--narrate MODEL` asks a local model (any
+OpenAI-compatible server, `--narrate-url`) to reword each document in freer clinical prose.
+The model is told the patient's pronouns, from their gender. A rewrite is rejected, and
+the template kept, if it drops or adds any number, changes a person's name, adds a character
+the template does not use (markdown, `µ`, `≥`, typographic spaces), or drops a medicine, an
+allergy, a problem or a planted finding. The document records which happened. Codes never
+pass through the model.
 
 ## How patients are drawn
 
