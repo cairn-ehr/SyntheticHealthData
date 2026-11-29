@@ -1012,9 +1012,12 @@ def _admit(
         restart, after = rng.random(), rng.randint(*aki["restart_days"])
         day = working_day(discharged + timedelta(days=after))
         to_restart = [c for c in withheld if c not in aki["cease"]]
-        again = to_restart and restart < aki["restart_share"] and day < as_of - timedelta(days=7)
+        would = restart < aki["restart_share"] and day < as_of - timedelta(days=7)
         admission = replace(
-            admission, creatinine_factors=(peak, out), restarted=day if again else None
+            admission,
+            creatinine_factors=(peak, out),
+            restarted=day if to_restart and would else None,
+            restart_planned=day if would else None,
         )
     if reason == "heart_failure" and not dialysis:
         # The creatinine on admission and at discharge, which the GP's results then settle
@@ -1140,7 +1143,19 @@ def _advised(
             continue
         if any(drug_class in pair and pair & taking for pair in apart):
             continue
-        found = _choose_drug(choice, drug_class, conditions, egfr_now)
+        if drug_class == "acei_arb":
+            # The potassium must still allow it on the day: the GP looks at the latest
+            # result, which may be later than the one the letter quotes.
+            latest = Context(record, day - timedelta(days=1)).results().get("potassium")
+            if latest is None or latest[0].value >= cfg["acei_arb_potassium_below"]:
+                continue
+        # A nephrologist's "ACE inhibitor or ARB" is one of those, never sacubitril with
+        # valsartan, which the kind of heart failure would otherwise add to the choice.
+        known = parameters()["conditions"]
+        plain = frozenset(c for c in conditions if c in known)
+        found = _choose_drug(
+            choice, drug_class, plain if drug_class == "acei_arb" else conditions, egfr_now
+        )
         if found is None:
             continue
         entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
@@ -1151,6 +1166,37 @@ def _advised(
             entry = replace(entry, drugref=None)
         return entry
     return None
+
+
+def _started_on_advice(record: PatientRecord, entry: MedicationEntry) -> PatientRecord:
+    """The record with a medicine started on a specialist's advice, and with what a later
+    acute kidney injury does to it.
+
+    The admission was drawn before the advice was followed, and withheld what the patient
+    took then. A medicine started since is withheld on the same day if its class is one a
+    hospital withholds ([admissions.acute_kidney_injury] `withhold`), and restarted by the
+    GP on the day the admission planned, like the rest. Nothing is drawn, and nothing before
+    the medicine's first day changes.
+    """
+    cfg = parameters()["admissions"]["acute_kidney_injury"]
+    entries = [entry]
+    admissions = list(record.admissions)
+    for i, a in enumerate(admissions):
+        struck = a.reason == "acute_kidney_injury" and entry.drug_class in cfg["withhold"]
+        if not struck or not entry.active_on(a.admitted):
+            continue
+        ceased = entry.drug_class in cfg["cease"]
+        entries = [
+            replace(entry, stopped=a.admitted, reason_stopped=CEASED if ceased else WITHHELD)
+        ]
+        day = a.restarted or a.restart_planned
+        if day is not None and not ceased:
+            # The same medicine again, with its own check of electrolytes after it.
+            entries.append(replace(entry, started=day))
+            admissions[i] = replace(a, restarted=day)
+        admissions[i] = replace(admissions[i], withheld=(*a.withheld, entry.drug_class))
+    both = sorted((*record.medications, *entries), key=lambda m: (m.started, m.drug))
+    return replace(record, medications=tuple(both), admissions=tuple(admissions))
 
 
 def _restart(record: PatientRecord) -> PatientRecord:
@@ -1685,8 +1731,8 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         entry = _advised(advice, first, letters[weighed], held, egfr_now, end)
         weighed += 1
         if entry:
-            both = sorted((*first.medications, entry), key=lambda m: (m.started, m.drug))
-            first = course(replace(record, medications=tuple(both)))
+            record = _started_on_advice(record, entry)
+            first = course(record)
     record = visits(
         stream(spec.seed, "visits", person.id),
         first,

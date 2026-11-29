@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from datetime import timedelta
+
 import pytest
 
 from synthetichealthdata.cohort import simulate
-from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord
+from synthetichealthdata.cohort.documents import Context
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, min_egfr, parameters
 
 SPEC = CohortSpec(seed=6, patients=2500)
@@ -29,6 +32,16 @@ def pairs() -> list[Pair]:
     ]
 
 
+def _is_restart(record: PatientRecord, m: MedicationEntry) -> bool:
+    return any(a.restarted == m.started for a in record.admissions)
+
+
+def _restarted(record: PatientRecord, m: MedicationEntry) -> bool:
+    """Whether a withheld medicine is in the record again, once, from the day of a restart."""
+    again = [x for x in record.medications if x.drug == m.drug and _is_restart(record, x)]
+    return len(again) == 1 and again[0].stopped is None
+
+
 def _letters(record: PatientRecord, specialty: str):  # type: ignore[no-untyped-def]
     return [
         d for d in record.documents if d.kind == "specialist_letter" and d.specialty == specialty
@@ -38,7 +51,9 @@ def _letters(record: PatientRecord, specialty: str):  # type: ignore[no-untyped-
 def test_a_gp_starts_what_the_specialist_advised(pairs: list[Pair]) -> None:
     cfg = parameters()["advice"]
     low, high = cfg["days"]
-    started = [(r, m) for r, _, new in pairs for m in new]
+    # A medicine a hospital withheld and the GP restarted is in the record twice: the entry
+    # that began on advice, and the one that begins on the day of the restart.
+    started = [(r, m) for r, _, new in pairs for m in new if not _is_restart(r, m)]
     assert len(started) > 25
     by_class = {m.drug_class for _, m in started}
     assert by_class <= set(cfg["endocrinology"]) | set(cfg["nephrology"])
@@ -52,11 +67,16 @@ def test_a_gp_starts_what_the_specialist_advised(pairs: list[Pair]) -> None:
             if d.kind == "specialist_letter" and d.specialty in ("Endocrinology", "Nephrology")
         ]
         assert any(low <= gap <= high + 3 for gap in gaps), (r.person.id, m.drug, gaps)
-        assert m.directions and m.pbs_code and m.stopped is None
+        assert m.directions and m.pbs_code
+        # It is stopped only by a hospital, in an acute kidney injury.
+        assert m.stopped is None or m.reason_stopped in (WITHHELD, CEASED)
         current = [x.drug_class for x in r.medications if x.stopped is None]
-        assert current.count(m.drug_class) == 1
-        # Never a class the patient had stopped.
-        assert not any(x.drug_class == m.drug_class and x.stopped for x in r.medications)
+        assert current.count(m.drug_class) == (1 if m.stopped is None else 0) or _restarted(r, m)
+        # Never a class the patient had stopped before.
+        assert not any(
+            x.drug_class == m.drug_class and x.stopped and x.stopped <= m.started
+            for x in r.medications
+        )
         assert not {"dpp4_inhibitor", "glp1_ra"} <= set(current)
         assert m.started < (r.person.death_date or SPEC.as_of)
     # The nephrologist's suggestion is acted on only where the letter made it.
@@ -172,9 +192,21 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
     cfg = parameters()["advice"]
     limits = parameters()["monitoring"]["albuminuria_a2"]
     low, high = parameters()["monitoring"]["after_start_days"]
-    started = [(r, m) for r, _, new in pairs for m in new if m.drug_class == "acei_arb"]
+    started = [
+        (r, m)
+        for r, _, new in pairs
+        for m in new
+        if m.drug_class == "acei_arb" and not _is_restart(r, m)
+    ]
     assert len(started) >= 5
     for r, m in started:
+        # An ACE inhibitor or ARB as the letter meant it: never sacubitril with valsartan,
+        # which is a cardiologist's to start.
+        assert "sacubitril" not in m.drug
+        # The potassium still allows it on the day it is started: the GP looks at the
+        # latest result, which may be later than the one the letter quotes.
+        latest = Context(r, m.started - timedelta(days=1)).results()["potassium"][0]
+        assert latest.value < parameters()["advice"]["acei_arb_potassium_below"], r.person.id
         [letter] = _letters(r, "Nephrology")
         assert any("Consider an ACE inhibitor or ARB" in x for x in letter.facts["recommendations"])
         potassium, uacr = _quoted(letter, "K"), _quoted(letter, "uACR")
@@ -187,7 +219,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
             if f"after starting {m.drug}" in e.reasons
             and low <= (e.collected.date() - m.started).days <= high + 3
         ]
-        ended = (r.person.death_date or SPEC.as_of) - m.started
+        ended = (m.stopped or r.person.death_date or SPEC.as_of) - m.started
         assert checks or ended.days <= high + 3, (r.person.id, m.drug)
     # Where the letter says to consider one and the results do not allow it, none is started.
     for r, _, new in pairs:
@@ -203,3 +235,38 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
             )
             if not allowed:
                 assert not any(m.drug_class == "acei_arb" for m in new), r.person.id
+
+
+def test_a_medicine_started_on_advice_is_withheld_in_a_later_kidney_injury() -> None:
+    """Found in review: the admission was drawn before the advice was followed, so the
+    hospital withheld what the patient took then and continued the ARB started since, with
+    a creatinine of 692. A medicine started on advice is withheld like any other of its
+    class, the summary says so, and the GP restarts it with the rest."""
+    cfg = parameters()["admissions"]["acute_kidney_injury"]
+    spec = CohortSpec(seed=4, patients=4000)
+    # SHD001620 of this cohort is the patient the review found.
+    record = draw_patient(spec, 1620)[0]
+    [a] = record.admissions
+    assert a.reason == "acute_kidney_injury"
+    irbesartan = [m for m in record.medications if m.drug == "irbesartan"]
+    assert irbesartan and irbesartan[0].started < a.admitted
+    assert irbesartan[0].stopped == a.admitted and irbesartan[0].reason_stopped == WITHHELD
+    assert "acei_arb" in a.withheld
+    summary = next(d for d in record.documents if d.kind == "discharge_summary")
+    assert "no changes to regular medicines" not in summary.text.lower()
+    assert not any(line.startswith("irbesartan") for line in summary.facts["medications"])
+    if a.restarted is not None:
+        assert [m.started for m in irbesartan[1:]] == [a.restarted]
+        assert irbesartan[-1].stopped is None
+    # And for every patient: nothing of a withheld class is taken through an injury.
+    seen = 0
+    for i in range(1, 2501):
+        r = draw_patient(SPEC, i)[0]
+        for a in r.admissions:
+            if a.reason != "acute_kidney_injury":
+                continue
+            for m in r.medications:
+                if m.drug_class in cfg["withhold"] and m.started < a.admitted:
+                    seen += 1
+                    assert m.stopped is not None and m.stopped <= a.admitted, (r.person.id, m.drug)
+    assert seen > 20

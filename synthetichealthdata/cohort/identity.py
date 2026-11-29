@@ -373,7 +373,14 @@ def misname(
         if _pick(way, rule["ways"]) == "repeated":
             said = (*reg.differences, "given: the only name repeated")
             return replace(reg, given=plain, differences=said)
-        said = (*reg.differences, "family: a placeholder", "given: the only name")
+        # The name has left the family name field, and what differed about it goes with
+        # it: a misspelling is now in the given name, and nothing is in capitals.
+        moved = tuple(
+            "given: " + d.removeprefix("family: ") if d.startswith("family: ") else d
+            for d in reg.differences
+            if d != "family: in capitals"
+        )
+        said = (*moved, "family: a placeholder", "given: the only name")
         return replace(reg, family=rule["family_placeholder"], given=plain, differences=said)
     # Two names that are the same word would look no different swapped.
     same = person.family.casefold() == person.given.casefold()

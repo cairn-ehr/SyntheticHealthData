@@ -428,7 +428,9 @@ later (`[advice]` in `cohort.toml`; knobs):
 - after the nephrologist's, an ACE inhibitor or ARB where the letter said to consider one
   "if albuminuric and potassium allows" and the results it quotes say both (a uACR in
   category A2 or above, and a potassium below 5.0 mmol/L: `acei_arb_potassium_below`, a
-  judgement); otherwise an SGLT2 inhibitor, where the letter suggested one. One medicine
+  judgement), and the latest potassium on the day it is started still does; otherwise an
+  SGLT2 inhibitor, where the letter suggested one. It is an ACE inhibitor or an ARB, never
+  sacubitril with valsartan. One medicine
   for a letter: where both are advised the ACE inhibitor or ARB comes first, as Kidney
   Health Australia puts it.
 
@@ -445,15 +447,18 @@ medicines already started, so a later letter is the one that record would have. 
 medicines started this way are part of the 2025 treatment shares, which the probabilities
 in `[treatment]` were refitted to reach with them, and the untreated HbA1c retuned. A class
 the patient stopped before is not tried again on advice, and the dose is drawn like any
-other: an ACE inhibitor started in advanced kidney disease is not started low.
+other: an ACE inhibitor started in advanced kidney disease is not started low. A medicine
+started on advice is withheld in a later acute kidney injury like any other of its class,
+and restarted with the rest (an independent review found the hospital continuing an ARB
+started this way through a creatinine of 692).
 
 This reaches many patients, because the letters do: a third of diabetic patients have an
 endocrinologist's letter in a three-year history (every patient whose HbA1c passes 64
 mmol/mol is referred, which is more than happens), so about a quarter of diabetic patients
-have a medicine started on advice, and one patient in eleven with chronic kidney disease an
-SGLT2 inhibitor. The ACE inhibitor or ARB reaches few: of 491 patients with chronic kidney
-disease (seed 5, 5,000 patients) 170 have a nephrologist's letter, 89 of those say to
-consider one, and 13 patients start it. For review: lower `followed`, or refer fewer
+have a medicine started on advice. Of 491 patients with chronic kidney disease (seed 5,
+5,000 patients) 170 have a nephrologist's letter; 29 start an SGLT2 inhibitor on it, one in
+seventeen (it was one in eleven before the ACE inhibitor or ARB came first), 89 letters say
+to consider an ACE inhibitor or ARB, and 13 patients start one. For review: lower `followed`, or refer fewer
 patients.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any

@@ -1903,7 +1903,8 @@ followed = { Endocrinology = 0.6, Nephrology = 0.4 }
 days = [14, 42]
 endocrinology = ["glp1_ra", "sglt2_inhibitor", "insulin"]
 nephrology = ["acei_arb", "sglt2_inhibitor"]
-# "Potassium allows": none is started at this level or above. A judgement: Kidney Health
+# "Potassium allows": none is started with the potassium the letter quotes, or the latest
+# on the day of starting, at this level or above. A judgement: Kidney Health
 # Australia advises caution above 5.5 mmol/L and no starting level; 5.0 is a common one.
 acei_arb_potassium_below = 5.0
 

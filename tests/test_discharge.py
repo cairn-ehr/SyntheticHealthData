@@ -236,8 +236,10 @@ def test_the_gp_sees_the_creatinine_of_a_decompensation_settle(large: list[Patie
     found = sum(v for v, _ in early) / len(early)
     expected = sum(e for _, e in early) / len(early)
     assert expected > 1.03
-    # Within the variation of a creatinine, and of the medicine started at discharge.
-    assert abs(found - expected) < 0.05
+    # Within the variation of a creatinine, and of the medicine started at discharge. The
+    # bound is half of the effect itself: with no effect the two differ by about 0.05, and
+    # a bound of 0.05 was found in review to pass without it.
+    assert abs(found - expected) < 0.025
     assert 0.95 < sum(late) / len(late) < 1.12
 
 

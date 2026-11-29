@@ -318,6 +318,11 @@ class Admission:
     after discharge start from the second. None for an admission that does not move it."""
     restarted: date | None = None
     """The day the GP restarted the withheld medicines, if they were restarted."""
+    restart_planned: date | None = None
+    """For an acute kidney injury: the day the GP would restart a withheld medicine, drawn
+    whether or not anything was withheld when the admission was drawn. A medicine started
+    on a specialist's advice before the admission is withheld too, and restarted on this
+    day, which then becomes `restarted`. None where the GP never restarts."""
 
 
 @dataclass(frozen=True)

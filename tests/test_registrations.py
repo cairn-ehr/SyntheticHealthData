@@ -597,3 +597,35 @@ def test_without_noise_every_document_carries_the_practices_record() -> None:
             if letter:
                 born = p.birth_date.strftime("%d/%m/%Y")
                 assert f": {p.given} {p.family}, DOB {born}\n" in d.text
+
+
+def test_a_name_moved_to_the_given_field_takes_what_differs_about_it_along() -> None:
+    """Found in review: a one-name person held as a given name beside a placeholder kept
+    "family: in capitals" and "family: misspelt", though the family field held only "-" and
+    the misspelling was in the given field."""
+    import random
+    from dataclasses import replace
+
+    from synthetichealthdata.cohort.identity import misname
+    from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, parameters
+
+    cfg = parameters()["identity"]
+    forced = {**cfg, "single_name": {**cfg["single_name"], "held_differently": 1.0,
+                                     "ways": {"as_given": 1.0}}}  # fmt: skip
+    person = replace(draw_patient(CohortSpec(seed=1, patients=5), 1)[0].person,
+                     family="Henry", given="", middle=None)  # fmt: skip
+    record = draw_patient(CohortSpec(seed=1, patients=5, identity_noise=1.0), 1)[0]
+    held = replace(
+        record.registrations[0],
+        family="HENJY",
+        given="",
+        differences=("family: in capitals", "family: misspelt", "ihi: not held"),
+    )
+    out = misname(random.Random(1), held, person, 1.0, forced)
+    assert (out.family, out.given) == (cfg["single_name"]["family_placeholder"], "Henjy")
+    assert out.differences == (
+        "given: misspelt",
+        "ihi: not held",
+        "family: a placeholder",
+        "given: the only name",
+    )
