@@ -129,7 +129,7 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 | `synthetichealthdata/data/` | The clinical parameters, as TOML. `cohort.toml` holds every clinical judgement in the generator, for review and editing. |
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
-| `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md) and the [reference data guide](docs/refdata.md). |
+| `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
 | `research_notes/Open issues, November 2026/` | The research behind the parameters added in November 2026, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
 | `SyntheticHealthData.py`, `synthetic_demographics.py`, `RandomData.py` and the other files at the top level | The older generator of free-text notes for named-entity recognition, written by a local model. It needs `uv sync --extra generate`. `seed_data/` and `address_book.db` belong to it. |
