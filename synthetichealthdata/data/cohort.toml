@@ -154,8 +154,17 @@ no_ihi_at_practice = 0.15
 birth_year_only = 0.002
 birth_default_day = 0.004
 default_days = ["01-01", "07-01", "06-30"]
+# Share of a person's registrations elsewhere (a laboratory's, an imaging practice's, a
+# clinic's, a hospital's, a second chart) that hold the family name and the given name in
+# each other's place. It is a real error of data entry, and commonest where the family name
+# is conventionally written first, which this cohort does not model: one rate for everyone.
+# A knob: no figure was looked for.
+names_swapped = 0.01
 
-# A laboratory's registration of the patient, against the practice's record.
+# A laboratory's registration of the patient, against the practice's record. The same rates
+# are used for the registration of every other holder that sends a document about the
+# patient (an imaging practice, a specialist clinic, a hospital): no figures for those were
+# looked for, and a hospital or a clinic that bills Medicare may well hold more than this.
 [identity.laboratory]
 # Share of laboratories that print the family name in capitals. A knob.
 uppercase_family = 0.7
@@ -207,6 +216,25 @@ family = "UNKNOWN"
 given = { female = "UNKNOWN FEMALE", male = "UNKNOWN MALE" }
 # The year of birth is a guess, wrong by up to this many years either way.
 year_out_by = 7
+
+# People with only one name (issue 19). The practice records the one name as the family name
+# and leaves the given name blank. That is how Medicare records it: "If the customer has
+# only one name: Key the name in the Family Name field, Check the Only Name Indicator
+# checkbox, Check to make sure other name fields are blank" (Services Australia, Operational
+# Blueprint 011-44110010, Change legal name on Medicare record, read 2026-11-29). The AIHW
+# METeOR guide for use of "Person-family name" says the same, as the maintainer's session
+# recalled it: METeOR could not be reached to check the wording, so that is to be confirmed.
+[identity.single_name]
+# Share of patients with one name. A knob: no Australian figure was looked for. Applied only
+# with identity noise, so a cohort without it is what it was.
+share = 0.003
+# Share of such a person's registrations elsewhere that hold the name some other way. A knob.
+held_differently = 0.3
+# The other ways, by weight: the name in both fields, or the name as the given name beside a
+# placeholder family name. Knobs.
+ways = { repeated = 0.5, as_given = 0.5 }
+# What a holder puts in a family name field it will not leave empty. It varies; a knob.
+family_placeholder = "-"
 
 # How a mistyped word goes wrong (the defaults of the Febrl data generator, which cites
 # studies of typing errors). "double" is two errors in one word.

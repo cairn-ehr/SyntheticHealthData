@@ -40,8 +40,9 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         default=0.0,
         help="0 (default): every message carries the practice's clean record of the patient. "
-        "1: laboratories hold their own registration of each patient, some people are "
-        "registered twice, some facts are missing, at the rates of [identity] in cohort.toml; "
+        "1: each laboratory, imaging practice, clinic and hospital holds its own registration "
+        "of a patient and sends under it, some people are registered twice, some facts are "
+        "missing, a few people have only one name, at the rates of [identity] in cohort.toml; "
         "the record says what differs. Other values scale the rates.",
     )
     p.add_argument(

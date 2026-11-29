@@ -74,9 +74,11 @@ What is modelled:
   several GPs placed by population, Aboriginal and Torres Strait Islander status,
   concession cards, gender, the name a person goes by, next of kin, and a few twins and
   same-name relatives.
-- **Identity noise, on request** (`--identity-noise 1`): each laboratory's own registration
-  of a patient in its messages, people registered twice, missing identifiers, dates of birth
-  known only to the year. The record says what differs from the truth.
+- **Identity noise, on request** (`--identity-noise 1`): every sender's own registration of
+  a patient in its messages (the laboratory's, the imaging practice's, the clinic's, the
+  hospital's), people registered twice, missing identifiers, names in the wrong order,
+  people with only one name, dates of birth known only to the year. The record says what
+  differs from the truth.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
   in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
   expected, a urine culture growing a multi-resistant organism, and requests to the GP

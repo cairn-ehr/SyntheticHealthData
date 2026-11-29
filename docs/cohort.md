@@ -23,7 +23,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
-| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
+| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents), and in `documents.jsonl` the registration its message was sent under (`registration`: its `n` among the patient's registrations in `context.jsonl`, or null; see Identity noise). |
 | `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
 | `cohort.sqlite` | The whole cohort in one SQLite file, written from the same records (see below). |
 
@@ -120,11 +120,32 @@ header on every message. `--identity-noise 1` turns on what real records have, a
 of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
 medicines and results are the same at any setting: only what is known and held about who
 they are changes. It is off by default because it changes what a message's PID carries, and
-ReportTriage has not been run against it.
+ReportTriage has not been run against it. One thing about the people themselves follows
+the setting: with noise, a few have only one name (below).
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
 Around it are **registrations**: the same person as another holder has them, each with a
 list of what differs (`differences`), so a matcher or a resolver can be scored.
+
+**Every message carries its sender's registration.** A holder sends under its own number,
+name, address and identifiers for the patient, and the row of what it sent says which
+registration that was (`collection.registration_n`, `document.registration_n`):
+
+| Message | Sent under |
+|---|---|
+| A collection's results; a histology report; a urine culture | The laboratory's registration that was current on the day of collection |
+| An imaging report | The imaging practice's registration (kind `imaging`). An echocardiogram is reported by the heart clinic, and is sent under the clinic's |
+| A specialist's letter | The clinic's registration (kind `clinic`): one for each clinic the patient attended |
+| A discharge summary | The hospital's registration (kind `hospital`). A patient who arrived unidentified has two at the hospital: the placeholder, which ends on the day they were identified, and this one, which begins on it |
+| A progress note | None: it is written in the practice, and is not a message |
+
+A letter and a discharge summary are printed from the sender's system, so their heading
+("Re: …, DOB …", "Patient: …, DOB …") and the name the writer calls the patient by are the
+sender's registration too, and agree with the PID. A date of birth the sender knows only
+to the year is written as the year. The rest of a document's text, and its facts, are the
+practice's truth; the one other thing the noise adds is a discharge summary's account of a
+patient who arrived unidentified (below). An imaging, histology or culture report has no
+heading: the patient is named in the PID only.
 
 | What | At noise 1 | Evidence |
 |---|---|---|
@@ -133,6 +154,9 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 | Where it differs from the practice | Given name 5.4% (a short form for some), family name 1.2% (for a woman usually a former name), date of birth 0.7%, sex 0.02%, a former address 12–45% by age | Agreement between records of one person in linked New South Wales and Western Australian hospital data (Randall et al., *BMC Med Inform Decis Mak* 2013; Brown et al. 2017); 15% of Australians move in a year (ABS). |
 | A second registration at the laboratory | 5% of patients: from some day on, their results arrive under a new number, with fields changed | United States hospital indexes hold 8–12% duplicates; no Australian figure was found. A knob. |
 | A second chart at the practice | 5% of patients: a registration of kind `duplicate`, with nothing in it | As above. |
+| An imaging practice's, a clinic's and a hospital's registration | One for each that sent something about the patient, and a hospital's for every patient it admitted, each with the holder's own number. It holds and differs as a laboratory's does, at the same rates. An imaging practice's or a clinic's begins (`valid_from`) on the day of its first message | Knobs: the laboratory's rates, as no figures for the other holders were looked for. A clinic or a hospital that bills Medicare may hold more identifiers than this. |
+| Family and given name in each other's place | 1% of registrations of every kind but `unidentified`: `differences` has "name order: family and given names in each other's place" | A knob. It is commonest where the family name is conventionally written first, which the cohort does not model. |
+| A person with only one name | 0.3% of patients, and only with noise. The practice records the name as the family name and leaves `given` empty (`""`, never null). 30% of their registrations elsewhere hold it another way: in both fields ("given: the only name repeated"), or as the given name beside a placeholder family name `-` ("family: a placeholder", "given: the only name"). PID-5 of a person held under one name is that name alone | The convention is Medicare's: "Key the name in the Family Name field … make sure other name fields are blank" (Services Australia, Operational Blueprint 011-44110010). The AIHW METeOR guide for use of "Person—family name" is recalled as saying the same and was not checked. Every share is a knob. |
 | Which fields differ in a duplicate | Middle name 58%, an identifier 53% (mistyped, an expired card, or none), family name 24%, given name 23%, date of birth 6%, sex 6% | Just et al., *Perspect Health Inf Manag* 2016, confirmed duplicates in a United States index. |
 | Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
 | No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
@@ -142,10 +166,23 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 The discharge summary of such an admission says how the hospital first held the patient
 ("registered as UNKNOWN, UNKNOWN MALE (hospital number …); identified on …, and the records
 were merged"), and its facts have `admission.arrived_as`. No message is sent under the
-placeholder: the hospital's own results are not in the feed.
+placeholder: the hospital's own results are not in the feed. The summary itself is written
+after the patient was identified, and is sent under the hospital's own registration.
 
-Not done: a name in a different order; single-name people; identity noise in imaging
-reports, histology, cultures and letters, which carry the practice's record.
+A person with one name has no middle name, no twin or same-name relative in the cohort, and
+a next of kin who does not share the name. Their one name is the given name the same seed
+gives them without noise.
+
+Each of these registrations is drawn from a random stream of its own, named by its holder.
+Adding them changed nothing else of a cohort with noise: the patients, the laboratory's
+registrations, the second charts and the placeholders are what they were, in the same
+places (`n`), apart from the registrations that now hold the names swapped and the people
+who now have one name. The new registrations follow the old ones.
+
+Not done: a rate of swapped names that follows where a name comes from; a third way a
+one-name person is held, with a word such as ONLYNAME in the given name field, which some
+claiming software is said to ask for (not checked); different rates for what a hospital or a
+clinic holds.
 
 ### `cohort.sqlite`
 
@@ -181,8 +218,8 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
-| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate` or `unidentified`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate`, `unidentified`, `imaging`, `clinic` or `hospital`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given` (empty for a person held under one name), `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
@@ -191,7 +228,7 @@ codes only. There are no priority bands.
 | `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
-| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |

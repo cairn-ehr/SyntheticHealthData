@@ -21,6 +21,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.documents import _day, _moment, _person, _planted_facts
 from synthetichealthdata.cohort.findings import plant
+from synthetichealthdata.cohort.identity import IMAGING
 from synthetichealthdata.cohort.model import Clinician, Document, PatientRecord
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -75,7 +76,7 @@ def _imaging(
     lines: list[str],
     facts: dict[str, Any],
 ) -> Document:
-    radiologist = _person(rng, f"Synthetic Imaging {record.person.state}")
+    radiologist = _person(rng, IMAGING.format(state=record.person.state))
     text = "\n".join(
         [*lines, f"Reported by Dr {radiologist.given} {radiologist.family}, radiologist."]
     )

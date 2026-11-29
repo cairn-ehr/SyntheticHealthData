@@ -25,7 +25,9 @@ from synthetichealthdata.cohort.documents import (
     _listed,
     _moment,
     _person,
+    patient_named,
 )
+from synthetichealthdata.cohort.identity import HOSPITAL
 from synthetichealthdata.cohort.model import CEASED, Admission, Document
 
 DIAGNOSES = {
@@ -57,7 +59,7 @@ def discharge_summary(
 
     record, a = ctx.record, admission
     p = record.person
-    hospital = f"Synthetic General Hospital {p.state}"
+    hospital = HOSPITAL.format(state=p.state)
     unit = UNITS[a.reason]
     rmo, consultant = _person(rng, hospital), _person(rng, hospital)
     stay = (a.discharged - a.admitted).days
@@ -276,7 +278,7 @@ def discharge_summary(
         [
             f"{hospital.upper()}",
             "DISCHARGE SUMMARY",
-            f"Patient: {p.given} {p.family}, DOB {_day(p.birth_date)}",
+            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
             f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
             f"Length of stay: {stay} days",
             f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",

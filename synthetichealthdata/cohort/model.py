@@ -29,7 +29,11 @@ class Person:
     id: str
     """The cohort's own patient number, also sent as the laboratory's MRN."""
     family: str
+    """The family name; for a person with only one name, that name."""
     given: str
+    """The given name. Empty for a person with only one name: the name is then recorded as
+    the family name and this is left blank, as Medicare records it (see [identity.single_name]
+    in cohort.toml)."""
     sex: str
     """"female" or "male"."""
     birth_date: date
@@ -83,12 +87,14 @@ class Person:
 
 @dataclass(frozen=True)
 class Registration:
-    """The same person as someone else holds them: a laboratory, or a second chart at the
-    practice. `differences` names what differs from the practice's record, which is the truth."""
+    """The same person as someone else holds them: a laboratory, an imaging practice, a
+    specialist clinic or a hospital, or a second chart at the practice. `differences` names
+    what differs from the practice's record, which is the truth."""
 
     kind: str
-    """laboratory, duplicate, or unidentified: how a hospital registered a patient who
-    arrived unable to say who they were, until they were identified."""
+    """laboratory, imaging, clinic or hospital: the holder's own registration, which its
+    messages carry. duplicate: a second chart at the practice. unidentified: how a hospital
+    registered a patient who arrived unable to say who they were, until they were identified."""
     holder: str
     """The organisation whose registration it is."""
     id: str
@@ -106,8 +112,10 @@ class Registration:
     state: str
     postcode: str
     valid_from: date | None = None
-    """For a laboratory's registration, the day its messages begin to carry it; for an
-    unidentified patient's, the day of admission."""
+    """For a laboratory's, an imaging practice's or a clinic's registration, the day its
+    messages begin to carry it; for a hospital's, the day of admission, or the day the
+    patient was identified if they arrived unidentified; for an unidentified patient's, the
+    day of admission."""
     valid_to: date | None = None
     """The day the holder replaced it with the person's own record: for an unidentified
     patient's registration, the day they were identified."""
@@ -285,6 +293,10 @@ class Document:
     rewritten version and for labelling. Includes any incidental finding planted in it."""
     recipient: Clinician | None = None
     specialty: str | None = None
+    registration: int | None = None
+    """Which of the patient's registrations the sender sent this under (its place in
+    PatientRecord.registrations), or None for the practice's own record: a progress note
+    always, and every document of a cohort without identity noise."""
 
 
 @dataclass(frozen=True)
