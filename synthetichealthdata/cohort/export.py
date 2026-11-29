@@ -226,6 +226,7 @@ def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
         "provenance": "synthetic",
         "id": d.id,
         "patient_id": record.person.id,
+        "registration": None if d.registration is None else d.registration + 1,
         "kind": d.kind,
         "specialty": d.specialty,
         "written": d.written.isoformat(),

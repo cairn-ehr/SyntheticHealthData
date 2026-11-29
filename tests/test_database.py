@@ -253,6 +253,7 @@ def test_the_text_files_are_what_the_database_gives(written) -> None:  # type: i
             "provenance": "synthetic",
             "id": d["id"],
             "patient_id": d["patient_id"],
+            "registration": d["registration_n"],
             "kind": d["kind"],
             "specialty": d["specialty"],
             "written": d["written"],

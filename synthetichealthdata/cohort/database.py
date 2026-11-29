@@ -208,6 +208,7 @@ CREATE TABLE result (
 CREATE TABLE document (
     id TEXT PRIMARY KEY,
     patient_id TEXT NOT NULL REFERENCES patient (id),
+    registration_n INTEGER,
     kind TEXT NOT NULL,
     specialty TEXT,
     written TEXT NOT NULL,
@@ -490,8 +491,9 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
                     )  # fmt: skip
         for d in r.documents:
             db.execute(
-                "INSERT INTO document VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-                (d.id, p.id, d.kind, d.specialty, d.written.isoformat(), clinician(d.author),
+                "INSERT INTO document VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (d.id, p.id, None if d.registration is None else d.registration + 1, d.kind,
+                 d.specialty, d.written.isoformat(), clinician(d.author),
                  clinician(d.recipient) if d.recipient else None, d.title, d.text,
                  _json(d.facts)),
             )  # fmt: skip

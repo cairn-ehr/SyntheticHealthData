@@ -23,7 +23,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
-| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
+| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents), and in `documents.jsonl` the registration its message was sent under (`registration`: its `n` among the patient's registrations in `context.jsonl`, or null; see Identity noise). |
 | `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
 | `cohort.sqlite` | The whole cohort in one SQLite file, written from the same records (see below). |
 
@@ -127,7 +127,8 @@ Around it are **registrations**: the same person as another holder has them, eac
 list of what differs (`differences`), so a matcher or a resolver can be scored.
 
 **Every message carries its sender's registration.** A holder sends under its own number,
-name, address and identifiers for the patient:
+name, address and identifiers for the patient, and the row of what it sent says which
+registration that was (`collection.registration_n`, `document.registration_n`):
 
 | Message | Sent under |
 |---|---|
@@ -226,7 +227,7 @@ codes only. There are no priority bands.
 | `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
-| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |

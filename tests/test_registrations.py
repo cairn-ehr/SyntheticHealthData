@@ -549,6 +549,40 @@ def test_the_manifest_counts_every_kind_of_registration(tmp_path: Path) -> None:
     assert manifest["registrations"] == dict.fromkeys(KINDS, 0)
 
 
+def test_the_database_says_which_registration_each_document_was_sent_under(
+    tmp_path: Path,
+) -> None:
+    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0)
+    write_cohort(draw_cohort(spec), spec, tmp_path, letters_hl7=True)
+    db = sqlite3.connect(f"file:{tmp_path / 'cohort.sqlite'}?mode=ro", uri=True)
+    for table in ("message", "letter_message"):
+        rows = db.execute(
+            "SELECT d.id, d.patient_id, g.person_id, g.id, g.hl7, m.hl7 FROM document d "
+            "JOIN registration g ON g.patient_id = d.patient_id AND g.n = d.registration_n "
+            f"JOIN {table} m ON m.document_id = d.id"
+        ).fetchall()
+        sent = db.execute(f"SELECT count(*) FROM {table} WHERE document_id IS NOT NULL")
+        assert len(rows) == sent.fetchone()[0] > 20
+        for _, patient_id, person_id, number, hl7, message in rows:
+            assert person_id == patient_id
+            pid = _pid_of(message.decode("ascii"))
+            assert pid[3].startswith(f"{number}^^^{hl7}") and patient_id not in pid[3]
+    notes = db.execute(
+        "SELECT count(*), count(registration_n) FROM document WHERE kind = 'progress_note'"
+    ).fetchone()
+    assert notes[0] > 0 and notes[1] == 0
+    documents = [
+        json.loads(line) for line in (tmp_path / "documents.jsonl").read_text().splitlines()
+    ]
+    in_db = dict(db.execute("SELECT id, registration_n FROM document"))
+    assert {d["id"]: d["registration"] for d in documents} == in_db
+    # Without noise the column is there, and empty.
+    clean = CohortSpec(seed=4, patients=20)
+    write_cohort(draw_cohort(clean), clean, tmp_path / "clean")
+    db = sqlite3.connect(f"file:{tmp_path / 'clean' / 'cohort.sqlite'}?mode=ro", uri=True)
+    assert db.execute("SELECT count(*), count(registration_n) FROM document").fetchone()[1] == 0
+
+
 def test_without_noise_every_document_carries_the_practices_record() -> None:
     for r in draw_cohort(CohortSpec(seed=4, patients=400)):
         p = r.person
