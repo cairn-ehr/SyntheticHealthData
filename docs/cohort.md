@@ -432,8 +432,22 @@ document records which happened. Codes never pass through the model.
 
   Most of the cohort has at least one condition, like the patients a practice sees: 80% by
   default are drawn until they have one, and some of the rest have one by chance (about 92%
-  in all, 1.8 conditions each). Every condition's onset is before the history begins. CKD
-  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis. The
+  in all, 1.8 conditions each). CKD
+  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+
+  A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
+  back as the patient was an adult. Eleven conditions may then begin during the history
+  (`may_begin_in_history` in `cohort.toml`): hypertension, dyslipidaemia, asthma, COPD,
+  osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
+  osteoporosis. About an eighth of them do in a three-year history. That fits hypertension:
+  AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2% of adults against
+  a quarter who have it, a mean duration of about 12 years. For the others no incidence was
+  looked up. Such a condition is in the record from its onset: the problem list of a
+  document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's
+  conditions in `collection_condition` all follow the date. Type 2 diabetes, chronic kidney
+  disease, atrial fibrillation, heart failure and ischaemic heart disease still predate the
+  history: their tests, staging and letters run from its first day, and nothing yet
+  describes the event a diagnosis begins with. The
   concept keys of the further conditions and of their medicine classes are this project's
   own: ReportTriage's terminology could not be read when they were added, and may not know
   them.
@@ -997,7 +1011,10 @@ ReportTriage repository):
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,
   and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
   `feed.hl7`).
-- **Conditions never develop during the history**, and a medicine's dose never changes. A
+- **Five conditions never develop during the history** (diabetes, chronic kidney disease,
+  atrial fibrillation, heart failure and ischaemic heart disease), no condition resolves,
+  and a new diagnosis has no consultation or note of its own: it is a date in the record.
+  A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine

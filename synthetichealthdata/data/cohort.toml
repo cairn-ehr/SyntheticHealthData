@@ -21,6 +21,29 @@
 age_bands = [18, 45, 65, 75, 120]
 # Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
 
+# Conditions that may begin during the history (issue 20). A condition's onset is drawn
+# evenly over up to 25 years before the cohort's date, as far back as the patient was an
+# adult. For the others it is then pushed back before the history begins, because their
+# tests and letters run from its first day (HbA1c in diabetes, the staging of kidney
+# disease, the echocardiogram of heart failure); ischaemic heart disease would need the
+# event it began with. For these it is left where it falls, so about an eighth of them
+# begin during a three-year history, and their medicines start after they do. Hypertension
+# fits: 2.2% of adults a year are newly hypertensive against a quarter who are (AusDiab,
+# 1999 to 2012: 29 per 1,000 person-years at risk), a mean duration of about 12 years.
+may_begin_in_history = [
+    "hypertension",
+    "dyslipidaemia",
+    "asthma",
+    "copd",
+    "osteoarthritis",
+    "chronic_back_pain",
+    "depression",
+    "anxiety",
+    "gord",
+    "hypothyroidism",
+    "osteoporosis",
+]
+
 # Who the patients are. The cohort is the adults on a practice's books: each person once,
 # however often they attend.
 [population]

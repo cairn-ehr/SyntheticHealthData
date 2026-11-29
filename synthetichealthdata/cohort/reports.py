@@ -415,9 +415,12 @@ def further_reports(
         ("osteoarthritis", "knee_xray_with_osteoarthritis", knee_xray),
         ("chronic_back_pain", "ct_lumbar_with_back_pain", ct_lumbar_spine),
     )
+    onset = {c.concept: c.onset for c in record.conditions}
     for concept, share, render in studies:
         wanted, scanned = rng.random(), some_day()
-        if record.has(concept) and wanted < cfg[share] and scanned is not None:
+        # Not before the condition it is for was diagnosed.
+        known = scanned is not None and concept in onset and onset[concept] <= scanned
+        if known and wanted < cfg[share] and scanned is not None:
             out.append(render(record, rng, zone, scanned, number("imaging")))
     # A skin excision or a urine culture in any year of the history.
     sex = record.person.sex

@@ -149,7 +149,11 @@ def test_free_t4_is_reported_only_with_thyroid_disease_or_an_abnormal_tsh(drawn)
                     continue
                 found = {x.analyte: x for x in p.results}
                 assert "tsh" in found
-                expected = r.has("hypothyroidism") or found["tsh"].flag != "N"
+                known = any(
+                    c.concept == "hypothyroidism" and c.onset <= e.collected.date()
+                    for c in r.conditions
+                )
+                expected = known or found["tsh"].flag != "N"
                 assert ("ft4" in found) == expected, r.person.id
                 with_ft4 += "ft4" in found
                 without += "ft4" not in found

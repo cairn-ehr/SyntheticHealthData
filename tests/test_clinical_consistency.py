@@ -42,15 +42,55 @@ def _latest(record: PatientRecord, analyte: str) -> float | None:
     return values[-1] if values else None
 
 
-def test_every_condition_predates_the_history(drawn) -> None:  # type: ignore[no-untyped-def]
+def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Issue 20: conditions never developed during the history. Those with no tests or
+    letters of their own now may; the rest still predate it."""
+    may = set(parameters()["may_begin_in_history"])
+    assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
     dialysis = 0
+    began: list[bool] = []
     for r, _ in drawn:
         onset = {c.concept: c.onset for c in r.conditions}
-        assert all(day < START for day in onset.values()), r.person.id
+        end = r.person.death_date or SPEC.as_of
+        for concept, day in onset.items():
+            assert day < end, r.person.id
+            if concept in may:
+                began.append(day >= START)
+            else:
+                assert day < START, (r.person.id, concept)
         if "haemodialysis" in onset:
             dialysis += 1
             assert onset["ckd"] <= onset["esrf"] <= onset["haemodialysis"]
     assert dialysis
+    # Onsets spread over up to 25 adult years: about an eighth fall in a three-year history,
+    # more among the young, whose adult years are few.
+    assert 0.10 < sum(began) / len(began) < 0.25
+
+
+def test_medicines_reports_and_plans_follow_the_diagnosis(drawn) -> None:  # type: ignore[no-untyped-def]
+    from synthetichealthdata.cohort.simulate import _treated_for
+
+    late = 0
+    for r, _ in drawn:
+        onset = {c.concept: c.onset for c in r.conditions}
+        for m in r.medications:
+            days = [onset[c] for c in _treated_for().get(m.drug_class, ()) if c in onset]
+            if days:
+                assert m.started >= min(days), (r.person.id, m.drug)
+                late += min(days) >= START
+        for d in r.documents:
+            day = d.written.date()
+            if d.title.startswith("X-ray"):
+                assert onset["osteoarthritis"] <= day
+            if d.title == "CT lumbar spine":
+                assert onset["chronic_back_pain"] <= day
+            if d.kind == "progress_note":
+                for concept, opening in (("depression", "Depression:"), ("gord", "Reflux:")):
+                    known = concept in onset and onset[concept] <= day
+                    assert (f" - {opening}" in d.text) == known, r.person.id
+                known = "hypertension" in onset and onset["hypertension"] <= day
+                assert (" - Hypertension: BP " in d.text) == known
+    assert late > 50
 
 
 def test_nothing_is_dated_before_the_diagnosis_it_is_about(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -136,8 +176,10 @@ def test_a_care_plan_item_is_claimed_only_with_a_chronic_condition(drawn) -> Non
             if d.kind != "progress_note":
                 continue
             titles.add(d.title)
-            assert ("MBS item" in d.text) == bool(r.conditions), d.id
-            assert (d.title == "Results review") == (not r.conditions)
+            # A condition counts from the day it was diagnosed.
+            held = [c for c in r.conditions if c.onset <= d.written.date()]
+            assert ("MBS item" in d.text) == bool(held), d.id
+            assert (d.title == "Results review") == (not held)
             if "no CKD recorded" in d.text:
                 assert not r.has("ckd")
             if "CKD G" in d.text:

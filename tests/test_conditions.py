@@ -196,14 +196,15 @@ def test_the_note_has_a_plan_for_each_condition_naming_its_medicines(drawn) -> N
             continue
         day = note.written.date()
         taking = {m.drug_class: m.drug for m in r.taking(day)}
+        held = {c.concept for c in r.conditions if c.onset <= day}
         for concept, opening in openings.items():
-            if not r.has(concept):
+            if concept not in held:
                 assert opening not in note.text
                 continue
             [line] = [x for x in note.facts["plan"] if x.startswith(opening)]
             assert f" - {line}" in note.text
             seen[concept] += 1
-        if r.has("gord"):
+        if "gord" in held:
             [line] = [x for x in note.facts["plan"] if x.startswith("Reflux:")]
             ending = (
                 f"continue {taking['ppi']}." if "ppi" in taking else "no regular medicine for it."

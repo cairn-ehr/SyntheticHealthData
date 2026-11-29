@@ -597,6 +597,8 @@ def _medicines(
         drug, pbs_code = found
         if rng.random() < p["prescribing"]["recent_start"]:
             started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
+            # Not before the condition it is for was diagnosed.
+            started = max(started, min(earliest, as_of - timedelta(days=7)))
         else:
             span = max(1, (as_of - earliest).days - 30)
             started = earliest + timedelta(days=rng.randint(0, span))
@@ -985,6 +987,40 @@ def _admit(
     )
 
 
+@cache
+def _treated_for() -> dict[str, frozenset[str]]:
+    """For each class, the conditions it is drawn for ([treatment] and [treatment_regimen])."""
+    p = parameters()
+    found: dict[str, set[str]] = {}
+    for condition, classes in p["treatment"].items():
+        for drug_class in classes:
+            found.setdefault(drug_class, set()).add(condition)
+    for group, regimen in p.get("treatment_regimen", {}).items():
+        for drug_class in regimen:
+            found.setdefault(drug_class, set()).update(p["treatment_groups"][group]["with"])
+    return {drug_class: frozenset(conditions) for drug_class, conditions in found.items()}
+
+
+def _not_before_diagnosis(record: PatientRecord) -> PatientRecord:
+    """No medicine begins before the first of the conditions it treats was diagnosed.
+
+    An earlier medicine of a class (one that was stopped or changed for another) is dated
+    back from the current one, and could fall before a condition that began during the
+    history: it is moved to the day of the diagnosis, or dropped if it had ended by then.
+    Nothing is drawn.
+    """
+    onset = {c.concept: c.onset for c in record.conditions}
+    kept = []
+    for m in record.medications:
+        days = [onset[c] for c in _treated_for().get(m.drug_class, ()) if c in onset]
+        first = min(days) if days else m.started
+        if m.started >= first:
+            kept.append(m)
+        elif m.stopped is None or m.stopped > first + timedelta(days=30):
+            kept.append(replace(m, started=first))
+    return replace(record, medications=tuple(sorted(kept, key=lambda m: (m.started, m.drug))))
+
+
 def _restart(record: PatientRecord) -> PatientRecord:
     """Restart the medicines a hospital withheld, on the day the admission gives.
 
@@ -1130,12 +1166,12 @@ def _request(
     routine = sorted(d for d, (_, reasons) in planned.items() if "routine monitoring" in reasons)
     age = record.person.age_on(history_start)
     band, sex = _band(age), record.person.sex
-    held = {c.concept for c in record.conditions}
     year = 0
     while history_start + timedelta(days=365 * year) < as_of:
         start = history_start + timedelta(days=365 * year)
         window = [d for d in routine if start <= d < start + timedelta(days=365)]
         taking = {m.drug_class for m in record.taking(window[0])} if window else set()
+        held = {c.concept for c in record.conditions if window and c.onset <= window[0]}
         for panel in REQUESTED:
             rule = cfg[panel]
             p = float(rule[sex][band])
@@ -1228,11 +1264,20 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     for concept, present in has.items():
         if not present:
             continue
-        # Every condition predates the history. Its tests, physiology and documents run from
-        # the history's first day, so an onset inside the history would leave collections
-        # ("diabetes review") and letters dated before the diagnosis they are about.
+        # Most conditions predate the history. Their tests, physiology and documents run
+        # from the history's first day, so an onset inside the history would leave
+        # collections ("diabetes review") and letters dated before the diagnosis they are
+        # about. Those in `may_begin_in_history` have no such tests: the same draw is spread
+        # over the whole of the patient's adult years, up to 25, so some begin during the
+        # history. One that would begin after the patient died begins before the history.
         longest = min(25.0, max(1.0, age - 18))
-        years_before = spec.history_years + rng.uniform(0.1, max(1.0, longest - spec.history_years))
+        room = max(1.0, longest - spec.history_years)
+        drawn = rng.uniform(0.1, room)
+        years_before = spec.history_years + drawn
+        if concept in parameters()["may_begin_in_history"]:
+            anywhere = 0.1 + (drawn - 0.1) / (room - 0.1) * (longest - 0.1)
+            if spec.as_of - timedelta(days=round(anywhere * 365.25)) < end - timedelta(days=60):
+                years_before = anywhere
         onsets[concept] = spec.as_of - timedelta(days=round(years_before * 365.25))
     if "haemodialysis" in onsets:
         # Kidney disease, then kidney failure, then dialysis: never the other way round.
@@ -1322,6 +1367,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         _past_entry,
         end,
     )
+    record = _not_before_diagnosis(record)
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )

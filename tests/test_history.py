@@ -163,7 +163,7 @@ def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort)
                     for x in r.medications
                     if x is not m
                 )
-    assert seen > 150
+    assert seen > 120
 
 
 def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> None:  # type: ignore[no-untyped-def]
