@@ -371,22 +371,36 @@ later (`[advice]` in `cohort.toml`; knobs):
 - after the endocrinologist's letter, the first of a GLP-1 receptor agonist, an SGLT2
   inhibitor and insulin that the patient does not take and may take (no GLP-1 receptor
   agonist with a DPP-4 inhibitor, nothing below its eGFR limit);
-- after the nephrologist's, an SGLT2 inhibitor, where the letter suggested one.
+- after the nephrologist's, an ACE inhibitor or ARB where the letter said to consider one
+  "if albuminuric and potassium allows" and the results it quotes say both (a uACR in
+  category A2 or above, and a potassium below 5.0 mmol/L: `acei_arb_potassium_below`, a
+  judgement); otherwise an SGLT2 inhibitor, where the letter suggested one. One medicine
+  for a letter: where both are advised the ACE inhibitor or ARB comes first, as Kidney
+  Health Australia puts it.
 
 The medicine is in the record from that day, with a strength and directions, so the results
-after it follow it (HbA1c falls on a GLP-1 receptor agonist), and so do later notes and
-medicine lists. Everything before its first day is exactly as it would have been: these
-classes add no collection, so the history is drawn again from the same streams and only
+after it follow it (HbA1c falls on a GLP-1 receptor agonist, potassium rises on an ACE
+inhibitor), and so do later notes and medicine lists. Everything before its first day is
+exactly as it would have been: the history is drawn again from the same streams and only
 what comes after differs. A test holds that, for the letter itself and every earlier
-result. The medicines started this way are part of the 2025 treatment shares, which the
-probabilities in `[treatment]` were refitted to reach with them, and the untreated HbA1c
-retuned. A class the patient stopped before is not tried again on advice.
+result. An ACE inhibitor or ARB brings the check of electrolytes that follows any start,
+7 to 14 days later ("after starting perindopril"): it is the one collection advice adds, on
+a day and from a stream of its own, so every other collection keeps its day, time and
+panels. Letters are weighed oldest first, each on the history as it stands with the
+medicines already started, so a later letter is the one that record would have. The
+medicines started this way are part of the 2025 treatment shares, which the probabilities
+in `[treatment]` were refitted to reach with them, and the untreated HbA1c retuned. A class
+the patient stopped before is not tried again on advice, and the dose is drawn like any
+other: an ACE inhibitor started in advanced kidney disease is not started low.
 
 This reaches many patients, because the letters do: a third of diabetic patients have an
 endocrinologist's letter in a three-year history (every patient whose HbA1c passes 64
 mmol/mol is referred, which is more than happens), so about a quarter of diabetic patients
 have a medicine started on advice, and one patient in eleven with chronic kidney disease an
-SGLT2 inhibitor. For review: lower `followed`, or refer fewer patients.
+SGLT2 inhibitor. The ACE inhibitor or ARB reaches few: of 491 patients with chronic kidney
+disease (seed 5, 5,000 patients) 170 have a nephrologist's letter, 89 of those say to
+consider one, and 13 patients start it. For review: lower `followed`, or refer fewer
+patients.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -1035,11 +1049,11 @@ ReportTriage repository):
   the record, dated the day of admission or of discharge at the hour the summary was
   written, because the summary gives no times; they are not in the feed.
 - **Only some of a specialist's advice is followed.** A GP starts a glucose-lowering
-  medicine after the endocrinologist's letter and an SGLT2 inhibitor after the
-  nephrologist's (see Documents). The nephrologist's advice to consider an ACE inhibitor or
-  ARB is not acted on, because starting one adds a collection; nor is the cardiologist's to
-  up-titrate, because a dose never changes. No medicine is stopped on advice, and no letter
-  answers the GP's action.
+  medicine after the endocrinologist's letter, and an ACE inhibitor or ARB or an SGLT2
+  inhibitor after the nephrologist's (see Documents). The cardiologist's advice to
+  up-titrate is not acted on, because a dose never changes. No medicine is stopped on
+  advice, no letter answers the GP's action, and a potassium that rises on the new ACE
+  inhibitor prompts nothing.
 - **The further conditions have little beyond the record and the progress note.** They have
   their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
   X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no

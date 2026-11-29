@@ -157,6 +157,12 @@ class MedicationEntry:
     """How it is taken, such as "daily" or "twice daily with meals"."""
     reason_stopped: str | None = None
     """Why a stopped medicine was stopped, in a few words, where the record says."""
+    check_after: int | None = None
+    """Days after its start that electrolytes are checked, where the medicine brings the
+    number with it: one started on a specialist's advice, whose check must not take a draw
+    from the stream of the tests before it. None for every other medicine: the tests'
+    stream draws the day. It is how the record was drawn, not a fact of the record, and is
+    not written anywhere."""
 
     @property
     def line(self) -> str:

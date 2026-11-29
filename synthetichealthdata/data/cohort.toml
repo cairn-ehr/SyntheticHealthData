@@ -1859,15 +1859,25 @@ comment = "Multi-resistant organism. Nitrofurantoin is the only oral agent teste
 #   `endocrinology` the patient does not take and may take (not a GLP-1 receptor agonist
 #   with a DPP-4 inhibitor, and nothing below its eGFR limit).
 # - The nephrologist suggests an SGLT2 inhibitor where the patient takes none and the eGFR
-#   allows one.
+#   allows one, and writes "consider an ACE inhibitor or ARB if albuminuric and potassium
+#   allows" where the patient takes neither. The GP reads the two conditions off the results
+#   the letter quotes: a uACR in category A2 or above ([monitoring] albuminuria_a2) and a
+#   potassium below `acei_arb_potassium_below`. Where a letter advises both, the ACE
+#   inhibitor or ARB is started and the SGLT2 inhibitor is not: one medicine for a letter,
+#   and Kidney Health Australia puts the ACE inhibitor or ARB first (CKD Management in
+#   Primary Care, 5th edition, 2024).
 # The medicines so started are part of the shares in [treatment_targets], which [treatment]
-# was refitted to reach with them. Advice to consider an ACE inhibitor or ARB is not acted
-# on: starting one adds a collection, which would change the results the letter rests on.
+# was refitted to reach with them. Starting an ACE inhibitor or ARB adds a check of
+# electrolytes one to two weeks later; its day is drawn with the medicine, so that the
+# results the letter rests on are the same whether or not the advice is followed.
 [advice]
 followed = { Endocrinology = 0.6, Nephrology = 0.4 }
 days = [14, 42]
 endocrinology = ["glp1_ra", "sglt2_inhibitor", "insulin"]
-nephrology = ["sglt2_inhibitor"]
+nephrology = ["acei_arb", "sglt2_inhibitor"]
+# "Potassium allows": none is started at this level or above. A judgement: Kidney Health
+# Australia advises caution above 5.5 mmol/L and no starting level; 5.0 is a common one.
+acei_arb_potassium_below = 5.0
 
 # Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
 # Rates are per patient-year among those eligible; lengths of stay are in days. All values

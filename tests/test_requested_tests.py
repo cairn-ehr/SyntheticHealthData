@@ -73,8 +73,8 @@ def test_added_tests_ride_on_routine_collections_and_change_nothing_else(drawn) 
                 albuminuria(record, baseline, history_start),
             )
         )
-        assert [d for d, _, _ in plain] == [e.collected.date() for e in record.episodes]
-        for (_, panels, _), e in zip(plain, record.episodes, strict=True):
+        assert [d for d, _, _, _ in plain] == [e.collected.date() for e in record.episodes]
+        for (_, panels, _, _), e in zip(plain, record.episodes, strict=True):
             codes = [p.code for p in e.panels]
             assert [c for c in codes if c not in REQUESTED] == list(panels)
             if set(codes) & set(REQUESTED):

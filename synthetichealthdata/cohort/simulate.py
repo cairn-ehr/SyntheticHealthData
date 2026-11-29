@@ -23,7 +23,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.documents import documents_for
+from synthetichealthdata.cohort.documents import Context, documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
 from synthetichealthdata.cohort.identity import registrations, unidentified
 from synthetichealthdata.cohort.model import (
@@ -32,6 +32,7 @@ from synthetichealthdata.cohort.model import (
     Admission,
     Clinician,
     ConditionEntry,
+    Document,
     Episode,
     MedicationEntry,
     NextOfKin,
@@ -58,6 +59,10 @@ from synthetichealthdata.cohort.practice import (
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.visits import untreated_pressure, visits
 from synthetichealthdata.cohort.workdays import working_day
+
+CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"})
+"""The classes whose start is followed by a check of electrolytes ([monitoring]
+`after_start_days`)."""
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
 NAMES_DB = SEED_DIR.parent / "address_book.db"
@@ -1039,56 +1044,89 @@ def _not_before_diagnosis(record: PatientRecord) -> PatientRecord:
     return replace(record, medications=tuple(sorted(kept, key=lambda m: (m.started, m.drug))))
 
 
+def _nephrologist_advises(record: PatientRecord, letter: Document) -> list[str]:
+    """The classes a nephrologist's letter advises that a GP may start, in the order of
+    [advice] `nephrology`.
+
+    "Consider an ACE inhibitor or ARB if albuminuric and potassium allows" is advice with two
+    conditions, and the GP reads them off the results the letter quotes: a uACR in category
+    A2 or above ([monitoring] `albuminuria_a2`) and a potassium below
+    [advice] `acei_arb_potassium_below`. An SGLT2 inhibitor is suggested outright.
+    """
+    cfg = parameters()["advice"]
+    advice = " ".join(letter.facts["recommendations"])
+    day = letter.written.date()
+    # The latest result of each on that day: what the letter quotes.
+    latest = Context(record, day).results()
+    limit = parameters()["monitoring"]["albuminuria_a2"][record.person.sex]
+    albuminuric = "uacr" in latest and latest["uacr"][0].value >= limit
+    allowed = (
+        "potassium" in latest and latest["potassium"][0].value < cfg["acei_arb_potassium_below"]
+    )
+    advised = {
+        "acei_arb": "Consider an ACE inhibitor or ARB" in advice and albuminuric and allowed,
+        "sglt2_inhibitor": "Suggest an SGLT2 inhibitor" in advice,
+    }
+    return [c for c in cfg["nephrology"] if advised.get(c)]
+
+
+ADVISING = ("Endocrinology", "Nephrology")
+"""The specialties whose letters may advise a medicine a GP then starts ([advice])."""
+
+
 def _advised(
     rng: random.Random,
     record: PatientRecord,
+    letter: Document,
     conditions: frozenset[str],
     egfr_now: float,
     end: date,
-) -> tuple[MedicationEntry, ...]:
-    """The medicines a GP starts on a specialist's advice ([advice] in cohort.toml), from the
-    letters the record has: at most one for each letter that advises one.
+) -> MedicationEntry | None:
+    """The medicine a GP starts on the advice of one specialist's letter ([advice] in
+    cohort.toml), or None: at most one for a letter.
 
     A medicine is started only if the patient does not take its class and never stopped one
     of it, it may be taken with what they take ([prescribing.not_together]) and the eGFR at
-    the end of the history allows it. Five draws are taken for each such letter, whatever
-    comes of them.
+    the end of the history allows it. Five draws are taken for a letter that advises a
+    medicine, whatever comes of them, and none for one that does not.
+
+    A class whose start is followed by a check of electrolytes (an ACE inhibitor or ARB)
+    brings the day of that check with it (`check_after`), drawn here: the tests' stream
+    takes no draw for it, so every result before the medicine's first day stays what it was.
     """
     cfg = parameters()["advice"]
+    wanted = (
+        cfg["endocrinology"]
+        if letter.specialty == "Endocrinology"
+        else _nephrologist_advises(record, letter)
+    )
+    if not wanted:
+        return None
+    followed, after = rng.random(), rng.randint(*cfg["days"])
+    choice, strength, coded = random.Random(rng.random()), rng.random(), rng.random()
+    day = working_day(letter.written.date() + timedelta(days=after))
+    if followed >= cfg["followed"][letter.specialty] or day >= end - timedelta(days=7):
+        return None
+    taking = {m.drug_class for m in record.medications if m.stopped is None}
+    # A class the patient stopped is not tried again on advice.
+    stopped = {m.drug_class for m in record.medications if m.stopped is not None}
     apart = [set(pair) for pair in parameters()["prescribing"].get("not_together", [])]
-    started: list[MedicationEntry] = []
-    for d in record.documents:
-        if d.kind != "specialist_letter":
+    for drug_class in wanted:
+        if drug_class in taking | stopped:
             continue
-        advice = " ".join(d.facts["recommendations"])
-        if d.specialty == "Endocrinology":
-            wanted = cfg["endocrinology"]
-        elif d.specialty == "Nephrology" and "Suggest an SGLT2 inhibitor" in advice:
-            wanted = cfg["nephrology"]
-        else:
+        if any(drug_class in pair and pair & taking for pair in apart):
             continue
-        followed, after = rng.random(), rng.randint(*cfg["days"])
-        choice, strength, coded = random.Random(rng.random()), rng.random(), rng.random()
-        day = working_day(d.written.date() + timedelta(days=after))
-        if followed >= cfg["followed"][d.specialty] or day >= end - timedelta(days=7):
+        found = _choose_drug(choice, drug_class, conditions, egfr_now)
+        if found is None:
             continue
-        taking = {m.drug_class for m in (*record.medications, *started) if m.stopped is None}
-        # A class the patient stopped is not tried again on advice.
-        stopped = {m.drug_class for m in record.medications if m.stopped is not None}
-        for drug_class in wanted:
-            if drug_class in taking | stopped:
-                continue
-            if any(drug_class in pair and pair & taking for pair in apart):
-                continue
-            found = _choose_drug(choice, drug_class, conditions, egfr_now)
-            if found is None:
-                continue
-            entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
-            if coded < parameters()["coding"]["uncoded_medicines"]:
-                entry = replace(entry, drugref=None)
-            started.append(entry)
-            break
-    return tuple(started)
+        entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
+        if drug_class in CHECKED_AFTER_START:
+            checked = parameters()["monitoring"]["after_start_days"]
+            entry = replace(entry, check_after=choice.randint(*checked))
+        if coded < parameters()["coding"]["uncoded_medicines"]:
+            entry = replace(entry, drugref=None)
+        return entry
+    return None
 
 
 def _restart(record: PatientRecord) -> PatientRecord:
@@ -1161,9 +1199,10 @@ def _collection_times(
     as_of: date,
     category: str = "A1",
     requests: random.Random | None = None,
-) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...]]]:
-    """(day, panels, reasons) of every collection, oldest first. `requests` is the stream
-    the added tests are drawn from ([requests]); without it none is added."""
+) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...], bool]]:
+    """(day, panels, reasons, own) of every collection, oldest first. `requests` is the
+    stream the added tests are drawn from ([requests]); without it none is added. `own` marks
+    the check after a medicine started on advice, which is measured from its own stream."""
     m = parameters()["monitoring"]
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
@@ -1207,7 +1246,7 @@ def _collection_times(
             a.discharged + timedelta(days=rng.randint(low, high)), "EUC", "after hospital discharge"
         )
     for med in record.medications:
-        if med.drug_class in ("acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"):
+        if med.drug_class in CHECKED_AFTER_START and med.check_after is None:
             after = rng.randint(*m["after_start_days"])
             plan(med.started + timedelta(days=after), "EUC", f"after starting {med.drug}")
         if med.drug == "warfarin":
@@ -1217,9 +1256,21 @@ def _collection_times(
                 day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
     if requests is not None:
         _request(requests, record, history_start, as_of, planned)
+    # The check after a medicine started on advice, planned last and always a collection of
+    # its own (the next working day that has none): it takes no draw here, and _episodes
+    # measures it from a stream of its own, so no other collection is changed by it.
+    own: set[date] = set()
+    for med in record.medications:
+        if med.drug_class in CHECKED_AFTER_START and med.check_after is not None:
+            day = working_day(med.started + timedelta(days=med.check_after))
+            while day in planned:
+                day = working_day(day + timedelta(days=1))
+            if history_start <= day < as_of:
+                plan(day, "EUC", f"after starting {med.drug}")
+                own.add(day)
     for day in sorted(planned):
         panels, reasons = planned[day]
-        yield day, tuple(sorted(panels)), tuple(sorted(reasons))
+        yield day, tuple(sorted(panels)), tuple(sorted(reasons)), day in own
 
 
 def _request(
@@ -1279,7 +1330,7 @@ def _episodes(
     effects = parameters()["effects"]
     laboratory = parameters().get("laboratory")
     out = []
-    for n, (day, panel_codes, reasons) in enumerate(
+    for n, (day, panel_codes, reasons, own) in enumerate(
         _collection_times(
             rng,
             record,
@@ -1290,10 +1341,14 @@ def _episodes(
         ),
         1,
     ):
+        # The tests' stream, or for a check after a medicine started on advice a stream of
+        # its own: that collection is not there when the advice is not followed, and must
+        # not move the draws of the collections after it.
+        source = stream(seed, "advised check", record.person.id, day.isoformat()) if own else rng
         collected = datetime.combine(
-            day, time(rng.randint(7, 11), rng.choice((0, 15, 30, 45))), zone
+            day, time(source.randint(7, 11), source.choice((0, 15, 30, 45))), zone
         )
-        issued = collected + timedelta(hours=rng.uniform(4, 30))
+        issued = collected + timedelta(hours=source.uniform(4, 30))
         panels = []
         for code in panel_codes:
             title, section, analytes = PANELS[code]
@@ -1306,7 +1361,7 @@ def _episodes(
                     continue  # PSA requested for a woman: never, but nothing to report
             else:
                 results = measure(
-                    record, baseline, history_start, day, analytes, effects, rng, laboratory
+                    record, baseline, history_start, day, analytes, effects, source, laboratory
                 )
             specimen = "Urine" if code == "ACR" else "Blood"
             panels.append(
@@ -1522,19 +1577,28 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
 
     first = course(record)
-    # What a specialist advised and the GP then started. The medicine is not of a class that
-    # adds a collection, so the history up to its first day is the same when it is run
-    # again: the letter that advised it, and the results it rests on, do not change.
-    advised = _advised(
-        stream(spec.seed, "advice", person.id),
-        first,
-        frozenset({c for c, present in has.items() if present} | kinds),
-        egfr_now,
-        end,
-    )
-    if advised:
-        both = sorted((*record.medications, *advised), key=lambda m: (m.started, m.drug))
-        first = course(replace(record, medications=tuple(both)))
+    # What a specialist advised and the GP then started. Letters are weighed oldest first,
+    # and after each medicine the history is run again, so that a later letter is the one
+    # the record has with that medicine in it (an SGLT2 inhibitor lowers the HbA1c that an
+    # endocrinologist's letter would have followed). A medicine changes nothing before its
+    # first day: its class adds no draw to the tests' stream (see _collection_times), so
+    # the letter that advised it, and the results it rests on, are what they were.
+    advice = stream(spec.seed, "advice", person.id)
+    held = frozenset({c for c, present in has.items() if present} | kinds)
+    weighed = 0
+    while True:
+        letters = [
+            d
+            for d in first.documents
+            if d.kind == "specialist_letter" and d.specialty in ADVISING
+        ]
+        if weighed >= len(letters):
+            break
+        entry = _advised(advice, first, letters[weighed], held, egfr_now, end)
+        weighed += 1
+        if entry:
+            both = sorted((*first.medications, entry), key=lambda m: (m.started, m.drug))
+            first = course(replace(record, medications=tuple(both)))
     record = visits(
         stream(spec.seed, "visits", person.id),
         first,
