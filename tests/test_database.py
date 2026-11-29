@@ -38,7 +38,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     manifest = json.loads((out / "manifest.json").read_text())
     assert {
         k: json.loads(v) if k in ("spec", "documents", "imaging_findings", "files",
-                                  "parameters", "medicines", "cautions", "notices") else v
+                                  "parameters", "medicines", "cautions", "notices",
+                                      "registrations") else v
         for k, v in row.items()
     } == manifest  # fmt: skip
     mem = sqlite3.connect(":memory:")
@@ -49,8 +50,8 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     )
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
-            "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 0, 0, 0, '{}', 0, '{}', "
-            "'{}', '', '{}', '{}', '[]', '[]', '')"
+            "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 'compatible', 0, 0, 0, 0, "
+            "0, 0, '{}', 0, 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
@@ -101,6 +102,7 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
         "provenance": "synthetic",
         "patient": {
             "id": pid,
+            "person_id": p["person_id"],
             "identifiers": [
                 {
                     "system": i["system"],
@@ -111,9 +113,16 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             ],
             "family": p["family"],
             "given": p["given"],
+            "middle": p["middle"],
             "sex": p["sex"],
             "birth_date": p["birth_date"],
+            "birth_precision": p["birth_precision"],
+            "relative_of": p["relative_of"],
+            "relation": p["relation"],
+            "death_date": p["death_date"],
             "state": p["state"],
+            "indigenous_status": p["indigenous_status"],
+            "concession_card": p["concession_card"],
         },
         "gp": dict(gp),
         "conditions": [
@@ -143,16 +152,74 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
                 if m["drugref"]
                 else None,
                 "pbs_item": m["pbs_item"],
+                "form": m["form"],
+                "strength": m["strength"],
+                "directions": m["directions"],
                 "started": m["started"],
                 "stopped": m["stopped"],
+                "reason_stopped": m["reason_stopped"],
                 "active": m["stopped"] is None,
             }
             for m in q("SELECT * FROM medication WHERE patient_id = ? ORDER BY n")
         ],
+        "allergy_status": p["allergy_status"],
+        "allergies": [
+            {
+                "substance": a["substance"],
+                "category": a["category"],
+                "group": a["substance_group"],
+                "kind": a["kind"],
+                "reaction": a["reaction"],
+                "severity": a["severity"],
+                "source": a["source"],
+                "recorded": a["recorded"],
+                "coding": {"system": "drugref-moiety", "code": a["drugref"]}
+                if a["drugref"]
+                else None,
+            }
+            for a in q("SELECT * FROM allergy WHERE patient_id = ? ORDER BY n")
+        ],
+        "registrations": [
+            {
+                # A sqlite3.Row iterates over its values, so its keys are asked for.
+                **{k: x[k] for k in x.keys() if k != "patient_id"},  # noqa: SIM118
+                "differences": json.loads(x["differences"]),
+            }
+            for x in q("SELECT * FROM registration WHERE patient_id = ? ORDER BY n")
+        ],
+        "encounters": [
+            {
+                "id": v["id"],
+                "occurred": v["occurred"],
+                "clinician": "Dr {} {}".format(
+                    *db.execute(
+                        "SELECT given, family FROM clinician WHERE id = ?", (v["clinician_id"],)
+                    ).fetchone()
+                ),
+                "mode": v["mode"],
+                "reason": v["reason"],
+                "document_id": v["document_id"],
+            }
+            for v in q("SELECT * FROM encounter WHERE patient_id = ? ORDER BY occurred, id")
+        ],
+        "observations": [
+            {
+                "taken": o["taken"],
+                "kind": o["kind"],
+                "value": o["value"],
+                "value2": o["value2"],
+                "unit": o["unit"],
+                "encounter_id": o["encounter_id"],
+                "document_id": o["document_id"],
+            }
+            for o in q("SELECT * FROM observation WHERE patient_id = ? ORDER BY n")
+        ],
+        "heart_failure_type": p["heart_failure_type"],
         "ckd_stage_at_start": p["ckd_stage_at_start"],
         "collections": [
             {
                 "id": c["id"],
+                "registration": c["registration_n"],
                 "collected": c["collected"],
                 "panels": [
                     x[0]

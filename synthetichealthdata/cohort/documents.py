@@ -13,7 +13,6 @@ everything else in the cohort.
 from __future__ import annotations
 
 import random
-import re
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -21,33 +20,20 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
-from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord, Result
+from synthetichealthdata.cohort.model import (
+    AllergyEntry,
+    Clinician,
+    Document,
+    Episode,
+    PatientRecord,
+    Result,
+)
 from synthetichealthdata.cohort.physiology import ANALYTES
 from synthetichealthdata.cohort.workdays import working_day
 
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
 
-SIG = {
-    "metformin": "twice daily with meals",
-    "furosemide": "in the morning",
-    "apixaban": "twice daily",
-    "dabigatran": "twice daily",
-    "warfarin": "as directed by INR",
-    "metoprolol tartrate": "twice daily",
-    "carvedilol": "twice daily",
-    "vildagliptin": "twice daily",
-    # Not in the PBS drug shares (drawn only in heart failure), so its strength is given here.
-    "sacubitril + valsartan": "49 mg/51 mg twice daily",
-}
-INJECTED = {
-    "glp1_ra": "subcutaneously once weekly",
-    "insulin": "subcutaneously as directed",
-}
-"""Injected classes are written without a strength: the PBS item gives the pen's content, not
-a dose (semaglutide "4 mg in 3 mL"), and an insulin dose is the patient's own."""
-EXTENDED_RELEASE_SIG = {"metformin": "daily with the evening meal"}
-"""Dosing when the PBS item is an extended-release form (metformin XR is taken once a day)."""
 CONDITION_NAMES = {
     "hypertension": "Hypertension",
     "type_2_diabetes": "Type 2 diabetes",
@@ -90,7 +76,17 @@ class Context:
         return None
 
     def medicines(self) -> list[str]:
-        return [medicine_line(m.drug, m.drug_class) for m in self.record.taking(self.day)]
+        return [m.line for m in self.record.taking(self.day)]
+
+    def allergies(self) -> list[str]:
+        """The allergy list as a document states it on this day: one line per entry, or the
+        statement that none are known, or that the patient has not been asked."""
+        entries = [a for a in self.record.allergies if a.recorded <= self.day]
+        if entries:
+            return [allergy_line(a) for a in entries]
+        if self.record.allergy_status == "not_asked":
+            return ["allergy status not recorded"]
+        return ["no known allergies"]
 
     def problems(self) -> list[str]:
         out = []
@@ -117,19 +113,13 @@ class Context:
         return None
 
 
-def medicine_line(drug: str, drug_class: str) -> str:
-    from synthetichealthdata.cohort.simulate import calibration_medicines
-
-    item = calibration_medicines().get(drug_class, {}).get("items", {}).get(drug)
-    if drug_class in INJECTED:
-        return f"{drug} {INJECTED[drug_class]}"
-    strength, sig = "", SIG.get(drug, "daily")
-    if item:
-        found = re.search(r"(\d+(?:\.\d+)?)\s*(mg|micrograms?|g)\b", item["form"])
-        strength = f" {found.group(1)} {found.group(2)}" if found else ""
-        if "extended release" in item["form"] and drug in EXTENDED_RELEASE_SIG:
-            strength, sig = f" XR{strength}", EXTENDED_RELEASE_SIG[drug]
-    return f"{drug}{strength} {sig}"
+def allergy_line(a: AllergyEntry) -> str:
+    """An entry as a clinician writes it: "penicillin (rash)", "codeine (adverse effect:
+    nausea and vomiting)", "shellfish (reaction not known)"."""
+    reaction = a.reaction or "reaction not known"
+    if a.kind == "adverse_effect":
+        reaction = f"adverse effect: {reaction}" if a.reaction else "adverse effect, not described"
+    return f"{a.substance} ({reaction})"
 
 
 def _value(results: dict[str, tuple[Result, Episode]], analyte: str) -> str | None:
@@ -197,9 +187,12 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     record = ctx.record
     results = ctx.results()
     collected = max((e.collected for _, e in results.values()), default=None)
+    from synthetichealthdata.cohort.simulate import parameters
+    from synthetichealthdata.cohort.visits import blood_pressure
+
     hypertensive = record.has("hypertension")
-    systolic = round(rng.gauss(138 if hypertensive else 124, 11))
-    diastolic = round(rng.gauss(82 if hypertensive else 76, 7))
+    # The reading follows the medicines taken on the day ([blood_pressure] in cohort.toml).
+    systolic, diastolic = blood_pressure(record, ctx.day, rng, parameters()["blood_pressure"])
     pulse = round(rng.gauss(72, 9))
     rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
     # A care plan is for a patient with a chronic condition; without one this is a plain
@@ -243,7 +236,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
             "Hypertension: "
             + (
                 "BP at target."
-                if systolic < 140
+                if systolic < 140 and diastolic < 90
                 else "BP above target; home BP readings requested."
             )
         )
@@ -261,6 +254,8 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
             *_listed(ctx.problems(), "none recorded"),
             "Medications:",
             *_listed(ctx.medicines(), "nil regular medications"),
+            "Allergies and adverse reactions:",
+            *_listed(ctx.allergies(), "no known allergies"),
             f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}.",
             "Results: " + ("; ".join(shown) if shown else "none on file."),
             "A/P:",
@@ -277,7 +272,9 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         facts={
             "problems": ctx.problems(),
             "medications": ctx.medicines(),
+            "allergies": ctx.allergies(),
             "bp": f"{systolic}/{diastolic}",
+            "pulse": pulse,
             "results": facts_results,
             "plan": plan,
         },
@@ -426,8 +423,8 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
 
 def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
     record = ctx.record
-    reduced = rng.random() < 0.5
-    lvef = round(rng.uniform(25, 40)) if reduced else round(rng.uniform(52, 62))
+    # The record says which kind of heart failure it is, and treatment already follows it.
+    reduced, lvef = bool(record.heart_failure_reduced), int(record.lvef or 55)
     af = record.has("atrial_fibrillation")
     findings = [
         (

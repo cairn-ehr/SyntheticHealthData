@@ -12,14 +12,318 @@
 # serves only as a fallback. Atrial fibrillation, which the ABS surveys do not cover, uses
 # published modelled prevalence by sex ("prevalence_by_sex", with its "source").
 #
-# Concept keys and their ICD-11 Foundation entity codes are ReportTriage's
-# (report_triage/data/terminology_au_seed.toml), so its terminology maps them unchanged.
+# Concept keys are ReportTriage's (report_triage/data/terminology_au_seed.toml), so its
+# terminology maps them unchanged, and so are the ICD-11 Foundation entity codes except those
+# of hypertension and dyslipidaemia, which its seed did not have. Every entity code was read
+# from WHO's ICD-11 API on 2026-11-28 and its title is in the comment beside it; a test holds
+# that every condition has one.
 
 age_bands = [18, 45, 65, 75, 120]
 # Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
 
+# Who the patients are. The cohort is the adults on a practice's books: each person once,
+# however often they attend.
+[population]
+# Ages of the adults who saw a GP in calendar year 2025 (people with at least one MBS
+# primary care service by a GP, by age at the service): Department of Health, Disability and
+# Ageing, "General Practice Workforce providing Primary Care services in Australia", calendar
+# years 2020 to 2025, sheet "National - Patients" (hwd.health.gov.au, read 2026-11-28). Ages
+# 18 and 19 are taken as two fifths of the 15-19 band.
+#
+# These are the weights before the cohort's chronic share is applied: by default 80% of
+# patients are redrawn until they have a chronic condition, and people with one are older and
+# more often men. The cohort itself is therefore older than these weights (about 14%, 34%,
+# 24%, 20% and 7%; seeds 3 and 5, 5,000 patients) and has fewer women (52%), and that is
+# intended.
+#
+# Counted by services rather than people, which weights a person by how often they attend,
+# the shares are 0.313, 0.287, 0.170, 0.154 and 0.076 and women are 58% (same source);
+# BEACH 2015-16 found 56.6% of encounters were with women.
+age_weights = { "18-44" = 0.422, "45-64" = 0.316, "65-74" = 0.138, "75-84" = 0.091, "85-98" = 0.034 }
+# Share of women among people who saw a GP in the last 12 months, by age: ABS Patient
+# Experiences 2024-25, Table 2.1 (CC BY 4.0), its ten-year groups averaged into these bands.
+# All ages 15 and over: 53.7%; the 2025 MBS patient counts give 52.8%.
+female_share = { "18-44" = 0.545, "45-64" = 0.530, "65-74" = 0.525, "75-84" = 0.523, "85-98" = 0.589 }
+
+# Where practices are: shares of the estimated resident population at 30 June 2025 (ABS,
+# National, state and territory population, March 2026, Table 4; CC BY 4.0). Within a state a
+# practice's suburb is drawn in proportion to the people the 2021 Census counted in its
+# postal area (synthetichealthdata/data/localities.csv).
+[population.states]
+NSW = 0.3111
+VIC = 0.2559
+QLD = 0.2054
+WA = 0.1103
+SA = 0.0689
+TAS = 0.0209
+ACT = 0.0176
+NT = 0.0096
+
+# Aboriginal and Torres Strait Islander status, recorded with the national standard's codes:
+# 1 Aboriginal but not Torres Strait Islander origin, 2 Torres Strait Islander but not
+# Aboriginal origin, 3 both, 4 neither, 9 not stated or inadequately described.
+[population.indigenous_status]
+# Share of residents who are Aboriginal or Torres Strait Islander, by state and by the
+# cohort's age bands 18-44, 45-64, 65-74 and 75 and over: ABS, Estimates of Aboriginal and
+# Torres Strait Islander Australians, 30 June 2021, Tables 1.1 and 1.3 (CC BY 4.0), with the
+# 15-44 group standing for 18-44. They are 2021 shares, not carried forward to 2025.
+NSW = [0.0450, 0.0297, 0.0183, 0.0097]
+VIC = [0.0129, 0.0084, 0.0051, 0.0026]
+QLD = [0.0577, 0.0359, 0.0205, 0.0111]
+SA = [0.0336, 0.0197, 0.0098, 0.0045]
+WA = [0.0493, 0.0308, 0.0168, 0.0082]
+TAS = [0.0677, 0.0430, 0.0260, 0.0150]
+NT = [0.3203, 0.2495, 0.1710, 0.1294]
+ACT = [0.0229, 0.0151, 0.0081, 0.0047]
+# Which origin, among Aboriginal and Torres Strait Islander people: 2021 Census, table G01
+# (742,793 Aboriginal, 33,461 Torres Strait Islander, 35,925 both).
+origin = { "1" = 0.914, "2" = 0.041, "3" = 0.045 }
+# Share of patients whose status the practice has not recorded (code 9), whatever it is.
+# A knob between two bounds, for clinical review: the 2021 Census has 4.9% not stated, and in
+# 95 general practices in 2011 the status was missing from 44.5% of the records of patients
+# aged 16 to 29 (Ford et al., Aust N Z J Public Health 2019, the ACCEPt trial). The RACGP's
+# accreditation benchmark is status recorded for 75% of active patients.
+not_stated = 0.20
+
+# Commonwealth concession cards, by the age bands 18-24, 25-34, 35-44, 45-54, 55-64 and 65
+# and over: holders at June 2025 as a share of residents (Department of Social Services,
+# Benefit and Payment Recipient Demographics, June 2025 quarter, CC BY 3.0 AU, over the ABS
+# population of 30 June 2025). 18-24 is taken from the source's 21-24 group. PCC is the
+# Pensioner Concession Card, CSHC the Commonwealth Seniors Health Card, and HCC a Health
+# Care Card, including the low income one. DVA cards are not modelled: the number of holders
+# was read from a search result only, and the file number's format was not verified.
+[population.concession]
+ages = [18, 25, 35, 45, 55, 65]
+PCC = [0.057, 0.077, 0.090, 0.109, 0.165, 0.593]
+CSHC = [0.0, 0.0, 0.0, 0.0, 0.0, 0.113]
+HCC = [0.134, 0.077, 0.084, 0.070, 0.047, 0.028]
+
+# Deaths: the yearly probability of dying, by sex and the bands 18-44, 45-64, 65-74, 75-84 and
+# 85 and over. ABS, Life expectancy 2022-2024, Table 9 (CC BY 4.0), single years of age
+# averaged over the 30 June 2025 population. These are the rates of all residents: the
+# cohort's patients are sicker, so they are a floor, and a death does not depend on the
+# patient's conditions. A patient who dies has no tests, visits or documents afterwards.
+[population.mortality]
+ages = [18, 45, 65, 75, 85]
+male = [0.00089, 0.00453, 0.01480, 0.04028, 0.13528]
+female = [0.00045, 0.00271, 0.00897, 0.02770, 0.11789]
+
+# Identity: how the same person is recorded by different holders, and people who look alike.
+# The practice's own record of a patient is clean, and is the truth. Around it are other
+# registrations of the same person: how each laboratory holds them, and sometimes a second
+# chart at the practice. Each says what differs. With --identity-noise 0 (the default) there
+# are none, and every message carries the practice's record, as before; 1 gives the rates
+# below, and other values scale them. Many are knobs: no Australian figure was found.
+[identity]
+# Share of people with a middle name on record: it was absent from 41% to 54% of New South
+# Wales and Western Australian hospital records (Brown et al., BMC Med Res Methodol 2017,
+# doi:10.1186/s12874-017-0370-0).
+middle_name = 0.5
+# Share of patients with no Medicare number. People on temporary visas that generally carry
+# no Medicare entitlement were 4.8% of residents at 30 June 2025 (ABS); some are covered by
+# reciprocal agreements. A knob below that.
+no_medicare = 0.03
+# Share of patients whose IHI the practice has not recorded. A knob.
+no_ihi_at_practice = 0.15
+# Dates of birth that are not known to the day. Where one is unknown a default day is
+# recorded: 1 January, 1 July or 30 June (AIHW METeOR 287007; 1 January for refugees, Royal
+# Children's Hospital Melbourne). No frequencies were found: knobs.
+birth_year_only = 0.002
+birth_default_day = 0.004
+default_days = ["01-01", "07-01", "06-30"]
+
+# A laboratory's registration of the patient, against the practice's record.
+[identity.laboratory]
+# Share of laboratories that print the family name in capitals. A knob.
+uppercase_family = 0.7
+# What a laboratory's PID-3 carries. The ADRM says the IHI "should be sent"; no figure for
+# how often it is was found. Knobs.
+ihi = 0.3
+medicare = 0.85
+medicare_without_irn = 0.3
+middle_name = 0.4
+# Where two records of one person disagree, in linked Western Australian and New South Wales
+# hospital data: the given name in 5.4% of pairs (0.8 points of it a nickname), the family
+# name in 1.2%, each part of the date of birth in 0.2% to 0.3%, sex in 0.02%, and the address
+# in 33% over ten years (Randall et al., BMC Med Inform Decis Mak 2013,
+# doi:10.1186/1472-6947-13-64; Brown et al. 2017).
+given_differs = 0.054
+nickname_share = 0.15
+family_differs = 0.012
+birth_date_differs = 0.007
+sex_differs = 0.0002
+# The laboratory still has an address the patient has left: 15% of Australians move in a
+# year (ABS, 2021 Census), far fewer when older; taken over three years and by age band
+# 18-44, 45-64, 65-74, 75 and over.
+old_address = [0.45, 0.25, 0.14, 0.12]
+
+# A second registration of the same person, with its own number: at the laboratory, whose
+# later messages then carry it, and at the practice, as a second chart with nothing in it.
+[identity.duplicates]
+# Share of patients with each. Hospital patient indexes in the United States hold 8% to 12%
+# duplicates; no Australian figure was found. Knobs.
+laboratory = 0.05
+practice = 0.05
+# Which fields differ in confirmed duplicate pairs: middle name 58%, an identifier 53%,
+# family name 24%, given name 23%, date of birth 6%, sex 6% (Just et al., Perspect Health Inf
+# Manag 2016, a United States hospital index; the paper's own figures vary a little between
+# its abstract and results). At least one always differs.
+fields = { middle = 0.58, identifier = 0.53, family = 0.24, given = 0.23, birth_date = 0.06, sex = 0.06 }
+
+# How a mistyped word goes wrong (the defaults of the Febrl data generator, which cites
+# studies of typing errors). "double" is two errors in one word.
+[identity.typing_errors]
+substitute = 0.55
+delete = 0.17
+insert = 0.13
+transpose = 0.05
+double = 0.10
+
+# A family name that changed: 80% of women take their husband's name at marriage (an
+# estimate quoted by a researcher; no Australian study was found). A differing family name
+# is, for a woman, a former name this often, and otherwise a misspelling.
+[identity.former_name]
+female = 0.8
+
+# Short forms a given name is known by. Only names in this list get one.
+[identity.nicknames]
+William = "Bill"
+Robert = "Bob"
+Margaret = "Peggy"
+Elizabeth = "Liz"
+Katherine = "Kate"
+Catherine = "Cathy"
+Michael = "Mick"
+Anthony = "Tony"
+Patricia = "Pat"
+Christopher = "Chris"
+Jennifer = "Jenny"
+Andrew = "Andy"
+Thomas = "Tom"
+James = "Jim"
+John = "Jack"
+Richard = "Dick"
+Susan = "Sue"
+Deborah = "Deb"
+Matthew = "Matt"
+Daniel = "Dan"
+Joseph = "Joe"
+Benjamin = "Ben"
+Samuel = "Sam"
+Alexander = "Alex"
+Victoria = "Vicky"
+Rebecca = "Bec"
+Stephen = "Steve"
+Steven = "Steve"
+Peter = "Pete"
+David = "Dave"
+Gregory = "Greg"
+Jessica = "Jess"
+Nicholas = "Nick"
+Timothy = "Tim"
+Kenneth = "Ken"
+Ronald = "Ron"
+Donald = "Don"
+Edward = "Ted"
+Barbara = "Barb"
+Pamela = "Pam"
+
+# People who are different and look alike. These are not noise and do not scale with it: a
+# share of patients are a relative of the patient drawn just before them, at one address and
+# on one Medicare card. 1.4% of Australian confinements are multiple births (ABS, Births
+# 2025), so 2.7% of people are a twin, and 68% of twin pairs are of the same sex (Wang et
+# al., BMC Pregnancy Childbirth 2018, doi:10.1186/s12884-018-1949-0). How often both twins,
+# or a parent and adult child of one name, attend one practice is not known: knobs.
+[identity.relatives]
+twin = 0.01
+twin_same_sex = 0.68
+same_name = 0.005
+# Years between a parent and a child of the same name.
+generation = [22, 38]
+
+# Blood pressure, in mmHg. A patient has a usual untreated pressure; each blood-pressure-
+# lowering class taken lowers it, and every reading adds its own variation.
+[blood_pressure]
+# People without hypertension: May Measurement Month Australia 2019 found 124.1/79.5 in
+# adults not on antihypertensives, some of whom had untreated hypertension (Carnagarin et
+# al., Eur Heart J Suppl 2021, doi:10.1093/eurheartj/suab016), so a little lower here.
+without_hypertension = { systolic = [122, 11], diastolic = [77, 7] }
+# People with hypertension, untreated. Tuned, with the fall per class below, so that about
+# 54% of treated patients read below 140/90: 54.7% in May Measurement Month 2021, 54.3% in
+# 2019 and 53.2% over 2017 to 2019 (Carnagarin et al., Eur Heart J Suppl 2024,
+# doi:10.1093/eurheartjsupp/suae042, and J Hypertens 2023), and 54.9% of patients with
+# diagnosed hypertension in MedicineInsight in 2017 (Roseleur et al., J Hypertens 2021,
+# doi:10.1097/HJH.0000000000002785). A test holds the cohort to it. Mean systolic pressure
+# in diagnosed hypertension was 138.0 in MedicineInsight in 2017-18.
+with_hypertension = { systolic = [149, 12], diastolic = [89, 8] }
+target_treated_controlled = 0.54
+# The fall with each class at a standard dose: 9.1/5.5 mmHg for one medicine, from 154/97
+# (Law, Morris and Wald, BMJ 2009;338:b1665, a meta-analysis of 147 trials; not Australian,
+# as a medicine's effect is not).
+fall_per_class = [9.1, 5.5]
+classes = ["acei_arb", "ccb", "thiazide_diuretic", "beta_blocker", "mra", "loop_diuretic"]
+# The spread of one reading about the patient's usual pressure, and the lowest recorded.
+reading_sd = [8, 5]
+floor = [95, 55]
+
+# Visits to the GP. Each routine collection is requested at a visit, and each progress note
+# is written at one. Further visits bring the yearly number near the MBS figure for the
+# patient's age: GP services per patient in calendar year 2025 (Department of Health,
+# Disability and Ageing, General Practice Workforce providing Primary Care services, sheet
+# "National - Patients").
+[encounters]
+ages = [18, 20, 25, 35, 45, 55, 65, 75, 85]
+per_year = [4.4, 5.1, 5.9, 6.2, 6.7, 7.5, 9.6, 13.2, 17.4]
+# Share by telehealth: 1.0 of 6.4 GP services per person in 2024-25 (Productivity
+# Commission, Report on Government Services 2026, Table 10A.9).
+telehealth = 0.16
+# Share of visits with the patient's usual GP, where the practice has more than one. A knob.
+usual_gp = 0.75
+# Share of visits in person, other than the review a progress note records, at which blood
+# pressure is recorded. A knob. Nearly every patient with hypertension has a reading in the
+# last year, because each has a recent review note that states one; in MedicineInsight in
+# 2017 it was 85.3% (Roseleur et al. 2021), so the cohort's records are more complete than
+# real ones here.
+blood_pressure_recorded = 0.2
+
+# Practices, their GPs and the laboratories they use. A cohort is taken to be the adult
+# patients of its practices, so their number follows from its size.
+[practice]
+# Adults who saw a GP in 2025, per full-time-equivalent GP: 750 patients of all ages, of whom
+# 83% were 15 or over (same Department of Health workbook, sheets "National - Patients" and
+# "National - Providers": 22.85 million patients, 30,476 GP FTE, 41,862 GPs).
+adults_per_gp_fte = 620
+fte_per_gp = 0.73
+# GPs per practice: 41,862 GPs over about 7,132 accredited practices (RACGP, General Practice:
+# Health of the Nation 2025). The two counts are from different sources and years.
+gps_per_practice = 5.9
+# 21,296 of 41,862 GPs in 2025 were women.
+female_gp_share = 0.51
+# Share of a practice's patients who live in its own suburb; the rest live in the nearest
+# suburbs by postcode, in the same state. A knob: no figure for catchments was looked for.
+own_suburb = 0.6
+nearby_suburbs = 6
+# A practice sends most of its pathology to one laboratory and the rest to another. 81% of
+# GPs had a collection centre at or beside the practice (BEACH 2015-16), taken as the share
+# of patients who use the practice's main laboratory.
+main_laboratory_share = 0.81
+
+# The synthetic laboratory networks, and the share of practices whose main laboratory each
+# is. The shares are those of Australia's three large private pathology groups and of all
+# others together (31%, 30%, 20% and 19% by revenue; a Morningstar analyst note, April 2024).
+# One analyst's figures, and no source says how many laboratories a practice uses.
+[practice.laboratories]
+"Synthetic Pathology" = 0.31
+"Wattle Synthetic Laboratories" = 0.30
+"Ironbark Synthetic Pathology" = 0.20
+"Banksia Synthetic Diagnostics" = 0.19
+
 [conditions.hypertension]
 label = "Hypertension"
+icd11_entity = "761947693"   # BA00 Essential hypertension
+# WHO indexes "hypertension NOS", "HT" and "systemic hypertension" to this entity (ICD-11
+# Foundation, read 2026-11-28). Its parent, Hypertensive diseases (924915526), is a grouping
+# that also holds secondary hypertension and hypertensive heart and kidney disease.
 prevalence = [0.05, 0.25, 0.45, 0.60]
 
 [conditions.type_2_diabetes]
@@ -29,6 +333,11 @@ prevalence = [0.02, 0.08, 0.17, 0.20]
 
 [conditions.dyslipidaemia]
 label = "Dyslipidaemia"
+icd11_entity = "1191191920"  # 5C80-5C8Z Disorders of lipoprotein metabolism or certain specified lipidaemias
+# The entity WHO indexes "dyslipidaemia NOS" to (ICD-11 Foundation, read 2026-11-28). It is a
+# block, as heart failure's entity is. Narrower entities were not used, because the record
+# says only "dyslipidaemia": 5C80 Hyperlipoproteinaemia (2023062398, "hyperlipidaemia NOS")
+# and 5C80.0 Hypercholesterolaemia (875976032) would each say more than the record does.
 prevalence = [0.03, 0.20, 0.40, 0.45]
 
 [conditions.ckd]
@@ -58,6 +367,13 @@ label = "Heart failure"
 icd11_entity = "1458683894"  # BD10-BD1Z Heart failure
 prevalence = [0.002, 0.01, 0.04, 0.10]
 more_likely_with = { atrial_fibrillation = 2.0, hypertension = 1.3, type_2_diabetes = 1.3 }
+# Share with a reduced ejection fraction (LVEF 40% or less); the rest have it preserved. Half
+# is the usual round figure for heart failure in the community; no Australian general-
+# practice figure was looked up. For clinical review. The ejection fraction is drawn within
+# `lvef_reduced` or `lvef_preserved`, and the echocardiogram reports it.
+reduced_share = 0.5
+lvef_reduced = [25, 40]
+lvef_preserved = [52, 62]
 
 [conditions.haemodialysis]
 label = "Dialysis (haemodialysis or peritoneal)"
@@ -75,8 +391,8 @@ icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 # Supply prescription counts (plain ACE inhibitors and ARBs only; combinations are not
 # drawn), and "drugs" below is the fallback.
 #
-# they exist) and generic names. drugref moiety ids are given only where ReportTriage's seed
-# has them. "choose" picks one drug from the list, weighted.
+# Each class's "drugs" are weights for choosing one of them. Every drug's substance is in
+# [unii] below.
 [medicines.acei_arb]
 atc = ["C09AA", "C09CA"]
 drugs = { perindopril = 0.30, ramipril = 0.20, irbesartan = 0.15, candesartan = 0.20, telmisartan = 0.15 }
@@ -131,6 +447,13 @@ drugs = { "insulin glargine" = 1.0 }
 atc = ["C01AA05"]
 drugs = { digoxin = 1.0 }
 
+[medicines.arni]
+# Not a class of its own in [treatment]: sacubitril with valsartan joins acei_arb in heart
+# failure ([prescribing.added]). It is listed here so that the calibration reads its
+# strengths and PBS items from the supply data.
+atc = ["C09DX04"]
+drugs = { "sacubitril + valsartan" = 1.0 }
+
 [medicines.statin]
 atc = ["C10AA"]
 drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
@@ -139,9 +462,109 @@ drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
 atc = ["B01AF", "B01AA03", "B01AE07"]
 drugs = { apixaban = 0.5, rivaroxaban = 0.3, warfarin = 0.2 }
 
-[drugref]
-warfarin = "69b0b39c-a2f7-5b36-8983-37d97c823990"  # UNII 5Q7ZVV76EI
-digoxin = "eb30f2e2-3218-5e47-b65e-d0085e99e0c1"   # UNII 73K4184T59
+# Every drug's substance, as its FDA UNII. The drugref moiety a medicine is coded with (Cairn's
+# ADR-0059, system "drugref-moiety") is not stored: it is derived from the UNII exactly as
+# drugref mints it (synthetichealthdata.cohort.identifiers.drugref_moiety), and a test holds
+# the two ids ReportTriage's seed has (warfarin and digoxin).
+#
+# Each UNII was read from FDA's Global Substance Registration System
+# (gsrs.ncats.nih.gov, 2026-11-28) and is the record that carries the WHO INN beside it,
+# which is drugref's rule for what a moiety is. So a salt or ester is coded as its base
+# (perindopril arginine as perindopril, candesartan cilexetil as candesartan, dabigatran
+# etexilate as dabigatran, both metoprolol salts as metoprolol), and a prodrug as itself
+# (ramipril, not ramiprilat; simvastatin; sacubitril). Saxagliptin's INN is on the anhydrous
+# record (8I7IO46IVQ), not the monohydrate's (9GB927LAJW).
+[unii]
+amlodipine = "1J444QC288"         # INN 5729
+apixaban = "3Z9Y7UWC1J"           # INN 8626
+atenolol = "50VV3VW0TI"           # INN 3801
+atorvastatin = "A0JWA85V8F"       # INN 7259
+bisoprolol = "Y41JS2NL6U"         # INN 5225
+candesartan = "S8Q36MD2XX"        # INN 7239
+carvedilol = "0K47UL67F2"         # INN 5333
+chlortalidone = "Q0MQD1073Q"      # INN 1125
+dabigatran = "I0VM4M70GC"         # INN 8027
+dapagliflozin = "1ULL0QJ8UC"      # INN 8886
+digoxin = "73K4184T59"            # INN 389
+dulaglutide = "WTT295HSY5"        # INN 9164
+empagliflozin = "HDC1R2M35U"      # INN 9398
+eplerenone = "6995V82D0B"         # INN 7596
+felodipine = "OL961R6O2C"         # INN 4877
+finerenone = "DE2O63YV8R"         # INN 9634
+furosemide = "7LXU5N7ZO5"         # INN 1584
+gliclazide = "G4PX8C4HKV"         # INN 3056
+glimepiride = "6KY687524K"        # INN 5718
+hydrochlorothiazide = "0J48LPH2TH"# INN 841
+indapamide = "F089I0511L"         # INN 3333
+"insulin aspart" = "D933668QVX"   # INN 7541
+"insulin degludec" = "54Q18076QB" # INN 9170
+"insulin detemir" = "4FT78T86XV"  # INN 7735
+"insulin glargine" = "2ZM8CX04RZ" # INN 7548
+irbesartan = "J0E2756Z7N"         # INN 7229
+lercanidipine = "V7XTJ4R0BH"      # INN 6971
+linagliptin = "3X29ZEJ4R2"        # INN 9039
+metformin = "9100L32L2N"          # INN 965
+metoprolol = "GEB06NHM23"         # INN 3471
+nebivolol = "030Y90569U"          # INN 5969
+nifedipine = "I9ZF7L6G2L"         # INN 3222
+olmesartan = "8W1IQP3U10"         # INN 8612
+perindopril = "Y5GMK36KGY"        # INN 5754
+ramipril = "L35JN3I7SJ"           # INN 5561
+rivaroxaban = "9NDF7JZ4M3"        # INN 8428
+rosuvastatin = "413KH5ZJ73"       # INN 8021
+sacubitril = "17ERJ0MKGI"         # INN 9819
+saxagliptin = "8I7IO46IVQ"        # INN 8577
+semaglutide = "53AXN4NNHX"        # INN 9113
+simvastatin = "AGG2FN16EV"        # INN 6147
+sitagliptin = "QFP0P1DV7Z"        # INN 8692
+spironolactone = "27O7W4T232"     # INN 987
+telmisartan = "U5SYW473RQ"        # INN 7144
+valsartan = "80M03YXJ7I"          # INN 7016
+warfarin = "5Q7ZVV76EI"           # INN 341
+# Substances an allergy entry can name ([allergies]), read from GSRS the same way. Morphine,
+# codeine and aspirin are not here: GSRS gives them no WHO INN, and they are not on drugref's
+# list of older drugs admitted without one, so whether drugref has a moiety for them was not
+# established. An entry for one of them is left uncoded.
+amoxicillin = "9EM05410Q9"        # INN 3230, on the anhydrous record
+flucloxacillin = "43B2M34G2V"
+cefalexin = "5SFF1W6677"          # INN 2400
+tramadol = "39J1LGJ30J"
+oxycodone = "CD35PMG570"
+ibuprofen = "WK2XYI10QM"
+diclofenac = "144O8QL0L1"
+erythromycin = "63937KV33D"
+roxithromycin = "21KOF230FA"
+doxycycline = "334895S862"        # INN 2125, on the anhydrous record
+"metoprolol tartrate" = "GEB06NHM23"
+"metoprolol succinate" = "GEB06NHM23"
+# Premixed insulin aspart with its protamine-crystallised form is one substance.
+"insulin aspart + insulin aspart protamine" = "D933668QVX"
+
+# What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
+# must handle, so a chosen share of rows carry no code: the label and the concept keys stay,
+# and the truth is what they say.
+[coding]
+# A fixed-dose combination of two substances has no single moiety, and Cairn's coding carries
+# one (ADR-0059). These are never coded.
+uncoded_combinations = ["sacubitril + valsartan", "insulin degludec + insulin aspart"]
+# Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
+# prescribing software picks a medicine from its drug database, so a medicine is uncoded only
+# where a record was typed in or imported as text, and no figure for that was found.
+uncoded_medicines = 0.05
+# Share of conditions left uncoded, by concept. In 84 Victorian general practices in 2021 and
+# 2022, the diagnosis was free text, not a code, for 2.6% of patients with type 2 diabetes and
+# 22.6% of those with chronic kidney disease (asthma 36.7%, COPD 18.8%, dementia 14.7%; 26.4%
+# over the six conditions studied): Canaway et al., BMC Med Inform Decis Mak 2024;24:155,
+# doi:10.1186/s12911-024-02560-w (CC BY 4.0), Table 1. The study did not cover hypertension,
+# dyslipidaemia, atrial fibrillation or heart failure: their 15% is a judgement between the
+# two figures it gives for the conditions the cohort has. Kidney failure and dialysis follow
+# chronic kidney disease.
+[coding.uncoded_conditions]
+default = 0.15
+type_2_diabetes = 0.03
+ckd = 0.23
+esrf = 0.23
+haemodialysis = 0.23
 
 # Further concept keys a drug carries besides its class (warfarin is also "warfarin").
 [drug_concepts]
@@ -295,8 +718,252 @@ mra = ["spironolactone", "eplerenone"]
 # people on PBS heart failure medicines took it in April 2023 (PBS heart failure medicines
 # utilisation report, May 2024), and its supply rose a further 35% by 2025, so about a
 # quarter of patients in 2025, or a third of those on any renin-angiotensin blocker.
-[prescribing.added.heart_failure.acei_arb]
-"sacubitril + valsartan" = 0.33
+# The PBS restricts it to a left ventricular ejection fraction of 40% or less, so it is drawn
+# only in heart failure with reduced ejection fraction, at twice that share: with half of
+# heart failure reduced ([conditions.heart_failure] reduced_share), a third overall.
+[prescribing.added.heart_failure_reduced.acei_arb]
+"sacubitril + valsartan" = 0.66
+
+# Medicines taken before the ones a patient takes now. Without these every medicine in a
+# record is current and none was ever stopped. PBS data record no reason for stopping, so
+# every reason below is a judgement, for clinical review.
+[past_medicines]
+# A direct oral anticoagulant cannot have been started for atrial fibrillation before it was
+# PBS-listed for it: rivaroxaban on 1 August 2013, apixaban and dabigatran on 1 September
+# 2013 (PBS Drug Utilisation Sub-Committee, "Novel oral anticoagulants: predicted vs actual
+# analysis", June 2016). A patient whose record starts one earlier took warfarin from then,
+# and changed within `changed_within_days` of the listing.
+listed = { rivaroxaban = 2013-08-01, apixaban = 2013-09-01, dabigatran = 2013-09-01 }
+before_listing = "warfarin"
+changed_within_days = 1095
+changed_reason = "changed to a direct oral anticoagulant"
+
+# A medicine replaced by another of its class. `share` is the share of patients now taking
+# one of `now` (any drug of the class if absent) who took one of `before` first.
+[[past_medicines.switched]]
+# ACE inhibitor cough. About 10% of people who take an ACE inhibitor stop it for cough (4% to
+# 19% across trials, none Australian). With 39% of the class's prescriptions for an ACE
+# inhibitor and 61% for an ARB (PBS, 2025-26), 10% of ever-users is 7% of those now on an ARB.
+drug_class = "acei_arb"
+now = ["candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"]
+before = { perindopril = 0.69, ramipril = 0.31 }
+share = 0.07
+reasons = { cough = 1.0 }
+adverse_effects = ["cough"]
+
+[[past_medicines.switched]]
+# 28% of Australians taking a statin had changed from another (Talic et al., Cardiovasc Drugs
+# Ther 2022, doi:10.1007/s10557-021-07199-7, PBS 10% sample). The previous statin is drawn
+# from the class's shares. Muscle symptoms as the reason for a quarter of changes is a
+# judgement.
+drug_class = "statin"
+share = 0.28
+reasons = { "muscle aches" = 0.25, "LDL cholesterol above target" = 0.45, "not recorded" = 0.30 }
+adverse_effects = ["muscle aches"]
+
+# A medicine stopped and not replaced. `share` is the share of patients with the condition
+# who do not take the class now, and took it before.
+[[past_medicines.ceased]]
+# Metformin is stopped for gastrointestinal effects by about 5% of those who start it (a UK
+# review; no Australian figure). With 68% of diabetic patients on it, that is 11% of the rest.
+condition = "type_2_diabetes"
+drug_class = "metformin"
+share = 0.11
+reasons = { diarrhoea = 0.6, nausea = 0.4 }
+adverse_effects = ["diarrhoea", "nausea"]
+
+[[past_medicines.ceased]]
+# 28% of Australians who started an SGLT2 inhibitor had stopped within 12 months (Ofori-Asenso
+# et al., Adv Ther 2019, doi:10.1007/s12325-019-01077-3, PBS data). With 32% of diabetic
+# patients on one, that is 18% of the rest. The reasons are a judgement.
+condition = "type_2_diabetes"
+drug_class = "sglt2_inhibitor"
+share = 0.18
+reasons = { "genital thrush" = 0.25, "not recorded" = 0.75 }
+adverse_effects = ["genital thrush"]
+
+[[past_medicines.ceased]]
+# Ankle swelling leads about 6% of people on amlodipine to stop it (trials, not Australian).
+# With 33% of hypertensive patients on a calcium channel blocker, that is 3% of the rest.
+condition = "hypertension"
+drug_class = "ccb"
+share = 0.03
+reasons = { "ankle swelling" = 1.0 }
+adverse_effects = ["ankle swelling"]
+
+[[past_medicines.ceased]]
+# Statins are often stopped: 45% of Australians aged 65 and over who started one had
+# discontinued within a year (Ofori-Asenso et al., Br J Clin Pharmacol 2019,
+# doi:10.1111/bcp.13797), and many restart. That 40% of people with dyslipidaemia who take
+# no statin once took one is a judgement from it, as are the reasons.
+condition = "dyslipidaemia"
+drug_class = "statin"
+share = 0.40
+reasons = { "muscle aches" = 0.2, "patient's choice" = 0.4, "not recorded" = 0.4 }
+adverse_effects = ["muscle aches"]
+
+# The allergy and adverse reaction list. No study of Australian general-practice records
+# gives how many adults have an entry, so the shares by age sit between two Australian
+# figures: 22% of South Australian adults say they are allergic to a drug (9.3% to
+# penicillin; Yuson et al., Intern Med J 2022, doi:10.1111/imj.15440), and 15.6% of 96,708
+# patients in South Australia's hospital record have a reaction recorded (Foreman et al.,
+# Pharmacol Res Perspect 2020, doi:10.1002/prp2.550). For clinical review.
+[allergies]
+# Share of patients with at least one entry, at 18-44, 45-64, 65-74 and 75 and over, before
+# the factor for sex (both studies found more in women and with age). A judgement.
+any_by_age = [0.12, 0.17, 0.21, 0.24]
+sex_factor = { female = 1.3, male = 0.7 }
+# How many entries a patient with any has: Foreman 2020 found 1.8 on average, 82% with one
+# or two.
+entries = { "1" = 0.55, "2" = 0.27, "3" = 0.18 }
+# Share of patients who have not been asked: no entry and no "no known allergies" either.
+# The RACGP Standards (5th edition, QI2.1) ask that known allergies be recorded for at least
+# 90% of active patient records.
+not_asked = 0.05
+# Share of entries the patient reported, against those a clinician saw or documented. A knob.
+patient_stated = 0.8
+# Share of entries with a severity: 26% in general-practice records (Cheah et al.).
+severity_recorded = 0.26
+# Share of entries recorded as an allergy, whatever the mechanism; the rest are recorded as
+# an adverse effect (intolerance). Foreman 2020: 86.5% allergy overall. Penicillin entries
+# 95% and opioid entries 65% (Inglis et al., both in the same hospital record).
+recorded_as_allergy = 0.85
+
+# What an entry names. `share` is the share of entries. Penicillins are about a third of
+# them, which puts a penicillin entry in about 9% of patients (Yuson: 9.3%). Opioids are the
+# second commonest in the hospital record (22% of drug reactions; halved here for general
+# practice, a judgement). Of antibiotic labels in Australian hospital patients, cephalosporins
+# were 11%, sulfonamides 13%, tetracyclines 7% and macrolides 7% (Trubiano et al., Med J Aust
+# 2016, doi:10.5694/mja15.01329). A fifth of entries were not drugs, mostly foods (Foreman).
+# NSAIDs, single foods, latex and contrast have no Australian figure: judgements.
+[allergies.agents.penicillins]
+share = 0.32
+substances = { penicillin = 0.7, amoxicillin = 0.2, flucloxacillin = 0.1 }
+reactions = "antibiotic"
+recorded_as_allergy = 0.95
+
+[allergies.agents.opioids]
+share = 0.13
+substances = { codeine = 0.45, morphine = 0.25, tramadol = 0.15, oxycodone = 0.15 }
+reactions = "opioid"
+recorded_as_allergy = 0.65
+
+[allergies.agents.sulfonamide_antibiotics]
+share = 0.07
+substances = { "trimethoprim + sulfamethoxazole" = 0.6, "sulfa antibiotics" = 0.4 }
+reactions = "antibiotic"
+recorded_as_allergy = 0.95
+
+[allergies.agents.cephalosporins]
+share = 0.06
+substances = { cefalexin = 0.7, cephalosporins = 0.3 }
+reactions = "antibiotic"
+
+[allergies.agents.macrolides]
+share = 0.04
+substances = { erythromycin = 0.6, roxithromycin = 0.4 }
+reactions = "antibiotic"
+
+[allergies.agents.tetracyclines]
+share = 0.04
+substances = { doxycycline = 1.0 }
+reactions = "antibiotic"
+
+[allergies.agents.nsaids]
+share = 0.09
+substances = { ibuprofen = 0.4, aspirin = 0.35, diclofenac = 0.25 }
+reactions = "nsaid"
+
+[allergies.agents.foods]
+share = 0.19
+category = "food"
+substances = { shellfish = 0.5, peanut = 0.3, "tree nuts" = 0.2 }
+reactions = "food"
+
+[allergies.agents.other]
+share = 0.06
+category = "other"
+substances = { latex = 0.4, "iodinated contrast" = 0.4, "adhesive dressings" = 0.2 }
+reactions = "other"
+
+# What happened, as recorded. "not known" is an entry with no reaction described: 39% of
+# antibiotic labels (Trubiano 2016, Box 3: unknown 39%, side effect 17%, immediate 16%,
+# benign rash 18%, severe delayed 10%; the split within those groups is a judgement). Opioid
+# entries: nausea or vomiting 28%, rash 5%, itch 5%, hallucinations 4%, anaphylaxis 3%
+# (Inglis et al. 2021). The others are judgements.
+[allergies.reactions.antibiotic]
+"not known" = 0.39
+rash = 0.25
+urticaria = 0.08
+"facial swelling" = 0.03
+anaphylaxis = 0.05
+"nausea and vomiting" = 0.10
+diarrhoea = 0.07
+"severe skin reaction" = 0.03
+
+[allergies.reactions.opioid]
+"not known" = 0.52
+"nausea and vomiting" = 0.30
+itch = 0.05
+rash = 0.05
+hallucinations = 0.05
+anaphylaxis = 0.03
+
+[allergies.reactions.nsaid]
+"not known" = 0.25
+urticaria = 0.20
+wheeze = 0.15
+"facial swelling" = 0.10
+"stomach upset" = 0.25
+anaphylaxis = 0.05
+
+[allergies.reactions.food]
+"not known" = 0.15
+urticaria = 0.35
+"facial swelling" = 0.20
+anaphylaxis = 0.20
+vomiting = 0.10
+
+[allergies.reactions.other]
+"not known" = 0.20
+rash = 0.50
+urticaria = 0.20
+anaphylaxis = 0.10
+
+# A medicine a hospital gives must not be one the patient is allergic to. The discharge
+# summary's antibiotic for pneumonia is the first of these the patient has no entry against,
+# by group ([allergies.agents]). Illustrative, not guidance.
+[allergies.antibiotic_choice]
+penicillins = "amoxicillin 1 g three times daily"
+tetracyclines = "doxycycline 100 mg twice daily"
+fluoroquinolones = "moxifloxacin 400 mg daily"
+
+# Dose. Which strength a patient takes is drawn from the drug's PBS prescription shares by
+# form and strength (cohort_calibration.toml, "strengths": apixaban 5 mg 72% and 2.5 mg 28%
+# in 2025-26). How it is taken is set here: `default`, unless the drug or its class says
+# otherwise. Each strength is taken as one dose unit at the stated frequency; a dose is not
+# yet adjusted to kidney function, age or weight. For clinical review.
+[dosing]
+default = "daily"
+# An injected class is recorded without a strength: the PBS item gives the content of a pen
+# (semaglutide "4 mg in 3 mL"), not a dose, and an insulin dose is the patient's own.
+no_strength = ["glp1_ra", "insulin"]
+
+[dosing.directions]
+metformin = "twice daily with meals"
+furosemide = "in the morning"
+apixaban = "twice daily"
+dabigatran = "twice daily"
+warfarin = "as directed by INR"
+"metoprolol tartrate" = "twice daily"
+carvedilol = "twice daily"
+"sacubitril + valsartan" = "twice daily"
+glp1_ra = "subcutaneously once weekly"
+insulin = "subcutaneously as directed"
+
+# An extended-release form is taken differently, and is written "XR".
+[dosing.extended_release]
+metformin = "daily with the evening meal"
 
 # How the synthetic laboratory reports.
 [laboratory]

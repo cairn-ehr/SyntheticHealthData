@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
+import re
 from collections import Counter
 from math import sqrt
 
 import pytest
 
-from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.model import WITHHELD, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -29,7 +30,13 @@ def drawn() -> list[tuple[PatientRecord, Baseline]]:
 
 
 def _classes(record: PatientRecord) -> set[str]:
-    return {m.drug_class for m in record.medications}
+    """The classes the patient takes, or took until a hospital withheld them: not those of a
+    medicine stopped or replaced before ([past_medicines])."""
+    return {
+        m.drug_class
+        for m in record.medications
+        if m.stopped is None or m.reason_stopped == WITHHELD
+    }
 
 
 def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -92,8 +99,8 @@ def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ign
     seen = Counter(m.drug_class for r, _ in drawn for m in r.medications)
     for drug_class in ("sulfonylurea", "dpp4_inhibitor", "glp1_ra", "insulin", "digoxin"):
         assert seen[drug_class] > 10, drug_class
-    digoxin = next(m for r, _ in drawn for m in r.medications if m.drug == "digoxin")
-    assert digoxin.drugref == parameters()["drugref"]["digoxin"]
+    coded = {m.drugref for r, _ in drawn for m in r.medications if m.drug == "digoxin"}
+    assert coded - {None} == {"eb30f2e2-3218-5e47-b65e-d0085e99e0c1"}
     lines = {
         line.strip(" -")
         for r, _ in drawn
@@ -108,17 +115,30 @@ def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ign
 
 def test_sacubitril_with_valsartan_is_for_heart_failure_alone(drawn) -> None:  # type: ignore[no-untyped-def]
     arni = "sacubitril + valsartan"
-    share = parameters()["prescribing"]["added"]["heart_failure"]["acei_arb"][arni]
-    blocked = [m.drug for r, _ in drawn if r.has("heart_failure") for m in r.medications]
+    cfg = parameters()
+    # Drawn only with a reduced ejection fraction, so its share of all heart failure is the
+    # share there times the share of heart failure that is reduced.
+    share = (
+        cfg["prescribing"]["added"]["heart_failure_reduced"]["acei_arb"][arni]
+        * cfg["conditions"]["heart_failure"]["reduced_share"]
+    )
+    blocked = [
+        m.drug
+        for r, _ in drawn
+        if r.has("heart_failure")
+        for m in r.medications
+        if m.stopped is None or m.reason_stopped == WITHHELD
+    ]
     blocked = [d for d in blocked if d in calibration_drugs("acei_arb") or d == arni]
     assert blocked.count(arni) / len(blocked) == pytest.approx(share, abs=0.12)
     for r, b in drawn:
         if any(m.drug == arni for m in r.medications):
-            assert r.has("heart_failure")
+            # The PBS restricts it to a reduced ejection fraction.
+            assert r.has("heart_failure") and r.heart_failure_reduced
             assert b.egfr - b.egfr_decline * SPEC.history_years >= 30
             note = next((d for d in r.documents if d.kind == "progress_note"), None)
             if note and any(m.drug == arni for m in r.taking(note.written.date())):
-                assert f"{arni} 49 mg/51 mg twice daily" in note.text
+                assert re.search(rf"{re.escape(arni)} \d+ mg/\d+ mg twice daily", note.text)
 
 
 def calibration_drugs(drug_class: str) -> set[str]:

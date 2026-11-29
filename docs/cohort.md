@@ -29,13 +29,19 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 
 ### `feed.hl7`
 
-Messages follow the HL7 Australia localisation (ADRM), which this project implements but does not reproduce:
-- MSH-12 carries the AUS profile; the receiving practice is the receiving facility (MSH-6).
+Messages follow the HL7 Australia localisation (ADRM 2021.1), which this project implements
+but does not reproduce:
+- MSH-12 carries the AUS profile and MSH-21 the standard's id (`HL7AUSD-STD-OO-ADRM-2021.1`).
+- The laboratory is the sending facility (MSH-4) and the practice the receiving facility
+  (MSH-6), each as its name and HPI-O: `Name^1.2.36.1.2001.1003.0.<HPI-O>^ISO`.
 - PV1 marks an outpatient and names the GP the message is for (PV1-9).
 - PID-3 holds the MRN, IHI and an 11-digit Medicare number (with the IRN).
-- The ordering GP appears in ORC-12 and OBR-16, with a provider number.
+- The ordering GP appears in ORC-12 and OBR-16, with a provider number typed `UPIN`.
+- Each filler number names the organisation that issued it.
 - Each OBX carries a LOINC code, a unit coded `UCUM`, a reference range and a flag.
 - Every date-time carries its UTC offset.
+- Every message is ASCII. A name that is not is romanised in the message, as on a Medicare
+  card ("Nguyễn Đức" is sent as "Nguyen Duc"); the record keeps it as written.
 
 LOINC codes appear without LOINC's names or descriptions; the test names are the synthetic
 laboratory's own. This project does not distribute LOINC content until the licence is clarified.
@@ -43,14 +49,95 @@ laboratory's own. This project does not distribute LOINC content until the licen
 Every message is marked synthetic three ways:
 - MSH-11 = `T` (training);
 - the sending application is `SHD^SYNTHETIC`;
-- every report carries an NTE.
+- every report carries the words SYNTHETIC DATA: in an NTE, or in the strict profile in a
+  report comment and as the first line of the display segment.
+
+**Two profiles.** `--hl7-profile compatible` (the default) keeps result messages in the shape
+ReportTriage was checked against. `--hl7-profile strict` follows the standard on three points
+where the default does not, and each waits on something outside this repository:
+
+| Point | Compatible | Strict | Waits on |
+|---|---|---|---|
+| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | ReportTriage reading it |
+| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage reading it |
+| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | ReportTriage, which reads the narrative from the FT segments |
+| Document type of a letter (OBR-4) | LOINC 11488-4 or 18842-5 | SNOMED CT-AU 183561008 or 1135761000168101 | a decision on distributing SNOMED CT-AU codes |
+
+The manifest records the profile (`hl7_profile`). A strict cohort's manifest carries the
+SNOMED CT notice and a caution.
+
+**What was decided against the ADRM, and on what evidence.** The standard's text was read in
+full on 2026-11-28 (HL7 Australia's wiki, space `OOADRM20211`, all 24 pages, with the example
+messages of appendix 6). Section and conformance point numbers are the standard's.
+
+| Point | Decision | Evidence |
+|---|---|---|
+| Character set | ASCII always; names romanised (`cohort/translit.py`). | HL7au:00048.1: with MSH-18 empty "the message must contain only characters in the range ASCII 32 to ASCII 127". Appendix 8, A8.6: 8859/1 and UTF-8 "are unsupported by this profile". Sections 3.1.1.5 and 3.1.1.6 forbid the `\X`, `\C` and `\M` escapes, so there is no conformant way to send an accented name. |
+| NTE | None in a letter. In a result, only in the compatible profile. | HL7au:000023: "The NTE segment must NOT be used in messages", for orders, results and referrals. Section 4.6.1 gives the replacement: a report comment in an OBX, LOINC 8251-1. |
+| Display segment | In every letter; in every result group in the strict profile. | HL7au:000008: "The message must contain at least one OBX display segment per OBR/OBX group." HL7au:000008.1.5 puts it last. Section 4.5 allows a report that is its display segment alone. |
+| Imaging OBX-3 | Empty (compatible), or the display segment alone (strict). | The standard has no imaging appendix, no complete imaging example and no code for narrative text. Appendix 3 says a made-up code must be marked `L`, never `LN`. |
+| MSH-12 of a result | `HL7AU-OO-201701`, unchanged. | HL7au:000040.3 gives this value and the standard's two current ORU examples carry it. Table 01043 lists `HL7AU-OO-ORU-201701`, which no example uses. The standard disagrees with itself. |
+| MSH-21 | `HL7AUSD-STD-OO-ADRM-2021.1`. | Section 2.1.9.21: "The sender should specify in this field the appropriate version of this specification". |
+| Sending and receiving facility | Name and HPI-O as an ISO OID, for every organisation. No NATA number. | Section 3.14.3: "The usual Universal ID type in Australian Pathology is AUSNATA", then "Alternatively when SMD is used the HPI-O can be used". HL7au:000043.1 gives the OID form. A NATA accreditation number is a claim a synthetic laboratory cannot make, and four- and five-digit numbers would often be a real laboratory's. HPI-Os are derived from the organisation's name (`identifiers.hpio_for`) and are in the `organisation` table. |
+| Filler numbers, RF1-6 | Identifier with the issuing organisation's name, OID and `ISO`. | HL7au:000004.1 requires all four components; section 7.3.2.6 requires RF1-6 to be scoped by the originating organisation. |
+| Clinician (XCN) | `number^family^given^^^Dr^^^AUSHICPR^L^^^UPIN`. | HL7au:00044.7.3 and 00044.7.4: the name type and identifier type "must be valued". Chapter 6: "UPIN must be used for Australian Medicare Provider numbers." OBR-32 is a CM with no such positions, and is unchanged. |
+| Local codes | Coding system `L`, unchanged. | Section 4.4.1.4 prefers `NATA<number>` for an accredited laboratory's own codes; table 0396 gives `L`. `L` is the only one a sender with no accreditation can use truthfully. |
+| RF1 of a letter | `P^Pending`, `R^Routine`, and `GRF^General Referral` for a specialist's letter, `DRF^Discharge Referral` for a discharge summary. | Table 0281 has GRF, DRF and NOT, and the standard never says which is for which document. DRF is its only value for a discharge. All four of its example messages are from a specialist to a GP and carry `P^Pending` and GRF. `NOT` (notification) would also be defensible for a reply letter. |
+| Author and recipient (PRD-7) | The Medicare provider number (`^AUSHICPR^UPIN`), then the HPI-I at the HPI-O (`<hpii>@<hpio>^AUSHIC^NPIO`). | Table 7.3.3.7.1 lists both forms. HL7au:00104.7.1.3 forbids a bare HPI-I. HL7au:00104.1.1 and 00104.2.1: exactly one AP and one IR. |
+| Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
+
+Still to check: ReportTriage's survey against a cohort from this version, in both profiles.
+This session could not read ReportTriage.
 
 ### `context.jsonl`
 
 Each line records what the health record knows about a patient, in addition to the results:
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
-- medicines, with concept keys and drugref moieties where ReportTriage's seed has them;
+- medicines, with concept keys, drugref moieties and PBS items;
 - the reason for each collection.
+
+**Coding.** Every condition has an ICD-11 Foundation entity and every single-substance
+medicine a drugref moiety (`coding`, with `system` and `code`). A chosen share of rows is
+left without its code, because "not yet coded" is a state a consumer must handle; such a row
+has `"coding": null` and keeps its label, concept keys and PBS item, which say what it is.
+On 300 patients (seed 1), 418 of 442 medicines and 328 of 381 conditions are coded.
+
+| What | How it is coded | Left uncoded | Evidence |
+|---|---|---|---|
+| Medicine | The drugref moiety of the substance: a UUIDv5 of its FDA UNII, derived as drugref mints it (`identifiers.drugref_moiety`). `[unii]` in `cohort.toml` gives each drug's UNII. | 5% of medicines (`[coding] uncoded_medicines`), and every fixed-dose combination of two substances. | UNIIs read from FDA's GSRS on 2026-11-28, each the record that carries the WHO INN, which is drugref's rule for a moiety: a salt or ester is coded as its base, a prodrug as itself. A test holds the derivation to the two ids ReportTriage's seed has (warfarin, digoxin). The 5% is a knob: Australian prescribing software picks from a drug database, and no figure for typed or imported medicines was found. |
+| Fixed-dose combination | Not coded: sacubitril with valsartan, and insulin degludec with insulin aspart. | Always. | Cairn's coding carries one moiety (its ADR-0059), and a combination has two. Premixed insulin aspart with its protamine form is one substance, and is coded. |
+| Condition | The ICD-11 Foundation entity in `[conditions]`. Hypertension is 761947693 (BA00 Essential hypertension), dyslipidaemia 1191191920 (the block 5C80–5C8Z). | Type 2 diabetes 3%, chronic kidney disease, kidney failure and dialysis 23%, the others 15% (`[coding.uncoded_conditions]`). | Entities read from WHO's ICD-11 API on 2026-11-28: WHO indexes "hypertension NOS" to BA00 and "dyslipidaemia NOS" to that block. In 84 Victorian general practices in 2021–22 the diagnosis was free text for 2.6% of patients with type 2 diabetes and 22.6% with CKD (Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w, Table 1). The study did not cover the other four conditions; 15% is a judgement between its two figures. |
+
+Set a share to 0 for a fully coded cohort.
+
+### Identity noise
+
+By default every identity is clean: one record for each patient, complete, and the same
+header on every message. `--identity-noise 1` turns on what real records have, at the rates
+of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
+medicines and results are the same at any setting: only what is known and held about who
+they are changes. It is off by default because it changes what a message's PID carries, and
+ReportTriage has not been run against it.
+
+The practice's own record of a patient stays the truth, and `person_id` names the person.
+Around it are **registrations**: the same person as another holder has them, each with a
+list of what differs (`differences`), so a matcher or a resolver can be scored.
+
+| What | At noise 1 | Evidence |
+|---|---|---|
+| A laboratory's registration | Every patient has one, with the laboratory's own number. It is what each pathology message carries in PID: the practice's number is not in the message. | The ADRM: "Only the sender's identifier(s) and the receiver's identifier(s) should be transmitted". |
+| What the laboratory holds | IHI 30%, Medicare number 85% (30% of those without the reference number), middle name 40%; family name in capitals at 70% of laboratories | Knobs. The ADRM says the IHI "should be sent"; no figure for how often it is was found. |
+| Where it differs from the practice | Given name 5.4% (a short form for some), family name 1.2% (for a woman usually a former name), date of birth 0.7%, sex 0.02%, a former address 12–45% by age | Agreement between records of one person in linked New South Wales and Western Australian hospital data (Randall et al., *BMC Med Inform Decis Mak* 2013; Brown et al. 2017); 15% of Australians move in a year (ABS). |
+| A second registration at the laboratory | 5% of patients: from some day on, their results arrive under a new number, with fields changed | United States hospital indexes hold 8–12% duplicates; no Australian figure was found. A knob. |
+| A second chart at the practice | 5% of patients: a registration of kind `duplicate`, with nothing in it | As above. |
+| Which fields differ in a duplicate | Middle name 58%, an identifier 53% (mistyped, an expired card, or none), family name 24%, given name 23%, date of birth 6%, sex 6% | Just et al., *Perspect Health Inf Manag* 2016, confirmed duplicates in a United States index. |
+| Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
+| No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
+| Date of birth known to the year only, or a default day | 0.2%; 0.4% (1 January, 1 July or 30 June) | The defaults are the national convention (AIHW METeOR 287007). Frequencies are knobs. `birth_precision` says which. |
+
+Not done: a patient who is unidentified and identified later; a name in a different order;
+single-name people; identity noise in imaging reports and letters, which carry the
+practice's record.
 
 ### `cohort.sqlite`
 
@@ -62,9 +149,16 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `3`. Format 2 added the manifest's
+- `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
-  table. A table or column is added by raising it;
+  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
+  table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
+  a medicine's `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation`
+  tables, a patient's `heart_failure_type`, a patient's
+  `person_id`, `middle`, `birth_precision`, `relative_of` and `relation`, a collection's
+  `registration_n`, and the
+  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations`, `relatives` and `encounters`. A table or column
+  is added by raising it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -75,16 +169,21 @@ codes only. There are no priority bands.
 | Table | One row for | Columns |
 |---|---|---|
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
-| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice`. Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `family`, `given`, `sex`, `birth_date`, `street`, `suburb`, `state`, `postcode`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
+| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
-| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `started`, `stopped` |
+| `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
+| `allergy` | a line of the allergy and adverse reaction list | `patient_id`, `n`, `substance`, `category`, `substance_group`, `kind`, `reaction`, `severity`, `source`, `recorded`, `drugref` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
-| `collection` | a collection | `id`, `patient_id`, `collected`, `issued`, `reasons` (JSON list), `content_digest` |
+| `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -110,9 +209,9 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 
 **Content digest.** Two SQLite files with the same rows need not be the same bytes, so
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
-every table except `manifest`, in the order `clinician`, `patient`, `patient_identifier`,
-`condition`, `medication`, `medication_concept`, `collection`, `panel`, `result`,
-`document`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
+every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `registration`, `patient_identifier`,
+`condition`, `medication`, `allergy`, `medication_concept`, `collection`, `panel`, `result`,
+`document`, `encounter`, `observation`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
 ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
 followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
 
@@ -192,20 +291,17 @@ admission, the medicine changes, the hospital results and each GP action with it
 Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them
 through secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
 with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
-one for the GP (`IR`), each with a Medicare provider number, PID, an OBR group (OBR-4 LOINC
-11488-4 for a letter or 18842-5 for a discharge summary, section `PHY`) with the whole
-document as one FT display segment (`TXT^Display format in text^AUSPDI`), and PV1. They are never in `feed.hl7` or the `message`
+one for the GP (`IR`), each with a Medicare provider number and an HPI-I at an HPI-O, PID, an
+OBR group (section `PHY`) with the whole document as one FT display segment
+(`TXT^Display format in text^AUSPDI`), and PV1. The display text begins with the words
+SYNTHETIC DATA and a blank line, then the document in ASCII. They are never in `feed.hl7` or the `message`
 table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
 letter as a rejected message. For the same reason `letters.hl7` is not written by default:
 the survey and the worker read every file in the directory they are given. Progress notes
 stay in `documents.jsonl` and `documents/`: they are written in the practice, not received.
 
-The letter message was checked against the text of the ADRM 2021.1 simplified REF profile
-(appendix 8) on 2026-11-28. MSH-12 names the profile (`HL7AU-OO-REF-SIMPLIFIED-201706`),
-PRD-1 is coded from table 0286, PRD-7 types the provider number `UPIN`, and PV1 follows the
-observations. Three differences remain, each an open issue: the profile wants a SNOMED CT-AU
-document type in OBR-4, allows no NTE (which carries the synthetic marker here), and allows
-ASCII only.
+The letter follows the ADRM's simplified REF profile (appendix 8), level 2. What was decided
+on each point, and why, is in the table under `feed.hl7` above.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -218,6 +314,49 @@ if it drops or adds any number, or drops a medicine, a problem or a planted find
 document records which happened. Codes never pass through the model.
 
 ## How patients are drawn
+
+- **Who they are.** The cohort is the adults on a practice's books, each once. Age and sex
+  follow the people who saw a GP in 2025 (`[population]` in `cohort.toml`): 42% aged 18–44,
+  32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and 53–59% women depending on age. The
+  chronic share then makes the cohort older and less female, which is intended: about 14%,
+  34%, 24%, 20% and 7%, and 52% women (seeds 3 and 5, 5,000 patients).
+- **Practices and GPs.** A cohort is taken to be the adult patients of its practices, so
+  their number follows from its size: one full-time GP for 620 adults, 0.73 of full time per
+  GP, 5.9 GPs per practice. A cohort of 300 has one GP, 2,000 has four GPs in one practice,
+  and 10,000 has 22 GPs in four practices. `--practices N` spreads a cohort over more.
+  Patients are shared among a practice's GPs by workload. Half of GPs are women.
+- **Where.** A practice's state is drawn by population, and its suburb by the people the
+  2021 Census counted in the suburb's postal area, so a city suburb is far likelier than a
+  country town. 60% of its patients live in that suburb and the rest in the six nearest by
+  postcode. The suburbs are those of the declared hospitals in `seed_data`, which cover half
+  of the population.
+- **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
+  other. There are four synthetic networks, in each state.
+- **Names.** A given name and a surname are drawn separately from the bundled list. A given
+  name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
+  the two, so pairs from different naming traditions still occur.
+- **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
+  Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021 shares
+  of the patient's state and age. A fifth of patients have no status recorded (code 9).
+- **Concession card.** A Pensioner Concession Card, Commonwealth Seniors Health Card or
+  Health Care Card, at the June 2025 share of the patient's age: 73% at 65 and over.
+- **Deaths.** A patient may die during the history, at the yearly probability of their age
+  and sex. About 6% of a cohort does. The record ends that day: no tests, documents or new
+  medicines follow. The rates are those of all residents and do not depend on the patient's
+  conditions, so they are a floor.
+
+| Parameter | Value | Source |
+|---|---|---|
+| Age and sex of patients | see above | Department of Health, Disability and Ageing, *General Practice Workforce providing Primary Care services in Australia*, calendar years 2020 to 2025 (people with an MBS primary care service by a GP in 2025, by age); ABS *Patient Experiences 2024–25*, Table 2.1 (women among people who saw a GP, by age). BEACH 2015–16 counted encounters, not people: 56.6% with women. |
+| Adults per GP, GPs per practice, women among GPs | 620 per FTE; 0.73 FTE per GP; 5.9; 51% | Same workbook (22.85 million patients, 30,476 GP FTE, 41,862 GPs, 21,296 women); about 7,132 accredited practices (RACGP, *Health of the Nation 2025*). |
+| State shares | NSW 31.1%, Vic 25.6%, Qld 20.5%, WA 11.0%, SA 6.9%, Tas 2.1%, ACT 1.8%, NT 1.0% | ABS, *National, state and territory population*, March 2026, Table 4 (30 June 2025). |
+| People by suburb | `data/localities.csv` | ABS Census 2021, table G01 by postal area, fetched with `shd-refdata fetch abs-census-2021-poa` (CC BY 4.0). |
+| Main laboratory share; networks | 81%; 31%, 30%, 20%, 19% | BEACH 2015–16 (GPs with a collection centre at the practice); market shares from one analyst note (Morningstar, April 2024). Weak: no source says how many laboratories a practice uses. |
+| Indigenous status by state and age | 0.3% to 32% | ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021. Not carried forward to 2025. |
+| Status not recorded | 20% | A knob between 4.9% not stated in the 2021 Census and 44.5% missing in 95 general practices in 2011 (Ford et al., *Aust N Z J Public Health* 2019). For review. |
+| Concession cards by age | 14% to 73% | Department of Social Services, *Benefit and Payment Recipient Demographics*, June 2025 quarter (CC BY 3.0 AU). |
+| Yearly probability of death | 0.05% to 13.5% | ABS, *Life expectancy 2022–2024*, Table 9. |
+| Own suburb share, nearby suburbs | 60%, 6 | Knobs. No figure for practice catchments was looked for. |
 
 - **Conditions.** Each condition has a prevalence by age band, made more likely by related
   conditions (CKD by diabetes and hypertension, heart failure by AF). Most of the cohort
@@ -242,6 +381,96 @@ document records which happened. Codes never pass through the model.
   from the emergency department); how often is not known, so the share is a knob. In heart failure
   only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
   succinate, nebivolol), and not finerenone.
+- **Dose.** Each medicine has a strength and directions in the record (`strength`,
+  `directions`, and `form` as the PBS item words it), and a note's medicine line is those
+  joined: "perindopril 5 mg daily". The strength is drawn from the drug's PBS prescription
+  shares by form and strength in 2025–26, and `pbs_item` is the item for that strength: for
+  example apixaban 5 mg 72% and 2.5 mg 28%; rosuvastatin 10 mg 38%, 20 mg 25%, 5 mg 24%,
+  40 mg 14%; perindopril arginine 5 mg 31%, 10 mg 24%, 2.5 mg 15% and the erbumine salt the
+  rest. Forms below 5% of a drug's prescriptions are left out. Directions are in `[dosing]`
+  in `cohort.toml` (daily unless the drug says otherwise; an extended-release form is
+  written "XR"). An injected medicine has no strength, because its PBS item gives the
+  content of a pen. A combination's strengths are rounded as it is prescribed (sacubitril
+  with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg). A dose is not adjusted
+  to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
+  to those whose age, weight and creatinine call for it.
+- **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
+  one in two hundred a parent or child with the same given and family name. They live at one
+  address and attend one practice; twins share a date of birth and a Medicare card, with
+  different reference numbers. They are different people who look alike: `relative_of` and
+  `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of pairs
+  are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one
+  practice is not known, so both shares are knobs.
+- **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
+  and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
+- **Visits.** Each routine collection is requested at a visit to the GP up to a week
+  before, each progress note is written at one, and further consultations bring the yearly
+  number near the MBS figure for the patient's age (4.4 a year at 18–19, 9.6 at 65–74, 17.4
+  at 85 and over: GP services per patient in 2025). 16% of those are by telehealth
+  (Productivity Commission, *Report on Government Services 2026*). In a practice with several
+  GPs a quarter of consultations are with another GP (a knob). Only the review has a note.
+- **Blood pressure and pulse** are observations in the record, taken at visits in person. A
+  patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
+  lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
+  progress note states the reading of its own visit. Tuned so that 54% of treated patients
+  read below 140/90, as in May Measurement Month Australia 2017 to 2021 (53.2% to 54.7%;
+  Carnagarin et al.) and MedicineInsight 2017 (54.9% of diagnosed hypertension; Roseleur et
+  al., *J Hypertens* 2021): the cohort gives 54–56%, with a mean of 135/81 on treatment
+  (135.1/85.9 in May Measurement Month 2019). A test holds it. Nearly every patient with
+  hypertension has a reading in the last year, where MedicineInsight found 85.3%: the
+  cohort's records are more complete than real ones there.
+- **Heart failure** is of reduced or preserved ejection fraction (`heart_failure_type`),
+  half each, with an ejection fraction of 25–40% or 52–62% that the echocardiogram reports
+  and the record holds as an observation. Sacubitril with valsartan is drawn only with a
+  reduced ejection fraction, as the PBS restricts it. Other heart failure medicines do not
+  yet depend on the type. The half-and-half split is a round figure, for review.
+- **Past medicines.** A record also holds medicines that were stopped or replaced, each with
+  `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
+  `cohort.toml`). On 5,000 patients (seed 5) there are about 870, three in ten with no
+  reason recorded:
+
+  | What | Share | Evidence |
+  |---|---|---|
+  | An ACE inhibitor stopped for cough, replaced by an ARB | 7% of patients now on an ARB | About 10% of people on an ACE inhibitor stop it for cough (4–19% in trials, none Australian); 39% of the class's PBS prescriptions are for an ACE inhibitor. |
+  | A statin changed for another | 28% of patients on a statin | Talic et al., *Cardiovasc Drugs Ther* 2022 (PBS 10% sample). Muscle aches as the reason for a quarter is a judgement. |
+  | Metformin stopped for diarrhoea or nausea | 11% of diabetic patients not on it | About 5% of those who start it (a UK review). |
+  | An SGLT2 inhibitor stopped | 18% of diabetic patients not on one | 28% stopped within 12 months (Ofori-Asenso et al., *Adv Ther* 2019, PBS data). Reasons are a judgement. |
+  | A calcium channel blocker stopped for ankle swelling | 3% of hypertensive patients not on one | About 6% on amlodipine (trials). |
+  | A statin stopped and not replaced | 40% of patients with dyslipidaemia and no statin | A judgement from 45% discontinuing within a year at 65 and over (Ofori-Asenso et al., *Br J Clin Pharmacol* 2019). |
+  | Warfarin before a direct oral anticoagulant | every such medicine the record would start before its PBS listing | Listed for atrial fibrillation on 1 August 2013 (rivaroxaban) and 1 September 2013 (apixaban, dabigatran): PBS DUSC, June 2016. |
+
+  A replaced medicine ends the day its replacement starts, so results follow it: the check of
+  electrolytes after starting the ARB is in the feed. PBS data record no reason for stopping,
+  so every reason is a judgement.
+- **Allergies and adverse reactions.** Each patient has an `allergy_status`: `recorded`
+  (there are entries), `none_known`, or `not_asked` (5%; the RACGP Standards ask for at
+  least 90% recorded). On 5,000 patients (seed 5), 24% have an entry, 1.5 each, and 8.6% have
+  one for a penicillin. An entry has the substance as written, its `category` (drug, food,
+  other), its group (`penicillins`, `opioids`…), `kind` (allergy or adverse effect, as
+  recorded: a record often calls an intolerance an allergy), the `reaction` (null where the
+  entry does not say, as for 39% of antibiotic entries), a `severity` in a quarter of them,
+  whether the patient stated it or a clinician documented it, and a drugref moiety where it
+  names a single drug that has one.
+
+  | What | Value | Evidence |
+  |---|---|---|
+  | Any entry, by age | 12%, 17%, 21%, 24%; ×1.3 for women, ×0.7 for men | A judgement between 22% of South Australian adults reporting a drug allergy (Yuson et al., *Intern Med J* 2022) and 15.6% of patients with a reaction in South Australia's hospital record (Foreman et al., *Pharmacol Res Perspect* 2020). No general-practice study exists. |
+  | Penicillins | a third of entries, 9% of patients | 9.3% of adults (Yuson 2022). |
+  | Opioids | 13% of entries | 22% of drug reactions in the hospital record, halved for general practice (a judgement). |
+  | Other antibiotics | cephalosporins 6%, sulfonamides 7%, macrolides 4%, tetracyclines 4% | Shares of antibiotic labels in Australian hospital patients (Trubiano et al., *Med J Aust* 2016). |
+  | Foods and other | 19% and 6% | 21.8% of recorded reactions were not drugs (Foreman 2020). Single foods, latex and contrast are judgements. |
+  | Reaction recorded | antibiotics: not known 39%, rash 25%, … | Trubiano 2016, Box 3; opioids from Inglis et al. 2021. |
+  | Recorded as an allergy | 85%; penicillins 95%, opioids 65% | Foreman 2020 and Inglis et al. |
+
+  A medicine stopped for an adverse effect is always on the list, as an adverse effect
+  documented the day it was stopped, and is not started again in hospital. The progress note
+  and the discharge summary state the list, and a rewrite that drops an entry is rejected.
+  The hospital's antibiotic for pneumonia respects it: doxycycline, not amoxicillin, for a
+  patient with a penicillin entry.
+
+  Morphine, codeine and aspirin entries are uncoded: FDA's substance register gives them no
+  WHO INN, and they are not on drugref's list of older drugs admitted without one, so whether
+  drugref has a moiety for them was not established.
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
   a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
@@ -365,6 +594,10 @@ uv run shd-refdata fetch abs-nhs-2022
 
 ```bash
 uv run shd-refdata fetch abs-nhms-2022-24
+```
+
+```bash
+uv run shd-refdata fetch abs-census-2021-poa
 ```
 
 ```bash
@@ -531,15 +764,26 @@ ReportTriage repository):
   patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
   explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
   either (2026-11-28).
+- **DVA cards are not modelled.** The number of holders was read from a search result
+  only, and the file number's format was not verified.
+- **Indigenous status and concession cards are in the record only**, not in a message's
+  PID-10 or elsewhere, and a death is not followed by a late result.
+- **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
+  CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
+  in the GP's later results. Nothing follows a specialist's advice.
 - **Few document types so far.** There is one progress note per patient, and imaging and
   letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
   in renal ultrasounds and echocardiograms only.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
-- **Letters as REF^I12 differ from the ADRM's simplified REF profile in three ways** (see
-  Documents).
-- **Medicines change only at an admission, and conditions never develop during the
-  history.**
+- **Results differ from the ADRM in the default profile** on the NTE and the display segment,
+  and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
+  `feed.hl7`).
+- **Conditions never develop during the history**, and a medicine's dose never changes. A
+  medicine's start date can be earlier than the medicine was available: only the direct oral
+  anticoagulants are held to their PBS listing.
+- **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
+  list, and nothing tests a reader's allergy check with a contraindicated prescription.
 - **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).
 - **Lipids outside diabetes are not checked against NHMS.** Lipids are tested only in
   patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not
@@ -547,4 +791,4 @@ ReportTriage repository):
   at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
   26% at 75 and over), and does not differ by sex as it does in the survey.
 - **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension and SGLT2 inhibitors in CKD. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
-- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Blood pressure, weight and hypoglycaemia do not respond to the medicines taken.
+- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Weight and hypoglycaemia do not respond to the medicines taken.

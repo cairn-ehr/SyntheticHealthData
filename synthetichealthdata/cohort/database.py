@@ -13,12 +13,13 @@ import sqlite3
 from pathlib import Path
 from typing import Any
 
+from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages, letter_messages
 from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 3
+FORMAT = 4
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 SCHEMA = """
@@ -29,7 +30,14 @@ CREATE TABLE manifest (
     generator TEXT NOT NULL,
     provenance TEXT NOT NULL CHECK (provenance = 'synthetic'),
     spec TEXT NOT NULL,
+    hl7_profile TEXT NOT NULL CHECK (hl7_profile IN ('compatible', 'strict')),
     patients INTEGER NOT NULL,
+    practices INTEGER NOT NULL,
+    gps INTEGER NOT NULL,
+    deceased INTEGER NOT NULL,
+    registrations TEXT NOT NULL,
+    relatives INTEGER NOT NULL,
+    encounters INTEGER NOT NULL,
     collections INTEGER NOT NULL,
     reports INTEGER NOT NULL,
     documents TEXT NOT NULL,
@@ -43,27 +51,65 @@ CREATE TABLE manifest (
     notices TEXT NOT NULL,
     content_digest TEXT NOT NULL
 ) STRICT;
+CREATE TABLE organisation (
+    name TEXT PRIMARY KEY,
+    hpio TEXT NOT NULL UNIQUE
+) STRICT;
 CREATE TABLE clinician (
     id INTEGER PRIMARY KEY,
     family TEXT NOT NULL,
     given TEXT NOT NULL,
     provider_number TEXT NOT NULL,
     hpii TEXT NOT NULL,
-    practice TEXT NOT NULL
+    practice TEXT NOT NULL REFERENCES organisation (name)
 ) STRICT;
 CREATE TABLE patient (
     id TEXT PRIMARY KEY,
+    person_id TEXT NOT NULL,
     family TEXT NOT NULL,
     given TEXT NOT NULL,
+    middle TEXT,
     sex TEXT NOT NULL,
     birth_date TEXT NOT NULL,
+    birth_precision TEXT NOT NULL CHECK (birth_precision IN ('day', 'year', 'default')),
     street TEXT NOT NULL,
     suburb TEXT NOT NULL,
     state TEXT NOT NULL,
     postcode TEXT NOT NULL,
+    indigenous_status TEXT NOT NULL CHECK (indigenous_status IN ('1', '2', '3', '4', '9')),
+    concession_card TEXT CHECK (concession_card IN ('PCC', 'CSHC', 'HCC')),
+    death_date TEXT,
+    allergy_status TEXT NOT NULL
+        CHECK (allergy_status IN ('recorded', 'none_known', 'not_asked')),
     gp_id INTEGER NOT NULL REFERENCES clinician (id),
-    laboratory TEXT NOT NULL,
+    laboratory TEXT NOT NULL REFERENCES organisation (name),
+    relative_of TEXT REFERENCES patient (id) DEFERRABLE INITIALLY DEFERRED,
+    relation TEXT CHECK (relation IN ('twin', 'same_name')),
+    heart_failure_type TEXT CHECK (heart_failure_type IN ('reduced', 'preserved')),
     ckd_stage_at_start TEXT
+) STRICT;
+CREATE TABLE registration (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    person_id TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('laboratory', 'duplicate')),
+    holder TEXT NOT NULL REFERENCES organisation (name),
+    id TEXT NOT NULL,
+    hl7 TEXT NOT NULL,
+    family TEXT NOT NULL,
+    given TEXT NOT NULL,
+    middle TEXT,
+    sex TEXT NOT NULL,
+    birth TEXT NOT NULL,
+    ihi TEXT,
+    medicare TEXT,
+    street TEXT NOT NULL,
+    suburb TEXT NOT NULL,
+    state TEXT NOT NULL,
+    postcode TEXT NOT NULL,
+    valid_from TEXT,
+    differences TEXT NOT NULL,
+    PRIMARY KEY (patient_id, n)
 ) STRICT;
 CREATE TABLE patient_identifier (
     patient_id TEXT NOT NULL REFERENCES patient (id),
@@ -89,8 +135,26 @@ CREATE TABLE medication (
     drug_class TEXT NOT NULL,
     drugref TEXT,
     pbs_item TEXT,
+    form TEXT,
+    strength TEXT,
+    directions TEXT,
     started TEXT NOT NULL,
     stopped TEXT,
+    reason_stopped TEXT,
+    PRIMARY KEY (patient_id, n)
+) STRICT;
+CREATE TABLE allergy (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    substance TEXT NOT NULL,
+    category TEXT NOT NULL CHECK (category IN ('drug', 'food', 'other')),
+    substance_group TEXT,
+    kind TEXT NOT NULL CHECK (kind IN ('allergy', 'adverse_effect')),
+    reaction TEXT,
+    severity TEXT CHECK (severity IN ('mild', 'moderate', 'severe')),
+    source TEXT NOT NULL CHECK (source IN ('patient_stated', 'documented')),
+    recorded TEXT NOT NULL,
+    drugref TEXT,
     PRIMARY KEY (patient_id, n)
 ) STRICT;
 CREATE TABLE medication_concept (
@@ -104,6 +168,7 @@ CREATE TABLE medication_concept (
 CREATE TABLE collection (
     id TEXT PRIMARY KEY,
     patient_id TEXT NOT NULL REFERENCES patient (id),
+    registration_n INTEGER,
     collected TEXT NOT NULL,
     issued TEXT NOT NULL,
     reasons TEXT NOT NULL,
@@ -146,6 +211,27 @@ CREATE TABLE document (
     text TEXT NOT NULL,
     facts TEXT NOT NULL
 ) STRICT;
+CREATE TABLE encounter (
+    id TEXT PRIMARY KEY,
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    occurred TEXT NOT NULL,
+    clinician_id INTEGER NOT NULL REFERENCES clinician (id),
+    mode TEXT NOT NULL CHECK (mode IN ('in_person', 'telehealth')),
+    reason TEXT NOT NULL,
+    document_id TEXT REFERENCES document (id)
+) STRICT;
+CREATE TABLE observation (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    taken TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('blood_pressure', 'heart_rate', 'lvef')),
+    value REAL NOT NULL,
+    value2 REAL,
+    unit TEXT NOT NULL,
+    encounter_id TEXT REFERENCES encounter (id),
+    document_id TEXT REFERENCES document (id),
+    PRIMARY KEY (patient_id, n)
+) STRICT;
 CREATE TABLE message (
     seq INTEGER PRIMARY KEY,
     sent TEXT NOT NULL,
@@ -171,7 +257,8 @@ CREATE VIEW collection_condition AS
     ORDER BY c.id, k.n;
 CREATE VIEW collection_medication AS
     SELECT c.id AS collection_id, c.patient_id, c.collected, m.n AS medication_n, m.drug,
-           m.drug_class, m.drugref, m.pbs_item, m.started, m.stopped
+           m.drug_class, m.drugref, m.pbs_item, m.form, m.strength, m.directions, m.started,
+           m.stopped, m.reason_stopped
     FROM collection c JOIN medication m
       ON m.patient_id = c.patient_id AND m.started <= substr(c.collected, 1, 10)
      AND (m.stopped IS NULL OR substr(c.collected, 1, 10) < m.stopped)
@@ -198,16 +285,21 @@ CREATE VIEW gp AS
 """
 
 KEYS = {
+    "organisation": "name",
     "clinician": "id",
     "patient": "id",
+    "registration": "patient_id, n",
     "patient_identifier": "patient_id, n",
     "condition": "patient_id, n",
     "medication": "patient_id, n",
+    "allergy": "patient_id, n",
     "medication_concept": "patient_id, medication_n, n",
     "collection": "id",
     "panel": "collection_id, n",
     "result": "collection_id, panel_n, n",
     "document": "id",
+    "encounter": "id",
+    "observation": "patient_id, n",
     "message": "seq",
     "letter_message": "seq",
 }
@@ -242,7 +334,9 @@ def _collection_digest(record: PatientRecord, e: Episode, message: str, before: 
     return "sha256:" + hashlib.sha256(_json(case).encode()).hexdigest()
 
 
-def write_database(records: list[PatientRecord], manifest: dict[str, Any], path: Path) -> str:
+def write_database(
+    records: list[PatientRecord], manifest: dict[str, Any], path: Path, strict: bool = False
+) -> str:
     """Write the cohort to `path`, atomically; returns its content digest."""
     tmp = path.with_name(path.name + ".partial")
     tmp.unlink(missing_ok=True)
@@ -253,13 +347,14 @@ def write_database(records: list[PatientRecord], manifest: dict[str, Any], path:
         db.execute("PRAGMA foreign_keys = ON")
         db.executescript(SCHEMA)
         with db:
-            _insert(db, records)
+            _insert(db, records, strict)
             digest = content_digest(db)
             db.execute(
                 "INSERT INTO manifest VALUES (1, :database_format, :format, :generator, "
-                ":provenance, :spec, :patients, :collections, :reports, :documents, "
-                ":incidental_findings, :imaging_findings, :files, :labels, :parameters, "
-                ":medicines, :cautions, :notices, :content_digest)",
+                ":provenance, :spec, :hl7_profile, :patients, :practices, :gps, :deceased, "
+                ":registrations, :relatives, :encounters, "
+                ":collections, :reports, :documents, :incidental_findings, :imaging_findings, "
+                ":files, :labels, :parameters, :medicines, :cautions, :notices, :content_digest)",
                 {
                     **{
                         k: _json(v) if isinstance(v, dict | list) else v
@@ -281,8 +376,15 @@ def write_database(records: list[PatientRecord], manifest: dict[str, Any], path:
     return digest
 
 
-def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
+def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool = False) -> None:
     clinicians: dict[Clinician, int] = {}
+    organisations: set[str] = set()
+
+    def organisation(name: str) -> str:
+        if name not in organisations:
+            organisations.add(name)
+            db.execute("INSERT INTO organisation VALUES (?, ?)", (name, ids.hpio_for(name)))
+        return name
 
     def clinician(c: Clinician) -> int:
         # Provider numbers are random and may repeat, so a clinician is told apart by every field.
@@ -290,26 +392,46 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
             clinicians[c] = len(clinicians) + 1
             db.execute(
                 "INSERT INTO clinician VALUES (?, ?, ?, ?, ?, ?)",
-                (clinicians[c], c.family, c.given, c.provider_number, c.hpii, c.practice),
+                (
+                    clinicians[c],
+                    c.family,
+                    c.given,
+                    c.provider_number,
+                    c.hpii,
+                    organisation(c.practice),
+                ),
             )
         return clinicians[c]
 
-    from synthetichealthdata.cohort.export import context_of
+    from synthetichealthdata.cohort.export import context_of, heart_failure_type
 
-    messages = feed_messages(records)
+    messages = feed_messages(records, strict)
     message_of = {ident: text for _, ident, text in messages}
     for r in records:
         p = r.person
         db.execute(
-            "INSERT INTO patient VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (p.id, p.family, p.given, p.sex, p.birth_date.isoformat(), p.street, p.suburb,
-             p.state, p.postcode, clinician(r.gp), r.laboratory, r.ckd_stage),
+            f"INSERT INTO patient VALUES ({', '.join('?' * 22)})",
+            (p.id, p.id, p.family, p.given, p.middle, p.sex, p.birth_date.isoformat(),
+             p.birth_precision, p.street, p.suburb,
+             p.state, p.postcode, p.indigenous_status, p.concession_card,
+             p.death_date.isoformat() if p.death_date else None, r.allergy_status,
+             clinician(r.gp),
+             organisation(r.laboratory), p.relative_of, p.relation, heart_failure_type(r),
+             r.ckd_stage),
         )  # fmt: skip
         for n, i in enumerate(context_of(r)["patient"]["identifiers"], 1):
             db.execute(
                 "INSERT INTO patient_identifier VALUES (?, ?, ?, ?, ?)",
                 (p.id, n, i["system"], i["value"], i.get("hl7")),
             )
+        for x in context_of(r)["registrations"]:
+            db.execute(
+                f"INSERT INTO registration VALUES ({', '.join('?' * 20)})",
+                (p.id, x["n"], x["person_id"], x["kind"], organisation(x["holder"]), x["id"],
+                 x["hl7"], x["family"], x["given"], x["middle"], x["sex"], x["birth"], x["ihi"],
+                 x["medicare"], x["street"], x["suburb"], x["state"], x["postcode"],
+                 x["valid_from"], _json(x["differences"])),
+            )  # fmt: skip
         for n, c in enumerate(r.conditions, 1):
             db.execute(
                 "INSERT INTO condition VALUES (?, ?, ?, ?, ?, ?)",
@@ -317,20 +439,28 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
             )
         for n, m in enumerate(r.medications, 1):
             db.execute(
-                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.started.isoformat(),
-                 m.stopped.isoformat() if m.stopped else None),
+                "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, m.drug, m.drug_class, m.drugref, m.pbs_code, m.form, m.strength,
+                 m.directions, m.started.isoformat(),
+                 m.stopped.isoformat() if m.stopped else None, m.reason_stopped),
             )  # fmt: skip
             for k, concept in enumerate(m.concepts, 1):
                 db.execute(
                     "INSERT INTO medication_concept VALUES (?, ?, ?, ?)", (p.id, n, k, concept)
                 )
+        for n, a in enumerate(r.allergies, 1):
+            db.execute(
+                "INSERT INTO allergy VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, a.substance, a.category, a.group, a.kind, a.reaction, a.severity,
+                 a.source, a.recorded.isoformat(), a.drugref),
+            )  # fmt: skip
         before = ""
         for e in r.episodes:
             before = _collection_digest(r, e, message_of[e.id], before)
             db.execute(
-                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?)",
-                (e.id, p.id, e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
+                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (e.id, p.id, None if e.registration is None else e.registration + 1,
+                 e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
                  before),
             )  # fmt: skip
             for n, panel in enumerate(e.panels, 1):
@@ -354,15 +484,28 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord]) -> None:
                  clinician(d.recipient) if d.recipient else None, d.title, d.text,
                  _json(d.facts)),
             )  # fmt: skip
+    for r in records:
+        for v in r.encounters:
+            db.execute(
+                "INSERT INTO encounter VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (v.id, r.person.id, v.when.isoformat(), clinician(v.clinician), v.mode,
+                 v.reason, v.document_id),
+            )  # fmt: skip
+        for n, o in enumerate(r.observations, 1):
+            db.execute(
+                "INSERT INTO observation VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (r.person.id, n, o.taken.isoformat(), o.kind, o.value, o.value2, o.unit,
+                 o.encounter_id, o.document_id),
+            )  # fmt: skip
     collections = {e.id for r in records for e in r.episodes}
     for seq, (sent, ident, text) in enumerate(messages, 1):
         db.execute(
             "INSERT INTO message VALUES (?, ?, ?, ?, ?)",
             (seq, sent.isoformat(), ident if ident in collections else None,
-             None if ident in collections else ident, (text + "\r").encode("utf-8")),
+             None if ident in collections else ident, (text + "\r").encode("ascii")),
         )  # fmt: skip
-    for seq, (sent, ident, text) in enumerate(letter_messages(records), 1):
+    for seq, (sent, ident, text) in enumerate(letter_messages(records, strict), 1):
         db.execute(
             "INSERT INTO letter_message VALUES (?, ?, ?, ?)",
-            (seq, sent.isoformat(), ident, (text + "\r").encode("utf-8")),
+            (seq, sent.isoformat(), ident, (text + "\r").encode("ascii")),
         )

@@ -7,6 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.hl7 import PROFILES
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
 
@@ -29,6 +30,21 @@ def main(argv: list[str] | None = None) -> int:
         help="share of patients with at least one chronic condition",
     )
     p.add_argument(
+        "--practices",
+        type=int,
+        help="how many practices the patients come from (default: what a cohort of this size "
+        "would come from, one practice for up to about 4,000 adults)",
+    )
+    p.add_argument(
+        "--identity-noise",
+        type=float,
+        default=0.0,
+        help="0 (default): every message carries the practice's clean record of the patient. "
+        "1: laboratories hold their own registration of each patient, some people are "
+        "registered twice, some facts are missing, at the rates of [identity] in cohort.toml; "
+        "the record says what differs. Other values scale the rates.",
+    )
+    p.add_argument(
         "--narrate",
         metavar="MODEL",
         help="rewrite documents with this local ollama model; a rewrite that changes a fact "
@@ -41,6 +57,13 @@ def main(argv: list[str] | None = None) -> int:
         "letters.hl7 (they are always in cohort.sqlite); keep that file away from a laboratory "
         "reader, which rejects them",
     )
+    p.add_argument(
+        "--hl7-profile",
+        choices=PROFILES,
+        default="compatible",
+        help="'strict' follows the ADRM where the default does not: no NTE, a display segment "
+        "in every result group, SNOMED CT-AU document types in letters (docs/cohort.md)",
+    )
     args = p.parse_args(argv)
     spec = CohortSpec(
         seed=args.seed,
@@ -48,6 +71,8 @@ def main(argv: list[str] | None = None) -> int:
         as_of=args.as_of,
         history_years=args.years,
         chronic_share=args.chronic_share,
+        practices=args.practices,
+        identity_noise=args.identity_noise,
     )
     records = draw_cohort(spec)
     if args.narrate:
@@ -59,7 +84,9 @@ def main(argv: list[str] | None = None) -> int:
         records = [
             replace(r, documents=tuple(narrate(d, rewrite) for d in r.documents)) for r in records
         ]
-    manifest = write_cohort(records, spec, args.out, letters_hl7=args.letters_hl7)
+    manifest = write_cohort(
+        records, spec, args.out, letters_hl7=args.letters_hl7, hl7_profile=args.hl7_profile
+    )
     print(
         f"{manifest['patients']} patients, {manifest['collections']} collections, "
         f"{manifest['reports']} reports, {sum(manifest['documents'].values())} documents "

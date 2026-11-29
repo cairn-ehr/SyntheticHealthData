@@ -10,9 +10,13 @@ from typing import Any
 
 from synthetichealthdata.cohort.database import write_database
 from synthetichealthdata.cohort.hl7 import (
+    COMMENT_LOINC,
     LOINC,
     PATIENT_AUTHORITY,
+    PROFILES,
     REF_CODES,
+    REF_SNOMED,
+    authority,
     encode_feed,
     encode_letters,
 )
@@ -30,33 +34,48 @@ from synthetichealthdata.refdata.profiles import cautions
 ICD11_ENTITY = "http://id.who.int/icd/entity"
 DRUGREF = "drugref-moiety"
 PATIENT_SYSTEM = "urn:synthetichealthdata:patient"
+IHI_SYSTEM = "http://ns.electronichealth.net.au/id/hi/ihi/1.0"
+MEDICARE_SYSTEM = "http://ns.electronichealth.net.au/id/medicare-number"
 FORMAT = 1
+
+
+def heart_failure_type(record: PatientRecord) -> str | None:
+    """reduced or preserved ejection fraction, for a patient with heart failure."""
+    if record.heart_failure_reduced is None:
+        return None
+    return "reduced" if record.heart_failure_reduced else "preserved"
 
 
 def context_of(record: PatientRecord) -> dict[str, Any]:
     """What the health record knows about a patient besides their results.
 
     Shaped for a ReportTriage context reader: conditions and medicines carry ReportTriage's
-    concept keys, ICD-11 entity codes and drugref moieties where they exist, and start dates.
+    concept keys, an ICD-11 entity or a drugref moiety unless the row was left uncoded
+    ([coding] in cohort.toml), and start dates.
     """
     p = record.person
     return {
         "provenance": "synthetic",
         "patient": {
             "id": p.id,
+            "person_id": p.id,
             "identifiers": [
                 {"system": PATIENT_SYSTEM, "value": p.id, "hl7": f"{PATIENT_AUTHORITY}^MR"},
-                {"system": "http://ns.electronichealth.net.au/id/hi/ihi/1.0", "value": p.ihi},
-                {
-                    "system": "http://ns.electronichealth.net.au/id/medicare-number",
-                    "value": p.medicare,
-                },
+                *([{"system": IHI_SYSTEM, "value": p.ihi}] if p.ihi else []),
+                *([{"system": MEDICARE_SYSTEM, "value": p.medicare}] if p.medicare else []),
             ],
             "family": p.family,
             "given": p.given,
+            "middle": p.middle,
             "sex": p.sex,
             "birth_date": p.birth_date.isoformat(),
+            "birth_precision": p.birth_precision,
+            "relative_of": p.relative_of,
+            "relation": p.relation,
+            "death_date": p.death_date.isoformat() if p.death_date else None,
             "state": p.state,
+            "indigenous_status": p.indigenous_status,
+            "concession_card": p.concession_card,
         },
         "gp": asdict(record.gp),
         "conditions": [
@@ -77,16 +96,84 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "concepts": list(m.concepts),
                 "coding": {"system": DRUGREF, "code": m.drugref} if m.drugref else None,
                 "pbs_item": m.pbs_code,
+                "form": m.form,
+                "strength": m.strength,
+                "directions": m.directions,
                 "started": m.started.isoformat(),
                 "stopped": m.stopped.isoformat() if m.stopped else None,
+                "reason_stopped": m.reason_stopped,
                 "active": m.stopped is None,
             }
             for m in record.medications
         ],
+        "allergy_status": record.allergy_status,
+        "allergies": [
+            {
+                "substance": a.substance,
+                "category": a.category,
+                "group": a.group,
+                "kind": a.kind,
+                "reaction": a.reaction,
+                "severity": a.severity,
+                "source": a.source,
+                "recorded": a.recorded.isoformat(),
+                "coding": {"system": DRUGREF, "code": a.drugref} if a.drugref else None,
+            }
+            for a in record.allergies
+        ],
+        "registrations": [
+            {
+                "n": n,
+                "person_id": p.id,
+                "kind": r.kind,
+                "holder": r.holder,
+                "id": r.id,
+                "hl7": f"{authority(r.holder)}^MR",
+                "family": r.family,
+                "given": r.given,
+                "middle": r.middle,
+                "sex": r.sex,
+                "birth": r.birth,
+                "ihi": r.ihi,
+                "medicare": r.medicare,
+                "street": r.street,
+                "suburb": r.suburb,
+                "state": r.state,
+                "postcode": r.postcode,
+                "valid_from": r.valid_from.isoformat() if r.valid_from else None,
+                "differences": list(r.differences),
+            }
+            for n, r in enumerate(record.registrations, 1)
+        ],
+        "encounters": [
+            {
+                "id": v.id,
+                "occurred": v.when.isoformat(),
+                "clinician": f"Dr {v.clinician.given} {v.clinician.family}",
+                "mode": v.mode,
+                "reason": v.reason,
+                "document_id": v.document_id,
+            }
+            for v in record.encounters
+        ],
+        "observations": [
+            {
+                "taken": o.taken.isoformat(),
+                "kind": o.kind,
+                "value": o.value,
+                "value2": o.value2,
+                "unit": o.unit,
+                "encounter_id": o.encounter_id,
+                "document_id": o.document_id,
+            }
+            for o in record.observations
+        ],
+        "heart_failure_type": heart_failure_type(record),
         "ckd_stage_at_start": record.ckd_stage,
         "collections": [
             {
                 "id": e.id,
+                "registration": None if e.registration is None else e.registration + 1,
                 "collected": e.collected.isoformat(),
                 "panels": [x.code for x in e.panels],
                 "reasons": list(e.reasons),
@@ -153,11 +240,19 @@ def planted_counts(records: list[PatientRecord]) -> dict[str, int]:
 
 
 def write_cohort(
-    records: list[PatientRecord], spec: CohortSpec, out: Path, letters_hl7: bool = False
+    records: list[PatientRecord],
+    spec: CohortSpec,
+    out: Path,
+    letters_hl7: bool = False,
+    hl7_profile: str = "compatible",
 ) -> dict[str, Any]:
     """Write the cohort to `out`. The letters as REF^I12 are always in cohort.sqlite; with
     `letters_hl7` they are also written to letters.hl7, which a laboratory reader given the
-    whole directory would count as rejected messages."""
+    whole directory would count as rejected messages. `hl7_profile` is "compatible" or
+    "strict" (see synthetichealthdata.cohort.hl7)."""
+    if hl7_profile not in PROFILES:
+        raise ValueError(f"hl7_profile must be one of {PROFILES}, not {hl7_profile!r}")
+    strict = hl7_profile == "strict"
     out.mkdir(parents=True, exist_ok=True)
     folder = out / "documents"
     folder.mkdir(exist_ok=True)
@@ -169,10 +264,10 @@ def write_cohort(
                     f"SYNTHETIC DATA. It describes no real person.\n\n{d.text}\n",
                     encoding="utf-8",
                 )
-    (out / "feed.hl7").write_text(encode_feed(records), encoding="utf-8", newline="")
+    (out / "feed.hl7").write_text(encode_feed(records, strict), encoding="ascii", newline="")
     letters = out / "letters.hl7"
     if letters_hl7:
-        letters.write_text(encode_letters(records), encoding="utf-8", newline="")
+        letters.write_text(encode_letters(records, strict), encoding="ascii", newline="")
     else:
         letters.unlink(missing_ok=True)
     with (out / "context.jsonl").open("w", encoding="utf-8") as f:
@@ -186,7 +281,17 @@ def write_cohort(
             k: (v.isoformat() if isinstance(v, date | datetime) else v)
             for k, v in asdict(spec).items()
         },
+        "hl7_profile": hl7_profile,
         "patients": len(records),
+        "practices": len({r.gp.practice for r in records}),
+        "gps": len({r.gp for r in records}),
+        "deceased": sum(1 for r in records if r.person.death_date),
+        "registrations": {
+            kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
+            for kind in ("laboratory", "duplicate")
+        },
+        "relatives": sum(1 for r in records if r.person.relative_of),
+        "encounters": sum(len(r.encounters) for r in records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
         "documents": {
@@ -203,7 +308,8 @@ def write_cohort(
         ),
         "imaging_findings": planted_counts(records),
         "files": {
-            "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM profile), one message per collection, oldest first",
+            "feed.hl7": "HL7 v2.4 ORU^R01 (ADRM 2021.1), one message per collection or imaging "
+            "report, oldest first, in ASCII",
             **(
                 {
                     "letters.hl7": "HL7 v2.4 REF^I12, one message per specialist letter or "
@@ -224,9 +330,18 @@ def write_cohort(
         "labels": "none: expected priority bands are clinical judgements and are not generated",
         "parameters": parameter_provenance(),
         "medicines": medicine_provenance(),
-        "cautions": cautions(
-            ["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()
-        ),
+        "cautions": [
+            *cautions(["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()),
+            *(
+                [
+                    "The letters carry SNOMED CT-AU document type codes (hl7_profile strict). "
+                    "Whether a data set containing them may be given to others, and under which "
+                    "licence, has not been decided for this project: check before sharing."
+                ]
+                if strict
+                else []
+            ),
+        ],
         "notices": [
             *(
                 [
@@ -237,6 +352,16 @@ def write_cohort(
                 if calibration()
                 else []
             ),
+            "Where patients and practices are placed, Aboriginal and Torres Strait Islander "
+            "status, and the probability of death are derived from Australian Bureau of "
+            "Statistics data (Census 2021; National, state and territory population, March "
+            "2026; Estimates of Aboriginal and Torres Strait Islander Australians, June 2021; "
+            "Life expectancy 2022-2024; Patient Experiences 2024-25), licensed under CC BY 4.0. "
+            "Concession card shares are derived from Department of Social Services, Benefit and "
+            "Payment Recipient Demographics, June 2025, licensed under CC BY 3.0 AU. The age "
+            "mix of patients and the number of GPs follow Department of Health, Disability and "
+            "Ageing, General Practice Workforce providing Primary Care services in Australia, "
+            "2025.",
             "Atrial fibrillation prevalence by age and sex from Ball J et al., Estimating the "
             "current and future prevalence of atrial fibrillation in the Australian adult "
             "population, Med J Aust 2015;202(1):32-35 (Box 1). Anticoagulation share in AF from "
@@ -250,17 +375,37 @@ def write_cohort(
             "cohort is tuned to are from Australian Bureau of Statistics, National Health "
             "Measures Survey 2022-24, licensed under CC BY 4.0.",
             "Contains LOINC codes ("
-            + ", ".join(sorted({*LOINC.values(), *(c for c, _ in REF_CODES.values())}))
+            + ", ".join(
+                sorted(
+                    {*LOINC.values(), COMMENT_LOINC}
+                    if strict
+                    else {*LOINC.values(), *(c for c, _ in REF_CODES.values())}
+                )
+            )
             + "). LOINC is "
             "copyright Regenstrief Institute, Inc. and the LOINC Committee and is available at no "
             "cost under the license at http://loinc.org/license.",
+            *(
+                [
+                    "Contains SNOMED CT-AU codes ("
+                    + ", ".join(sorted(c for c, _ in REF_SNOMED.values()))
+                    + "). This material includes SNOMED Clinical Terms (SNOMED CT), which is "
+                    "used by permission of SNOMED International. SNOMED CT-AU is licensed in "
+                    "Australia through the National Clinical Terminology Service; a recipient "
+                    "needs that licence."
+                ]
+                if strict
+                else []
+            ),
             "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "
             "is given with its entity URI base http://id.who.int/icd/entity.",
             "Identifiers (IHI, Medicare, provider numbers) are syntactically valid but synthetic; "
             "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
         ],
     }
-    manifest["content_digest"] = write_database(records, manifest, out / "cohort.sqlite")
+    manifest["content_digest"] = write_database(
+        records, manifest, out / "cohort.sqlite", strict=strict
+    )
     (out / "manifest.json").write_text(
         json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
     )

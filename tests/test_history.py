@@ -1,0 +1,217 @@
+"""Past medicines and the allergy list (issue 20), against [past_medicines] and [allergies]."""
+
+from __future__ import annotations
+
+from collections import Counter
+from datetime import date
+
+import pytest
+
+from synthetichealthdata.cohort.documents import allergy_line
+from synthetichealthdata.cohort.history import adverse_effects
+from synthetichealthdata.cohort.model import WITHHELD, AllergyEntry, Document
+from synthetichealthdata.cohort.narrate import missing_facts
+from synthetichealthdata.cohort.simulate import (
+    CohortSpec,
+    draw_cohort,
+    parameters,
+    substance_moiety,
+)
+
+SPEC = CohortSpec(seed=5, patients=4000)
+ARBS = {"candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"}
+
+
+@pytest.fixture(scope="module")
+def cohort():  # type: ignore[no-untyped-def]
+    return draw_cohort(SPEC)
+
+
+def _past(record):  # type: ignore[no-untyped-def]
+    return [m for m in record.medications if m.stopped and m.reason_stopped != WITHHELD]
+
+
+def test_medicines_were_stopped_and_replaced_in_the_stated_shares(cohort) -> None:  # type: ignore[no-untyped-def]
+    switched = {r["drug_class"]: r for r in parameters()["past_medicines"]["switched"]}
+    on_arb = [r for r in cohort if any(m.stopped is None and m.drug in ARBS for m in r.medications)]
+    coughed = sum(any(m.reason_stopped == "cough" for m in r.medications) for r in on_arb)
+    assert coughed / len(on_arb) == pytest.approx(switched["acei_arb"]["share"], abs=0.025)
+    on_statin = [
+        r
+        for r in cohort
+        if any(m.stopped is None and m.drug_class == "statin" for m in r.medications)
+    ]
+    changed = sum(any(m.drug_class == "statin" for m in _past(r)) for r in on_statin)
+    assert changed / len(on_statin) == pytest.approx(switched["statin"]["share"], abs=0.04)
+    for rule in parameters()["past_medicines"]["ceased"]:
+        without = [
+            r
+            for r in cohort
+            if r.has(rule["condition"])
+            and not any(
+                m.stopped is None and m.drug_class == rule["drug_class"] for m in r.medications
+            )
+            and not any(m.reason_stopped == WITHHELD for m in r.medications)
+        ]
+        took = sum(any(m.drug_class == rule["drug_class"] for m in _past(r)) for r in without)
+        assert took / len(without) == pytest.approx(rule["share"], abs=0.05), rule["drug_class"]
+
+
+def test_a_replaced_medicine_is_another_drug_and_ends_when_the_next_starts(cohort) -> None:  # type: ignore[no-untyped-def]
+    seen = 0
+    for r in cohort:
+        # What the patient takes, or took until a hospital withheld it.
+        current = {
+            m.drug_class: m
+            for m in r.medications
+            if m.stopped is None or m.reason_stopped == WITHHELD
+        }
+        for m in _past(r):
+            assert m.started < m.stopped <= (r.person.death_date or SPEC.as_of)
+            now = current.get(m.drug_class)
+            if now is not None:
+                assert now.drug != m.drug and m.stopped <= now.started
+                seen += 1
+            if m.reason_stopped == "cough":
+                assert m.drug in {"perindopril", "ramipril"} and now is not None
+                assert now.drug in ARBS
+    assert seen > 200
+
+
+def test_no_direct_oral_anticoagulant_starts_before_its_pbs_listing(cohort) -> None:  # type: ignore[no-untyped-def]
+    listed = parameters()["past_medicines"]["listed"]
+    assert listed == {
+        "rivaroxaban": date(2013, 8, 1),
+        "apixaban": date(2013, 9, 1),
+        "dabigatran": date(2013, 9, 1),
+    }
+    before = 0
+    for r in cohort:
+        for m in r.medications:
+            if m.drug in listed:
+                assert m.started >= listed[m.drug], (r.person.id, m)
+            if m.drug == "warfarin" and m.reason_stopped and "direct oral" in m.reason_stopped:
+                before += 1
+                assert any(x.drug in listed and x.started == m.stopped for x in r.medications)
+        # INR is not monitored after warfarin stops.
+        stopped = [m.stopped for m in r.medications if m.drug == "warfarin" and m.stopped]
+        if stopped and not any(m.drug == "warfarin" and not m.stopped for m in r.medications):
+            assert not any(
+                p.code == "INR" and e.collected.date() >= max(stopped)
+                for e in r.episodes
+                for p in e.panels
+            )
+    assert before > 5
+
+
+def test_the_allergy_list_follows_its_parameters(cohort) -> None:  # type: ignore[no-untyped-def]
+    cfg = parameters()["allergies"]
+    n = len(cohort)
+    status = Counter(r.allergy_status for r in cohort)
+    assert status["not_asked"] / n == pytest.approx(cfg["not_asked"], abs=0.02)
+    assert 0.17 < status["recorded"] / n < 0.30
+    for r in cohort:
+        assert (r.allergy_status == "recorded") == bool(r.allergies)
+    # Penicillin: 9.3% of South Australian adults (Yuson 2022).
+    assert sum(r.allergic_to("penicillins") for r in cohort) / n == pytest.approx(0.09, abs=0.02)
+    women = [r for r in cohort if r.person.sex == "female"]
+    men = [r for r in cohort if r.person.sex == "male"]
+    assert sum(bool(r.allergies) for r in women) / len(women) > 1.2 * sum(
+        bool(r.allergies) for r in men
+    ) / len(men)
+    entries = [a for r in cohort for a in r.allergies]
+    drawn = [a for a in entries if a.group is not None]
+    unknown = sum(a.reaction is None for a in drawn if a.group == "penicillins")
+    penicillin = sum(a.group == "penicillins" for a in drawn)
+    assert unknown / penicillin == pytest.approx(
+        cfg["reactions"]["antibiotic"]["not known"], abs=0.08
+    )
+    assert {a.kind for a in entries} == {"allergy", "adverse_effect"}
+    assert {a.category for a in entries} == {"drug", "food", "other"}
+    for a in entries:
+        assert a.recorded <= SPEC.as_of
+        if a.severity is not None:
+            assert a.reaction is not None
+        if a.reaction == "anaphylaxis" and a.severity:
+            assert a.severity == "severe"
+        # A single drug with a UNII is coded; a group, a food or a combination is not.
+        if a.group is not None:
+            assert a.drugref == (substance_moiety(a.substance) if a.category == "drug" else None)
+    assert any(a.drugref for a in drawn) and any(a.drugref is None for a in drawn)
+    assert substance_moiety("amoxicillin") and substance_moiety("penicillin") is None
+    assert substance_moiety("morphine") is None  # no WHO INN in GSRS: see cohort.toml
+
+
+def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort) -> None:  # type: ignore[no-untyped-def]
+    effects = adverse_effects(parameters()["past_medicines"])
+    assert {"cough", "muscle aches", "ankle swelling"} <= effects
+    seen = 0
+    for r in cohort:
+        reacted = {(m.drug, m.reason_stopped) for m in r.medications if m.reason_stopped in effects}
+        listed = {(a.substance, a.reaction) for a in r.allergies if a.group is None}
+        assert reacted == listed, r.person.id
+        seen += len(reacted)
+        for a in r.allergies:
+            if a.group is None:
+                assert a.kind == "adverse_effect" and a.source == "documented"
+        # A class stopped for an adverse effect is not started again in hospital.
+        for m in r.medications:
+            if m.reason_stopped in effects:
+                assert not any(
+                    x.drug_class == m.drug_class and x.started >= m.stopped and x.drug == m.drug
+                    for x in r.medications
+                    if x is not m
+                )
+    assert seen > 150
+
+
+def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> None:  # type: ignore[no-untyped-def]
+    entry = AllergyEntry(
+        "codeine", "drug", "opioids", "adverse_effect", "nausea", "documented", date(2020, 1, 1)
+    )
+    assert allergy_line(entry) == "codeine (adverse effect: nausea)"
+    notes = given = 0
+    for r in cohort:
+        for d in r.documents:
+            if d.kind in ("progress_note", "discharge_summary"):
+                assert "Allergies and adverse reactions:" in d.text
+                day = d.written.date()
+                known = [a for a in r.allergies if a.recorded <= day]
+                if known:
+                    assert d.facts["allergies"] == [allergy_line(a) for a in known]
+                    assert all(a.substance in d.text for a in known)
+                    notes += 1
+                elif r.allergy_status == "not_asked":
+                    assert d.facts["allergies"] == ["allergy status not recorded"]
+                else:
+                    assert d.facts["allergies"] == ["no known allergies"]
+            if d.kind == "discharge_summary" and d.facts["admission"]["reason"] == "pneumonia":
+                (antibiotic,) = d.facts["antibiotics"]
+                given += 1
+                if r.allergic_to("penicillins"):
+                    assert (
+                        antibiotic != "amoxicillin"
+                        and "amoxicillin"
+                        not in d.text.replace("Allergies", "").split("Medications on discharge:")[1]
+                    )
+                    assert "benzylpenicillin" not in d.text
+                else:
+                    assert antibiotic == "amoxicillin"
+                if r.allergic_to("tetracyclines"):
+                    assert antibiotic != "doxycycline" and "oral doxycycline" not in d.text
+    assert notes > 300 and given > 30
+
+
+def test_a_rewrite_that_drops_an_allergy_is_rejected() -> None:
+    doc = Document(
+        id="X", kind="progress_note", written=None, author=None, title="t",  # type: ignore[arg-type]
+        text="Allergies: penicillin (rash). BP 120/80.",
+        facts={"allergies": ["penicillin (rash)"]},
+    )  # fmt: skip
+    assert missing_facts(doc, "Allergic to penicillin, rash. BP 120/80.") == []
+    assert missing_facts(doc, "BP 120/80.") == ["allergy dropped: penicillin"]
+    none = Document(
+        id="Y", kind="progress_note", written=None, author=None, title="t",  # type: ignore[arg-type]
+        text="No known allergies.", facts={"allergies": ["no known allergies"]},
+    )  # fmt: skip
+    assert missing_facts(none, "Nil known allergies.") == ["allergy dropped: no known allergies"]

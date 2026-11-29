@@ -20,18 +20,73 @@ class Person:
     sex: str
     """"female" or "male"."""
     birth_date: date
-    ihi: str
-    medicare: str
+    ihi: str | None
+    """None where the practice has not recorded it."""
+    medicare: str | None
     """Eleven digits: card number, check digit, issue number and the individual reference
-    number, so it identifies this person and not just their family's card."""
+    number, so it identifies this person and not just their family's card. None for a person
+    with no Medicare number."""
     street: str
     suburb: str
     state: str
     postcode: str
+    indigenous_status: str = "9"
+    """Aboriginal and Torres Strait Islander status as the practice has recorded it, in the
+    national standard's codes: 1 Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither,
+    9 not stated."""
+    concession_card: str | None = None
+    """PCC, CSHC or HCC (see cohort.toml), or None."""
+    death_date: date | None = None
+    """The day the patient died, if they died during the history."""
+    middle: str | None = None
+    birth_precision: str = "day"
+    """day; year, where only the year is known (the day and month are then 1 January and
+    mean nothing); or default, where the day and month are a default for an unknown date."""
+    relative_of: str | None = None
+    """The patient this one is a relative of, where the cohort drew them as one."""
+    relation: str | None = None
+    """twin, or same_name (a parent or child with the same given and family name)."""
+
+    @property
+    def birth_text(self) -> str:
+        """The date of birth as far as it is known: YYYY-MM-DD, or YYYY."""
+        return (
+            str(self.birth_date.year)
+            if self.birth_precision == "year"
+            else (self.birth_date.isoformat())
+        )
 
     def age_on(self, day: date) -> int:
         years = day.year - self.birth_date.year
         return years - ((day.month, day.day) < (self.birth_date.month, self.birth_date.day))
+
+
+@dataclass(frozen=True)
+class Registration:
+    """The same person as someone else holds them: a laboratory, or a second chart at the
+    practice. `differences` names what differs from the practice's record, which is the truth."""
+
+    kind: str
+    """laboratory or duplicate."""
+    holder: str
+    """The organisation whose registration it is."""
+    id: str
+    """The holder's own number for the patient."""
+    family: str
+    given: str
+    middle: str | None
+    sex: str
+    birth: str
+    """YYYY-MM-DD, or YYYY."""
+    ihi: str | None
+    medicare: str | None
+    street: str
+    suburb: str
+    state: str
+    postcode: str
+    valid_from: date | None = None
+    """For a laboratory's registration, the day its messages begin to carry it."""
+    differences: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -51,6 +106,10 @@ class ConditionEntry:
     onset: date
 
 
+WITHHELD = "withheld in hospital during acute kidney injury"
+"""The reason_stopped of a medicine a hospital withheld and the record never restarted."""
+
+
 @dataclass(frozen=True)
 class MedicationEntry:
     drug: str
@@ -60,9 +119,47 @@ class MedicationEntry:
     stopped: date | None = None
     drugref: str | None = None
     pbs_code: str | None = None
+    form: str | None = None
+    """The form and strength as the PBS item words it, such as "Tablet 40 mg"."""
+    strength: str | None = None
+    """The strength alone, such as "40 mg". None for an injected medicine, whose PBS item
+    gives the content of a pen and not a dose."""
+    directions: str | None = None
+    """How it is taken, such as "daily" or "twice daily with meals"."""
+    reason_stopped: str | None = None
+    """Why a stopped medicine was stopped, in a few words, where the record says."""
+
+    @property
+    def line(self) -> str:
+        """The medicine as a note lists it: "perindopril 5 mg daily"."""
+        return " ".join(x for x in (self.drug, self.strength, self.directions) if x)
 
     def active_on(self, day: date) -> bool:
         return self.started <= day and (self.stopped is None or day < self.stopped)
+
+
+@dataclass(frozen=True)
+class AllergyEntry:
+    """One line of the allergy and adverse reaction list."""
+
+    substance: str
+    """What the entry names, as written: a drug, a group of drugs, a food."""
+    category: str
+    """drug, food or other."""
+    group: str | None
+    """The group the substance belongs to (a key of [allergies.agents] in cohort.toml, such as
+    penicillins), or None for a medicine the patient took and reacted to."""
+    kind: str
+    """allergy or adverse_effect, as recorded: a record often calls an intolerance an
+    allergy."""
+    reaction: str | None
+    """What happened, or None where the entry does not say."""
+    source: str
+    """patient_stated or documented."""
+    recorded: date
+    severity: str | None = None
+    drugref: str | None = None
+    """The drugref moiety, for a single drug that has one."""
 
 
 @dataclass(frozen=True)
@@ -99,6 +196,39 @@ class Episode:
     panels: tuple[Panel, ...]
     reasons: tuple[str, ...]
     """Why the tests were done, in words, for the record and for later narration."""
+    registration: int | None = None
+    """Which of the patient's registrations the laboratory sent this under (its place in
+    PatientRecord.registrations), or None for the practice's own record."""
+
+
+@dataclass(frozen=True)
+class Encounter:
+    """A visit to the GP, or a consultation by telehealth."""
+
+    id: str
+    when: datetime
+    clinician: Clinician
+    mode: str
+    """in_person or telehealth."""
+    reason: str
+    """pathology request, results review or consultation."""
+    document_id: str | None = None
+    """The progress note written at it, if one was."""
+
+
+@dataclass(frozen=True)
+class Observation:
+    """Something measured at a visit or in a study, as data: a blood pressure, a pulse, an
+    ejection fraction."""
+
+    taken: datetime
+    kind: str
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute) or lvef (%)."""
+    value: float
+    unit: str
+    value2: float | None = None
+    encounter_id: str | None = None
+    document_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -145,6 +275,25 @@ class PatientRecord:
     episodes: tuple[Episode, ...] = field(default=())
     documents: tuple[Document, ...] = field(default=())
     admissions: tuple[Admission, ...] = field(default=())
+    registrations: tuple[Registration, ...] = field(default=())
+    encounters: tuple[Encounter, ...] = field(default=())
+    observations: tuple[Observation, ...] = field(default=())
+    untreated_bp: tuple[float, float] = (122.0, 77.0)
+    """The patient's usual blood pressure without medicines. Not written out: what is
+    recorded is each reading."""
+    heart_failure_reduced: bool | None = None
+    """With heart failure: whether the ejection fraction is reduced. None without it."""
+    lvef: int | None = None
+    """With heart failure: the left ventricular ejection fraction, %, as an echocardiogram
+    measures it."""
+    allergies: tuple[AllergyEntry, ...] = field(default=())
+    allergy_status: str = "not_asked"
+    """recorded (there are entries), none_known ("no known allergies" was recorded), or
+    not_asked."""
+
+    def allergic_to(self, group: str) -> bool:
+        """Whether any entry, of either kind, names this group of substances."""
+        return any(a.group == group for a in self.allergies)
 
     def has(self, concept: str) -> bool:
         return any(c.concept == concept for c in self.conditions)

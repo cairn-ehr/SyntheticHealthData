@@ -49,7 +49,7 @@ how to put a cohort through ReportTriage.
 |---|---|
 | `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
 | `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
-| `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines (with PBS item codes) and the reason for each collection. |
+| `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations and the reason for each collection. |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with a facts sidecar that states as data what the document says. |
 | `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
@@ -62,6 +62,15 @@ What is modelled:
   ratio and INR, with LOINC codes, UCUM units, reference ranges and flags.
 - **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,
   cardiology, nephrology and endocrinology letters, and discharge summaries.
+- **The record:** medicines with strength and directions, medicines that were stopped or
+  replaced and why, an allergy and adverse reaction list, visits to the GP, blood pressure
+  that follows the medicines taken, and for a few patients a death during the history.
+- **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
+  several GPs placed by population, Aboriginal and Torres Strait Islander status,
+  concession cards, and a few twins and same-name relatives.
+- **Identity noise, on request** (`--identity-noise 1`): each laboratory's own registration
+  of a patient in its messages, people registered twice, missing identifiers, dates of birth
+  known only to the year. The record says what differs from the truth.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
   in the body of a report, alarming-sounding decoys, and requests to the GP buried in a
   discharge summary's clinical course.
@@ -72,8 +81,10 @@ What is modelled:
   rendered from it. Reports cannot disagree with each other, or with the patient's
   conditions and medicines.
 - **Calibrated to Australian data.** Prevalence comes from the ABS National Health Survey
-  2022 and National Health Measures Survey 2022–24. Drug choice and PBS item codes come from
-  PBS Date of Supply data. Treatment shares are estimates for calendar year 2025.
+  2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item codes
+  come from PBS Date of Supply data. Treatment shares are estimates for calendar year 2025.
+  Every parameter's source is beside it in `cohort.toml` and in
+  [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local [ollama](https://ollama.com) model can reword the
@@ -110,6 +121,7 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
 | `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md) and the [reference data guide](docs/refdata.md). |
+| `research_notes/Open issues, November 2026/` | The research behind the parameters added in November 2026, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
 | `SyntheticHealthData.py`, `synthetic_demographics.py`, `RandomData.py` and the other files at the top level | The older generator of free-text notes for named-entity recognition, written by a local model. It needs `uv sync --extra generate`. `seed_data/` and `address_book.db` belong to it. |
 

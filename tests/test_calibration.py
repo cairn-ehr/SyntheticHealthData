@@ -190,6 +190,26 @@ def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:
     assert shares["statin"]["drugs"] == {"atorvastatin": 1.0}
 
 
+def test_strengths_sum_items_of_one_form_and_drop_rare_ones() -> None:
+    from collections import Counter
+
+    from synthetichealthdata.cohort.calibrate import medicine_shares
+
+    # Two items of apixaban 5 mg (different packs), one of 2.5 mg, and a rare oral liquid.
+    counts = Counter({"0001A": 500, "0002B": 220, "0003C": 280, "0004D": 10})
+    items = {
+        "0001A": ("APIXABAN", "Tablet 5 mg", "B01AF02"),
+        "0002B": ("APIXABAN", "Tablet 5 mg", "B01AF02"),
+        "0003C": ("APIXABAN", "Tablet 2.5 mg", "B01AF02"),
+        "0004D": ("APIXABAN", "Oral liquid 5 mg per mL", "B01AF02"),
+    }
+    found = medicine_shares(counts, items, {"anticoagulant": ["B01AF"]})["anticoagulant"]
+    assert found["strengths"]["apixaban"] == [
+        {"code": "1A", "form": "Tablet 5 mg", "share": 0.72},
+        {"code": "3C", "form": "Tablet 2.5 mg", "share": 0.28},
+    ]
+
+
 def test_committed_medicine_calibration_drives_prescribing() -> None:
     from synthetichealthdata.cohort.export import medicine_provenance
     from synthetichealthdata.cohort.simulate import (
@@ -204,6 +224,9 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
     for cls, m in meds.items():
         assert abs(sum(m["drugs"].values()) - 1) < 0.001, cls
         assert set(m["items"]) == set(m["drugs"])
+        assert set(m["strengths"]) == set(m["drugs"])
+        for found in m["strengths"].values():
+            assert abs(sum(s["share"] for s in found) - 1) < 0.001, cls
     assert medicine_provenance()["statin"].startswith("pbs-date-of-supply")
     cohort = draw_cohort(CohortSpec(seed=5, patients=120))
     drawn = [m for r in cohort for m in r.medications]
@@ -218,7 +241,7 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
         if m.drug in added:  # drawn only with a condition, at a share cohort.toml gives
             continue
         assert m.drug in meds[m.drug_class]["drugs"]
-        assert m.pbs_code == meds[m.drug_class]["items"][m.drug]["code"]
+        assert m.pbs_code in {s["code"] for s in meds[m.drug_class]["strengths"][m.drug]}
 
 
 def test_af_prevalence_is_published_and_by_sex() -> None:

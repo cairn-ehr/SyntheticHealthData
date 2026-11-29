@@ -7,7 +7,9 @@ person: these numbers must only ever appear beside a SYNTHETIC marker.
 
 from __future__ import annotations
 
+import hashlib
 import random
+import uuid
 
 IHI_PREFIX = "800360"
 HPII_PREFIX = "800361"
@@ -35,6 +37,12 @@ def _luhn_complete(stem: str) -> str:
     raise AssertionError("unreachable")
 
 
+def luhn_number(rng: random.Random, digits: int) -> str:
+    """A number of this many digits whose last is a Luhn check digit: a holder's own number
+    for a patient."""
+    return _luhn_complete("".join(rng.choice("0123456789") for _ in range(digits - 1)))
+
+
 def ihi(rng: random.Random) -> str:
     """A 16-digit Individual Healthcare Identifier."""
     return _luhn_complete(IHI_PREFIX + "".join(rng.choice("0123456789") for _ in range(9)))
@@ -43,6 +51,17 @@ def ihi(rng: random.Random) -> str:
 def hpii(rng: random.Random) -> str:
     """A 16-digit HPI-I for a clinician."""
     return _luhn_complete(HPII_PREFIX + "".join(rng.choice("0123456789") for _ in range(9)))
+
+
+def hpio_for(name: str) -> str:
+    """The 16-digit HPI-O of an organisation, always the same for the same name.
+
+    An organisation (a practice, a laboratory, a hospital) is known in the cohort by its
+    name alone, so its identifier is derived from the name: every message and table that
+    names it carries the same number, with nothing to keep in step.
+    """
+    number = int.from_bytes(hashlib.sha256(name.encode("utf-8")).digest()[:8], "big") % 10**9
+    return _luhn_complete(f"{HPIO_PREFIX}{number:09d}")
 
 
 def medicare_check(first_eight: str) -> str:
@@ -83,3 +102,17 @@ def provider_number(rng: random.Random) -> str:
     stem = "".join(rng.choice("0123456789") for _ in range(6))
     location = rng.choice(PROVIDER_LOCATIONS[:10])
     return stem + location + provider_check(stem, location)
+
+
+_DRUGREF_MOIETIES = uuid.uuid5(uuid.uuid5(uuid.NAMESPACE_DNS, "drugref.org"), "moiety")
+
+
+def drugref_moiety(unii: str) -> str:
+    """The drugref moiety id of a substance, from its FDA UNII.
+
+    drugref mints a moiety's id as a UUIDv5 of "UNII:<unii>" in a namespace derived from its
+    own domain name (drugref's src/drugref/ids.py, mint_moiety_uuid), so that every drugref
+    instance gives the same substance the same id. This repeats that derivation; nothing is
+    looked up.
+    """
+    return str(uuid.uuid5(_DRUGREF_MOIETIES, f"UNII:{unii.strip().upper()}"))
