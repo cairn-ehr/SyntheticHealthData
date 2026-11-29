@@ -119,8 +119,10 @@ By default every identity is clean: one record for each patient, complete, and t
 header on every message. `--identity-noise 1` turns on what real records have, at the rates
 of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
 medicines and results are the same at any setting: only what is known and held about who
-they are changes. It is off by default because it changes what a message's PID carries, and
-ReportTriage has not been run against it. One thing about the people themselves follows
+they are changes. It is off by default because it changes what a message's PID carries.
+ReportTriage was run against it on 2026-11-29 (see Checked against ReportTriage): it reads
+every message, and its bands rise where a date of birth is known to the year only. One
+thing about the people themselves follows
 the setting: with noise, a few have only one name (below).
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
@@ -1068,10 +1070,47 @@ ReportTriage repository):
   result LOINC-coded. 2.0% of reports are IMMEDIATE on the value alone and 1.0% with history
   (SOON: 4.9% and 3.0%).
 
+**On 2026-11-29, against this version** (database format 6; 300 patients, seed 1, as of
+2026-11-01), by the first session that could read both repositories. ReportTriage is its
+pull request 89, which was needed: its `main` refused every cohort since format 4.
+
+- **Messages:** all 1,313 read, none rejected, giving 4,269 reports for 300 patients, in
+  the default profile and the strict one. The earlier figures are of a cohort with six
+  conditions; this one has sixteen and fewer collections for each patient.
+- **The messages against the `result` table:** the same on every message, in both profiles,
+  with identity noise, and on 2,000 patients (seed 7). In the strict profile the display
+  segment is read as the report's text and the report comment as a comment.
+- **Sections:** chemistry and haematology are read as results; imaging (`RAD`, `CT`, `RUS`,
+  `CUS`) as imaging reports with their text; histology (`SP`) and urine cultures (`MB`) as
+  pathology reports with their text and no results.
+- **Coding:** every result has a LOINC code and a unit it understands. 52.5% are for an
+  analyte it has a rule for (it was 85%): it has none for urea, the liver panel, lipids,
+  uACR or the six added tests.
+- **Bands:** 0.1% of reports IMMEDIATE and 2.0% SOON on the value alone; 0.1% and 1.4% with
+  each patient's earlier results from the feed. Lower than before because eGFR and HbA1c
+  now have rules that read the earlier results, and the patients are less sick.
+- **The record:** with each patient's conditions and medicines from `cohort.sqlite`, 26 of
+  794 findings moved: 25 down a band (eGFR 15, HbA1c 6, creatinine 4, with the condition on
+  record) and one sodium up. Run through its pipeline in memory, not its worker, which
+  needs a PostgreSQL 18 store the session did not have.
+- **Concept keys:** see Conditions under How patients are drawn. Every drugref moiety in
+  ReportTriage's seed terminology (15) is what this project derives from the same UNII.
+- **With `--identity-noise 1`:** all messages read. 48 of 4,269 reports are of a patient
+  it cannot identify by name and date of birth, and it sees 352 patients where there are
+  300: a registration that differs is another person to a reader with no linking. Two
+  things it does on purpose showed. A date of birth known to the year only is no date of
+  birth to it, so that patient is held to a child's limits: 6 creatinine results above 100
+  umol/L were IMMEDIATE for that alone (11 reports IMMEDIATE against 5; its issue 88). And
+  a person with one name is not identified by name and date of birth, so their record is
+  not read. Its `registration` table, which says which registrations are one person, is
+  not read by ReportTriage yet.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
+- **Children.** Every patient is 18 or over (issue 20). ReportTriage has rules for a
+  child's creatinine, haemoglobin and HbA1c that no cohort reaches.
 - **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
   59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
