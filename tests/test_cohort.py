@@ -389,3 +389,17 @@ def test_a_chosen_share_of_rows_is_left_uncoded_and_the_rest_are_coded() -> None
         found = sum(c.icd11_entity is None for c in rows) / len(rows)
         assert abs(found - shares.get(concept, shares["default"])) < 0.04, concept
     assert all(c.label and c.concept for c in conditions)
+
+
+def test_an_ssri_or_snri_also_carries_reporttriages_key_for_them() -> None:
+    """ReportTriage weighs a low sodium against an SSRI or SNRI under its concept key
+    `ssri_snri` (read from its terminology on 2026-11-29). Mirtazapine is neither, and stays
+    an antidepressant only."""
+    concepts = parameters()["drug_concepts"]
+    drugs = set(parameters()["medicines"]["antidepressant"]["drugs"])
+    assert {d for d in drugs if "ssri_snri" in concepts.get(d, [])} == drugs - {"mirtazapine"}
+    for record in draw_cohort(CohortSpec(seed=5, patients=400)):
+        for m in record.medications:
+            if m.drug_class == "antidepressant":
+                assert m.concepts[0] == "antidepressant"
+                assert ("ssri_snri" in m.concepts) == (m.drug != "mirtazapine"), m.drug

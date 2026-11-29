@@ -20,6 +20,13 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
+from synthetichealthdata.cohort.identity import (
+    DIABETES_CENTRE,
+    HEART_CLINIC,
+    IMAGING,
+    RENAL_CLINIC,
+    sent_under,
+)
 from synthetichealthdata.cohort.model import (
     WITHHELD,
     Admission,
@@ -164,17 +171,26 @@ def _day(d: date | datetime) -> str:
 
 
 AKI_RECOVERY_WINDOW = 60
-"""Days after discharge from an acute kidney injury in which a result still shows it: an
-eGFR of those days does not stage chronic kidney disease or prompt a nephrology referral."""
+"""Days after discharge from an acute kidney injury, or a decompensation of heart failure,
+in which a result still shows it: an eGFR of those days does not stage chronic kidney
+disease or prompt a nephrology referral."""
 
 
-def recovering(record: PatientRecord, day: date) -> Admission | None:
-    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+def unsettled(record: PatientRecord, day: date) -> Admission | None:
+    """The admission whose effect on the creatinine a result of `day` still shows, if any:
+    an acute kidney injury, or a decompensation of heart failure and its diuresis. Such a
+    result is not the patient's usual kidney function."""
     for a in record.admissions:
         window = a.discharged + timedelta(days=AKI_RECOVERY_WINDOW)
         if a.creatinine_factors is not None and a.admitted <= day <= window:
             return a
     return None
+
+
+def recovering(record: PatientRecord, day: date) -> Admission | None:
+    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+    a = unsettled(record, day)
+    return a if a is not None and a.reason == "acute_kidney_injury" else None
 
 
 @dataclass(frozen=True)
@@ -229,12 +245,12 @@ class Context:
     def ckd_stage(self) -> str | None:
         if self.record.has("haemodialysis"):
             return "G5D"
-        # The latest eGFR that is not one of an acute kidney injury or its recovery.
+        # The latest eGFR that is not one of an acute kidney injury or its recovery, or of
+        # the weeks after a decompensation of heart failure.
         usual = [
             r
             for e in self.record.episodes
-            if e.collected.date() <= self.day
-            and recovering(self.record, e.collected.date()) is None
+            if e.collected.date() <= self.day and unsettled(self.record, e.collected.date()) is None
             for p in e.panels
             for r in p.results
             if r.analyte == "egfr"
@@ -317,6 +333,28 @@ def result_summary(
             facts[analyte] = v
             shown.append(f"{label} {v}{' ' + unit if unit else ''}")
     return shown, facts
+
+
+def patient_named(record: PatientRecord, holder: str, day: date) -> tuple[str, str]:
+    """(the patient's name and date of birth as a document's heading gives them, the name
+    its writer calls them by), as `holder` has the patient on `day`.
+
+    A letter is printed from its sender's own system, so it names the patient as the sender's
+    registration holds them, and agrees with the PID of its message. Where the sender holds
+    no registration, as in a cohort without identity noise, it is the practice's record.
+    A person held under one name is named once, and called by that name. A date of birth
+    known only to the year is given as the year.
+    """
+    k = sent_under(record, holder, day)
+    if k is None:
+        p = record.person
+        family, given, born = p.family, p.given, p.birth_text
+    else:
+        x = record.registrations[k]
+        family, given, born = x.family, x.given, x.birth
+    name = " ".join(part for part in (given, family) if part)
+    birth = _day(date.fromisoformat(born)) if len(born) > 4 else born
+    return f"{name}, DOB {birth}", given or family
 
 
 def _listed(items: list[str], empty: str) -> list[str]:
@@ -491,6 +529,7 @@ def _letter(
     record = ctx.record
     p = record.person
     specialist = _person(rng, clinic)
+    heading, called = patient_named(record, clinic, ctx.day)
     results = ctx.results()
     investigations, _ = result_summary(results)
     text = "\n".join(
@@ -503,9 +542,9 @@ def _letter(
             "",
             f"Dear Dr {record.gp.family},",
             "",
-            f"Re: {p.given} {p.family}, DOB {_day(p.birth_date)}",
+            f"Re: {heading}",
             "",
-            f"Thank you for referring {p.given}, whom I saw today regarding {reason}.",
+            f"Thank you for referring {called}, whom I saw today regarding {reason}.",
             "",
             "Diagnoses:",
             *_listed(ctx.problems(), "none recorded"),
@@ -583,7 +622,7 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
     body, end, planted = plant(
         "renal_us", rng, findings, conclusion, {"small" if small else "normal_size"}
     )
-    radiologist = _person(rng, f"Synthetic Imaging {record.person.state}")
+    radiologist = _person(rng, IMAGING.format(state=record.person.state))
     text = "\n".join(
         [
             "ULTRASOUND KIDNEYS AND BLADDER",
@@ -655,7 +694,7 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
     ]
     state = {"reduced" if reduced else "preserved", "af" if af else "sinus"}
     body, end, planted = plant("echo", rng, findings, conclusion, state)
-    cardiologist = _person(rng, f"Synthetic Heart Clinic {record.person.state}")
+    cardiologist = _person(rng, HEART_CLINIC.format(state=record.person.state))
     text = "\n".join(
         [
             "TRANSTHORACIC ECHOCARDIOGRAM",
@@ -749,7 +788,7 @@ def _nephrology_letter(
         rng,
         zone,
         "Nephrology",
-        f"Synthetic Renal Clinic {record.person.state}",
+        RENAL_CLINIC.format(state=record.person.state),
         reason,
         impression,
         recs,
@@ -759,9 +798,10 @@ def _nephrology_letter(
 
 def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
     """The first collection with the analyte below the limit, leaving out those of an acute
-    kidney injury and its recovery, when a low eGFR is not chronic kidney disease."""
+    kidney injury and its recovery and of the weeks after a decompensation of heart failure,
+    when a low eGFR is not chronic kidney disease."""
     for e in record.episodes:
-        if recovering(record, e.collected.date()) is not None:
+        if unsettled(record, e.collected.date()) is not None:
             continue
         for p in e.panels:
             for r in p.results:
@@ -817,7 +857,7 @@ def documents_for(
                         rng,
                         zone,
                         "Cardiology",
-                        f"Synthetic Heart Clinic {record.person.state}",
+                        HEART_CLINIC.format(state=record.person.state),
                         "heart failure",
                         f"Heart failure with {kind} ejection fraction, LVEF "
                         f"{echo.facts['lvef']}% on echocardiogram of {_day(echo_day)}.",
@@ -848,7 +888,7 @@ def documents_for(
                 rng,
                 zone,
                 "Endocrinology",
-                f"Synthetic Diabetes Centre {record.person.state}",
+                DIABETES_CENTRE.format(state=record.person.state),
                 "type 2 diabetes above target",
                 "Type 2 diabetes with HbA1c above target despite current therapy.",
                 [

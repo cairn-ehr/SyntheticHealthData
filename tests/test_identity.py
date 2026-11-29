@@ -58,14 +58,17 @@ def test_without_noise_every_identity_is_clean_and_complete() -> None:
 
 
 def test_noise_leaves_the_practice_record_the_same_person(noisy) -> None:  # type: ignore[no-untyped-def]
-    """The patients, their conditions, medicines and results do not depend on the noise."""
+    """The patients, their conditions, medicines and results do not depend on the noise.
+    One thing about who they are does: with noise a few have only one name, the name they
+    were given, which the practice records as the family name (tests/test_registrations.py)."""
     clean = draw_cohort(CohortSpec(seed=4, patients=300))
     for a, b in zip(clean, noisy[:300], strict=True):
-        assert (a.person.family, a.person.given, a.person.sex) == (
-            b.person.family,
-            b.person.given,
-            b.person.sex,
+        named = (
+            (b.person.family, b.person.given)
+            if b.person.given
+            else (a.person.family, b.person.family)
         )
+        assert (a.person.family, a.person.given, a.person.sex) == (*named, b.person.sex)
         assert a.conditions == b.conditions and a.medications == b.medications
         assert [e.panels for e in a.episodes] == [e.panels for e in b.episodes]
 
@@ -106,11 +109,19 @@ def test_each_registration_says_how_it_differs(noisy) -> None:  # type: ignore[n
         duplicate += any(x.kind == "duplicate" for x in r.registrations)
         for x in r.registrations:
             said = " ".join(x.differences)
-            # What is said to differ does, and what is not said to differ does not.
-            assert (x.given != p.given) == ("given:" in said), (p.id, x)
+            # What is said to differ does, and what is not said to differ does not. Names
+            # held in each other's place are put back first, and are then compared in
+            # capitals, as a family name is.
+            family, given = x.family, x.given
+            if "name order:" in said:
+                family, given = given.upper(), family.upper()
+                assert (given != p.given.upper()) == ("given:" in said), (p.id, x)
+            else:
+                assert (given != p.given) == ("given:" in said), (p.id, x)
             # Capitals are compared in capitals: a dotless i has no lower-case way back.
-            assert (x.family.upper() != p.family.upper()) == any(
-                f"family: {how}" in said for how in ("misspelt", "former", "not known")
+            assert (family.upper() != p.family.upper()) == any(
+                f"family: {how}" in said
+                for how in ("misspelt", "former", "not known", "a placeholder")
             )
             if "family: in capitals" in said:
                 assert x.family == x.family.upper()
@@ -242,15 +253,23 @@ def test_some_patients_arrive_at_hospital_unidentified_and_are_identified(noisy)
         assert (x.valid_to - a.admitted).days <= rule["identified_within_days"]
         assert {"family: not known", "address: not known"} <= set(x.differences)
         assert ids.luhn_valid(x.id) and x.id != p.id
-        # It is the last registration, so a laboratory's keep their places, and no message
-        # of the feed is sent under it.
-        assert r.registrations[-1] is x
+        # It comes after the laboratory's registrations and a second chart, so those keep
+        # their places, and before the registrations of those who send documents.
+        k = r.registrations.index(x)
+        assert all(y.kind in ("laboratory", "duplicate") for y in r.registrations[:k])
+        assert all(y.kind in ("imaging", "clinic", "hospital") for y in r.registrations[k + 1 :])
+        # No message is sent under it. The discharge summary is written after the patient
+        # was identified, and carries the hospital's own registration of them.
         assert all(
             e.registration is None or r.registrations[e.registration].kind == "laboratory"
             for e in r.episodes
         )
+        assert all(d.registration != k for d in r.documents)
+        own = next(y for y in r.registrations if y.kind == "hospital")
+        assert own.holder == x.holder and own.id != x.id and own.valid_from == x.valid_to
         # The discharge summary says how the hospital first held the patient.
         summary = next(d for d in r.documents if d.kind == "discharge_summary")
+        assert r.registrations[summary.registration] is own
         assert f"registered as UNKNOWN, {x.given} (hospital number {x.id})" in summary.text
         assert summary.facts["admission"]["arrived_as"] == {
             "family": "UNKNOWN",

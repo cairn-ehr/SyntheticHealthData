@@ -25,7 +25,9 @@ from synthetichealthdata.cohort.documents import (
     _listed,
     _moment,
     _person,
+    patient_named,
 )
+from synthetichealthdata.cohort.identity import HOSPITAL
 from synthetichealthdata.cohort.model import CEASED, Admission, Document
 
 DIAGNOSES = {
@@ -57,7 +59,7 @@ def discharge_summary(
 
     record, a = ctx.record, admission
     p = record.person
-    hospital = f"Synthetic General Hospital {p.state}"
+    hospital = HOSPITAL.format(state=p.state)
     unit = UNITS[a.reason]
     rmo, consultant = _person(rng, hospital), _person(rng, hospital)
     stay = (a.discharged - a.admitted).days
@@ -109,8 +111,13 @@ def discharge_summary(
         weight_in = round(rng.uniform(65, 115), 1)
         weight_out = round(weight_in - gain - rng.uniform(0, 1.5), 1)
         bnp = round(rng.uniform(2500, 15000), -2)
-        cr_in = round(baseline_creatinine * rng.uniform(1.05, 1.3))
-        cr_out = round(baseline_creatinine * rng.uniform(1.0, 1.2))
+        # The admission says where the creatinine was on arrival and at discharge, so that
+        # the GP's results afterwards start from there. The two draws are still taken, so
+        # that the rest of the summary is what it was before the admission said so.
+        drawn = rng.uniform(1.05, 1.3), rng.uniform(1.0, 1.2)
+        in_factor, out_factor = a.creatinine_factors or drawn
+        cr_in = round(baseline_creatinine * in_factor)
+        cr_out = round(baseline_creatinine * out_factor)
         k_in = round(rng.uniform(3.6, 5.2), 1)
         presenting = (
             f"{days} days of increasing exertional breathlessness, orthopnoea and ankle "
@@ -271,7 +278,7 @@ def discharge_summary(
         [
             f"{hospital.upper()}",
             "DISCHARGE SUMMARY",
-            f"Patient: {p.given} {p.family}, DOB {_day(p.birth_date)}",
+            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
             f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
             f"Length of stay: {stay} days",
             f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",

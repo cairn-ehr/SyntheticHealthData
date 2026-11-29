@@ -23,7 +23,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
-| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
+| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents), and in `documents.jsonl` the registration its message was sent under (`registration`: its `n` among the patient's registrations in `context.jsonl`, or null; see Identity noise). |
 | `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
 | `cohort.sqlite` | The whole cohort in one SQLite file, written from the same records (see below). |
 
@@ -54,13 +54,16 @@ Every message is marked synthetic three ways:
 
 **Two profiles.** `--hl7-profile compatible` (the default) keeps result messages in the shape
 ReportTriage was checked against. `--hl7-profile strict` follows the standard on three points
-where the default does not, and each waits on something outside this repository:
+where the default does not. The first three no longer wait on anything: ReportTriage reads
+a strict cohort from its pull request 89 (2026-11-29), which takes the display segment as
+the report's text and not as a result. Whether strict becomes the default is the
+maintainer's to decide; the fourth waits on a decision of its own:
 
 | Point | Compatible | Strict | Waits on |
 |---|---|---|---|
-| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | ReportTriage reading it |
-| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage reading it |
-| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | ReportTriage, which reads the narrative from the FT segments |
+| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | nothing: ReportTriage reads it as a comment and as narrative |
+| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage's pull request 89 being merged; before it, each is counted as a result |
+| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | the same pull request, which reads the narrative from the display segment |
 | Document type of a letter (OBR-4) | LOINC 11488-4 or 18842-5 | SNOMED CT-AU 183561008 or 1135761000168101 | a decision on distributing SNOMED CT-AU codes |
 
 The manifest records the profile (`hl7_profile`). A strict cohort's manifest carries the
@@ -86,10 +89,8 @@ messages of appendix 6). Section and conformance point numbers are the standard'
 | Author and recipient (PRD-7) | The Medicare provider number (`^AUSHICPR^UPIN`), then the HPI-I at the HPI-O (`<hpii>@<hpio>^AUSHIC^NPIO`). | Table 7.3.3.7.1 lists both forms. HL7au:00104.7.1.3 forbids a bare HPI-I. HL7au:00104.1.1 and 00104.2.1: exactly one AP and one IR. |
 | Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
 
-Still to check: ReportTriage's survey against a cohort from this version, in both profiles.
-No session that changed the generator since could read ReportTriage, and the further
-conditions of issue 27 changed who the patients are (fewer results for each: about four
-collections a patient over three years, where there were five or six).
+ReportTriage was run against a cohort of this version on 2026-11-29, in both profiles:
+see Checked against ReportTriage.
 
 ### `context.jsonl`
 
@@ -118,12 +119,35 @@ By default every identity is clean: one record for each patient, complete, and t
 header on every message. `--identity-noise 1` turns on what real records have, at the rates
 of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
 medicines and results are the same at any setting: only what is known and held about who
-they are changes. It is off by default because it changes what a message's PID carries, and
-ReportTriage has not been run against it.
+they are changes. It is off by default because it changes what a message's PID carries.
+ReportTriage was run against it on 2026-11-29 (see Checked against ReportTriage): it reads
+every message, and its bands rise where a date of birth is known to the year only. One
+thing about the people themselves follows
+the setting: with noise, a few have only one name (below).
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
 Around it are **registrations**: the same person as another holder has them, each with a
 list of what differs (`differences`), so a matcher or a resolver can be scored.
+
+**Every message carries its sender's registration.** A holder sends under its own number,
+name, address and identifiers for the patient, and the row of what it sent says which
+registration that was (`collection.registration_n`, `document.registration_n`):
+
+| Message | Sent under |
+|---|---|
+| A collection's results; a histology report; a urine culture | The laboratory's registration that was current on the day of collection |
+| An imaging report | The imaging practice's registration (kind `imaging`). An echocardiogram is reported by the heart clinic, and is sent under the clinic's |
+| A specialist's letter | The clinic's registration (kind `clinic`): one for each clinic the patient attended |
+| A discharge summary | The hospital's registration (kind `hospital`). A patient who arrived unidentified has two at the hospital: the placeholder, which ends on the day they were identified, and this one, which begins on it |
+| A progress note | None: it is written in the practice, and is not a message |
+
+A letter and a discharge summary are printed from the sender's system, so their heading
+("Re: …, DOB …", "Patient: …, DOB …") and the name the writer calls the patient by are the
+sender's registration too, and agree with the PID. A date of birth the sender knows only
+to the year is written as the year. The rest of a document's text, and its facts, are the
+practice's truth; the one other thing the noise adds is a discharge summary's account of a
+patient who arrived unidentified (below). An imaging, histology or culture report has no
+heading: the patient is named in the PID only.
 
 | What | At noise 1 | Evidence |
 |---|---|---|
@@ -132,6 +156,9 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 | Where it differs from the practice | Given name 5.4% (a short form for some), family name 1.2% (for a woman usually a former name), date of birth 0.7%, sex 0.02%, a former address 12–45% by age | Agreement between records of one person in linked New South Wales and Western Australian hospital data (Randall et al., *BMC Med Inform Decis Mak* 2013; Brown et al. 2017); 15% of Australians move in a year (ABS). |
 | A second registration at the laboratory | 5% of patients: from some day on, their results arrive under a new number, with fields changed | United States hospital indexes hold 8–12% duplicates; no Australian figure was found. A knob. |
 | A second chart at the practice | 5% of patients: a registration of kind `duplicate`, with nothing in it | As above. |
+| An imaging practice's, a clinic's and a hospital's registration | One for each that sent something about the patient, and a hospital's for every patient it admitted, each with the holder's own number. It holds and differs as a laboratory's does, at the same rates. An imaging practice's or a clinic's begins (`valid_from`) on the day of its first message | Knobs: the laboratory's rates, as no figures for the other holders were looked for. A clinic or a hospital that bills Medicare may hold more identifiers than this. |
+| Family and given name in each other's place | 1% of registrations of every kind but `unidentified`: `differences` has "name order: family and given names in each other's place" | A knob. It is commonest where the family name is conventionally written first, which the cohort does not model. |
+| A person with only one name | 0.3% of patients, and only with noise. The practice records the name as the family name and leaves `given` empty (`""`, never null). 30% of their registrations elsewhere hold it another way: in both fields ("given: the only name repeated"), or as the given name beside a placeholder family name `-` ("family: a placeholder", "given: the only name"). PID-5 of a person held under one name is that name alone | The convention is Medicare's: "Key the name in the Family Name field … make sure other name fields are blank" (Services Australia, Operational Blueprint 011-44110010). The AIHW METeOR guide for use of "Person—family name" is recalled as saying the same and was not checked. Every share is a knob. |
 | Which fields differ in a duplicate | Middle name 58%, an identifier 53% (mistyped, an expired card, or none), family name 24%, given name 23%, date of birth 6%, sex 6% | Just et al., *Perspect Health Inf Manag* 2016, confirmed duplicates in a United States index. |
 | Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
 | No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
@@ -141,10 +168,23 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 The discharge summary of such an admission says how the hospital first held the patient
 ("registered as UNKNOWN, UNKNOWN MALE (hospital number …); identified on …, and the records
 were merged"), and its facts have `admission.arrived_as`. No message is sent under the
-placeholder: the hospital's own results are not in the feed.
+placeholder: the hospital's own results are not in the feed. The summary itself is written
+after the patient was identified, and is sent under the hospital's own registration.
 
-Not done: a name in a different order; single-name people; identity noise in imaging
-reports, histology, cultures and letters, which carry the practice's record.
+A person with one name has no middle name, no twin or same-name relative in the cohort, and
+a next of kin who does not share the name. Their one name is the given name the same seed
+gives them without noise.
+
+Each of these registrations is drawn from a random stream of its own, named by its holder.
+Adding them changed nothing else of a cohort with noise: the patients, the laboratory's
+registrations, the second charts and the placeholders are what they were, in the same
+places (`n`), apart from the registrations that now hold the names swapped and the people
+who now have one name. The new registrations follow the old ones.
+
+Not done: a rate of swapped names that follows where a name comes from; a third way a
+one-name person is held, with a word such as ONLYNAME in the given name field, which some
+claiming software is said to ask for (not checked); different rates for what a hospital or a
+clinic holds.
 
 ### `cohort.sqlite`
 
@@ -156,7 +196,10 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
+- `PRAGMA user_version` is the database format, now `6`. Format 6 added a document's
+  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
+  counts in the manifest's `registrations`), and allowed an empty `given` for a person with
+  one name. Format 5 added a patient's
   `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
   `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
@@ -180,8 +223,8 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
-| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate` or `unidentified`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate`, `unidentified`, `imaging`, `clinic` or `hospital`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given` (empty for a person held under one name), `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
@@ -190,7 +233,7 @@ codes only. There are no priority bands.
 | `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
-| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
@@ -301,8 +344,9 @@ Imaging reports are also written to `feed.hl7` as ORU^R01, with the text in FT s
 OBR-24 naming the diagnostic service section (HL7 table 0074): `RUS` and `CUS` for the two
 ultrasounds, `RAD` for plain films and `CT`. ReportTriage read the first two as imaging
 reports, with their narrative. Histology and urine cultures are sent the same way with
-`SP` and `MB`, from the laboratory; whether ReportTriage reads those sections has not been
-checked.
+`SP` and `MB`, from the laboratory. ReportTriage reads each as a pathology report with its
+text and no results (checked 2026-11-29); it has no rule that reads a narrative, so their
+findings do not move a band there.
 **Discharge summaries.** A patient has at most one hospital admission in the history, drawn
 at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 
@@ -332,6 +376,16 @@ leaves lasting loss. While it resolves:
   where it would otherwise stage chronic kidney disease on the latest eGFR;
 - a low eGFR does not stage chronic kidney disease or prompt the nephrology letter, for 60
   days after discharge.
+
+**A decompensation of heart failure does too, more gently** (issue 27). The admission
+holds the creatinine on arrival and at discharge (1.05 to 1.3 times and 1.0 to 1.2 times the
+patient's usual level: `[admissions.heart_failure]`, illustrative), as the summary always
+stated them, and the GP's results now start from the second and settle with the same time
+constant: about half of the excess is left at the check a week after discharge. eGFR and
+urea move with it. A result of the 60 days after discharge does not stage chronic kidney
+disease or prompt the nephrology letter, but the review does not call it a kidney injury.
+Nothing else of the decompensation is carried on: no low sodium or potassium after
+diuresis, no weight at the GP's visits, and no second admission.
 
 A withheld medicine that is restarted is a new entry in the record with the same drug,
 strength, directions and coding; the withheld entry stays, stopped on the day of admission.
@@ -371,22 +425,41 @@ later (`[advice]` in `cohort.toml`; knobs):
 - after the endocrinologist's letter, the first of a GLP-1 receptor agonist, an SGLT2
   inhibitor and insulin that the patient does not take and may take (no GLP-1 receptor
   agonist with a DPP-4 inhibitor, nothing below its eGFR limit);
-- after the nephrologist's, an SGLT2 inhibitor, where the letter suggested one.
+- after the nephrologist's, an ACE inhibitor or ARB where the letter said to consider one
+  "if albuminuric and potassium allows" and the results it quotes say both (a uACR in
+  category A2 or above, and a potassium below 5.0 mmol/L: `acei_arb_potassium_below`, a
+  judgement), and the latest potassium on the day it is started still does; otherwise an
+  SGLT2 inhibitor, where the letter suggested one. It is an ACE inhibitor or an ARB, never
+  sacubitril with valsartan. One medicine
+  for a letter: where both are advised the ACE inhibitor or ARB comes first, as Kidney
+  Health Australia puts it.
 
 The medicine is in the record from that day, with a strength and directions, so the results
-after it follow it (HbA1c falls on a GLP-1 receptor agonist), and so do later notes and
-medicine lists. Everything before its first day is exactly as it would have been: these
-classes add no collection, so the history is drawn again from the same streams and only
+after it follow it (HbA1c falls on a GLP-1 receptor agonist, potassium rises on an ACE
+inhibitor), and so do later notes and medicine lists. Everything before its first day is
+exactly as it would have been: the history is drawn again from the same streams and only
 what comes after differs. A test holds that, for the letter itself and every earlier
-result. The medicines started this way are part of the 2025 treatment shares, which the
-probabilities in `[treatment]` were refitted to reach with them, and the untreated HbA1c
-retuned. A class the patient stopped before is not tried again on advice.
+result. An ACE inhibitor or ARB brings the check of electrolytes that follows any start,
+7 to 14 days later ("after starting perindopril"): it is the one collection advice adds, on
+a day and from a stream of its own, so every other collection keeps its day, time and
+panels. Letters are weighed oldest first, each on the history as it stands with the
+medicines already started, so a later letter is the one that record would have. The
+medicines started this way are part of the 2025 treatment shares, which the probabilities
+in `[treatment]` were refitted to reach with them, and the untreated HbA1c retuned. A class
+the patient stopped before is not tried again on advice, and the dose is drawn like any
+other: an ACE inhibitor started in advanced kidney disease is not started low. A medicine
+started on advice is withheld in a later acute kidney injury like any other of its class,
+and restarted with the rest (an independent review found the hospital continuing an ARB
+started this way through a creatinine of 692).
 
 This reaches many patients, because the letters do: a third of diabetic patients have an
 endocrinologist's letter in a three-year history (every patient whose HbA1c passes 64
 mmol/mol is referred, which is more than happens), so about a quarter of diabetic patients
-have a medicine started on advice, and one patient in eleven with chronic kidney disease an
-SGLT2 inhibitor. For review: lower `followed`, or refer fewer patients.
+have a medicine started on advice. Of 491 patients with chronic kidney disease (seed 5,
+5,000 patients) 170 have a nephrologist's letter; 29 start an SGLT2 inhibitor on it, one in
+seventeen (it was one in eleven before the ACE inhibitor or ARB came first), 89 letters say
+to consider an ACE inhibitor or ARB, and 13 patients start one. For review: lower `followed`, or refer fewer
+patients.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -485,8 +558,13 @@ document records which happened. Codes never pass through the model.
   history: their tests, staging and letters run from its first day, and nothing yet
   describes the event a diagnosis begins with. The
   concept keys of the further conditions and of their medicine classes are this project's
-  own: ReportTriage's terminology could not be read when they were added, and may not know
-  them.
+  own. ReportTriage's terminology was read on 2026-11-29: it knows none of them and passes
+  over them, and it knows an SSRI or SNRI as `ssri_snri`, a cause it weighs for a low
+  sodium, so those eight antidepressants carry that key beside `antidepressant`
+  (`[drug_concepts]`). ReportTriage has keys the cohort never sends, among them
+  `potassium_supplement`, `trimethoprim`, `carbamazepine`, `amiodarone`, `methotrexate`,
+  `clozapine`, `type_1_diabetes`, `cirrhosis` and its haematological conditions: no cohort
+  exercises the rules that read them.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -997,10 +1075,47 @@ ReportTriage repository):
   result LOINC-coded. 2.0% of reports are IMMEDIATE on the value alone and 1.0% with history
   (SOON: 4.9% and 3.0%).
 
+**On 2026-11-29, against this version** (database format 6; 300 patients, seed 1, as of
+2026-11-01), by the first session that could read both repositories. ReportTriage is its
+pull request 89, which was needed: its `main` refused every cohort since format 4.
+
+- **Messages:** all 1,313 read, none rejected, giving 4,269 reports for 300 patients, in
+  the default profile and the strict one. The earlier figures are of a cohort with six
+  conditions; this one has sixteen and fewer collections for each patient.
+- **The messages against the `result` table:** the same on every message, in both profiles,
+  with identity noise, and on 2,000 patients (seed 7). In the strict profile the display
+  segment is read as the report's text and the report comment as a comment.
+- **Sections:** chemistry and haematology are read as results; imaging (`RAD`, `CT`, `RUS`,
+  `CUS`) as imaging reports with their text; histology (`SP`) and urine cultures (`MB`) as
+  pathology reports with their text and no results.
+- **Coding:** every result has a LOINC code and a unit it understands. 52.5% are for an
+  analyte it has a rule for (it was 85%): it has none for urea, the liver panel, lipids,
+  uACR or the six added tests.
+- **Bands:** 0.1% of reports IMMEDIATE and 2.0% SOON on the value alone; 0.1% and 1.4% with
+  each patient's earlier results from the feed. Lower than before because eGFR and HbA1c
+  now have rules that read the earlier results, and the patients are less sick.
+- **The record:** with each patient's conditions and medicines from `cohort.sqlite`, 26 of
+  794 findings moved: 25 down a band (eGFR 15, HbA1c 6, creatinine 4, with the condition on
+  record) and one sodium up. Run through its pipeline in memory, not its worker, which
+  needs a PostgreSQL 18 store the session did not have.
+- **Concept keys:** see Conditions under How patients are drawn. Every drugref moiety in
+  ReportTriage's seed terminology (15) is what this project derives from the same UNII.
+- **With `--identity-noise 1`:** all messages read. 48 of 4,269 reports are of a patient
+  it cannot identify by name and date of birth, and it sees 352 patients where there are
+  300: a registration that differs is another person to a reader with no linking. Two
+  things it does on purpose showed. A date of birth known to the year only is no date of
+  birth to it, so that patient is held to a child's limits: 6 creatinine results above 100
+  umol/L were IMMEDIATE for that alone (11 reports IMMEDIATE against 5; its issue 88). And
+  a person with one name is not identified by name and date of birth, so their record is
+  not read. Its `registration` table, which says which registrations are one person, is
+  not read by ReportTriage yet.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
+- **Children.** Every patient is 18 or over (issue 20). ReportTriage has rules for a
+  child's creatinine, haemoglobin and HbA1c that no cohort reaches.
 - **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
   59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
@@ -1010,8 +1125,9 @@ ReportTriage repository):
   the histology of a skin excision. Organisms, susceptibilities and diagnoses are not coded
   (SNOMED CT-AU codes would bring its licence), urine microscopy is not sent as numeric
   results, and a positive culture or a melanoma changes nothing else in the record: no
-  antibiotic course, no new condition, no wider excision. ReportTriage may have no rule for
-  the added blood tests or for these sections: it could not be read.
+  antibiotic course, no new condition, no wider excision. ReportTriage has no rule for the
+  added blood tests or for a report's text (read 2026-11-29): 52% of a cohort's results
+  are for an analyte it has a rule for.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
@@ -1030,16 +1146,17 @@ ReportTriage repository):
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
-- **A decompensation of heart failure leaves no trace in the GP's later results**, as an
-  acute kidney injury now does. A discharge summary's hospital results are observations of
+- **A decompensation of heart failure leaves only its creatinine in the GP's later
+  results** (see Documents): sodium, potassium and weight do not follow it. A discharge
+  summary's hospital results are observations of
   the record, dated the day of admission or of discharge at the hour the summary was
   written, because the summary gives no times; they are not in the feed.
 - **Only some of a specialist's advice is followed.** A GP starts a glucose-lowering
-  medicine after the endocrinologist's letter and an SGLT2 inhibitor after the
-  nephrologist's (see Documents). The nephrologist's advice to consider an ACE inhibitor or
-  ARB is not acted on, because starting one adds a collection; nor is the cardiologist's to
-  up-titrate, because a dose never changes. No medicine is stopped on advice, and no letter
-  answers the GP's action.
+  medicine after the endocrinologist's letter, and an ACE inhibitor or ARB or an SGLT2
+  inhibitor after the nephrologist's (see Documents). The cardiologist's advice to
+  up-titrate is not acted on, because a dose never changes. No medicine is stopped on
+  advice, no letter answers the GP's action, and a potassium that rises on the new ACE
+  inhibitor prompts nothing.
 - **The further conditions have little beyond the record and the progress note.** They have
   their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
   X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no

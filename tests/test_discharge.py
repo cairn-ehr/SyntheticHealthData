@@ -149,10 +149,15 @@ def test_a_class_is_never_taken_twice_at_once() -> None:
 
 
 @pytest.fixture(scope="module")
-def injured() -> list[PatientRecord]:
-    """Patients with an acute kidney injury, from a cohort large enough to hold a hundred."""
-    spec = CohortSpec(seed=4, patients=5000)
-    return [r for r in draw_cohort(spec) if any(a.creatinine_factors for a in r.admissions)]
+def large() -> list[PatientRecord]:
+    """A cohort large enough to hold a hundred acute kidney injuries."""
+    return draw_cohort(CohortSpec(seed=4, patients=5000))
+
+
+@pytest.fixture(scope="module")
+def injured(large: list[PatientRecord]) -> list[PatientRecord]:
+    """Its patients with an acute kidney injury."""
+    return [r for r in large if any(a.reason == "acute_kidney_injury" for a in r.admissions)]
 
 
 def _creatinine(record: PatientRecord) -> list[tuple[date, float]]:
@@ -196,6 +201,70 @@ def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> No
     assert 1.10 < sum(early) / len(early) < 1.30
     # Months later the creatinine is the patient's own again, a little higher with age.
     assert 0.97 < sum(late) / len(late) < 1.10
+
+
+def test_the_gp_sees_the_creatinine_of_a_decompensation_settle(large: list[PatientRecord]) -> None:
+    """Issue 27: a decompensation of heart failure left no trace in the GP's results. The
+    summary gives a creatinine a little above the patient's usual on admission and at
+    discharge, after diuresis; the GP's results now start from the second and settle."""
+    cfg = parameters()["admissions"]["heart_failure"]
+    early, late, seen = [], [], 0
+    for r in large:
+        for a in r.admissions:
+            if a.reason != "heart_failure" or r.has("haemodialysis"):
+                continue
+            seen += 1
+            assert a.creatinine_factors is not None
+            arrived, left = a.creatinine_factors
+            assert cfg["admission_creatinine"][0] <= arrived <= cfg["admission_creatinine"][1]
+            assert cfg["discharge_creatinine"][0] <= left <= cfg["discharge_creatinine"][1]
+            summary = next(d for d in r.documents if d.kind == "discharge_summary")
+            stated = summary.facts["hospital_results"]["creatinine_umol_l"]
+            before = [v for day, v in _creatinine(r) if day < a.admitted]
+            if not before:
+                continue
+            # The summary's figures are those multiples of the GP's last result before it.
+            assert stated == [round(round(before[-1]) * arrived), round(round(before[-1]) * left)]
+            for day, value in _creatinine(r):
+                since = (day - a.discharged).days
+                if 0 <= since <= 10:
+                    # What is left of the excess at discharge on that day, and no more.
+                    early.append((value / before[-1], 1 + (left - 1) * 2.718 ** (-since / 10)))
+                elif since > 90:
+                    late.append(value / before[-1])
+    assert seen > 15 and len(early) > 10
+    found = sum(v for v, _ in early) / len(early)
+    expected = sum(e for _, e in early) / len(early)
+    assert expected > 1.03
+    # Within the variation of a creatinine, and of the medicine started at discharge. The
+    # bound is half of the effect itself: with no effect the two differ by about 0.05, and
+    # a bound of 0.05 was found in review to pass without it.
+    assert abs(found - expected) < 0.025
+    assert 0.95 < sum(late) / len(late) < 1.12
+
+
+def test_a_creatinine_after_a_decompensation_does_not_stage_kidney_disease() -> None:
+    """A result of the weeks after diuresis is not the patient's usual kidney function: it
+    is left out of staging and of the referral to a nephrologist, as after a kidney injury,
+    but the review does not call it an acute kidney injury."""
+    from datetime import timedelta
+
+    from synthetichealthdata.cohort.documents import recovering, unsettled
+    from synthetichealthdata.cohort.model import Admission
+
+    spec = CohortSpec(seed=4, patients=40)
+    record = draw_cohort(spec)[0]
+    day = date(2025, 3, 3)
+    for reason, injury in (("heart_failure", False), ("acute_kidney_injury", True)):
+        stay = Admission(reason, day, day + timedelta(days=5), creatinine_factors=(1.2, 1.1))
+        r = record.__class__(**{**record.__dict__, "admissions": (stay,)})
+        for after, inside in ((-1, False), (0, True), (5 + 60, True), (5 + 61, False)):
+            on = day + timedelta(days=after)
+            assert (unsettled(r, on) is not None) == inside, (reason, after)
+            assert (recovering(r, on) is not None) == (inside and injury), (reason, after)
+    plain = Admission("pneumonia", day, day + timedelta(days=5))
+    r = record.__class__(**{**record.__dict__, "admissions": (plain,)})
+    assert unsettled(r, day) is None
 
 
 def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord]) -> None:

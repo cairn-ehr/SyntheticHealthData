@@ -204,11 +204,16 @@ def authority(holder: str) -> str:
     return "".join(word if word.isupper() else word[0] for word in holder.split()).upper()
 
 
-def _pid(record: PatientRecord, registration: Registration | None = None) -> str:
+def _pid(record: PatientRecord, sent_under: int | None = None) -> str:
     """PID from the practice's record of the patient, or from another holder's registration
-    of them: a laboratory sends its own number, name and address for the patient, and only
-    the national identifiers it holds."""
+    of them (`sent_under`, its place among the patient's registrations): a laboratory, an
+    imaging practice, a clinic or a hospital sends its own number, name and address for the
+    patient, and only the national identifiers it holds. A person held under one name has
+    that name alone in PID-5."""
     p = record.person
+    registration: Registration | None = (
+        None if sent_under is None else record.registrations[sent_under]
+    )
     if registration is None:
         number = f"{p.id}^^^{PATIENT_AUTHORITY}^MR"
         family, given, middle, sex, birth = p.family, p.given, p.middle, p.sex, p.birth_text
@@ -341,10 +346,7 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     lab, gp = record.laboratory, record.gp
     segments = [
         _msh(lab, gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
-        _pid(
-            record,
-            None if episode.registration is None else record.registrations[episode.registration],
-        ),
+        _pid(record, episode.registration),
         _pv1(record),
     ]
     for i, panel in enumerate(episode.panels, start=1):
@@ -416,7 +418,9 @@ pathology (histology and microbiology), whose OBR-24 is SP or MB."""
 def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -> str:
     """An imaging or narrative pathology report as ORU^R01: OBR-24 names the diagnostic
     service section (HL7 table 0074: RUS, CUS, RAD and CT for imaging, SP for histology, MB
-    for microbiology) and OBR-32 the reporting doctor.
+    for microbiology) and OBR-32 the reporting doctor. PID is the sender's registration of
+    the patient, where it holds one (identity noise): the laboratory's for histology and
+    cultures, the imaging practice's or the clinic's for imaging.
 
     In the compatible profile the text is formatted text in OBX, one paragraph per segment,
     with no observation code, then the synthetic marker in an NTE: the shape ReportTriage
@@ -445,7 +449,7 @@ def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -
     gp = record.gp
     segments = [
         _msh(sender, gp.practice, doc.written, "ORU^R01^ORU_R01", doc.id, MSH_VERSION),
-        _pid(record),
+        _pid(record, doc.registration),
         _pv1(record),
         "|".join(
             ["ORC", "RE", "", filler, "", "CM", "", "", "", ts(doc.written), "", "", _clinician(gp)]
@@ -489,7 +493,8 @@ def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) ->
 
     MSH, RF1, one PRD for the author (AP) and one for the intended recipient (IR), PID, one
     OBR group whose only OBX is the display segment, and PV1. There is no NTE: the words
-    SYNTHETIC DATA are the first line of the display text.
+    SYNTHETIC DATA are the first line of the display text. PID is the clinic's or the
+    hospital's registration of the patient, where it holds one (identity noise).
 
     RF1-6 and OBR-3 are the document's identifier, qualified by the author's organisation.
     Each PRD-7 gives the Medicare provider number (UPIN) and, to route on, the HPI-I at the
@@ -529,7 +534,7 @@ def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) ->
         ),
         prd("AP", author),
         prd("IR", gp),
-        _pid(record),
+        _pid(record, doc.registration),
         "|".join(
             [
                 "OBR",

@@ -646,8 +646,9 @@ twentieth after a month. Illustrative; recovery is always complete here."""
 
 
 def _after_kidney_injury(record: PatientRecord, day: date) -> float:
-    """What the creatinine is multiplied by on `day` because of an acute kidney injury: its
-    peak during the admission, and afterwards the level at discharge falling back to 1."""
+    """What the creatinine is multiplied by on `day` because of an admission that moved it
+    (an acute kidney injury, or a decompensation of heart failure and its diuresis): its
+    level during the admission, and afterwards the level at discharge falling back to 1."""
     factor = 1.0
     for a in record.admissions:
         if a.creatinine_factors is None or day < a.admitted:
