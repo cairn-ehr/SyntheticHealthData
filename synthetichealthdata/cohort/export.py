@@ -68,6 +68,9 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             "given": p.given,
             "middle": p.middle,
             "sex": p.sex,
+            "gender": p.gender,
+            "preferred_name": p.preferred_name,
+            "next_of_kin": asdict(p.next_of_kin) if p.next_of_kin else None,
             "birth_date": p.birth_date.isoformat(),
             "birth_precision": p.birth_precision,
             "relative_of": p.relative_of,
@@ -141,6 +144,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "state": r.state,
                 "postcode": r.postcode,
                 "valid_from": r.valid_from.isoformat() if r.valid_from else None,
+                "valid_to": r.valid_to.isoformat() if r.valid_to else None,
                 "differences": list(r.differences),
             }
             for n, r in enumerate(record.registrations, 1)
@@ -188,7 +192,12 @@ def medicine_provenance() -> dict[str, str]:
     calibrated = calibration_medicines()
     return {
         cls: (
-            f"pbs-date-of-supply {calibrated[cls]['release']} (prescription shares)"
+            f"pbs-date-of-supply {calibrated[cls]['release']} "
+            + (
+                "(items and strengths; drug weights from cohort.toml)"
+                if calibrated[cls].get("listed")
+                else "(prescription shares)"
+            )
             if cls in calibrated
             else "illustrative (synthetichealthdata/data/cohort.toml)"
         )
@@ -288,7 +297,7 @@ def write_cohort(
         "deceased": sum(1 for r in records if r.person.death_date),
         "registrations": {
             kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
-            for kind in ("laboratory", "duplicate")
+            for kind in ("laboratory", "duplicate", "unidentified")
         },
         "relatives": sum(1 for r in records if r.person.relative_of),
         "encounters": sum(len(r.encounters) for r in records),
@@ -300,6 +309,7 @@ def write_cohort(
                 "progress_note",
                 "specialist_letter",
                 "imaging_report",
+                "pathology_report",
                 "discharge_summary",
             )
         },

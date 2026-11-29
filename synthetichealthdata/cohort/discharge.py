@@ -26,7 +26,7 @@ from synthetichealthdata.cohort.documents import (
     _moment,
     _person,
 )
-from synthetichealthdata.cohort.model import Admission, Document
+from synthetichealthdata.cohort.model import CEASED, Admission, Document
 
 DIAGNOSES = {
     "heart_failure": "Acute decompensated heart failure",
@@ -62,7 +62,9 @@ def discharge_summary(
     rmo, consultant = _person(rng, hospital), _person(rng, hospital)
     stay = (a.discharged - a.admitted).days
     before = Context(record, a.admitted)
-    latest = before.results().get("creatinine")
+    # The baseline is the GP's last result before the admission: a collection on the day
+    # itself already shows the injury.
+    latest = Context(record, a.admitted - timedelta(days=1)).results().get("creatinine")
     baseline_creatinine = round(latest[0].value) if latest else 90
     side = rng.choice(("left", "right"))
     diagnosis = DIAGNOSES[a.reason].format(side=side)
@@ -70,10 +72,29 @@ def discharge_summary(
     started = [
         m for m in record.medications if m.drug_class in a.started and m.started == a.discharged
     ]
-    withheld = [
+    stopped = [
         m for m in record.medications if m.drug_class in a.withheld and m.stopped == a.admitted
     ]
+    # Withheld, to be recommenced; or stopped for good (an NSAID).
+    withheld = [m for m in stopped if m.reason_stopped != CEASED]
+    ceased = [m for m in stopped if m.reason_stopped == CEASED]
     course: list[str] = []
+    # A patient who arrived unidentified: the summary says under what name and number the
+    # hospital first held them, so that a reader can tie its earlier records to this one.
+    placeholder = next(
+        (
+            x
+            for x in record.registrations
+            if x.kind == "unidentified" and x.valid_from == a.admitted
+        ),
+        None,
+    )
+    if placeholder is not None and placeholder.valid_to is not None:
+        course.append(
+            f"The patient arrived without identification and was registered as "
+            f"{placeholder.family}, {placeholder.given} (hospital number {placeholder.id}); "
+            f"identified on {_day(placeholder.valid_to)}, and the records were merged."
+        )
     investigations: list[str] = []
     actions: list[dict[str, Any]] = []
     results: dict[str, Any] = {}
@@ -124,8 +145,13 @@ def discharge_summary(
             "potassium_mmol_l": k_in,
         }
     elif a.reason == "acute_kidney_injury":
-        peak = round(baseline_creatinine * rng.uniform(2.0, 3.0))
-        out = round(baseline_creatinine * rng.uniform(1.2, 1.5))
+        # The admission says how high the creatinine went and where it was at discharge, so
+        # that the GP's results afterwards start from there. The two draws are still taken,
+        # so that the rest of the summary is what it was before the admission said so.
+        drawn = (rng.uniform(2.0, 3.0), rng.uniform(1.2, 1.5))
+        peak_factor, out_factor = a.creatinine_factors or drawn
+        peak = round(baseline_creatinine * peak_factor)
+        out = round(baseline_creatinine * out_factor)
         k_in = round(rng.uniform(4.8, 5.9) if withheld else rng.uniform(3.6, 5.0), 1)
         presenting = (
             f"{rng.randint(2, 4)} days of vomiting and diarrhoea, with reduced oral intake and "
@@ -147,6 +173,10 @@ def discharge_summary(
             "repeat EUC",
             7,
         )
+        if ceased:
+            names = _names([m.drug for m in ceased])
+            course.append(f"{names[0].upper() + names[1:]} was stopped: NSAIDs should be avoided.")
+            action("avoid_nsaids", "Please avoid NSAIDs in future.", "avoid NSAIDs", None)
         if withheld:
             action(
                 "recommence_withheld",
@@ -229,9 +259,11 @@ def discharge_summary(
         m.line + (" [NEW]" if m.drug_class in new_classes else "")
         for m in record.taking(a.discharged)
     ] + extra_medicines
-    changes = [f"NEW: {m.drug}, for heart failure." for m in started] + [
-        f"WITHHELD: {m.drug}, during acute kidney injury." for m in withheld
-    ]
+    changes = (
+        [f"NEW: {m.drug}, for heart failure." for m in started]
+        + [f"WITHHELD: {m.drug}, during acute kidney injury." for m in withheld]
+        + [f"CEASED: {m.drug}, after acute kidney injury." for m in ceased]
+    )
     problems = [
         x for x in before.problems() if not (a.reason == "heart_failure" and x.startswith("Heart"))
     ]
@@ -290,6 +322,16 @@ def discharge_summary(
                 "admitted": a.admitted.isoformat(),
                 "discharged": a.discharged.isoformat(),
                 "length_of_stay_days": stay,
+                "arrived_as": (
+                    {
+                        "family": placeholder.family,
+                        "given": placeholder.given,
+                        "hospital_number": placeholder.id,
+                        "identified": placeholder.valid_to.isoformat(),
+                    }
+                    if placeholder is not None and placeholder.valid_to is not None
+                    else None
+                ),
             },
             "problems": problems,
             "medications": discharge_medicines,
@@ -298,9 +340,8 @@ def discharge_summary(
             "medication_changes": [
                 {"drug": m.drug, "drug_class": m.drug_class, "change": "started"} for m in started
             ]
-            + [
-                {"drug": m.drug, "drug_class": m.drug_class, "change": "withheld"} for m in withheld
-            ],
+            + [{"drug": m.drug, "drug_class": m.drug_class, "change": "withheld"} for m in withheld]
+            + [{"drug": m.drug, "drug_class": m.drug_class, "change": "ceased"} for m in ceased],
             "hospital_results": results,
             "gp_actions": actions,
         },

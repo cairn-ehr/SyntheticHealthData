@@ -149,6 +149,8 @@ def allergy_list(
                     drugref=m.drugref,
                 )
             )
+    taken_classes = {m.drug_class for m in record.medications}
+    taken_drugs = {m.drug for m in record.medications}
     any_entry, count, asked = rng.random(), rng.random(), rng.random()
     if any_entry < cfg["any_by_age"][band] * cfg["sex_factor"][p.sex]:
         adult = date(p.birth_date.year + 18, p.birth_date.month, min(p.birth_date.day, 28))
@@ -163,6 +165,12 @@ def allergy_list(
             if substance in seen:
                 continue
             seen.add(substance)
+            # Not an entry against what the patient takes: the list never contradicts the
+            # medicines ([allergies.agents] `not_with_classes` and `not_with_drugs`).
+            if taken_classes & set(agent.get("not_with_classes", ())) or taken_drugs & set(
+                agent.get("not_with_drugs", ())
+            ):
+                continue
             reaction = _pick(draws[2], cfg["reactions"][agent["reactions"]])
             as_allergy = agent.get("recorded_as_allergy", cfg["recorded_as_allergy"])
             severity = None

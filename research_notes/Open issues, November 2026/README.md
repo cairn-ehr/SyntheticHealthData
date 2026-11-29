@@ -8,10 +8,23 @@ how each figure was read (full text, data cube, abstract, or a search result onl
 |---|---|---|
 | `hl7_adrm.md` | Issue 25: what the ADRM 2021.1 says on each open point | All of it: `docs/cohort.md`, under `feed.hl7` |
 | `demographics.md` | Issue 27: who attends, practices, status, cards, deaths, places, names | Most of it: `[population]` and `[practice]` in `cohort.toml` |
-| `conditions_and_treatment.md` | Issue 27: the conditions, medicines, pathology and imaging the cohort lacks | Not yet |
-| `record_gaps.md` | Issue 20: allergies, stopped medicines, incidence, encounters, gender, next of kin | See `docs/cohort.md` |
+| `conditions_and_treatment.md` | Issue 27: the conditions, medicines, pathology and imaging the cohort lacks | Most of it, on 29 November 2026: the ten further conditions, their medicines and treatment shares (sections 1 to 3 and 5), the added blood tests (6) and the imaging rates (7). Not used: ezetimibe, H2 antagonists, tricyclics, the first year after a coronary event, and routine pathology by condition (4) apart from TSH |
+| `record_gaps.md` | Issue 20: allergies, stopped medicines, incidence, encounters, gender, next of kin | See `docs/cohort.md`. Section 5 (gender, preferred name, next of kin) and the hypertension incidence of section 3 were used on 29 November 2026 |
 | `identity.md` | Issue 19: duplicates, errors in names and dates, missing identifiers | See `docs/cohort.md` |
 
 They are working notes, kept because the parameters cite them. Where a note and
 `docs/cohort.md` differ, `docs/cohort.md` says what was decided. Figures a note marks
 "snippet only" were not read at their source and should be checked before they are relied on.
+
+Two things found on 29 November 2026 that the notes do not say:
+
+- drugref's gate was widened (its issue 26) to admit a chemical with an INN, a USAN or an
+  RxNorm concept, so morphine, codeine and aspirin, which `record_gaps.md` and the pull
+  request of 28 November left uncoded, have moieties. `cohort.toml`, `[unii]`, has them.
+- Figures behind the added blood tests that are not in the notes were checked at their
+  source that day: 23% of adults vitamin D deficient (ABS, Biomedical Results for
+  Nutrients, 2011-12, read on abs.gov.au); PSA limits and its 3.2% rise a year (Oesterling
+  et al. 1993), the ferritin threshold of 30 ug/L (Garcia-Casal et al. 2021), metformin and
+  B12 (de Jager et al. 2010) and the vitamin D threshold (Nowson et al. 2012), each from
+  its PubMed abstract. The share of women with a ferritin below 30 was not found and is
+  illustrative.

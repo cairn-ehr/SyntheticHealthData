@@ -21,6 +21,29 @@
 age_bands = [18, 45, 65, 75, 120]
 # Lower bounds of the bands that the prevalence lists below follow: 18-44, 45-64, 65-74, 75+.
 
+# Conditions that may begin during the history (issue 20). A condition's onset is drawn
+# evenly over up to 25 years before the cohort's date, as far back as the patient was an
+# adult. For the others it is then pushed back before the history begins, because their
+# tests and letters run from its first day (HbA1c in diabetes, the staging of kidney
+# disease, the echocardiogram of heart failure); ischaemic heart disease would need the
+# event it began with. For these it is left where it falls, so about 15% of them
+# begin during a three-year history, and their medicines start after they do. Hypertension
+# fits: 2.2% of adults a year are newly hypertensive against a quarter who are (AusDiab,
+# 1999 to 2012: 29 per 1,000 person-years at risk), a mean duration of about 12 years.
+may_begin_in_history = [
+    "hypertension",
+    "dyslipidaemia",
+    "asthma",
+    "copd",
+    "osteoarthritis",
+    "chronic_back_pain",
+    "depression",
+    "anxiety",
+    "gord",
+    "hypothyroidism",
+    "osteoporosis",
+]
+
 # Who the patients are. The cohort is the adults on a practice's books: each person once,
 # however often they attend.
 [population]
@@ -31,9 +54,9 @@ age_bands = [18, 45, 65, 75, 120]
 # 18 and 19 are taken as two fifths of the 15-19 band.
 #
 # These are the weights before the cohort's chronic share is applied: by default 80% of
-# patients are redrawn until they have a chronic condition, and people with one are older and
-# more often men. The cohort itself is therefore older than these weights (about 14%, 34%,
-# 24%, 20% and 7%; seeds 3 and 5, 5,000 patients) and has fewer women (52%), and that is
+# patients are redrawn until they have one of the sixteen conditions, and people with one
+# are older. The cohort itself is therefore somewhat older than these weights (about 29%,
+# 35%, 18%, 14% and 5%; seeds 3 and 5, 5,000 patients), with 55% to 56% women, and that is
 # intended.
 #
 # Counted by services rather than people, which weights a person by how often they attend,
@@ -170,6 +193,21 @@ practice = 0.05
 # its abstract and results). At least one always differs.
 fields = { middle = 0.58, identifier = 0.53, family = 0.24, given = 0.23, birth_date = 0.06, sex = 0.06 }
 
+# The unidentified patient who is identified later (issue 19). A share of hospital
+# admissions begin with a patient who cannot say who they are: the hospital registers them
+# under a placeholder name and its own number, with an estimated year of birth and nothing
+# else, and replaces that with their own record when they are identified, on the day of
+# admission or one of the next two. How a hospital writes the placeholder varies: this one
+# writes UNKNOWN and the apparent sex. Knobs for test data: no figure was looked for, and
+# one admission in ten is far more than happens.
+[identity.unidentified]
+share_of_admissions = 0.10
+identified_within_days = 2
+family = "UNKNOWN"
+given = { female = "UNKNOWN FEMALE", male = "UNKNOWN MALE" }
+# The year of birth is a guess, wrong by up to this many years either way.
+year_out_by = 7
+
 # How a mistyped word goes wrong (the defaults of the Febrl data generator, which cites
 # studies of typing errors). "double" is two errors in one word.
 [identity.typing_errors]
@@ -234,6 +272,32 @@ Pamela = "Pam"
 # 2025), so 2.7% of people are a twin, and 68% of twin pairs are of the same sex (Wang et
 # al., BMC Pregnancy Childbirth 2018, doi:10.1186/s12884-018-1949-0). How often both twins,
 # or a parent and adult child of one name, attend one practice is not known: knobs.
+# Gender, where it differs from the sex recorded at birth, which is what `sex` holds: the
+# share of people at 18-24, 25-34, 35-44, 45-54, 55-64, 65-74 and 75 and over (ABS,
+# Estimates and characteristics of LGBTI+ populations in Australia, 2022, experimental;
+# CC BY 4.0; its youngest group is 16-24). Of them 37.5% are trans men, 29.3% trans women and
+# 32.7% non-binary (same source). The values of `gender` are male, female and non-binary,
+# after the ABS Standard for Sex, Gender, Variations of Sex Characteristics and Sexual
+# Orientation Variables, 2020. Variations of sex characteristics and pronouns are not drawn.
+[identity.gender]
+ages = [18, 25, 35, 45, 55, 65, 75]
+differs = [0.018, 0.012, 0.007, 0.007, 0.006, 0.006, 0.005]
+kinds = { man = 0.375, woman = 0.293, non_binary = 0.327 }
+
+# The name a person goes by. About a third of 300 inpatients of one Victorian hospital, most
+# of them older, preferred a name other than their legal first name: 22.6% a short form of
+# it and 11.6% another name (Parsons et al., BMJ Open 2016, doi:10.1136/bmjopen-2015-008473);
+# a general-practice study it cites found 3.4% preferred another name. No population figure
+# exists. Knobs, set below the hospital's shares.
+[identity.preferred_name]
+# Of people whose given name has a usual short form ([identity.nicknames]), the share who go
+# by it. The list is short, so few of a cohort have one.
+short_form = 0.6
+# Of people with a middle name, the share who go by it.
+middle_name = 0.08
+# Of people whose gender is not the sex recorded, the share who go by a name of their gender.
+with_gender = 0.8
+
 [identity.relatives]
 twin = 0.01
 twin_same_sex = 0.68
@@ -243,19 +307,48 @@ generation = [22, 38]
 
 # Blood pressure, in mmHg. A patient has a usual untreated pressure; each blood-pressure-
 # lowering class taken lowers it, and every reading adds its own variation.
+# The next of kin a practice records. `recorded` is the share of records with one: a knob.
+# A relative drawn with the cohort (a twin, or a parent or child of the same name) is always
+# the next of kin. Otherwise the choice starts from who lives with a partner, by sex and the
+# ages 18-24, 25-34, 35-44, 45-54, 55-64, 65-74, 75-84 and 85 and over: 2021 Census,
+# "Relationship in household by age by sex" (ABS, CC BY 4.0; people in private dwellings, so
+# not those in residential aged care; 18-24 was not read and is a guess). Whom people then
+# name is not measured anywhere: `named` is a judgement. No telephone number is drawn: the
+# numbers the regulator reserves for fiction could not be confirmed when this was written,
+# and any other number could be a real person's.
+[next_of_kin]
+recorded = 0.8
+ages = [18, 25, 35, 45, 55, 65, 75, 85]
+# Share of couples of the same sex, and of kin who share the patient's family name. Knobs.
+same_sex_partner = 0.015
+same_family_name = { spouse = 0.75, child = 0.8, parent = 0.9, sibling = 0.7, other_relative = 0.4, friend = 0.0 }
+
+[next_of_kin.partnered]
+male = [0.10, 0.520, 0.747, 0.733, 0.722, 0.742, 0.741, 0.607]
+female = [0.15, 0.614, 0.743, 0.696, 0.658, 0.615, 0.475, 0.199]
+
+[next_of_kin.named]
+# A child is named only by a patient old enough to have an adult one.
+partnered_under_45 = { spouse = 0.95, parent = 0.05 }
+partnered = { spouse = 0.9, child = 0.1 }
+alone_under_40 = { parent = 0.6, sibling = 0.25, friend = 0.15 }
+alone_40_to_64 = { child = 0.35, sibling = 0.30, parent = 0.15, friend = 0.20 }
+alone_65_and_over = { child = 0.65, sibling = 0.15, other_relative = 0.10, friend = 0.10 }
+
 [blood_pressure]
 # People without hypertension: May Measurement Month Australia 2019 found 124.1/79.5 in
 # adults not on antihypertensives, some of whom had untreated hypertension (Carnagarin et
 # al., Eur Heart J Suppl 2021, doi:10.1093/eurheartj/suab016), so a little lower here.
 without_hypertension = { systolic = [122, 11], diastolic = [77, 7] }
 # People with hypertension, untreated. Tuned, with the fall per class below, so that about
-# 54% of treated patients read below 140/90: 54.7% in May Measurement Month 2021, 54.3% in
+# 54% of treated patients read below 140/90 (retuned by 1 mmHg on 2026-11-29, when ischaemic
+# heart disease brought more beta blockers): 54.7% in May Measurement Month 2021, 54.3% in
 # 2019 and 53.2% over 2017 to 2019 (Carnagarin et al., Eur Heart J Suppl 2024,
 # doi:10.1093/eurheartjsupp/suae042, and J Hypertens 2023), and 54.9% of patients with
 # diagnosed hypertension in MedicineInsight in 2017 (Roseleur et al., J Hypertens 2021,
 # doi:10.1097/HJH.0000000000002785). A test holds the cohort to it. Mean systolic pressure
 # in diagnosed hypertension was 138.0 in MedicineInsight in 2017-18.
-with_hypertension = { systolic = [149, 12], diastolic = [89, 8] }
+with_hypertension = { systolic = [150, 12], diastolic = [89, 8] }
 target_treated_controlled = 0.54
 # The fall with each class at a standard dose: 9.1/5.5 mmHg for one medicine, from 154/97
 # (Law, Morris and Wald, BMJ 2009;338:b1665, a meta-analysis of 147 trials; not Australian,
@@ -385,6 +478,102 @@ share_of_g5 = 0.5
 label = "End-stage renal failure"
 icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 
+# Further conditions (issue 27): the problems Australian GPs manage most often after the
+# cardiometabolic ones above. Rates of management per 100 encounters in BEACH 2015-16 (Britt
+# et al., General practice activity in Australia 2015-16, Tables 7.3 to 7.6): depression 4.2,
+# osteoarthritis 2.6, gastro-oesophageal reflux disease 2.6, anxiety 2.2, asthma 2.0, chronic
+# back pain 1.7, osteoporosis 1.0, hypothyroidism 0.9, ischaemic heart disease 0.9 and COPD
+# 0.9, against heart failure 0.5 and chronic kidney disease 0.4, which the cohort already had.
+#
+# Their concept keys are this project's own: ReportTriage's terminology seed could not be
+# read when they were added (2026-11-29), so it may not know them. Each ICD-11 entity was
+# read from WHO's ICD-11 API on 2026-11-29. Prevalence by sex and age comes from the ABS
+# National Health Survey 2022 through cohort_calibration.toml, except reflux, which the
+# survey does not ask about; where the survey's row is wider than what a GP records, the
+# calibration scales it and says so (calibrate.py, MEASURES). "prevalence" is a fallback.
+# How each condition is more likely with another is in research_notes/Open issues, November
+# 2026/conditions_and_treatment.md, section 5.
+
+[conditions.ischaemic_heart_disease]
+label = "Ischaemic heart disease"
+icd11_entity = "1964269418"  # BA40-BA6Z Ischaemic heart diseases
+prevalence = [0.003, 0.03, 0.065, 0.137]
+# Diabetes doubles coronary risk (Emerging Risk Factors Collaboration, Lancet 2010, hazard
+# ratio 2.00); hypertension 1.9 and raised lipids 2 to 3 (INTERHEART, Lancet 2004; both
+# international, no Australian odds ratio was found). Heart failure at 3 is a judgement:
+# ischaemic heart disease is its commonest cause, and no Australian figure was found.
+more_likely_with = { type_2_diabetes = 2.0, hypertension = 1.9, dyslipidaemia = 2.0, heart_failure = 3.0 }
+
+[conditions.asthma]
+label = "Asthma"
+icd11_entity = "1656445230"  # CA23 Asthma
+prevalence = [0.11, 0.12, 0.12, 0.12]
+
+[conditions.copd]
+label = "Chronic obstructive pulmonary disease"
+icd11_entity = "133207228"   # CA22 Chronic obstructive pulmonary disease
+prevalence = [0.012, 0.033, 0.069, 0.070]
+# With asthma: 52.9% against 10.6% at 45-64 and 37.7% against 9.9% at 65 and over (ABS NHS
+# 2022, Table 16.3), and just over a third of general-practice patients with COPD also had
+# asthma recorded (PBS post-market review of COPD medicines, 2017). A factor of 5 gives
+# about that third. With heart disease: odds ratio 2.2 at 65 and over in the same table,
+# 2.5 in a meta-analysis (Chen et al., Lancet Respir Med 2015).
+more_likely_with = { asthma = 5.0, ischaemic_heart_disease = 2.3 }
+
+[conditions.osteoarthritis]
+label = "Osteoarthritis"
+icd11_entity = "558562409"   # FA00-FA0Z Osteoarthritis
+prevalence = [0.01, 0.13, 0.25, 0.30]
+
+[conditions.chronic_back_pain]
+label = "Chronic low back pain"
+icd11_entity = "1815305992"  # ME84.2 Low back pain
+# Not 1291385632 Chronic primary low back pain (MG30.02): the record does not say primary.
+prevalence = [0.045, 0.07, 0.08, 0.085]
+
+[conditions.depression]
+label = "Depression"
+icd11_entity = "1563440232"  # 6A70-6A7Z Depressive disorders
+prevalence = [0.09, 0.10, 0.095, 0.08]
+# People with a mental or behavioural condition have back problems and arthritis 2 to 3
+# times as often at the same age (ABS NHS 2022, Table 16.3: odds ratios 2.1 to 2.9).
+more_likely_with = { chronic_back_pain = 2.5, osteoarthritis = 2.3 }
+
+[conditions.anxiety]
+label = "Anxiety"
+icd11_entity = "1336943699"  # 6B00-6B0Z Anxiety or fear-related disorders
+prevalence = [0.07, 0.06, 0.047, 0.042]
+# Two thirds of people with a mood disorder in a year also have an anxiety disorder, an odds
+# ratio of about 12 (ABS National Study of Mental Health and Wellbeing 2020-2022, Table 8.3,
+# by diagnostic interview). A factor of 8 on recorded diagnoses: a judgement below it.
+more_likely_with = { depression = 8.0 }
+
+[conditions.gord]
+label = "Gastro-oesophageal reflux disease"
+icd11_entity = "1391387859"  # DA22 Gastro-oesophageal reflux disease
+# The ABS survey does not ask about reflux. Diagnosed reflux was 4.9% of the population in
+# BEACH 2012-16 (Harrison et al., PLoS One 2017, doi:10.1371/journal.pone.0172935) and 7.0%
+# at 45-64 (Britt et al. 2016, Table 14.1). No Australian table gives it by age and sex, so
+# its shape is that of people dispensed a proton pump inhibitor in 2015-16 (Daniels et al.,
+# Ther Adv Gastroenterol 2020, doi:10.1177/1756284820913743: 4.5, 9.8, 19.8, 33.4 and 42 per
+# 100 at 18-34, 35-49, 50-64, 65-74 and 75 and over; women 1.2 times men), scaled by 0.37 to
+# the two BEACH figures. Derived, for clinical review.
+prevalence_by_sex = { female = [0.026, 0.074, 0.131, 0.175], male = [0.022, 0.062, 0.109, 0.145] }
+source = "Harrison et al., PLoS One 2017, shaped by Daniels et al. 2020 (derived)"
+prevalence = [0.024, 0.068, 0.12, 0.16]
+
+[conditions.hypothyroidism]
+label = "Hypothyroidism"
+icd11_entity = "1722092627"  # 5A00 Hypothyroidism
+prevalence = [0.03, 0.06, 0.075, 0.07]
+
+[conditions.osteoporosis]
+label = "Osteoporosis"
+icd11_entity = "2113001430"  # FB83.1 Osteoporosis
+prevalence = [0.003, 0.035, 0.12, 0.17]
+# With arthritis: odds ratio 1.9 at 45-64 and 1.2 at 65 and over (ABS NHS 2022, Table 16.3).
+more_likely_with = { osteoarthritis = 1.5 }
+
 # Medicines: the drugs a condition is treated with, as concept keys (ReportTriage's where
 # they exist) and generic names. "atc" defines the class for calibration: where
 # cohort_calibration.toml has a class, its drugs and their shares come from PBS Date of
@@ -462,6 +651,109 @@ drugs = { rosuvastatin = 0.55, atorvastatin = 0.45 }
 atc = ["B01AF", "B01AA03", "B01AE07"]
 drugs = { apixaban = 0.5, rivaroxaban = 0.3, warfarin = 0.2 }
 
+# Classes for the further conditions (issue 27). Shares of each class's 2025 supply are in
+# research_notes/Open issues, November 2026/conditions_and_treatment.md, section 3.0.
+#
+# `shares = "listed"` marks a class whose drugs are drawn at the weights written here, not at
+# their shares of PBS prescriptions, because prescriptions mislead for it: the calibration
+# then keeps exactly these drugs, and takes only their PBS items and strengths from the
+# supply data.
+
+[medicines.antidepressant]
+# SSRIs, SNRIs and mirtazapine. Tricyclics (N06AA) are left out: most amitriptyline is taken
+# for pain or sleep, not depression.
+atc = ["N06AB", "N06AX"]
+drugs = { escitalopram = 0.22, sertraline = 0.21, mirtazapine = 0.12, venlafaxine = 0.12, fluoxetine = 0.10, desvenlafaxine = 0.08, duloxetine = 0.07, citalopram = 0.05, paroxetine = 0.03 }
+
+[medicines.ppi]
+atc = ["A02BC"]
+drugs = { pantoprazole = 0.50, esomeprazole = 0.34, rabeprazole = 0.10, omeprazole = 0.06 }
+
+[medicines.saba]
+atc = ["R03AC02", "R03AC03"]
+drugs = { salbutamol = 1.0 }
+
+[medicines.ics_laba]
+atc = ["R03AK"]
+drugs = { "budesonide + formoterol" = 0.51, "fluticasone propionate + salmeterol" = 0.32, "fluticasone furoate + vilanterol" = 0.17 }
+
+[medicines.ics]
+atc = ["R03BA"]
+drugs = { "fluticasone propionate" = 0.64, budesonide = 0.19, ciclesonide = 0.13, beclometasone = 0.04 }
+
+[medicines.lama]
+# Long-acting only: ipratropium (R03BB01) is left out.
+atc = ["R03BB04", "R03BB05", "R03BB06", "R03BB07"]
+drugs = { tiotropium = 0.86, umeclidinium = 0.08, aclidinium = 0.03, glycopyrronium = 0.03 }
+
+[medicines.laba_lama]
+atc = ["R03AL03", "R03AL04", "R03AL05", "R03AL06", "R03AL07"]
+drugs = { "tiotropium + olodaterol" = 0.56, "umeclidinium + vilanterol" = 0.27, "indacaterol + glycopyrronium" = 0.11, "aclidinium + formoterol" = 0.06 }
+
+[medicines.triple_inhaler]
+# A corticosteroid, a long-acting beta agonist and a long-acting antimuscarinic in one inhaler.
+atc = ["R03AL08", "R03AL09", "R03AL11", "R03AL12"]
+drugs = { "fluticasone furoate + umeclidinium + vilanterol" = 0.53, "beclometasone + formoterol + glycopyrronium" = 0.36, "budesonide + glycopyrronium + formoterol" = 0.11 }
+
+[medicines.nsaid]
+# Prescribed oral NSAIDs. Ibuprofen bought without a prescription is not in the record.
+atc = ["M01A"]
+drugs = { meloxicam = 0.40, celecoxib = 0.38, naproxen = 0.08, diclofenac = 0.08, indometacin = 0.03, ibuprofen = 0.03 }
+
+[medicines.paracetamol]
+# Paracetamol on prescription, mostly the 665 mg modified-release tablet. Most paracetamol is
+# bought without one and is not in the record.
+atc = ["N02BE01"]
+drugs = { paracetamol = 1.0 }
+
+[medicines.opioid]
+# The opioids of chronic non-cancer pain. Morphine, fentanyl, hydromorphone and methadone are
+# left out: their supply is largely for cancer pain and palliative care. The shares are of
+# PBS prescriptions, so short courses weigh as much as regular use: immediate-release
+# oxycodone and paracetamol with codeine are commoner here than among people who take an
+# opioid regularly. For clinical review.
+atc = ["N02AA05", "N02AA55", "N02AJ06", "N02AX06", "N02AX02", "N02AE01"]
+drugs = { oxycodone = 0.28, "paracetamol + codeine" = 0.24, tapentadol = 0.14, "oxycodone + naloxone" = 0.13, buprenorphine = 0.11, tramadol = 0.10 }
+
+[medicines.pregabalin]
+atc = ["N02BF02"]
+drugs = { pregabalin = 1.0 }
+
+[medicines.antiplatelet]
+# Aspirin is mostly bought without a prescription, so its PBS share (9% of the class) says
+# nothing about who takes it. The weights are an estimate for ischaemic heart disease in
+# general practice: aspirin for about 60% of patients and clopidogrel 18% (research note,
+# section 3.6: assembled from Hespe et al. 2020, Chow et al. 2019 and PBS supply, no single
+# source). Two antiplatelets together, as in the year after a stent, are not drawn, and so
+# neither is ticagrelor, which is taken with aspirin for that year and not alone for longer.
+# For clinical review.
+atc = ["B01AC"]
+shares = "listed"
+drugs = { aspirin = 0.77, clopidogrel = 0.23 }
+
+[medicines.nitrate]
+# A long-acting nitrate taken regularly.
+atc = ["C01DA14"]
+drugs = { "isosorbide mononitrate" = 1.0 }
+
+[medicines.gtn]
+# Glyceryl trinitrate for angina as it comes: the spray, and for one in nine the patch.
+atc = ["C01DA02"]
+drugs = { "glyceryl trinitrate" = 1.0 }
+
+[medicines.levothyroxine]
+atc = ["H03AA01"]
+drugs = { levothyroxine = 1.0 }
+
+[medicines.bone_medicine]
+# People, not prescriptions: denosumab is two prescriptions a year and a weekly tablet
+# twelve or thirteen. In 2025 about 608,000 people had denosumab, 66,000 risedronate, 37,000
+# alendronate and 27,000 an infusion of zoledronic acid (PBS Date of Supply; research note,
+# section 3.0).
+atc = ["M05BA", "M05BX04"]
+shares = "listed"
+drugs = { denosumab = 0.82, risedronate = 0.09, alendronate = 0.05, "zoledronic acid" = 0.04 }
+
 # Every drug's substance, as its FDA UNII. The drugref moiety a medicine is coded with (Cairn's
 # ADR-0059, system "drugref-moiety") is not stored: it is derived from the UNII exactly as
 # drugref mints it (synthetichealthdata.cohort.identifiers.drugref_moiety), and a test holds
@@ -521,10 +813,58 @@ spironolactone = "27O7W4T232"     # INN 987
 telmisartan = "U5SYW473RQ"        # INN 7144
 valsartan = "80M03YXJ7I"          # INN 7016
 warfarin = "5Q7ZVV76EI"           # INN 341
+# Medicines of the further conditions (issue 27), read from GSRS on 2026-11-29. Where the
+# record that bears the drug's name has no WHO INN of its own (the INN is on a salt, or the
+# drug predates the INN programme), it is still a drugref moiety: since drugref's gate was
+# widened (its issue 26), a chemical with an INN, a USAN or an RxNorm concept is admitted,
+# and drugref matches a PBS drug to the moiety of that name. Each of these has an RxNorm
+# concept in GSRS; they are marked "RxNorm". Salbutamol and paracetamol are the records
+# GSRS names albuterol and acetaminophen, which drugref's crosswalk renames.
+aclidinium = "K17VY42F6C"         # RxNorm
+alendronate = "X1J18R4W8P"        # INN 6462, alendronic acid
+aspirin = "R16CO5Y76E"            # RxNorm
+beclometasone = "KGZ1SLC28Z"      # INN 2307
+budesonide = "Q3OKS62Q6X"         # INN 4145
+buprenorphine = "40D3SCR4GZ"      # INN 3403
+celecoxib = "JCX84Q7J1L"          # INN 7767
+ciclesonide = "S59502J185"        # INN 6546
+citalopram = "0DHU5B8D6V"         # INN 4138
+clopidogrel = "A74586SNO7"        # INN 5908
+denosumab = "4EQZ6YO2HI"          # INN 8653
+desvenlafaxine = "NG99554ANW"     # INN 8361
+duloxetine = "O5TNM5N07U"         # INN 7012
+escitalopram = "4O4S742ANY"       # INN 7953
+esomeprazole = "N3PA6559FT"       # INN 7766
+fluoxetine = "01K63SUP8D"         # INN 3883
+"fluticasone propionate" = "O2GMZ0LF5W"  # RxNorm, USAN; the INN (5636) is on fluticasone
+"glyceryl trinitrate" = "G59M7S0WS3"     # RxNorm, as nitroglycerin
+glycopyrronium = "A14FB57V1D"     # RxNorm, USAN
+indometacin = "XXE1CET956"        # INN 1524
+"isosorbide mononitrate" = "LX1OH63030"  # INN 5177
+levothyroxine = "Q51BO43MG4"      # RxNorm
+meloxicam = "VG2QF83CGL"          # INN 5615
+mirtazapine = "A051Q2099Q"        # INN 6481
+naproxen = "57Y76R9ATQ"           # INN 2979
+omeprazole = "KG60484QX9"         # INN 5081
+pantoprazole = "D8TST4O562"       # INN 6548
+paracetamol = "362O9ITL9D"        # INN 626
+paroxetine = "41VRH5220H"         # INN 4327
+pregabalin = "55JG375S6M"         # INN 7643
+rabeprazole = "32828355LL"        # INN 7112
+risedronate = "KM2Z91756Z"        # INN 6522, risedronic acid
+salbutamol = "QF8SVZ843E"         # INN 2585
+sertraline = "QUC7NX6WMB"         # INN 5277
+tapentadol = "H8A007M585"         # INN 8216
+ticagrelor = "GLH0314RVC"         # INN 8772
+tiotropium = "0EB439235F"         # RxNorm; the INN (6965) is on the bromide
+umeclidinium = "GE2T1418SV"       # RxNorm, USAN
+venlafaxine = "GRZ5RCB1QG"        # INN 6358
+"zoledronic acid" = "6XC1PAD3KF"  # RxNorm, USAN
 # Substances an allergy entry can name ([allergies]), read from GSRS the same way. Morphine,
-# codeine and aspirin are not here: GSRS gives them no WHO INN, and they are not on drugref's
-# list of older drugs admitted without one, so whether drugref has a moiety for them was not
-# established. An entry for one of them is left uncoded.
+# codeine and aspirin (above) were left uncoded until 2026-11-29, when drugref admitted only
+# substances with an INN; its widened gate admits them (each has an RxNorm concept).
+morphine = "76I7G6D29C"           # RxNorm
+codeine = "Q830PW7520"            # RxNorm
 amoxicillin = "9EM05410Q9"        # INN 3230, on the anhydrous record
 flucloxacillin = "43B2M34G2V"
 cefalexin = "5SFF1W6677"          # INN 2400
@@ -546,7 +886,22 @@ doxycycline = "334895S862"        # INN 2125, on the anhydrous record
 [coding]
 # A fixed-dose combination of two substances has no single moiety, and Cairn's coding carries
 # one (ADR-0059). These are never coded.
-uncoded_combinations = ["sacubitril + valsartan", "insulin degludec + insulin aspart"]
+uncoded_combinations = [
+    "sacubitril + valsartan",
+    "insulin degludec + insulin aspart",
+    "budesonide + formoterol",
+    "fluticasone propionate + salmeterol",
+    "fluticasone furoate + vilanterol",
+    "tiotropium + olodaterol",
+    "umeclidinium + vilanterol",
+    "indacaterol + glycopyrronium",
+    "aclidinium + formoterol",
+    "fluticasone furoate + umeclidinium + vilanterol",
+    "beclometasone + formoterol + glycopyrronium",
+    "budesonide + glycopyrronium + formoterol",
+    "paracetamol + codeine",
+    "oxycodone + naloxone",
+]
 # Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
 # prescribing software picks a medicine from its drug database, so a medicine is uncoded only
 # where a record was typed in or imported as text, and no figure for that was found.
@@ -554,10 +909,11 @@ uncoded_medicines = 0.05
 # Share of conditions left uncoded, by concept. In 84 Victorian general practices in 2021 and
 # 2022, the diagnosis was free text, not a code, for 2.6% of patients with type 2 diabetes and
 # 22.6% of those with chronic kidney disease (asthma 36.7%, COPD 18.8%, dementia 14.7%; 26.4%
-# over the six conditions studied): Canaway et al., BMC Med Inform Decis Mak 2024;24:155,
+# over the six conditions studied; asthma and COPD use their own figures): Canaway et al.,
+# BMC Med Inform Decis Mak 2024;24:155,
 # doi:10.1186/s12911-024-02560-w (CC BY 4.0), Table 1. The study did not cover hypertension,
-# dyslipidaemia, atrial fibrillation or heart failure: their 15% is a judgement between the
-# two figures it gives for the conditions the cohort has. Kidney failure and dialysis follow
+# dyslipidaemia, atrial fibrillation, heart failure or the other conditions here: their 15%
+# is a judgement between the figures it gives. Kidney failure and dialysis follow
 # chronic kidney disease.
 [coding.uncoded_conditions]
 default = 0.15
@@ -565,6 +921,8 @@ type_2_diabetes = 0.03
 ckd = 0.23
 esrf = 0.23
 haemodialysis = 0.23
+asthma = 0.37
+copd = 0.19
 
 # Further concept keys a drug carries besides its class (warfarin is also "warfarin").
 [drug_concepts]
@@ -574,43 +932,131 @@ warfarin = ["anticoagulant", "warfarin"]
 # the condition. A class already drawn for another condition is not drawn again, and a
 # medicine below its eGFR limit is not drawn at all, so these are not the shares of patients
 # who take each class: those are [treatment_targets], which these were fitted to reach
-# (2026-11-28, cohorts of 5,000 at seeds 3, 5 and 7). Refit them if the targets, the
-# prevalences or [prescribing] change.
+# (2026-11-29, cohorts of 12,000 at seeds 3, 5 and 7, when the further conditions of issue 27
+# were added: ischaemic heart disease brings beta blockers, statins and ACE inhibitors to
+# patients who have the conditions below, so their own probabilities fell a little). Refit
+# them if the targets, the prevalences or [prescribing] change.
 [treatment.hypertension]
-acei_arb = 0.69
-ccb = 0.33
+acei_arb = 0.68
+ccb = 0.32
 thiazide_diuretic = 0.17
-beta_blocker = 0.12
+beta_blocker = 0.09
 
 [treatment.type_2_diabetes]
-metformin = 0.83
+metformin = 0.82
 sulfonylurea = 0.14
-dpp4_inhibitor = 0.24
-sglt2_inhibitor = 0.31
-glp1_ra = 0.31
-insulin = 0.17
-statin = 0.51
-acei_arb = 0.34
+dpp4_inhibitor = 0.23
+sglt2_inhibitor = 0.23
+glp1_ra = 0.13
+insulin = 0.13
+statin = 0.50
+acei_arb = 0.32
 
 [treatment.dyslipidaemia]
-statin = 0.65
+statin = 0.64
 
 [treatment.ckd]
-acei_arb = 0.35
-sglt2_inhibitor = 0.10
-statin = 0.34
+acei_arb = 0.34
+sglt2_inhibitor = 0.03
+statin = 0.31
 
 [treatment.atrial_fibrillation]
-anticoagulant = 0.60
-beta_blocker = 0.46
+anticoagulant = 0.59
+beta_blocker = 0.41
 digoxin = 0.10
 
 [treatment.heart_failure]
-acei_arb = 0.50
-beta_blocker = 0.44
-loop_diuretic = 0.39
-mra = 0.24
+acei_arb = 0.51
+loop_diuretic = 0.42
 sglt2_inhibitor = 0.29
+
+# Heart failure by ejection fraction (issue 27: a patient with a preserved ejection fraction
+# was as likely to take a beta blocker and an MRA as one with a reduced one). These two
+# classes are drawn by type; the names are those of the patient's `heart_failure_type`.
+[treatment.heart_failure_reduced]
+beta_blocker = 0.56
+mra = 0.40
+
+[treatment.heart_failure_preserved]
+beta_blocker = 0.18
+mra = 0.10
+
+# The further conditions (issue 27), fitted with the rest. Depression's probability is below
+# its target and anxiety's above the 0.33 of anxiety alone, because many patients have both.
+[treatment.ischaemic_heart_disease]
+statin = 0.67
+antiplatelet = 0.76
+beta_blocker = 0.45
+acei_arb = 0.39
+nitrate = 0.10
+gtn = 0.30
+
+[treatment.asthma]
+saba = 0.82
+
+[treatment.copd]
+saba = 0.44
+
+[treatment.osteoarthritis]
+paracetamol = 0.24
+nsaid = 0.20
+opioid = 0.07
+pregabalin = 0.02
+
+[treatment.chronic_back_pain]
+paracetamol = 0.13
+nsaid = 0.13
+opioid = 0.11
+pregabalin = 0.11
+
+[treatment.depression]
+antidepressant = 0.55
+
+[treatment.anxiety]
+antidepressant = 0.37
+
+[treatment.gord]
+ppi = 0.79
+
+[treatment.hypothyroidism]
+levothyroxine = 0.95
+
+[treatment.osteoporosis]
+bone_medicine = 0.56
+
+# A regimen: at most one of its classes is taken, each at the share given, and the rest of
+# the patients take none of them. It is drawn for the patients of a group ([treatment_groups]),
+# so that asthma, COPD and the two together are each treated as they are.
+#
+# Asthma: 60.9% of adults with asthma used an inhaled corticosteroid in a year, 50.0% in a
+# combination inhaler and 16.1% alone, and 83.1% a reliever (Reddel et al., Med J Aust 2026,
+# doi:10.5694/mja2.70221: 5,427 adults, 2021, with no change in corticosteroid use since
+# 2012, so carried to 2025 unchanged).
+# COPD: in general practice in 2016, 47.3% of patients with COPD alone and 19.2% of those
+# with asthma as well were on no maintenance inhaler (PBS post-market review of COPD
+# medicines, ToR 5, 2017). Which inhaler is set from 2025 PBS supply over the adults who
+# report COPD: a triple for a quarter (one inhaler; supply up 61% from 2023), a LABA with a
+# LAMA for 10%, a LAMA alone for 10% and a corticosteroid with a LABA for 20%, the last
+# mostly where asthma is also recorded. Derived: no patient-level Australian study of COPD
+# regimens later than 2016 was found. For clinical review.
+[treatment_groups]
+asthma_alone = { with = ["asthma"], without = ["copd"] }
+copd_alone = { with = ["copd"], without = ["asthma"] }
+asthma_with_copd = { with = ["copd", "asthma"] }
+
+[treatment_regimen.asthma_alone]
+ics_laba = 0.48
+ics = 0.13
+
+[treatment_regimen.copd_alone]
+triple_inhaler = 0.17
+laba_lama = 0.17
+lama = 0.18
+ics_laba = 0.05
+
+[treatment_regimen.asthma_with_copd]
+triple_inhaler = 0.35
+ics_laba = 0.45
 
 # What [treatment] is set to reach: the share of patients with each condition who take each
 # class in 2025, whatever it was prescribed for. A test holds the cohort to these. How each
@@ -651,13 +1097,76 @@ loop_diuretic = 0.60
 mra = 0.25
 sglt2_inhibitor = 0.40
 
+# By ejection fraction. Beta blockers and MRAs improve survival where it is reduced, and
+# have no such evidence where it is preserved (the Australian heart failure guidelines of
+# 2018, Atherton et al., Heart Lung Circ 2018, as recalled: not read for this). No Australian
+# share by type was found: these are judgements, set so that with half of heart failure
+# reduced the two types average the shares above. Many patients with a preserved ejection
+# fraction take a beta blocker for atrial fibrillation, hypertension or coronary disease.
+[treatment_targets.heart_failure_reduced]
+beta_blocker = 0.65
+mra = 0.38
+
+[treatment_targets.heart_failure_preserved]
+beta_blocker = 0.35
+mra = 0.12
+
+# The further conditions (issue 27). How each figure was reached is in docs/cohort.md,
+# "Treatment in 2025", and the research note beside it.
+[treatment_targets.ischaemic_heart_disease]
+statin = 0.78
+antiplatelet = 0.72
+beta_blocker = 0.50
+acei_arb = 0.65
+nitrate = 0.10
+gtn = 0.30
+
+[treatment_targets.asthma]
+saba = 0.83
+ics_laba = 0.47
+ics = 0.12
+
+[treatment_targets.copd]
+saba = 0.60
+triple_inhaler = 0.25
+ics_laba = 0.20
+laba_lama = 0.10
+lama = 0.10
+
+[treatment_targets.osteoarthritis]
+paracetamol = 0.25
+nsaid = 0.20
+opioid = 0.08
+pregabalin = 0.03
+
+[treatment_targets.chronic_back_pain]
+paracetamol = 0.16
+nsaid = 0.15
+opioid = 0.12
+pregabalin = 0.11
+
+[treatment_targets.depression]
+antidepressant = 0.60
+
+[treatment_targets.anxiety]
+antidepressant = 0.51
+
+[treatment_targets.gord]
+ppi = 0.80
+
+[treatment_targets.hypothyroidism]
+levothyroxine = 0.95
+
+[treatment_targets.osteoporosis]
+bone_medicine = 0.55
+
 # The share of patients with the condition who take no medicine for it in 2025: no
 # blood-pressure-lowering class, and no glucose-lowering class. It is not set directly: it
 # follows from the probabilities above, each class being drawn on its own, and from
 # diet_alone_below.
 [treatment_untreated]
 hypertension = 0.13
-type_2_diabetes = 0.16
+type_2_diabetes = 0.14
 
 # Classes that are commoner the worse the condition: second-line glucose-lowering medicines
 # are drawn in proportion to how far the untreated HbA1c lies above the bottom of its range
@@ -676,7 +1185,14 @@ recent_start = 0.15
 recent_days = 90
 # Classes not taken together: the PBS does not subsidise a DPP-4 inhibitor with a GLP-1
 # receptor agonist. The one listed later in [treatment] is not drawn once the other is.
-not_together = [["dpp4_inhibitor", "glp1_ra"]]
+not_together = [["dpp4_inhibitor", "glp1_ra"], ["anticoagulant", "antiplatelet"]]
+# A drug that already holds another class: regular paracetamol is not taken beside paracetamol
+# with codeine, which would pass 4 g a day. The class is dropped where the drug is drawn.
+holds = { "paracetamol + codeine" = ["paracetamol"] }
+# An antiplatelet is not added to an anticoagulant: in atrial fibrillation with stable
+# coronary disease the anticoagulant alone is recommended (AFIRE, N Engl J Med 2019; the
+# 2018 Australian atrial fibrillation guidelines). The year after a stent, when both are
+# taken, is not modelled.
 
 # A medicine is not taken below this eGFR (mL/min/1.73 m2), by drug or by class. The limits are
 # those of Australian product information and PBS restrictions, with eGFR standing in for
@@ -694,6 +1210,10 @@ apixaban = 25
 dabigatran = 30
 rivaroxaban = 15
 "sacubitril + valsartan" = 30
+nsaid = 30
+# An NSAID is not drawn below 30 either. Above it nothing stops one: NSAIDs are taken with
+# chronic kidney disease, with an ACE inhibitor and with a diuretic in practice, and the
+# progress note then says so.
 
 # The share of patients below a class's eGFR limit who take it all the same. SGLT2 inhibitors
 # are seen in patients with CKD whose eGFR no longer allows them: the maintainer's
@@ -847,6 +1367,10 @@ share = 0.13
 substances = { codeine = 0.45, morphine = 0.25, tramadol = 0.15, oxycodone = 0.15 }
 reactions = "opioid"
 recorded_as_allergy = 0.65
+not_with_classes = ["opioid"]
+# An entry of this group is not drawn for a patient the record gives a medicine of these
+# classes (or one of `not_with_drugs`), now or in the past, so the allergy list never
+# contradicts the medicine list.
 
 [allergies.agents.sulfonamide_antibiotics]
 share = 0.07
@@ -873,6 +1397,8 @@ reactions = "antibiotic"
 share = 0.09
 substances = { ibuprofen = 0.4, aspirin = 0.35, diclofenac = 0.25 }
 reactions = "nsaid"
+not_with_classes = ["nsaid"]
+not_with_drugs = ["aspirin"]
 
 [allergies.agents.foods]
 share = 0.19
@@ -948,6 +1474,15 @@ default = "daily"
 # An injected class is recorded without a strength: the PBS item gives the content of a pen
 # (semaglutide "4 mg in 3 mL"), not a dose, and an insulin dose is the patient's own.
 no_strength = ["glp1_ra", "insulin"]
+# Nor is a patch: its PBS item gives what the patch contains ("Transdermal patch 5 mg" of
+# buprenorphine delivers 5 micrograms an hour), not a dose.
+no_strength_forms = ["Transdermal patch"]
+# Forms that are not drawn: budesonide nebules are two fifths of its PBS prescriptions, and
+# are not how an adult's asthma is treated in general practice.
+not_drawn_forms = ["Nebuliser suspension"]
+# A combination's strengths are written as the PBS item gives them, in the order of its
+# name. These are rounded to whole numbers, as they are prescribed and labelled.
+rounded = ["sacubitril + valsartan"]
 
 [dosing.directions]
 metformin = "twice daily with meals"
@@ -960,6 +1495,67 @@ carvedilol = "twice daily"
 "sacubitril + valsartan" = "twice daily"
 glp1_ra = "subcutaneously once weekly"
 insulin = "subcutaneously as directed"
+# The further conditions (issue 27). Usual adult directions from the Australian product
+# information; illustrative, not guidance.
+mirtazapine = "at night"
+saba = "inhaled as needed"
+ics_laba = "inhaled twice daily"
+"fluticasone furoate + vilanterol" = "inhaled once daily"
+ics = "inhaled twice daily"
+ciclesonide = "inhaled once daily"
+lama = "inhaled once daily"
+aclidinium = "inhaled twice daily"
+laba_lama = "inhaled once daily"
+"aclidinium + formoterol" = "inhaled twice daily"
+triple_inhaler = "inhaled twice daily"
+"fluticasone furoate + umeclidinium + vilanterol" = "inhaled once daily"
+diclofenac = "twice daily"
+naproxen = "twice daily"
+indometacin = "twice daily"
+ibuprofen = "three times daily"
+paracetamol = "2 tablets four times daily as needed"
+oxycodone = "every 6 hours as needed"
+"paracetamol + codeine" = "1 or 2 tablets every 6 hours as needed"
+tapentadol = "twice daily"
+"oxycodone + naloxone" = "twice daily"
+buprenorphine = "one patch weekly"
+tramadol = "every 6 hours as needed"
+pregabalin = "twice daily"
+ticagrelor = "twice daily"
+"isosorbide mononitrate" = "in the morning"
+"glyceryl trinitrate" = "1 spray under the tongue as needed for chest pain"
+levothyroxine = "in the morning before food"
+denosumab = "subcutaneously every 6 months"
+risedronate = "once weekly"
+alendronate = "once weekly"
+"zoledronic acid" = "intravenously once a year"
+
+# Directions that go with a form, where a drug has several: the words are looked for in the
+# PBS item's form.
+[dosing.forms.paracetamol]
+"modified release" = "2 tablets three times daily"
+
+[dosing.forms.tramadol]
+"sustained release" = "twice daily"
+
+[dosing.forms."glyceryl trinitrate"]
+"Transdermal patch" = "one patch daily, removed overnight"
+
+[dosing.forms.risedronate]
+"150 mg" = "once monthly"
+
+[dosing.forms.naproxen]
+"sustained release" = "daily"
+
+[dosing.forms.indometacin]
+"Suppository" = "rectally at night"
+
+# The soft-mist inhaler delivers a dose in two actuations.
+[dosing.forms.tiotropium]
+"Solution for oral inhalation" = "2 inhalations once daily"
+
+[dosing.forms."tiotropium + olodaterol"]
+"Solution for oral inhalation" = "2 inhalations once daily"
 
 # An extended-release form is taken differently, and is written "XR".
 [dosing.extended_release]
@@ -1004,10 +1600,27 @@ insulin = 50
 [effects.sodium]
 thiazide_diuretic = -3.0
 loop_diuretic = -1.0
+antidepressant = -1.0
+# SSRIs and SNRIs lower sodium a little, and more with a thiazide beside them. Illustrative.
 
 [effects.creatinine_relative]
 acei_arb = 0.10
 # The rise in creatinine expected when an ACE inhibitor or ARB is started (within 30%).
+nsaid = 0.04
+# A regular NSAID raises creatinine a little. Illustrative.
+
+# Relative changes in the tests a GP adds to a routine collection ([requests]). Metformin
+# lowered vitamin B12 by 19% over four years in a randomised trial (de Jager et al., BMJ
+# 2010;340:c2181, doi:10.1136/bmj.c2181, the Netherlands); a proton pump inhibitor a little
+# (illustrative). Ferritin rises in advanced kidney disease, as an acute-phase protein
+# (illustrative).
+[effects.extras_relative.b12]
+metformin = -0.19
+ppi = -0.05
+
+[effects.extras_relative.ferritin]
+G4 = 0.5
+G5 = 1.0
 
 [effects.haemoglobin]
 G3a = -3.0
@@ -1039,6 +1652,58 @@ after_start_days = [7, 14]
 fbc_every = 365
 # A full blood count goes with an annual check; more often in CKD G4-G5 and on warfarin.
 
+# Tests a GP adds to a routine collection (issue 27): the probability, in each year of the
+# history, that a patient has the test with one of that year's routine collections, by sex
+# and the age bands 18-44, 45-64, 65-74 and 75 and over. `with_class` and `with_condition`
+# raise it for patients who take a class or have a condition. No collection is added.
+#
+# No Australian table gives the share of adults tested each year for each analyte. These
+# are approximations from Medicare test counts and BEACH order rates, low to medium in
+# confidence, set out in research_notes/Open issues, November 2026/
+# conditions_and_treatment.md, section 6.2: thyroid function 7.8 million tests in 2016-17
+# (about a quarter of adults a year, more in women and with age); iron studies 6.7 million
+# requests in 2017-18 (a fifth, more in women under 50); vitamin D 159 tests per 1,000
+# people in 2019, women 214 and men 105 (Gordon et al., Med J Aust 2020,
+# doi:10.5694/mja2.50619); vitamin B12 and CRP from BEACH 2015-16 order rates; PSA from 48%
+# of men aged 50 to 69 tested in five years (Kohar et al., Cancer Epidemiol 2023,
+# doi:10.1016/j.canep.2023.102338). For clinical review.
+[requests.TFT]
+reason = "thyroid function"
+female = [0.28, 0.30, 0.32, 0.32]
+male = [0.17, 0.20, 0.24, 0.24]
+# On levothyroxine TSH is checked every year, and at the first routine collection six
+# weeks or more after it starts (Walsh et al., Med J Aust 2016, doi:10.5694/mja16.00545).
+with_class = { levothyroxine = 1.0 }
+
+[requests.IRON]
+reason = "iron studies"
+female = [0.30, 0.18, 0.17, 0.17]
+male = [0.12, 0.15, 0.17, 0.17]
+
+[requests.VITD]
+reason = "vitamin D"
+female = [0.17, 0.19, 0.21, 0.25]
+male = [0.09, 0.10, 0.11, 0.15]
+# Vitamin D is checked before and during treatment of osteoporosis. A judgement.
+with_condition = { osteoporosis = 0.5 }
+
+[requests.B12]
+reason = "vitamin B12"
+female = [0.08, 0.08, 0.08, 0.08]
+male = [0.08, 0.08, 0.08, 0.08]
+# A judgement: long-term metformin is a reason to check it (de Jager et al., BMJ 2010).
+with_class = { metformin = 0.15 }
+
+[requests.CRP]
+reason = "CRP"
+female = [0.08, 0.08, 0.08, 0.08]
+male = [0.08, 0.08, 0.08, 0.08]
+
+[requests.PSA]
+reason = "PSA after discussion"
+female = [0.0, 0.0, 0.0, 0.0]
+male = [0.03, 0.18, 0.18, 0.12]
+
 # HbA1c in diabetes (IFCC mmol/mol), before the glucose-lowering medicines taken are
 # applied ([effects.hba1c]). The mean is tuned so that the share of diabetic patients at or
 # below 53 mmol/mol (7.0%) matches ABS NHMS 2022-24: 50.9% of adults with known diabetes
@@ -1069,11 +1734,129 @@ hdl_at_or_above_1 = 0.806
 acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
 
 [hba1c]
-untreated_mean = 66.5
+# 66.5 until 2026-11-29, when [treatment] was refitted for the further conditions; 67.0
+# since advice from an endocrinologist is followed, which lowers the HbA1c of the patients
+# it was highest in.
+untreated_mean = 67.0
 untreated_sd = 12
 untreated_range = [48, 110]
 target_share_at_or_below_53 = 0.509
 
+
+# Further reports a GP receives (issue 27): plain films and CT, the histology of an excised
+# skin lesion, and urine microscopy and culture. Every value here is a knob for test data,
+# not an estimate, unless it says otherwise; all are for clinical review. What is planted in
+# the imaging and histology reports is in imaging_findings.toml.
+[reports]
+# Share of patients with the condition who have the study during the history. In BEACH
+# 2010-16 imaging was ordered at 25 per 100 knee osteoarthritis problems managed, 88% of it
+# X-ray (Bennell et al., Lancet Reg Health West Pac 2021), and in 2015-16 at 13% of contacts
+# for a back complaint, with CT of the lumbar spine the commonest CT a GP ordered (Britt et
+# al. 2016, Tables 12.4 and 12.5); chest X-ray was the commonest single imaging test.
+chest_xray_with_copd = 0.5
+knee_xray_with_osteoarthritis = 0.4
+ct_lumbar_with_back_pain = 0.25
+# Share of pneumonia admissions followed by the chest X-ray the discharge summary asks the
+# GP to arrange in 6 weeks.
+chest_xray_after_pneumonia = 0.8
+# Yearly probability that a patient has a skin lesion excised and sent for histology, at
+# 18-44, 45-64, 65-74 and 75 and over. No figure was looked up.
+skin_excision_yearly = [0.01, 0.03, 0.06, 0.08]
+
+[reports.urine_culture]
+# Yearly probability of a urine culture, by sex and the same age bands: about 0.10 of adults
+# a year, women 0.14 and men 0.05, from BEACH 2015-16 order rates (research note, section
+# 6.2: low confidence).
+yearly = { female = [0.14, 0.12, 0.14, 0.18], male = [0.03, 0.04, 0.07, 0.10] }
+
+# What a culture finds. `weight` is the relative chance. One with an `organism` is the
+# report's actionable finding; `contaminated` marks the decoy. Organisms and susceptibility
+# patterns are illustrative: about a third of cultures grow a significant organism here,
+# three quarters of them Escherichia coli, one in four of those resistant to trimethoprim.
+# Australian community resistance rates (the AURA reports) were not looked up.
+[[reports.urine_culture.results]]
+key = "no_growth"
+weight = 0.45
+culture = "No growth."
+
+[[reports.urine_culture.results]]
+key = "mixed_growth"
+weight = 0.20
+contaminated = true
+finding = "mixed growth, probable contamination"
+term = "contamination"
+culture = "Mixed growth of three organisms, 10^6 to 10^7 CFU/L."
+comment = "Mixed growth suggests contamination of the specimen. Please repeat if clinically indicated."
+
+[[reports.urine_culture.results]]
+key = "escherichia_coli"
+weight = 0.19
+organism = "Escherichia coli"
+finding = "Escherichia coli urinary tract infection"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin", "trimethoprim"]
+resistant = ["amoxicillin"]
+
+[[reports.urine_culture.results]]
+key = "escherichia_coli_trimethoprim_resistant"
+weight = 0.06
+organism = "Escherichia coli"
+finding = "Escherichia coli resistant to trimethoprim"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin"]
+resistant = ["amoxicillin", "trimethoprim"]
+
+[[reports.urine_culture.results]]
+key = "klebsiella_pneumoniae"
+weight = 0.04
+organism = "Klebsiella pneumoniae"
+finding = "Klebsiella pneumoniae urinary tract infection"
+term = "klebsiella"
+culture = "Klebsiella pneumoniae, 10^7 to 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+resistant = ["amoxicillin", "nitrofurantoin"]
+
+[[reports.urine_culture.results]]
+key = "enterococcus_faecalis"
+weight = 0.03
+organism = "Enterococcus faecalis"
+finding = "Enterococcus faecalis urinary tract infection"
+term = "enterococcus"
+culture = "Enterococcus faecalis, 10^7 to 10^8 CFU/L."
+susceptible = ["amoxicillin", "nitrofurantoin"]
+resistant = ["cefalexin", "trimethoprim"]
+
+[[reports.urine_culture.results]]
+key = "esbl_escherichia_coli"
+weight = 0.03
+organism = "Escherichia coli"
+finding = "ESBL-producing Escherichia coli"
+term = "esbl"
+culture = "Escherichia coli, greater than 10^8 CFU/L, producing an extended-spectrum beta-lactamase (ESBL)."
+susceptible = ["nitrofurantoin"]
+resistant = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+comment = "Multi-resistant organism. Nitrofurantoin is the only oral agent tested that it is susceptible to; please contact the microbiologist for advice."
+
+# What a GP does with a specialist's advice (issue 27: nothing followed it). For the share
+# `followed` of a specialty's letters that advise a medicine, the GP starts it so many days
+# after the letter. Knobs: no figure for how often such advice is acted on was looked for.
+# The nephrologist's is set lower so that, with the patients who take an SGLT2 inhibitor for
+# diabetes or heart failure, kidney disease stays near its 2025 share.
+# - The endocrinologist advises intensifying glucose-lowering treatment: the first of
+#   `endocrinology` the patient does not take and may take (not a GLP-1 receptor agonist
+#   with a DPP-4 inhibitor, and nothing below its eGFR limit).
+# - The nephrologist suggests an SGLT2 inhibitor where the patient takes none and the eGFR
+#   allows one.
+# The medicines so started are part of the shares in [treatment_targets], which [treatment]
+# was refitted to reach with them. Advice to consider an ACE inhibitor or ARB is not acted
+# on: starting one adds a collection, which would change the results the letter rests on.
+[advice]
+followed = { Endocrinology = 0.6, Nephrology = 0.4 }
+days = [14, 42]
+endocrinology = ["glp1_ra", "sglt2_inhibitor", "insulin"]
+nephrology = ["sglt2_inhibitor"]
 
 # Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
 # Rates are per patient-year among those eligible; lengths of stay are in days. All values
@@ -1097,7 +1880,20 @@ start_first_missing = ["loop_diuretic", "sglt2_inhibitor", "mra"]
 rate = 0.05
 stay = [2, 6]
 min_age_without_ckd = 65
-withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea"]
+withhold = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin", "sglt2_inhibitor", "sulfonylurea", "nsaid"]
+# Of those, the classes the hospital stops for good and nobody restarts. A patient of 65 or
+# over on an NSAID is also among those who may be admitted with an acute kidney injury.
+cease = ["nsaid"]
+# Creatinine at its peak and at discharge, as multiples of the patient's usual creatinine.
+# The summary states both, and the GP's results after discharge start from the second and
+# fall back to the usual level over a few weeks (physiology.AKI_RECOVERY_DAYS).
+peak_creatinine = [2.0, 3.0]
+discharge_creatinine = [1.2, 1.5]
+# The summary asks the GP to recommence the withheld medicines once creatinine is back to
+# baseline. That share of patients have them restarted, this many days after discharge; the
+# rest never do, as happens. Knobs.
+restart_share = 0.7
+restart_days = [21, 56]
 
 [admissions.pneumonia]
 # Community-acquired pneumonia at 65 and over.

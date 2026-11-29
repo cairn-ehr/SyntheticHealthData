@@ -79,6 +79,7 @@ AUTHORS = {
     "progress_note": "general practitioner",
     "specialist_letter": "specialist physician",
     "imaging_report": "radiologist",
+    "pathology_report": "pathologist",
     "discharge_summary": "hospital resident medical officer",
 }
 

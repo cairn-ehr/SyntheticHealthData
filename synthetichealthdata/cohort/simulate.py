@@ -25,24 +25,29 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
-from synthetichealthdata.cohort.identity import registrations
+from synthetichealthdata.cohort.identity import registrations, unidentified
 from synthetichealthdata.cohort.model import (
+    CEASED,
     WITHHELD,
     Admission,
     Clinician,
     ConditionEntry,
     Episode,
     MedicationEntry,
+    NextOfKin,
     Panel,
     PatientRecord,
     Person,
 )
 from synthetichealthdata.cohort.physiology import (
     PANELS,
+    REQUESTED,
     Baseline,
     draw_baseline,
     draw_chemistry,
+    draw_extras,
     measure,
+    measure_extras,
 )
 from synthetichealthdata.cohort.practice import (
     Locality,
@@ -50,6 +55,7 @@ from synthetichealthdata.cohort.practice import (
     draw_practice,
     number_of_practices,
 )
+from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.visits import untreated_pressure, visits
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -144,9 +150,9 @@ class CohortSpec:
     as_of: date = date(2026, 11, 1)
     history_years: float = 3.0
     chronic_share: float = 0.8
-    """Share of the cohort redrawn until it has at least one chronic condition: a practice's
-    monitored patients, not the population. Some of the rest have one by chance, so the
-    share of the cohort with a chronic condition is higher (about 88% at 0.8)."""
+    """Share of the cohort redrawn until it has at least one of the conditions: the patients
+    a practice sees, not the population. Some of the rest have one by chance, so the share
+    of the cohort with a condition is higher (about 92% at 0.8)."""
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the
@@ -173,6 +179,16 @@ CHRONIC = (
     "ckd",
     "atrial_fibrillation",
     "heart_failure",
+    "ischaemic_heart_disease",
+    "asthma",
+    "copd",
+    "osteoarthritis",
+    "chronic_back_pain",
+    "depression",
+    "anxiety",
+    "gord",
+    "hypothyroidism",
+    "osteoporosis",
 )
 """Drawn in this order, so a condition can depend on those before it."""
 
@@ -462,7 +478,7 @@ def _person(
         month, day = (int(x) for x in days[int(draws[4] * len(days))].split("-"))
         person = replace(person, birth_date=date(birth.year, month, day), birth_precision="default")
     if relative is None:
-        return person
+        return _social(spec, index, person, age, None)
     relation, other = relative
     shared = replace(
         person,
@@ -475,13 +491,78 @@ def _person(
         relation=relation,
     )
     if relation == "same_name":
-        return replace(shared, given=other.given)
+        return _social(spec, index, replace(shared, given=other.given), age, other)
     # Twins: one date of birth, and one Medicare card with the next reference number.
     card_number = other.medicare
     if card_number is not None and person.medicare is not None:
         irn = int(card_number[10]) % 9 + 1
         shared = replace(shared, medicare=card_number[:10] + str(irn))
-    return replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
+    twin = replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
+    return _social(spec, index, twin, age, other)
+
+
+def _social(
+    spec: CohortSpec, index: int, person: Person, age: int, relative: Person | None
+) -> Person:
+    """Give a person their gender, the name they go by and their next of kin ([identity.gender],
+    [identity.preferred_name] and [next_of_kin] in cohort.toml), from a stream of their own:
+    fourteen draws whoever they are."""
+    p = parameters()
+    rng = stream(spec.seed, "identity", index, "social")
+    u = [rng.random() for _ in range(10)]
+    names = {sex: draw_name(rng, sex) for sex in ("female", "male")}
+    sex = person.sex
+    other_sex = "male" if sex == "female" else "female"
+
+    cfg = p["identity"]["gender"]
+    gender = sex
+    if u[0] < cfg["differs"][_in_band(cfg["ages"], age)]:
+        kinds = cfg["kinds"]
+        binary = kinds["man"] if sex == "female" else kinds["woman"]
+        gender = _pick(u[1], {other_sex: binary, "non-binary": kinds["non_binary"] / 2})
+
+    cfg = p["identity"]["preferred_name"]
+    short = p["identity"]["nicknames"].get(person.given)
+    preferred = None
+    if gender != sex and u[2] < cfg["with_gender"]:
+        # A name of their gender; for a non-binary person, of either list.
+        preferred = names[gender if gender in names else ("female", "male")[u[3] < 0.5]][1]
+    elif short and u[2] < cfg["short_form"]:
+        preferred = short
+    elif person.middle and u[3] < cfg["middle_name"]:
+        preferred = person.middle
+
+    cfg = p["next_of_kin"]
+    kin = None
+    if relative is not None:
+        # The relative the cohort drew them with: a twin, or a parent or child.
+        if person.relation == "twin":
+            relationship = "sibling"
+        else:
+            relationship = "parent" if relative.birth_date < person.birth_date else "child"
+        kin = NextOfKin(relative.family, relative.given, relationship, relative.id)
+    elif u[4] < cfg["recorded"]:
+        partnered = u[5] < cfg["partnered"][sex][_in_band(cfg["ages"], age)]
+        if partnered:
+            group = "partnered_under_45" if age < 45 else "partnered"
+        else:
+            group = (
+                "alone_under_40"
+                if age < 40
+                else "alone_40_to_64"
+                if age < 65
+                else "alone_65_and_over"
+            )
+        relationship = _pick(u[6], cfg["named"][group])
+        if relationship == "spouse":
+            kin_sex = sex if u[7] < cfg["same_sex_partner"] else other_sex
+        else:
+            kin_sex = "female" if u[7] < 0.5 else "male"
+        family, given = names[kin_sex]
+        if u[8] < cfg["same_family_name"][relationship]:
+            family = person.family
+        kin = NextOfKin(family, given, relationship)
+    return replace(person, gender=gender, preferred_name=preferred, next_of_kin=kin)
 
 
 def _medicines(
@@ -506,15 +587,32 @@ def _medicines(
     drawn only if it may still be taken then ([prescribing.min_egfr]), so nobody is left on
     metformin or a direct oral anticoagulant below its limit. The exception is a class in
     [prescribing.below_limit]: a share of patients take an SGLT2 inhibitor below its limit.
+
+    A regimen ([treatment_regimen]) is drawn after the classes of the conditions: at most one
+    of its classes, for the patients of its group ([treatment_groups]).
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
+
+    def start(drug_class: str, found: tuple[str, str | None], earliest: date) -> None:
+        drug, pbs_code = found
+        if rng.random() < p["prescribing"]["recent_start"]:
+            started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
+            # Not before the condition it is for was diagnosed.
+            started = max(started, min(earliest, as_of - timedelta(days=7)))
+        else:
+            span = max(1, (as_of - earliest).days - 30)
+            started = earliest + timedelta(days=rng.randint(0, span))
+        chosen[drug_class] = _entry(drug, drug_class, started, pbs_code)
+
     # `also` holds what narrows a drug choice without being a condition of its own, such as
     # heart_failure_reduced.
     conditions = {c for c, present in has.items() if present} | also
     apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
+    # A kind of a condition (heart_failure_reduced) is treated from the condition's onset.
+    onsets = onsets | {kind: onsets[kind.rsplit("_", 1)[0]] for kind in also}
     for condition, classes in p["treatment"].items():
-        if not has.get(condition):
+        if condition not in conditions:
             continue
         graded = p.get("treatment_intensity", {}).get(condition, {})
         factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
@@ -543,14 +641,30 @@ def _medicines(
                 found = _choose_drug(rng, drug_class, conditions)
                 if found is None:
                     continue
-            drug, pbs_code = found
-            if rng.random() < p["prescribing"]["recent_start"]:
-                started = as_of - timedelta(days=rng.randint(7, p["prescribing"]["recent_days"]))
-            else:
-                earliest = onsets[condition]
-                span = max(1, (as_of - earliest).days - 30)
-                started = earliest + timedelta(days=rng.randint(0, span))
-            chosen[drug_class] = _entry(drug, drug_class, started, pbs_code)
+            start(drug_class, found, onsets[condition])
+    for group, regimen in p.get("treatment_regimen", {}).items():
+        rule = p["treatment_groups"][group]
+        if not all(has.get(c) for c in rule["with"]) or any(
+            has.get(c) for c in rule.get("without", ())
+        ):
+            continue
+        # One draw decides which class of the regimen, if any; a second which drug of it.
+        u = rng.random()
+        picked = None
+        for drug_class, share in regimen.items():
+            u -= share
+            if u < 0:
+                picked = drug_class
+                break
+        found = _choose_drug(rng, picked, conditions, egfr_now) if picked else None
+        if picked is None or found is None or picked in chosen:
+            continue
+        start(picked, found, onsets[rule["with"][0]])
+    # A drug that already holds another class is not taken beside it ([prescribing] holds).
+    for drug, held in p["prescribing"].get("holds", {}).items():
+        if any(m.drug == drug for m in chosen.values()):
+            for drug_class in held:
+                chosen.pop(drug_class, None)
     return tuple(sorted(chosen.values(), key=lambda m: (m.started, m.drug)))
 
 
@@ -686,16 +800,32 @@ def _strengths() -> dict[str, list[dict[str, Any]]]:
     }
 
 
-def strength_of(form: str) -> str | None:
-    """The strength a PBS form states: "Tablet 40 mg" gives "40 mg". A combination's two
-    strengths are rounded to whole numbers, as it is prescribed and labelled: "sacubitril
-    48.6 mg with valsartan 51.4 mg" gives "49 mg/51 mg"."""
+def strength_of(form: str, drug: str = "") -> str | None:
+    """The strength a PBS form states: "Tablet 40 mg" gives "40 mg".
+
+    A combination's strengths are joined in the order of its name, whatever the order of the
+    form: "codeine phosphate hemihydrate 30 mg with paracetamol 500 mg" gives "500 mg/30 mg"
+    for paracetamol + codeine. Those of a drug in [dosing] `rounded` are rounded to whole
+    numbers, as it is prescribed and labelled: "sacubitril 48.6 mg with valsartan 51.4 mg"
+    gives "49 mg/51 mg".
+    """
     found = STRENGTH.findall(form)
     if not found:
         return None
-    if " with " in form:
+    parts = drug.split(" + ")
+    if len(parts) == 1:
+        return f"{found[0][0]} {found[0][1]}"
+    pieces = re.split(r" with | and ", form)
+    ordered = []
+    for ingredient in parts:
+        stated = [STRENGTH.search(x) for x in pieces if ingredient.split()[-1] in x.lower()]
+        if len(stated) == 1 and stated[0] is not None:
+            ordered.append(stated[0].groups())
+    if len(ordered) == len(parts):
+        found = ordered
+    if drug in parameters()["dosing"].get("rounded", ()):
         return "/".join(f"{round(float(n))} {unit}" for n, unit in found)
-    return f"{found[0][0]} {found[0][1]}"
+    return "/".join(f"{n} {unit}" for n, unit in found)
 
 
 def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
@@ -704,35 +834,44 @@ def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
     The strength is drawn from the drug's PBS prescription shares by form and strength, and
     the PBS item becomes that strength's. One draw is taken per medicine.
     """
+    return replace(record, medications=tuple(_dosed(m, rng.random()) for m in record.medications))
+
+
+def _dosed(m: MedicationEntry, u: float) -> MedicationEntry:
+    """The medicine with a strength and directions: `u`, a uniform draw, picks the strength."""
     cfg = parameters()["dosing"]
-    medications = []
-    for m in record.medications:
-        u = rng.random()
-        options = _strengths().get(m.drug, [])
-        directions = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class))
-        if not options:
-            medications.append(replace(m, directions=directions or cfg["default"]))
-            continue
-        chosen = options[-1]
-        for option in options:
-            u -= option["share"]
-            if u < 0:
-                chosen = option
-                break
-        strength = None if m.drug_class in cfg["no_strength"] else strength_of(chosen["form"])
-        if "extended release" in chosen["form"] and m.drug in cfg["extended_release"]:
-            strength = f"XR {strength}" if strength else "XR"
-            directions = cfg["extended_release"][m.drug]
-        medications.append(
-            replace(
-                m,
-                pbs_code=chosen["code"],
-                form=chosen["form"],
-                strength=strength,
-                directions=directions or cfg["default"],
-            )
-        )
-    return replace(record, medications=tuple(medications))
+    options = [
+        o
+        for o in _strengths().get(m.drug, [])
+        if not any(words in o["form"] for words in cfg.get("not_drawn_forms", ()))
+    ]
+    u *= sum(o["share"] for o in options)
+    directions = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class))
+    if not options:
+        return replace(m, directions=directions or cfg["default"])
+    chosen = options[-1]
+    for option in options:
+        u -= option["share"]
+        if u < 0:
+            chosen = option
+            break
+    form = chosen["form"]
+    strength = None if m.drug_class in cfg["no_strength"] else strength_of(form, m.drug)
+    if any(words in form for words in cfg.get("no_strength_forms", ())):
+        strength = None
+    for words, how in cfg.get("forms", {}).get(m.drug, {}).items():
+        if words in form:
+            directions = how
+    if "extended release" in form and m.drug in cfg["extended_release"]:
+        strength = f"XR {strength}" if strength else "XR"
+        directions = cfg["extended_release"][m.drug]
+    return replace(
+        m,
+        pbs_code=chosen["code"],
+        form=chosen["form"],
+        strength=strength,
+        directions=directions or cfg["default"],
+    )
 
 
 def _leave_uncoded(rng: random.Random, record: PatientRecord) -> PatientRecord:
@@ -782,7 +921,7 @@ def _admit(
             record.has("ckd")
             or (
                 age >= cfg["acute_kidney_injury"]["min_age_without_ckd"]
-                and bool(classes & {"acei_arb", "loop_diuretic", "thiazide_diuretic"})
+                and bool(classes & {"acei_arb", "loop_diuretic", "thiazide_diuretic", "nsaid"})
             )
         ),
         "pneumonia": age >= cfg["pneumonia"]["min_age"],
@@ -838,13 +977,143 @@ def _admit(
     if reason == "acute_kidney_injury":
         for i, m in enumerate(medications):
             if m.drug_class in cfg[reason]["withhold"] and m.active_on(admitted):
-                medications[i] = replace(m, stopped=admitted, reason_stopped=WITHHELD)
+                why = CEASED if m.drug_class in cfg[reason]["cease"] else WITHHELD
+                medications[i] = replace(m, stopped=admitted, reason_stopped=why)
                 withheld.append(m.drug_class)
     admission = Admission(reason, admitted, discharged, tuple(started), tuple(withheld))
+    if reason == "acute_kidney_injury":
+        # How high the creatinine went and where it was at discharge, and whether and when
+        # the GP restarts what was withheld. Four draws, taken last.
+        aki = cfg[reason]
+        peak, out = rng.uniform(*aki["peak_creatinine"]), rng.uniform(*aki["discharge_creatinine"])
+        restart, after = rng.random(), rng.randint(*aki["restart_days"])
+        day = working_day(discharged + timedelta(days=after))
+        to_restart = [c for c in withheld if c not in aki["cease"]]
+        again = to_restart and restart < aki["restart_share"] and day < as_of - timedelta(days=7)
+        admission = replace(
+            admission, creatinine_factors=(peak, out), restarted=day if again else None
+        )
     return replace(
         record,
         medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug))),
         admissions=(admission,),
+    )
+
+
+@cache
+def _treated_for() -> dict[str, frozenset[str]]:
+    """For each class, the conditions it is drawn for ([treatment] and [treatment_regimen])."""
+    p = parameters()
+    found: dict[str, set[str]] = {}
+    for condition, classes in p["treatment"].items():
+        for drug_class in classes:
+            found.setdefault(drug_class, set()).add(condition)
+    for group, regimen in p.get("treatment_regimen", {}).items():
+        for drug_class in regimen:
+            found.setdefault(drug_class, set()).update(p["treatment_groups"][group]["with"])
+    # A kind of a condition (heart_failure_reduced) stands for the condition.
+    known = p["conditions"]
+    return {
+        drug_class: frozenset(c if c in known else c.rsplit("_", 1)[0] for c in conditions)
+        for drug_class, conditions in found.items()
+    }
+
+
+def _not_before_diagnosis(record: PatientRecord) -> PatientRecord:
+    """No medicine begins before the first of the conditions it treats was diagnosed.
+
+    An earlier medicine of a class (one that was stopped or changed for another) is dated
+    back from the current one, and could fall before a condition that began during the
+    history: it is moved to the day of the diagnosis, or dropped if it had ended by then.
+    Nothing is drawn.
+    """
+    onset = {c.concept: c.onset for c in record.conditions}
+    kept = []
+    for m in record.medications:
+        days = [onset[c] for c in _treated_for().get(m.drug_class, ()) if c in onset]
+        first = min(days) if days else m.started
+        if m.started >= first:
+            kept.append(m)
+        elif m.stopped is None or m.stopped > first + timedelta(days=30):
+            kept.append(replace(m, started=first))
+    return replace(record, medications=tuple(sorted(kept, key=lambda m: (m.started, m.drug))))
+
+
+def _advised(
+    rng: random.Random,
+    record: PatientRecord,
+    conditions: frozenset[str],
+    egfr_now: float,
+    end: date,
+) -> tuple[MedicationEntry, ...]:
+    """The medicines a GP starts on a specialist's advice ([advice] in cohort.toml), from the
+    letters the record has: at most one for each letter that advises one.
+
+    A medicine is started only if the patient does not take its class and never stopped one
+    of it, it may be taken with what they take ([prescribing.not_together]) and the eGFR at
+    the end of the history allows it. Five draws are taken for each such letter, whatever
+    comes of them.
+    """
+    cfg = parameters()["advice"]
+    apart = [set(pair) for pair in parameters()["prescribing"].get("not_together", [])]
+    started: list[MedicationEntry] = []
+    for d in record.documents:
+        if d.kind != "specialist_letter":
+            continue
+        advice = " ".join(d.facts["recommendations"])
+        if d.specialty == "Endocrinology":
+            wanted = cfg["endocrinology"]
+        elif d.specialty == "Nephrology" and "Suggest an SGLT2 inhibitor" in advice:
+            wanted = cfg["nephrology"]
+        else:
+            continue
+        followed, after = rng.random(), rng.randint(*cfg["days"])
+        choice, strength, coded = random.Random(rng.random()), rng.random(), rng.random()
+        day = working_day(d.written.date() + timedelta(days=after))
+        if followed >= cfg["followed"][d.specialty] or day >= end - timedelta(days=7):
+            continue
+        taking = {m.drug_class for m in (*record.medications, *started) if m.stopped is None}
+        # A class the patient stopped is not tried again on advice.
+        stopped = {m.drug_class for m in record.medications if m.stopped is not None}
+        for drug_class in wanted:
+            if drug_class in taking | stopped:
+                continue
+            if any(drug_class in pair and pair & taking for pair in apart):
+                continue
+            found = _choose_drug(choice, drug_class, conditions, egfr_now)
+            if found is None:
+                continue
+            entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
+            if coded < parameters()["coding"]["uncoded_medicines"]:
+                entry = replace(entry, drugref=None)
+            started.append(entry)
+            break
+    return tuple(started)
+
+
+def _restart(record: PatientRecord) -> PatientRecord:
+    """Restart the medicines a hospital withheld, on the day the admission gives.
+
+    Each is the same medicine as before, with its strength, directions and coding: the
+    withheld entry stays in the record, stopped on the day of admission, and a new one
+    begins. Nothing is drawn.
+    """
+    medications = list(record.medications)
+    for a in record.admissions:
+        if a.restarted is None:
+            continue
+        for m in record.medications:
+            # Not a medicine the record replaces after the admission: an ACE inhibitor that
+            # was to be changed for an ARB is not restarted beside it.
+            replaced = any(
+                x.drug_class == m.drug_class and x.started > a.admitted for x in record.medications
+            )
+            if m.reason_stopped == WITHHELD and m.stopped == a.admitted and not replaced:
+                medications.append(
+                    replace(m, started=a.restarted, stopped=None, reason_stopped=None)
+                )
+    return replace(
+        record, medications=tuple(sorted(medications, key=lambda m: (m.started, m.drug)))
     )
 
 
@@ -891,8 +1160,10 @@ def _collection_times(
     history_start: date,
     as_of: date,
     category: str = "A1",
+    requests: random.Random | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...]]]:
-    """(day, panels, reasons) of every collection, oldest first."""
+    """(day, panels, reasons) of every collection, oldest first. `requests` is the stream
+    the added tests are drawn from ([requests]); without it none is added."""
     m = parameters()["monitoring"]
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
@@ -944,22 +1215,78 @@ def _collection_times(
             while day < (med.stopped or as_of):
                 plan(day, "INR", "warfarin monitoring")
                 day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
+    if requests is not None:
+        _request(requests, record, history_start, as_of, planned)
     for day in sorted(planned):
         panels, reasons = planned[day]
         yield day, tuple(sorted(panels)), tuple(sorted(reasons))
+
+
+def _request(
+    rng: random.Random,
+    record: PatientRecord,
+    history_start: date,
+    as_of: date,
+    planned: dict[date, tuple[set[str], set[str]]],
+) -> None:
+    """Add the tests a GP requests now and then to routine collections ([requests]).
+
+    In each year of the history each test is added, at its probability for the patient, to
+    the year's first routine collection. Thyroid function is also added to the first routine
+    collection six weeks or more after levothyroxine starts. No collection is created, and
+    one draw is taken per test and year from a stream of its own, so the other tests of a
+    collection are what they were.
+    """
+    cfg = parameters()["requests"]
+    routine = sorted(d for d, (_, reasons) in planned.items() if "routine monitoring" in reasons)
+    age = record.person.age_on(history_start)
+    band, sex = _band(age), record.person.sex
+    year = 0
+    while history_start + timedelta(days=365 * year) < as_of:
+        start = history_start + timedelta(days=365 * year)
+        window = [d for d in routine if start <= d < start + timedelta(days=365)]
+        taking = {m.drug_class for m in record.taking(window[0])} if window else set()
+        held = {c.concept for c in record.conditions if window and c.onset <= window[0]}
+        for panel in REQUESTED:
+            rule = cfg[panel]
+            p = float(rule[sex][band])
+            for drug_class, share in rule.get("with_class", {}).items():
+                p = max(p, share) if drug_class in taking else p
+            for concept, share in rule.get("with_condition", {}).items():
+                p = max(p, share) if concept in held else p
+            if rng.random() < p and window:
+                planned[window[0]][0].add(panel)
+                planned[window[0]][1].add(rule["reason"])
+        year += 1
+    for med in record.medications:
+        if med.drug_class == "levothyroxine" and med.started >= history_start:
+            settled = med.started + timedelta(days=42)
+            later = [
+                d for d in routine if d >= settled and (med.stopped is None or d < med.stopped)
+            ]
+            if later:
+                planned[later[0]][0].add("TFT")
+                planned[later[0]][1].add(f"after starting {med.drug}")
 
 
 def _episodes(
     seed: int, record: PatientRecord, baseline: Baseline, history_start: date, as_of: date
 ) -> tuple[Episode, ...]:
     rng = stream(seed, "tests", record.person.id)
+    # The added tests have streams of their own, so that they change no other result.
+    added = stream(seed, "added tests", record.person.id)
     zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
     effects = parameters()["effects"]
     laboratory = parameters().get("laboratory")
     out = []
     for n, (day, panel_codes, reasons) in enumerate(
         _collection_times(
-            rng, record, history_start, as_of, albuminuria(record, baseline, history_start)
+            rng,
+            record,
+            history_start,
+            as_of,
+            albuminuria(record, baseline, history_start),
+            stream(seed, "requests", record.person.id),
         ),
         1,
     ):
@@ -970,9 +1297,17 @@ def _episodes(
         panels = []
         for code in panel_codes:
             title, section, analytes = PANELS[code]
-            results = measure(
-                record, baseline, history_start, day, analytes, effects, rng, laboratory
-            )
+            if code in REQUESTED:
+                assert baseline.extras is not None
+                results = measure_extras(
+                    record, baseline.extras, history_start, day, analytes, effects, added
+                )
+                if not results:
+                    continue  # PSA requested for a woman: never, but nothing to report
+            else:
+                results = measure(
+                    record, baseline, history_start, day, analytes, effects, rng, laboratory
+                )
             specimen = "Urine" if code == "ACR" else "Blood"
             panels.append(
                 Panel(code=code, title=title, section=section, results=results, specimen=specimen)
@@ -1004,11 +1339,20 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     for concept, present in has.items():
         if not present:
             continue
-        # Every condition predates the history. Its tests, physiology and documents run from
-        # the history's first day, so an onset inside the history would leave collections
-        # ("diabetes review") and letters dated before the diagnosis they are about.
+        # Most conditions predate the history. Their tests, physiology and documents run
+        # from the history's first day, so an onset inside the history would leave
+        # collections ("diabetes review") and letters dated before the diagnosis they are
+        # about. Those in `may_begin_in_history` have no such tests: the same draw is spread
+        # over the whole of the patient's adult years, up to 25, so some begin during the
+        # history. One that would begin after the patient died begins before the history.
         longest = min(25.0, max(1.0, age - 18))
-        years_before = spec.history_years + rng.uniform(0.1, max(1.0, longest - spec.history_years))
+        room = max(1.0, longest - spec.history_years)
+        drawn = rng.uniform(0.1, room)
+        years_before = spec.history_years + drawn
+        if concept in parameters()["may_begin_in_history"]:
+            anywhere = 0.1 + (drawn - 0.1) / (room - 0.1) * (longest - 0.1)
+            if spec.as_of - timedelta(days=round(anywhere * 365.25)) < end - timedelta(days=60):
+                years_before = anywhere
         onsets[concept] = spec.as_of - timedelta(days=round(years_before * 365.25))
     if "haemodialysis" in onsets:
         # Kidney disease, then kidney failure, then dialysis: never the other way round.
@@ -1039,13 +1383,20 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         diabetic_uacr_factor=parameters()["diabetes"]["uacr_factor"],
         diabetic_cholesterol_shift=parameters()["diabetes"]["cholesterol_shift"],
     )
-    baseline = replace(baseline, chemistry=chemistry)
+    extras = draw_extras(stream(spec.seed, "extras", index), sex, age)
+    baseline = replace(baseline, chemistry=chemistry, extras=extras)
     # The kind of heart failure and the usual blood pressure, each from a stream of its own.
     heart = stream(spec.seed, "heart", index)
     failing = cfg["heart_failure"]
     reduced = bool(has.get("heart_failure")) and heart.random() < failing["reduced_share"]
     lvef = heart.randint(*failing["lvef_reduced" if reduced else "lvef_preserved"])
     egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
+    # The kind of a condition that narrows its treatment.
+    kinds: frozenset[str] = frozenset(
+        {"heart_failure_reduced" if reduced else "heart_failure_preserved"}
+        if has.get("heart_failure")
+        else ()
+    )
     medications = _medicines(
         rng,
         has,
@@ -1054,7 +1405,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         history_start,
         egfr_now,
         chemistry.hba1c if has.get("type_2_diabetes") else None,
-        frozenset({"heart_failure_reduced"}) if reduced else frozenset(),
+        kinds,
     )
     known = stream(spec.seed, "identity", index, "registrations")
     former = practice.catchment[known.randrange(len(practice.catchment))]
@@ -1097,11 +1448,26 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         _past_entry,
         end,
     )
+    record = _not_before_diagnosis(record)
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
+    # A patient who arrived at hospital unidentified has the hospital's placeholder among
+    # their registrations: last, so that the laboratory's keep their places.
+    for n, a in enumerate(record.admissions):
+        placeholder = unidentified(
+            stream(spec.seed, "identity", index, "unidentified", n),
+            person,
+            a.admitted,
+            a.discharged,
+            spec.identity_noise,
+            parameters()["identity"],
+        )
+        if placeholder is not None:
+            record = replace(record, registrations=(*record.registrations, placeholder))
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
+    record = _restart(record)
     record = allergy_list(
         stream(spec.seed, "allergies", person.id),
         record,
@@ -1112,33 +1478,66 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         substance_moiety,
         end,
     )
-    episodes = _episodes(spec.seed, record, baseline, history_start, end)
-    # Each collection is sent under the laboratory's registration of the day, if it has one.
-    held = [
-        (k, r.valid_from)
-        for k, r in enumerate(record.registrations)
-        if r.kind == "laboratory" and r.valid_from is not None
-    ]
-    record = replace(
-        record,
-        episodes=tuple(
-            replace(
-                e,
-                registration=max(
-                    (k for k, begins in held if begins <= e.collected.date()), default=None
-                ),
-            )
-            for e in episodes
-        ),
-    )
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
-    record = replace(
-        record,
-        documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
+
+    def course(record: PatientRecord) -> PatientRecord:
+        """The record's tests, documents and visits, from its conditions and medicines."""
+        episodes = _episodes(spec.seed, record, baseline, history_start, end)
+        # Each collection is sent under the laboratory's registration of the day, if any.
+        held = [
+            (k, r.valid_from)
+            for k, r in enumerate(record.registrations)
+            if r.kind == "laboratory" and r.valid_from is not None
+        ]
+        record = replace(
+            record,
+            episodes=tuple(
+                replace(
+                    e,
+                    registration=max(
+                        (k for k, begins in held if begins <= e.collected.date()), default=None
+                    ),
+                )
+                for e in episodes
+            ),
+        )
+        record = replace(
+            record,
+            documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
+        )
+        # Plain films, CT, histology and urine cultures, from a stream of their own, so that
+        # the documents above are what they were without them.
+        further = further_reports(
+            record,
+            stream(spec.seed, "reports", person.id),
+            zone,
+            history_start,
+            end,
+            _band(age),
+            parameters()["reports"],
+        )
+        return replace(
+            record,
+            documents=tuple(sorted((*record.documents, *further), key=lambda d: d.written)),
+        )
+
+    first = course(record)
+    # What a specialist advised and the GP then started. The medicine is not of a class that
+    # adds a collection, so the history up to its first day is the same when it is run
+    # again: the letter that advised it, and the results it rests on, do not change.
+    advised = _advised(
+        stream(spec.seed, "advice", person.id),
+        first,
+        frozenset({c for c, present in has.items() if present} | kinds),
+        egfr_now,
+        end,
     )
+    if advised:
+        both = sorted((*record.medications, *advised), key=lambda m: (m.started, m.drug))
+        first = course(replace(record, medications=tuple(both)))
     record = visits(
         stream(spec.seed, "visits", person.id),
-        record,
+        first,
         practice.gps,
         age,
         zone,

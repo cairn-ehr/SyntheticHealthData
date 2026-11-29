@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import random
 from datetime import timedelta
+from functools import cache
 from pathlib import Path
 
 import pytest
@@ -11,6 +12,7 @@ from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import (
     LOINC,
+    NARRATIVE_KINDS,
     SYNTHETIC_NOTE,
     encode_episode,
     encode_feed,
@@ -19,6 +21,8 @@ from synthetichealthdata.cohort.hl7 import (
 from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
+    _draw_self,
+    _relative,
     calibration_medicines,
     draw_cohort,
     draw_patient,
@@ -143,8 +147,9 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
 def test_feed_has_one_message_per_collection(cohort) -> None:  # type: ignore[no-untyped-def]
     feed = encode_feed(cohort)
     times = [line.split("|")[6] for line in feed.split("\r") if line.startswith("MSH|")]
-    imaging = sum(1 for r in cohort for d in r.documents if d.kind == "imaging_report")
-    assert len(times) == sum(len(r.episodes) for r in cohort) + imaging
+    # Imaging and narrative pathology reports are in the feed too, each as one message.
+    narrative = sum(1 for r in cohort for d in r.documents if d.kind in NARRATIVE_KINDS)
+    assert narrative and len(times) == sum(len(r.episodes) for r in cohort) + narrative
 
 
 def test_escape_protects_delimiters() -> None:
@@ -161,7 +166,9 @@ def test_write_cohort(cohort, tmp_path: Path) -> None:  # type: ignore[no-untype
         c["coding"]["code"] for r in map(json.loads, lines) for c in r["conditions"] if c["coding"]
     } <= {c["icd11_entity"] for c in parameters()["conditions"].values()}
     assert (tmp_path / "feed.hl7").read_bytes().count(b"MSH|") == (
-        manifest["collections"] + manifest["documents"]["imaging_report"]
+        manifest["collections"]
+        + manifest["documents"]["imaging_report"]
+        + manifest["documents"]["pathology_report"]
     )
     documents = (tmp_path / "documents.jsonl").read_text().splitlines()
     assert len(documents) == sum(manifest["documents"].values())
@@ -232,11 +239,26 @@ def test_every_result_is_coded() -> None:
     assert not set(LOINC) & set(LOCAL_CODES)
 
 
+@cache
+def _diabetes_cohort():  # type: ignore[no-untyped-def]
+    """The diabetic patients of a cohort of 6,000, about 600: one patient in ten has
+    diabetes since the further conditions of issue 27 were added, and a share that is held
+    to within 8 points needs several hundred. Only they are drawn in full."""
+    spec = CohortSpec(seed=3, patients=6000)
+    found = []
+    for i in range(1, spec.patients + 1):
+        related = _relative(spec, i)
+        has = _draw_self(spec, i, related[2:] if related else None)[3]
+        if has.get("type_2_diabetes"):
+            found.append(draw_patient(spec, i)[0])
+    return found
+
+
 def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
     from synthetichealthdata.cohort.simulate import parameters
 
     latest = []
-    for r in draw_cohort(CohortSpec(seed=3, patients=600)):
+    for r in _diabetes_cohort():
         if not r.has("type_2_diabetes"):
             continue
         values = [
@@ -272,7 +294,7 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
 
     hits: dict[str, list[bool]] = {}
     statin = []
-    for r in draw_cohort(CohortSpec(seed=3, patients=1500)):
+    for r in _diabetes_cohort():
         if not r.has("type_2_diabetes"):
             continue
         statin.append(any(m.drug_class == "statin" for m in r.medications))

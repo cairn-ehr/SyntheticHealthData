@@ -21,6 +21,8 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.model import (
+    WITHHELD,
+    Admission,
     AllergyEntry,
     Clinician,
     Document,
@@ -43,11 +45,136 @@ CONDITION_NAMES = {
     "heart_failure": "Heart failure",
     "haemodialysis": "Dialysis-dependent",
     "esrf": "End-stage kidney disease",
+    "copd": "COPD",
+    "gord": "Gastro-oesophageal reflux",
 }
+"""What a note calls a condition, where that is not its label in cohort.toml."""
+
+PLAN_LINES = (
+    ("ischaemic_heart_disease", "Ischaemic heart disease: no chest pain reported"),
+    ("asthma", "Asthma: no night waking or activity limitation reported"),
+    ("copd", "COPD: no exacerbation since last review"),
+    ("osteoarthritis", "Osteoarthritis: exercise and weight management discussed"),
+    ("chronic_back_pain", "Chronic low back pain: encouraged to stay active"),
+    ("depression", "Depression: mood stable"),
+    ("anxiety", "Anxiety: symptoms manageable"),
+    ("gord", "Reflux: symptoms controlled"),
+    ("hypothyroidism", "Hypothyroidism: clinically euthyroid"),
+    ("osteoporosis", "Osteoporosis: calcium and vitamin D intake and falls risk reviewed"),
+)
+"""The plan line a review opens with for each of the further conditions (issue 27), in the
+order they are written. What follows the colon depends on the medicines taken that day."""
+
+PLAN_MEDICINES = {
+    "ischaemic_heart_disease": ("antiplatelet", "statin", "beta_blocker", "nitrate", "gtn"),
+    "asthma": ("ics_laba", "ics", "triple_inhaler", "saba"),
+    "copd": ("triple_inhaler", "laba_lama", "lama", "ics_laba", "saba"),
+    "osteoarthritis": ("paracetamol", "nsaid", "opioid", "pregabalin"),
+    "chronic_back_pain": ("paracetamol", "nsaid", "opioid", "pregabalin"),
+    "depression": ("antidepressant",),
+    "anxiety": ("antidepressant",),
+    "gord": ("ppi",),
+    "hypothyroidism": ("levothyroxine",),
+    "osteoporosis": ("bone_medicine",),
+}
+"""The classes a plan line names as continued, where the patient takes one."""
+
+
+THYROID_PLANS = {
+    "N": "TSH in range",
+    "H": "TSH above range; adherence and dose reviewed, repeat TSH in 6-8 weeks",
+    "L": "TSH below range; dose to be reduced, repeat TSH in 6-8 weeks",
+}
+
+
+def condition_plans(
+    record: PatientRecord, day: date, recent: dict[str, Result] | None = None
+) -> list[str]:
+    """A plan line for each of the further conditions the record held on the day, naming the
+    medicines taken for it: "Reflux: symptoms controlled; continue pantoprazole.". `recent`
+    holds the added tests of the last year: with a TSH, the hypothyroidism line states it."""
+    taking = {m.drug_class: m.drug for m in record.taking(day)}
+    held = {c.concept for c in record.conditions if c.onset <= day}
+    out = []
+    for concept, opening in PLAN_LINES:
+        if concept not in held:
+            continue
+        tsh = (recent or {}).get("tsh")
+        if concept == "hypothyroidism" and tsh is not None and "levothyroxine" in taking:
+            opening = f"Hypothyroidism: {THYROID_PLANS[tsh.flag]}"
+        elif concept == "hypothyroidism" and tsh is not None:
+            # Not treated: the line says what the TSH is, and never "euthyroid" beside a
+            # TSH above its interval.
+            out.append(
+                "Hypothyroidism: TSH in range without levothyroxine; repeat TSH in 12 months."
+                if tsh.flag == "N"
+                else "Hypothyroidism: TSH out of range and not on levothyroxine; repeat with "
+                "free T4 in 6-8 weeks and discuss treatment."
+            )
+            continue
+        drugs = [taking[c] for c in PLAN_MEDICINES[concept] if c in taking]
+        unique = list(dict.fromkeys(drugs))
+        ending = f"continue {', '.join(unique)}" if unique else "no regular medicine for it"
+        out.append(f"{opening}; {ending}.")
+    return out
+
+
+def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) -> list[str]:
+    """What a review says of an added test outside its interval. Illustrative wording, not
+    guidance. A man, or a woman of 50 or more, with a low ferritin is referred to look for
+    a source of bleeding (Pasricha et al., Med J Aust 2010;193:525-32,
+    doi:10.5694/j.1326-5377.2010.tb04038.x)."""
+    out = []
+    person = record.person
+    held = {c.concept for c in record.conditions if c.onset <= day}
+
+    def flagged(analyte: str, flag: str) -> bool:
+        return analyte in recent and recent[analyte].flag == flag
+
+    if flagged("tsh", "H") and "hypothyroidism" not in held:
+        out.append(
+            "TSH above range, no thyroid disease recorded: repeat with free T4 in 6-8 weeks."
+        )
+    if flagged("tsh", "L") and "hypothyroidism" not in held:
+        out.append(
+            "TSH below range, no thyroid disease recorded: repeat with free T4 and free T3 "
+            "in 6 weeks."
+        )
+    if flagged("ferritin", "L"):
+        if person.sex == "male" or person.age_on(day) >= 50:
+            out.append(
+                "Ferritin low: iron deficiency; oral iron advised, referral for gastroscopy "
+                "and colonoscopy discussed."
+            )
+        else:
+            out.append("Ferritin low: iron deficiency; cause discussed, oral iron advised.")
+    if flagged("vitamin_d", "L"):
+        out.append("Vitamin D low: supplement advised.")
+    if flagged("b12", "L"):
+        out.append("Vitamin B12 low: replacement advised.")
+    if flagged("psa", "H"):
+        out.append(
+            "PSA above the range for age: repeat in 6 weeks; urology referral if it stays raised."
+        )
+    return out
 
 
 def _day(d: date | datetime) -> str:
     return d.strftime("%d/%m/%Y")
+
+
+AKI_RECOVERY_WINDOW = 60
+"""Days after discharge from an acute kidney injury in which a result still shows it: an
+eGFR of those days does not stage chronic kidney disease or prompt a nephrology referral."""
+
+
+def recovering(record: PatientRecord, day: date) -> Admission | None:
+    """The acute kidney injury the patient is in or recovering from on `day`, if any."""
+    for a in record.admissions:
+        window = a.discharged + timedelta(days=AKI_RECOVERY_WINDOW)
+        if a.creatinine_factors is not None and a.admitted <= day <= window:
+            return a
+    return None
 
 
 @dataclass(frozen=True)
@@ -102,10 +229,19 @@ class Context:
     def ckd_stage(self) -> str | None:
         if self.record.has("haemodialysis"):
             return "G5D"
-        found = self.results().get("egfr")
-        if found is None:
+        # The latest eGFR that is not one of an acute kidney injury or its recovery.
+        usual = [
+            r
+            for e in self.record.episodes
+            if e.collected.date() <= self.day
+            and recovering(self.record, e.collected.date()) is None
+            for p in e.panels
+            for r in p.results
+            if r.analyte == "egfr"
+        ]
+        if not usual:
             return self.record.ckd_stage
-        r = found[0]
+        r = usual[-1]
         value = 91.0 if r.comparator else r.value
         for limit, stage in ((15, "G5"), (30, "G4"), (45, "G3b"), (60, "G3a")):
             if value < limit:
@@ -143,11 +279,32 @@ RESULT_LINES = (
 )
 
 
-def result_summary(results: dict[str, tuple[Result, Episode]]) -> tuple[list[str], dict[str, str]]:
-    """The results a note or letter quotes, in words, and the same as facts."""
+ADDED_LINES = (
+    ("tsh", "TSH", "mIU/L"),
+    ("ferritin", "ferritin", "ug/L"),
+    ("vitamin_d", "vitamin D", "nmol/L"),
+    ("b12", "B12", "pmol/L"),
+    ("psa", "PSA", "ug/L"),
+)
+"""The added tests a GP's note also quotes, where one was done in the year before it."""
+
+
+def result_summary(
+    results: dict[str, tuple[Result, Episode]], added_since: date | None = None
+) -> tuple[list[str], dict[str, str]]:
+    """The results a note or letter quotes, in words, and the same as facts. With
+    `added_since`, also the added tests ([requests] in cohort.toml) collected since that
+    day: a GP's review quotes them, a specialist's letter does not."""
     shown: list[str] = []
     facts: dict[str, str] = {}
-    for analyte, label, unit in RESULT_LINES:
+    lines: tuple[tuple[str, str, str], ...] = RESULT_LINES
+    if added_since is not None:
+        lines += tuple(
+            line
+            for line in ADDED_LINES
+            if line[0] in results and results[line[0]][1].collected.date() >= added_since
+        )
+    for analyte, label, unit in lines:
         if analyte == "hba1c":
             pct, ifcc = _value(results, "hba1c_ngsp"), _value(results, "hba1c_ifcc")
             if pct and ifcc:
@@ -190,7 +347,9 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     from synthetichealthdata.cohort.simulate import parameters
     from synthetichealthdata.cohort.visits import blood_pressure
 
-    hypertensive = record.has("hypertension")
+    hypertensive = any(
+        c.concept == "hypertension" and c.onset <= ctx.day for c in record.conditions
+    )
     # The reading follows the medicines taken on the day ([blood_pressure] in cohort.toml).
     systolic, diastolic = blood_pressure(record, ctx.day, rng, parameters()["blood_pressure"])
     pulse = round(rng.gauss(72, 9))
@@ -205,20 +364,43 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         else ("GPMP reviewed (MBS item 732)")
     )
     plan: list[str] = []
-    shown, facts_results = result_summary(results)
+    # The added tests of the last year: older ones are not this review's business.
+    since = ctx.day - timedelta(days=365)
+    shown, facts_results = result_summary(results, since)
+    recent = {a: r for a, (r, e) in results.items() if e.collected.date() >= since}
     stage = ctx.ckd_stage()
     first_egfr = ctx.first("egfr")
-    if stage and stage != "G5D":
+    injury = recovering(record, ctx.day)
+    if injury is not None and injury.discharged <= ctx.day:
+        # The latest results are those of a kidney that is recovering: say so, and say what
+        # is still withheld. The stage is left for a later review.
+        waiting = sorted(
+            m.drug
+            for m in record.medications
+            if m.reason_stopped == WITHHELD
+            and m.stopped == injury.admitted
+            and (injury.restarted is None or ctx.day < injury.restarted)
+        )
+        plan.append(
+            f"Acute kidney injury, discharged {_day(injury.discharged)}: kidney function "
+            "recovering; repeat EUC in 2 weeks"
+            + (f"; {', '.join(waiting)} still withheld." if waiting else ".")
+        )
+    elif stage and stage != "G5D":
         trend = ""
         if first_egfr and "egfr" in results and not first_egfr[0].comparator:
             trend = f" (was {first_egfr[0].value:g} on {_day(first_egfr[1].collected)})"
+        # A patient who takes an NSAID is told so: the note must not advise against a
+        # medicine it lists without a word.
+        nsaid = next((m.drug for m in record.taking(ctx.day) if m.drug_class == "nsaid"), None)
+        nsaids = f"on {nsaid}: NSAID use to be reviewed" if nsaid else "avoid NSAIDs"
         if record.has("ckd"):
-            plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; avoid NSAIDs.")
+            plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; {nsaids}.")
         else:
             # One eGFR below 60 is not yet CKD: it has to persist for three months.
             plan.append(
                 f"eGFR {results['egfr'][0].value:g}{trend}, no CKD recorded: repeat EUC with "
-                "uACR to confirm, CKD if it persists beyond 3 months; avoid NSAIDs."
+                f"uACR to confirm, CKD if it persists beyond 3 months; {nsaids}."
             )
     if record.has("type_2_diabetes") and "hba1c_ifcc" in results:
         hba1c = results["hba1c_ifcc"][0].value
@@ -240,6 +422,20 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
                 else "BP above target; home BP readings requested."
             )
         )
+    # An NSAID with an anticoagulant or heart failure is said to need review, as it is with
+    # reduced kidney function above.
+    taken = {m.drug_class: m.drug for m in record.taking(ctx.day)}
+    reviewed = any("NSAID use to be reviewed" in line for line in plan)
+    if "nsaid" in taken and not reviewed:
+        failing = any(
+            c.concept == "heart_failure" and c.onset <= ctx.day for c in record.conditions
+        )
+        beside = "an anticoagulant" if "anticoagulant" in taken else None
+        beside = beside or ("heart failure" if failing else None)
+        if beside:
+            plan.append(f"On {taken['nsaid']} with {beside}: NSAID use to be reviewed.")
+    plan.extend(condition_plans(record, ctx.day, recent))
+    plan.extend(result_plans(record, ctx.day, recent))
     if chronic:
         plan.append(plan_item + "; review in 3 months.")
     else:
@@ -562,7 +758,11 @@ def _nephrology_letter(
 
 
 def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+    """The first collection with the analyte below the limit, leaving out those of an acute
+    kidney injury and its recovery, when a low eGFR is not chronic kidney disease."""
     for e in record.episodes:
+        if recovering(record, e.collected.date()) is not None:
+            continue
         for p in e.panels:
             for r in p.results:
                 if r.analyte == analyte and not r.comparator and r.value < limit:

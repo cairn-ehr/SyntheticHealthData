@@ -20,7 +20,7 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 
 | File | Contents |
 |---|---|
-| `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, oldest first, as a laboratory would send them (see below). |
+| `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
 | `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents). |
@@ -87,7 +87,9 @@ messages of appendix 6). Section and conformance point numbers are the standard'
 | Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
 
 Still to check: ReportTriage's survey against a cohort from this version, in both profiles.
-This session could not read ReportTriage.
+No session that changed the generator since could read ReportTriage, and the further
+conditions of issue 27 changed who the patients are (fewer results for each: about four
+collections a patient over three years, where there were five or six).
 
 ### `context.jsonl`
 
@@ -100,13 +102,13 @@ Each line records what the health record knows about a patient, in addition to t
 medicine a drugref moiety (`coding`, with `system` and `code`). A chosen share of rows is
 left without its code, because "not yet coded" is a state a consumer must handle; such a row
 has `"coding": null` and keeps its label, concept keys and PBS item, which say what it is.
-On 300 patients (seed 1), 418 of 442 medicines and 328 of 381 conditions are coded.
+On 300 patients (seed 1), 466 of 516 medicines and 423 of 514 conditions are coded.
 
 | What | How it is coded | Left uncoded | Evidence |
 |---|---|---|---|
-| Medicine | The drugref moiety of the substance: a UUIDv5 of its FDA UNII, derived as drugref mints it (`identifiers.drugref_moiety`). `[unii]` in `cohort.toml` gives each drug's UNII. | 5% of medicines (`[coding] uncoded_medicines`), and every fixed-dose combination of two substances. | UNIIs read from FDA's GSRS on 2026-11-28, each the record that carries the WHO INN, which is drugref's rule for a moiety: a salt or ester is coded as its base, a prodrug as itself. A test holds the derivation to the two ids ReportTriage's seed has (warfarin, digoxin). The 5% is a knob: Australian prescribing software picks from a drug database, and no figure for typed or imported medicines was found. |
-| Fixed-dose combination | Not coded: sacubitril with valsartan, and insulin degludec with insulin aspart. | Always. | Cairn's coding carries one moiety (its ADR-0059), and a combination has two. Premixed insulin aspart with its protamine form is one substance, and is coded. |
-| Condition | The ICD-11 Foundation entity in `[conditions]`. Hypertension is 761947693 (BA00 Essential hypertension), dyslipidaemia 1191191920 (the block 5C80–5C8Z). | Type 2 diabetes 3%, chronic kidney disease, kidney failure and dialysis 23%, the others 15% (`[coding.uncoded_conditions]`). | Entities read from WHO's ICD-11 API on 2026-11-28: WHO indexes "hypertension NOS" to BA00 and "dyslipidaemia NOS" to that block. In 84 Victorian general practices in 2021–22 the diagnosis was free text for 2.6% of patients with type 2 diabetes and 22.6% with CKD (Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w, Table 1). The study did not cover the other four conditions; 15% is a judgement between its two figures. |
+| Medicine | The drugref moiety of the substance: a UUIDv5 of its FDA UNII, derived as drugref mints it (`identifiers.drugref_moiety`). `[unii]` in `cohort.toml` gives each drug's UNII. | 5% of medicines (`[coding] uncoded_medicines`), and every fixed-dose combination of two substances. | UNIIs read from FDA's GSRS on 2026-11-28 and 29, each the record that bears the drug's name: a salt or ester is coded as its base, a prodrug as itself. Most carry a WHO INN. Eleven do not (aspirin, levothyroxine, glyceryl trinitrate, tiotropium, morphine, codeine and others, marked in `[unii]`): drugref admits them since its gate was widened to a chemical with an INN, a USAN or an RxNorm concept (drugref's issue 26), and each has an RxNorm concept in GSRS. A test holds the derivation to the two ids ReportTriage's seed has (warfarin, digoxin). The 5% is a knob: Australian prescribing software picks from a drug database, and no figure for typed or imported medicines was found. |
+| Fixed-dose combination | Not coded: sacubitril with valsartan, insulin degludec with insulin aspart, every combination inhaler, paracetamol with codeine, and oxycodone with naloxone. | Always. | Cairn's coding carries one moiety (its ADR-0059), and a combination has two or three. Premixed insulin aspart with its protamine form is one substance, and is coded. |
+| Condition | The ICD-11 Foundation entity in `[conditions]`. Hypertension is 761947693 (BA00 Essential hypertension), dyslipidaemia 1191191920 (the block 5C80–5C8Z). Chronic low back pain is 1815305992 (ME84.2 Low back pain), depression and anxiety the blocks 6A70–6A7Z and 6B00–6B0Z, ischaemic heart disease the block BA40–BA6Z. | Type 2 diabetes 3%, chronic kidney disease, kidney failure and dialysis 23%, asthma 37%, COPD 19%, the others 15% (`[coding.uncoded_conditions]`). | Entities read from WHO's ICD-11 API on 2026-11-28 and 29: WHO indexes "hypertension NOS" to BA00 and "dyslipidaemia NOS" to that block. In 84 Victorian general practices in 2021–22 the diagnosis was free text for 2.6% of patients with type 2 diabetes, 22.6% with CKD, 36.7% with asthma and 18.8% with COPD (Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w, Table 1). The study did not cover the other conditions; 15% is a judgement between its figures. |
 
 Set a share to 0 for a fully coded cohort.
 
@@ -134,10 +136,15 @@ list of what differs (`differences`), so a matcher or a resolver can be scored.
 | Typing errors | Substitution 55%, deletion 17%, insertion 13%, transposition 5%, two errors 10% | The Febrl data generator's defaults. |
 | No Medicare number; no IHI at the practice | 3%; 15% | 4.8% of residents hold temporary visas that generally carry no entitlement (ABS, June 2025); the IHI share is a knob. |
 | Date of birth known to the year only, or a default day | 0.2%; 0.4% (1 January, 1 July or 30 June) | The defaults are the national convention (AIHW METeOR 287007). Frequencies are knobs. `birth_precision` says which. |
+| A patient who arrives at hospital unidentified | One admission in ten: a registration of kind `unidentified`, held by the hospital under UNKNOWN, UNKNOWN MALE or UNKNOWN FEMALE and its own number, with a guessed year of birth (out by up to 7 years) and nothing else. It runs from the day of admission (`valid_from`) to the day the patient was identified (`valid_to`), that day or one of the next two | A knob, and far more than happens: no figure was looked for, and how a hospital writes the placeholder varies. |
 
-Not done: a patient who is unidentified and identified later; a name in a different order;
-single-name people; identity noise in imaging reports and letters, which carry the
-practice's record.
+The discharge summary of such an admission says how the hospital first held the patient
+("registered as UNKNOWN, UNKNOWN MALE (hospital number …); identified on …, and the records
+were merged"), and its facts have `admission.arrived_as`. No message is sent under the
+placeholder: the hospital's own results are not in the feed.
+
+Not done: a name in a different order; single-name people; identity noise in imaging
+reports, histology, cultures and letters, which carry the practice's record.
 
 ### `cohort.sqlite`
 
@@ -149,7 +156,9 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `4`. Format 2 added the manifest's
+- `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
+  `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
+  `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
@@ -171,8 +180,8 @@ codes only. There are no priority bands.
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
 | `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
-| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory` or `duplicate`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `differences` (JSON list) |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given`, `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate` or `unidentified`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given`, `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
@@ -181,9 +190,9 @@ codes only. There are no priority bands.
 | `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
-| `document` | a note, letter or imaging report | `id`, `patient_id`, `kind`, `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
+| `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
-| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -197,8 +206,11 @@ to test that a reader got the meaning out of the message.
 - `feed`: the messages in order.
 - `collection_condition`, `collection_medication`: for each collection, the conditions and
   medicines the record held on the day it was collected.
-- `incidental_finding`: the documents that carry an actionable finding, with it as JSON.
-- `imaging_finding`: one row per planted finding, actionable or decoy: `document_id`,
+- `incidental_finding`: the documents that carry an actionable finding, with it as JSON. A
+  urine culture that grew an organism is one of them, though its finding is the answer to
+  the request and not incidental.
+- `imaging_finding`: one row per planted finding, actionable or decoy, in imaging and in
+  narrative pathology reports: `document_id`,
   `patient_id`, `title`, `written`, `key`, `finding`, `actionable` (1 or 0), `placement`
   (`conclusion` or `findings_only`), and `details` (the whole fact as JSON).
 - `gp`: the GPs, with provider numbers and their number of patients.
@@ -237,17 +249,40 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
 | Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
+| Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
+| Knee X-ray | Once in the history for 40% of patients with osteoarthritis | Joint space, osteophytes, effusion, bones. May carry a planted finding. |
+| CT lumbar spine | Once in the history for a quarter of patients with chronic back pain | Alignment, discs, canal, bones, retroperitoneum. May carry a planted finding. |
+| Skin histology | A few days after an excision: 1% of patients a year at 18–44, rising to 8% at 75 and over | Specimen, clinical notes, macroscopic and microscopic description, diagnosis. The usual report is a basal or squamous cell carcinoma completely excised, a naevus or a seborrhoeic keratosis. May carry a planted finding. |
+| Urine microscopy and culture | Two or three days after collection: 12–18% of women and 3–10% of men a year | Microscopy, culture, and for an organism what it is susceptible and resistant to. |
+
+The last five were added for issue 27 (`cohort/reports.py`, `[reports]` in `cohort.toml`).
+How often each is done is a knob for test data: the imaging rates lean on BEACH (imaging at
+25 per 100 knee osteoarthritis problems, 13% of back-complaint contacts, chest X-ray the
+commonest single test) and the culture rate on BEACH order rates; the excision rate was not
+looked up. Histology and culture reports have the kind `pathology_report`, come from the
+patient's laboratory, and are text, as an imaging report is: an organism and its
+susceptibilities are in the text and the facts, not in coded OBX segments.
 
 **Planted findings: the harder triage cases.** Imaging reports carry findings unrelated to
 why the study was asked for, drawn from `synthetichealthdata/data/imaging_findings.toml`,
 which is for clinical review like the other tables:
 
-| Kind | Renal ultrasound | Echocardiogram |
+| Study | Actionable | Decoy |
 |---|---|---|
-| Actionable | solid renal lesion (CT recommended), abdominal aortic aneurysm 5.0–6.4 cm, moderate hydronephrosis | apical LV thrombus (only with reduced LVEF), severe aortic stenosis |
-| Decoy | simple cyst (Bosniak I), small stable angiomyolipoma, "no sonographic evidence of malignancy" | trivial pericardial effusion, "no intracardiac thrombus", aortic sclerosis without stenosis |
+| Renal ultrasound | solid renal lesion (CT recommended), abdominal aortic aneurysm 5.0–6.4 cm, moderate hydronephrosis | simple cyst (Bosniak I), small stable angiomyolipoma, "no sonographic evidence of malignancy" |
+| Echocardiogram | apical LV thrombus (only with reduced LVEF), severe aortic stenosis | trivial pericardial effusion, "no intracardiac thrombus", aortic sclerosis without stenosis |
+| Chest X-ray | pulmonary nodule, bulky hilum, consolidation not resolved six weeks after pneumonia (CT recommended for each) | calcified granuloma, old healed rib fractures, "no pulmonary mass or suspicious lesion" |
+| Knee X-ray | aggressive-appearing lucent lesion of the distal femur, subchondral insufficiency fracture | chondrocalcinosis, enchondroma |
+| CT lumbar spine | abdominal aortic aneurysm, indeterminate sclerotic vertebral lesion, partly imaged solid renal mass | vertebral haemangioma, Schmorl's nodes, "no destructive bone lesion ... to suggest malignancy" |
+| Skin histology | invasive melanoma where a benign lesion or a carcinoma was expected (wide local excision recommended); carcinoma at the excision margin (re-excision recommended) | mildly dysplastic naevus with "no melanoma", "no evidence of dysplasia or malignancy" |
+| Urine culture | *Escherichia coli* (one in four resistant to trimethoprim), *Klebsiella pneumoniae*, *Enterococcus faecalis*, and an ESBL-producing *E. coli* susceptible only to nitrofurantoin | mixed growth suggesting contamination |
 
-- About 10% of renal ultrasounds and 8% of echocardiograms carry an actionable finding.
+- About 10% of renal ultrasounds and skin histology reports, 8% of echocardiograms, chest
+  X-rays and CTs of the lumbar spine and 4% of knee X-rays carry an actionable finding. A
+  third of urine cultures grow an organism (`[reports.urine_culture]` in `cohort.toml`:
+  illustrative, Australian resistance rates were not looked up).
+- A finding that replaces the line a conclusion rests on is never buried (`buried = false`):
+  a melanoma is always in the diagnosis, and unresolved consolidation in the conclusion.
 - About 40% of those are **buried**: stated in the findings only, under a routine
   conclusion. This is the report where the line that matters is easy to miss. A finding that
   replaces a base line also takes that line's conclusion out (buried hydronephrosis leaves no
@@ -262,23 +297,50 @@ text keeps), `actionable`, `decoy`, `placement` (`conclusion` or `findings_only`
 values drawn (`side`, `pole`, sizes and measurements). `incidental` is the actionable one,
 or null. Neither says what band a report should have.
 
-Imaging reports are also written to `feed.hl7` as ORU^R01, with OBR-24 `RUS` or `CUS` and the
-text in FT segments. ReportTriage reads them as imaging reports, with their narrative.
+Imaging reports are also written to `feed.hl7` as ORU^R01, with the text in FT segments and
+OBR-24 naming the diagnostic service section (HL7 table 0074): `RUS` and `CUS` for the two
+ultrasounds, `RAD` for plain films and `CT`. ReportTriage read the first two as imaging
+reports, with their narrative. Histology and urine cultures are sent the same way with
+`SP` and `MB`, from the laboratory; whether ReportTriage reads those sections has not been
+checked.
 **Discharge summaries.** A patient has at most one hospital admission in the history, drawn
 at illustrative yearly rates from `[admissions]` in `cohort.toml`:
 
 | Admission | Who | What changes in the record |
 |---|---|---|
 | Acute decompensated heart failure (Cardiology) | heart failure | the first missing of a loop diuretic, an SGLT2 inhibitor (eGFR 20 or above) and an MRA (eGFR 30 or above) starts at discharge |
-| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin, SGLT2 inhibitor and sulfonylurea are withheld from admission, and never restarted in the record |
+| Acute kidney injury from gastroenteritis (General Medicine) | CKD not on dialysis, or 65 and over on an ACE inhibitor or ARB or a diuretic | ACE inhibitor or ARB, diuretics, MRA, metformin, SGLT2 inhibitor and sulfonylurea are withheld from admission; the GP restarts them 3 to 8 weeks after discharge for 70% of patients, and never for the rest |
 | Community-acquired pneumonia (General Medicine) | 65 and over | none; a short antibiotic course is listed on discharge |
 
 The medicine changes are in the record, so later results, notes and letters follow them:
 the GP's results after an AKI are those of a patient off their ACE inhibitor, and the
 summary's "NEW" medicine is in every later medicine list. The GP collects electrolytes 5 to
 10 days after discharge ("after hospital discharge"). The summary's own hospital results
-(NT-proBNP, admission and discharge creatinine, CRP) are in its text and facts only, not in
-the feed.
+(NT-proBNP, weights, admission and discharge creatinine, potassium, CRP, white cell count,
+CURB-65) are in its text and facts, and are observations of the record that carry the
+summary's id (`hospital_creatinine`, `nt_probnp`, `weight` and so on). They are not in the
+feed.
+
+**An acute kidney injury runs its course in the GP's results** (issue 27). The admission
+holds how high the creatinine went and where it was at discharge (2 to 3 times and 1.2 to
+1.5 times the patient's usual level: `[admissions.acute_kidney_injury]`), the summary states
+those figures, and the GP's results start from the second: about half of the excess is left
+at the check a week after discharge, and almost none after a month (a time constant of 10
+days, illustrative). eGFR and urea move with it. Recovery is always complete: no injury
+leaves lasting loss. While it resolves:
+- the progress note says "kidney function recovering" and names what is still withheld,
+  where it would otherwise stage chronic kidney disease on the latest eGFR;
+- a low eGFR does not stage chronic kidney disease or prompt the nephrology letter, for 60
+  days after discharge.
+
+A withheld medicine that is restarted is a new entry in the record with the same drug,
+strength, directions and coding; the withheld entry stays, stopped on the day of admission.
+Electrolytes are checked 7 to 14 days after an ACE inhibitor, ARB, MRA or diuretic restarts,
+as after any start. The restart is on a drawn day: it does not wait for a result. An NSAID
+is stopped for good (`reason_stopped` "stopped in hospital after acute kidney injury"), the
+summary says NSAIDs should be avoided, and a patient of 65 or over on one is among those who
+may be admitted. A medicine the record replaces after the admission (an ACE inhibitor
+changed for an ARB) is not restarted beside its replacement.
 
 The summary is written by a resident medical officer for the consultant, as in an Australian
 public hospital. Its **GP actions** (repeat EUC within a week; recommence the withheld
@@ -303,6 +365,29 @@ stay in `documents.jsonl` and `documents/`: they are written in the practice, no
 The letter follows the ADRM's simplified REF profile (appendix 8), level 2. What was decided
 on each point, and why, is in the table under `feed.hl7` above.
 
+**A GP acts on a specialist's advice** (issue 27). For 60% of an endocrinologist's letters
+that advise a medicine, and 40% of a nephrologist's, the GP starts it two to six weeks
+later (`[advice]` in `cohort.toml`; knobs):
+- after the endocrinologist's letter, the first of a GLP-1 receptor agonist, an SGLT2
+  inhibitor and insulin that the patient does not take and may take (no GLP-1 receptor
+  agonist with a DPP-4 inhibitor, nothing below its eGFR limit);
+- after the nephrologist's, an SGLT2 inhibitor, where the letter suggested one.
+
+The medicine is in the record from that day, with a strength and directions, so the results
+after it follow it (HbA1c falls on a GLP-1 receptor agonist), and so do later notes and
+medicine lists. Everything before its first day is exactly as it would have been: these
+classes add no collection, so the history is drawn again from the same streams and only
+what comes after differs. A test holds that, for the letter itself and every earlier
+result. The medicines started this way are part of the 2025 treatment shares, which the
+probabilities in `[treatment]` were refitted to reach with them, and the untreated HbA1c
+retuned. A class the patient stopped before is not tried again on advice.
+
+This reaches many patients, because the letters do: a third of diabetic patients have an
+endocrinologist's letter in a three-year history (every patient whose HbA1c passes 64
+mmol/mol is referred, which is more than happens), so about a quarter of diabetic patients
+have a medicine started on advice, and one patient in eleven with chronic kidney disease an
+SGLT2 inhibitor. For review: lower `followed`, or refer fewer patients.
+
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
 checking a rewrite. The clinical wording is conservative and illustrative; it is test
@@ -317,9 +402,14 @@ document records which happened. Codes never pass through the model.
 
 - **Who they are.** The cohort is the adults on a practice's books, each once. Age and sex
   follow the people who saw a GP in 2025 (`[population]` in `cohort.toml`): 42% aged 18–44,
-  32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and 53–59% women depending on age. The
-  chronic share then makes the cohort older and less female, which is intended: about 14%,
-  34%, 24%, 20% and 7%, and 52% women (seeds 3 and 5, 5,000 patients).
+  32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and 53–59% women depending on age.
+  Most patients are then drawn until they have one of the sixteen conditions, which makes
+  the cohort somewhat older and a little more female: about 29%, 35%, 18%, 14% and 5%, and
+  55–56% women (seeds 3 and 5, 5,000 patients). Before the further conditions were added
+  (issue 27) the conditions were six, all cardiometabolic or renal, and the same step made
+  the cohort much older and less female (14% aged 18–44, 52% women). BEACH 2015–16 found
+  56.6% of encounters were with women, and 34.7%, 30.7%, 16.6% and 18.1% with people aged
+  15–44, 45–64, 65–74 and 75 and over.
 - **Practices and GPs.** A cohort is taken to be the adult patients of its practices, so
   their number follows from its size: one full-time GP for 620 adults, 0.73 of full time per
   GP, 5.9 GPs per practice. A cohort of 300 has one GP, 2,000 has four GPs in one practice,
@@ -358,12 +448,45 @@ document records which happened. Codes never pass through the model.
 | Yearly probability of death | 0.05% to 13.5% | ABS, *Life expectancy 2022–2024*, Table 9. |
 | Own suburb share, nearby suburbs | 60%, 6 | Knobs. No figure for practice catchments was looked for. |
 
-- **Conditions.** Each condition has a prevalence by age band, made more likely by related
-  conditions (CKD by diabetes and hypertension, heart failure by AF). Most of the cohort
-  has at least one chronic condition, like a practice's monitored patients: 80% by default
-  are drawn until they have one, and some of the rest have one by chance (about 88% in all).
-  Every condition's onset is before the history begins. CKD
+- **Conditions.** Sixteen: hypertension, type 2 diabetes, dyslipidaemia, chronic kidney
+  disease, atrial fibrillation and heart failure, and (since issue 27) ischaemic heart
+  disease, asthma, COPD, osteoarthritis, chronic low back pain, depression, anxiety,
+  gastro-oesophageal reflux disease, hypothyroidism and osteoporosis: the chronic problems
+  Australian GPs manage most often (BEACH 2015–16). Each has a prevalence by sex and age
+  band, made more likely by related conditions:
+
+  | Condition | More likely with | Evidence |
+  |---|---|---|
+  | CKD | diabetes ×2, hypertension ×1.5 | illustrative |
+  | Heart failure | AF ×2, hypertension ×1.3, diabetes ×1.3 | illustrative |
+  | Ischaemic heart disease | diabetes ×2, hypertension ×1.9, dyslipidaemia ×2, heart failure ×3 | Emerging Risk Factors Collaboration (*Lancet* 2010) and INTERHEART (*Lancet* 2004), both international; heart failure is a judgement |
+  | COPD | asthma ×5, ischaemic heart disease ×2.3 | ABS NHS 2022, Table 16.3; a third of general-practice patients with COPD had asthma recorded (PBS review of COPD medicines, 2017) |
+  | Depression | chronic back pain ×2.5, osteoarthritis ×2.3 | ABS NHS 2022, Table 16.3 (odds ratios 2.1 to 2.9 for any mental condition) |
+  | Anxiety | depression ×8 | ABS National Study of Mental Health and Wellbeing 2020–22, Table 8.3 (odds ratio about 12 by interview); set lower for recorded diagnoses, a judgement |
+  | Osteoporosis | osteoarthritis ×1.5 | ABS NHS 2022, Table 16.3 |
+
+  Most of the cohort has at least one condition, like the patients a practice sees: 80% by
+  default are drawn until they have one, and some of the rest have one by chance (about 92%
+  in all, 1.8 conditions each). CKD
   has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+
+  A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
+  back as the patient was an adult. Eleven conditions may then begin during the history
+  (`may_begin_in_history` in `cohort.toml`): hypertension, dyslipidaemia, asthma, COPD,
+  osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
+  osteoporosis. About 15% of them do in a three-year history (more than three years in
+  25, because the young have fewer adult years to spread an onset over). That fits hypertension:
+  AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2% of adults against
+  a quarter who have it, a mean duration of about 12 years. For the others no incidence was
+  looked up. Such a condition is in the record from its onset: the problem list of a
+  document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's
+  conditions in `collection_condition` all follow the date. Type 2 diabetes, chronic kidney
+  disease, atrial fibrillation, heart failure and ischaemic heart disease still predate the
+  history: their tests, staging and letters run from its first day, and nothing yet
+  describes the event a diagnosis begins with. The
+  concept keys of the further conditions and of their medicine classes are this project's
+  own: ReportTriage's terminology could not be read when they were added, and may not know
+  them.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -381,6 +504,29 @@ document records which happened. Codes never pass through the model.
   from the emergency department); how often is not known, so the share is a knob. In heart failure
   only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
   succinate, nebivolol), and not finerenone.
+- **Medicines of the further conditions.** Antidepressants (SSRIs, SNRIs and mirtazapine)
+  for depression and anxiety; a proton pump inhibitor for reflux; a salbutamol reliever, and
+  for maintenance one inhaler at most (a corticosteroid alone or with a long-acting beta
+  agonist in asthma; a long-acting antimuscarinic alone, with a beta agonist, or all three in
+  one inhaler in COPD); paracetamol, an NSAID, an opioid or pregabalin for osteoarthritis and
+  chronic back pain; a statin, an antiplatelet, a beta blocker, an ACE inhibitor or ARB, a
+  long-acting nitrate and glyceryl trinitrate for ischaemic heart disease; levothyroxine;
+  and denosumab, a bisphosphonate or zoledronic acid for osteoporosis. Three rules:
+  - An antiplatelet is not added to an anticoagulant (`[prescribing] not_together`), as in
+    atrial fibrillation with stable coronary disease. The year after a stent is not modelled.
+  - An NSAID is not drawn below an eGFR of 30. Above it nothing stops one, so NSAIDs with
+    CKD, an ACE inhibitor or a diuretic occur, as they do; the progress note then says "NSAID
+    use to be reviewed" where it would otherwise say "avoid NSAIDs".
+  - Asthma is never treated with a long-acting bronchodilator and no corticosteroid, and
+    asthma with COPD is treated as its own group (`[treatment_groups]`).
+
+  Only prescribed medicines are in the record: paracetamol, ibuprofen, aspirin and salbutamol
+  bought without a prescription are not, and nor are the proton pump inhibitors taken without
+  recorded reflux (about a third of them: Miller et al., *Aust Fam Physician* 2015). A strength
+  is drawn by its share of prescriptions, not by what it is for: the higher strength of a
+  triple inhaler, which is for asthma, can be drawn in COPD.
+  Antidepressants lower sodium a little and NSAIDs raise creatinine a little
+  (`[effects]`, illustrative).
 - **Dose.** Each medicine has a strength and directions in the record (`strength`,
   `directions`, and `form` as the PBS item words it), and a note's medicine line is those
   joined: "perindopril 5 mg daily". The strength is drawn from the drug's PBS prescription
@@ -391,7 +537,11 @@ document records which happened. Codes never pass through the model.
   in `cohort.toml` (daily unless the drug says otherwise; an extended-release form is
   written "XR"). An injected medicine has no strength, because its PBS item gives the
   content of a pen. A combination's strengths are rounded as it is prescribed (sacubitril
-  with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg). A dose is not adjusted
+  with valsartan 49 mg/51 mg for the PBS item's 48.6 mg and 51.4 mg), and are written in the
+  order of its name ("paracetamol + codeine 500 mg/30 mg"). A patch has no strength either:
+  its PBS item gives what it contains, not a rate. Where a drug's forms are taken
+  differently the directions follow the form (`[dosing.forms]`: modified-release
+  paracetamol three times a day, a glyceryl trinitrate patch daily). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
 - **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
@@ -401,6 +551,29 @@ document records which happened. Codes never pass through the model.
   `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of pairs
   are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one
   practice is not known, so both shares are knobs.
+- **Gender.** `sex` is the sex the record holds and messages carry, and what a reference
+  interval follows. `gender` is the person's gender: for most the same, and for 0.5% to 1.8%
+  by age not (trans men, trans women and non-binary people in the shares of ABS, *Estimates
+  and characteristics of LGBTI+ populations in Australia* 2022, an experimental estimate).
+  Most of them go by a name of their gender (`preferred_name`); the given name is the one
+  the record was made with. Gender is in the record only: PID-8 of a message is `sex`.
+  Variations of sex characteristics and pronouns are not drawn.
+- **The name a person goes by.** `preferred_name` is set where it is not the given name:
+  the usual short form for 60% of people whose given name has one in the list (William as
+  Bill), and the middle name for 8% of people who have one. Knobs: a third of the inpatients
+  of one Victorian hospital preferred a name other than their legal first name (Parsons et
+  al., *BMJ Open* 2016), and no population figure exists. The list of short forms is short,
+  so only a few per cent of a cohort have a preferred name. Letters and messages use the
+  given name.
+- **Next of kin.** Four records in five have one (a knob): the family and given name and
+  what they are to the patient. A partner is named by nine in ten of people who live with
+  one, by sex and age as the 2021 Census found (three quarters of men aged 45 to 84; a fifth
+  of women of 85 and over); otherwise a parent, a child, a sibling, another relative or a
+  friend, by age. Whom people name is not measured anywhere: that part is a judgement. A
+  twin or same-name relative drawn with the cohort is always the next of kin, with their
+  patient number. No telephone number is drawn: the numbers the regulator reserves for
+  fiction could not be confirmed (its site could not be reached), and any other number
+  could be a real person's.
 - **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
   and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
 - **Visits.** Each routine collection is requested at a visit to the GP up to a week
@@ -415,19 +588,24 @@ document records which happened. Codes never pass through the model.
   progress note states the reading of its own visit. Tuned so that 54% of treated patients
   read below 140/90, as in May Measurement Month Australia 2017 to 2021 (53.2% to 54.7%;
   Carnagarin et al.) and MedicineInsight 2017 (54.9% of diagnosed hypertension; Roseleur et
-  al., *J Hypertens* 2021): the cohort gives 54–56%, with a mean of 135/81 on treatment
+  al., *J Hypertens* 2021): the cohort gives 54–56%, with a mean of 135/80 on treatment
   (135.1/85.9 in May Measurement Month 2019). A test holds it. Nearly every patient with
   hypertension has a reading in the last year, where MedicineInsight found 85.3%: the
   cohort's records are more complete than real ones there.
 - **Heart failure** is of reduced or preserved ejection fraction (`heart_failure_type`),
   half each, with an ejection fraction of 25–40% or 52–62% that the echocardiogram reports
   and the record holds as an observation. Sacubitril with valsartan is drawn only with a
-  reduced ejection fraction, as the PBS restricts it. Other heart failure medicines do not
-  yet depend on the type. The half-and-half split is a round figure, for review.
+  reduced ejection fraction, as the PBS restricts it. A beta blocker and an MRA are commoner
+  where it is reduced (65% and 38%) than where it is preserved (35% and 12%): judgements,
+  set so that the two types average the shares for heart failure as a whole, because no
+  Australian share by type was found. ACE inhibitors and ARBs, loop diuretics and SGLT2
+  inhibitors do not depend on the type. The half-and-half split is a round figure, for
+  review.
 - **Past medicines.** A record also holds medicines that were stopped or replaced, each with
   `stopped` and, where the record says, `reason_stopped` (`[past_medicines]` in
-  `cohort.toml`). On 5,000 patients (seed 5) there are about 870, three in ten with no
-  reason recorded:
+  `cohort.toml`). On 5,000 patients (seed 5) there are about 570, a third with no
+  reason recorded. None is yet a medicine of the further conditions (no antidepressant
+  changed for another, no NSAID stopped for dyspepsia):
 
   | What | Share | Evidence |
   |---|---|---|
@@ -444,7 +622,7 @@ document records which happened. Codes never pass through the model.
   so every reason is a judgement.
 - **Allergies and adverse reactions.** Each patient has an `allergy_status`: `recorded`
   (there are entries), `none_known`, or `not_asked` (5%; the RACGP Standards ask for at
-  least 90% recorded). On 5,000 patients (seed 5), 24% have an entry, 1.5 each, and 8.6% have
+  least 90% recorded). On 5,000 patients (seed 5), 21% have an entry, 1.5 each, and 8.2% have
   one for a penicillin. An entry has the substance as written, its `category` (drug, food,
   other), its group (`penicillins`, `opioids`…), `kind` (allergy or adverse effect, as
   recorded: a record often calls an intolerance an allergy), the `reaction` (null where the
@@ -468,14 +646,19 @@ document records which happened. Codes never pass through the model.
   The hospital's antibiotic for pneumonia respects it: doxycycline, not amoxicillin, for a
   patient with a penicillin entry.
 
-  Morphine, codeine and aspirin entries are uncoded: FDA's substance register gives them no
-  WHO INN, and they are not on drugref's list of older drugs admitted without one, so whether
-  drugref has a moiety for them was not established.
+  An entry is not drawn against what the record says the patient takes: no opioid entry for
+  a patient with an opioid, no NSAID or aspirin entry for a patient with an NSAID or aspirin
+  (`not_with_classes`, `not_with_drugs`). Morphine, codeine and aspirin entries are coded
+  since 2026-11-29: FDA's register gives them no WHO INN, but drugref now admits a chemical
+  with an RxNorm concept (its issue 26).
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
   a fixed-date national public holiday.
 - **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
   ALT, AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c
-  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR.
+  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR. Six more are added to
+  a routine collection now and then (see Added tests): thyroid function (TSH, with free T4
+  where there is thyroid disease or the TSH is outside its interval), iron studies
+  (ferritin, iron, transferrin, transferrin saturation), vitamin D, vitamin B12, CRP and PSA.
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
     inverting CKD-EPI 2009 without its race coefficient, the equation Australian
@@ -522,14 +705,14 @@ document records which happened. Codes never pass through the model.
     that the share of diabetic patients meeting each RACGP goal on their latest result matches
     ABS NHMS 2022–24 for adults with known diabetes:
 
-    | Goal | NHMS 2022–24 | Cohort (seed 3, 1,500 patients) |
+    | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 811 with diabetes) |
     |---|---|---|
-    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.2% |
-    | Total cholesterol < 4.0 mmol/L | 48.3% | 51.6% |
-    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 50.8% |
-    | HDL ≥ 1.0 mmol/L | 80.6% | 78.7% |
-    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 59.1% |
-    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.2% |
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.0% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 47.2% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 47.0% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 81.9% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
+    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.1% |
 
     LDL cannot match as well: with the HDL and triglycerides above, a total cholesterol under
     4.0 needs a Friedewald LDL under about 1.8, so the two NHMS figures cannot both hold in
@@ -543,6 +726,36 @@ document records which happened. Codes never pass through the model.
   - Albumin falls a little in CKD G4–G5.
   - A medicine's effect builds over its first fortnight, and every test adds its own
     variation.
+- **Added tests.** In each year of the history a patient may have each of six tests with
+  that year's first routine collection (`[requests]` in `cohort.toml`). No collection is
+  added for them, and they are drawn from streams of their own, so a collection's other
+  results are what they would be without them. On 6,000 patients (seed 5):
+
+  | Test | Tested in a year | Outside the interval | Evidence |
+  |---|---|---|---|
+  | Thyroid function | 34% of women, 20% of men; everyone on levothyroxine | TSH: 24% on levothyroxine (22% above, 3% below); 7% of the rest above | 7.8 million Medicare thyroid tests in 2016–17; a quarter of people on thyroxine had an abnormal TSH (Empson et al., *Intern Med J* 2007); subclinical hypothyroidism in 5% (Walsh et al., *Med J Aust* 2016) |
+  | Iron studies | 20% of women, 12% of men | ferritin below 30 ug/L in 23% of women under 50 and 1–3% of others; above its limit in about 12% | 6.7 million requests in 2017–18. The low-ferritin share is illustrative: no Australian adult figure was read |
+  | Vitamin D | 21% of women, 11% of men; half of patients with osteoporosis | 23% below 50 nmol/L | 159 tests per 1,000 people in 2019, women 214 and men 105 (Gordon et al., *Med J Aust* 2020); 23% of adults deficient (ABS, *Australian Health Survey: Biomedical Results for Nutrients* 2011–12) |
+  | Vitamin B12 | 8%; 15% on metformin | 1% below 150 pmol/L; 5% on metformin | BEACH 2015–16 order rates; metformin lowered B12 by 19% (de Jager et al., *BMJ* 2010, a Dutch trial) |
+  | CRP | 6–8% | 10% above 5 mg/L | BEACH 2015–16 order rates; illustrative |
+  | PSA | 12% of men (18% at 45–74) | 7% above the limit for age | 48% of men aged 50–69 tested in five years (Kohar et al., *Cancer Epidemiol* 2023); limits and rise with age from Oesterling et al., *JAMA* 1993, a United States community |
+
+  The shares tested are approximations from test counts, not measured shares of people: no
+  Australian table gives those. None of these analytes has a harmonised reference interval:
+  the ones used are common among Australian laboratories (TSH 0.40–4.00 mIU/L, free T4 10–20
+  pmol/L, ferritin 30–200 ug/L in women and 30–300 in men, vitamin D 50 nmol/L or more, B12
+  150–700 pmol/L, CRP below 5 mg/L, PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and
+  70). The usual values behind them are illustrative (`physiology.draw_extras`).
+  - TSH on levothyroxine takes six weeks to settle from the untreated level, and is checked
+    at the first routine collection after that.
+  - Iron and transferrin follow ferritin: with ferritin below 30 the iron is low and the
+    transferrin high, and the saturation is calculated from the two, so the four results
+    agree. Haemoglobin does not yet follow iron stores.
+  - The progress note quotes the added tests of the year before it and acts on those
+    outside their interval: a TSH out of range on levothyroxine, a low ferritin (with
+    referral for gastroscopy and colonoscopy discussed for a man or a woman of 50 or more),
+    a low vitamin D or B12, a PSA above the range for age. A specialist's letter does not
+    quote them.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
   diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
@@ -567,9 +780,17 @@ Condition prevalence by sex and age band is calibrated from ABS data (CC BY 4.0)
 | Heart failure | National Health Survey 2022, Table 3 | self-reported |
 | CKD (G3a and worse) | National Health Measures Survey 2022–24, Table 3 | measured eGFR < 60 |
 | Atrial fibrillation | Ball et al., *Med J Aust* 2015;202:32–35, Box 1 (the ABS surveys do not cover AF) | modelled prevalence by sex at 55 and over; about 0.1% below 55 |
+| Ischaemic heart disease, asthma, COPD, osteoarthritis, osteoporosis | National Health Survey 2022, Table 3 | self-reported (ischaemic heart disease is angina, heart attack and other; osteoporosis includes osteopenia) |
+| Depression | National Health Survey 2022, Table 3, × 0.65 | "depression / feeling depressed" is 12.4% of people; diagnosed depression in general practice 8.0% (Harrison et al., *PLoS One* 2017, BEACH 2012–16) |
+| Anxiety | National Health Survey 2022, Table 3, × 0.34 | "anxiety disorders / feeling anxious, nervous or tense" is 17.1%; diagnosed anxiety 5.8% (same source) |
+| Chronic low back pain | National Health Survey 2022, Table 3, × 0.3 | "back problems (dorsopathies)" is 19.9% of adults; chronic back pain is recorded for 6.7% of adult general-practice patients (González-Chica et al., *BMC Musculoskelet Disord* 2018) and 4.1% of the population (Harrison 2017) |
+| Hypothyroidism | National Health Survey 2022, Table 3, × 0.8 | "disorders of thyroid gland" holds every thyroid disorder. 0.8 gives 4.6% of adults; 2.23 million levothyroxine prescriptions in 2025 put 4.7–5.5% on it (derived, assuming a pack lasts 200 days), and BEACH's 3.6% at 45–64 would give 0.5. The weakest of these |
+| Gastro-oesophageal reflux disease | Harrison 2017 (4.9% of the population) and BEACH 2015–16 (7.0% at 45–64), shaped by age and sex as people dispensed a proton pump inhibitor in 2015–16 (Daniels et al., *Ther Adv Gastroenterol* 2020) | derived: the survey does not ask about reflux, and no Australian table gives it by age and sex |
 
 Diagnosed conditions use self-report, which is what a GP record holds. CKD uses measured
-eGFR, because the cohort defines CKD by eGFR and self-report misses most of it.
+eGFR, because the cohort defines CKD by eGFR and self-report misses most of it. Where the
+survey's row is wider than what a GP records, it is multiplied by a `scale`, which
+`cohort_calibration.toml` states beside the figures.
 
 AF has no national count (AIHW). Ball et al. applied international, chiefly Rotterdam Study,
 age- and sex-specific rates to Australians aged 55 and over. Their five-year rates are folded
@@ -619,8 +840,9 @@ rate is divided by the mean of its multiplier. A test checks that the simulated 
 matches the calibration in every sex and age band.
 
 The cohort's `chronic_share` (80% by default) then draws mostly from people with at least one
-condition, as a practice's monitored patients are, so a cohort is deliberately richer in
-disease than the population.
+of the sixteen conditions, as the patients a practice sees are, so a cohort is deliberately
+richer in disease than the population: hypertension in 27% of it, osteoarthritis and asthma
+in 19% each, depression in 15% (seeds 3 and 5, 5,000 patients).
 
 **Which drug of a class** a patient takes follows PBS prescription shares for the latest
 complete financial year, from the PBS Date of Supply data (`shd-refdata fetch
@@ -631,7 +853,19 @@ drug also carries its most-supplied PBS item, which appears in `context.jsonl` a
 - ACE inhibitors and ARBs (plain only): perindopril 27%, telmisartan 18%, candesartan 18%,
   irbesartan 14%, ramipril 12%, olmesartan 7%, valsartan 3%;
 - statins: rosuvastatin 58%, atorvastatin 38%, simvastatin 4%;
-- anticoagulants: apixaban 57%, rivaroxaban 30%, warfarin 9%, dabigatran 4%.
+- anticoagulants: apixaban 57%, rivaroxaban 30%, warfarin 9%, dabigatran 4%;
+- antidepressants: escitalopram 22%, sertraline 21%, mirtazapine 12%, venlafaxine 12%,
+  fluoxetine 10%, desvenlafaxine 8%, duloxetine 7%, citalopram 5%, paroxetine 3%;
+- proton pump inhibitors: pantoprazole 50%, esomeprazole 34%, rabeprazole 10%, omeprazole 6%.
+
+Two classes are not drawn by prescriptions, because prescriptions mislead for them, and
+`cohort.toml` lists their weights (`shares = "listed"`): antiplatelets, because aspirin is
+mostly bought without a prescription (aspirin 77% and clopidogrel 23%, an estimate;
+ticagrelor is not drawn, because it is taken with aspirin for a year and not alone), and bone medicines, because denosumab is two prescriptions a year and a weekly
+tablet thirteen (by people in 2025: denosumab 82%, risedronate 9%, alendronate 5%,
+zoledronic acid 4%). Opioid shares are of prescriptions, so short courses weigh as much as
+regular use: immediate-release oxycodone (28%) and paracetamol with codeine (24%) are
+commoner than they are among people who take an opioid regularly. For review.
 
 PBS data is used under the project's assumed permission, so the cohort manifest carries a
 caution until that permission is confirmed in writing.
@@ -675,7 +909,7 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 
 | Condition | Class | 2025 | How it was reached |
 |---|---|---|---|
-| Type 2 diabetes | no glucose-lowering medicine | 16% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. |
+| Type 2 diabetes | no glucose-lowering medicine | 14% | ABS NHS 2022: 13.7% of people with diabetes took no action for it. BEACH 2015: 15.2%. It was 16% until some untreated patients began to be treated on an endocrinologist's advice. |
 | | metformin | 68% | 1.14 million people in the last quarter of 2023 (PBS DUSC, semaglutide analysis, June 2024), about 86% of those supplied a diabetes medicine; supply up 7% by 2025, as was the number treated. Of the 84% treated that is 72%; set lower because metformin is also supplied for other reasons. Kept by the maintainer (2026-11-28) until better statistics exist: metformin use in general practice is falling slightly as semaglutide prescribing rises, often outside the PBS indication. |
 | | sulfonylurea | 14% | 0.24 million people (same source); supply flat. |
 | | DPP-4 inhibitor | 23% | 0.37 million people; supply up 1%. |
@@ -695,10 +929,26 @@ was used. Every figure below is an estimate for clinical review, good to about 5
 | | beta blocker | 50% | Any rate or rhythm control fell from 72% to 60% over 2009 to 2018 while beta blockers rose (Bezabhe 2021). |
 | | digoxin | 10% | 29% in 2009 and 15% in 2018 (same source); prescriptions down a further 8% from 2021 to 2025. |
 | Heart failure | ACE inhibitor, ARB or sacubitril with valsartan | 70% | 40% on an ACE inhibitor and 32% on an ARB in general practice over 2013 to 2018 (SHAPE). Sacubitril with valsartan is a third of these: 21.7% of people on PBS heart failure medicines in April 2023, and supply up 35% since. |
-| | beta blocker | 50% | 34% on one indicated for heart failure (SHAPE) and 50% on any (BEACH 2015). |
+| | beta blocker | 50% | 34% on one indicated for heart failure (SHAPE) and 50% on any (BEACH 2015). By ejection fraction: 65% where reduced and 35% where preserved, a judgement. |
 | | loop diuretic | 60% | 57% (SHAPE); 70% on any diuretic (BEACH 2015). |
-| | mineralocorticoid antagonist | 25% | About 17% (SHAPE); supply of spironolactone and eplerenone up about 40% from 2021 to 2025. |
+| | mineralocorticoid antagonist | 25% | About 17% (SHAPE); supply of spironolactone and eplerenone up about 40% from 2021 to 2025. By ejection fraction: 38% where reduced and 12% where preserved, a judgement. |
 | | SGLT2 inhibitor | 40% | In June 2023, 12% of people on PBS heart failure medicines took one on the heart failure listing and 8% on another (PBS heart failure medicines utilisation report, May 2024); supply on the heart failure listing about tripled by 2025. |
+| Ischaemic heart disease | statin, beta blocker, ACE inhibitor or ARB | 78%, 50%, 65% | Assembled, with no single source: of 130,926 general-practice patients with coronary disease in 2014–18, 44% of women and 61% of men were prescribed three or more of the four classes (Lee et al., *Heart* 2019, abstract only); 12 months after a heart attack treated by stent, statins covered 79% of days, ACE inhibitors or ARBs 62% and beta blockers 53% (Livori et al., *Heart Lung Circ* 2024). The weakest of the further conditions. |
+| | antiplatelet | 72% | Three quarters (aspirin 92% at discharge after an acute coronary syndrome: Chow et al., *Heart Asia* 2019), less the patients who take an anticoagulant instead. An estimate. |
+| | long-acting nitrate; glyceryl trinitrate | 10%; 30% | Derived from 2025 PBS supply over about 636,000 adults reporting ischaemic heart disease: 65,000 patient-years of isosorbide mononitrate and 0.41 million prescriptions of glyceryl trinitrate. No Australian share was found. |
+| Asthma | reliever; corticosteroid with LABA; corticosteroid alone | 83%, 47%, 12% | 83.1% used a reliever in a year, 50.0% a combination inhaler and 16.1% a corticosteroid alone, some both (Reddel et al., *Med J Aust* 2026: 5,427 adults in 2021, corticosteroid use unchanged since 2012). |
+| COPD | no maintenance inhaler | 35% | 47.3% with COPD alone and 19.2% with asthma as well, in general practice in 2016 (PBS post-market review of COPD medicines, 2017). The cohort gives 43% and 20%. |
+| | triple; corticosteroid with LABA; LABA with LAMA; LAMA alone | 25%, 20%, 10%, 10% | Derived from 2025 PBS supply over about 648,000 adults reporting COPD: single-inhaler triple therapy 155,000 patient-years (up 61% since 2023), LAMA alone 87,000, LABA with LAMA 50,000. No patient-level Australian study later than 2016 was found. |
+| | reliever | 60% | A judgement: salbutamol was 27% of COPD prescriptions in the 2017 review. |
+| Depression | antidepressant | 60% | Between two anchors: 69.5% of patients aged 40 and over with current recorded depression were prescribed one in 2018 (Jahan et al., *BMC Prim Care* 2022, MedicineInsight), and 29.4% of people with any mental disorder in a year, by interview, were dispensed one (ABS National Study of Mental Health and Wellbeing 2020–22, Table 17). Set so that depression and anxiety together account for the 2.6 million patient-years of these antidepressants supplied in 2025. |
+| Anxiety | antidepressant | 51% | A third of patients with anxiety alone (derived as above), and more of the many who also have depression. |
+| Reflux | proton pump inhibitor | 80% | 83.1 per 100 reflux problems managed in 2012–14 (Miller et al., *Aust Fam Physician* 2015, BEACH). |
+| Osteoarthritis; chronic back pain | regular paracetamol | 25%; 16% | 24.1% of people with arthritis and 15.9% with back problems took paracetamol daily (ABS NHS 2022, Table 27.3). |
+| | NSAID | 20%; 15% | 20.5 per 100 knee osteoarthritis problems in 2010–16 (Bennell et al., *Lancet Reg Health West Pac* 2021, BEACH); PBS supply flat since. Back pain is a judgement below it. |
+| | opioid | 8%; 12% | 9.1% of general-practice patients with a musculoskeletal condition were prescribed opioids long term in 2018 (Black-Tiong et al., *BMJ Open* 2021); PBS supply up 2% from 2023 to 2025. The split is a judgement. |
+| | pregabalin | 3%; 11% | Derived: 338,000 patient-years in 2025, 52% of users with a back problem recorded (Schaffer et al., *BJGP Open* 2021). Osteoarthritis is a guess. |
+| Hypothyroidism | levothyroxine | 95% | By construction: the prevalence is that of treated hypothyroidism. |
+| Osteoporosis | denosumab, a bisphosphonate or zoledronic acid | 55% | A judgement: about 743,000 people were treated in 2025 and about 900,000 report osteoporosis or osteopenia, but osteopenia is mostly untreated. |
 
 Sources: PBS Drug Utilisation Sub-Committee, analysis of semaglutide, June 2024; PBS
 utilisation analyses of heart failure medicines (May 2024) and antihypertensives (November
@@ -708,6 +958,12 @@ et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541; Bezabhe
 doi:10.3390/jcm9030783, and 2021, doi:10.1111/imj.15514; Neuen et al. 2024,
 doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026, doi:10.34067/KID.0000001323; the SHAPE
 study, ESC Heart Fail 2021, doi:10.1002/ehf2.13661; BEACH SAND abstracts 236 and 238 (2015).
+For the further conditions, every figure and how it was read (full text, abstract or a search
+result only) is in `research_notes/Open issues, November 2026/conditions_and_treatment.md`,
+with identifiers: Lee 2019, PMID 31337667; Livori 2024, PMID 38964944; Chow 2019, PMID
+30728864; Reddel 2026, doi:10.5694/mja2.70221; Jahan 2022, PMID 36526976; Miller 2015, PMID
+26484482; Bennell 2021, PMID 34527976; Black-Tiong 2021, PMID 33827841; Schaffer 2021, PMID
+33172853.
 
 Which drug of a class is drawn follows the PBS financial year 2025–26, the latest complete
 one, which overlaps 2025 by half; the maintainer accepted the overlap (2026-11-28).
@@ -750,6 +1006,12 @@ ReportTriage repository):
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
   both units once, from its pull request 84; before it, only the per cent result is read.
   uACR in mg/mmol is 32294-1, the only albumin/creatinine term in the SPIA set.
+- **Microbiology and histopathology are text only**, and of two kinds: a urine culture and
+  the histology of a skin excision. Organisms, susceptibilities and diagnoses are not coded
+  (SNOMED CT-AU codes would bring its licence), urine microscopy is not sent as numeric
+  results, and a positive culture or a melanoma changes nothing else in the record: no
+  antibiotic course, no new condition, no wider excision. ReportTriage may have no rule for
+  the added blood tests or for these sections: it could not be read.
 - **Reference intervals outside the harmonised set are one laboratory's.** Sodium,
   potassium, creatinine, ALP, ALT, AST, GGT and urea follow the Australasian harmonised or
   AACB-recommended intervals. Haematology has no national intervals: the cohort's
@@ -768,27 +1030,46 @@ ReportTriage repository):
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
-- **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
-  CRP, weights), not in the `observation` table, and an acute kidney injury leaves no trace
-  in the GP's later results. Nothing follows a specialist's advice.
-- **Few document types so far.** There is one progress note per patient, and imaging and
-  letters only for CKD, heart failure and poorly controlled diabetes. Planted findings are
-  in renal ultrasounds and echocardiograms only.
+- **A decompensation of heart failure leaves no trace in the GP's later results**, as an
+  acute kidney injury now does. A discharge summary's hospital results are observations of
+  the record, dated the day of admission or of discharge at the hour the summary was
+  written, because the summary gives no times; they are not in the feed.
+- **Only some of a specialist's advice is followed.** A GP starts a glucose-lowering
+  medicine after the endocrinologist's letter and an SGLT2 inhibitor after the
+  nephrologist's (see Documents). The nephrologist's advice to consider an ACE inhibitor or
+  ARB is not acted on, because starting one adds a collection; nor is the cardiologist's to
+  up-titrate, because a dose never changes. No medicine is stopped on advice, and no letter
+  answers the GP's action.
+- **The further conditions have little beyond the record and the progress note.** They have
+  their medicines and a line in the review's plan, and some bring a chest X-ray, a knee
+  X-ray, a CT or a TSH, but there is no spirometry or bone densitometry, no letter and no
+  admission (no exacerbation
+  of COPD, no heart attack). Their severity is not modelled, and nor is who among people
+  with osteoarthritis has had a joint replaced. Depression and anxiety are present or not:
+  no episode begins or resolves.
+- **Still few document types.** There is one progress note per patient, and letters only
+  for CKD, heart failure and poorly controlled diabetes. No MRI, mammography, bone
+  densitometry or cytology, and no letter from a psychiatrist, respiratory physician,
+  orthopaedic surgeon or cardiologist about the further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
-  stay are illustrative, not calibrated incidence. A withheld medicine is never restarted.
+  stay are illustrative, not calibrated incidence.
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,
   and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
   `feed.hl7`).
-- **Conditions never develop during the history**, and a medicine's dose never changes. A
+- **Five conditions never develop during the history** (diabetes, chronic kidney disease,
+  atrial fibrillation, heart failure and ischaemic heart disease), no condition resolves,
+  and a new diagnosis has no consultation or note of its own: it is a date in the record.
+  A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
-  list, and nothing tests a reader's allergy check with a contraindicated prescription.
+  list (an opioid entry is not drawn for a patient with an opioid), and nothing tests a
+  reader's allergy check with a contraindicated prescription.
 - **LDL in diabetes is about twice as often below 2.0 as NHMS reports** (see Results).
 - **Lipids outside diabetes are not checked against NHMS.** Lipids are tested only in
   patients with diabetes, dyslipidaemia or a statin, so the cohort's tested patients are not
   the survey's population. Among them, total cholesterol of 5.5 or more is found in about 25%
   at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
   26% at 75 and over), and does not differ by sex as it does in the survey.
-- **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension and SGLT2 inhibitors in CKD. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
+- **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension, SGLT2 inhibitors in CKD, every class in ischaemic heart disease, the inhaler mix in COPD, and antidepressants in anxiety. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
 - **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Weight and hypoglycaemia do not respond to the medicines taken.

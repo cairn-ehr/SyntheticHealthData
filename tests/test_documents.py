@@ -62,7 +62,11 @@ def test_letters_never_list_medicines_not_yet_started(cohort) -> None:  # type: 
     for r in cohort:
         for d in r.documents:
             if d.kind == "specialist_letter":
-                later = [m.drug for m in r.medications if m.started > d.written.date()]
+                day = d.written.date()
+                # Not a medicine a hospital withheld and the GP restarted later: that one
+                # was taken before, and may be listed.
+                taken = {m.drug for m in r.medications if m.started <= day}
+                later = [m.drug for m in r.medications if m.started > day and m.drug not in taken]
                 listed = d.text.split("Current medications:")[1].split("Investigations:")[0]
                 assert not any(re.search(rf"\b{re.escape(x)}\b", listed) for x in later)
 
@@ -90,15 +94,30 @@ BASE = [("lv", "LV."), ("valves", "Valves."), ("lengths", "Lengths."), ("echogen
 ROUTINE = [("lv", "Routine."), ("collecting_system", "No obstruction.")]
 
 
-@pytest.mark.parametrize("study", ["renal_us", "echo"])
+BASE = [
+    *BASE,
+    *((slot, f"{slot}.") for slot in ("lungs", "bones", "osteophytes", "discs", "retroperitoneum")),
+    ("microscopic", "Naevus."),
+    ("margins", "Excised."),
+]
+STATES = {"reduced", "after_pneumonia", "carcinoma", "benign", "naevus", "aged_55_or_over"}
+
+
+@pytest.mark.parametrize(
+    "study", ["renal_us", "echo", "chest_xray", "knee_xray", "ct_lumbar", "skin_histology"]
+)
 def test_planted_shares_follow_the_catalogue(study: str) -> None:
     cat, rng, n = catalogue(), random.Random(7), 4000
-    planted = [f for _ in range(n) for f in plant(study, rng, BASE, ROUTINE, {"reduced"})[2]]
+    planted = [f for _ in range(n) for f in plant(study, rng, BASE, ROUTINE, STATES)[2]]
     actionable = [f for f in planted if f["actionable"]]
     buried = sum(1 for f in actionable if f["placement"] == "findings_only")
     assert abs(len(actionable) / n - cat.studies[study].actionable_share) < 0.02
     assert abs(sum(f["decoy"] for f in planted) / n - cat.studies[study].decoy_share) < 0.03
-    assert abs(buried / len(actionable) - cat.buried_share) < 0.08
+    # A finding marked `buried = false` is always in the conclusion.
+    never = {e.key for e in cat.studies[study].actionable if not e.can_bury}
+    can = [f for f in actionable if f["key"] not in never]
+    assert not any(f["placement"] == "findings_only" for f in actionable if f["key"] in never)
+    assert abs(buried / len(can) - cat.buried_share) < 0.08
 
 
 def test_buried_actionable_finding_is_not_in_the_conclusion() -> None:
@@ -144,7 +163,7 @@ def test_imaging_is_sent_as_an_imaging_oru(cohort) -> None:  # type: ignore[no-u
     r, d = next((r, d) for r in cohort for d in r.documents if d.kind == "imaging_report")
     segments = encode_imaging(r, d).split("\r")
     obr = next(s for s in segments if s.startswith("OBR|")).split("|")
-    assert obr[24] in ("RUS", "CUS") and obr[25] == "F"
+    assert obr[24] in ("RUS", "CUS", "RAD", "CT") and obr[25] == "F"
     # The reporting doctor is the principal result interpreter (OBR-32), not a filler field.
     assert obr[21] == "" and obr[32].startswith(d.author.provider_number + "&")
     text = [s.split("|") for s in segments if s.startswith("OBX|")]

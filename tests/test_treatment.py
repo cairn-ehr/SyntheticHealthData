@@ -45,7 +45,7 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
     targets = parameters()["treatment_targets"]
     assert set(targets) == set(parameters()["treatment"])
     for condition, wanted in targets.items():
-        patients = [r for r, _ in drawn if r.has(condition)]
+        patients = [r for r, _ in drawn if _has(r, condition)]
         taking = Counter(c for r in patients for c in _classes(r))
         assert set(wanted) >= set(parameters()["treatment"][condition]), condition
         for drug_class, share in wanted.items():
@@ -54,6 +54,32 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
                 condition,
                 drug_class,
             )
+
+
+def _has(record: PatientRecord, condition: str) -> bool:
+    """Whether the patient has the condition, or the kind of heart failure it names."""
+    kinds = {"heart_failure_reduced": True, "heart_failure_preserved": False}
+    if condition in kinds:
+        return record.heart_failure_reduced is kinds[condition]
+    return record.has(condition)
+
+
+def test_heart_failure_is_treated_by_its_ejection_fraction(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Issue 27: a beta blocker and an MRA are commoner where the ejection fraction is
+    reduced. The cohort has few such patients, so only the direction is held here; the
+    shares are fitted on larger cohorts."""
+    share = {}
+    for kind in ("heart_failure_reduced", "heart_failure_preserved"):
+        patients = [r for r, _ in drawn if _has(r, kind)]
+        assert len(patients) > 20
+        for drug_class in ("beta_blocker", "mra"):
+            taking = sum(drug_class in _classes(r) for r in patients)
+            share[kind, drug_class] = taking / len(patients)
+    for drug_class in ("beta_blocker", "mra"):
+        assert (
+            share["heart_failure_reduced", drug_class]
+            > share["heart_failure_preserved", drug_class]
+        )
 
 
 def test_second_line_diabetes_medicines_follow_the_untreated_hba1c(drawn) -> None:  # type: ignore[no-untyped-def]

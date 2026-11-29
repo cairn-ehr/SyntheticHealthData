@@ -72,8 +72,11 @@ It prints a one-line summary, for example
 | `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local ollama model. See section 5. |
 
-Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology reports,
-40 imaging reports and 330 letters and notes, in a few seconds.
+Rough sizes: 300 patients give about 1,200 laboratory messages, 4,200 pathology reports,
+50 imaging reports, 100 histology and urine culture reports and 320 letters and notes, in a
+few seconds. (Fewer messages and imaging
+reports than before the further conditions of issue 27 were added: fewer of the patients
+have kidney disease, diabetes or heart failure, which are monitored most often.)
 
 ### Choosing parameters
 
@@ -90,10 +93,10 @@ Rough sizes: 300 patients give about 1,600 laboratory messages, 4,400 pathology 
 
 | File | Contents |
 |---|---|
-| `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
+| `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
 | `letters.hl7` | Only with `--letters-hl7`: every specialist letter and discharge summary as an HL7 v2.4 REF^I12 message, oldest first, as a GP receives them by secure messaging. The same messages are always in `cohort.sqlite` (`letter_message`). |
 | `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. |
-| `documents.jsonl` | One line per document (GP progress note, specialist letter, imaging report) with its text and a **facts sidecar**: exactly what the document states, as data. |
+| `documents.jsonl` | One line per document (GP progress note, specialist letter, discharge summary, imaging report, histology report or urine culture) with its text and a **facts sidecar**: exactly what the document states, as data. |
 | `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
 | `manifest.json` | Seed and parameters, counts, where each parameter came from, licence notices, and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for the common questions. Its tables are described in [the cohort reference](../../cohort.md#cohortsqlite). |

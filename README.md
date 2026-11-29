@@ -47,33 +47,40 @@ how to put a cohort through ReportTriage.
 
 | File | Contents |
 |---|---|
-| `feed.hl7` | Every pathology collection and imaging report as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
+| `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
 | `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
 | `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations and the reason for each collection. |
-| `documents.jsonl`, `documents/` | Each note, letter and imaging report, with a facts sidecar that states as data what the document says. |
+| `documents.jsonl`, `documents/` | Each note, letter, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
 | `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
 
 What is modelled:
 
-- **Conditions:** hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a
-  to G5, including dialysis), atrial fibrillation and heart failure.
+- **Conditions:** sixteen of the chronic problems Australian GPs manage most often:
+  hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a to G5, including
+  dialysis), atrial fibrillation, heart failure, ischaemic heart disease, asthma, COPD,
+  osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
+  osteoporosis, each with the medicines it is treated with in 2025.
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
-  ratio and INR, with LOINC codes, UCUM units, reference ranges and flags.
-- **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms,
-  cardiology, nephrology and endocrinology letters, and discharge summaries.
+  ratio and INR, and now and then thyroid function, iron studies, vitamin D, vitamin B12,
+  CRP and PSA, with LOINC codes, UCUM units, reference ranges and flags.
+- **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms, chest
+  and knee X-rays, CT of the lumbar spine, skin histology, urine cultures, cardiology,
+  nephrology and endocrinology letters, and discharge summaries.
 - **The record:** medicines with strength and directions, medicines that were stopped or
   replaced and why, an allergy and adverse reaction list, visits to the GP, blood pressure
   that follows the medicines taken, and for a few patients a death during the history.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs placed by population, Aboriginal and Torres Strait Islander status,
-  concession cards, and a few twins and same-name relatives.
+  concession cards, gender, the name a person goes by, next of kin, and a few twins and
+  same-name relatives.
 - **Identity noise, on request** (`--identity-noise 1`): each laboratory's own registration
   of a patient in its messages, people registered twice, missing identifiers, dates of birth
   known only to the year. The record says what differs from the truth.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
-  in the body of a report, alarming-sounding decoys, and requests to the GP buried in a
-  discharge summary's clinical course.
+  in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
+  expected, a urine culture growing a multi-resistant organism, and requests to the GP
+  buried in a discharge summary's clinical course.
 
 ## How it works
 

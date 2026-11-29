@@ -109,8 +109,8 @@ def test_each_registration_says_how_it_differs(noisy) -> None:  # type: ignore[n
             # What is said to differ does, and what is not said to differ does not.
             assert (x.given != p.given) == ("given:" in said), (p.id, x)
             # Capitals are compared in capitals: a dotless i has no lower-case way back.
-            assert (x.family.upper() != p.family.upper()) == (
-                "family: misspelt" in said or "family: former" in said
+            assert (x.family.upper() != p.family.upper()) == any(
+                f"family: {how}" in said for how in ("misspelt", "former", "not known")
             )
             if "family: in capitals" in said:
                 assert x.family == x.family.upper()
@@ -217,3 +217,58 @@ def test_the_database_holds_the_truth_beside_each_registration(tmp_path: Path) -
         assert f"|{number}^^^{hl7}" in pid and patient_id not in pid
     kinds = dict(db.execute("SELECT kind, count(*) FROM registration GROUP BY kind"))
     assert kinds == manifest["registrations"]
+
+
+def test_some_patients_arrive_at_hospital_unidentified_and_are_identified(noisy) -> None:  # type: ignore[no-untyped-def]
+    """Issue 19: the unidentified patient who is identified later. The hospital's
+    placeholder is a registration of the same person, which ends when they are identified."""
+    rule = parameters()["identity"]["unidentified"]
+    admitted = [r for r in noisy if r.admissions]
+    found = [(r, x) for r in admitted for x in r.registrations if x.kind == "unidentified"]
+    assert len(found) / len(admitted) == pytest.approx(rule["share_of_admissions"], abs=0.06)
+    assert not any(
+        x.kind == "unidentified" for r in noisy if not r.admissions for x in r.registrations
+    )
+    for r, x in found:
+        [a] = r.admissions
+        p = r.person
+        assert x.holder == f"Synthetic General Hospital {p.state}"
+        assert (x.family, x.given) == ("UNKNOWN", f"UNKNOWN {p.sex.upper()}")
+        assert x.ihi is None and x.medicare is None and x.street == "" and x.middle is None
+        # Only a year of birth, and that a guess.
+        assert len(x.birth) == 4 and abs(int(x.birth) - p.birth_date.year) <= rule["year_out_by"]
+        assert x.valid_from == a.admitted and x.valid_to is not None
+        assert a.admitted <= x.valid_to <= a.discharged
+        assert (x.valid_to - a.admitted).days <= rule["identified_within_days"]
+        assert {"family: not known", "address: not known"} <= set(x.differences)
+        assert ids.luhn_valid(x.id) and x.id != p.id
+        # It is the last registration, so a laboratory's keep their places, and no message
+        # of the feed is sent under it.
+        assert r.registrations[-1] is x
+        assert all(
+            e.registration is None or r.registrations[e.registration].kind == "laboratory"
+            for e in r.episodes
+        )
+        # The discharge summary says how the hospital first held the patient.
+        summary = next(d for d in r.documents if d.kind == "discharge_summary")
+        assert f"registered as UNKNOWN, {x.given} (hospital number {x.id})" in summary.text
+        assert summary.facts["admission"]["arrived_as"] == {
+            "family": "UNKNOWN",
+            "given": x.given,
+            "hospital_number": x.id,
+            "identified": x.valid_to.isoformat(),
+        }
+    for r in admitted:
+        if not any(x.kind == "unidentified" for x in r.registrations):
+            summary = next((d for d in r.documents if d.kind == "discharge_summary"), None)
+            if summary is not None:
+                assert summary.facts["admission"]["arrived_as"] is None
+                assert "UNKNOWN" not in summary.text
+
+
+def test_clean_identities_have_no_placeholder() -> None:
+    clean = draw_cohort(CohortSpec(seed=4, patients=1500))
+    assert any(r.admissions for r in clean)
+    assert not any(r.registrations for r in clean)
+    summaries = [d for r in clean for d in r.documents if d.kind == "discharge_summary"]
+    assert summaries and all(d.facts["admission"]["arrived_as"] is None for d in summaries)

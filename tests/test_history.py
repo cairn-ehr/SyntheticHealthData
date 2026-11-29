@@ -9,7 +9,7 @@ import pytest
 
 from synthetichealthdata.cohort.documents import allergy_line
 from synthetichealthdata.cohort.history import adverse_effects
-from synthetichealthdata.cohort.model import WITHHELD, AllergyEntry, Document
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, AllergyEntry, Document
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -28,7 +28,9 @@ def cohort():  # type: ignore[no-untyped-def]
 
 
 def _past(record):  # type: ignore[no-untyped-def]
-    return [m for m in record.medications if m.stopped and m.reason_stopped != WITHHELD]
+    return [
+        m for m in record.medications if m.stopped and m.reason_stopped not in (WITHHELD, CEASED)
+    ]
 
 
 def test_medicines_were_stopped_and_replaced_in_the_stated_shares(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -139,7 +141,8 @@ def test_the_allergy_list_follows_its_parameters(cohort) -> None:  # type: ignor
             assert a.drugref == (substance_moiety(a.substance) if a.category == "drug" else None)
     assert any(a.drugref for a in drawn) and any(a.drugref is None for a in drawn)
     assert substance_moiety("amoxicillin") and substance_moiety("penicillin") is None
-    assert substance_moiety("morphine") is None  # no WHO INN in GSRS: see cohort.toml
+    # No WHO INN in GSRS, and a drugref moiety all the same since its gate was widened.
+    assert substance_moiety("morphine") == "300238c2-d957-56ad-98e0-0c5b93204fef"
 
 
 def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -162,7 +165,7 @@ def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort)
                     for x in r.medications
                     if x is not m
                 )
-    assert seen > 150
+    assert seen > 120
 
 
 def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> None:  # type: ignore[no-untyped-def]

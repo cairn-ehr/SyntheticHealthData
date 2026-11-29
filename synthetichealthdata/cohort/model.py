@@ -12,6 +12,19 @@ from typing import Any
 
 
 @dataclass(frozen=True)
+class NextOfKin:
+    """Whom the practice has recorded as the patient's next of kin."""
+
+    family: str
+    given: str
+    relationship: str
+    """spouse, child, parent, sibling, other_relative or friend: what they are to the
+    patient."""
+    patient_id: str | None = None
+    """Their own patient number, where they are a patient of the cohort too."""
+
+
+@dataclass(frozen=True)
 class Person:
     id: str
     """The cohort's own patient number, also sent as the laboratory's MRN."""
@@ -46,6 +59,13 @@ class Person:
     """The patient this one is a relative of, where the cohort drew them as one."""
     relation: str | None = None
     """twin, or same_name (a parent or child with the same given and family name)."""
+    gender: str | None = None
+    """male, female or non-binary: the person's gender, which for most is their `sex`. `sex`
+    is the sex the record holds and messages carry, and what a reference interval follows."""
+    preferred_name: str | None = None
+    """The name the person goes by, where it is not their given name: a short form, a middle
+    name, or a name of their gender."""
+    next_of_kin: NextOfKin | None = None
 
     @property
     def birth_text(self) -> str:
@@ -67,7 +87,8 @@ class Registration:
     practice. `differences` names what differs from the practice's record, which is the truth."""
 
     kind: str
-    """laboratory or duplicate."""
+    """laboratory, duplicate, or unidentified: how a hospital registered a patient who
+    arrived unable to say who they were, until they were identified."""
     holder: str
     """The organisation whose registration it is."""
     id: str
@@ -85,7 +106,11 @@ class Registration:
     state: str
     postcode: str
     valid_from: date | None = None
-    """For a laboratory's registration, the day its messages begin to carry it."""
+    """For a laboratory's registration, the day its messages begin to carry it; for an
+    unidentified patient's, the day of admission."""
+    valid_to: date | None = None
+    """The day the holder replaced it with the person's own record: for an unidentified
+    patient's registration, the day they were identified."""
     differences: tuple[str, ...] = ()
 
 
@@ -108,6 +133,10 @@ class ConditionEntry:
 
 WITHHELD = "withheld in hospital during acute kidney injury"
 """The reason_stopped of a medicine a hospital withheld and the record never restarted."""
+
+
+CEASED = "stopped in hospital after acute kidney injury"
+"""The reason_stopped of a medicine a hospital stopped for good: an NSAID."""
 
 
 @dataclass(frozen=True)
@@ -223,7 +252,9 @@ class Observation:
 
     taken: datetime
     kind: str
-    """blood_pressure (value over value2, mmHg), heart_rate (per minute) or lvef (%)."""
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), or one
+    of the hospital's results a discharge summary reports: hospital_creatinine,
+    hospital_potassium, nt_probnp, weight, hospital_crp, hospital_white_cell_count, curb65."""
     value: float
     unit: str
     value2: float | None = None
@@ -237,7 +268,8 @@ class Document:
 
     id: str
     kind: str
-    """progress_note, specialist_letter, imaging_report or discharge_summary."""
+    """progress_note, specialist_letter, imaging_report, pathology_report (histology or
+    microbiology, as text) or discharge_summary."""
     written: datetime
     author: Clinician
     title: str
@@ -261,6 +293,12 @@ class Admission:
     """Drug classes started at discharge (their entries start on the discharge day)."""
     withheld: tuple[str, ...] = ()
     """Drug classes withheld on admission (their entries stop on the admission day)."""
+    creatinine_factors: tuple[float, float] | None = None
+    """For an acute kidney injury: creatinine at its peak and at discharge, each as a
+    multiple of the patient's usual creatinine. The discharge summary states them, and the
+    GP's results after discharge start from the second."""
+    restarted: date | None = None
+    """The day the GP restarted the withheld medicines, if they were restarted."""
 
 
 @dataclass(frozen=True)

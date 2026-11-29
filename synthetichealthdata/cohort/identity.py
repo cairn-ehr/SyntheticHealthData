@@ -151,6 +151,67 @@ def _differ(
     raise ValueError(field)
 
 
+HOSPITAL = "Synthetic General Hospital {state}"
+"""The hospital of a state, as a discharge summary names it."""
+
+
+def unidentified(
+    rng: random.Random,
+    person: Person,
+    admitted: date,
+    discharged: date,
+    noise: float,
+    cfg: dict[str, Any],
+) -> Registration | None:
+    """How the hospital registered a patient who arrived unidentified, or None for the
+    admissions that begin with a known patient, and always with `noise` 0. Four draws are
+    taken.
+
+    The placeholder holds nothing true but the apparent sex and a guessed year of birth, and
+    says so in `differences`. It is replaced on the day the patient is identified.
+    """
+    rule = cfg["unidentified"]
+    happens, number = rng.random(), ids.luhn_number(rng, 8)
+    out_by, after = rng.randint(-rule["year_out_by"], rule["year_out_by"]), rng.random()
+    if noise <= 0 or happens >= min(1.0, rule["share_of_admissions"] * noise):
+        return None
+    days = min(int(after * (rule["identified_within_days"] + 1)), (discharged - admitted).days)
+    year = str(person.birth_date.year + out_by)
+    # Each entry is true of this patient: nothing is said to be missing that they never had.
+    differences = [
+        "family: not known",
+        "given: not known",
+        *(["middle: missing"] if person.middle else []),
+        *(
+            ["birth date: year estimated" + ("" if out_by == 0 else f", out by {abs(out_by)}")]
+            if year != person.birth_text
+            else []
+        ),
+        *(["IHI: not held"] if person.ihi else []),
+        *(["Medicare number: not held"] if person.medicare else []),
+        "address: not known",
+    ]
+    return Registration(
+        kind="unidentified",
+        holder=HOSPITAL.format(state=person.state),
+        id=number,
+        family=rule["family"],
+        given=rule["given"][person.sex],
+        middle=None,
+        sex=person.sex,
+        birth=year,
+        ihi=None,
+        medicare=None,
+        street="",
+        suburb="",
+        state="",
+        postcode="",
+        valid_from=admitted,
+        valid_to=admitted + timedelta(days=days),
+        differences=tuple(differences),
+    )
+
+
 def registrations(
     rng: random.Random,
     person: Person,

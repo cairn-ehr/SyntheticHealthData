@@ -5,7 +5,7 @@ from datetime import date
 
 import pytest
 
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
 
@@ -59,7 +59,10 @@ def test_the_summary_and_the_record_agree_on_medicines(cohort: list[PatientRecor
             if m.drug_class in a.withheld and m.stopped == a.admitted:
                 assert not m.active_on(a.discharged)
                 assert m.drug not in discharge_list
-                assert f"WITHHELD: {m.drug}" in d.text
+                # An NSAID is stopped for good; the rest are to be recommenced.
+                word = "CEASED" if m.drug_class == "nsaid" else "WITHHELD"
+                assert f"{word}: {m.drug}" in d.text
+                assert (m.reason_stopped == CEASED) == (m.drug_class == "nsaid")
             if m.drug_class in a.started and m.started == a.discharged:
                 assert f"{m.drug}" in discharge_list and "[NEW]" in discharge_list
         for m in r.taking(a.discharged):
@@ -101,10 +104,13 @@ def test_buried_actions_are_only_in_the_clinical_course(cohort: list[PatientReco
 def test_withheld_medicines_are_to_be_recommenced(cohort: list[PatientRecord]) -> None:
     found = 0
     for r, d in _summaries(cohort):
-        if r.admissions[0].withheld:
+        if set(r.admissions[0].withheld) - {"nsaid"}:
             found += 1
             keys = {x["key"] for x in d.facts["gp_actions"]}
             assert {"repeat_euc", "recommence_withheld"} <= keys
+        if "nsaid" in r.admissions[0].withheld:
+            assert "avoid_nsaids" in {x["key"] for x in d.facts["gp_actions"]}
+            assert "NSAIDs should be avoided" in d.text
     assert found
 
 
@@ -140,3 +146,170 @@ def test_a_class_is_never_taken_twice_at_once() -> None:
                     earlier,
                     later,
                 )
+
+
+@pytest.fixture(scope="module")
+def injured() -> list[PatientRecord]:
+    """Patients with an acute kidney injury, from a cohort large enough to hold a hundred."""
+    spec = CohortSpec(seed=4, patients=5000)
+    return [r for r in draw_cohort(spec) if any(a.creatinine_factors for a in r.admissions)]
+
+
+def _creatinine(record: PatientRecord) -> list[tuple[date, float]]:
+    return [
+        (e.collected.date(), x.value)
+        for e in record.episodes
+        for p in e.panels
+        for x in p.results
+        if x.analyte == "creatinine"
+    ]
+
+
+def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> None:
+    """Issue 27: creatinine was back at baseline at the check a week after discharge. Now
+    it starts from the level the summary gives at discharge and settles over weeks."""
+    assert len(injured) > 40
+    early, late = [], []
+    for r in injured:
+        [a] = r.admissions
+        assert a.reason == "acute_kidney_injury" and a.creatinine_factors is not None
+        peak, out = a.creatinine_factors
+        cfg = parameters()["admissions"]["acute_kidney_injury"]
+        assert cfg["peak_creatinine"][0] <= peak <= cfg["peak_creatinine"][1]
+        assert cfg["discharge_creatinine"][0] <= out <= cfg["discharge_creatinine"][1]
+        summary = next(d for d in r.documents if d.kind == "discharge_summary")
+        stated_peak, stated_out = summary.facts["hospital_results"]["creatinine_umol_l"]
+        baseline = summary.facts["hospital_results"]["baseline_creatinine_umol_l"]
+        assert stated_peak == round(baseline * peak) and stated_out == round(baseline * out)
+        before = [v for day, v in _creatinine(r) if day < a.admitted]
+        if not before:
+            continue
+        usual = sum(before) / len(before)
+        for day, value in _creatinine(r):
+            since = (day - a.discharged).days
+            if 0 <= since <= 10:
+                early.append(value / usual)
+            elif since > 90:
+                late.append(value / usual)
+    assert len(early) > 20
+    # A week on, about half of the excess at discharge (20-50%) is left.
+    assert 1.10 < sum(early) / len(early) < 1.30
+    # Months later the creatinine is the patient's own again, a little higher with age.
+    assert 0.97 < sum(late) / len(late) < 1.10
+
+
+def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord]) -> None:
+    cfg = parameters()["admissions"]["acute_kidney_injury"]
+    withheld = [r for r in injured if set(r.admissions[0].withheld) - {"nsaid"}]
+    # Leave out those discharged too late in the history, or who died, to be restarted.
+    spec_end = CohortSpec(seed=4).as_of
+    could = [
+        r
+        for r in withheld
+        if r.person.death_date is None
+        and (spec_end - r.admissions[0].discharged).days > cfg["restart_days"][1] + 14
+    ]
+    restarted = [r for r in could if r.admissions[0].restarted is not None]
+    assert len(could) > 25
+    assert len(restarted) / len(could) == pytest.approx(cfg["restart_share"], abs=0.2)
+    for r in withheld:
+        [a] = r.admissions
+        stopped = [m for m in r.medications if m.stopped == a.admitted]
+        assert stopped and all(m.reason_stopped in (WITHHELD, CEASED) for m in stopped)
+        # An NSAID is never restarted, nor a medicine the record replaced after the admission.
+        stopped = [
+            m
+            for m in stopped
+            if m.reason_stopped == WITHHELD
+            and not any(
+                x.drug_class == m.drug_class and x.started > a.admitted and x.drug != m.drug
+                for x in r.medications
+            )
+        ]
+        again = [m for m in r.medications if m.started == a.restarted and m.stopped is None]
+        if a.restarted is None:
+            assert not any(
+                m.started > a.discharged and m.drug in {x.drug for x in stopped}
+                for m in r.medications
+            )
+            continue
+        low, high = cfg["restart_days"]
+        assert low <= (a.restarted - a.discharged).days <= high + 3
+        # The same medicines, with the strength, directions and coding they had.
+        key = lambda m: (m.drug, m.strength, m.directions, m.form, m.drugref, m.pbs_code)  # noqa: E731
+        assert sorted(map(key, again)) == sorted(map(key, stopped))
+        # Electrolytes are checked after an ACE inhibitor, ARB, MRA or diuretic restarts.
+        if any(m.drug_class in ("acei_arb", "mra", "loop_diuretic") for m in again):
+            assert (
+                any(
+                    reason.startswith("after starting")
+                    and 7 <= (e.collected.date() - a.restarted).days <= 16
+                    for e in r.episodes
+                    for reason in e.reasons
+                )
+                or (spec_end - a.restarted).days < 16
+            )
+        # The summary still asks for it, and a later note lists the medicines again.
+        note = next((d for d in r.documents if d.kind == "progress_note"), None)
+        if note and note.written.date() > a.restarted:
+            assert all(m.line in note.facts["medications"] for m in again)
+
+
+def test_a_resolving_injury_is_not_staged_or_referred(injured: list[PatientRecord]) -> None:
+    said = 0
+    for r in injured:
+        [a] = r.admissions
+        letters = [d for d in r.documents if d.specialty == "Nephrology"]
+        # Nobody is referred for progressive kidney disease on a result of the injury.
+        if letters:
+            assert r.has("ckd")
+        for d in r.documents:
+            if d.kind != "progress_note":
+                continue
+            since = (d.written.date() - a.discharged).days
+            recovering = 0 <= since <= 60
+            assert ("kidney function recovering" in d.text) == recovering, r.person.id
+            if recovering:
+                said += 1
+                assert f"discharged {a.discharged:%d/%m/%Y}" in d.text
+                still = [
+                    m.drug
+                    for m in r.medications
+                    if m.stopped == a.admitted
+                    and (a.restarted is None or d.written.date() < a.restarted)
+                ]
+                assert all(drug in d.text.split("recovering")[1] for drug in still)
+    assert said >= 2
+
+
+def test_hospital_results_are_observations_of_the_record(cohort: list[PatientRecord]) -> None:
+    """Issue 27: NT-proBNP, the hospital's creatinine and CRP were in the summary only."""
+    kinds = set()
+    for r, d in _summaries(cohort):
+        seen = [o for o in r.observations if o.document_id == d.id]
+        results = d.facts["hospital_results"]
+        admitted = date.fromisoformat(d.facts["admission"]["admitted"])
+        by_kind: dict[str, list[float]] = {}
+        for o in seen:
+            assert o.encounter_id is None and o.taken.date() in (admitted, d.written.date())
+            by_kind.setdefault(o.kind, []).append(o.value)
+            kinds.add(o.kind)
+        if d.facts["admission"]["reason"] != "pneumonia":
+            # On admission, then at discharge.
+            assert by_kind["hospital_creatinine"] == results["creatinine_umol_l"]
+        if d.facts["admission"]["reason"] == "heart_failure":
+            assert by_kind["nt_probnp"] == [results["nt_probnp_ng_l"]]
+            assert by_kind["weight"] == results["weight_kg"]
+            first = min(seen, key=lambda o: o.taken)
+            assert first.taken.date() == admitted
+        if d.facts["admission"]["reason"] == "pneumonia":
+            assert by_kind["hospital_crp"] == [results["crp_mg_l"]]
+            assert by_kind["curb65"] == [results["curb65"]]
+        # The baseline creatinine is the GP's own result, not the hospital's.
+        assert len(seen) == sum(
+            len(v) if isinstance(v, list) else 1
+            for k, v in results.items()
+            if k != "baseline_creatinine_umol_l"
+        )
+    assert {"hospital_creatinine", "hospital_potassium", "nt_probnp", "weight"} <= kinds
+    assert {"hospital_crp", "hospital_white_cell_count", "curb65"} <= kinds

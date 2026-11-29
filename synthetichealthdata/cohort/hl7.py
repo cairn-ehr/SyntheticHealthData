@@ -80,6 +80,20 @@ LOINC = {
     # five in the RCPA SPIA chemical pathology reference set (checked 2026-11-28 on CSIRO's
     # Ontoserver, LOINC 2.83).
     "uacr": "32294-1",
+    # The tests a GP adds to a routine collection (issue 27). Each is the term for the
+    # analyte in the RCPA SPIA chemical pathology reference set, and active (checked
+    # 2026-11-29 on CSIRO's Ontoserver, LOINC 2.83). The set has no term for total
+    # 25-hydroxyvitamin D: it has D3 and D2 apart, and D3 is what is sent.
+    "tsh": "3016-3",
+    "ft4": "14920-3",
+    "ferritin": "2276-4",
+    "iron": "14798-3",
+    "transferrin": "3034-6",
+    "transferrin_saturation": "14801-5",
+    "vitamin_d": "14635-7",
+    "b12": "14685-2",
+    "crp": "1988-5",
+    "psa": "2857-1",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no
@@ -386,12 +400,23 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
 IMAGING_SERVICES = {
     "USKIDNEY": "Ultrasound kidneys and bladder",
     "ECHO": "Transthoracic echocardiogram",
+    "CXR": "Chest X-ray",
+    "XRKNEE": "X-ray knee",
+    "CTLSPINE": "CT lumbar spine",
+    "HISTO": "Histopathology",
+    "URINEMCS": "Urine microscopy and culture",
 }
+"""The sender's own names for what was requested, sent with coding system L. The last two
+are narrative pathology: a histology or culture report is text, as an imaging report is."""
+NARRATIVE_KINDS = ("imaging_report", "pathology_report")
+"""The documents sent in the feed as ORU^R01 with their text: imaging reports, and narrative
+pathology (histology and microbiology), whose OBR-24 is SP or MB."""
 
 
 def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -> str:
-    """An imaging report as ORU^R01: OBR-24 names the imaging section (RUS, CUS) and OBR-32
-    the reporting doctor.
+    """An imaging or narrative pathology report as ORU^R01: OBR-24 names the diagnostic
+    service section (HL7 table 0074: RUS, CUS, RAD and CT for imaging, SP for histology, MB
+    for microbiology) and OBR-32 the reporting doctor.
 
     In the compatible profile the text is formatted text in OBX, one paragraph per segment,
     with no observation code, then the synthetic marker in an NTE: the shape ReportTriage
@@ -567,6 +592,6 @@ def feed_messages(
         (d.written, d.id, encode_imaging(r, d, strict))
         for r in records
         for d in r.documents
-        if d.kind == "imaging_report"
+        if d.kind in NARRATIVE_KINDS
     ]
     return sorted(messages, key=lambda m: (m[0], m[1]))
