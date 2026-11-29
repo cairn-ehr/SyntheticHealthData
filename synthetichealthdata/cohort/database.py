@@ -229,7 +229,9 @@ CREATE TABLE observation (
     patient_id TEXT NOT NULL REFERENCES patient (id),
     n INTEGER NOT NULL,
     taken TEXT NOT NULL,
-    kind TEXT NOT NULL CHECK (kind IN ('blood_pressure', 'heart_rate', 'lvef')),
+    kind TEXT NOT NULL CHECK (kind IN (
+        'blood_pressure', 'heart_rate', 'lvef', 'hospital_creatinine', 'hospital_potassium',
+        'nt_probnp', 'weight', 'hospital_crp', 'hospital_white_cell_count', 'curb65')),
     value REAL NOT NULL,
     value2 REAL,
     unit TEXT NOT NULL,

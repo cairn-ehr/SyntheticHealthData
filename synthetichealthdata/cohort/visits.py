@@ -14,7 +14,13 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.model import Clinician, Encounter, Observation, PatientRecord
+from synthetichealthdata.cohort.model import (
+    Clinician,
+    Document,
+    Encounter,
+    Observation,
+    PatientRecord,
+)
 from synthetichealthdata.cohort.workdays import working_day
 
 BP_UNIT, RATE_UNIT = "mm[Hg]", "/min"
@@ -45,6 +51,37 @@ def blood_pressure(
     diastolic = record.untreated_bp[1] - fall_d * len(classes) + rng.gauss(0, sd_d)
     systolic = max(low_s, systolic)
     return round(systolic), round(min(systolic - 20, max(low_d, diastolic)))
+
+
+HOSPITAL_RESULTS = {
+    # key of a discharge summary's hospital_results: (kind, unit). A pair of values is the
+    # one on admission and the one at discharge.
+    "creatinine_umol_l": ("hospital_creatinine", "umol/L"),
+    "potassium_mmol_l": ("hospital_potassium", "mmol/L"),
+    "nt_probnp_ng_l": ("nt_probnp", "ng/L"),
+    "weight_kg": ("weight", "kg"),
+    "crp_mg_l": ("hospital_crp", "mg/L"),
+    "white_cell_count": ("hospital_white_cell_count", "10*9/L"),
+    "curb65": ("curb65", "{score}"),
+}
+
+
+def hospital_observations(summary: Document) -> list[Observation]:
+    """What a discharge summary reports the hospital measured, as observations of the record
+    (issue 27: they were in the summary's text and facts only). Each carries the summary's
+    id. A result on admission is dated the day of admission and one at discharge the day of
+    discharge, at the time the summary was written: the summary gives no times."""
+    admitted = date.fromisoformat(summary.facts["admission"]["admitted"])
+    on_admission = summary.written - (summary.written.date() - admitted)
+    found = []
+    for key, value in summary.facts["hospital_results"].items():
+        if key not in HOSPITAL_RESULTS:
+            continue  # the baseline creatinine is the GP's own earlier result
+        kind, unit = HOSPITAL_RESULTS[key]
+        values = value if isinstance(value, list) else [value]
+        for taken, v in zip((on_admission, summary.written), values, strict=False):
+            found.append(Observation(taken, kind, float(v), unit, None, None, summary.id))
+    return found
 
 
 def _poisson(rng: random.Random, mean: float) -> int:
@@ -135,6 +172,8 @@ def visits(
             observations.append(
                 Observation(d.written, "lvef", d.facts["lvef"], "%", None, None, d.id)
             )
+        if d.kind == "discharge_summary":
+            observations.extend(hospital_observations(d))
     return replace(
         record,
         encounters=tuple(encounters),

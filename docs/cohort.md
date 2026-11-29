@@ -157,8 +157,8 @@ test holds them equal to what the database gives.
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
 - `PRAGMA user_version` is the database format, now `5`. Format 5 added a patient's
-  `gender`, `preferred_name` and `next_of_kin`, and a registration's `valid_to` and its kind
-  `unidentified`. Format 2 added the manifest's
+  `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
+  `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
   `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
   table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
   table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
@@ -192,7 +192,7 @@ codes only. There are no priority bands.
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
-| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -316,8 +316,10 @@ The medicine changes are in the record, so later results, notes and letters foll
 the GP's results after an AKI are those of a patient off their ACE inhibitor, and the
 summary's "NEW" medicine is in every later medicine list. The GP collects electrolytes 5 to
 10 days after discharge ("after hospital discharge"). The summary's own hospital results
-(NT-proBNP, admission and discharge creatinine, CRP) are in its text and facts only, not in
-the feed.
+(NT-proBNP, weights, admission and discharge creatinine, potassium, CRP, white cell count,
+CURB-65) are in its text and facts, and are observations of the record that carry the
+summary's id (`hospital_creatinine`, `nt_probnp`, `weight` and so on). They are not in the
+feed.
 
 **An acute kidney injury runs its course in the GP's results** (issue 27). The admission
 holds how high the creatinine went and where it was at discharge (2 to 3 times and 1.2 to
@@ -998,9 +1000,10 @@ ReportTriage repository):
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
   PID-10 or elsewhere, and a death is not followed by a late result.
-- **A discharge summary's hospital results are in its facts only** (NT-proBNP, creatinine,
-  CRP, weights), not in the `observation` table. A decompensation of heart failure leaves no
-  trace in the GP's later results, as an acute kidney injury now does.
+- **A decompensation of heart failure leaves no trace in the GP's later results**, as an
+  acute kidney injury now does. A discharge summary's hospital results are observations of
+  the record, dated the day of admission or of discharge at the hour the summary was
+  written, because the summary gives no times; they are not in the feed.
 - **Nothing follows a specialist's advice.** The endocrinologist recommends intensifying
   treatment and the nephrologist an SGLT2 inhibitor, and the medicines do not change. Doing
   it would move the shares of patients on each class, which are fitted to their 2025

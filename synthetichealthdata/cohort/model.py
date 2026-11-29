@@ -248,7 +248,9 @@ class Observation:
 
     taken: datetime
     kind: str
-    """blood_pressure (value over value2, mmHg), heart_rate (per minute) or lvef (%)."""
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), or one
+    of the hospital's results a discharge summary reports: hospital_creatinine,
+    hospital_potassium, nt_probnp, weight, hospital_crp, hospital_white_cell_count, curb65."""
     value: float
     unit: str
     value2: float | None = None

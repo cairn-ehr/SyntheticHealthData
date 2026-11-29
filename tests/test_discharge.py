@@ -263,3 +263,36 @@ def test_a_resolving_injury_is_not_staged_or_referred(injured: list[PatientRecor
                 ]
                 assert all(drug in d.text.split("recovering")[1] for drug in still)
     assert said >= 2
+
+
+def test_hospital_results_are_observations_of_the_record(cohort: list[PatientRecord]) -> None:
+    """Issue 27: NT-proBNP, the hospital's creatinine and CRP were in the summary only."""
+    kinds = set()
+    for r, d in _summaries(cohort):
+        seen = [o for o in r.observations if o.document_id == d.id]
+        results = d.facts["hospital_results"]
+        admitted = date.fromisoformat(d.facts["admission"]["admitted"])
+        by_kind: dict[str, list[float]] = {}
+        for o in seen:
+            assert o.encounter_id is None and o.taken.date() in (admitted, d.written.date())
+            by_kind.setdefault(o.kind, []).append(o.value)
+            kinds.add(o.kind)
+        if d.facts["admission"]["reason"] != "pneumonia":
+            # On admission, then at discharge.
+            assert by_kind["hospital_creatinine"] == results["creatinine_umol_l"]
+        if d.facts["admission"]["reason"] == "heart_failure":
+            assert by_kind["nt_probnp"] == [results["nt_probnp_ng_l"]]
+            assert by_kind["weight"] == results["weight_kg"]
+            first = min(seen, key=lambda o: o.taken)
+            assert first.taken.date() == admitted
+        if d.facts["admission"]["reason"] == "pneumonia":
+            assert by_kind["hospital_crp"] == [results["crp_mg_l"]]
+            assert by_kind["curb65"] == [results["curb65"]]
+        # The baseline creatinine is the GP's own result, not the hospital's.
+        assert len(seen) == sum(
+            len(v) if isinstance(v, list) else 1
+            for k, v in results.items()
+            if k != "baseline_creatinine_umol_l"
+        )
+    assert {"hospital_creatinine", "hospital_potassium", "nt_probnp", "weight"} <= kinds
+    assert {"hospital_crp", "hospital_white_cell_count", "curb65"} <= kinds
