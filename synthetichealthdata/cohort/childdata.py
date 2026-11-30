@@ -15,6 +15,22 @@ def parameters() -> dict[str, Any]:
     return tomllib.loads(text)
 
 
+@cache
+def _immunisation_file() -> dict[str, Any]:
+    text = files("synthetichealthdata.data").joinpath("immunisation.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+def schedule() -> tuple[dict[str, Any], ...]:
+    """The [[dose]] rows of immunisation.toml: the schedule's dated eras."""
+    return tuple(_immunisation_file()["dose"])
+
+
+def influenza() -> dict[str, Any]:
+    """The [influenza] table of immunisation.toml."""
+    return dict(_immunisation_file()["influenza"])
+
+
 Row = tuple[float, float, float, float]
 
 

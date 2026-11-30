@@ -89,3 +89,48 @@ measurement_sd = { weight = 0.05, height = 0.38, head = 0.24 }
 # Months from 24 over which the difference between the WHO and CDC charts at 24 months is spread,
 # so that a child's size does not step where the charts meet. A knob.
 chart_blend_months = 12
+
+# A child's immunisations. The schedule is in immunisation.toml; the research is in
+# "research_notes/Children, November 2026/immunisation.md".
+[immunisation]
+# Kinds of child, one for life: on time, late, partial (some doses never given) and none.
+# `none` is the 3.3% of children affected by registered or presumed vaccination objection in 2013
+# (Beard et al., Med J Aust 2016;204:275, read as a search summary). The other three shares are
+# calibrated knobs, fitted with `delay_days` and `skip` (tests/test_immunisation.py,
+# test_coverage_is_what_the_register_reports) to `[immunisation.coverage]` on seed 11.
+kinds = { on_time = 0.892, late = 0.03, partial = 0.045, none = 0.033 }
+# Share of children with none whose record says their parents declined, not just nothing: the 2.0%
+# with a registered objection of the 3.3% (Beard et al. 2016). Objection is no longer registered
+# since No Jab, No Pay (2016), so this is a judgement that a GP records a refusal as often as
+# parents once registered one.
+declined_of_none = 0.6
+# Days from the day a schedule point falls due to the day its doses are given, log-normal by kind:
+# [median, sigma]. Calibrated knobs (see `kinds`).
+delay_days = { on_time = [7, 0.8], late = [300, 0.8], partial = [30, 1.0] }
+# Chance that a child of the partial kind never has a given dose. A calibrated knob.
+skip = { partial = 0.2 }
+# Share of children whose practice doses another provider gives (council, community health,
+# Aboriginal health service, hospital): 1 minus the share of vaccinations of children under 7
+# given in general practice in 2021, by state (NCIRS, Annual Immunisation Coverage Report 2021,
+# Figure 17). A judgement that the share of doses stands for the share of children.
+elsewhere = { ACT = 0.319, NSW = 0.109, NT = 0.801, QLD = 0.139, SA = 0.150, TAS = 0.063, VIC = 0.241, WA = 0.236 }
+# Share of newborns given the hepatitis B birth dose: 91.9% timely in NSW in 2023 (Doherty
+# Institute, National Surveillance for Hepatitis B Indicators Report 2024, read as a search
+# summary; no national figure was found).
+birth_dose = 0.919
+# Share of children 6 months to under 5 years given influenza vaccine in a season: 27.6% in 2024
+# (NCIRS, Annual Immunisation Coverage Report 2024). Uptake by single year of age was not found:
+# the same share at every age.
+influenza_uptake = 0.276
+# Share of school-program doses that reach the child's GP record. Not found: a knob. (In 2025 78.7%
+# of girls and 75.6% of boys had an HPV dose by 15 years, and 73.0% and 69.2% an adolescent MenACWY
+# dose by 17: NCIRS, Annual Immunisation Coverage Report 2025 – Summary.)
+school_recorded = 0.5
+
+# Fully vaccinated at 12, 24 and 60 months of age, all children, 2025 (NCIRS, Annual Immunisation
+# Coverage Report 2025 – Summary, from the Australian Immunisation Register). The targets `kinds`,
+# `delay_days` and `skip` are fitted to.
+[immunisation.coverage]
+at_12_months = 0.905
+at_24_months = 0.884
+at_60_months = 0.925

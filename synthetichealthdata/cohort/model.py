@@ -141,6 +141,30 @@ class Clinician:
 
 
 @dataclass(frozen=True)
+class Immunisation:
+    """One dose given, under the schedule in force on the day it fell due."""
+
+    given: date
+    vaccine: str
+    """The schedule's key, e.g. "dtpa_hepb_ipv_hib"."""
+    label: str
+    """What it protects against, in words."""
+    dose: int
+    """Its number in the series."""
+    point: str
+    """The schedule point: "birth", "2 months", "year 7", "influenza 2026"."""
+    brand: str
+    setting: str
+    """practice, other_provider, school or hospital."""
+    batch: str | None = None
+    """Practice doses within the history only, as is `site`."""
+    site: str | None = None
+    """None for an oral vaccine."""
+    given_by: Clinician | None = None
+    encounter_id: str | None = None
+
+
+@dataclass(frozen=True)
 class ConditionEntry:
     concept: str
     label: str
@@ -361,6 +385,11 @@ class PatientRecord:
     allergy_status: str = "not_asked"
     """recorded (there are entries), none_known ("no known allergies" was recorded), or
     not_asked."""
+    immunisations: tuple[Immunisation, ...] = field(default=())
+    """Oldest first."""
+    immunisation_status: str = "not_applicable"
+    """recorded (there are entries), none_recorded, declined; not_applicable for an adult,
+    whose immunisations are not drawn."""
 
     def allergic_to(self, group: str) -> bool:
         """Whether any entry, of either kind, names this group of substances."""

@@ -1,0 +1,1608 @@
+# The childhood immunisation schedule of the National Immunisation Program, and the state programs
+# named in the work, as dated eras since 2008. The research and every source key below (NCIRS-PCV,
+# NIP-2020, VIC-TL and so on) are in "research_notes/Children, November 2026/immunisation.md".
+#
+# One [[dose]] per dose per era. A row applies to doses DUE in [from, until): a dose follows the
+# schedule of the day it fell due. `due_days` is the age at which it is due; `brands` are weighted
+# (the weights are judgements where a schedule names two brands: no share was found); `who` is
+# "all" (the default), "indigenous" or "non_indigenous"; `states` defaults to all; `setting` is
+# "practice" (the default), "hospital" or "school"; `max_days` is the oldest age it may be given;
+# `register = false` marks a dose the register's "fully vaccinated" measure does not count
+# (COV-2024, Table A2 and Methods).
+#
+# Where a change applied by birth cohort (a child already on the old course finished it), the
+# boundary is derived: the day on which the dose of a child whose earlier dose fell due on the day
+# of the change falls due. Such dates say "derived".
+#
+# shortcut: births before 2008 take the schedule of 2008; add earlier eras if a cohort dated before 2026
+# must be exact.
+#
+# Ages: birth 0, 2 months 61, 4 months 122, 6 months 183, 12 months 365, 18 months 548, 24 months
+# 730, 4 years 1461, 9 years 3287; year 7 at 12 years 6 months (4566), year 9 at 14 years 6 months
+# (5296), year 10 at 15 years 6 months (5661): school years by age, a judgement (the schedules say
+# "12–13 years (Year 7)" and "14–16 years (Year 10)").
+#
+# Not drawn: medically at-risk doses (no child has a condition yet), catch-up programs for birth
+# cohorts, girls-only HPV of 2007-2013, state MenACWY programs of 2017-2019, WA Aboriginal infants'
+# PRP-OMP vaccines before February 2009, infant RSV nirsevimab (state-funded, seasonal, only when the
+# mother was not vaccinated: NCIRS-RSV, VIC-TL).
+
+# ---------------------------------------------------------------------------------------------
+# Hepatitis B at birth, in hospital (NIP-2007, NIP-2020, NIP-2026). Brands: H-B-Vax II Paediatric
+# (Vic schedule of October 2012); Engerix-B Paediatric added July 2017 (VIC-TL); both on the NIP
+# schedules of 2020 to September 2025; Engerix-B alone on the schedule current from 9 October 2026
+# (NIP-2026; the exact day of the change was not found). Not counted by the register (Table A2
+# counts dose 3 of hepatitis B, due at 6 months).
+[[dose]]
+vaccine = "hepatitis_b"
+label = "Hepatitis B"
+dose = 1
+point = "birth"
+due_days = 0
+brands = { "H-B-Vax II Paediatric" = 1.0 }
+until = 2017-07-01
+setting = "hospital"
+register = false
+
+[[dose]]
+vaccine = "hepatitis_b"
+label = "Hepatitis B"
+dose = 1
+point = "birth"
+due_days = 0
+brands = { "H-B-Vax II Paediatric" = 0.5, "Engerix-B Paediatric" = 0.5 }
+from = 2017-07-01
+until = 2026-10-09
+setting = "hospital"
+register = false
+
+[[dose]]
+vaccine = "hepatitis_b"
+label = "Hepatitis B"
+dose = 1
+point = "birth"
+due_days = 0
+brands = { "Engerix-B Paediatric" = 1.0 }
+from = 2026-10-09
+setting = "hospital"
+register = false
+
+# ---------------------------------------------------------------------------------------------
+# DTPa-hepB-IPV-Hib at 2, 4 and 6 months (NIP-2007, NIP-2013). Infanrix hexa in ACT, NSW, Tas and
+# WA from November 2005, Qld, SA and Vic from March 2008, NT from October 2009 (NCIRS-HIB,
+# NCIRS-HEPB). Vaxelis funded as an alternative from July 2023 (NCIRS-HIB, VIC-TL, NIP-2023-07).
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Infanrix hexa" = 1.0 }
+until = 2023-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Infanrix hexa" = 1.0 }
+until = 2023-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Infanrix hexa" = 1.0 }
+until = 2023-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Infanrix hexa" = 1.0 }
+from = 2009-10-01
+until = 2023-07-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Infanrix hexa" = 1.0 }
+from = 2009-10-01
+until = 2023-07-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Infanrix hexa" = 1.0 }
+from = 2009-10-01
+until = 2023-07-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Infanrix hexa" = 0.5, "Vaxelis" = 0.5 }
+from = 2023-07-01
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Infanrix hexa" = 0.5, "Vaxelis" = 0.5 }
+from = 2023-07-01
+
+[[dose]]
+vaccine = "dtpa_hepb_ipv_hib"
+label = "Diphtheria, tetanus, pertussis, hepatitis B, polio, Haemophilus influenzae type b"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Infanrix hexa" = 0.5, "Vaxelis" = 0.5 }
+from = 2023-07-01
+
+# The NT before October 2009: DTPa-IPV at 2, 4, 6 months and PRP-OMP Hib-hepB (Comvax) at 2, 4 and
+# 12 months (NCIRS-HIB, NCIRS-HEPB, CDI-HIB; NIP-2007 footnote d). The DTPa-IPV brand for infants
+# was not found: a judgement, Infanrix IPV, the DTPa-IPV of the 4-year dose (VIC-TL). The 12-month
+# Comvax is the dose of a child whose 2-month dose fell due before 1 October 2009 (derived).
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Infanrix IPV" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Infanrix IPV" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Infanrix IPV" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "hib_hepb"
+label = "Haemophilus influenzae type b, hepatitis B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Comvax" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "hib_hepb"
+label = "Haemophilus influenzae type b, hepatitis B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Comvax" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "hib_hepb"
+label = "Haemophilus influenzae type b, hepatitis B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Comvax" = 1.0 }
+until = 2010-08-01
+states = ["NT"]
+
+# ---------------------------------------------------------------------------------------------
+# Pneumococcal (NCIRS-PCV unless named). 7vPCV (Prevenar) at 2, 4, 6 months from January 2005;
+# 13vPCV (Prevenar 13) from July 2011; in the NT 10vPCV (Synflorix) at 2, 4, 6 and 18 months from
+# October 2009 to October 2011, then 13vPCV. 20vPCV (Prevenar 20) from 1 September 2025 (VIC-TL).
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Prevenar" = 1.0 }
+until = 2011-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Prevenar" = 1.0 }
+until = 2011-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar" = 1.0 }
+until = 2011-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Prevenar" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Prevenar" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_7"
+label = "Pneumococcal (7-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar" = 1.0 }
+until = 2009-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_10"
+label = "Pneumococcal (10-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Synflorix" = 1.0 }
+from = 2009-10-01
+until = 2011-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_10"
+label = "Pneumococcal (10-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Synflorix" = 1.0 }
+from = 2009-10-01
+until = 2011-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_10"
+label = "Pneumococcal (10-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Synflorix" = 1.0 }
+from = 2009-10-01
+until = 2011-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_10"
+label = "Pneumococcal (10-valent conjugate)"
+dose = 4
+point = "18 months"
+due_days = 548
+brands = { "Synflorix" = 1.0 }
+from = 2009-10-01
+until = 2011-10-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-07-01
+until = 2025-09-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-07-01
+until = 2025-09-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-07-01
+until = 2018-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-10-01
+until = 2025-09-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-10-01
+until = 2025-09-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar 13" = 1.0 }
+from = 2011-10-01
+until = 2018-07-01
+states = ["NT"]
+
+# From July 2018 the routine schedule is 2, 4 and 12 months; Aboriginal and Torres Strait Islander
+# children in NT, Qld, SA and WA keep 2, 4, 6 and 12 months (NCIRS-PCV, VIC-TL). Children born July
+# to December 2017 had the 12-month dose after a 6-month one (ATAGI-2018): a dose 4 for doses due
+# before 2018-12-30, the 12-month dose of a child whose 6-month dose fell due on 1 July 2018 (derived).
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar 13" = 1.0 }
+from = 2018-07-01
+until = 2025-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 13" = 1.0 }
+from = 2018-07-01
+until = 2018-12-30
+who = "non_indigenous"
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 13" = 1.0 }
+from = 2018-07-01
+until = 2018-12-30
+who = "indigenous"
+states = ["ACT", "NSW", "TAS", "VIC"]
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 13" = 1.0 }
+from = 2018-12-30
+until = 2025-09-01
+who = "non_indigenous"
+
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 13" = 1.0 }
+from = 2018-12-30
+until = 2025-09-01
+who = "indigenous"
+states = ["ACT", "NSW", "TAS", "VIC"]
+
+# The fourth dose of Aboriginal and Torres Strait Islander children in NT, Qld, SA and WA: at 12-18
+# months from 1 October 2012 (NCIRS-PCV, NIP-2012, NIP-2013; 12 months, the start of the range, a
+# judgement), at 12 months from July 2018.
+[[dose]]
+vaccine = "pneumococcal_13"
+label = "Pneumococcal (13-valent conjugate)"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 13" = 1.0 }
+from = 2012-10-01
+until = 2025-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+# Before it: 23vPPV (Pneumovax 23) at 18-24 months for those children (NIP-2007), ceased October
+# 2011 with the 13vPCV catch-up, and in the NT with 10vPCV in October 2009 (NCIRS-PCV).
+[[dose]]
+vaccine = "pneumococcal_23"
+label = "Pneumococcal (23-valent polysaccharide)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Pneumovax 23" = 1.0 }
+until = 2011-10-01
+who = "indigenous"
+states = ["QLD", "SA", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_23"
+label = "Pneumococcal (23-valent polysaccharide)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Pneumovax 23" = 1.0 }
+until = 2009-10-01
+who = "indigenous"
+states = ["NT"]
+
+# From July 2020, 23vPPV at 4 years and 5-10 years later for those children (NCIRS-PCV, NIP-2020;
+# the second at 9 years, a judgement within the range). The second only for a child who had the
+# first: due from 2025-07-01 (derived). 23vPPV in children ceased 1 September 2025.
+[[dose]]
+vaccine = "pneumococcal_23"
+label = "Pneumococcal (23-valent polysaccharide)"
+dose = 1
+point = "4 years"
+due_days = 1461
+brands = { "Pneumovax 23" = 1.0 }
+from = 2020-07-01
+until = 2025-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_23"
+label = "Pneumococcal (23-valent polysaccharide)"
+dose = 2
+point = "9 years"
+due_days = 3287
+brands = { "Pneumovax 23" = 1.0 }
+from = 2025-07-01
+until = 2025-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+# 20vPCV from 1 September 2025: 2, 4 and 12 months; 2, 4, 6 and 12 months for Aboriginal and Torres
+# Strait Islander children in every state (NCIRS-PCV, VIC-TL, HB-PCV). In ACT, NSW, Tas and Vic the
+# four doses are for those born on or after 1 March 2025 (HB-PCV): the 6-month dose due from
+# 2025-09-01, the 12-month dose 4 from 2026-03-02 (derived).
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+who = "indigenous"
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+who = "non_indigenous"
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+until = 2026-03-02
+who = "indigenous"
+states = ["ACT", "NSW", "TAS", "VIC"]
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Prevenar 20" = 1.0 }
+from = 2026-03-02
+who = "indigenous"
+states = ["ACT", "NSW", "TAS", "VIC"]
+
+# Aboriginal children in NT, Qld, SA and WA who completed their course with 13vPCV: one 20vPCV at
+# 4 years, or 5 years after a 23vPPV dose, in place of 23vPPV (HB-PCV). Due before 2028-09-01 (the
+# 4-year dose of a child whose 12-month dose fell due before 1 September 2025) and 2030-09-01 (the
+# 9-year dose of a child whose 4-year 23vPPV fell due before then), derived.
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 5
+point = "4 years"
+due_days = 1461
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+until = 2028-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+[[dose]]
+vaccine = "pneumococcal_20"
+label = "Pneumococcal (20-valent conjugate)"
+dose = 5
+point = "9 years"
+due_days = 3287
+brands = { "Prevenar 20" = 1.0 }
+from = 2025-09-01
+until = 2030-09-01
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+
+# ---------------------------------------------------------------------------------------------
+# Rotavirus, oral (NCIRS-ROTA). From July 2007 Rotarix (2 doses, 2 and 4 months) in ACT, NSW, NT,
+# Tas and WA, RotaTeq (3 doses, 2, 4, 6 months) in Qld, SA and Vic; WA to RotaTeq May 2009; all to
+# Rotarix July 2017 (VIC-TL). Upper ages: Rotarix dose 1 by 14 weeks, dose 2 by 24 weeks (NIP-2026);
+# RotaTeq dose 1 by 12 weeks, doses 2 and 3 by 32 weeks (NCIRS-ROTA). Not counted by the register.
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Rotarix" = 1.0 }
+until = 2017-07-01
+states = ["ACT", "NSW", "NT", "TAS"]
+oral = true
+max_days = 98
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Rotarix" = 1.0 }
+until = 2017-07-01
+states = ["ACT", "NSW", "NT", "TAS"]
+oral = true
+max_days = 168
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Rotarix" = 1.0 }
+until = 2009-05-01
+states = ["WA"]
+oral = true
+max_days = 98
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Rotarix" = 1.0 }
+until = 2009-05-01
+states = ["WA"]
+oral = true
+max_days = 168
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "RotaTeq" = 1.0 }
+until = 2017-07-01
+states = ["QLD", "SA", "VIC"]
+oral = true
+max_days = 84
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "RotaTeq" = 1.0 }
+until = 2017-07-01
+states = ["QLD", "SA", "VIC"]
+oral = true
+max_days = 224
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "RotaTeq" = 1.0 }
+until = 2017-07-01
+states = ["QLD", "SA", "VIC"]
+oral = true
+max_days = 224
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "RotaTeq" = 1.0 }
+from = 2009-05-01
+until = 2017-07-01
+states = ["WA"]
+oral = true
+max_days = 84
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "RotaTeq" = 1.0 }
+from = 2009-05-01
+until = 2017-07-01
+states = ["WA"]
+oral = true
+max_days = 224
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 3
+point = "6 months"
+due_days = 183
+brands = { "RotaTeq" = 1.0 }
+from = 2009-05-01
+until = 2017-07-01
+states = ["WA"]
+oral = true
+max_days = 224
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Rotarix" = 1.0 }
+from = 2017-07-01
+oral = true
+max_days = 98
+register = false
+
+[[dose]]
+vaccine = "rotavirus"
+label = "Rotavirus"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Rotarix" = 1.0 }
+from = 2017-07-01
+oral = true
+max_days = 168
+register = false
+
+# ---------------------------------------------------------------------------------------------
+# Hib and meningococcal at 12 and 18 months. To July 2013: Hib (PRP-T) booster, the 4th Hib dose, at
+# 12 months for children on PRP-T vaccines (NIP-2007 footnote c), Hiberix (VIC-TL; in the NT from
+# 2010-08-01, after the Comvax 12-month dose above), and MenC at 12 months, NeisVac-C (NCIRS-MEN,
+# VIC-TL). July 2013 to July 2018: Hib-MenC, Menitorix (NCIRS-HIB, VIC-TL). From July 2018:
+# MenACWY, Nimenrix, at 12 months (NCIRS-MEN, VIC-TL) and Hib, ActHIB, at 18 months, from the
+# 18-month dose of a child whose 12-month dose fell due on 1 July 2018 (derived; VIC-TL: "commenced"
+# January 2019). Brands before 2014 are Victoria's, taken for every state: a judgement, other
+# states' brands were not found.
+[[dose]]
+vaccine = "hib"
+label = "Haemophilus influenzae type b"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Hiberix" = 1.0 }
+until = 2013-07-01
+states = ["ACT", "NSW", "QLD", "SA", "TAS", "VIC", "WA"]
+
+[[dose]]
+vaccine = "hib"
+label = "Haemophilus influenzae type b"
+dose = 4
+point = "12 months"
+due_days = 365
+brands = { "Hiberix" = 1.0 }
+from = 2010-08-01
+until = 2013-07-01
+states = ["NT"]
+
+[[dose]]
+vaccine = "meningococcal_c"
+label = "Meningococcal C"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "NeisVac-C" = 1.0 }
+until = 2013-07-01
+
+[[dose]]
+vaccine = "hib_menc"
+label = "Haemophilus influenzae type b, meningococcal C"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Menitorix" = 1.0 }
+from = 2013-07-01
+until = 2018-07-01
+
+[[dose]]
+vaccine = "meningococcal_acwy"
+label = "Meningococcal ACWY"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Nimenrix" = 1.0 }
+from = 2018-07-01
+
+[[dose]]
+vaccine = "hib"
+label = "Haemophilus influenzae type b"
+dose = 4
+point = "18 months"
+due_days = 548
+brands = { "ActHIB" = 1.0 }
+from = 2018-12-31
+
+# ---------------------------------------------------------------------------------------------
+# Measles, mumps, rubella and varicella. MMR at 12 months and 4 years, varicella at 18 months
+# (NIP-2007). MMRV at 18 months from July 2013; the 4-year MMR kept for children who had no MMRV
+# (NIP-2013), due before 2015-12-31 (derived; VIC-TL: "MMR vaccine at four years of age ceased",
+# December 2015). Brands (VIC-TL): Priorix and Varilrix; M-M-R II added July 2013; Priorix-Tetra,
+# with ProQuad from July 2015 to July 2023. M-M-R II is on the NIP schedules to September 2025 and
+# not on the schedule current from 9 October 2026 (NIP-2026).
+[[dose]]
+vaccine = "mmr"
+label = "Measles, mumps, rubella"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Priorix" = 1.0 }
+until = 2013-07-01
+
+[[dose]]
+vaccine = "mmr"
+label = "Measles, mumps, rubella"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Priorix" = 0.5, "M-M-R II" = 0.5 }
+from = 2013-07-01
+until = 2026-10-09
+
+[[dose]]
+vaccine = "mmr"
+label = "Measles, mumps, rubella"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Priorix" = 1.0 }
+from = 2026-10-09
+
+[[dose]]
+vaccine = "mmr"
+label = "Measles, mumps, rubella"
+dose = 2
+point = "4 years"
+due_days = 1461
+brands = { "Priorix" = 1.0 }
+until = 2013-07-01
+
+[[dose]]
+vaccine = "mmr"
+label = "Measles, mumps, rubella"
+dose = 2
+point = "4 years"
+due_days = 1461
+brands = { "Priorix" = 0.5, "M-M-R II" = 0.5 }
+from = 2013-07-01
+until = 2015-12-31
+
+[[dose]]
+vaccine = "varicella"
+label = "Varicella (chickenpox)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Varilrix" = 1.0 }
+until = 2013-07-01
+
+[[dose]]
+vaccine = "mmrv"
+label = "Measles, mumps, rubella, varicella (chickenpox)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Priorix-Tetra" = 1.0 }
+from = 2013-07-01
+until = 2015-07-01
+
+[[dose]]
+vaccine = "mmrv"
+label = "Measles, mumps, rubella, varicella (chickenpox)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Priorix-Tetra" = 0.5, "ProQuad" = 0.5 }
+from = 2015-07-01
+until = 2023-07-01
+
+[[dose]]
+vaccine = "mmrv"
+label = "Measles, mumps, rubella, varicella (chickenpox)"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Priorix-Tetra" = 1.0 }
+from = 2023-07-01
+
+# ---------------------------------------------------------------------------------------------
+# Diphtheria, tetanus, pertussis (and polio) after infancy. DTPa at 18 months funded March 2016,
+# Infanrix or Tripacel (NCIRS-DTP, VIC-TL). DTPa-IPV at 4 years (NCIRS-DTP), Infanrix IPV, with
+# Quadracel from July 2017 (VIC-TL); the 4th DTP dose until the 18-month DTPa, the 5th from the
+# 4-year dose of a child whose 18-month dose fell due on 1 March 2016, 2018-08-31 (derived).
+[[dose]]
+vaccine = "dtpa"
+label = "Diphtheria, tetanus, pertussis"
+dose = 4
+point = "18 months"
+due_days = 548
+brands = { "Infanrix" = 0.5, "Tripacel" = 0.5 }
+from = 2016-03-01
+
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 4
+point = "4 years"
+due_days = 1461
+brands = { "Infanrix IPV" = 1.0 }
+until = 2017-07-01
+
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 4
+point = "4 years"
+due_days = 1461
+brands = { "Infanrix IPV" = 0.5, "Quadracel" = 0.5 }
+from = 2017-07-01
+until = 2018-08-31
+
+[[dose]]
+vaccine = "dtpa_ipv"
+label = "Diphtheria, tetanus, pertussis, polio"
+dose = 5
+point = "4 years"
+due_days = 1461
+brands = { "Infanrix IPV" = 0.5, "Quadracel" = 0.5 }
+from = 2018-08-31
+
+# ---------------------------------------------------------------------------------------------
+# Hepatitis A for Aboriginal and Torres Strait Islander children in NT, Qld, SA and WA, Vaqta
+# Paediatric (NIP-2020, NIP-2026; Havrix Junior is registered only from 2 years, MVEC-HEPA, so a
+# 12-month dose was Vaqta). From November 2005 at 12 and 18 months in NT and WA, 18 and 24 months in
+# Qld and SA (NCIRS-HEPA); 12 and 18 months in all four from July 2013 (CDI-HEPA); 18 months and 4
+# years from July 2020 (NCIRS-HEPA, NIP-2020). Children mid-course finished the old course: the
+# derived dates are the next dose of a child whose 12-month dose fell due on the day of the change.
+# Not counted by the register.
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Vaqta Paediatric" = 1.0 }
+until = 2020-07-01
+who = "indigenous"
+states = ["NT", "WA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 2
+point = "18 months"
+due_days = 548
+brands = { "Vaqta Paediatric" = 1.0 }
+until = 2020-12-31
+who = "indigenous"
+states = ["NT", "WA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Vaqta Paediatric" = 1.0 }
+until = 2013-12-31
+who = "indigenous"
+states = ["QLD", "SA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 2
+point = "24 months"
+due_days = 730
+brands = { "Vaqta Paediatric" = 1.0 }
+until = 2014-07-01
+who = "indigenous"
+states = ["QLD", "SA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 1
+point = "12 months"
+due_days = 365
+brands = { "Vaqta Paediatric" = 1.0 }
+from = 2013-07-01
+until = 2020-07-01
+who = "indigenous"
+states = ["QLD", "SA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 2
+point = "18 months"
+due_days = 548
+brands = { "Vaqta Paediatric" = 1.0 }
+from = 2013-12-31
+until = 2020-12-31
+who = "indigenous"
+states = ["QLD", "SA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 1
+point = "18 months"
+due_days = 548
+brands = { "Vaqta Paediatric" = 1.0 }
+from = 2020-12-31
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+register = false
+
+[[dose]]
+vaccine = "hepatitis_a"
+label = "Hepatitis A"
+dose = 2
+point = "4 years"
+due_days = 1461
+brands = { "Vaqta Paediatric" = 1.0 }
+from = 2023-07-02
+who = "indigenous"
+states = ["NT", "QLD", "SA", "WA"]
+register = false
+
+# ---------------------------------------------------------------------------------------------
+# Meningococcal B, Bexsero, at 2, 4 and 12 months (not counted by the register). State programs for
+# all infants: SA from 1 October 2018 at 6 weeks, 4 and 12 months (SA-MENB); Qld, in place by 1
+# March 2024 (QLD-MENB; the doses at the NIP's points, a judgement); NT from January 2025 (NT-MENB);
+# Tas from 1 July 2026 at 6 weeks, 4 and 12 months (TAS-MENB). The NIP for Aboriginal and Torres
+# Strait Islander infants from July 2020 (NCIRS-MEN, NIP-2020), in the states without a program for
+# all infants at the time.
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2018-10-01
+states = ["SA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2018-10-01
+states = ["SA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2018-10-01
+states = ["SA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2024-03-01
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2024-03-01
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2024-03-01
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2025-01-01
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2025-01-01
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2025-01-01
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2026-07-01
+states = ["TAS"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2026-07-01
+states = ["TAS"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2026-07-01
+states = ["TAS"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+who = "indigenous"
+states = ["ACT", "NSW", "VIC", "WA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+who = "indigenous"
+states = ["ACT", "NSW", "VIC", "WA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+who = "indigenous"
+states = ["ACT", "NSW", "VIC", "WA"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2024-03-01
+who = "indigenous"
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2024-03-01
+who = "indigenous"
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2024-03-01
+who = "indigenous"
+states = ["QLD"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2025-01-01
+who = "indigenous"
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2025-01-01
+who = "indigenous"
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2025-01-01
+who = "indigenous"
+states = ["NT"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "2 months"
+due_days = 61
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2026-07-01
+who = "indigenous"
+states = ["TAS"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "4 months"
+due_days = 122
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2026-07-01
+who = "indigenous"
+states = ["TAS"]
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 3
+point = "12 months"
+due_days = 365
+brands = { "Bexsero" = 1.0 }
+from = 2020-07-01
+until = 2026-07-01
+who = "indigenous"
+states = ["TAS"]
+register = false
+
+# Adolescent MenB in schools, two doses at least 8 weeks apart (56 days): SA year 10 from February
+# 2019 (SA-MENB), Qld year 10 from 1 March 2024 (QLD-MENB), NT year 9 from January 2025 (NT-MENB).
+# shortcut: not drawn for a child who could have had an infant dose (due from the year 10 or year
+# 9 of a child whose 12-month dose fell due on the day the SA program, or for the Qld and NT rows
+# the NIP's Aboriginal program, began; derived); upgrade when a cohort is dated after 2033, with the
+# single adolescent dose the Handbook recommends after an infant course (SA-MENB, July 2025).
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "year 10"
+due_days = 5661
+brands = { "Bexsero" = 1.0 }
+from = 2019-02-01
+until = 2033-04-01
+states = ["SA"]
+setting = "school"
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "year 10"
+due_days = 5717
+brands = { "Bexsero" = 1.0 }
+from = 2019-02-01
+until = 2033-05-27
+states = ["SA"]
+setting = "school"
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "year 10"
+due_days = 5661
+brands = { "Bexsero" = 1.0 }
+from = 2024-03-01
+until = 2034-12-31
+states = ["QLD"]
+setting = "school"
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "year 10"
+due_days = 5717
+brands = { "Bexsero" = 1.0 }
+from = 2024-03-01
+until = 2035-02-25
+states = ["QLD"]
+setting = "school"
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 1
+point = "year 9"
+due_days = 5296
+brands = { "Bexsero" = 1.0 }
+from = 2025-01-01
+until = 2033-12-31
+states = ["NT"]
+setting = "school"
+register = false
+
+[[dose]]
+vaccine = "meningococcal_b"
+label = "Meningococcal B"
+dose = 2
+point = "year 9"
+due_days = 5352
+brands = { "Bexsero" = 1.0 }
+from = 2025-01-01
+until = 2034-02-25
+states = ["NT"]
+setting = "school"
+register = false
+
+# ---------------------------------------------------------------------------------------------
+# School programs. dTpa in year 7 (adolescent booster at 11 years from June 2009, NCIRS-DTP; year 7
+# on NIP-2020), Boostrix; Adacel added on the July 2023 schedule (NIP-2023-03 against NIP-2023-07).
+[[dose]]
+vaccine = "dtpa_adolescent"
+label = "Diphtheria, tetanus, pertussis (adolescent)"
+dose = 1
+point = "year 7"
+due_days = 4566
+brands = { "Boostrix" = 1.0 }
+until = 2023-07-01
+setting = "school"
+
+[[dose]]
+vaccine = "dtpa_adolescent"
+label = "Diphtheria, tetanus, pertussis (adolescent)"
+dose = 1
+point = "year 7"
+due_days = 4566
+brands = { "Boostrix" = 0.5, "Adacel" = 0.5 }
+from = 2023-07-01
+setting = "school"
+
+# HPV in year 7 (NCIRS-HPV): Gardasil, 3 doses at 0, 2 and 6 months, for girls and boys from
+# February 2013; Gardasil 9, 2 doses 6 months apart, from February 2018; a single dose from
+# February 2023.
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 1
+point = "year 7"
+due_days = 4566
+brands = { "Gardasil" = 1.0 }
+from = 2013-02-01
+until = 2018-02-01
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 2
+point = "year 7"
+due_days = 4627
+brands = { "Gardasil" = 1.0 }
+from = 2013-02-01
+until = 2018-02-01
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 3
+point = "year 7"
+due_days = 4749
+brands = { "Gardasil" = 1.0 }
+from = 2013-02-01
+until = 2018-02-01
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 1
+point = "year 7"
+due_days = 4566
+brands = { "Gardasil 9" = 1.0 }
+from = 2018-02-01
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 2
+point = "year 7"
+due_days = 4749
+brands = { "Gardasil 9" = 1.0 }
+from = 2018-02-01
+until = 2023-02-01
+setting = "school"
+
+# MenACWY in year 10 from April 2019 (NCIRS-MEN), Nimenrix; MenQuadfi from 1 July 2024 (VIC-TL,
+# NIP-2024-07). The 2nd MenACWY dose of a child who had the 12-month dose: from the year 10 of a child
+# whose 12-month dose fell due on 1 July 2018, 2032-12-30 (derived).
+[[dose]]
+vaccine = "meningococcal_acwy"
+label = "Meningococcal ACWY"
+dose = 1
+point = "year 10"
+due_days = 5661
+brands = { "Nimenrix" = 1.0 }
+from = 2019-04-01
+until = 2024-07-01
+setting = "school"
+
+[[dose]]
+vaccine = "meningococcal_acwy"
+label = "Meningococcal ACWY"
+dose = 1
+point = "year 10"
+due_days = 5661
+brands = { "MenQuadfi" = 1.0 }
+from = 2024-07-01
+until = 2032-12-30
+setting = "school"
+
+[[dose]]
+vaccine = "meningococcal_acwy"
+label = "Meningococcal ACWY"
+dose = 2
+point = "year 10"
+due_days = 5661
+brands = { "MenQuadfi" = 1.0 }
+from = 2032-12-30
+setting = "school"
+
+# ---------------------------------------------------------------------------------------------
+# Influenza, yearly from 6 months to under 5 years (NIP from March 2020; the states from 2018-2019,
+# WA from 2008: NCIRS-FLU). Seasons are drawn from 2019: brands of the earlier programs were not
+# found. A dose falls in April to June. Two doses 4 weeks apart in a child's first season if under 9
+# years (from 2015), under 2 years from 2026 (NCIRS-FLU, NIP-2026); the key is the first season of
+# the rule. Brands by season, the first season of each: 2019 Fluarix Tetra (registered from 6
+# months, NIP-funded: ATAGI-FLU 2019); 2020 FluQuadri and Vaxigrip Tetra (VIC-TL), kept to 2025
+# (2021-2024 not found, a judgement; 2025 the same pair, FLU-2025); 2026 Vaxigrip, the NIP's
+# trivalent vaccine for these ages (ATAGI-FLU 2026). Uptake is `influenza_uptake` in children.toml.
+[influenza]
+from = 2019-01-01
+months = [4, 6]
+ages_days = [183, 1826]
+two_doses_under_days = { "2015" = 3287, "2026" = 730 }
+brands = { "2019" = { "Fluarix Tetra" = 1.0 }, "2020" = { "Vaxigrip Tetra" = 0.5, "FluQuadri" = 0.5 }, "2026" = { "Vaxigrip" = 1.0 } }
