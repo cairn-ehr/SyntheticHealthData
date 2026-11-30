@@ -36,11 +36,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
       opened from the patch and merged before the children pull request here.
 - [ ] **(decision)** Judgements to confirm for children, in `data/children.toml`: nurses per GP (0.35), the
       share of girls by age band, how often a child is measured at a visit, `parent_tries`, the 90-day spread
-      of school doses, the 12-month blend of the WHO and CDC charts.
+      of school doses and the summer holidays they avoid, the 12-month blend of the WHO and CDC charts, the
+      ceiling of a child's weight-for-age z-score (2.5).
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/simulate.py` (1,775),
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/simulate.py` (1,777),
       `cohort/documents.py` (924), `cohort/physiology.py` (725), `tests/test_registrations.py` (649),
       `cohort/calibrate.py` (634), `cohort/hl7.py` (602), `cohort/database.py` (557), `cohort/identity.py`
       (539).

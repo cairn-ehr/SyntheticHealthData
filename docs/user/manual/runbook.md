@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 883 collections, 3082 reports, 457 documents -> out/cohort1`.
+`300 patients, 883 collections, 3082 reports, 454 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -368,8 +368,10 @@ For ollama, add `--narrate-url http://127.0.0.1:11434/v1` and name an ollama mod
 
 **The model rewords only.** A rewrite is rejected, and the template text kept, if it drops
 or changes any number, adds a number, changes a person's name, adds a character the
-template does not use (markdown, `µ`, `≥`, typographic spaces), or leaves out a medicine, a
-problem or a planted finding. Codes never pass through the model. Each document's facts record the outcome:
+template does not use (markdown, `µ`, `≥`, typographic spaces), or leaves out a medicine,
+a problem or a planted finding, or in a nurse's note a dose's brand, batch or site, a
+centile or a vaccine named as outstanding. Codes never pass through the model. Each
+document's facts record the outcome:
 
 ```bash
 grep -o '"narration": "[^"]*"' out/cohort2/documents.jsonl | sort | uniq -c

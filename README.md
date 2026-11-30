@@ -100,14 +100,14 @@ What is modelled:
   2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
   codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
   2025. Every parameter's source is beside it in `cohort.toml`, `children.toml` and
-        `immunisation.toml`, and in [docs/cohort.md](docs/cohort.md), which also says which
-        values are judgements.
+  `immunisation.toml`, and in [docs/cohort.md](docs/cohort.md), which also says which
+  values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local model (oMLX, ollama or any OpenAI-compatible server)
   can reword the documents (`--narrate`). A rewrite that changes a number or a name, or
-  drops a medicine, a problem or a finding, is rejected and the template text kept. Codes
-  never pass through the model.
+  drops a medicine, a problem, a finding or a vaccine's brand, batch or site, is rejected
+  and the template text kept. Codes never pass through the model.
 - **No priority bands.** The expected band for a report is a clinician's judgement, written
   independently of the generator.
 - **Marked synthetic.** Every HL7 message is marked three ways, and `cohort.sqlite` carries

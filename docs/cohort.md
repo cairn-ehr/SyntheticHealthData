@@ -482,12 +482,13 @@ checking a rewrite. The clinical wording is conservative and illustrative; it is
 data, not guidance.
 
 **Optional rewriting by a local model.** `--narrate MODEL` asks a local model (any
-OpenAI-compatible server, `--narrate-url`) to reword each document in freer clinical prose.
-The model is told the patient's pronouns, from their gender. A rewrite is rejected, and
-the template kept, if it drops or adds any number, changes a person's name, adds a character
-the template does not use (markdown, `µ`, `≥`, typographic spaces), or drops a medicine, an
-allergy, a problem or a planted finding. The document records which happened. Codes never
-pass through the model.
+OpenAI-compatible server, `--narrate-url`) to reword each document in freer clinical
+prose. The model is told the patient's pronouns, from their gender. A rewrite is rejected,
+and the template kept, if it drops or adds any number, changes a person's name, adds a
+character the template does not use (markdown, `µ`, `≥`, typographic spaces), or drops a
+medicine, an allergy, a problem or a planted finding, or in a nurse's note a dose's brand,
+batch or site, a centile or a vaccine named as outstanding. The document records which
+happened. Codes never pass through the model.
 
 ## How patients are drawn
 
@@ -1127,14 +1128,21 @@ fits is the parent:
 A linked child takes the parent's family name, address, practice, Aboriginal and Torres
 Strait Islander status and Medicare card number, with an individual reference number of
 their own (the next free digit after the parent's, and after an adult twin's on the same
-card), and a Pensioner Concession Card or Health Care Card where the parent holds one, not
-a Seniors Health Card. The parent is their next of kin, with their patient number;
-`relative_of` names the parent and `relation` is `child`. Their usual GP and laboratory
-are drawn as any patient's of that practice. One parent is linked and the other is not
-drawn. The family name is the parent's for every child, which is right for about 90% of
-children linked to a father and 61% linked to a mother (Victorian births 2005–2010, as
-reported by ABC News, read as a search summary): a stated simplification, so that a reader
-sees the family in the record.
+card, going on from 9 to 1), and a Pensioner Concession Card or Health Care Card where the
+parent holds one, not a Seniors Health Card. The parent is their next of kin, with their
+patient number; `relative_of` names the parent and `relation` is `child`. Their usual GP
+and laboratory are drawn as any patient's of that practice. One parent is linked and the
+other is not drawn. The family name is the parent's for every child, which is right for
+about 90% of children linked to a father and 61% linked to a mother (Victorian births
+2005–2010, as reported by ABC News, read as a search summary): a stated simplification, so
+that a reader sees the family in the record.
+
+The windows of 18 to 45 and 18 to 55 years are filled almost evenly, so parents are older
+at a child's birth than Australia's: as measured (8,000 patients, seed 9), mothers' median
+age 34 with 27% aged 40 or over, and fathers' median 41 with 55% aged 40 or over, against
+medians of 32.1 and 33.9 in 2024 (ABS, *Births, Australia, 2024*, read as a search
+summary; `research_notes/Children, November 2026/families.md`). 54% of linked children are
+linked to a father.
 
 A child for whom no parent fits has a household of their own: an address, a Medicare card,
 and a parent as next of kin who is not a patient, their mother for 97% (`mother_named`, a
@@ -1191,7 +1199,7 @@ manifest's `notices` acknowledge both.
 |---|---|---|
 | A child's place on the charts | Weight z-score drawn with mean 0.35 and SD 0.8; height correlated with it at 0.7; head independent | Mean and SD are calibrated knobs: on 20,000 girls aged 5 to 17, 27.3% at or above the CDC 85th BMI centile and 8.1% at or above the 95th, against 27.7% overweight or obese and 8.3% obese among children of 5 to 17 (ABS, *Waist circumference and BMI*, 2022, by the IOTF cut-offs, not CDC centiles). Correlation 0.63 to 0.75 in US NHANES (Naga Rajeev et al., *Int J Epidemiol* 2022, read as a search summary). Head a judgement |
 | Weight that falters in infancy | 4% of children; weight z falls by 2.0 over six months, beginning in the first 18 months, and does not recover | 4% of term infants had sustained faltering (Gateshead Millennium Study, Wright et al., *Arch Dis Child* 2006). The fall is three centile spaces, NICE NG75's threshold for concern; onset and permanence are judgements |
-| Weight that rises across centiles | 14% of children, from an age between 4 and 12, by 0.15 z a year to 17 | The late-onset overweight group of LSAC, 4–5 to 10–11 years (Jansen et al., *PLoS ONE* 2013). The rate and the onset are judgements |
+| Weight that rises across centiles | 14% of children, from an age between 4 and 12, by 0.15 z a year to 17, to a weight z-score of 2.5 at most (`weight_z_max`) | The late-onset overweight group of LSAC, 4–5 to 10–11 years (Jansen et al., *PLoS ONE* 2013). The rate, the onset and the ceiling are judgements: the ceiling is about 117 kg for a girl of 17.9 and 114 kg for a boy, where the CDC curve's upper tail would go on past 150 kg |
 | One reading | SD 0.38 cm for length and height, 0.24 cm for head, 0.05 kg for weight | WHO Multicentre Growth Reference Study's technical error of measurement (read as a search summary); weight a judgement |
 
 Where the charts meet at 24 months they disagree: WHO's median weight lies at the 35th
@@ -1221,20 +1229,29 @@ Each era cites the NCIRS history tables, the NIP schedules of the day (archived 
 Victoria's vaccine history timeline, the Australian Immunisation Handbook or a state's
 health department. A child born before 2008 is given the schedule of 2008. Brands follow
 the eras; where a schedule names two, each is drawn at even odds (a judgement: no share
-was found).
+was found), and a course keeps the brand it began with wherever the schedule of a later
+dose names it (a judgement: a practice keeps to the vaccine it stocks).
 
-- **Influenza**, from 6 months to under 5 years, in the seasons from 2019, given April to
-  June at 27.6% a season (2024 coverage of children 6 months to under 5: NCIRS, *Annual
+- **Influenza**, from 6 months to under 5 years, in the seasons from 2019, drawn in April
+  to June at 27.6% a season (2024 coverage of children 6 months to under 5: NCIRS, *Annual
   Immunisation Coverage Report 2024*; the same at every age, as no figure by year of age
   was found). Two doses four weeks apart in a child's first season: under 9 years to 2025,
-  under 2 from 2026.
+  under 2 from 2026. A dose drawn within 28 days of a day on which the child is given
+  schedule doses in their own setting is given that day instead
+  (`influenza_with_schedule_days`, a knob), so that the nurse gives what is due at one
+  visit; it can then fall up to four weeks outside April to June. A second dose is moved
+  only to a day at least 28 days after the first.
 - **The birth dose** of hepatitis B is given in hospital to 91.9% (timely in NSW in 2023;
   Doherty Institute, read as a search summary; no national figure was found).
 - **School doses** (dTpa and HPV in year 7, meningococcal ACWY in year 10, and the
   adolescent doses of the state meningococcal B programs) are given within 90 days of the
   age they are due, whatever the child's lateness (`school_spread_days`, a judgement: no
-  source said when in the school year), and reach the practice's record for half
-  (`school_recorded`, a knob: no figure was found).
+  source said when in the school year), never in the summer holidays (a dose that would
+  fall from 10 December to 31 January is moved to the first working day of February and as
+  many days on as it was into them, a judgement: the states' holidays fall within those
+  dates), and reach the practice's record for half (`school_recorded`, a knob: no figure
+  was found). A nurse's note names a school program by its school year ("Next
+  immunisations due at school, year 7 (about 2033)."), not by a day.
 - **Another provider** gives the practice-setting doses of some children: 1 minus the
   share of vaccinations of children under 7 given in general practice in their state in
   2021, from 6.3% in Tasmania to 80.1% in the Northern Territory (NCIRS, *Annual
@@ -1287,15 +1304,18 @@ reason `immunisation`), between 9 am and 4.45 pm, and one note (`document` of ki
   reactions are not drawn);
 - "Catch-up: …" where the visit's most overdue dose was given more than 30 days after it
   fell due;
-- "Outstanding: …", naming the doses due and not given that the practice would still give;
-- the next dose due, or that none is.
+- "Outstanding: …", naming the doses due and not given that the practice would still
+  give, but not an earlier dose of a series of which a later dose is given (the register
+  assumes the earlier ones);
+- the date the next dose is due, or a school program's school year, or that none is.
 
 The facts sidecar states each of these but the observation line as data. `--narrate` may
-reword a note, as a practice nurse. A child has no other visit. In 300 patients (seed 1)
-25 of the 71 children have notes, 100 in all; in 5,000, 336 of the 992 children, 1,146
-notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9 (108 of 250), and
-none aged 10 to 17 (0 of 458): within a three-year history their remaining doses are
-school doses, given at school.
+reword a note, as a practice nurse; the rewrite must keep each dose's brand, batch and
+site, every centile and every vaccine named as outstanding. A child has no other visit. In
+300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
+992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to
+9 (108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their
+remaining doses are school doses, given at school.
 
 ## Checked against ReportTriage
 
@@ -1395,8 +1415,8 @@ The first passed its 6 tests, the check against the `result` table among them.
   it cannot identify by name and date of birth (48 of 4,269 before), and it sees 273
   patients where there are 229 adults. The bands on the value alone are those without
   noise: the excess of 2026-11-29 (11 reports IMMEDIATE against 5), from a date of birth
-  known to the year only, is gone, since ReportTriage weighs such a date against every day
-  of its year (its pull request 99).
+  known to the year only, is gone, presumably because ReportTriage now weighs such a date
+  against every day of its year (its pull request 99); the cause was not checked.
 - **The children:** none of their record reaches a message, so no rule weighed them.
   ReportTriage reads each child's `patient` row into its record, with no condition or
   medicine. Its rules for a child's creatinine, haemoglobin and HbA1c (a child is under 16
@@ -1441,13 +1461,20 @@ The first passed its 6 tests, the check against the `result` table among them.
   - catch-up schedules are not modelled: a partly immunised child keeps the schedule's
     dose numbers, so a record may show dose 1 and dose 3 of a series, and an outstanding
     dose in a nurse's note is named by its original schedule row ("2 months (… dose 1)")
-    whatever the child's age now. The catch-up programs for birth cohorts are not drawn
-    either: not the supplementary pneumococcal dose of October 2011 to September 2012, so
-    Aboriginal and Torres Strait Islander children in the Northern Territory, Queensland,
-    SA and WA born from April 2010 to September 2011 show no pneumococcal booster; nor the
-    school hepatitis B and varicella catch-ups, the meningococcal B catch-ups for children
-    under 2, the girls-only HPV program of 2007 to 2013 or the state adolescent
-    meningococcal ACWY programs of 2017 to 2019;
+    whatever the child's age now, unless a later dose of that series has been given. The
+    catch-up programs for birth cohorts are not drawn either: not the supplementary
+    pneumococcal dose of October 2011 to September 2012, so Aboriginal and Torres Strait
+    Islander children in the Northern Territory, Queensland, SA and WA born from April
+    2010 to September 2011 show no pneumococcal booster; nor the school hepatitis B and
+    varicella catch-ups, the meningococcal B catch-ups for children under 2, the
+    girls-only HPV program of 2007 to 2013 or the state adolescent meningococcal ACWY
+    programs of 2017 to 2019;
+  - a child who is behind is not caught up when they come for influenza: the schedule's
+    doses keep their own visits, and an influenza visit with no schedule visit within 28
+    days gives influenza only and names the overdue doses as outstanding (25 of the 77
+    notes with an "Outstanding:" line in 5,000 patients, seed 7). Nor is influenza given
+    at a schedule visit before the child is 6 months old, so a child can come twice within
+    four weeks around that age (1 pair of visits in 5,000 patients, seed 1);
   - infant RSV immunisation (nirsevimab) is not drawn: it is not an NIP dose but a state
     program, seasonal, and only for infants whose mother was not vaccinated; the NIP's RSV
     vaccine is the mother's, from February 2025;

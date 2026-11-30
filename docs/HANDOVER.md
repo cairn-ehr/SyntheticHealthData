@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-01, `main` at PR 38 with the pull request "Children exist" merged)
+## State (2026-12-01: `main` as it will be once the pull request "Children exist" merges after PR 38)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -26,7 +26,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   ReportTriage").
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 313 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 319 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -54,9 +54,11 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
    (`[practice] nurses_per_gp`); the share of girls by age band (`[population] female_share`); how often a
    child is measured at a visit (`[nurse_visits] measured`, 0.85 under 24 months and 0.5 from 24);
    `parent_tries` (`[families]`, 40, which links 98% to 100% of children to a parent); the 90-day spread of
-   school doses (`[immunisation] school_spread_days`); the 12-month blend where the WHO and CDC charts meet
-   (`[growth] chart_blend_months`).
-3. **Split the oversized modules** before adding to them (see ROADMAP, "Housekeeping"): `simulate.py` is 1,775
+   school doses (`[immunisation] school_spread_days`), and the summer holidays they avoid, 10 December to 31
+   January (in `cohort/immunisation.py`); the 12-month blend where the WHO and CDC charts meet
+   (`[growth] chart_blend_months`); the ceiling of a child's weight-for-age z-score (`[growth] weight_z_max`,
+   2.5).
+3. **Split the oversized modules** before adding to them (see ROADMAP, "Housekeeping"): `simulate.py` is 1,777
    lines. A verbatim move, test count unchanged.
 4. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
    of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
