@@ -102,7 +102,8 @@ And, as in any Australian practice, **immunisations** must be in the record (the
   them newest first.
 - **Immunisations:** the NIP schedule, confirmed from the Australian Immunisation Handbook
   (pneumococcal, RSV and state meningococcal B programs changed recently); extra doses for Aboriginal and
-  Torres Strait Islander and medically at-risk children; yearly influenza from 6 months to under 5. Most
+  Torres Strait Islander children, and for medically at-risk children from pull request 2, when children
+  first have conditions; yearly influenza from 6 months to under 5. Most
   children on time, some late, some catching up, a small share with none recorded or a recorded objection.
   Doses given elsewhere carry less detail. School-program doses (HPV and dTpa in year 7, meningococcal ACWY in
   year 10) appear for some adolescents only.
@@ -114,8 +115,10 @@ And, as in any Australian practice, **immunisations** must be in the record (the
   age at the child's birth within a cited range), at the same practice; siblings may share one parent and
   household. An adult is never redrawn to fit. When no adult fits, the parent is next of kin only, not a
   patient. The share of children linked to a parent in the cohort is reported in the manifest.
-- **Practice size** (designer's call): practices are sized for the whole list, children included, with the
-  per-GP figure in `[practice]` re-sourced for all ages.
+- **Practice size** (designer's call): practices are sized for the whole list, children included. The
+  number of GPs follows from the cohort's expected adults and the existing `adults_per_gp_fte`, whose source
+  derives it from 750 patients of all ages per GP, 83% of them adults: the same arithmetic, and no new
+  figure.
 - **Growth history** (designer's call): measurements from the later of birth and the history's start, at the
   practice's own visits.
 - **Child GP visits in pull request 1** (designer's call): only the nurse's immunisation visits and the
