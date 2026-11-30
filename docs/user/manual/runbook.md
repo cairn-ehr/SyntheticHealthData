@@ -56,28 +56,31 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 1591 collections, 4417 reports, 371 documents -> out/cohort1`.
+`300 patients, 883 collections, 3082 reports, 457 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
 | `OUT` (first argument) | — | Folder to write into. Created if needed; files in it are overwritten. `out/` is git-ignored, so cohorts written there are never committed by accident. |
-| `--patients N` | 100 | Number of patients. |
+| `--patients N` | 100 | Number of patients, children included. |
 | `--seed S` | 1 | The same seed always gives the same cohort. Increasing `--patients` keeps every patient the smaller cohort had and adds more. |
 | `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
 | `--years Y` | 3 | Length of each patient's history. |
-| `--chronic-share F` | 0.8 | Share of patients with at least one chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. |
+| `--chronic-share F` | 0.8 | Share of adult patients drawn until they have a chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. Children have no conditions yet. |
+| `--child-share F` | 0.202 | Share of patients under 18: by default the share of children among the people who saw a GP in 2025. `0` gives an adult cohort, the same adults as before children were added. A child has a household (usually with a parent who is also a patient), growth, immunisations since birth and the practice nurse's notes. See [docs/cohort.md](../../cohort.md), Children. |
 | `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
-| `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. ReportTriage has not been run against a noisy cohort. |
+| `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. It reaches adults only. ReportTriage reads a noisy cohort (see Checked against ReportTriage in docs/cohort.md). |
 | `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
 | `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
 | `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
-Rough sizes: 300 patients give about 1,200 laboratory messages, 4,200 pathology reports,
-50 imaging reports, 100 histology and urine culture reports and 320 letters and notes, in a
-few seconds. (Fewer messages and imaging
-reports than before the further conditions of issue 27 were added: fewer of the patients
-have kidney disease, diabetes or heart failure, which are monitored most often.)
+Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages,
+3,100 pathology reports, 40 imaging reports, 75 histology and urine culture reports, 20
+letters and discharge summaries, 220 GP progress notes and 100 nurse's notes, and 1,000
+immunisations, in a few seconds. (Fewer messages than before children were added, because
+the same number of patients holds fewer adults and no message is about a child yet; and
+fewer than before the further conditions of issue 27, because fewer of the patients have
+kidney disease, diabetes or heart failure, which are monitored most often.)
 
 ### Choosing parameters
 
@@ -85,6 +88,8 @@ have kidney disease, diabetes or heart failure, which are monitored most often.)
   a realistic mix. About 2% of reports are promoted to IMMEDIATE on the value alone, and
   about 1% once history is weighed.
 - **To test against population rates**, use `--chronic-share 0`.
+- **For adults only**, as every cohort was before children were added, use
+  `--child-share 0`.
 - **For a repeatable test set**, fix `--seed`, `--patients` and `--as-of`, and write them
   down. They are also recorded in `manifest.json`.
 
@@ -96,8 +101,8 @@ have kidney disease, diabetes or heart failure, which are monitored most often.)
 |---|---|
 | `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
 | `letters.hl7` | Only with `--letters-hl7`: every specialist letter and discharge summary as an HL7 v2.4 REF^I12 message, oldest first, as a GP receives them by secure messaging. The same messages are always in `cohort.sqlite` (`letter_message`). |
-| `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. |
-| `documents.jsonl` | One line per document (GP progress note, specialist letter, discharge summary, imaging report, histology report or urine culture) with its text and a **facts sidecar**: exactly what the document states, as data. |
+| `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. For a child: the parent (`relative_of`, and as next of kin), the nurse's visits, the measurements taken at them (`observations`), `immunisation_status` and every immunisation since birth (`immunisations`). |
+| `documents.jsonl` | One line per document (GP progress note, practice nurse's immunisation note, specialist letter, discharge summary, imaging report, histology report or urine culture) with its text and a **facts sidecar**: exactly what the document states, as data. |
 | `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
 | `manifest.json` | Seed and parameters, counts, where each parameter came from, licence notices, and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for the common questions. Its tables are described in [the cohort reference](../../cohort.md#cohortsqlite). |
@@ -134,6 +139,7 @@ have kidney disease, diabetes or heart failure, which are monitored most often.)
 | Nephrology letter | anyone whose eGFR falls below 30 | after the first such result |
 | Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result |
 | Discharge summary | about 1 patient in 10: heart failure, acute kidney injury or pneumonia | on the day of discharge |
+| Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
 
 A **discharge summary** follows each hospital admission: acute decompensated heart failure,
 acute kidney injury or pneumonia. The admission changes the record: heart failure starts a
@@ -217,6 +223,11 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
+**A cohort with children is database format 7.** ReportTriage refuses `cohort.sqlite` (with
+`--cohort`, and in its own tests) until its `DATABASE_FORMATS` lists 7, which its pull
+request for format 7 adds; until that is merged, use a ReportTriage with that change. The
+survey and `--record` read the text files and are not affected.
+
 ### 4.1 Survey: no database needed
 
 The survey reads the feed and prints counts only. It shows:
@@ -232,7 +243,8 @@ uv run python -m report_triage.survey ../SyntheticHealthData/out/cohort1 --timez
 
 What to expect from a 300-patient cohort:
 - every message is read and none is rejected;
-- 300 patients are told apart;
+- the adults among the 300 patients (229 at seed 1) are told apart: no message is about a
+  child yet;
 - about 98% of results carry a LOINC code;
 - the analytes ReportTriage has no rules for yet are listed under "codes without a rule":
   urea, eGFR, LFTs, lipids, HbA1c and uACR.
@@ -323,6 +335,9 @@ states and territories gives up to eight queues. To look at the screen without a
   the survey or the worker a directory that holds `letters.hl7`: they read every file in it,
   take ORU^R01 only, and would count every one as a rejected message. Progress notes are in
   `documents.jsonl` and `documents/` only.
+- **A child's record.** Immunisations, growth, the nurse's notes and the link to a parent
+  are in `context.jsonl`, `documents.jsonl` and `cohort.sqlite`; ReportTriage reads none of
+  them. A child has no results yet.
 - **HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the term in the RCPA SPIA
   reference set, beside the per cent result (4548-4). ReportTriage reads both from its pull
   request 84 on, and judges the pair as one result; an older one reads the per cent result
@@ -430,11 +445,13 @@ The cohort does not need SNOMED CT-AU today.
 
 ## 7. Adjusting the model
 
-Two files hold every clinical judgement in the generator, for review and editing:
+These files hold every clinical judgement in the generator, for review and editing:
 
 | File | Holds |
 |---|---|
 | `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c, lipid and uACR settings, AF prevalence by sex (from Ball et al. 2015), admissions |
+| `synthetichealthdata/data/children.toml` | Children: their share and ages, practice nurses, parents and households, growth, immunisation coverage and lateness, how often the nurse measures a child |
+| `synthetichealthdata/data/immunisation.toml` | The childhood immunisation schedule as dated eras since 2008, with brands, and the influenza seasons |
 | `synthetichealthdata/data/icpc2_chapters.toml` | For the older NER generator (`SyntheticHealthData.py`): which specialties see which ICPC-2 chapter, sex and age limits |
 
 After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence
@@ -448,7 +465,13 @@ regenerate.
 Before you give a generated data set to anyone outside the project, read its
 `manifest.json`:
 
-- **`notices`.** Attribution that must travel with the data (ABS CC BY 4.0, WHO ICD-11, LOINC).
+- **`notices`.** Attribution that must travel with the data (ABS CC BY 4.0, WHO ICD-11,
+  LOINC, the WHO Child Growth Standards and the CDC growth charts).
+- **The WHO growth standard tables.** The tables for birth to 24 months are in the
+  repository (`synthetichealthdata/data/growth_who.csv`). WHO's terms of use ask for
+  written permission to reproduce substantial portions, and whether they may be distributed
+  is a decision the maintainer has still to make (see [docs/cohort.md](../../cohort.md),
+  Children).
 - **`cautions`.** Today this says that the PBS-derived content (drug choice and PBS item codes)
   relies on permission that is **assumed pending written confirmation** from the Department
   of Health, Disability and Ageing. When the permission is confirmed in writing, update

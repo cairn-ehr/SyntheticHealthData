@@ -2,11 +2,14 @@
 
 To run it, and to feed it to ReportTriage, see the [runbook](user/manual/runbook.md).
 
-`synthetichealthdata.cohort` draws a cohort of synthetic adult patients. Each patient has
-one record:
+`synthetichealthdata.cohort` draws a cohort of synthetic patients, adults and children
+(see Children). Each patient has one record. An adult's holds:
 - chronic conditions with onset dates;
 - medicines with start dates;
 - every blood test the monitoring schedule calls for.
+
+A child's holds their household, their growth, and their immunisations since birth with
+the practice nurse's notes of the doses given at the practice.
 
 The record is the single source of truth. Reports are rendered from it, so they can never
 disagree with each other or with the patient's conditions and medicines. This is the
@@ -22,9 +25,9 @@ uv run python -m synthetichealthdata.cohort out/ --patients 300 --seed 1 --as-of
 |---|---|
 | `feed.hl7` | One HL7 v2.4 ORU^R01 message per collection, imaging report, histology report or urine culture, oldest first, as laboratories and imaging practices would send them (see below). |
 | `letters.hl7` | Only with `--letters-hl7`: one HL7 v2.4 REF^I12 message per specialist letter or discharge summary to the GP, oldest first (see Documents). The same messages are always in `cohort.sqlite`. |
-| `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection (see below). |
+| `context.jsonl` | One line per patient: conditions, medicines and the reason for each collection, and a child's immunisations (see below). |
 | `documents.jsonl`, `documents/` | Each note, letter and imaging report, with its facts (see Documents), and in `documents.jsonl` the registration its message was sent under (`registration`: its `n` among the patient's registrations in `context.jsonl`, or null; see Identity noise). |
-| `manifest.json` | Seed and parameters, counts, notices (LOINC, ICD-11), the content digest, and a statement that no priority bands are generated. |
+| `manifest.json` | Seed and parameters, counts (`children` among them: how many, and how many have a parent in the cohort), notices (LOINC, ICD-11, the WHO and CDC growth charts), the content digest, and a statement that no priority bands are generated. |
 | `cohort.sqlite` | The whole cohort in one SQLite file, written from the same records (see below). |
 
 ### `feed.hl7`
@@ -89,8 +92,9 @@ messages of appendix 6). Section and conformance point numbers are the standard'
 | Author and recipient (PRD-7) | The Medicare provider number (`^AUSHICPR^UPIN`), then the HPI-I at the HPI-O (`<hpii>@<hpio>^AUSHIC^NPIO`). | Table 7.3.3.7.1 lists both forms. HL7au:00104.7.1.3 forbids a bare HPI-I. HL7au:00104.1.1 and 00104.2.1: exactly one AP and one IR. |
 | Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
 
-ReportTriage was run against a cohort of this version on 2026-11-29, in both profiles:
-see Checked against ReportTriage.
+ReportTriage was run against a cohort of this version on 2026-12-01, in both profiles,
+with a one-line change of its own that is still to merge: see Checked against
+ReportTriage.
 
 ### `context.jsonl`
 
@@ -119,14 +123,14 @@ Set a share to 0 for a fully coded cohort.
 ### Identity noise
 
 By default every identity is clean: one record for each patient, complete, and the same
-header on every message. `--identity-noise 1` turns on what real records have, at the rates
-of `[identity]` in `cohort.toml`; other values scale them. The patients, their conditions,
-medicines and results are the same at any setting: only what is known and held about who
-they are changes. It is off by default because it changes what a message's PID carries.
-ReportTriage was run against it on 2026-11-29 (see Checked against ReportTriage): it reads
-every message, and its bands rise where a date of birth is known to the year only. One
-thing about the people themselves follows
-the setting: with noise, a few have only one name (below).
+header on every message. `--identity-noise 1` turns on what real records have, at the
+rates of `[identity]` in `cohort.toml`; other values scale them. The patients, their
+conditions, medicines and results are the same at any setting: only what is known and held
+about who they are changes. It is off by default because it changes what a message's PID
+carries. ReportTriage was run against it on 2026-11-29 and 2026-12-01 (see Checked against
+ReportTriage): it reads every message. One thing about the people themselves follows the
+setting: with noise, a few have only one name (below). The noise reaches adults only: a
+child has no registration, no second chart and an exact date of birth.
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
 Around it are **registrations**: the same person as another holder has them, each with a
@@ -241,7 +245,7 @@ codes only. There are no priority bands.
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`), `document_id` (the note written at it) |
-| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `height` and `head_circumference`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height` and `head_circumference`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice) |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
@@ -272,11 +276,13 @@ SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';
 
 **Content digest.** Two SQLite files with the same rows need not be the same bytes, so
 "same seed, same cohort" is tested on the rows. `manifest.content_digest` is SHA-256 over
-every table except `manifest`, in the order `organisation`, `clinician`, `patient`, `registration`, `patient_identifier`,
-`condition`, `medication`, `allergy`, `medication_concept`, `collection`, `panel`, `result`,
-`document`, `encounter`, `observation`, `message`, `letter_message`. For each table it hashes the table name and a newline, then each row
-ordered by primary key, as a JSON array (sorted keys, no ASCII escaping, BLOBs as hex)
-followed by a newline. `synthetichealthdata.cohort.database.content_digest` computes it.
+every table except `manifest`, in the order `organisation`, `clinician`, `patient`,
+`registration`, `patient_identifier`, `condition`, `medication`, `allergy`,
+`medication_concept`, `collection`, `panel`, `result`, `document`, `encounter`,
+`observation`, `immunisation`, `message`, `letter_message`. For each table it hashes the
+table name and a newline, then each row ordered by primary key, as a JSON array (sorted
+keys, no ASCII escaping, BLOBs as hex) followed by a newline.
+`synthetichealthdata.cohort.database.content_digest` computes it.
 
 A **collection's `content_digest`** covers what a clinician's label on it depends on:
 - its message;
@@ -305,6 +311,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | CT lumbar spine | Once in the history for a quarter of patients with chronic back pain | Alignment, discs, canal, bones, retroperitoneum. May carry a planted finding. |
 | Skin histology | A few days after an excision: 1% of patients a year at 18–44, rising to 8% at 75 and over | Specimen, clinical notes, macroscopic and microscopic description, diagnosis. The usual report is a basal or squamous cell carcinoma completely excised, a naevus or a seborrhoeic keratosis. May carry a planted finding. |
 | Urine microscopy and culture | Two or three days after collection: 12–18% of women and 3–10% of men a year | Microscopy, culture, and for an organism what it is susceptible and resistant to. |
+| Practice nurse's immunisation note | At each visit at which the practice gives a child doses (see Children) | The child's age, each dose with its brand, dose number, batch and site, any measurements with their centiles, the 15 minutes' observation, a catch-up line, any doses outstanding, and the next dose due. A `progress_note` written by the nurse. |
 
 The last five were added for issue 27 (`cohort/reports.py`, `[reports]` in `cohort.toml`).
 How often each is done is a knob for test data: the imaging rates lean on BEACH (imaging at
@@ -484,21 +491,29 @@ pass through the model.
 
 ## How patients are drawn
 
-- **Who they are.** The cohort is the adults on a practice's books, each once. Age and sex
-  follow the people who saw a GP in 2025 (`[population]` in `cohort.toml`): 42% aged 18–44,
-  32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and 53–59% women depending on age.
-  Most patients are then drawn until they have one of the sixteen conditions, which makes
-  the cohort somewhat older and a little more female: about 29%, 35%, 18%, 14% and 5%, and
-  55–56% women (seeds 3 and 5, 5,000 patients). Before the further conditions were added
-  (issue 27) the conditions were six, all cardiometabolic or renal, and the same step made
-  the cohort much older and less female (14% aged 18–44, 52% women). BEACH 2015–16 found
-  56.6% of encounters were with women, and 34.7%, 30.7%, 16.6% and 18.1% with people aged
-  15–44, 45–64, 65–74 and 75 and over.
-- **Practices and GPs.** A cohort is taken to be the adult patients of its practices, so
-  their number follows from its size: one full-time GP for 620 adults, 0.73 of full time per
-  GP, 5.9 GPs per practice. A cohort of 300 has one GP, 2,000 has four GPs in one practice,
-  and 10,000 has 22 GPs in four practices. `--practices N` spreads a cohort over more.
-  Patients are shared among a practice's GPs by workload. Half of GPs are women.
+This section describes the adults; children are drawn on a path of their own (see
+Children). A figure measured on a cohort of a given size ("5,000 patients, seed 5") here
+and in the sections above was measured before children were added, on adults alone:
+`--child-share 0` draws those same adults again.
+
+- **Who they are.** The cohort is the patients on a practice's books, each once. An
+  adult's age and sex follow the people who saw a GP in 2025 (`[population]` in
+  `cohort.toml`): 42% aged 18–44, 32% 45–64, 14% 65–74, 9% 75–84 and 3% 85 and over, and
+  53–59% women depending on age. Most adults are then drawn until they have one of the
+  sixteen conditions, which makes the adults somewhat older and a little more female:
+  about 29%, 35%, 18%, 14% and 5%, and 55–56% women (seeds 3 and 5, 5,000 patients).
+  Before the further conditions were added (issue 27) the conditions were six, all
+  cardiometabolic or renal, and the same step made the cohort much older and less female
+  (14% aged 18–44, 52% women). BEACH 2015–16 found 56.6% of encounters were with women,
+  and 34.7%, 30.7%, 16.6% and 18.1% with people aged 15–44, 45–64, 65–74 and 75 and over.
+- **Practices and GPs.** Practices are sized for the adults a cohort is expected to hold,
+  its size less its children (`--patients` × (1 − the child share)), so their number
+  follows from it: one full-time GP for 620 adults, 0.73 of full time per GP, 5.9 GPs per
+  practice. The children are on the same practices' books. A cohort of 300 has one GP,
+  2,000 has four GPs in one practice, and 10,000 has 18 GPs in three practices (with the
+  default child share; 24 GPs in four practices with `--child-share 0`). `--practices N`
+  spreads a cohort over more. Patients are shared among a practice's GPs by workload. Half
+  of GPs are women. Each practice also has nurses (see Children).
 - **Where.** A practice's state is drawn by population, and its suburb by the people the
   2021 Census counted in the suburb's postal area, so a city suburb is far likelier than a
   country town. 60% of its patients live in that suburb and the rest in the six nearest by
@@ -510,14 +525,15 @@ pass through the model.
   name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
   the two, so pairs from different naming traditions still occur.
 - **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
-  Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021 shares
-  of the patient's state and age. A fifth of patients have no status recorded (code 9).
+  Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021
+  shares of the patient's state and age. A fifth of patients have no status recorded (code
+  9). A child's is their parent's (see Children).
 - **Concession card.** A Pensioner Concession Card, Commonwealth Seniors Health Card or
   Health Care Card, at the June 2025 share of the patient's age: 73% at 65 and over.
-- **Deaths.** A patient may die during the history, at the yearly probability of their age
-  and sex. About 6% of a cohort does. The record ends that day: no tests, documents or new
-  medicines follow. The rates are those of all residents and do not depend on the patient's
-  conditions, so they are a floor.
+- **Deaths.** An adult may die during the history, at the yearly probability of their age
+  and sex. About 6% of adults do. The record ends that day: no tests, documents or new
+  medicines follow. The rates are those of all residents and do not depend on the
+  patient's conditions, so they are a floor. No child dies.
 
 | Parameter | Value | Source |
 |---|---|---|
@@ -633,20 +649,23 @@ pass through the model.
   paracetamol three times a day, a glyceryl trinitrate patch daily). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
-- **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
-  one in two hundred a parent or child with the same given and family name. They live at one
-  address and attend one practice; twins share a date of birth and a Medicare card, with
-  different reference numbers. They are different people who look alike: `relative_of` and
-  `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of pairs
-  are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one
-  practice is not known, so both shares are knobs.
+- **Relatives.** One patient in a hundred is the twin of the patient drawn just before,
+  and one in two hundred a parent or child with the same given and family name. They live
+  at one address and attend one practice; twins share a date of birth and a Medicare card,
+  with different reference numbers. They are different people who look alike:
+  `relative_of` and `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025)
+  and 68% of pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how
+  often both attend one practice is not known, so both shares are knobs. Neither of the
+  two is ever a child, so a cohort with children has fewer such pairs; a child's own
+  relation is to a parent (see Children).
 - **Gender.** `sex` is the sex the record holds and messages carry, and what a reference
-  interval follows. `gender` is the person's gender: for most the same, and for 0.5% to 1.8%
-  by age not (trans men, trans women and non-binary people in the shares of ABS, *Estimates
-  and characteristics of LGBTI+ populations in Australia* 2022, an experimental estimate).
-  Most of them go by a name of their gender (`preferred_name`); the given name is the one
-  the record was made with. Gender is in the record only: PID-8 of a message is `sex`.
-  Variations of sex characteristics and pronouns are not drawn.
+  interval follows. `gender` is the person's gender: for most the same, and for 0.5% to
+  1.8% by age not (trans men, trans women and non-binary people in the shares of ABS,
+  *Estimates and characteristics of LGBTI+ populations in Australia* 2022, an experimental
+  estimate). Most of them go by a name of their gender (`preferred_name`); the given name
+  is the one the record was made with. Gender is in the record only: PID-8 of a message is
+  `sex`. Variations of sex characteristics and pronouns are not drawn. A child's gender is
+  their sex.
 - **The name a person goes by.** `preferred_name` is set where it is not the given name:
   the usual short form for 60% of people whose given name has one in the list (William as
   Bill), and the middle name for 8% of people who have one. Knobs: a third of the inpatients
@@ -654,23 +673,25 @@ pass through the model.
   al., *BMJ Open* 2016), and no population figure exists. The list of short forms is short,
   so only a few per cent of a cohort have a preferred name. Letters and messages use the
   given name.
-- **Next of kin.** Four records in five have one (a knob): the family and given name and
-  what they are to the patient. A partner is named by nine in ten of people who live with
-  one, by sex and age as the 2021 Census found (three quarters of men aged 45 to 84; a fifth
-  of women of 85 and over); otherwise a parent, a child, a sibling, another relative or a
-  friend, by age. Whom people name is not measured anywhere: that part is a judgement. A
-  twin or same-name relative drawn with the cohort is always the next of kin, with their
-  patient number. No telephone number is drawn: the numbers the regulator reserves for
-  fiction could not be confirmed (its site could not be reached), and any other number
-  could be a real person's.
+- **Next of kin.** Four adults' records in five have one (a knob), and every child's names
+  a parent (see Children): the family and given name and what they are to the patient. A
+  partner is named by nine in ten of people who live with one, by sex and age as the 2021
+  Census found (three quarters of men aged 45 to 84; a fifth of women of 85 and over);
+  otherwise a parent, a child, a sibling, another relative or a friend, by age. Whom
+  people name is not measured anywhere: that part is a judgement. A twin or same-name
+  relative drawn with the cohort is always the next of kin, with their patient number. No
+  telephone number is drawn: the numbers the regulator reserves for fiction could not be
+  confirmed (its site could not be reached), and any other number could be a real
+  person's.
 - **Middle names.** Half of patients have one: it was absent from 41–54% of New South Wales
   and Western Australian hospital records (Brown et al., *BMC Med Res Methodol* 2017).
 - **Visits.** Each routine collection is requested at a visit to the GP up to a week
   before, each progress note is written at one, and further consultations bring the yearly
-  number near the MBS figure for the patient's age (4.4 a year at 18–19, 9.6 at 65–74, 17.4
-  at 85 and over: GP services per patient in 2025). 16% of those are by telehealth
-  (Productivity Commission, *Report on Government Services 2026*). In a practice with several
-  GPs a quarter of consultations are with another GP (a knob). Only the review has a note.
+  number near the MBS figure for the patient's age (4.4 a year at 18–19, 9.6 at 65–74,
+  17.4 at 85 and over: GP services per patient in 2025). 16% of those are by telehealth
+  (Productivity Commission, *Report on Government Services 2026*). In a practice with
+  several GPs a quarter of consultations are with another GP (a knob). Only the review has
+  a note. A child's only visits are the practice nurse's (see Children).
 - **Blood pressure and pulse** are observations in the record, taken at visits in person. A
   patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
   lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
@@ -1061,6 +1082,221 @@ The other parameters (effect sizes, monitoring intervals) are in
 [`synthetichealthdata/data/cohort.toml`](../synthetichealthdata/data/cohort.toml). They are
 still **illustrative**.
 
+## Children
+
+A child is a patient under 18 on `--as-of`. Children are drawn on a path of their own
+(`cohort/children.py`), beside the adults', so that no adult is redrawn or altered by
+them: with `--child-share 0` a cohort is the adults it was before children were added.
+This is the first of four pull requests
+(`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a
+household, growth, immunisations since birth and the practice nurse's visits, and nothing
+else yet (see What it does not do yet). The parameters are in
+`synthetichealthdata/data/children.toml` and `immunisation.toml`, each value with its
+source or marked a judgement or a knob; the research, with how each figure was read, is in
+`research_notes/Children, November 2026/`.
+
+**Who is a child, and how many.** Each patient number is a child or an adult by a draw of
+its own (`simulate.is_child`), so a larger cohort keeps the children it had. The share is
+that of people with an MBS primary care service by a GP in 2025 who were aged 0 to 17:
+20.2% (`[population] share`; the Department of Health workbook the adults' ages come from,
+with 15 to 17 taken as three fifths of the 15–19 group). `--child-share` sets another
+share, and 0 gives an adult cohort. `--patients` counts everyone, so a cohort has fewer
+adults than before for the same `--patients`: 229 adults and 71 children in 300 patients,
+and 4,008 and 992 in 5,000 (seed 1).
+
+| What | Value | Source |
+|---|---|---|
+| Ages | 0–4 29.9%, 5–9 26.6%, 10–14 26.7%, 15–17 16.8% of children; the day of birth evenly within the band | The same workbook, 2025 |
+| Girls | 49% to 14 years, 55% at 15–17 | A judgement: the workbook splits patients by sex in total only. About 48.7% of births are girls; adults aged 18–44 are 54.5% women (ABS *Patient Experiences 2024–25*) |
+
+**A child's household.** A child is drawn into the household of an adult patient with a
+lower number where one fits (`[families]`), so a larger cohort keeps every family it had.
+Up to 40 earlier patients are tried at random (`parent_tries`, a knob), and the first who
+fits is the parent:
+
+- their age at the child's birth is 18 to 45 for a mother and 18 to 55 for a father, which
+  holds 99.3% and 99.4% of births (ABS, *Births, Australia, 2024*, by age of mother and of
+  father);
+- they did not die during the history: a child is never linked to a dead parent;
+- they were not drawn as the twin or same-name relative of the patient before them, and
+  have a given name;
+- they have fewer than four children in the cohort (`max_children`, a knob: a parent and
+  four children fill one Medicare card of five names), and none born within 300 days of
+  this one (`min_sibling_gap_days`, a judgement), so there are no twins among children.
+
+A linked child takes the parent's family name, address, practice, Aboriginal and Torres
+Strait Islander status and Medicare card number, with an individual reference number of
+their own (the next free digit after the parent's, and after an adult twin's on the same
+card), and a Pensioner Concession Card or Health Care Card where the parent holds one, not
+a Seniors Health Card. The parent is their next of kin, with their patient number;
+`relative_of` names the parent and `relation` is `child`. Their usual GP and laboratory
+are drawn as any patient's of that practice. One parent is linked and the other is not
+drawn. The family name is the parent's for every child, which is right for about 90% of
+children linked to a father and 61% linked to a mother (Victorian births 2005–2010, as
+reported by ABC News, read as a search summary): a stated simplification, so that a reader
+sees the family in the record.
+
+A child for whom no parent fits has a household of their own: an address, a Medicare card,
+and a parent as next of kin who is not a patient, their mother for 97% (`mother_named`, a
+judgement: the mother was the primary carer in 97% of families in the Longitudinal Study
+of Australian Children, Wave 1). Their Aboriginal and Torres Strait Islander status and
+concession card are drawn as for an adult of 35, a stated simplification.
+
+Nearly every child is linked, more than in a real practice, many of whose children have
+parents who attend elsewhere (no figure for how many was looked for): as measured, 98.3%
+to 100% of children in a 300-patient cohort (seeds 1 to 5; 71 of 71 at seed 1) and 99.9%
+to 100% in a 5,000-patient one (seeds 1 to 3; 992 of 992 at seed 1). `parent_tries` is the
+knob. The manifest's `children` gives `total` and `with_parent_in_cohort`.
+
+Because a child's status follows a parent's, fewer children are Aboriginal or Torres
+Strait Islander than the ABS counts: 2.9% of the 760 children with a status recorded in
+5,000 patients (seed 1), against 6.5% to 7.0% of children by five-year age group (ABS,
+*Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021). A child's
+gender is their sex. Middle names are drawn as for adults, and so is a short form of the
+given name as the name a child goes by.
+
+**The practice nurse.** Each practice has nurses, 0.35 for each GP and at least one
+(`[practice] nurses_per_gp`, a judgement between 13,360 nurses in general practice over
+40,375 GPs, 0.33, and one nurse to 2.3 GPs, 0.43, in 2008; both read as search summaries).
+97.3% are women (APNA workforce survey 2023: You et al., *Nursing & Health Sciences* 2025,
+read as a search summary). A nurse has an HPI-I and no Medicare provider number (a
+judgement: practice nurses do not bill Medicare in their own right), is the `clinician` of
+`role` `practice_nurse`, is named "Given Family, RN" (enrolled nurses vaccinate too, so
+the title is a simplification), and is no one's usual GP. A cohort of 300 has one nurse,
+10,000 has six. The nurses are drawn after everything else of a practice, so its GPs and
+laboratories are what they were.
+
+**Growth.** A child's weight, height and head circumference follow the charts Australian
+practice uses: the WHO Child Growth Standards from birth to 24 months, which all
+Australian jurisdictions agreed to adopt in 2012, and the CDC 2000 charts from 24 months,
+which the NHMRC's dietary guidelines suggest (Royal Children's Hospital Melbourne, "The 10
+top things about growth charts", 2013). Under 24 months height is recumbent length, and
+head circumference is measured. The charts' L, M and S by age are in `data/growth_who.csv`
+(weight, length and head circumference for age, birth to 24 months, from WHO's tables) and
+`data/growth_cdc.csv` (weight, stature and BMI for age, 24 to 240 months, from CDC's data
+files), with their values unchanged. Beyond 3 SD weight and BMI are extended as WHO
+computes them, by the distance between the 2 and 3 SD curves.
+
+**The WHO tables are in the repository by a decision still owed.** WHO's terms of use
+allow extracts to be reproduced for research or private study, not for commercial
+purposes, with WHO acknowledged, and "reproduction or translation of substantial portions"
+needs its "explicit, prior authorization in writing". WHO distributes the same standards
+under GPL-3 in its R package anthro. Whether the whole 0 to 24 month tables may be
+distributed with this repository is for the maintainer to decide
+(`research_notes/Children, November 2026/growth.md`, and the header of
+`data/growth_who.csv`). The CDC charts are in the public domain, with attribution. The
+manifest's `notices` acknowledge both.
+
+| What | Value | Source |
+|---|---|---|
+| A child's place on the charts | Weight z-score drawn with mean 0.35 and SD 0.8; height correlated with it at 0.7; head independent | Mean and SD are calibrated knobs: on 20,000 girls aged 5 to 17, 27.3% at or above the CDC 85th BMI centile and 8.1% at or above the 95th, against 27.7% overweight or obese and 8.3% obese among children of 5 to 17 (ABS, *Waist circumference and BMI*, 2022, by the IOTF cut-offs, not CDC centiles). Correlation 0.63 to 0.75 in US NHANES (Naga Rajeev et al., *Int J Epidemiol* 2022, read as a search summary). Head a judgement |
+| Weight that falters in infancy | 4% of children; weight z falls by 2.0 over six months, beginning in the first 18 months, and does not recover | 4% of term infants had sustained faltering (Gateshead Millennium Study, Wright et al., *Arch Dis Child* 2006). The fall is three centile spaces, NICE NG75's threshold for concern; onset and permanence are judgements |
+| Weight that rises across centiles | 14% of children, from an age between 4 and 12, by 0.15 z a year to 17 | The late-onset overweight group of LSAC, 4–5 to 10–11 years (Jansen et al., *PLoS ONE* 2013). The rate and the onset are judgements |
+| One reading | SD 0.38 cm for length and height, 0.24 cm for head, 0.05 kg for weight | WHO Multicentre Growth Reference Study's technical error of measurement (read as a search summary); weight a judgement |
+
+Where the charts meet at 24 months they disagree: WHO's median weight lies at the 35th
+(boys) and 32nd (girls) CDC centile, and WHO's median length 1.4 cm above the CDC median
+height. A child who kept their z-scores across the change would gain 0.5 kg and lose 1.4
+cm on their second birthday. So a child's size is kept continuous: the difference between
+the charts at 24 months is taken off, all of it at 24 months and none from 36
+(`chart_blend_months`, 12, a knob). From 36 months a child is where their z-scores put
+them on the CDC charts, and between 2 and 3 years their centile on the CDC chart drifts to
+it, as on a real change of chart.
+
+A child is weighed and measured at 85% of the nurse's visits under 24 months and 50% from
+24 months (`[nurse_visits] measured`, judgements: 85.2% of child and family health nurses
+regularly measured infants' length and weight, Laws et al. 2015 as cited in a scoping
+review, read as a search summary; no figure for general practice was found). Each
+measurement is an observation (`weight`, `height`, `head_circumference`) of the visit, and
+the note states it with its centile, and from 24 months the BMI and its centile.
+
+**Immunisations.** Every child has their whole history since birth, whatever the length of
+the cohort's history (`cohort/immunisation.py`). Each dose follows the schedule in force
+on the day it fell due: `immunisation.toml` holds the National Immunisation Program
+schedule as dated eras, 134 rows from the schedule of 2008 to that current from 9 October
+2026, with the extra doses for Aboriginal and Torres Strait Islander children
+(pneumococcal, hepatitis A, meningococcal B) and the state meningococcal B programs (SA
+from 2018, Queensland from 2024, the Northern Territory from 2025, Tasmania from 2026).
+Each era cites the NCIRS history tables, the NIP schedules of the day (archived copies),
+Victoria's vaccine history timeline, the Australian Immunisation Handbook or a state's
+health department. A child born before 2008 is given the schedule of 2008. Brands follow
+the eras; where a schedule names two, each is drawn at even odds (a judgement: no share
+was found).
+
+- **Influenza**, from 6 months to under 5 years, in the seasons from 2019, given April to
+  June at 27.6% a season (2024 coverage of children 6 months to under 5: NCIRS, *Annual
+  Immunisation Coverage Report 2024*; the same at every age, as no figure by year of age
+  was found). Two doses four weeks apart in a child's first season: under 9 years to 2025,
+  under 2 from 2026.
+- **The birth dose** of hepatitis B is given in hospital to 91.9% (timely in NSW in 2023;
+  Doherty Institute, read as a search summary; no national figure was found).
+- **School doses** (dTpa and HPV in year 7, meningococcal ACWY in year 10, and the
+  adolescent doses of the state meningococcal B programs) are given within 90 days of the
+  age they are due, whatever the child's lateness (`school_spread_days`, a judgement: no
+  source said when in the school year), and reach the practice's record for half
+  (`school_recorded`, a knob: no figure was found).
+- **Another provider** gives the practice-setting doses of some children: 1 minus the
+  share of vaccinations of children under 7 given in general practice in their state in
+  2021, from 6.3% in Tasmania to 80.1% in the Northern Territory (NCIRS, *Annual
+  Immunisation Coverage Report 2021*; a judgement that the share of doses stands for the
+  share of children).
+- **A rotavirus dose** past the Handbook's upper age limit is not given, nor the rest of
+  that course.
+
+A child is one kind for life (`[immunisation] kinds`): on time 86.2%, late 5.0%, partial
+5.5% (each dose missed with probability 0.2) and none 3.3%, the children affected by
+registered or presumed vaccination objection in 2013 (Beard et al., *Med J Aust* 2016,
+read as a search summary). Of those with none, 60% have a recorded refusal
+(`immunisation_status` `declined`) and the rest nothing (`none_recorded`): a judgement,
+since objection has not been registered since 2016. The other three shares and the
+lateness (a log-normal delay per child, longer for doses due at older ages, each schedule
+point at least 28 days after the one before) are calibrated knobs, fitted together to the
+Australian Immunisation Register's coverage and timeliness. As measured, on 10,000
+non-Indigenous NSW children for each figure, assessed as the register assesses them
+(`immunisation.fully_immunised`):
+
+| | Register, 2025 | Cohort (seeds 9, 1 and 2) |
+|---|---|---|
+| Fully vaccinated at 12 months | 90.5% | 92.1% to 92.6% |
+| Fully vaccinated at 24 months | 88.4% | 89.5% to 89.8% |
+| Fully vaccinated at 60 months | 92.5% | 91.9% |
+| DTP dose 2 within 30 days of 4 months | 79.7% | 78.0% to 78.3% |
+| MMR dose 1 within 30 days of 12 months | 64.8% | 67.9% to 68.6% |
+
+The register's figures are NCIRS, *Annual Immunisation Coverage Report 2025 – Summary*.
+Coverage at 12 months runs about two points above the register's on every seed.
+
+A dose the practice gave during the history has a batch number (two letters and four
+digits, never a real one), a site (the anterolateral thigh under 12 months and the deltoid
+from 12 months; the injections of one visit alternate sides; none for an oral vaccine),
+the nurse who gave it and the visit. A dose given before the history, elsewhere, at school
+or in hospital has less, as a register import would: no batch, site or nurse.
+`immunisation_history` in `cohort.sqlite` lists every dose newest first, as a reader shows
+them.
+
+**The nurse's visits and notes.** Each day of the history on which the practice gave a
+child doses is one visit in person with a nurse of the child's practice (`encounter`,
+reason `immunisation`), between 9 am and 4.45 pm, and one note (`document` of kind
+`progress_note`, title "Immunisation", written by the nurse; `cohort/nurse_visits.py`):
+
+- the child's age (in weeks under 3 months, in months to 24 months, then in years and
+  months);
+- each dose, with what it protects against, its brand, dose number, batch and site;
+- any measurements, each with its centile;
+- "Observed for 15 minutes. No immediate reaction." (the Handbook's 15 minutes; immediate
+  reactions are not drawn);
+- "Catch-up: …" where the visit's most overdue dose was given more than 30 days after it
+  fell due;
+- "Outstanding: …", naming the doses due and not given that the practice would still give;
+- the next dose due, or that none is.
+
+The facts sidecar states each of these but the observation line as data. `--narrate` may
+reword a note, as a practice nurse. A child has no other visit. In 300 patients (seed 1)
+25 of the 71 children have notes, 100 in all; in 5,000, 336 of the 992 children, 1,146
+notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9 (108 of 250), and
+none aged 10 to 17 (0 of 458): within a three-year history their remaining doses are
+school doses, given at school.
+
 ## Checked against ReportTriage
 
 A 300-patient cohort (seed 1, before calibration) read by ReportTriage's own survey
@@ -1086,7 +1322,7 @@ ReportTriage repository):
   result LOINC-coded. 2.0% of reports are IMMEDIATE on the value alone and 1.0% with history
   (SOON: 4.9% and 3.0%).
 
-**On 2026-11-29, against this version** (database format 6; 300 patients, seed 1, as of
+**On 2026-11-29, against database format 6** (300 patients, all adults, seed 1, as of
 2026-11-01), by the first session that could read both repositories. ReportTriage is its
 pull request 89, which was needed: its `main` refused every cohort since format 4.
 
@@ -1121,12 +1357,111 @@ pull request 89, which was needed: its `main` refused every cohort since format 
   not read. Its `registration` table, which says which registrations are one person, is
   not read by ReportTriage yet.
 
+**On 2026-12-01, against this version** (database format 7, with children; 300 patients,
+seed 1, as of 2026-11-01). ReportTriage's `main` (commit 31c99f5, its pull request 99)
+refuses format 7, as it must until its `DATABASE_FORMATS` lists it. It was run with that
+one change: 7 added to `DATABASE_FORMATS` in `adapters/cohort_database.py`, with the
+comment beside it and its own test, made in a clone of it. That change is ReportTriage's
+pull request for format 7, which is still to be opened, and which must merge before this
+project's. Nothing else its reader reads changed: it reads `message`,
+`patient_identifier`, `condition`, `medication`, `medication_concept` and a patient's
+name, sex, date of birth and Indigenous status, and none of the `relation`, `role`,
+observation kinds or tables that format 7 added. Two commands were run from the clone on a
+cohort in the default profile, one in the strict profile and one with
+`--identity-noise 1`, and each exited 0 every time:
+
+```bash
+REPORT_TRIAGE_COHORT_SQLITE=COHORT/cohort.sqlite uv run pytest tests/test_cohort_database.py
+```
+
+```bash
+uv run python -m report_triage.survey COHORT --timezone Australia/Brisbane
+```
+
+The first passed its 6 tests, the check against the `result` table among them.
+
+- **Messages:** all 998 read, none rejected, giving 3,197 reports, in each run. Fewer than
+  on 2026-11-29 (1,313 and 4,269) because the 300 patients are now 229 adults and 71
+  children, and no message is about a child: the survey sees 229 patients, each told
+  apart.
+- **The messages against the `result` table:** the same on every message, in each run.
+- **Coding:** every result has a LOINC code; 52.6% are for an analyte it has a rule for
+  (52.5% before). In the strict profile the survey counts each report comment among the
+  observations, 3,082 more, so its share reads 42.5%.
+- **Bands:** 0.2% of reports IMMEDIATE and 2.0% SOON on the value alone; 0.1% and 1.4%
+  with each patient's earlier results from the feed, in both profiles (0.1%, 2.0%, 0.1%
+  and 1.4% before).
+- **With `--identity-noise 1`:** all messages read. 38 of 3,197 reports are of a patient
+  it cannot identify by name and date of birth (48 of 4,269 before), and it sees 273
+  patients where there are 229 adults. The bands on the value alone are those without
+  noise: the excess of 2026-11-29 (11 reports IMMEDIATE against 5), from a date of birth
+  known to the year only, is gone, since ReportTriage weighs such a date against every day
+  of its year (its pull request 99).
+- **The children:** none of their record reaches a message, so no rule weighed them.
+  ReportTriage reads each child's `patient` row into its record, with no condition or
+  medicine. Its rules for a child's creatinine, haemoglobin and HbA1c (a child is under 16
+  to it) wait for pull request 3, which sends a child's results.
+- **Not repeated:** the run of the record through its pipeline in memory of 2026-11-29.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Children.** Every patient is 18 or over (issue 20). ReportTriage has rules for a
-  child's creatinine, haemoglobin and HbA1c that no cohort reaches.
+- **Children (issue 20) have only a household, growth and immunisations** (see Children).
+  Still to come, one pull request each (the design in `docs/superpowers/specs/`):
+  - no acute visits, conditions, medicines, allergies (`allergy_status` is `not_asked`),
+    results or letters until pull requests 2 to 4: acute episodes and the childhood
+    conditions; paediatric reports with their reference intervals; paediatricians' letters
+    and emergency department discharge summaries. A child's only visits are the nurse's.
+    ReportTriage's rules for a child's creatinine, haemoglobin and HbA1c are still reached
+    by no cohort;
+  - no medically at-risk doses: no child has a condition until pull request 2.
+
+  And as built, by decision:
+  - no child dies, and no child is linked to a parent who died during the history:
+    bereaved children are not drawn;
+  - no twins among children, and no child is a twin or same-name relative;
+  - one parent is linked, never two;
+  - nearly every child is linked to a parent in the cohort (98.3% to 100% as measured, see
+    Children), more than a real practice would see; `parent_tries` in `children.toml` is
+    the knob;
+  - a child's Aboriginal and Torres Strait Islander status follows their parent's, so the
+    cohort's children are 2.9% Aboriginal or Torres Strait Islander (of those with a
+    status recorded, 5,000 patients, seed 1) against the ABS's 6.5% to 7.0% of children;
+  - a child's gender is their sex;
+  - identity noise does not reach a child: no registration, no second chart, no imprecise
+    date of birth, though a child of a parent with no Medicare number has none either;
+  - a patient is a child or an adult for the whole history, by their age on `--as-of`: one
+    of 18 is drawn as an adult even for the years before their 18th birthday, and one of
+    17 as a child;
+  - children aged about 10 to 17 have few or no notes: within a three-year history their
+    remaining doses are school doses;
+  - the schedule before 2008 is that of 2008, and influenza seasons before 2019 are not
+    drawn (the brands of the earlier state programs were not found);
+  - catch-up schedules are not modelled: a partly immunised child keeps the schedule's
+    dose numbers, so a record may show dose 1 and dose 3 of a series, and an outstanding
+    dose in a nurse's note is named by its original schedule row ("2 months (… dose 1)")
+    whatever the child's age now. The catch-up programs for birth cohorts are not drawn
+    either: not the supplementary pneumococcal dose of October 2011 to September 2012, so
+    Aboriginal and Torres Strait Islander children in the Northern Territory, Queensland,
+    SA and WA born from April 2010 to September 2011 show no pneumococcal booster; nor the
+    school hepatitis B and varicella catch-ups, the meningococcal B catch-ups for children
+    under 2, the girls-only HPV program of 2007 to 2013 or the state adolescent
+    meningococcal ACWY programs of 2017 to 2019;
+  - infant RSV immunisation (nirsevimab) is not drawn: it is not an NIP dose but a state
+    program, seasonal, and only for infants whose mother was not vaccinated; the NIP's RSV
+    vaccine is the mother's, from February 2025;
+  - where a vaccine's brand changed, a course begun with one brand is finished as today's
+    Handbook says (rotavirus in WA in 2009 and in four states in 2017, HPV in 2018), not
+    as the edition of the day said: the editions of 2009, 2017 and 2018 were not read;
+  - at 24 months the WHO and CDC charts disagree: a child's size is kept continuous and
+    the difference spread over the following year, so their centile on the CDC chart
+    drifts between 2 and 3 years (`chart_blend_months`);
+  - coverage at 12 months runs about two points above the register's (92.1% to 92.6% as
+    measured, against 90.5%: see Children);
+  - the WHO growth standard tables for birth to 24 months are in the repository; WHO's
+    terms ask for written permission for substantial reproduction, and whether they may be
+    distributed with it is a decision the maintainer has still to make (see Children).
 - **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
   59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in
@@ -1175,10 +1510,10 @@ pull request 89, which was needed: its `main` refused every cohort since format 
   of COPD, no heart attack). Their severity is not modelled, and nor is who among people
   with osteoarthritis has had a joint replaced. Depression and anxiety are present or not:
   no episode begins or resolves.
-- **Still few document types.** There is one progress note per patient, and letters only
-  for CKD, heart failure and poorly controlled diabetes. No MRI, mammography, bone
-  densitometry or cytology, and no letter from a psychiatrist, respiratory physician,
-  orthopaedic surgeon or cardiologist about the further conditions.
+- **Still few document types.** There is one GP progress note per adult, the nurse's notes
+  of a child, and letters only for CKD, heart failure and poorly controlled diabetes. No
+  MRI, mammography, bone densitometry or cytology, and no letter from a psychiatrist,
+  respiratory physician, orthopaedic surgeon or cardiologist about the further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence.
 - **Results differ from the ADRM in the default profile** on the NTE and the display segment,

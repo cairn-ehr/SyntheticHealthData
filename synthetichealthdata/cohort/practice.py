@@ -1,9 +1,9 @@
-"""The practices of a cohort: where they are, their GPs, and the laboratories they use.
+"""The practices of a cohort: where they are, their GPs and nurses, and the laboratories they use.
 
-A cohort is taken to be the adult patients of its practices, so the number of practices and
-of GPs follows from the number of patients ([practice] in cohort.toml). Practices are placed
-by state in proportion to population, and within a state by the people the Census counted in
-each suburb's postal area.
+Practices are sized for the adults a cohort is expected to hold, so the number of practices and
+of GPs follows from the number of adult patients ([practice] in cohort.toml); the cohort's
+children are on the same practices' books. Practices are placed by state in proportion to
+population, and within a state by the people the Census counted in each suburb's postal area.
 """
 
 from __future__ import annotations

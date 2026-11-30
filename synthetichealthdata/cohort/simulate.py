@@ -166,9 +166,9 @@ class CohortSpec:
     as_of: date = date(2026, 11, 1)
     history_years: float = 3.0
     chronic_share: float = 0.8
-    """Share of the cohort redrawn until it has at least one of the conditions: the patients
-    a practice sees, not the population. Some of the rest have one by chance, so the share
-    of the cohort with a condition is higher (about 92% at 0.8)."""
+    """Share of the adults redrawn until they have at least one of the conditions: the
+    patients a practice sees, not the population. Some of the rest have one by chance, so the
+    share of adults with a condition is higher (about 92% at 0.8). Children have none yet."""
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the

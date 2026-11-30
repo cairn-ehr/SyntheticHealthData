@@ -7,7 +7,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Done (summary)
 
 - [x] Cohort generator: structured record first, every document rendered from it; HL7 v2.4 ORU^R01 and
-      REF^I12, JSON Lines, `cohort.sqlite` (format 6); content digest; same seed, same cohort.
+      REF^I12, JSON Lines, `cohort.sqlite` (format 7); content digest; same seed, same cohort.
 - [x] Calibrated to ABS NHS 2022, NHMS 2022–24 and PBS Date of Supply; treatment set to 2025 (#24).
 - [x] Laboratory conventions settled: LOINC, UCUM, harmonised intervals, critical limits (#26).
 - [x] Medicines and conditions coded: UNII, drugref moiety, PBS item, ICD-11, with a realistic uncoded share
@@ -20,6 +20,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] HL7 against the ADRM 2021.1; `--hl7-profile strict` (#25, part). Checked against ReportTriage (its PR 89).
 - [x] Local-model rewording that may not change a fact (`--narrate`); `shd-refdata` licence-gated downloads.
 - [x] README, CI (ruff, mypy strict, pytest on 3.11 and 3.13), ruleset for `main`; session skills.
+- [x] Children, pull request 1 of 4 (#20): who is a child and how many, households with a parent, the practice
+      nurse, growth on the WHO and CDC charts, immunisations since birth under the schedule of the day, the
+      nurse's visits and notes; database format 7.
 
 ## Decisions owed
 
@@ -27,14 +30,20 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Whether SNOMED CT-AU document types may be in a shared data set (#25).
 - [ ] **(decision)** Package or retire the legacy top-level scripts; with it, make an installed wheel able to
       draw a cohort (`address_book.db`, `seed_data/` are read from the repository root) (#28).
-- [ ] **(decision)** Children: conditions, tests and paediatric reference intervals (#20).
+- [ ] **(decision)** Whether the WHO growth standard tables (`data/growth_who.csv`) may be distributed with
+      this repository: WHO's terms ask for written permission for substantial reproduction (#20).
+- [ ] **(merge order)** ReportTriage's pull request for database format 7 (7 in its `DATABASE_FORMATS`), to be
+      opened from the patch and merged before the children pull request here.
+- [ ] **(decision)** Judgements to confirm for children, in `data/children.toml`: nurses per GP (0.35), the
+      share of girls by age band, how often a child is measured at a visit, `parent_tries`, the 90-day spread
+      of school doses, the 12-month blend of the WHO and CDC charts.
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/simulate.py` (1,751),
-      `cohort/documents.py` (924), `cohort/physiology.py` (725), `tests/test_registrations.py` (647),
-      `cohort/calibrate.py` (634), `cohort/hl7.py` (602), `cohort/identity.py` (539), `cohort/database.py`
-      (524).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/simulate.py` (1,775),
+      `cohort/documents.py` (924), `cohort/physiology.py` (725), `tests/test_registrations.py` (649),
+      `cohort/calibrate.py` (634), `cohort/hl7.py` (602), `cohort/database.py` (557), `cohort/identity.py`
+      (539).
 
 ## The record (#20)
 
@@ -43,7 +52,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
       consultation and note of their own; conditions that resolve.
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
-- [ ] Children **(decision, above)**.
+
+## Children (#20)
+
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull request 1 is done.
+
+- [ ] Pull request 2, acute episodes: presentations at the rates children bring them to GPs, notes with plans,
+      follow-up visits, open items, short medicine courses; the childhood conditions with their medicines and
+      allergies; medically at-risk doses.
+- [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
+      intervals and critical limits, through the feed.
+- [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries.
 
 ## Representativeness and course of illness (#27)
 

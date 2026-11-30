@@ -44,8 +44,8 @@ may_begin_in_history = [
     "osteoporosis",
 ]
 
-# Who the patients are. The cohort is the adults on a practice's books: each person once,
-# however often they attend.
+# Who the adult patients are. The cohort is the patients on a practice's books: each person
+# once, however often they attend. Its children are drawn from children.toml.
 [population]
 # Ages of the adults who saw a GP in calendar year 2025 (people with at least one MBS
 # primary care service by a GP, by age at the service): Department of Health, Disability and
@@ -407,8 +407,9 @@ usual_gp = 0.75
 # real ones here.
 blood_pressure_recorded = 0.2
 
-# Practices, their GPs and the laboratories they use. A cohort is taken to be the adult
-# patients of its practices, so their number follows from its size.
+# Practices, their GPs and the laboratories they use. Practices are sized for the adults a
+# cohort is expected to hold (its size less its children, children.toml), so their number
+# follows from that.
 [practice]
 # Adults who saw a GP in 2025, per full-time-equivalent GP: 750 patients of all ages, of whom
 # 83% were 15 or over (same Department of Health workbook, sheets "National - Patients" and
