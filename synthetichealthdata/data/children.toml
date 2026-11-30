@@ -46,3 +46,43 @@ min_sibling_gap_days = 300
 # Wave 1, Gray et al., Australian Economic Review 2009); no figure for what a record names was
 # found.
 mother_named = 0.97
+
+# A child's growth along the charts. The research is in
+# "research_notes/Children, November 2026/growth.md".
+[growth]
+# Share of children aged 5 to 17 who were overweight or obese: 27.7% (boys 29.2%, girls 26.1%),
+# ABS, Waist circumference and BMI, 2022 (National Health Survey 2022, released 2023-12-15, read
+# 2026-11-30). The survey classes children by the IOTF cut-offs (Cole et al., BMJ 2000), not by the
+# CDC 85th centile the cohort's children are measured against.
+overweight_share = 0.277
+# Mean and spread of a child's weight-for-age z-score. Calibrated knobs, fitted together on 20,000
+# girls aged 5 to 17 so that the share at or above the CDC 85th BMI centile meets overweight_share
+# (27.3% reached; tests/test_growth.py, test_as_many_children_are_overweight_as_the_survey_found)
+# and the share at or above the 95th meets the survey's 8.3% obese (8.1% reached).
+weight_z_mean = 0.35
+weight_z_sd = 0.8
+# Correlation of a child's height and weight z-scores: 0.63 to 0.75 in US NHANES, 0.72 in Poland
+# and Greenland (Naga Rajeev et al., Int J Epidemiol 2022;51:1012-1021, doi:10.1093/ije/dyab238,
+# read as a search summary).
+correlation = 0.7
+# Share of children whose weight falters in infancy: 4% of term infants had sustained weight
+# faltering, gain below the 5th centile in two or more of four age bands in the first year
+# (Gateshead Millennium Study, Wright et al., Arch Dis Child 2006;91:312-317, read as a search
+# summary).
+faltering = 0.04
+# Share of children who gain weight across centiles in childhood: the "late-onset overweight"
+# trajectory, 14% of children aged 4-5 followed to 10-11 (LSAC, Jansen et al., PLoS ONE
+# 2013;8:e69676).
+gaining = 0.14
+# The fall of a faltering child's weight z-score. A judgement: three centile spaces of two thirds
+# of a z-score, the fall NICE NG75 (2017, recommendation 1.2.1) takes as a threshold for concern
+# whatever the birth weight (read as a search summary).
+faltering_drop = 2.0
+# The rise a year of a gaining child's weight z-score. A judgement: no figure was found; about one
+# z-score over the six years the LSAC late-onset group took to become overweight.
+gain_per_year = 0.15
+# The spread of one reading (kg, cm). Length and head: technical error of measurement in the WHO
+# Multicentre Growth Reference Study, 0.38 cm and 0.24 cm (WHO MGRS Group, Acta Paediatr Suppl
+# 2006;450:38-46, read as a search summary). Weight: a judgement, half the 100 g the study allowed
+# between two readings.
+measurement_sd = { weight = 0.05, height = 0.38, head = 0.24 }

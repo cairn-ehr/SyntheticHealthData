@@ -411,6 +411,11 @@ def write_cohort(
             ),
             "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "
             "is given with its entity URI base http://id.who.int/icd/entity.",
+            "Children's weight, length and head circumference to 24 months follow the WHO Child "
+            "Growth Standards, © World Health Organization, used with acknowledgement "
+            "(https://www.who.int/tools/child-growth-standards); weight, stature and BMI from 24 "
+            "months follow the CDC 2000 growth charts, National Center for Health Statistics, "
+            "Centers for Disease Control and Prevention (public domain).",
             "Identifiers (IHI, Medicare, provider numbers) are syntactically valid but synthetic; "
             "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
         ],
