@@ -62,7 +62,8 @@ class Person:
     relative_of: str | None = None
     """The patient this one is a relative of, where the cohort drew them as one."""
     relation: str | None = None
-    """twin, or same_name (a parent or child with the same given and family name)."""
+    """twin; same_name (a parent or child with the same given and family name); or child (a
+    child drawn into the household of `relative_of`, their parent)."""
     gender: str | None = None
     """male, female or non-binary: the person's gender, which for most is their `sex`. `sex`
     is the sex the record holds and messages carry, and what a reference interval follows."""

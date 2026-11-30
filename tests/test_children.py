@@ -2,14 +2,17 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import replace
+from datetime import date
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.model import NextOfKin
 from synthetichealthdata.cohort.practice import number_of_practices
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
+    _first_of_household,
     child_share,
     cohort_practices,
     draw_cohort,
@@ -72,3 +75,93 @@ def test_every_practice_has_a_nurse_and_its_gps_are_who_they_were() -> None:
             assert ids.luhn_valid(nurse.hpii) and nurse.practice == practice.name
             assert nurse.titled == f"{nurse.given} {nurse.family}, RN"
         assert all(gp.role == "doctor" and gp.titled.startswith("Dr ") for gp in practice.gps)
+
+
+@pytest.fixture(scope="module")
+def mixed():  # type: ignore[no-untyped-def]
+    return draw_cohort(CohortSpec(seed=5, patients=1500))
+
+
+@pytest.fixture(scope="module")
+def by_id(mixed):  # type: ignore[no-untyped-def]
+    return {r.person.id: r for r in mixed}
+
+
+def test_children_are_under_18_and_adults_are_not(mixed) -> None:  # type: ignore[no-untyped-def]
+    spec = CohortSpec(seed=5, patients=1500)
+    for i, r in enumerate(mixed, 1):
+        assert (r.person.age_on(spec.as_of) < 18) == is_child(spec, i)
+
+
+def test_a_linked_child_lives_with_a_parent_of_a_fitting_age(mixed, by_id) -> None:  # type: ignore[no-untyped-def]
+    cfg = childdata.parameters()["families"]
+    linked = [r for r in mixed if r.person.relation == "child"]
+    children = [r for r in mixed if r.person.age_on(date(2026, 11, 1)) < 18]
+    assert len(linked) > 0.8 * len(children)
+    for r in linked:
+        child, parent = r.person, by_id[r.person.relative_of]
+        low, high = cfg["parent_age_at_birth"][parent.person.sex]
+        assert low <= parent.person.age_on(child.birth_date) <= high
+        assert (child.family, child.street, child.suburb, child.postcode) == (
+            parent.person.family,
+            parent.person.street,
+            parent.person.suburb,
+            parent.person.postcode,
+        )
+        assert r.gp.practice == parent.gp.practice
+        assert child.next_of_kin == NextOfKin(
+            parent.person.family, parent.person.given, "parent", parent.person.id
+        )
+        assert child.indigenous_status == parent.person.indigenous_status
+        assert child.concession_card == (
+            parent.person.concession_card
+            if parent.person.concession_card in ("PCC", "HCC")
+            else None
+        )
+
+
+def test_a_family_shares_one_medicare_card_with_a_number_each(mixed, by_id) -> None:  # type: ignore[no-untyped-def]
+    cards: dict[str, list[str]] = {}
+    for r in mixed:
+        if r.person.relation == "child" and by_id[r.person.relative_of].person.medicare:
+            parent = by_id[r.person.relative_of].person
+            assert r.person.medicare[:10] == parent.medicare[:10]
+            cards.setdefault(parent.medicare, [parent.medicare]).append(r.person.medicare)
+    assert cards and all(len(set(held)) == len(held) for held in cards.values())
+
+
+def test_siblings_are_born_far_enough_apart(mixed) -> None:  # type: ignore[no-untyped-def]
+    gap = childdata.parameters()["families"]["min_sibling_gap_days"]
+    births: dict[str, list[date]] = {}
+    for r in mixed:
+        if r.person.relation == "child":
+            births.setdefault(r.person.relative_of, []).append(r.person.birth_date)
+    assert any(len(b) > 1 for b in births.values())
+    for b in births.values():
+        assert len(b) <= childdata.parameters()["families"]["max_children"]
+        assert all(abs((x - y).days) >= gap for x in b for y in b if x is not y)
+
+
+def test_a_child_with_nobody_before_them_is_drawn_unlinked() -> None:
+    for spec in (CohortSpec(seed=1, patients=1, child_share=1.0),
+                 CohortSpec(seed=1, patients=40, child_share=1.0)):  # fmt: skip
+        for r in draw_cohort(spec):
+            assert r.person.relation is None and r.person.next_of_kin.relationship == "parent"
+            assert r.person.next_of_kin.patient_id is None and r.person.medicare
+
+
+def test_a_larger_cohort_keeps_the_children_it_had(mixed) -> None:  # type: ignore[no-untyped-def]
+    small = draw_cohort(CohortSpec(seed=5, patients=200))
+    assert [r.person for r in small] == [r.person for r in mixed[:200]]
+
+
+def test_the_adults_of_a_mixed_cohort_are_drawn_as_adults_alone_would_be(mixed) -> None:  # type: ignore[no-untyped-def]
+    spec = CohortSpec(seed=5, patients=1500)
+    for i, r in enumerate(mixed[:300], 1):
+        if not is_child(spec, i) and r.person.relative_of is None:
+            alone = _first_of_household(replace(spec, child_share=0.0), i)[0]
+            assert (r.person.birth_date, r.person.sex, r.person.given) == (
+                alone.birth_date,
+                alone.sex,
+                alone.given,
+            )

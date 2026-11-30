@@ -24,3 +24,25 @@ nurses_per_gp = 0.35
 # Share of practice nurses who are women: 97.3% of 1,428 general practice nurses, APNA workforce
 # survey 2023 (You et al., Nursing & Health Sciences 2025;27:e70130, read as a search summary).
 female_nurse_share = 0.973
+
+# A child's family. The research is in "research_notes/Children, November 2026/families.md".
+[families]
+# Ages of a parent at a child's birth that hold 99.3% of births to mothers (18 to 45) and 99.4%
+# of births to fathers (18 to 55): ABS, Births, Australia, 2024, datasets BIRTHS_AGE_MOTHER and
+# BIRTHS_AGE_FATHER, total of all nuptiality, Australia, 2024 (data.api.abs.gov.au, read
+# 2026-11-30).
+parent_age_at_birth = { female = [18, 45], male = [18, 55] }
+# How many earlier patients are tried as a child's parent before the child is drawn without one.
+# A knob.
+parent_tries = 40
+# Most children one parent is drawn with. A knob: a parent and four children fill one card of five
+# names (econnex, types of Medicare cards, read as a search summary).
+max_children = 4
+# Fewest days between the births of two children of one parent. A judgement: about ten months, a
+# pregnancy and a little; no twins are drawn among the children.
+min_sibling_gap_days = 300
+# Share of children drawn without a parent whose record names their mother as next of kin, not
+# their father. A judgement: the primary carer was the child's mother in 97% of families (LSAC
+# Wave 1, Gray et al., Australian Economic Review 2009); no figure for what a record names was
+# found.
+mother_named = 0.97

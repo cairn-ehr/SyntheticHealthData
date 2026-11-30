@@ -1,0 +1,158 @@
+"""The cohort's children: drawn on a path of their own beside the adults (`simulate.draw_patient`),
+so that no adult is redrawn or altered by them. A child is drawn into the household of an adult
+patient with a lower number where one fits, and otherwise without a parent in the cohort.
+"""
+
+from __future__ import annotations
+
+from datetime import date, timedelta
+from functools import cache
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
+from synthetichealthdata.cohort.simulate import (
+    STREET_KINDS,
+    STREETS,
+    CohortSpec,
+    _enrol,
+    _first_of_household,
+    _relation,
+    _status,
+    draw_name,
+    is_child,
+    parameters,
+    stream,
+    weighted,
+)
+
+
+def _years_before(day: date, years: int) -> date:
+    try:
+        return day.replace(year=day.year - years)
+    except ValueError:  # 29 February in a year that has none
+        return day.replace(year=day.year - years, day=28)
+
+
+def child_self(spec: CohortSpec, index: int) -> tuple[str, date]:
+    """(sex, date of birth) of child `index`: an age band and a sex as children attend a GP
+    ([population] in children.toml), and a birth on any day before `spec.as_of` that makes the
+    child of that band on it."""
+    cfg = childdata.parameters()["population"]
+    rng = stream(spec.seed, "child", index, "self")
+    band = weighted(rng, cfg["age_weights"])
+    sex = "female" if rng.random() < cfg["female_share"][band] else "male"
+    low, high = (int(x) for x in band.split("-"))
+    first = _years_before(spec.as_of, high + 1) + timedelta(days=1)
+    last = _years_before(spec.as_of, low) - timedelta(days=1)
+    return sex, first + timedelta(days=rng.randint(0, (last - first).days))
+
+
+@cache
+def _families(spec: CohortSpec) -> dict[int, int | None]:
+    """Each child's parent, by patient number, or None ([families] in children.toml). A child
+    is offered only adults with a lower number, so a larger cohort keeps every family it had."""
+    cfg = childdata.parameters()["families"]
+    parents: dict[int, int | None] = {}
+    births: dict[int, list[date]] = {}
+    for i in range(1, spec.patients + 1):
+        if not is_child(spec, i):
+            continue
+        birth = child_self(spec, i)[1]
+        rng = stream(spec.seed, "child", i, "parent")
+        parents[i] = None
+        for _ in range(cfg["parent_tries"] if i > 1 else 0):
+            j = rng.randrange(1, i)
+            if is_child(spec, j) or _relation(spec, j) is not None:
+                continue
+            adult = _first_of_household(spec, j)[0]
+            low, high = cfg["parent_age_at_birth"][adult.sex]
+            had = births.get(j, [])
+            if (
+                adult.given
+                and low <= adult.age_on(birth) <= high
+                and len(had) < cfg["max_children"]
+                and all(abs((birth - b).days) >= cfg["min_sibling_gap_days"] for b in had)
+            ):
+                parents[i] = j
+                births.setdefault(j, []).append(birth)
+                break
+    return parents
+
+
+def parent_of(spec: CohortSpec, index: int) -> int | None:
+    """The patient number of child `index`'s parent, or None."""
+    return _families(spec).get(index)
+
+
+def _medicare(spec: CohortSpec, index: int, parent: int, card: str) -> str:
+    """The parent's card number with an individual reference number of the child's own: the
+    next free digit after the parent's, and after an adult twin's who shares the card."""
+    taken = {int(card[10])}
+    if _relation(spec, parent + 1) == "twin":
+        taken.add(int(card[10]) % 9 + 1)
+    elder = sum(1 for c, j in _families(spec).items() if j == parent and c < index)
+    return card[:10] + str([d for d in range(1, 10) if d not in taken][elder])
+
+
+def _person(spec: CohortSpec, index: int, parent: int | None) -> Person:
+    sex, birth = child_self(spec, index)
+    home = _enrol(spec, index, household=parent)[3]
+    identity = parameters()["identity"]
+    families = childdata.parameters()["families"]
+    rng = stream(spec.seed, "child", index, "person")
+    # Every draw is taken whoever the child is, linked or not.
+    family, given = draw_name(rng, sex)
+    middle, has_middle, short_form = draw_name(rng, sex)[1], rng.random(), rng.random()
+    ihi = ids.ihi(rng)
+    street = f"{rng.randint(1, 240)} {rng.choice(STREETS)} {rng.choice(STREET_KINDS)}"
+    # Drawn as an adult of a parent's age would be: a stated simplification.
+    status, card = _status(rng, sex, 35, home.state)
+    medicare: str | None = ids.medicare_card(rng) + "2"
+    mother = rng.random() < families["mother_named"]
+    kin = NextOfKin(family, draw_name(rng, "female" if mother else "male")[1], "parent")
+    relative_of = relation = None
+    if parent is not None:
+        adult = _first_of_household(spec, parent)[0]
+        family, street, status = adult.family, adult.street, adult.indigenous_status
+        # A child is covered by a parent's pension or health care card, not a seniors card.
+        card = adult.concession_card if adult.concession_card in ("PCC", "HCC") else None
+        medicare = _medicare(spec, index, parent, adult.medicare) if adult.medicare else None
+        kin = NextOfKin(adult.family, adult.given, "parent", adult.id)
+        relative_of, relation = adult.id, "child"
+    short = identity["nicknames"].get(given)
+    preferred = short if short and short_form < identity["preferred_name"]["short_form"] else None
+    return Person(
+        id=f"SHD{index:06d}",
+        family=family,
+        given=given,
+        sex=sex,
+        birth_date=birth,
+        ihi=ihi,
+        medicare=medicare,
+        street=street,
+        suburb=home.suburb,
+        state=home.state,
+        postcode=home.postcode,
+        indigenous_status=status,
+        concession_card=card,
+        middle=middle if has_middle < identity["middle_name"] else None,
+        relative_of=relative_of,
+        relation=relation,
+        gender=sex,
+        preferred_name=preferred,
+        next_of_kin=kin,
+    )
+
+
+def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
+    """The record of child `index`: who they are, their household and their usual GP."""
+    _, gp, laboratory, _ = _enrol(spec, index, household=parent_of(spec, index))
+    return PatientRecord(
+        person=_person(spec, index, parent_of(spec, index)),
+        gp=gp,
+        laboratory=laboratory,
+        conditions=(),
+        medications=(),
+        ckd_stage=None,
+    )

@@ -1767,4 +1767,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
 
 
 def draw_cohort(spec: CohortSpec) -> list[PatientRecord]:
-    return [draw_patient(spec, i)[0] for i in range(1, spec.patients + 1)]
+    from synthetichealthdata.cohort.children import draw_child  # it imports this module
+
+    return [
+        draw_child(spec, i) if is_child(spec, i) else draw_patient(spec, i)[0]
+        for i in range(1, spec.patients + 1)
+    ]
