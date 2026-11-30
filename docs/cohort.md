@@ -8,8 +8,9 @@ To run it, and to feed it to ReportTriage, see the [runbook](user/manual/runbook
 - medicines with start dates;
 - every blood test the monitoring schedule calls for.
 
-A child's holds their household, their growth, and their immunisations since birth with
-the practice nurse's notes of the doses given at the practice.
+A child's holds their household and their immunisations since birth, and for the doses the
+practice gave during the history the practice nurse's notes and the measurements taken at
+those visits.
 
 The record is the single source of truth. Reports are rendered from it, so they can never
 disagree with each other or with the patient's conditions and medicines. This is the
@@ -206,7 +207,8 @@ the file, and a reader should refuse a file without it:
 - `PRAGMA user_version` is the database format, now `7`. Format 7 added children: the `immunisation` table and
   `immunisation_history` view, a patient's `immunisation_status` and the relation `child`, a clinician's
   `role` (a practice nurse has no provider number), the observation kinds `height` and
-  `head_circumference`, and the manifest's `children` and `immunisations`. Format 6 added a document's
+  `head_circumference`, the encounter reason `immunisation`, and the manifest's `children` and
+  `immunisations`. Format 6 added a document's
   `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
   counts in the manifest's `registrations`), and allowed an empty `given` for a person with
   one name. Format 5 added a patient's
@@ -232,7 +234,7 @@ codes only. There are no priority bands.
 |---|---|---|
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
-| `clinician` | a GP, specialist, reporting doctor or practice nurse | `id`, `family`, `given`, `provider_number` (empty for a nurse), `hpii`, `practice` (an organisation's name), `role` (`doctor` or `practice_nurse`). Provider numbers are random and may repeat, so a clinician is identified by `id` |
+| `clinician` | a GP, specialist, reporting doctor or practice nurse | `id`, `family`, `given`, `provider_number` (empty for a nurse), `hpii`, `practice` (an organisation's name), `role` (`doctor` or `practice_nurse`; the file refuses a nurse with a provider number and a doctor without one). Provider numbers are random and may repeat, so a clinician is identified by `id` |
 | `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin`, `same_name` or `child`; a child whose parent is not in the cohort has none), `immunisation_status` (`recorded`, `none_recorded`, `declined` or `not_applicable`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate`, `unidentified`, `imaging`, `clinic` or `hospital`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given` (empty for a person held under one name), `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
@@ -244,9 +246,9 @@ codes only. There are no priority bands.
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
-| `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`), `document_id` (the note written at it) |
+| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height` and `head_circumference`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
-| `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice) |
+| `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice). The file refuses a dose listed twice (`vaccine`, `dose` and `point` are unique within a patient), a `dose` below 1, a `batch` without its nurse and visit or for a dose given elsewhere, and a `site` without a `batch` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -486,9 +488,12 @@ OpenAI-compatible server, `--narrate-url`) to reword each document in freer clin
 prose. The model is told the patient's pronouns, from their gender. A rewrite is rejected,
 and the template kept, if it drops or adds any number, changes a person's name, adds a
 character the template does not use (markdown, `µ`, `≥`, typographic spaces), or drops a
-medicine, an allergy, a problem or a planted finding, or in a nurse's note a dose's brand,
-batch or site, a centile or a vaccine named as outstanding. The document records which
-happened. Codes never pass through the model.
+medicine, an allergy, a problem or a planted finding. In a nurse's note each dose given
+must keep its brand, dose number, batch and site together in one line or sentence, and the
+rewrite is also rejected if it changes a dose number anywhere, drops or adds a centile, names
+a brand the note does not, drops a vaccine named as outstanding, or no longer says that a
+dose is overdue or outstanding. The document records which happened. Codes never pass
+through the model.
 
 ## How patients are drawn
 
@@ -1248,8 +1253,8 @@ dose names it (a judgement: a practice keeps to the vaccine it stocks).
   age they are due, whatever the child's lateness (`school_spread_days`, a judgement: no
   source said when in the school year), never in the summer holidays (a dose that would
   fall from 10 December to 31 January is moved to the first working day of February and as
-  many days on as it was into them, a judgement: the states' holidays fall within those
-  dates), and reach the practice's record for half (`school_recorded`, a knob: no figure
+  many days on as it was into them, so up to 148 days after it was due, a judgement: the
+  states' holidays fall within those dates), and reach the practice's record for half (`school_recorded`, a knob: no figure
   was found). A nurse's note names a school program by its school year ("Next
   immunisations due at school, year 7 (about 2033)."), not by a day.
 - **Another provider** gives the practice-setting doses of some children: 1 minus the
@@ -1305,13 +1310,17 @@ reason `immunisation`), between 9 am and 4.45 pm, and one note (`document` of ki
 - "Catch-up: …" where the visit's most overdue dose was given more than 30 days after it
   fell due;
 - "Outstanding: …", naming the doses due and not given that the practice would still
-  give, but not an earlier dose of a series of which a later dose is given (the register
-  assumes the earlier ones);
+  give, but not a dose every antigen of which has the same or a later dose given (the
+  register assumes the earlier ones). The 18-month DTPa is not outstanding once the 4-year
+  DTPa and polio dose is given. A missed hexavalent dose still is after a later DTPa or Hib
+  dose, for its hepatitis B and polio: a judgement, the register's rule read antigen by
+  antigen;
 - the date the next dose is due, or a school program's school year, or that none is.
 
 The facts sidecar states each of these but the observation line as data. `--narrate` may
-reword a note, as a practice nurse; the rewrite must keep each dose's brand, batch and
-site, every centile and every vaccine named as outstanding. A child has no other visit. In
+reword a note, as a practice nurse; the rewrite must keep each dose's brand, dose number,
+batch and site together, every centile and every vaccine named as outstanding (see
+"Optional rewriting by a local model"). A child has no other visit. In
 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
 992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to
 9 (108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their
@@ -1461,7 +1470,7 @@ The first passed its 6 tests, the check against the `result` table among them.
   - catch-up schedules are not modelled: a partly immunised child keeps the schedule's
     dose numbers, so a record may show dose 1 and dose 3 of a series, and an outstanding
     dose in a nurse's note is named by its original schedule row ("2 months (… dose 1)")
-    whatever the child's age now, unless a later dose of that series has been given. The
+    whatever the child's age now, unless every antigen in it has a later dose given. The
     catch-up programs for birth cohorts are not drawn either: not the supplementary
     pneumococcal dose of October 2011 to September 2012, so Aboriginal and Torres Strait
     Islander children in the Northern Territory, Queensland, SA and WA born from April
@@ -1471,7 +1480,7 @@ The first passed its 6 tests, the check against the `result` table among them.
     programs of 2017 to 2019;
   - a child who is behind is not caught up when they come for influenza: the schedule's
     doses keep their own visits, and an influenza visit with no schedule visit within 28
-    days gives influenza only and names the overdue doses as outstanding (25 of the 77
+    days gives influenza only and names the overdue doses as outstanding (25 of the 76
     notes with an "Outstanding:" line in 5,000 patients, seed 7). Nor is influenza given
     at a schedule visit before the child is 6 months old, so a child can come twice within
     four weeks around that age (1 pair of visits in 5,000 patients, seed 1);

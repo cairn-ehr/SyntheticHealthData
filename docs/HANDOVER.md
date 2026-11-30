@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-01: `main` as it will be once the pull request "Children exist" merges after PR 38)
+## State (2026-12-01: `main` as it will be once pull request 39, "Children in the cohort", merges after PR 38)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -19,14 +19,14 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 - **Options:** `--hl7-profile strict` follows the ADRM 2021.1 fully; `--identity-noise 1` adds each sender's own
   registration of a patient, duplicates, missing identifiers, imprecise dates of birth, swapped and single
   names. Both are off by default.
-- **ReportTriage** reads formats 4 to 6 from its PR 89 (merged 2026-11-29). Format 7 needs its pull request
-  for format 7 (7 in `DATABASE_FORMATS`, one line and its test), **which must merge first**: until then its
-  `main` refuses every `cohort.sqlite` this project writes. With that change a 300-patient cohort was read
-  whole, none rejected, in both profiles and with noise (2026-12-01; [cohort.md](cohort.md), "Checked against
-  ReportTriage").
+- **ReportTriage** reads formats 4 to 6 from its PR 89 (merged 2026-11-29). Format 7 needs its PR 108 (7 in
+  `DATABASE_FORMATS`, one line and its test; open, checks pending on 2026-12-01), **which must merge first**:
+  until then its `main` refuses every `cohort.sqlite` this project writes. With that change a 300-patient
+  cohort was read whole, none rejected, in both profiles and with noise (2026-12-01; [cohort.md](cohort.md),
+  "Checked against ReportTriage").
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 319 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 333 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -36,10 +36,9 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask before building.
 
 1. **Owed by the maintainer** (ask at the start of the session):
-   - **ReportTriage's pull request for format 7, a merge-order dependency.** The change was made and checked
-     in a clone of ReportTriage and handed over as a patch (`git format-patch`, adding 7 to `DATABASE_FORMATS`
-     in `src/report_triage/adapters/cohort_database.py`, the comment beside it, and its test). It is to be
-     opened on ReportTriage and merged before the children pull request here.
+   - **Merging ReportTriage's PR 108 (format 7), a merge-order dependency.** It adds 7 to `DATABASE_FORMATS`
+     in `src/report_triage/adapters/cohort_database.py`, the comment beside it, and its test. It is to be
+     merged before pull request 39 here.
    - Whether `--hl7-profile strict` becomes the default, now that ReportTriage's PR 89 is merged (#25).
    - Whether a data set carrying SNOMED CT-AU document types (strict profile) may be shared (#25).
    - The legacy scripts: package them with tests, or retire them in favour of `synthetichealthdata.cohort`
@@ -54,8 +53,10 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
    school doses (`[immunisation] school_spread_days`), and the summer holidays they avoid, 10 December to 31
    January (in `cohort/immunisation.py`); the 12-month blend where the WHO and CDC charts meet
    (`[growth] chart_blend_months`); the ceiling of a child's weight-for-age z-score (`[growth] weight_z_max`,
-   2.5).
-3. **Split the oversized modules** before adding to them (see ROADMAP, "Housekeeping"): `simulate.py` is 1,777
+   2.5). And in `cohort/immunisation.py` (`outstanding`): a nurse's note drops an outstanding dose only when
+   every antigen in it has a later dose given, so a missed hexavalent dose stays outstanding after a later
+   DTPa or Hib dose, for its hepatitis B and polio.
+3. **Split the oversized modules** before adding to them (see ROADMAP, "Housekeeping"): `simulate.py` is 1,779
    lines. A verbatim move, test count unchanged.
 4. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
    of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and

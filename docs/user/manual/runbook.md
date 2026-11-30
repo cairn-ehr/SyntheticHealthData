@@ -66,7 +66,7 @@ It prints a one-line summary, for example
 | `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
 | `--years Y` | 3 | Length of each patient's history. |
 | `--chronic-share F` | 0.8 | Share of adult patients drawn until they have a chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. Children have no conditions yet. |
-| `--child-share F` | 0.202 | Share of patients under 18: by default the share of children among the people who saw a GP in 2025. `0` gives an adult cohort, the same adults as before children were added. A child has a household (usually with a parent who is also a patient), growth, immunisations since birth and the practice nurse's notes. See [docs/cohort.md](../../cohort.md), Children. |
+| `--child-share F` | 0.202 | Share of patients under 18: by default the share of children among the people who saw a GP in 2025. `0` gives an adult cohort, the same adults as before children were added. A child has a household (usually with a parent who is also a patient) and immunisations since birth; one given doses at the practice during the history also has the practice nurse's notes and the measurements taken at those visits. See [docs/cohort.md](../../cohort.md), Children. |
 | `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
 | `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. It reaches adults only. ReportTriage reads a noisy cohort (see Checked against ReportTriage in docs/cohort.md). |
 | `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
@@ -369,9 +369,10 @@ For ollama, add `--narrate-url http://127.0.0.1:11434/v1` and name an ollama mod
 **The model rewords only.** A rewrite is rejected, and the template text kept, if it drops
 or changes any number, adds a number, changes a person's name, adds a character the
 template does not use (markdown, `µ`, `≥`, typographic spaces), or leaves out a medicine,
-a problem or a planted finding, or in a nurse's note a dose's brand, batch or site, a
-centile or a vaccine named as outstanding. Codes never pass through the model. Each
-document's facts record the outcome:
+a problem or a planted finding. In a nurse's note each dose must keep its brand, dose
+number, batch and site together in one line or sentence, and no centile, dose number or
+brand may be changed or added. Codes never pass through the model. Each document's facts
+record the outcome:
 
 ```bash
 grep -o '"narration": "[^"]*"' out/cohort2/documents.jsonl | sort | uniq -c

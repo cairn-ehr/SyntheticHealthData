@@ -8,9 +8,10 @@ in particular [ReportTriage](https://github.com/cairn-ehr/ReportTriage).
 A cohort is a set of patients, adults and children. Each adult has chronic conditions,
 medicines, several years of pathology results, and the documents a GP receives or writes:
 imaging reports, specialist letters, discharge summaries and progress notes. Each child has
-a household with a parent, growth measurements, immunisations since birth and the practice
-nurse's notes. The cohort is written as HL7 v2.4 messages in the HL7 Australia profile, as
-JSON Lines, and as one SQLite file.
+a household, nearly always with a parent, and immunisations since birth; a child given doses
+at the practice during the history also has the practice nurse's notes and the measurements
+taken at those visits. The cohort is written as HL7 v2.4 messages in the HL7 Australia
+profile, as JSON Lines, and as one SQLite file.
 
 > **Everything produced here is synthetic.** It describes no real person, and it is not for
 > clinical use. Identifiers (IHI, Medicare and provider numbers) are valid in form, so a
@@ -38,7 +39,7 @@ uv sync
 uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
-That takes a few seconds and writes about 1,000 laboratory and imaging messages and 460
+That takes a few seconds and writes about 1,000 laboratory and imaging messages and 454
 documents to `out/cohort1`. Nothing needs to be downloaded first: the calibrations are
 committed in the repository. `out/` is git-ignored.
 
@@ -73,10 +74,11 @@ What is modelled:
   replaced and why, an allergy and adverse reaction list, visits to the GP, blood pressure
   that follows the medicines taken, and for a few patients a death during the history.
 - **Children:** about a fifth of patients, as among the people who saw a GP in 2025, nearly
-  all in a household with a parent who is also a patient. Each has growth along the WHO and
-  CDC charts, every immunisation since birth under the National Immunisation Program
-  schedule of the day, and the practice nurse's visits and notes. Conditions, acute visits,
-  results and letters for children are still to come.
+  all in a household with a parent who is also a patient. Each has every immunisation since
+  birth under the National Immunisation Program schedule of the day. A child given doses at
+  the practice during the history (about a third, nearly all under 5) has the practice
+  nurse's visits and notes, with growth along the WHO and CDC charts measured at them.
+  Conditions, acute visits, results and letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins
@@ -105,9 +107,9 @@ What is modelled:
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local model (oMLX, ollama or any OpenAI-compatible server)
-  can reword the documents (`--narrate`). A rewrite that changes a number or a name, or
-  drops a medicine, a problem, a finding or a vaccine's brand, batch or site, is rejected
-  and the template text kept. Codes never pass through the model.
+  can reword the documents (`--narrate`). A rewrite that changes a number or a name, drops a
+  medicine, a problem or a finding, or parts a dose in a nurse's note from its brand, number,
+  batch or site, is rejected and the template text kept. Codes never pass through the model.
 - **No priority bands.** The expected band for a report is a clinician's judgement, written
   independently of the generator.
 - **Marked synthetic.** Every HL7 message is marked three ways, and `cohort.sqlite` carries
