@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from datetime import date, timedelta
 
 import pytest
@@ -104,6 +105,44 @@ def test_a_note_names_the_doses_still_outstanding(children) -> None:  # type: ig
             assert all(o["point"] in line for o in expected if line)
             some += bool(expected)
     assert some
+
+
+def test_narration_keeps_a_nurse_s_vaccines_and_centiles(children) -> None:  # type: ignore[no-untyped-def]
+    from synthetichealthdata.cohort.narrate import narrate
+
+    d = next(
+        d
+        for r in children
+        for d in r.documents
+        if "centile" in d.text and "Outstanding:" in d.text and d.facts["immunisations"][0]["site"]
+    )
+    given = d.facts["immunisations"][0]
+    prompts: list[str] = []
+
+    def faithful(prompt: str) -> str:
+        prompts.append(prompt)
+        return "Seen with parent. " + d.text.replace("Given:", "vaccines given today:").lower()
+
+    out = narrate(d, faithful)
+    assert out.facts["narration"] == "rewritten, facts checked", out.facts["narration"]
+    assert "Australian practice nurse" in prompts[0] and "immunisation note below" in prompts[0]
+    ordinal = re.search(r"\b\d+(?:st|nd|rd|th)\b", d.text)
+    line = next(x for x in d.text.splitlines() if x.startswith("Outstanding:"))
+    # A name with no digit in it, which the check of numbers would not already catch.
+    owed = next(
+        n for n in re.findall(r"(?:\(|, )([^()]+?) dose \d+", line) if not re.search(r"\d", n)
+    )
+    assert ordinal
+    for old, new in (
+        (given["batch"], given["batch"][:-1] + str((int(given["batch"][-1]) + 1) % 10)),
+        (given["brand"], "Vaxigrip"),
+        (given["site"], "right buttock"),
+        (ordinal.group(0), "61st"),
+        (owed, "Rabies"),
+    ):
+        careless = d.text.replace(old, new)
+        out = narrate(d, lambda prompt, careless=careless: careless)
+        assert out.text == d.text and "rejected" in out.facts["narration"], (old, new)
 
 
 def test_a_young_infant_s_age_is_in_weeks(children) -> None:  # type: ignore[no-untyped-def]
