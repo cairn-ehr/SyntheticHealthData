@@ -1411,7 +1411,8 @@ states = ["TAS"]
 # year 9 of a child whose 2-month dose fell due on the day the SA program, or for the Qld and NT
 # rows the NIP's Aboriginal program, began; derived); upgrade when a cohort is dated after 2033,
 # with the single adolescent dose the Handbook recommends after an infant course (SA-MENB, July
-# 2025).
+# 2025). The 2nd dose from 56 days after each start, the dose of a child whose 1st fell due on the
+# first day (derived).
 [[dose]]
 vaccine = "meningococcal_b"
 label = "Meningococcal B"
@@ -1431,7 +1432,7 @@ dose = 2
 point = "year 10"
 due_days = 5717
 brands = { "Bexsero" = 1.0 }
-from = 2019-02-01
+from = 2019-03-29
 until = 2034-03-27
 states = ["SA"]
 setting = "school"
@@ -1455,7 +1456,7 @@ dose = 2
 point = "year 10"
 due_days = 5717
 brands = { "Bexsero" = 1.0 }
-from = 2024-03-01
+from = 2024-04-26
 until = 2035-12-26
 states = ["QLD"]
 setting = "school"
@@ -1479,7 +1480,7 @@ dose = 2
 point = "year 9"
 due_days = 5352
 brands = { "Bexsero" = 1.0 }
-from = 2025-01-01
+from = 2025-02-26
 until = 2034-12-26
 states = ["NT"]
 setting = "school"
@@ -1510,7 +1511,12 @@ setting = "school"
 # HPV in year 7 (NCIRS-HPV): Gardasil, 3 doses at 0, 2 and 6 months, for girls and boys from
 # February 2013 (the 2nd and 3rd doses from those of a child whose 1st fell due on 1 February 2013,
 # derived); Gardasil 9, 2 doses 6 months apart, from February 2018; a single dose from February
-# 2023.
+# 2023. A course begun with Gardasil before February 2018 is finished on its 3-dose schedule with
+# Gardasil 9: "9vHPV vaccine can be used to complete an HPV vaccination schedule commenced with
+# either the 4vHPV or 2vHPV vaccine", "as long as the appropriate minimum intervals and dose numbers
+# are used" (HB-HPV, "Interchangeability of HPV vaccines"); 4vHPV ceased to be available in 2018
+# (NCIRS-HPV). Its doses 2 and 3 to 2018-04-03 and 2018-08-03, and the 2-dose course's 2nd dose
+# from 2018-08-03: the doses of a child whose 1st fell due on 1 February 2018 (derived).
 [[dose]]
 vaccine = "hpv"
 label = "Human papillomavirus"
@@ -1559,9 +1565,31 @@ vaccine = "hpv"
 label = "Human papillomavirus"
 dose = 2
 point = "year 7"
+due_days = 4627
+brands = { "Gardasil 9" = 1.0 }
+from = 2018-02-01
+until = 2018-04-03
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 3
+point = "year 7"
 due_days = 4749
 brands = { "Gardasil 9" = 1.0 }
 from = 2018-02-01
+until = 2018-08-03
+setting = "school"
+
+[[dose]]
+vaccine = "hpv"
+label = "Human papillomavirus"
+dose = 2
+point = "year 7"
+due_days = 4749
+brands = { "Gardasil 9" = 1.0 }
+from = 2018-08-03
 until = 2023-02-01
 setting = "school"
 

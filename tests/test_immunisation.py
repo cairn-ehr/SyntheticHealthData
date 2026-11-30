@@ -26,15 +26,35 @@ def test_the_schedule_is_whole() -> None:
     for row in rows:
         assert row["brands"] and sum(row["brands"].values()) == pytest.approx(1.0)
         assert "from" not in row or "until" not in row or row["from"] < row["until"]
-    # At every date from 2008, each (vaccine, dose, who, state) has at most one row in force.
-    for day in (date(y, m, 15) for y in range(2008, 2027) for m in (1, 7)):
+    # For births every ten days from 1995, each (vaccine, dose) is due at most once, and no dose of
+    # a series is due without the series' earlier doses (no lone later dose where a program begins).
+    for day in (date(1995, 1, 1) + timedelta(days=10 * k) for k in range(32 * 37)):
         for state in ZONES:
             for indigenous in (True, False):
-                due_then = [
-                    (r["vaccine"], r["dose"])
-                    for r in due(day, indigenous, state, day + timedelta(days=7000), rows)
-                ]
-                assert len(due_then) == len(set(due_then))
+                rs = due(day, indigenous, state, day + timedelta(days=7000), rows)
+                due_then = [(r["vaccine"], r["dose"]) for r in rs]
+                assert len(due_then) == len(set(due_then)), (day, state, indigenous)
+                have = {(s, r["dose"]) for r in rs for s in _series(r["vaccine"])}
+                for r in rs:
+                    for s in _series(r["vaccine"]):
+                        missing = [k for k in range(1, r["dose"]) if (s, k) not in have]
+                        assert not missing, (day, state, indigenous, r["vaccine"], r["dose"])
+
+
+def _series(vaccine: str) -> tuple[str, ...]:
+    """The series a dose counts in: the hexavalent vaccine is DTP and Hib doses 1-3, the
+    18-month and 4-year doses continue DTP, the 12- or 18-month Hib continues Hib, and conjugate
+    pneumococcal vaccines of every valency are one series."""
+    named = {
+        "dtpa_hepb_ipv_hib": ("dtp", "hib"),
+        "dtpa_ipv": ("dtp",),
+        "dtpa": ("dtp",),
+        "hib_hepb": ("hib",),
+        "hib": ("hib",),
+    }
+    if vaccine.startswith("pneumococcal_") and vaccine != "pneumococcal_23":
+        return ("pcv",)
+    return named.get(vaccine, (vaccine,))
 
 
 def test_a_dose_follows_the_schedule_of_the_day_it_was_due() -> None:
@@ -168,12 +188,28 @@ def test_doses_come_in_order_and_at_least_four_weeks_apart() -> None:
             (r["vaccine"], r["dose"], r["point"]): r["due"]
             for r in due(birth, indigenous, state, date(2026, 11, 1), rows)
         }
-        scheduled = sorted(
-            (when[(i.vaccine, i.dose, i.point)], i.given)
-            for i in entries
-            if i.vaccine != "influenza"
-        )
-        assert [g for _, g in scheduled] == sorted(g for _, g in scheduled), (birth, state)
+        # School programs keep their own order: a school dose is not held back by a late visit.
+        for school in (True, False):
+            scheduled = sorted(
+                (when[(i.vaccine, i.dose, i.point)], i.given)
+                for i in entries
+                if i.vaccine != "influenza" and (i.setting == "school") == school
+            )
+            assert [g for _, g in scheduled] == sorted(g for _, g in scheduled), (birth, state)
+
+
+def test_a_school_dose_is_given_in_the_school_year_it_is_due() -> None:
+    seen = 0
+    for birth, indigenous, state, entries in _drawn_children(6, 3000):
+        when = {
+            (r["vaccine"], r["dose"], r["point"]): r["due"]
+            for r in due(birth, indigenous, state, date(2026, 11, 1), rows)
+        }
+        for i in entries:
+            if i.setting == "school":
+                seen += 1
+                assert 0 <= (i.given - when[(i.vaccine, i.dose, i.point)]).days <= 365, (birth, i)
+    assert seen > 500
 
 
 def test_on_time_doses_are_as_the_register_reports() -> None:

@@ -114,6 +114,10 @@ declined_of_none = 0.6
 delay_days = { on_time = [8, 0.6], late = [60, 0.8], partial = [40, 0.6] }
 delay_growth = 1.0
 point_sigma = 0.6
+# Days after the age a school-program dose is due within which the school gives it (uniform): a
+# school dose takes no share of the child's lateness. A judgement: no source read says when in the
+# school year the immunisation team comes.
+school_spread_days = 90
 # Chance that a child of the partial kind never has a given dose. A calibrated knob.
 skip = { partial = 0.2 }
 # Share of newborns given the hepatitis B birth dose: 91.9% timely in NSW in 2023 (Doherty

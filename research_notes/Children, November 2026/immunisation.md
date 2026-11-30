@@ -55,6 +55,7 @@ Research date: 2026-11-30. Task 5 of the paediatric records work. The schedule t
 | NIP-2026 | NIP Schedule "current from 9 October 2026", https://www.health.gov.au/sites/default/files/2026-10/national-immunisation-program-schedule_0.pdf | PDF |
 | VIC-TL | Department of Health Victoria, "Vaccine history timeline", https://www.health.vic.gov.au/immunisation/vaccine-history-timeline | page |
 | HB-ROTA | Australian Immunisation Handbook, "Rotavirus", https://immunisationhandbook.health.gov.au/contents/vaccine-preventable-diseases/rotavirus ("Table. Upper age limits for dosing of oral rotavirus vaccines"; "Interchangeability of rotavirus vaccines"). The current page; the editions of 2009 and 2017 were not read | page |
+| HB-HPV | Australian Immunisation Handbook, "Human papillomavirus (HPV)", https://immunisationhandbook.health.gov.au/contents/vaccine-preventable-diseases/human-papillomavirus-hpv ("Interchangeability of HPV vaccines"). The current page | page |
 | HB-PCV | Australian Immunisation Handbook, "Pneumococcal disease", https://immunisationhandbook.health.gov.au/contents/vaccine-preventable-diseases/pneumococcal-disease | page |
 | SA-MENB | SA Health, "Health Professionals – Frequently Asked Questions, Meningococcal B Immunisation Program (State funded)", 2025, sahealth.sa.gov.au | PDF |
 | QLD-MENB | Queensland Government media statement "Free MenB vaccine for Queensland infants and teens", 1 March 2024, https://statements.qld.gov.au/statements/99821 | page |
@@ -168,6 +169,7 @@ The Wayback Machine went offline during the work; every archive copy listed abov
 | 4vHPV (Gardasil), 3 doses, girls 12–13 from April 2007; boys from February 2013 | AU | NCIRS-HPV | PDF | `hpv` from 2013-02-01 at year 7, 3 doses (0, 2, 6 months) | High |
 | 9vHPV (Gardasil 9), 2 doses, from February 2018 | AU | NCIRS-HPV, VIC-TL | PDF, page | 2018-02-01; second dose 6 months later | High |
 | A single dose from February 2023 | AU | NCIRS-HPV, VIC-TL | PDF, page | 2023-02-01 | High |
+| "HPV vaccine can be used to complete an HPV vaccination schedule that was started with either the 4vHPV or the 2vHPV vaccine, as long as the appropriate minimum intervals and dose numbers are used" | AU | HB-HPV | page | A course begun with Gardasil before February 2018 finishes on its 3-dose schedule with Gardasil 9 (doses due to 2018-04-03 and 2018-08-03, derived); the 2-dose course's 2nd dose from 2018-08-03 (derived) | Medium: the current page; the 2018 edition not read |
 | Girls only, 2007 to 2013 | AU | NCIRS-HPV | PDF | Not drawn (the schedule rows carry no sex); touches no child of a cohort dated after 2020 | - |
 
 ### Influenza, 6 months to under 5 years
@@ -206,6 +208,7 @@ The Wayback Machine went offline during the work; every archive copy listed abov
 | Children affected by registered vaccination objection 2.0%, registered or presumed 3.3% | AU, 2013 | BEARD-2016 | search summary | `none` 0.033, `declined_of_none` 0.6 | Medium: before No Jab, No Pay |
 | From 2016 "objection on non-medical grounds is no longer a valid exemption"; No Jab, No Pay | AU | NCIRS-POL; COV-2024 | PDF | Objection is not on the register now; a GP record shows either nothing or a note that the parents declined | High |
 | Share of school-program doses that reach a child's GP record | Not found | - | - | `school_recorded`, a knob | - |
+| When in the school year a school-program dose is given | Not found | - | - | `school_spread_days` 90, a judgement: a school dose is given within 90 days of the age it is due, not delayed by the child's lateness | - |
 
 ## 3. What the brief expected, against the sources
 

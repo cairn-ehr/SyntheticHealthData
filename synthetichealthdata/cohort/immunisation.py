@@ -3,9 +3,10 @@
 The schedule is the dated table of immunisation.toml (`childdata.schedule()`): a row applies to
 doses due in [from, until). A child is one kind for life: on time, late, partial (some doses never
 given) or none. The doses of one schedule point are given together, on a working day after a
-log-normal delay. A practice dose given within the history carries a batch and a site; one given
-before it is a register entry with less detail. The knobs are [immunisation] in children.toml; the
-research is in "research_notes/Children, November 2026/immunisation.md".
+log-normal delay; a school dose within the school year it is due, whatever the child's lateness.
+A practice dose given within the history carries a batch and a site; one given before it is a
+register entry with less detail. The knobs are [immunisation] in children.toml; the research is
+in "research_notes/Children, November 2026/immunisation.md".
 
 Every random number a dose needs is drawn whether or not it is used, so that the history's start
 changes the detail of the entries only, never which doses there are or when.
@@ -110,21 +111,27 @@ def draw_immunisations(
         )
 
     visits: dict[tuple[str, date], date] = {}
-    last_visit: date | None = None
+    last: dict[bool, date] = {}  # the last visit, at school and elsewhere
     given_doses: set[tuple[str, int]] = set()
     for r in due(birth, indigenous, state, end, rows):
         group = (r["point"], r["due"])
         if group not in visits:
-            years = r["due_days"] / 365.25
-            delay = median * (1 + cfg["delay_growth"] * years) * lateness
-            delay *= math.exp(cfg["point_sigma"] * rng.gauss(0, 1))
-            visit = r["due"]
-            if r.get("setting") != "hospital":
+            z, school = rng.gauss(0, 1), r.get("setting") == "school"
+            if school:
+                # At school in the school year it is due, whatever the child's lateness.
+                spread = cfg["school_spread_days"] * (1 + math.erf(z / math.sqrt(2))) / 2
+                visit = working_day(r["due"] + timedelta(days=round(spread)))
+            elif r.get("setting") == "hospital":
+                visit = r["due"]
+            else:
+                years = r["due_days"] / 365.25
+                delay = median * (1 + cfg["delay_growth"] * years) * lateness
+                delay *= math.exp(cfg["point_sigma"] * z)
                 visit = working_day(r["due"] + timedelta(days=round(delay)))
-            if last_visit is not None:
+            if school in last:
                 # Points come in schedule order, each at least four weeks after the one before.
-                visit = max(visit, working_day(last_visit + timedelta(days=28)))
-            visits[group] = last_visit = visit
+                visit = max(visit, working_day(last[school] + timedelta(days=28)))
+            visits[group] = last[school] = visit
         given_u, recorded_u = rng.random(), rng.random()
         brand, batch, left = _pick(rng.random(), r["brands"]), _batch(rng), rng.random() < 0.5
         setting, given = r.get("setting", "practice"), visits[group]
