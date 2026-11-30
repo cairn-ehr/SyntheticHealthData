@@ -12,7 +12,7 @@ from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
 
-SPEC = CohortSpec(seed=2, patients=3000)
+SPEC = CohortSpec(seed=2, patients=3000, child_share=0.0)
 SECTIONS = {
     "Chest X-ray": "RAD",
     "X-ray left knee": "RAD",

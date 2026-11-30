@@ -5,10 +5,13 @@
 Synthetic Australian general-practice data for demonstrating and testing clinical software,
 in particular [ReportTriage](https://github.com/cairn-ehr/ReportTriage).
 
-A cohort is a set of adult patients. Each has chronic conditions, medicines, several years of
-pathology results, and the documents a GP receives or writes: imaging reports, specialist
-letters, discharge summaries and progress notes. The cohort is written as HL7 v2.4 messages
-in the HL7 Australia profile, as JSON Lines, and as one SQLite file.
+A cohort is a set of patients, adults and children. Each adult has chronic conditions,
+medicines, several years of pathology results, and the documents a GP receives or writes:
+imaging reports, specialist letters, discharge summaries and progress notes. Each child has
+a household, nearly always with a parent, and immunisations since birth; a child given doses
+at the practice during the history also has the practice nurse's notes and the measurements
+taken at those visits. The cohort is written as HL7 v2.4 messages in the HL7 Australia
+profile, as JSON Lines, and as one SQLite file.
 
 > **Everything produced here is synthetic.** It describes no real person, and it is not for
 > clinical use. Identifiers (IHI, Medicare and provider numbers) are valid in form, so a
@@ -36,9 +39,9 @@ uv sync
 uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
-That takes a few seconds and writes about 1,600 laboratory messages and 400 documents to
-`out/cohort1`. Nothing needs to be downloaded first: the calibrations are committed in the
-repository. `out/` is git-ignored.
+That takes a few seconds and writes about 1,000 laboratory and imaging messages and 454
+documents to `out/cohort1`. Nothing needs to be downloaded first: the calibrations are
+committed in the repository. `out/` is git-ignored.
 
 The [runbook](docs/user/manual/runbook.md) covers every option, what each file contains, and
 how to put a cohort through ReportTriage.
@@ -49,8 +52,8 @@ how to put a cohort through ReportTriage.
 |---|---|
 | `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
 | `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
-| `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations and the reason for each collection. |
-| `documents.jsonl`, `documents/` | Each note, letter, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
+| `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations, the reason for each collection, and a child's immunisations. |
+| `documents.jsonl`, `documents/` | Each note (the GP's, or the practice nurse's at a child's immunisation), letter, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
 | `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
 
@@ -70,10 +73,16 @@ What is modelled:
 - **The record:** medicines with strength and directions, medicines that were stopped or
   replaced and why, an allergy and adverse reaction list, visits to the GP, blood pressure
   that follows the medicines taken, and for a few patients a death during the history.
+- **Children:** about a fifth of patients, as among the people who saw a GP in 2025, nearly
+  all in a household with a parent who is also a patient. Each has every immunisation since
+  birth under the National Immunisation Program schedule of the day. A child given doses at
+  the practice during the history (about a third, nearly all under 5) has the practice
+  nurse's visits and notes, with growth along the WHO and CDC charts measured at them.
+  Conditions, acute visits, results and letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
-  several GPs placed by population, Aboriginal and Torres Strait Islander status,
-  concession cards, gender, the name a person goes by, next of kin, and a few twins and
-  same-name relatives.
+  several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
+  status, concession cards, gender, the name a person goes by, next of kin, and a few twins
+  and same-name relatives.
 - **Identity noise, on request** (`--identity-noise 1`): every sender's own registration of
   a patient in its messages (the laboratory's, the imaging practice's, the clinic's, the
   hospital's), people registered twice, missing identifiers, names in the wrong order,
@@ -90,16 +99,17 @@ What is modelled:
   rendered from it. Reports cannot disagree with each other, or with the patient's
   conditions and medicines.
 - **Calibrated to Australian data.** Prevalence comes from the ABS National Health Survey
-  2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item codes
-  come from PBS Date of Supply data. Treatment shares are estimates for calendar year 2025.
-  Every parameter's source is beside it in `cohort.toml` and in
-  [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
+  2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
+  codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
+  2025. Every parameter's source is beside it in `cohort.toml`, `children.toml` and
+  `immunisation.toml`, and in [docs/cohort.md](docs/cohort.md), which also says which
+  values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local model (oMLX, ollama or any OpenAI-compatible server)
-  can reword the documents (`--narrate`). A rewrite that changes a number or a name, or
-  drops a medicine, a problem or a finding, is rejected and the template text kept. Codes
-  never pass through the model.
+  can reword the documents (`--narrate`). A rewrite that changes a number or a name, drops a
+  medicine, a problem or a finding, or parts a dose in a nurse's note from its brand, number,
+  batch or site, is rejected and the template text kept. Codes never pass through the model.
 - **No priority bands.** The expected band for a report is a clinician's judgement, written
   independently of the generator.
 - **Marked synthetic.** Every HL7 message is marked three ways, and `cohort.sqlite` carries
@@ -127,11 +137,11 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 | Path | Contents |
 |---|---|
 | `synthetichealthdata/cohort/` | The cohort generator: simulation, physiology, HL7, documents, SQLite export, calibration. |
-| `synthetichealthdata/data/` | The clinical parameters, as TOML. `cohort.toml` holds every clinical judgement in the generator, for review and editing. |
+| `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` for adults, `children.toml` and the immunisation schedule `immunisation.toml` for children; and the growth charts, as CSV. |
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
 | `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
-| `research_notes/Open issues, November 2026/` | The research behind the parameters added in November 2026, with how each figure was read. |
+| `research_notes/Open issues, November 2026/`, `research_notes/Children, November 2026/` | The research behind the parameters added in November 2026, for adults and for children, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
 | `SyntheticHealthData.py`, `synthetic_demographics.py`, `RandomData.py` and the other files at the top level | The older generator of free-text notes for named-entity recognition, written by a local model. It needs `uv sync --extra generate`. `seed_data/` and `address_book.db` belong to it. |
 
@@ -199,7 +209,10 @@ check that never reports.
 The code is licensed under the [GNU Affero General Public License](LICENSE), version 3 or
 later.
 
-Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes from the WHO,
-and LOINC codes. Each cohort's `manifest.json` lists them, with any cautions. Read
-[section 8 of the runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set)
-before giving a data set to anyone outside the project.
+Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes and the
+child growth standards from the WHO, the CDC growth charts, and LOINC codes. Each cohort's
+`manifest.json` lists them, with any cautions. The WHO growth standard tables are
+distributed with this repository by the maintainer's decision (see
+[docs/cohort.md](docs/cohort.md), Children). Read [section 8 of the
+runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set) before giving a
+data set to anyone outside the project.

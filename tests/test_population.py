@@ -16,7 +16,7 @@ from synthetichealthdata.cohort.simulate import (
     parameters,
 )
 
-SPEC = CohortSpec(seed=3, patients=3000, chronic_share=0.0)
+SPEC = CohortSpec(seed=3, patients=3000, chronic_share=0.0, child_share=0.0)
 """No redrawing for a chronic condition, so the cohort follows [population] itself."""
 
 
@@ -27,7 +27,7 @@ def plain():  # type: ignore[no-untyped-def]
 
 @pytest.fixture(scope="module")
 def monitored():  # type: ignore[no-untyped-def]
-    return draw_cohort(CohortSpec(seed=3, patients=3000))
+    return draw_cohort(CohortSpec(seed=3, patients=3000, child_share=0.0))
 
 
 def _band(age: int) -> str:
@@ -60,16 +60,16 @@ def test_practices_and_gps_follow_from_the_size_of_the_cohort() -> None:
     cfg = parameters()["practice"]
     assert [number_of_practices(n, cfg) for n in (300, 2000, 10000, 100000)] == [1, 1, 4, 37]
     for patients, practices, gps in ((300, 1, 1), (2000, 1, 4), (10000, 4, 22)):
-        found = cohort_practices(CohortSpec(seed=7, patients=patients))
+        found = cohort_practices(CohortSpec(seed=7, patients=patients, child_share=0.0))
         assert len(found) == practices
         assert sum(len(p.gps) for p in found) == pytest.approx(gps, abs=2)
-    asked = cohort_practices(CohortSpec(seed=7, patients=600, practices=5))
+    asked = cohort_practices(CohortSpec(seed=7, patients=600, practices=5, child_share=0.0))
     assert len(asked) == 5 and len({p.name for p in asked}) == 5
     assert len({ids.hpio_for(p.name) for p in asked}) == 5
 
 
 def test_patients_live_near_their_practice_and_share_its_gps(monitored) -> None:  # type: ignore[no-untyped-def]
-    spec = CohortSpec(seed=3, patients=3000)
+    spec = CohortSpec(seed=3, patients=3000, child_share=0.0)
     (practice,) = cohort_practices(spec)
     cfg = parameters()["practice"]
     assert {r.gp for r in monitored} == set(practice.gps) and len(practice.gps) > 3
@@ -94,7 +94,8 @@ def test_practices_are_placed_by_population() -> None:
     states = parameters()["population"]["states"]
     assert sum(states.values()) == pytest.approx(1.0, abs=0.002)
     found = Counter(
-        cohort_practices(CohortSpec(seed=s, patients=100))[0].locality.state for s in range(600)
+        cohort_practices(CohortSpec(seed=s, patients=100, child_share=0.0))[0].locality.state
+        for s in range(600)
     )
     for state in ("NSW", "VIC", "QLD", "WA"):
         assert found[state] / 600 == pytest.approx(states[state], abs=0.06), state
@@ -111,7 +112,7 @@ def test_a_name_in_another_script_takes_a_surname_in_that_script(monitored) -> N
 
 
 def test_status_cards_and_deaths(monitored) -> None:  # type: ignore[no-untyped-def]
-    spec = CohortSpec(seed=3, patients=3000)
+    spec = CohortSpec(seed=3, patients=3000, child_share=0.0)
     population = parameters()["population"]
     n = len(monitored)
     status = Counter(r.person.indigenous_status for r in monitored)

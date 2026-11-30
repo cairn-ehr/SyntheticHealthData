@@ -30,7 +30,7 @@ from synthetichealthdata.cohort.simulate import (
     stream,
 )
 
-SPEC = CohortSpec(seed=9, patients=2500)
+SPEC = CohortSpec(seed=9, patients=2500, child_share=0.0)
 ADDED = {a for code in REQUESTED for a in PANELS[code][2]}
 
 
@@ -182,7 +182,7 @@ def test_metformin_lowers_b12_and_levothyroxine_settles_tsh() -> None:
     record = next(
         r
         for i in range(1, 400)
-        for r, _ in [draw_patient(CohortSpec(seed=9, patients=400), i)]
+        for r, _ in [draw_patient(CohortSpec(seed=9, patients=400, child_share=0.0), i)]
         if r.person.sex == "female" and not r.medications
     )
     effects = parameters()["effects"]

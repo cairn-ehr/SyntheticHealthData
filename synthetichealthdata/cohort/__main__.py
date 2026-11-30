@@ -27,13 +27,19 @@ def main(argv: list[str] | None = None) -> int:
         "--chronic-share",
         type=float,
         default=0.8,
-        help="share of patients with at least one chronic condition",
+        help="share of adult patients with at least one chronic condition",
     )
     p.add_argument(
         "--practices",
         type=int,
         help="how many practices the patients come from (default: what a cohort of this size "
         "would come from, one practice for up to about 4,000 adults)",
+    )
+    p.add_argument(
+        "--child-share",
+        type=float,
+        help="share of patients under 18 (default: the share of GP attenders, [population] in "
+        "children.toml; 0 for an adult cohort)",
     )
     p.add_argument(
         "--identity-noise",
@@ -73,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         "in every result group, SNOMED CT-AU document types in letters (docs/cohort.md)",
     )
     args = p.parse_args(argv)
+    if args.child_share is not None and not 0 <= args.child_share <= 1:
+        p.error(f"--child-share must be from 0 to 1, not {args.child_share}")
     spec = CohortSpec(
         seed=args.seed,
         patients=args.patients,
@@ -80,6 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         history_years=args.years,
         chronic_share=args.chronic_share,
         practices=args.practices,
+        child_share=args.child_share,
         identity_noise=args.identity_noise,
     )
     records = draw_cohort(spec)

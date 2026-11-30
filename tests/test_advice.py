@@ -11,7 +11,7 @@ from synthetichealthdata.cohort.documents import Context
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, min_egfr, parameters
 
-SPEC = CohortSpec(seed=6, patients=2500)
+SPEC = CohortSpec(seed=6, patients=2500, child_share=0.0)
 Pair = tuple[PatientRecord, PatientRecord, list[MedicationEntry]]
 
 
@@ -243,7 +243,7 @@ def test_a_medicine_started_on_advice_is_withheld_in_a_later_kidney_injury() -> 
     a creatinine of 692. A medicine started on advice is withheld like any other of its
     class, the summary says so, and the GP restarts it with the rest."""
     cfg = parameters()["admissions"]["acute_kidney_injury"]
-    spec = CohortSpec(seed=4, patients=4000)
+    spec = CohortSpec(seed=4, patients=4000, child_share=0.0)
     # SHD001620 of this cohort is the patient the review found.
     record = draw_patient(spec, 1620)[0]
     [a] = record.admissions

@@ -27,7 +27,7 @@ from synthetichealthdata.cohort.translit import to_ascii
 
 @pytest.fixture(scope="module")
 def cohort():  # type: ignore[no-untyped-def]
-    return draw_cohort(CohortSpec(seed=2, patients=300))
+    return draw_cohort(CohortSpec(seed=2, patients=300, child_share=0.0))
 
 
 def test_documents_follow_the_record(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -43,7 +43,7 @@ def test_documents_follow_the_record(cohort) -> None:  # type: ignore[no-untyped
                 assert r.has("heart_failure")
             if d.specialty == "Endocrinology":
                 assert r.has("type_2_diabetes")
-            assert d.written.date() < CohortSpec().as_of
+            assert d.written.date() < CohortSpec(child_share=0.0).as_of
             assert d.written.utcoffset() is not None
 
 

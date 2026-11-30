@@ -1,0 +1,56 @@
+"""The parameters of the cohort's children (children.toml), and the growth charts."""
+
+from __future__ import annotations
+
+import csv
+import tomllib
+from functools import cache
+from importlib.resources import files
+from typing import Any
+
+
+@cache
+def parameters() -> dict[str, Any]:
+    text = files("synthetichealthdata.data").joinpath("children.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+@cache
+def _immunisation_file() -> dict[str, Any]:
+    text = files("synthetichealthdata.data").joinpath("immunisation.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+def schedule() -> tuple[dict[str, Any], ...]:
+    """The [[dose]] rows of immunisation.toml: the schedule's dated eras."""
+    return tuple(_immunisation_file()["dose"])
+
+
+def influenza() -> dict[str, Any]:
+    """The [influenza] table of immunisation.toml."""
+    return dict(_immunisation_file()["influenza"])
+
+
+@cache
+def brands() -> frozenset[str]:
+    """Every brand the schedule or the influenza program names."""
+    tables = [r["brands"] for r in schedule()] + list(influenza()["brands"].values())
+    return frozenset(brand for table in tables for brand in table)
+
+
+Row = tuple[float, float, float, float]
+
+
+@cache
+def growth_table() -> dict[tuple[str, str], tuple[Row, ...]]:
+    """(age in months, L, M, S) by (chart, sex), ascending in age: the WHO standards to 24
+    months (data/growth_who.csv), then the CDC 2000 charts (data/growth_cdc.csv). Weight and
+    height have two rows at 24 months, WHO's first."""
+    table: dict[tuple[str, str], list[Row]] = {}
+    for name in ("growth_who.csv", "growth_cdc.csv"):
+        text = files("synthetichealthdata.data").joinpath(name).read_text("utf-8")
+        for r in csv.DictReader(line for line in text.splitlines() if not line.startswith("#")):
+            row = (float(r["months"]), float(r["L"]), float(r["M"]), float(r["S"]))
+            table.setdefault((r["chart"], r["sex"]), []).append(row)
+    # A stable sort by age alone keeps WHO's row at 24 months before CDC's.
+    return {key: tuple(sorted(rows, key=lambda row: row[0])) for key, rows in table.items()}

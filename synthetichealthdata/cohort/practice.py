@@ -1,9 +1,9 @@
-"""The practices of a cohort: where they are, their GPs, and the laboratories they use.
+"""The practices of a cohort: where they are, their GPs and nurses, and the laboratories they use.
 
-A cohort is taken to be the adult patients of its practices, so the number of practices and
-of GPs follows from the number of patients ([practice] in cohort.toml). Practices are placed
-by state in proportion to population, and within a state by the people the Census counted in
-each suburb's postal area.
+Practices are sized for the adults a cohort is expected to hold, so the number of practices and
+of GPs follows from the number of adult patients ([practice] in cohort.toml); the cohort's
+children are on the same practices' books. Practices are placed by state in proportion to
+population, and within a state by the people the Census counted in each suburb's postal area.
 """
 
 from __future__ import annotations
@@ -34,6 +34,8 @@ class Practice:
     name: str
     locality: Locality
     gps: tuple[Clinician, ...]
+    nurses: tuple[Clinician, ...]
+    """The practice nurses who give and note the children's immunisations; never empty."""
     workloads: tuple[float, ...]
     """Each GP's share of a full-time load, by which patients are shared among them."""
     laboratories: tuple[str, ...]
@@ -71,6 +73,7 @@ def draw_practice(
     names: tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]],
     streets: tuple[str, ...],
     taken: set[str],
+    nurse_cfg: dict[str, Any],
 ) -> Practice:
     """One practice with about `patients` adult patients. `taken` holds the names already
     used in the cohort: an organisation's identifier is derived from its name, so two
@@ -100,10 +103,23 @@ def draw_practice(
     ordered = sorted(networks)
     main = rng.choices(ordered, weights=[networks[n] for n in ordered])[0]
     other = rng.choice([n for n in ordered if n != main])
+    # Drawn last so that nothing drawn above moves.
+    nurses = tuple(
+        Clinician(
+            family=rng.choice(surnames),
+            given=rng.choice(female if rng.random() < nurse_cfg["female_nurse_share"] else male),
+            provider_number="",
+            hpii=ids.hpii(rng),
+            practice=name,
+            role="practice_nurse",
+        )
+        for _ in range(max(1, round(len(gps) * nurse_cfg["nurses_per_gp"])))
+    )
     return Practice(
         name=name,
         locality=home,
         gps=gps,
+        nurses=nurses,
         workloads=workloads,
         laboratories=(f"{main} {state}", f"{other} {state}"),
         catchment=(home, *_nearby(home, int(cfg["nearby_suburbs"]))),

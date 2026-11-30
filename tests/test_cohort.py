@@ -30,7 +30,7 @@ from synthetichealthdata.cohort.simulate import (
     parameters,
 )
 
-SPEC = CohortSpec(seed=3, patients=60)
+SPEC = CohortSpec(seed=3, patients=60, child_share=0.0)
 
 
 @pytest.fixture(scope="module")
@@ -63,9 +63,9 @@ def test_ckd_epi_2009_round_trips() -> None:
 def test_cohorts_are_reproducible_and_stable_as_they_grow(cohort) -> None:  # type: ignore[no-untyped-def]
     again = draw_cohort(SPEC)
     assert again == cohort
-    bigger = draw_cohort(CohortSpec(seed=3, patients=80))
+    bigger = draw_cohort(CohortSpec(seed=3, patients=80, child_share=0.0))
     assert bigger[:60] == cohort
-    assert draw_cohort(CohortSpec(seed=4, patients=60)) != cohort
+    assert draw_cohort(CohortSpec(seed=4, patients=60, child_share=0.0)) != cohort
 
 
 def test_records_are_internally_consistent(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -244,7 +244,7 @@ def _diabetes_cohort():  # type: ignore[no-untyped-def]
     """The diabetic patients of a cohort of 6,000, about 600: one patient in ten has
     diabetes since the further conditions of issue 27 were added, and a share that is held
     to within 8 points needs several hundred. Only they are drawn in full."""
-    spec = CohortSpec(seed=3, patients=6000)
+    spec = CohortSpec(seed=3, patients=6000, child_share=0.0)
     found = []
     for i in range(1, spec.patients + 1):
         related = _relative(spec, i)
@@ -327,7 +327,7 @@ def test_ckd_review_follows_the_kha_action_plans() -> None:
     assert 365 >= plan_days["yellow"] > 180 >= plan_days["orange"] >= 90 >= plan_days["red"] >= 30
 
     gaps: dict[str, list[int]] = {}
-    for r in draw_cohort(CohortSpec(seed=2, patients=1500)):
+    for r in draw_cohort(CohortSpec(seed=2, patients=1500, child_share=0.0)):
         if r.ckd_stage not in ("G3a", "G4") or r.has("haemodialysis"):
             continue
         if any(r.has(c) for c in ("type_2_diabetes", "heart_failure")):
@@ -373,7 +373,7 @@ def test_a_chosen_share_of_rows_is_left_uncoded_and_the_rest_are_coded() -> None
     """[coding] in cohort.toml: combinations are never coded, and a share of everything else
     is left without its code, keeping its label and concept keys."""
     cfg = parameters()["coding"]
-    records = draw_cohort(CohortSpec(seed=5, patients=1500))
+    records = draw_cohort(CohortSpec(seed=5, patients=1500, child_share=0.0))
     medicines = [m for r in records for m in r.medications]
     single = [m for m in medicines if m.drug not in cfg["uncoded_combinations"]]
     assert all(m.drugref is None for m in medicines if m.drug in cfg["uncoded_combinations"])
@@ -398,7 +398,7 @@ def test_an_ssri_or_snri_also_carries_reporttriages_key_for_them() -> None:
     concepts = parameters()["drug_concepts"]
     drugs = set(parameters()["medicines"]["antidepressant"]["drugs"])
     assert {d for d in drugs if "ssri_snri" in concepts.get(d, [])} == drugs - {"mirtazapine"}
-    for record in draw_cohort(CohortSpec(seed=5, patients=400)):
+    for record in draw_cohort(CohortSpec(seed=5, patients=400, child_share=0.0)):
         for m in record.medications:
             if m.drug_class == "antidepressant":
                 assert m.concepts[0] == "antidepressant"

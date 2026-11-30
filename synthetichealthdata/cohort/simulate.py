@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import Context, documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
@@ -165,9 +166,9 @@ class CohortSpec:
     as_of: date = date(2026, 11, 1)
     history_years: float = 3.0
     chronic_share: float = 0.8
-    """Share of the cohort redrawn until it has at least one of the conditions: the patients
-    a practice sees, not the population. Some of the rest have one by chance, so the share
-    of the cohort with a condition is higher (about 92% at 0.8)."""
+    """Share of the adults redrawn until they have at least one of the conditions: the
+    patients a practice sees, not the population. Some of the rest have one by chance, so the
+    share of adults with a condition is higher (about 92% at 0.8). Children have none yet."""
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the
@@ -178,6 +179,25 @@ class CohortSpec:
     practices: int | None = None
     """How many practices the patients come from. None takes the number a cohort of this size
     would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
+    child_share: float | None = None
+    """Share of patients who are under 18. None takes the share of GP attenders ([population] in
+    children.toml); 0 gives an adult cohort."""
+
+
+def child_share(spec: CohortSpec) -> float:
+    """The share of the cohort's patients who are children."""
+    share = spec.child_share
+    if share is None:
+        share = float(childdata.parameters()["population"]["share"])
+    if not 0 <= share <= 1:
+        raise ValueError(f"child_share must be from 0 to 1, not {share}")
+    return share
+
+
+def is_child(spec: CohortSpec, index: int) -> bool:
+    """Whether patient number `index` is a child: from a stream of its own, so it does not
+    depend on the size of the cohort."""
+    return stream(spec.seed, "child", index).random() < child_share(spec)
 
 
 def _band(age: int) -> int:
@@ -341,17 +361,19 @@ def _death(rng: random.Random, sex: str, age: int, history_start: date, as_of: d
 def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
     """The practices of a cohort, the same for every patient of it."""
     cfg = parameters()["practice"]
-    count = spec.practices or number_of_practices(spec.patients, cfg)
+    adults = spec.patients * (1 - child_share(spec))
+    count = spec.practices or number_of_practices(round(adults), cfg)
     taken: set[str] = set()
     return tuple(
         draw_practice(
             stream(spec.seed, "practice", k),
             cfg,
             parameters()["population"]["states"],
-            spec.patients / count,
+            adults / count,
             name_pool(),
             STREETS,
             taken,
+            childdata.parameters()["practice"],
         )
         for k in range(count)
     )
@@ -388,10 +410,11 @@ def _enrol(
 
 def _relation(spec: CohortSpec, index: int) -> str | None:
     """twin or same_name if this patient is a relative of the one drawn just before, else
-    None. Only an even-numbered patient can be one, so nobody is a relative of a relative,
-    and each share in [identity.relatives] is doubled to make it a share of all patients."""
+    None. Only an even-numbered patient can be one, so nobody is a relative of a relative, and
+    each share in [identity.relatives] is doubled to make it a share of all patients. A child is
+    nobody's twin or namesake, nor is the patient after one: a cohort with children has fewer."""
     cfg = parameters()["identity"]["relatives"]
-    if index < 2 or index % 2:
+    if index < 2 or index % 2 or is_child(spec, index) or is_child(spec, index - 1):
         return None
     u = stream(spec.seed, "relative", index).random()
     if u < 2 * cfg["twin"]:
@@ -1748,4 +1771,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
 
 
 def draw_cohort(spec: CohortSpec) -> list[PatientRecord]:
-    return [draw_patient(spec, i)[0] for i in range(1, spec.patients + 1)]
+    from synthetichealthdata.cohort.children import draw_child  # it imports this module
+
+    return [
+        draw_child(spec, i) if is_child(spec, i) else draw_patient(spec, i)[0]
+        for i in range(1, spec.patients + 1)
+    ]

@@ -62,7 +62,8 @@ class Person:
     relative_of: str | None = None
     """The patient this one is a relative of, where the cohort drew them as one."""
     relation: str | None = None
-    """twin, or same_name (a parent or child with the same given and family name)."""
+    """twin; same_name (a parent or child with the same given and family name); or child (a
+    child drawn into the household of `relative_of`, their parent)."""
     gender: str | None = None
     """male, female or non-binary: the person's gender, which for most is their `sex`. `sex`
     is the sex the record holds and messages carry, and what a reference interval follows."""
@@ -129,6 +130,38 @@ class Clinician:
     provider_number: str
     hpii: str
     practice: str
+    role: str = "doctor"
+    """"doctor" or "practice_nurse". A nurse has no Medicare provider number: it is empty."""
+
+    @property
+    def titled(self) -> str:
+        if self.role == "practice_nurse":
+            return f"{self.given} {self.family}, RN"
+        return f"Dr {self.given} {self.family}"
+
+
+@dataclass(frozen=True)
+class Immunisation:
+    """One dose given, under the schedule in force on the day it fell due."""
+
+    given: date
+    vaccine: str
+    """The schedule's key, e.g. "dtpa_hepb_ipv_hib"."""
+    label: str
+    """What it protects against, in words."""
+    dose: int
+    """Its number in the series."""
+    point: str
+    """The schedule point: "birth", "2 months", "year 7", "influenza 2026"."""
+    brand: str
+    setting: str
+    """practice, other_provider, school or hospital."""
+    batch: str | None = None
+    """Practice doses within the history only, as is `site`."""
+    site: str | None = None
+    """None for an oral vaccine."""
+    given_by: Clinician | None = None
+    encounter_id: str | None = None
 
 
 @dataclass(frozen=True)
@@ -246,7 +279,7 @@ class Episode:
 
 @dataclass(frozen=True)
 class Encounter:
-    """A visit to the GP, or a consultation by telehealth."""
+    """A visit to the GP or the practice nurse, or a consultation by telehealth."""
 
     id: str
     when: datetime
@@ -254,7 +287,7 @@ class Encounter:
     mode: str
     """in_person or telehealth."""
     reason: str
-    """pathology request, results review or consultation."""
+    """pathology request, results review, consultation or immunisation."""
     document_id: str | None = None
     """The progress note written at it, if one was."""
 
@@ -266,8 +299,9 @@ class Observation:
 
     taken: datetime
     kind: str
-    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), or one
-    of the hospital's results a discharge summary reports: hospital_creatinine,
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), a child's
+    weight (kg), height (cm; recumbent length under 24 months) or head_circumference (cm), or
+    one of the hospital's results a discharge summary reports: hospital_creatinine,
     hospital_potassium, nt_probnp, weight, hospital_crp, hospital_white_cell_count, curb65."""
     value: float
     unit: str
@@ -352,6 +386,11 @@ class PatientRecord:
     allergy_status: str = "not_asked"
     """recorded (there are entries), none_known ("no known allergies" was recorded), or
     not_asked."""
+    immunisations: tuple[Immunisation, ...] = field(default=())
+    """Oldest first."""
+    immunisation_status: str = "not_applicable"
+    """recorded (there are entries), none_recorded, declined; not_applicable for an adult,
+    whose immunisations are not drawn."""
 
     def allergic_to(self, group: str) -> bool:
         """Whether any entry, of either kind, names this group of substances."""

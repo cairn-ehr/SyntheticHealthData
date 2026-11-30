@@ -81,7 +81,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             "indigenous_status": p.indigenous_status,
             "concession_card": p.concession_card,
         },
-        "gp": asdict(record.gp),
+        "gp": {k: v for k, v in asdict(record.gp).items() if k != "role"},
         "conditions": [
             {
                 "concepts": [c.concept],
@@ -154,7 +154,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             {
                 "id": v.id,
                 "occurred": v.when.isoformat(),
-                "clinician": f"Dr {v.clinician.given} {v.clinician.family}",
+                "clinician": v.clinician.titled,
                 "mode": v.mode,
                 "reason": v.reason,
                 "document_id": v.document_id,
@@ -175,6 +175,23 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
         ],
         "heart_failure_type": heart_failure_type(record),
         "ckd_stage_at_start": record.ckd_stage,
+        "immunisation_status": record.immunisation_status,
+        "immunisations": [
+            {
+                "given": i.given.isoformat(),
+                "vaccine": i.vaccine,
+                "label": i.label,
+                "dose": i.dose,
+                "point": i.point,
+                "brand": i.brand,
+                "setting": i.setting,
+                "batch": i.batch,
+                "site": i.site,
+                "given_by": i.given_by.titled if i.given_by else None,
+                "encounter_id": i.encounter_id,
+            }
+            for i in record.immunisations
+        ],
         "collections": [
             {
                 "id": e.id,
@@ -230,7 +247,7 @@ def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
         "kind": d.kind,
         "specialty": d.specialty,
         "written": d.written.isoformat(),
-        "author": f"Dr {d.author.given} {d.author.family}, {d.author.practice}",
+        "author": f"{d.author.titled}, {d.author.practice}",
         "recipient": (f"Dr {d.recipient.given} {d.recipient.family}" if d.recipient else None),
         "title": d.title,
         "text": d.text,
@@ -301,7 +318,15 @@ def write_cohort(
             kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
             for kind in KINDS
         },
-        "relatives": sum(1 for r in records if r.person.relative_of),
+        "relatives": sum(1 for r in records if r.person.relation in ("twin", "same_name")),
+        "children": {
+            # A child whose parent is not in the cohort has no `relation`: age tells them apart.
+            "total": sum(1 for r in records if r.person.age_on(spec.as_of) < 18),
+            "with_parent_in_cohort": sum(
+                1 for r in records if r.person.relation == "child" and r.person.relative_of
+            ),
+        },
+        "immunisations": sum(len(r.immunisations) for r in records),
         "encounters": sum(len(r.encounters) for r in records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
@@ -331,10 +356,12 @@ def write_cohort(
                 if letters_hl7
                 else {}
             ),
-            "context.jsonl": "one line per patient: conditions, medicines and collections",
-            "documents.jsonl": "one line per document (progress notes, specialist letters, "
-            "imaging reports, discharge summaries), with the facts it states; imaging reports "
-            "are also in feed.hl7, letters and discharge summaries in cohort.sqlite as REF^I12",
+            "context.jsonl": "one line per patient: conditions, medicines, visits, "
+            "observations, collections and a child's immunisations",
+            "documents.jsonl": "one line per document (the GP's or the practice nurse's "
+            "progress notes, specialist letters, imaging reports, discharge summaries), with the "
+            "facts it states; imaging reports are also in feed.hl7, letters and discharge "
+            "summaries in cohort.sqlite as REF^I12",
             "documents/": "each document as plain text",
             "cohort.sqlite": "the whole cohort in one SQLite file, the same rows as the files "
             "above; see docs/cohort.md",
@@ -411,6 +438,11 @@ def write_cohort(
             ),
             "ICD-11 entity codes © World Health Organization, used under CC BY-ND 3.0 IGO; each "
             "is given with its entity URI base http://id.who.int/icd/entity.",
+            "Children's weight, length and head circumference to 24 months follow the WHO Child "
+            "Growth Standards, © World Health Organization, used with acknowledgement "
+            "(https://www.who.int/tools/child-growth-standards); weight, stature and BMI from 24 "
+            "months follow the CDC 2000 growth charts, National Center for Health Statistics, "
+            "Centers for Disease Control and Prevention (public domain).",
             "Identifiers (IHI, Medicare, provider numbers) are syntactically valid but synthetic; "
             "no range is reserved for synthetic data, so they must stay beside a SYNTHETIC marker.",
         ],

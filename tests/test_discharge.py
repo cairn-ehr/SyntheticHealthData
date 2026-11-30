@@ -12,7 +12,7 @@ from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, paramet
 
 @pytest.fixture(scope="module")
 def cohort() -> list[PatientRecord]:
-    return draw_cohort(CohortSpec(seed=1, patients=700))
+    return draw_cohort(CohortSpec(seed=1, patients=700, child_share=0.0))
 
 
 def _summaries(cohort: list[PatientRecord]) -> list[tuple[PatientRecord, Document]]:
@@ -123,7 +123,7 @@ def test_narration_check_notices_a_dropped_gp_action(cohort: list[PatientRecord]
 
 
 def test_admissions_stay_inside_the_history(cohort: list[PatientRecord]) -> None:
-    spec = CohortSpec(seed=1, patients=700)
+    spec = CohortSpec(seed=1, patients=700, child_share=0.0)
     for r in cohort:
         for a in r.admissions:
             assert a.admitted < a.discharged < spec.as_of
@@ -134,7 +134,7 @@ def test_a_class_is_never_taken_twice_at_once() -> None:
     """An admission that starts a class the record would have started later brings that start
     forward instead of adding a second entry, and a replaced medicine stops the day its
     replacement starts."""
-    for r in draw_cohort(CohortSpec(seed=2, patients=600)):
+    for r in draw_cohort(CohortSpec(seed=2, patients=600, child_share=0.0)):
         by_class: dict[str, list] = {}  # type: ignore[type-arg]
         for m in r.medications:
             by_class.setdefault(m.drug_class, []).append(m)
@@ -151,7 +151,7 @@ def test_a_class_is_never_taken_twice_at_once() -> None:
 @pytest.fixture(scope="module")
 def large() -> list[PatientRecord]:
     """A cohort large enough to hold a hundred acute kidney injuries."""
-    return draw_cohort(CohortSpec(seed=4, patients=5000))
+    return draw_cohort(CohortSpec(seed=4, patients=5000, child_share=0.0))
 
 
 @pytest.fixture(scope="module")
@@ -252,7 +252,7 @@ def test_a_creatinine_after_a_decompensation_does_not_stage_kidney_disease() -> 
     from synthetichealthdata.cohort.documents import recovering, unsettled
     from synthetichealthdata.cohort.model import Admission
 
-    spec = CohortSpec(seed=4, patients=40)
+    spec = CohortSpec(seed=4, patients=40, child_share=0.0)
     record = draw_cohort(spec)[0]
     day = date(2025, 3, 3)
     for reason, injury in (("heart_failure", False), ("acute_kidney_injury", True)):
@@ -271,7 +271,7 @@ def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord])
     cfg = parameters()["admissions"]["acute_kidney_injury"]
     withheld = [r for r in injured if set(r.admissions[0].withheld) - {"nsaid"}]
     # Leave out those discharged too late in the history, or who died, to be restarted.
-    spec_end = CohortSpec(seed=4).as_of
+    spec_end = CohortSpec(seed=4, child_share=0.0).as_of
     could = [
         r
         for r in withheld

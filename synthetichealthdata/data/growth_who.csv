@@ -1,0 +1,170 @@
+# WHO Child Growth Standards: L, M and S by age in completed months, birth to 24 months, for
+# weight-for-age (chart weight), length-for-age (chart height; recumbent length) and
+# head-circumference-for-age (chart head). Sex: male = boys, female = girls. Read 2026-11-30 from:
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/wfa_boys_0-to-5-years_zscores.xlsx
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/weight-for-age/wfa_girls_0-to-5-years_zscores.xlsx
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_boys_0-to-2-years_zscores.xlsx
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/length-height-for-age/lhfa_girls_0-to-2-years_zscores.xlsx
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/head-circumference-for-age/hcfa-boys-0-5-zscores.xlsx
+# https://cdn.who.int/media/docs/default-source/child-growth/child-growth-standards/indicators/head-circumference-for-age/hcfa-girls-0-5-zscores.xlsx
+# Only the columns Month, L, M and S of months 0 to 24 are kept, values unchanged.
+# Terms of use: (c) World Health Organization. The WHO website terms of use
+# (https://www.who.int/about/policies/terms-of-use, read 2026-11-30) allow extracts to be reproduced
+# for research or private study, not for commercial purposes, with WHO acknowledged as the source;
+# substantial reproduction needs WHO's written authorisation. WHO also distributes these standards
+# in its R package anthro (https://cran.r-project.org/package=anthro, copyright holder World Health
+# Organization) under the GPL-3 licence. Source: WHO Child Growth Standards,
+# https://www.who.int/tools/child-growth-standards/standards
+# Kept in this repository by the maintainer's decision of 2026-12-01: the use was clarified with
+# WHO for an earlier project (GNUmed), where WHO's concern was with reproductions in print.
+chart,sex,months,L,M,S
+weight,male,0,0.3487,3.3464,0.14602
+weight,male,1,0.2297,4.4709,0.13395
+weight,male,2,0.197,5.5675,0.12385
+weight,male,3,0.1738,6.3762,0.11727
+weight,male,4,0.1553,7.0023,0.11316
+weight,male,5,0.1395,7.5105,0.1108
+weight,male,6,0.1257,7.934,0.10958
+weight,male,7,0.1134,8.297,0.10902
+weight,male,8,0.1021,8.6151,0.10882
+weight,male,9,0.0917,8.9014,0.10881
+weight,male,10,0.082,9.1649,0.10891
+weight,male,11,0.073,9.4122,0.10906
+weight,male,12,0.0644,9.6479,0.10925
+weight,male,13,0.0563,9.8749,0.10949
+weight,male,14,0.0487,10.0953,0.10976
+weight,male,15,0.0413,10.3108,0.11007
+weight,male,16,0.0343,10.5228,0.11041
+weight,male,17,0.0275,10.7319,0.11079
+weight,male,18,0.0211,10.9385,0.11119
+weight,male,19,0.0148,11.143,0.11164
+weight,male,20,0.0087,11.3462,0.11211
+weight,male,21,0.0029,11.5486,0.11261
+weight,male,22,-0.0028,11.7504,0.11314
+weight,male,23,-0.0083,11.9514,0.11369
+weight,male,24,-0.0137,12.1515,0.11426
+weight,female,0,0.3809,3.2322,0.14171
+weight,female,1,0.1714,4.1873,0.13724
+weight,female,2,0.0962,5.1282,0.13
+weight,female,3,0.0402,5.8458,0.12619
+weight,female,4,-0.005,6.4237,0.12402
+weight,female,5,-0.043,6.8985,0.12274
+weight,female,6,-0.0756,7.297,0.12204
+weight,female,7,-0.1039,7.6422,0.12178
+weight,female,8,-0.1288,7.9487,0.12181
+weight,female,9,-0.1507,8.2254,0.12199
+weight,female,10,-0.17,8.48,0.12223
+weight,female,11,-0.1872,8.7192,0.12247
+weight,female,12,-0.2024,8.9481,0.12268
+weight,female,13,-0.2158,9.1699,0.12283
+weight,female,14,-0.2278,9.387,0.12294
+weight,female,15,-0.2384,9.6008,0.12299
+weight,female,16,-0.2478,9.8124,0.12303
+weight,female,17,-0.2562,10.0226,0.12306
+weight,female,18,-0.2637,10.2315,0.12309
+weight,female,19,-0.2703,10.4393,0.12315
+weight,female,20,-0.2762,10.6464,0.12323
+weight,female,21,-0.2815,10.8534,0.12335
+weight,female,22,-0.2862,11.0608,0.1235
+weight,female,23,-0.2903,11.2688,0.12369
+weight,female,24,-0.2941,11.4775,0.1239
+height,male,0,1.0,49.8842,0.03795
+height,male,1,1.0,54.7244,0.03557
+height,male,2,1.0,58.4249,0.03424
+height,male,3,1.0,61.4292,0.03328
+height,male,4,1.0,63.886,0.03257
+height,male,5,1.0,65.9026,0.03204
+height,male,6,1.0,67.6236,0.03165
+height,male,7,1.0,69.1645,0.03139
+height,male,8,1.0,70.5994,0.03124
+height,male,9,1.0,71.9687,0.03117
+height,male,10,1.0,73.2812,0.03118
+height,male,11,1.0,74.5388,0.03125
+height,male,12,1.0,75.7488,0.03137
+height,male,13,1.0,76.9186,0.03154
+height,male,14,1.0,78.0497,0.03174
+height,male,15,1.0,79.1458,0.03197
+height,male,16,1.0,80.2113,0.03222
+height,male,17,1.0,81.2487,0.0325
+height,male,18,1.0,82.2587,0.03279
+height,male,19,1.0,83.2418,0.0331
+height,male,20,1.0,84.1996,0.03342
+height,male,21,1.0,85.1348,0.03376
+height,male,22,1.0,86.0477,0.0341
+height,male,23,1.0,86.941,0.03445
+height,male,24,1.0,87.8161,0.03479
+height,female,0,1.0,49.1477,0.0379
+height,female,1,1.0,53.6872,0.0364
+height,female,2,1.0,57.0673,0.03568
+height,female,3,1.0,59.8029,0.0352
+height,female,4,1.0,62.0899,0.03486
+height,female,5,1.0,64.0301,0.03463
+height,female,6,1.0,65.7311,0.03448
+height,female,7,1.0,67.2873,0.03441
+height,female,8,1.0,68.7498,0.0344
+height,female,9,1.0,70.1435,0.03444
+height,female,10,1.0,71.4818,0.03452
+height,female,11,1.0,72.771,0.03464
+height,female,12,1.0,74.015,0.03479
+height,female,13,1.0,75.2176,0.03496
+height,female,14,1.0,76.3817,0.03514
+height,female,15,1.0,77.5099,0.03534
+height,female,16,1.0,78.6055,0.03555
+height,female,17,1.0,79.671,0.03576
+height,female,18,1.0,80.7079,0.03598
+height,female,19,1.0,81.7182,0.0362
+height,female,20,1.0,82.7036,0.03643
+height,female,21,1.0,83.6654,0.03666
+height,female,22,1.0,84.604,0.03688
+height,female,23,1.0,85.5202,0.03711
+height,female,24,1.0,86.4153,0.03734
+head,male,0,1.0,34.4618,0.03686
+head,male,1,1.0,37.2759,0.03133
+head,male,2,1.0,39.1285,0.02997
+head,male,3,1.0,40.5135,0.02918
+head,male,4,1.0,41.6317,0.02868
+head,male,5,1.0,42.5576,0.02837
+head,male,6,1.0,43.3306,0.02817
+head,male,7,1.0,43.9803,0.02804
+head,male,8,1.0,44.53,0.02796
+head,male,9,1.0,44.9998,0.02792
+head,male,10,1.0,45.4051,0.0279
+head,male,11,1.0,45.7573,0.02789
+head,male,12,1.0,46.0661,0.02789
+head,male,13,1.0,46.3395,0.02789
+head,male,14,1.0,46.5844,0.02791
+head,male,15,1.0,46.806,0.02792
+head,male,16,1.0,47.0088,0.02795
+head,male,17,1.0,47.1962,0.02797
+head,male,18,1.0,47.3711,0.028
+head,male,19,1.0,47.5357,0.02803
+head,male,20,1.0,47.6919,0.02806
+head,male,21,1.0,47.8408,0.0281
+head,male,22,1.0,47.9833,0.02813
+head,male,23,1.0,48.1201,0.02817
+head,male,24,1.0,48.2515,0.02821
+head,female,0,1.0,33.8787,0.03496
+head,female,1,1.0,36.5463,0.0321
+head,female,2,1.0,38.2521,0.03168
+head,female,3,1.0,39.5328,0.0314
+head,female,4,1.0,40.5817,0.03119
+head,female,5,1.0,41.459,0.03102
+head,female,6,1.0,42.1995,0.03087
+head,female,7,1.0,42.829,0.03075
+head,female,8,1.0,43.3671,0.03063
+head,female,9,1.0,43.83,0.03053
+head,female,10,1.0,44.2319,0.03044
+head,female,11,1.0,44.5844,0.03035
+head,female,12,1.0,44.8965,0.03027
+head,female,13,1.0,45.1752,0.03019
+head,female,14,1.0,45.4265,0.03012
+head,female,15,1.0,45.6551,0.03006
+head,female,16,1.0,45.865,0.02999
+head,female,17,1.0,46.0598,0.02993
+head,female,18,1.0,46.2424,0.02987
+head,female,19,1.0,46.4152,0.02982
+head,female,20,1.0,46.5801,0.02977
+head,female,21,1.0,46.7384,0.02972
+head,female,22,1.0,46.8913,0.02967
+head,female,23,1.0,47.0391,0.02962
+head,female,24,1.0,47.1822,0.02957

@@ -1,0 +1,183 @@
+# The children of the cohort: who they are. Every value cites its source, or is marked as a
+# judgement. The research is in "research_notes/Children, November 2026/population.md".
+[population]
+# Share of patients who are under 18, of all people who saw a GP in calendar year 2025 (patients
+# aged 0 to 17 over all age groups summed): Department of Health, Disability and Ageing, "General
+# Practice Workforce providing Primary Care services in Australia", calendar years 2020 to 2025,
+# sheet "National - Patients" (hwd.health.gov.au, read 2026-11-30). Ages 15 to 17 are taken as
+# three fifths of the 15-19 band, as 18 and 19 are taken as two fifths in cohort.toml.
+share = 0.202
+# Ages of those children: the same workbook, sheet and year, as shares of the children.
+age_weights = { "0-4" = 0.299, "5-9" = 0.266, "10-14" = 0.267, "15-17" = 0.168 }
+# Share of girls by age. Not found: the workbook splits patients by sex only in total (52.8%
+# female). A judgement: about 48.7% of births are girls and children of both sexes attend alike;
+# the female excess among attenders begins in adolescence (cohort.toml has 0.545 for 18-44).
+female_share = { "0-4" = 0.49, "5-9" = 0.49, "10-14" = 0.49, "15-17" = 0.55 }
+
+# The practice's nurses. The research is in
+# "research_notes/Children, November 2026/practice_nurse.md".
+[practice]
+# Nurses per GP headcount. A judgement: no per-practice count was found. Bracketed by 13,360 nurses
+# in general practice (ANMF, "Nursing and midwifery workforce overview", December 2025) over 40,375
+# GPs (RACGP Health of the Nation 2025, 2024 data) = 0.33, and by one practice nurse to 2.3 GPs =
+# 0.43 (AGPN 2008, cited in the APNA workforce literature). Every practice has at least one.
+nurses_per_gp = 0.35
+# Share of practice nurses who are women: 97.3% of 1,428 general practice nurses, APNA workforce
+# survey 2023 (You et al., Nursing & Health Sciences 2025;27:e70130, read as a search summary).
+female_nurse_share = 0.973
+
+# A child's family. The research is in "research_notes/Children, November 2026/families.md".
+[families]
+# Ages of a parent at a child's birth that hold 99.3% of births to mothers (18 to 45) and 99.4%
+# of births to fathers (18 to 55): ABS, Births, Australia, 2024, datasets BIRTHS_AGE_MOTHER and
+# BIRTHS_AGE_FATHER, total of all nuptiality, Australia, 2024 (data.api.abs.gov.au, read
+# 2026-11-30).
+parent_age_at_birth = { female = [18, 45], male = [18, 55] }
+# How many earlier patients are tried as a child's parent before the child is drawn without one.
+# A knob.
+parent_tries = 40
+# Most children one parent is drawn with. A knob: a parent and four children fill one card of five
+# names (econnex, types of Medicare cards, read as a search summary).
+max_children = 4
+# Fewest days between the births of two children of one parent. A judgement: about ten months, a
+# pregnancy and a little; no twins are drawn among the children.
+min_sibling_gap_days = 300
+# Share of children drawn without a parent whose record names their mother as next of kin, not
+# their father. A judgement: the primary carer was the child's mother in 97% of families (LSAC
+# Wave 1, Gray et al., Australian Economic Review 2009); no figure for what a record names was
+# found.
+mother_named = 0.97
+
+# A child's growth along the charts. The research is in
+# "research_notes/Children, November 2026/growth.md".
+[growth]
+# Share of children aged 5 to 17 who were overweight or obese: 27.7% (boys 29.2%, girls 26.1%),
+# ABS, Waist circumference and BMI, 2022 (National Health Survey 2022, released 2023-12-15, read
+# 2026-11-30). The survey classes children by the IOTF cut-offs (Cole et al., BMJ 2000), not by the
+# CDC 85th centile the cohort's children are measured against.
+overweight_share = 0.277
+# Mean and spread of a child's weight-for-age z-score. Calibrated knobs, fitted together on 20,000
+# girls aged 5 to 17 so that the share at or above the CDC 85th BMI centile meets overweight_share
+# (27.3% reached; tests/test_growth.py, test_as_many_children_are_overweight_as_the_survey_found)
+# and the share at or above the 95th meets the survey's 8.3% obese (8.1% reached).
+weight_z_mean = 0.35
+weight_z_sd = 0.8
+# Correlation of a child's height and weight z-scores: 0.63 to 0.75 in US NHANES, 0.72 in Poland
+# and Greenland (Naga Rajeev et al., Int J Epidemiol 2022;51:1012-1021, doi:10.1093/ije/dyab238,
+# read as a search summary).
+correlation = 0.7
+# Share of children whose weight falters in infancy: 4% of term infants had sustained weight
+# faltering, gain below the 5th centile in two or more of four age bands in the first year
+# (Gateshead Millennium Study, Wright et al., Arch Dis Child 2006;91:312-317, read as a search
+# summary).
+faltering = 0.04
+# Share of children who gain weight across centiles in childhood: the "late-onset overweight"
+# trajectory, 14% of children aged 4-5 followed to 10-11 (LSAC, Jansen et al., PLoS ONE
+# 2013;8:e69676).
+gaining = 0.14
+# The fall of a faltering child's weight z-score. A judgement: three centile spaces of two thirds
+# of a z-score, the fall NICE NG75 (2017, recommendation 1.2.1) takes as a threshold for concern
+# whatever the birth weight (read as a search summary).
+faltering_drop = 2.0
+# The rise a year of a gaining child's weight z-score. A judgement: no figure was found; about one
+# z-score over the six years the LSAC late-onset group took to become overweight.
+gain_per_year = 0.15
+# Highest weight-for-age z-score a child reaches, gaining or not. A judgement: about 117 kg for a
+# girl of 17.9 and 114 kg for a boy, where the CDC curve's upper tail would go on past 150 kg.
+weight_z_max = 2.5
+# The spread of one reading (kg, cm). Length and head: technical error of measurement in the WHO
+# Multicentre Growth Reference Study, 0.38 cm and 0.24 cm (WHO MGRS Group, Acta Paediatr Suppl
+# 2006;450:38-46, read as a search summary). Weight: a judgement, half the 100 g the study allowed
+# between two readings.
+measurement_sd = { weight = 0.05, height = 0.38, head = 0.24 }
+# Months from 24 over which the difference between the WHO and CDC charts at 24 months is spread,
+# so that a child's size does not step where the charts meet. A knob.
+chart_blend_months = 12
+
+# A child's immunisations. The schedule is in immunisation.toml; the research is in
+# "research_notes/Children, November 2026/immunisation.md".
+[immunisation]
+# Kinds of child, one for life: on time, late, partial (some doses never given) and none.
+# `none` is the 3.3% of children affected by registered or presumed vaccination objection in 2013
+# (Beard et al., Med J Aust 2016;204:275, read as a search summary). The other three shares are
+# calibrated knobs, fitted with `delay_days`, `delay_growth`, `point_sigma` and `skip` to
+# `[immunisation.coverage]` (seed 11) and `[immunisation.timeliness]` (seed 12) together
+# (tests/test_immunisation.py, test_coverage_is_what_the_register_reports and
+# test_on_time_doses_are_as_the_register_reports, which use seeds 9 and 21).
+kinds = { on_time = 0.862, late = 0.05, partial = 0.055, none = 0.033 }
+# Share of children with none whose record says their parents declined, not just nothing: the 2.0%
+# with a registered objection of the 3.3% (Beard et al. 2016). Objection is no longer registered
+# since No Jab, No Pay (2016), so this is a judgement that a GP records a refusal as often as
+# parents once registered one.
+declined_of_none = 0.6
+# Days from the day a schedule point falls due to the day its doses are given. By kind, [median,
+# sigma] of a log-normal lateness drawn once per child; the median grows by `delay_growth` for each
+# year of age at the point (doses due at older ages are given later: NCIRS, Annual Immunisation
+# Coverage Report 2025 – Summary), and each point varies by a log-normal of sigma `point_sigma`.
+# Each point is given at least 28 days after the one before. Calibrated knobs (see `kinds`).
+delay_days = { on_time = [8, 0.6], late = [60, 0.8], partial = [40, 0.6] }
+delay_growth = 1.0
+point_sigma = 0.6
+# Days after the age a school-program dose is due within which the school gives it (uniform): a
+# school dose takes no share of the child's lateness. A judgement: no source read says when in the
+# school year the immunisation team comes.
+school_spread_days = 90
+# Chance that a child of the partial kind never has a given dose. A calibrated knob.
+skip = { partial = 0.2 }
+# Share of newborns given the hepatitis B birth dose: 91.9% timely in NSW in 2023 (Doherty
+# Institute, National Surveillance for Hepatitis B Indicators Report 2024, read as a search
+# summary; no national figure was found).
+birth_dose = 0.919
+# Share of children 6 months to under 5 years given influenza vaccine in a season: 27.6% in 2024
+# (NCIRS, Annual Immunisation Coverage Report 2024). Uptake by single year of age was not found:
+# the same share at every age.
+influenza_uptake = 0.276
+# Days from a schedule visit within which a child's influenza dose is given at that visit instead,
+# so that a nurse does not see the child twice in a few weeks. A knob.
+influenza_with_schedule_days = 28
+# Share of school-program doses that reach the child's GP record. Not found: a knob. (In 2025 78.7%
+# of girls and 75.6% of boys had an HPV dose by 15 years, and 73.0% and 69.2% an adolescent MenACWY
+# dose by 17: NCIRS, Annual Immunisation Coverage Report 2025 – Summary.)
+school_recorded = 0.5
+
+# Share of children whose practice doses another provider gives (council, community health,
+# Aboriginal health service, hospital): 1 minus the share of vaccinations of children under 7
+# given in general practice in 2021, by state (NCIRS, Annual Immunisation Coverage Report 2021,
+# Figure 17). A judgement that the share of doses stands for the share of children.
+[immunisation.elsewhere]
+ACT = 0.319
+NSW = 0.109
+NT = 0.801
+QLD = 0.139
+SA = 0.150
+TAS = 0.063
+VIC = 0.241
+WA = 0.236
+
+# Fully vaccinated at 12, 24 and 60 months of age, all children, 2025 (NCIRS, Annual Immunisation
+# Coverage Report 2025 – Summary, from the Australian Immunisation Register), measured as the
+# register measures it (immunisation.fully_immunised). Targets of the calibrated knobs (see
+# `kinds`).
+[immunisation.coverage]
+at_12_months = 0.905
+at_24_months = 0.884
+at_60_months = 0.925
+
+# Share of all children given a dose within 30 days of the age it is due, last quarter of 2025: the
+# second DTPa-containing dose (due at 4 months, on time "before they were more than 5 months of
+# age") and the first MMR-containing dose (due at 12 months, "before they were more than 13 months")
+# (NCIRS, Annual Immunisation Coverage Report 2025 – Summary; definition from the 2024 report).
+# Targets of the calibrated knobs (see `kinds`), with `[immunisation.coverage]`.
+[immunisation.timeliness]
+dtp_dose_2 = 0.797
+mmr_dose_1 = 0.648
+
+# The practice nurse's immunisation visits. The research is in
+# "research_notes/Children, November 2026/nurse_visits.md".
+[nurse_visits]
+# Chance that a child is weighed and measured at an immunisation visit, under 24 months of age
+# (infant) and from 24 months (child). Not found for general practice: a judgement. Infant: 85.2% of
+# child and family health nurses regularly measured infants' length and weight (Laws et al. 2015,
+# cited in a scoping review, PMC11607852, read as a search summary). Child: fewer, as infants grow
+# older (Kosowan et al. 2020, the same review); no figure, half is a judgement.
+measured = { infant = 0.85, child = 0.5 }

@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.simulate import (
     parameters,
 )
 
-SPEC = CohortSpec(seed=11, patients=5000)
+SPEC = CohortSpec(seed=11, patients=5000, child_share=0.0)
 GLUCOSE_LOWERING = frozenset(
     {"metformin", "sulfonylurea", "dpp4_inhibitor", "sglt2_inhibitor", "glp1_ra", "insulin"}
 )
