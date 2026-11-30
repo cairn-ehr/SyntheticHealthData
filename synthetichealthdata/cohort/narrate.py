@@ -25,8 +25,9 @@ from synthetichealthdata.cohort.model import Document, Person
 # A full stop after a number ends the sentence; only a digit after it makes a decimal.
 NUMBER = re.compile(r"(?<![\w.])\d+(?:\.\d+)?(?!\w|\.\d)")
 ORDINAL = re.compile(r"\b\d+(?:st|nd|rd|th)\b")
-# A vaccine in a nurse's "Outstanding:" line: "(Infanrix hexa dose 2, Diphtheria, tetanus dose 4)".
-OWED = re.compile(r"(?:\(|, )([^()]+?) dose \d+")
+# A vaccine in a nurse's "Outstanding:" line: "(Infanrix hexa dose 2, Diphtheria, tetanus dose 4)",
+# whose label may hold parentheses of its own ("varicella (chickenpox)").
+OWED = re.compile(r"(?:\(|, )((?:[^()]|\([^()]*\))+?) dose \d+")
 INSTRUCTIONS = """You are an experienced Australian {author}. Rewrite the {kind} below the way
 you would really write it: in your own words and your usual layout. You may turn lists into
 sentences, merge or reorder sections and vary the phrasing. Use Australian spelling. Where
