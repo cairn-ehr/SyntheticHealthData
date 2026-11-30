@@ -269,7 +269,7 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
         for found in m["strengths"].values():
             assert abs(sum(s["share"] for s in found) - 1) < 0.001, cls
     assert medicine_provenance()["statin"].startswith("pbs-date-of-supply")
-    cohort = draw_cohort(CohortSpec(seed=5, patients=120))
+    cohort = draw_cohort(CohortSpec(seed=5, patients=120, child_share=0.0))
     drawn = [m for r in cohort for m in r.medications]
     assert drawn
     added = {

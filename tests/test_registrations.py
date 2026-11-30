@@ -36,7 +36,7 @@ from synthetichealthdata.cohort.identity import (
 from synthetichealthdata.cohort.model import PatientRecord, Person, Registration
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, name_pool, parameters
 
-NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0)
+NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0, child_share=0.0)
 SWAPPED = "name order: family and given names in each other's place"
 OLD_HOME = ("1 Old Road", "Oldtown", "NSW", "2000")
 
@@ -221,7 +221,7 @@ def test_a_person_with_one_name_can_be_registered_like_anyone_else() -> None:
 
 def test_a_few_patients_have_one_name_and_only_with_noise(noisy) -> None:  # type: ignore[no-untyped-def]
     rule = parameters()["identity"]["single_name"]
-    clean = draw_cohort(CohortSpec(seed=4, patients=3000))
+    clean = draw_cohort(CohortSpec(seed=4, patients=3000, child_share=0.0))
     assert all(r.person.given for r in clean)
     single = [(a, b) for a, b in zip(clean, noisy, strict=True) if not b.person.given]
     assert len(single) / len(noisy) == pytest.approx(rule["share"], abs=0.003)
@@ -260,7 +260,7 @@ def test_a_few_patients_have_one_name_and_only_with_noise(noisy) -> None:  # typ
 def test_everything_written_copes_with_one_name(tmp_path: Path) -> None:
     """A cohort with far more one-name people than there are, written whole: the messages,
     the documents, the files and the database."""
-    spec = CohortSpec(seed=4, patients=400, identity_noise=40.0)
+    spec = CohortSpec(seed=4, patients=400, identity_noise=40.0, child_share=0.0)
     records = draw_cohort(spec)
     single = [r for r in records if not r.person.given]
     assert len(single) > 20
@@ -336,7 +336,7 @@ def test_each_sender_holds_the_patient_in_its_own_way() -> None:
 
 
 def _record(person: Person, *held: Registration) -> PatientRecord:
-    gp = draw_cohort(CohortSpec(seed=4, patients=1))[0].gp
+    gp = draw_cohort(CohortSpec(seed=4, patients=1, child_share=0.0))[0].gp
     return PatientRecord(
         person=person,
         gp=gp,
@@ -408,7 +408,7 @@ def test_a_holder_sends_under_its_latest_registration_of_the_day() -> None:
 
 
 def test_registrations_nothing_was_sent_under_are_dropped() -> None:
-    noisy = draw_cohort(CohortSpec(seed=4, patients=60, identity_noise=1.0))
+    noisy = draw_cohort(CohortSpec(seed=4, patients=60, identity_noise=1.0, child_share=0.0))
     r = next(x for x in noisy if any(d.kind == "imaging_report" for d in x.documents))
     person = r.person
     unused = _held(person, kind="clinic", holder="Synthetic Nowhere Clinic")
@@ -427,7 +427,7 @@ def test_registrations_nothing_was_sent_under_are_dropped() -> None:
     assert [d.registration for d in after.documents] == [d.registration for d in r.documents]
     assert [e.registration for e in after.episodes] == [e.registration for e in r.episodes]
     # Without registrations nothing is done.
-    clean = draw_cohort(CohortSpec(seed=4, patients=5))
+    clean = draw_cohort(CohortSpec(seed=4, patients=5, child_share=0.0))
     assert all(addressed(c) is c for c in clean)
 
 
@@ -537,14 +537,14 @@ def test_names_in_a_different_order_are_in_the_cohort(noisy) -> None:  # type: i
 
 
 def test_the_manifest_counts_every_kind_of_registration(tmp_path: Path) -> None:
-    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0)
+    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0, child_share=0.0)
     manifest = write_cohort(draw_cohort(spec), spec, tmp_path)
     assert set(manifest["registrations"]) == set(KINDS)
     db = sqlite3.connect(f"file:{tmp_path / 'cohort.sqlite'}?mode=ro", uri=True)
     kinds = dict(db.execute("SELECT kind, count(*) FROM registration GROUP BY kind"))
     assert kinds == manifest["registrations"]
     # Without noise every kind is counted, at none.
-    clean = CohortSpec(seed=4, patients=20)
+    clean = CohortSpec(seed=4, patients=20, child_share=0.0)
     manifest = write_cohort(draw_cohort(clean), clean, tmp_path / "clean")
     assert manifest["registrations"] == dict.fromkeys(KINDS, 0)
 
@@ -552,7 +552,7 @@ def test_the_manifest_counts_every_kind_of_registration(tmp_path: Path) -> None:
 def test_the_database_says_which_registration_each_document_was_sent_under(
     tmp_path: Path,
 ) -> None:
-    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0)
+    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0, child_share=0.0)
     write_cohort(draw_cohort(spec), spec, tmp_path, letters_hl7=True)
     db = sqlite3.connect(f"file:{tmp_path / 'cohort.sqlite'}?mode=ro", uri=True)
     for table in ("message", "letter_message"):
@@ -577,14 +577,14 @@ def test_the_database_says_which_registration_each_document_was_sent_under(
     in_db = dict(db.execute("SELECT id, registration_n FROM document"))
     assert {d["id"]: d["registration"] for d in documents} == in_db
     # Without noise the column is there, and empty.
-    clean = CohortSpec(seed=4, patients=20)
+    clean = CohortSpec(seed=4, patients=20, child_share=0.0)
     write_cohort(draw_cohort(clean), clean, tmp_path / "clean")
     db = sqlite3.connect(f"file:{tmp_path / 'clean' / 'cohort.sqlite'}?mode=ro", uri=True)
     assert db.execute("SELECT count(*), count(registration_n) FROM document").fetchone()[1] == 0
 
 
 def test_without_noise_every_document_carries_the_practices_record() -> None:
-    for r in draw_cohort(CohortSpec(seed=4, patients=400)):
+    for r in draw_cohort(CohortSpec(seed=4, patients=400, child_share=0.0)):
         p = r.person
         assert not r.registrations
         for d in r.documents:
@@ -612,9 +612,9 @@ def test_a_name_moved_to_the_given_field_takes_what_differs_about_it_along() -> 
     cfg = parameters()["identity"]
     forced = {**cfg, "single_name": {**cfg["single_name"], "held_differently": 1.0,
                                      "ways": {"as_given": 1.0}}}  # fmt: skip
-    person = replace(draw_patient(CohortSpec(seed=1, patients=5), 1)[0].person,
+    person = replace(draw_patient(CohortSpec(seed=1, patients=5, child_share=0.0), 1)[0].person,
                      family="Henry", given="", middle=None)  # fmt: skip
-    record = draw_patient(CohortSpec(seed=1, patients=5, identity_noise=1.0), 1)[0]
+    record = draw_patient(CohortSpec(seed=1, patients=5, identity_noise=1.0, child_share=0.0), 1)[0]
     held = replace(
         record.registrations[0],
         family="HENJY",
@@ -637,7 +637,9 @@ def test_a_middle_name_is_not_both_missing_and_an_initial() -> None:
     from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
     seen = 0
-    for record in draw_cohort(CohortSpec(seed=1, patients=1500, identity_noise=1.0)):
+    for record in draw_cohort(
+        CohortSpec(seed=1, patients=1500, identity_noise=1.0, child_share=0.0)
+    ):
         for x in record.registrations:
             if "middle: an initial added" in x.differences:
                 seen += 1

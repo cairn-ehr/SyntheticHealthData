@@ -36,6 +36,12 @@ def main(argv: list[str] | None = None) -> int:
         "would come from, one practice for up to about 4,000 adults)",
     )
     p.add_argument(
+        "--child-share",
+        type=float,
+        help="share of patients under 18 (default: the share of GP attenders, [population] in "
+        "children.toml; 0 for an adult cohort)",
+    )
+    p.add_argument(
         "--identity-noise",
         type=float,
         default=0.0,
@@ -80,6 +86,7 @@ def main(argv: list[str] | None = None) -> int:
         history_years=args.years,
         chronic_share=args.chronic_share,
         practices=args.practices,
+        child_share=args.child_share,
         identity_noise=args.identity_noise,
     )
     records = draw_cohort(spec)

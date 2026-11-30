@@ -17,7 +17,7 @@ from synthetichealthdata.cohort.physiology import (
 )
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, draw_patient, parameters
 
-SPEC = CohortSpec(seed=1, patients=2000)
+SPEC = CohortSpec(seed=1, patients=2000, child_share=0.0)
 
 
 @pytest.fixture(scope="module")

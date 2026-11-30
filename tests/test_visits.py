@@ -9,7 +9,7 @@ import pytest
 
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
 
-SPEC = CohortSpec(seed=6, patients=3000)
+SPEC = CohortSpec(seed=6, patients=3000, child_share=0.0)
 
 
 @pytest.fixture(scope="module")

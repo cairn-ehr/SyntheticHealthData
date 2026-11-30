@@ -16,8 +16,8 @@ from synthetichealthdata.cohort.hl7 import authority, encode_episode
 from synthetichealthdata.cohort.identity import misdate, misnumber, mistype
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
 
-CLEAN = CohortSpec(seed=4, patients=400)
-NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0)
+CLEAN = CohortSpec(seed=4, patients=400, child_share=0.0)
+NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0, child_share=0.0)
 
 
 @pytest.fixture(scope="module")
@@ -61,7 +61,7 @@ def test_noise_leaves_the_practice_record_the_same_person(noisy) -> None:  # typ
     """The patients, their conditions, medicines and results do not depend on the noise.
     One thing about who they are does: with noise a few have only one name, the name they
     were given, which the practice records as the family name (tests/test_registrations.py)."""
-    clean = draw_cohort(CohortSpec(seed=4, patients=300))
+    clean = draw_cohort(CohortSpec(seed=4, patients=300, child_share=0.0))
     for a, b in zip(clean, noisy[:300], strict=True):
         named = (
             (b.person.family, b.person.given)
@@ -178,7 +178,7 @@ def test_a_message_carries_the_laboratorys_registration_of_the_day(noisy) -> Non
 
 
 def test_relatives_look_alike_and_are_different_people() -> None:
-    records = draw_cohort(CohortSpec(seed=4, patients=3000))
+    records = draw_cohort(CohortSpec(seed=4, patients=3000, child_share=0.0))
     by_id = {r.person.id: r for r in records}
     cfg = parameters()["identity"]["relatives"]
     found = Counter(r.person.relation for r in records)
@@ -209,7 +209,7 @@ def test_relatives_look_alike_and_are_different_people() -> None:
 
 
 def test_the_database_holds_the_truth_beside_each_registration(tmp_path: Path) -> None:
-    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0)
+    spec = CohortSpec(seed=4, patients=400, identity_noise=1.0, child_share=0.0)
     records = draw_cohort(spec)
     manifest = write_cohort(records, spec, tmp_path)
     assert manifest["registrations"]["laboratory"] >= 400
@@ -286,7 +286,7 @@ def test_some_patients_arrive_at_hospital_unidentified_and_are_identified(noisy)
 
 
 def test_clean_identities_have_no_placeholder() -> None:
-    clean = draw_cohort(CohortSpec(seed=4, patients=1500))
+    clean = draw_cohort(CohortSpec(seed=4, patients=1500, child_share=0.0))
     assert any(r.admissions for r in clean)
     assert not any(r.registrations for r in clean)
     summaries = [d for r in clean for d in r.documents if d.kind == "discharge_summary"]

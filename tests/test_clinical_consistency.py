@@ -22,7 +22,7 @@ from synthetichealthdata.cohort.simulate import (
 )
 from synthetichealthdata.cohort.workdays import is_working_day, working_day
 
-SPEC = CohortSpec(seed=1, patients=2000)
+SPEC = CohortSpec(seed=1, patients=2000, child_share=0.0)
 START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
 
 
@@ -209,7 +209,7 @@ def test_the_nephrologist_advises_what_the_kidney_function_allows(drawn) -> None
 def test_dose_is_in_the_record_and_follows_pbs_strength_shares() -> None:
     """Issue 20: strength and directions are data, drawn from PBS shares, and the note's
     medicine line is rendered from them."""
-    records = draw_cohort(CohortSpec(seed=5, patients=1500))
+    records = draw_cohort(CohortSpec(seed=5, patients=1500, child_share=0.0))
     medicines = [m for r in records for m in r.medications]
     assert all(m.directions for m in medicines)
     no_strength = set(parameters()["dosing"]["no_strength"])

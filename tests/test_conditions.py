@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.simulate import (
     substance_moiety,
 )
 
-SPEC = CohortSpec(seed=7, patients=2500)
+SPEC = CohortSpec(seed=7, patients=2500, child_share=0.0)
 FURTHER = CHRONIC[6:]
 
 

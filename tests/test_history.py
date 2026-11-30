@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.simulate import (
     substance_moiety,
 )
 
-SPEC = CohortSpec(seed=5, patients=4000)
+SPEC = CohortSpec(seed=5, patients=4000, child_share=0.0)
 ARBS = {"candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"}
 
 

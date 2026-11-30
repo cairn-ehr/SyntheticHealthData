@@ -26,7 +26,7 @@ from synthetichealthdata.cohort.hl7 import (
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, name_pool
 from synthetichealthdata.cohort.translit import to_ascii
 
-SPEC = CohortSpec(seed=2, patients=300)
+SPEC = CohortSpec(seed=2, patients=300, child_share=0.0)
 
 
 @pytest.fixture(scope="module")
@@ -145,10 +145,13 @@ def test_the_strict_profile_sends_snomed_document_types_in_letters(cohort) -> No
 
 
 def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) -> None:
-    records = draw_cohort(CohortSpec(seed=2, patients=40))
-    plain = write_cohort(records, CohortSpec(seed=2, patients=40), tmp_path / "a")
+    records = draw_cohort(CohortSpec(seed=2, patients=40, child_share=0.0))
+    plain = write_cohort(records, CohortSpec(seed=2, patients=40, child_share=0.0), tmp_path / "a")
     strict = write_cohort(
-        records, CohortSpec(seed=2, patients=40), tmp_path / "b", hl7_profile="strict"
+        records,
+        CohortSpec(seed=2, patients=40, child_share=0.0),
+        tmp_path / "b",
+        hl7_profile="strict",
     )
     assert plain["hl7_profile"] == "compatible" and strict["hl7_profile"] == "strict"
     assert not any("SNOMED" in n for n in plain["notices"] + plain["cautions"])
@@ -158,4 +161,9 @@ def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) 
     assert json.loads((tmp_path / "b" / "manifest.json").read_text())["hl7_profile"] == "strict"
     assert (tmp_path / "b" / "feed.hl7").read_bytes().isascii()
     with pytest.raises(ValueError, match="hl7_profile"):
-        write_cohort(records, CohortSpec(seed=2, patients=40), tmp_path / "c", hl7_profile="x")
+        write_cohort(
+            records,
+            CohortSpec(seed=2, patients=40, child_share=0.0),
+            tmp_path / "c",
+            hl7_profile="x",
+        )

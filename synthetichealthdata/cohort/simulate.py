@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.documents import Context, documents_for
 from synthetichealthdata.cohort.history import adverse_effects, allergy_list, past_medicines
@@ -178,6 +179,22 @@ class CohortSpec:
     practices: int | None = None
     """How many practices the patients come from. None takes the number a cohort of this size
     would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
+    child_share: float | None = None
+    """Share of patients who are under 18. None takes the share of GP attenders ([population] in
+    children.toml); 0 gives an adult cohort."""
+
+
+def child_share(spec: CohortSpec) -> float:
+    """The share of the cohort's patients who are children."""
+    if spec.child_share is None:
+        return float(childdata.parameters()["population"]["share"])
+    return spec.child_share
+
+
+def is_child(spec: CohortSpec, index: int) -> bool:
+    """Whether patient number `index` is a child: from a stream of its own, so it does not
+    depend on the size of the cohort."""
+    return stream(spec.seed, "child", index).random() < child_share(spec)
 
 
 def _band(age: int) -> int:
@@ -341,14 +358,15 @@ def _death(rng: random.Random, sex: str, age: int, history_start: date, as_of: d
 def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
     """The practices of a cohort, the same for every patient of it."""
     cfg = parameters()["practice"]
-    count = spec.practices or number_of_practices(spec.patients, cfg)
+    adults = spec.patients * (1 - child_share(spec))
+    count = spec.practices or number_of_practices(round(adults), cfg)
     taken: set[str] = set()
     return tuple(
         draw_practice(
             stream(spec.seed, "practice", k),
             cfg,
             parameters()["population"]["states"],
-            spec.patients / count,
+            adults / count,
             name_pool(),
             STREETS,
             taken,
@@ -391,7 +409,7 @@ def _relation(spec: CohortSpec, index: int) -> str | None:
     None. Only an even-numbered patient can be one, so nobody is a relative of a relative,
     and each share in [identity.relatives] is doubled to make it a share of all patients."""
     cfg = parameters()["identity"]["relatives"]
-    if index < 2 or index % 2:
+    if index < 2 or index % 2 or is_child(spec, index) or is_child(spec, index - 1):
         return None
     u = stream(spec.seed, "relative", index).random()
     if u < 2 * cfg["twin"]:

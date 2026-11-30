@@ -11,7 +11,7 @@ from synthetichealthdata.cohort.database import APPLICATION_ID, FORMAT, content_
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
-SPEC = CohortSpec(seed=3, patients=40)
+SPEC = CohortSpec(seed=3, patients=40, child_share=0.0)
 
 
 @pytest.fixture(scope="module")
@@ -80,7 +80,7 @@ def test_letter_messages_are_letters_hl7_byte_for_byte(written) -> None:  # type
 
 
 def test_letters_hl7_is_written_only_when_asked(tmp_path: Path) -> None:
-    spec = CohortSpec(seed=3, patients=5)
+    spec = CohortSpec(seed=3, patients=5, child_share=0.0)
     records = draw_cohort(spec)
     write_cohort(records, spec, tmp_path, letters_hl7=True)
     assert (tmp_path / "letters.hl7").is_file()
@@ -303,6 +303,6 @@ def test_same_seed_same_digest(written, tmp_path: Path) -> None:  # type: ignore
     assert content_digest(_open(out)) == stored
     write_cohort(draw_cohort(SPEC), SPEC, tmp_path / "again")
     assert _digest(tmp_path / "again") == stored
-    other = CohortSpec(seed=4, patients=40)
+    other = CohortSpec(seed=4, patients=40, child_share=0.0)
     write_cohort(draw_cohort(other), other, tmp_path / "other")
     assert _digest(tmp_path / "other") != stored
