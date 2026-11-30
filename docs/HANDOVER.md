@@ -40,9 +40,6 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
      in a clone of ReportTriage and handed over as a patch (`git format-patch`, adding 7 to `DATABASE_FORMATS`
      in `src/report_triage/adapters/cohort_database.py`, the comment beside it, and its test). It is to be
      opened on ReportTriage and merged before the children pull request here.
-   - **The WHO growth standard tables** (`data/growth_who.csv`, birth to 24 months): WHO's terms ask for
-     written permission for substantial reproduction. Whether they may be distributed with this repository is
-     to be decided (`research_notes/Children, November 2026/growth.md`, and the header of the file).
    - Whether `--hl7-profile strict` becomes the default, now that ReportTriage's PR 89 is merged (#25).
    - Whether a data set carrying SNOMED CT-AU document types (strict profile) may be shared (#25).
    - The legacy scripts: package them with tests, or retire them in favour of `synthetichealthdata.cohort`

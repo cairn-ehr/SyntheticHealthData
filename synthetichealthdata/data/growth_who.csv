@@ -15,6 +15,8 @@
 # in its R package anthro (https://cran.r-project.org/package=anthro, copyright holder World Health
 # Organization) under the GPL-3 licence. Source: WHO Child Growth Standards,
 # https://www.who.int/tools/child-growth-standards/standards
+# Kept in this repository by the maintainer's decision of 2026-12-01: the use was clarified with
+# WHO for an earlier project (GNUmed), where WHO's concern was with reproductions in print.
 chart,sex,months,L,M,S
 weight,male,0,0.3487,3.3464,0.14602
 weight,male,1,0.2297,4.4709,0.13395

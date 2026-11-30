@@ -209,8 +209,8 @@ later.
 
 Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes and the
 child growth standards from the WHO, the CDC growth charts, and LOINC codes. Each cohort's
-`manifest.json` lists them, with any cautions. Whether the WHO growth standard tables may
-be distributed with this repository is still to be decided (see
+`manifest.json` lists them, with any cautions. The WHO growth standard tables are
+distributed with this repository by the maintainer's decision (see
 [docs/cohort.md](docs/cohort.md), Children). Read [section 8 of the
 runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set) before giving a
 data set to anyone outside the project.

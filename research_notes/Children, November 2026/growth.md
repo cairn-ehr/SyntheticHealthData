@@ -51,8 +51,9 @@ through `float` (the same values, without the spreadsheet's binary noise such as
 | CDC | "Most of the information on the CDC and ATSDR websites is not subject to copyright, is in the public domain, and may be freely used or reproduced without obtaining copyright permission"; "Attribution to the agency that developed the material must be provided" (https://www.cdc.gov/other/agencymaterials.html) | page (fetched summary) |
 
 Whether shipping the whole WHO 0 to 24 month tables in an AGPL repository is "substantial reproduction" under
-the website terms is not settled here: WHO's own GPL-3 release of the standards in anthro suggests WHO
-permits it, but a maintainer should confirm before release.
+the website terms was left to the maintainer, who decided on 2026-12-01 that the tables may be shipped: the
+use was clarified with WHO for an earlier project (GNUmed), where WHO's concern was with reproductions in
+print. WHO's own GPL-3 release of the standards in anthro points the same way.
 
 ### Where the charts meet at 24 months
 

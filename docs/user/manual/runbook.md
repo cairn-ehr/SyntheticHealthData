@@ -470,10 +470,11 @@ Before you give a generated data set to anyone outside the project, read its
 - **`notices`.** Attribution that must travel with the data (ABS CC BY 4.0, WHO ICD-11,
   LOINC, the WHO Child Growth Standards and the CDC growth charts).
 - **The WHO growth standard tables.** The tables for birth to 24 months are in the
-  repository (`synthetichealthdata/data/growth_who.csv`). WHO's terms of use ask for
-  written permission to reproduce substantial portions, and whether they may be distributed
-  is a decision the maintainer has still to make (see [docs/cohort.md](../../cohort.md),
-  Children).
+  repository (`synthetichealthdata/data/growth_who.csv`) by the maintainer's decision of
+  2026-12-01. WHO's terms of use ask for written permission to reproduce substantial
+  portions; the maintainer clarified this use with WHO for an earlier project (GNUmed),
+  where WHO's concern was with reproductions in print (see
+  [docs/cohort.md](../../cohort.md), Children).
 - **`cautions`.** Today this says that the PBS-derived content (drug choice and PBS item codes)
   relies on permission that is **assumed pending written confirmation** from the Department
   of Health, Disability and Ageing. When the permission is confirmed in writing, update

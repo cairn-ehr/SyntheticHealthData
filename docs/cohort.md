@@ -1185,13 +1185,13 @@ head circumference is measured. The charts' L, M and S by age are in `data/growt
 files), with their values unchanged. Beyond 3 SD weight and BMI are extended as WHO
 computes them, by the distance between the 2 and 3 SD curves.
 
-**The WHO tables are in the repository by a decision still owed.** WHO's terms of use
-allow extracts to be reproduced for research or private study, not for commercial
-purposes, with WHO acknowledged, and "reproduction or translation of substantial portions"
-needs its "explicit, prior authorization in writing". WHO distributes the same standards
-under GPL-3 in its R package anthro. Whether the whole 0 to 24 month tables may be
-distributed with this repository is for the maintainer to decide
-(`research_notes/Children, November 2026/growth.md`, and the header of
+**The WHO tables are in the repository by the maintainer's decision (2026-12-01).** WHO's
+terms of use allow extracts to be reproduced for research or private study, not for
+commercial purposes, with WHO acknowledged, and "reproduction or translation of
+substantial portions" needs its "explicit, prior authorization in writing". The maintainer
+clarified this use with WHO for an earlier project (GNUmed): WHO's concern was with
+reproductions in print. WHO also distributes the same standards under GPL-3 in its R
+package anthro (`research_notes/Children, November 2026/growth.md`, and the header of
 `data/growth_who.csv`). The CDC charts are in the public domain, with attribution. The
 manifest's `notices` acknowledge both.
 
@@ -1485,10 +1485,7 @@ The first passed its 6 tests, the check against the `result` table among them.
     the difference spread over the following year, so their centile on the CDC chart
     drifts between 2 and 3 years (`chart_blend_months`);
   - coverage at 12 months runs about two points above the register's (92.1% to 92.6% as
-    measured, against 90.5%: see Children);
-  - the WHO growth standard tables for birth to 24 months are in the repository; WHO's
-    terms ask for written permission for substantial reproduction, and whether they may be
-    distributed with it is a decision the maintainer has still to make (see Children).
+    measured, against 90.5%: see Children).
 - **HbA1c in mmol/mol needs a ReportTriage that lists its code.** It is sent under LOINC
   59261-8, the term in the RCPA SPIA chemical pathology reference set (checked 2026-11-28,
   CSIRO Ontoserver, LOINC 2.83). ReportTriage lists that code, and judges a result sent in

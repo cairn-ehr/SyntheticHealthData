@@ -30,8 +30,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Whether SNOMED CT-AU document types may be in a shared data set (#25).
 - [ ] **(decision)** Package or retire the legacy top-level scripts; with it, make an installed wheel able to
       draw a cohort (`address_book.db`, `seed_data/` are read from the repository root) (#28).
-- [ ] **(decision)** Whether the WHO growth standard tables (`data/growth_who.csv`) may be distributed with
-      this repository: WHO's terms ask for written permission for substantial reproduction (#20).
+- [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
+      with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
+      WHO's concern was with reproductions in print (#20).
 - [ ] **(merge order)** ReportTriage's pull request for database format 7 (7 in its `DATABASE_FORMATS`), to be
       opened from the patch and merged before the children pull request here.
 - [ ] **(decision)** Judgements to confirm for children, in `data/children.toml`: nurses per GP (0.35), the
