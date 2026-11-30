@@ -96,24 +96,26 @@ chart_blend_months = 12
 # Kinds of child, one for life: on time, late, partial (some doses never given) and none.
 # `none` is the 3.3% of children affected by registered or presumed vaccination objection in 2013
 # (Beard et al., Med J Aust 2016;204:275, read as a search summary). The other three shares are
-# calibrated knobs, fitted with `delay_days` and `skip` (tests/test_immunisation.py,
-# test_coverage_is_what_the_register_reports) to `[immunisation.coverage]` on seed 11.
-kinds = { on_time = 0.892, late = 0.03, partial = 0.045, none = 0.033 }
+# calibrated knobs, fitted with `delay_days`, `delay_growth`, `point_sigma` and `skip` to
+# `[immunisation.coverage]` (seed 11) and `[immunisation.timeliness]` (seed 12) together
+# (tests/test_immunisation.py, test_coverage_is_what_the_register_reports and
+# test_on_time_doses_are_as_the_register_reports, which use seeds 9 and 21).
+kinds = { on_time = 0.862, late = 0.05, partial = 0.055, none = 0.033 }
 # Share of children with none whose record says their parents declined, not just nothing: the 2.0%
 # with a registered objection of the 3.3% (Beard et al. 2016). Objection is no longer registered
 # since No Jab, No Pay (2016), so this is a judgement that a GP records a refusal as often as
 # parents once registered one.
 declined_of_none = 0.6
-# Days from the day a schedule point falls due to the day its doses are given, log-normal by kind:
-# [median, sigma]. Calibrated knobs (see `kinds`).
-delay_days = { on_time = [7, 0.8], late = [300, 0.8], partial = [30, 1.0] }
+# Days from the day a schedule point falls due to the day its doses are given. By kind, [median,
+# sigma] of a log-normal lateness drawn once per child; the median grows by `delay_growth` for each
+# year of age at the point (doses due at older ages are given later: NCIRS, Annual Immunisation
+# Coverage Report 2025 – Summary), and each point varies by a log-normal of sigma `point_sigma`.
+# Each point is given at least 28 days after the one before. Calibrated knobs (see `kinds`).
+delay_days = { on_time = [8, 0.6], late = [60, 0.8], partial = [40, 0.6] }
+delay_growth = 1.0
+point_sigma = 0.6
 # Chance that a child of the partial kind never has a given dose. A calibrated knob.
 skip = { partial = 0.2 }
-# Share of children whose practice doses another provider gives (council, community health,
-# Aboriginal health service, hospital): 1 minus the share of vaccinations of children under 7
-# given in general practice in 2021, by state (NCIRS, Annual Immunisation Coverage Report 2021,
-# Figure 17). A judgement that the share of doses stands for the share of children.
-elsewhere = { ACT = 0.319, NSW = 0.109, NT = 0.801, QLD = 0.139, SA = 0.150, TAS = 0.063, VIC = 0.241, WA = 0.236 }
 # Share of newborns given the hepatitis B birth dose: 91.9% timely in NSW in 2023 (Doherty
 # Institute, National Surveillance for Hepatitis B Indicators Report 2024, read as a search
 # summary; no national figure was found).
@@ -127,10 +129,34 @@ influenza_uptake = 0.276
 # dose by 17: NCIRS, Annual Immunisation Coverage Report 2025 – Summary.)
 school_recorded = 0.5
 
+# Share of children whose practice doses another provider gives (council, community health,
+# Aboriginal health service, hospital): 1 minus the share of vaccinations of children under 7
+# given in general practice in 2021, by state (NCIRS, Annual Immunisation Coverage Report 2021,
+# Figure 17). A judgement that the share of doses stands for the share of children.
+[immunisation.elsewhere]
+ACT = 0.319
+NSW = 0.109
+NT = 0.801
+QLD = 0.139
+SA = 0.150
+TAS = 0.063
+VIC = 0.241
+WA = 0.236
+
 # Fully vaccinated at 12, 24 and 60 months of age, all children, 2025 (NCIRS, Annual Immunisation
-# Coverage Report 2025 – Summary, from the Australian Immunisation Register). The targets `kinds`,
-# `delay_days` and `skip` are fitted to.
+# Coverage Report 2025 – Summary, from the Australian Immunisation Register), measured as the
+# register measures it (immunisation.fully_immunised). Targets of the calibrated knobs (see
+# `kinds`).
 [immunisation.coverage]
 at_12_months = 0.905
 at_24_months = 0.884
 at_60_months = 0.925
+
+# Share of all children given a dose within 30 days of the age it is due, last quarter of 2025: the
+# second DTPa-containing dose (due at 4 months, on time "before they were more than 5 months of
+# age") and the first MMR-containing dose (due at 12 months, "before they were more than 13 months")
+# (NCIRS, Annual Immunisation Coverage Report 2025 – Summary; definition from the 2024 report).
+# Targets of the calibrated knobs (see `kinds`), with `[immunisation.coverage]`.
+[immunisation.timeliness]
+dtp_dose_2 = 0.797
+mmr_dose_1 = 0.648

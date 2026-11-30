@@ -3,6 +3,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
@@ -140,3 +141,51 @@ def test_a_rotavirus_dose_is_never_given_past_its_age_limit_and_the_next_dose_is
     birth = date(2026, 1, 10)
     nxt = next_due((), birth, False, "NSW", birth + timedelta(days=130), rows)
     assert nxt is not None and nxt[1] == "6 months"
+
+
+def _drawn_children(seed: int, n: int) -> list[tuple[date, bool, str, tuple[Immunisation, ...]]]:
+    rng, end, out = random.Random(seed), date(2026, 11, 1), []
+    for _ in range(n):
+        birth = date(2009, 1, 1) + timedelta(days=rng.randint(0, 6000))
+        indigenous, state = rng.random() < 0.5, rng.choice(sorted(ZONES))
+        entries, _ = draw_immunisations(rng, birth, indigenous, state, birth, end, cfg, rows)
+        out.append((birth, indigenous, state, entries))
+    return out
+
+
+def test_doses_come_in_order_and_at_least_four_weeks_apart() -> None:
+    for birth, indigenous, state, entries in _drawn_children(4, 3000):
+        series: dict[str, list[Immunisation]] = {}
+        for i in entries:
+            series.setdefault(i.point if i.vaccine == "influenza" else i.vaccine, []).append(i)
+        for doses in series.values():
+            doses.sort(key=lambda i: i.given)
+            for a, b in pairwise(doses):
+                assert a.dose < b.dose and (b.given - a.given).days >= 28, (birth, state, a, b)
+        rota = sorted(i.dose for i in entries if i.vaccine == "rotavirus")
+        assert rota == list(range(1, len(rota) + 1)), (birth, state, rota)
+        when = {
+            (r["vaccine"], r["dose"], r["point"]): r["due"]
+            for r in due(birth, indigenous, state, date(2026, 11, 1), rows)
+        }
+        scheduled = sorted(
+            (when[(i.vaccine, i.dose, i.point)], i.given)
+            for i in entries
+            if i.vaccine != "influenza"
+        )
+        assert [g for _, g in scheduled] == sorted(g for _, g in scheduled), (birth, state)
+
+
+def test_on_time_doses_are_as_the_register_reports() -> None:
+    rng, end = random.Random(21), date(2026, 11, 1)
+    on_time = Counter[str]()
+    for _ in range(3000):
+        birth = end - timedelta(days=rng.randint(31 * 13 + 100, 31 * 13 + 700))
+        for i in draw_immunisations(rng, birth, False, "NSW", birth, end, cfg, rows)[0]:
+            late = (i.given - birth).days - {"4 months": 122, "12 months": 365}.get(i.point, 0)
+            if (i.vaccine, i.dose) == ("dtpa_hepb_ipv_hib", 2) and late <= 30:
+                on_time["dtp_dose_2"] += 1
+            if (i.vaccine, i.dose) == ("mmr", 1) and late <= 30:
+                on_time["mmr_dose_1"] += 1
+    for key, share in cfg["timeliness"].items():
+        assert on_time[key] / 3000 == pytest.approx(share, abs=0.05), key

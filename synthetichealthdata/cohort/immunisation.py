@@ -86,6 +86,8 @@ def draw_immunisations(
     declined = rng.random() < cfg["declined_of_none"]
     elsewhere = rng.random() < cfg["elsewhere"][state]
     median, sigma = cfg["delay_days"].get(kind, (0, 0))
+    # A late child is late throughout: one lateness for life, a little more at each point.
+    lateness = math.exp(sigma * rng.gauss(0, 1))
     practice = "other_provider" if elsewhere else "practice"
     entries: list[Immunisation] = []
 
@@ -107,25 +109,40 @@ def draw_immunisations(
             )
         )
 
-    delays: dict[tuple[str, date], float] = {}
+    visits: dict[tuple[str, date], date] = {}
+    last_visit: date | None = None
+    given_doses: set[tuple[str, int]] = set()
     for r in due(birth, indigenous, state, end, rows):
         group = (r["point"], r["due"])
-        if group not in delays:
-            delays[group] = median * math.exp(sigma * rng.gauss(0, 1))
+        if group not in visits:
+            years = r["due_days"] / 365.25
+            delay = median * (1 + cfg["delay_growth"] * years) * lateness
+            delay *= math.exp(cfg["point_sigma"] * rng.gauss(0, 1))
+            visit = r["due"]
+            if r.get("setting") != "hospital":
+                visit = working_day(r["due"] + timedelta(days=round(delay)))
+            if last_visit is not None:
+                # Points come in schedule order, each at least four weeks after the one before.
+                visit = max(visit, working_day(last_visit + timedelta(days=28)))
+            visits[group] = last_visit = visit
         given_u, recorded_u = rng.random(), rng.random()
         brand, batch, left = _pick(rng.random(), r["brands"]), _batch(rng), rng.random() < 0.5
-        setting = r.get("setting", "practice")
+        setting, given = r.get("setting", "practice"), visits[group]
         if setting == "hospital":
-            given, wanted = r["due"], given_u < cfg["birth_dose"]
+            wanted = given_u < cfg["birth_dose"]
         else:
-            given = working_day(r["due"] + timedelta(days=round(delays[group])))
             wanted = not (kind == "partial" and given_u < cfg["skip"]["partial"])
         if setting == "school":
             wanted = wanted and recorded_u < cfg["school_recorded"]
+        if (given - birth).days > r.get("max_days", math.inf):
+            wanted = False
+        if "max_days" in r and any(
+            (r["vaccine"], d) not in given_doses for d in range(1, r["dose"])
+        ):
+            wanted = False  # an oral rotavirus course is not continued once a dose is missed
         if kind == "none" or not wanted or given > end:
             continue
-        if (given - birth).days > r.get("max_days", math.inf):
-            continue
+        given_doses.add((r["vaccine"], r["dose"]))
         add(r, given, practice if setting == "practice" else setting, brand, batch, left)
 
     _draw_influenza(rng, birth, end, cfg, kind != "none", practice, add)
@@ -182,16 +199,35 @@ def fully_immunised(
     months: int,
     rows: Sequence[dict[str, Any]],
 ) -> bool:
-    """Every dose the register counts that was due by `months` of age was given by that age plus
-    three months."""
-    age = birth + timedelta(days=round(months * 365.25 / 12))
-    deadline = birth + timedelta(days=round((months + 3) * 365.25 / 12))
-    given = {(i.vaccine, i.dose) for i in entries if i.given <= deadline}
+    """Fully vaccinated as the register assesses it (NCIRS, Annual Immunisation Coverage Report
+    2024, Methods and Table A2): status "is assessed at 12 months of age (for vaccines due at 4 and
+    6 months), 24 months of age (for vaccines due at 6, 12 and 18 months) and 60 months of age (for
+    vaccines due at 48 months). Only vaccines given on or before a child's first, second or fifth
+    birthday, respectively, are included"; and "If a child's records indicate receipt of the last
+    dose of a vaccine that required more than one dose to complete the series, it is assumed that
+    earlier vaccines in the sequence were given." The rows a milestone counts list it in
+    `register`; a later dose of the same series stands for an earlier one."""
+    birthday = _years_on(birth, months // 12)
+    given = [(_series(i.vaccine), i.dose) for i in entries if i.given <= birthday]
     return all(
-        (r["vaccine"], r["dose"]) in given
-        for r in due(birth, indigenous, state, age, rows)
-        if r.get("register", True)
+        any(v == _series(r["vaccine"]) and d >= r["dose"] for v, d in given)
+        for r in due(birth, indigenous, state, birthday, rows)
+        if months in r.get("register", ())
     )
+
+
+def _series(vaccine: str) -> str:
+    """Pneumococcal conjugate vaccines of every valency are one series."""
+    return (
+        "pcv" if vaccine.startswith("pneumococcal_") and vaccine != "pneumococcal_23" else vaccine
+    )
+
+
+def _years_on(day: date, years: int) -> date:
+    try:
+        return day.replace(year=day.year + years)
+    except ValueError:  # 29 February in a year without one
+        return day.replace(year=day.year + years, day=28)
 
 
 def next_due(

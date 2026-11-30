@@ -5,18 +5,26 @@ Research date: 2026-11-30. Task 5 of the paediatric records work. The schedule t
 
 ## How to read this file
 
-- **How read** column: `PDF` = I downloaded the document and read its text (pdftotext); `page` = I read the web page
-  itself; `archive` = the Wayback Machine copy (web.archive.org) of a page or PDF, read in full; `search summary`
-  = I read a web search's summary of the page, not the page; `derived` = my arithmetic on figures read from the
-  cited sources.
+- **How read** column: `PDF` = I downloaded the document and read its text (pdftotext); `page` = I read the
+  web page itself; `archive` = the Wayback Machine copy (web.archive.org) of a page or PDF, read in full;
+  `search summary` = I read a web search's summary of the page, not the page; `derived` = my arithmetic on
+  figures read from the cited sources.
 - **Not found** means no source could be reached, and the value is a marked judgement in the data file.
 - A row of the schedule applies to doses **due** in `[from, until)`. Where a change applied by birth cohort (a
-  child already on the old course finished it), the boundary is **derived**: the date on which the dose of a child
-  whose earlier dose fell due on the day of the change falls due. Each such date says so in the data file.
-- Medically at-risk doses are **not** drawn: no child has a condition until pull request 2. Catch-up programs for
-  birth cohorts (the 13vPCV supplementary dose of October 2011 to September 2012, the school hepatitis B and
-  varicella catch-ups, the meningococcal B catch-ups for children under 2) are not drawn either: they are not
-  schedule points.
+  child already on the old course finished it), or a new program began with its first dose (no child is given
+  a later dose without the course's first), the boundary is **derived**: the date on which the dose of a child
+  whose first dose of the course fell due on the day of the change falls due. Each such date says so in the
+  data file.
+- Medically at-risk doses are **not** drawn: no child has a condition until pull request 2. Catch-up programs
+  for birth cohorts (the 13vPCV supplementary dose of October 2011 to September 2012, the school hepatitis B
+  and varicella catch-ups, the meningococcal B catch-ups for children under 2) are not drawn either: they are
+  not schedule points. So Aboriginal and Torres Strait Islander children in NT, Qld, SA and WA born from April
+  2010 to September 2011 show no pneumococcal booster (the 23vPPV booster had ceased, the 13vPCV booster began
+  with October 2012's 12-month doses, and these children's booster was the supplementary 13vPCV dose), and NT
+  children born from April 2010 to March 2011 show no Synflorix 18-month dose (it ended in October 2011; they
+  too had the supplementary dose). This is deliberate.
+- Catch-up schedules are not modelled: a child of the partial kind keeps the schedule's dose numbers, so a
+  record may show doses 1 and 3 of a series with the 2nd missed.
 
 ## Sources
 
@@ -46,6 +54,7 @@ Research date: 2026-11-30. Task 5 of the paediatric records work. The schedule t
 | NIP-2025-02, -09 | NIP Schedule PDFs `2025-02` and `2025-09` ("current from September 2025"), Wayback copies | archive (PDF) |
 | NIP-2026 | NIP Schedule "current from 9 October 2026", https://www.health.gov.au/sites/default/files/2026-10/national-immunisation-program-schedule_0.pdf | PDF |
 | VIC-TL | Department of Health Victoria, "Vaccine history timeline", https://www.health.vic.gov.au/immunisation/vaccine-history-timeline | page |
+| HB-ROTA | Australian Immunisation Handbook, "Rotavirus", https://immunisationhandbook.health.gov.au/contents/vaccine-preventable-diseases/rotavirus ("Table. Upper age limits for dosing of oral rotavirus vaccines"; "Interchangeability of rotavirus vaccines"). The current page; the editions of 2009 and 2017 were not read | page |
 | HB-PCV | Australian Immunisation Handbook, "Pneumococcal disease", https://immunisationhandbook.health.gov.au/contents/vaccine-preventable-diseases/pneumococcal-disease | page |
 | SA-MENB | SA Health, "Health Professionals – Frequently Asked Questions, Meningococcal B Immunisation Program (State funded)", 2025, sahealth.sa.gov.au | PDF |
 | QLD-MENB | Queensland Government media statement "Free MenB vaccine for Queensland infants and teens", 1 March 2024, https://statements.qld.gov.au/statements/99821 | page |
@@ -63,9 +72,9 @@ Research date: 2026-11-30. Task 5 of the paediatric records work. The schedule t
 | DOH-HEPB | Doherty Institute, National Surveillance for Hepatitis B Indicators Report 2024 (January 2026) | search summary |
 | BEARD-2016 | Beard FH, Hull BP, Leask J, Dey A, McIntyre PB. Trends and patterns in vaccination objection, Australia, 2002–2013. Med J Aust 2016;204:275. doi:10.5694/mja15.01226 | search summary |
 
-Could not be opened: health.qld.gov.au and mvec.mcri.edu.au (Cloudflare challenge), sahealth.sa.gov.au web pages
-(HTTP 403; the provider FAQ PDF opened), the Department's historical coverage page (moved, HTTP 404). The Wayback
-Machine went offline during the work; every archive copy listed above was read before it did.
+Could not be opened: health.qld.gov.au and mvec.mcri.edu.au (Cloudflare challenge), sahealth.sa.gov.au web
+pages (HTTP 403; the provider FAQ PDF opened), the Department's historical coverage page (moved, HTTP 404).
+The Wayback Machine went offline during the work; every archive copy listed above was read before it did.
 
 ## 1. The schedule, antigen by antigen
 
@@ -107,7 +116,8 @@ Machine went offline during the work; every archive copy listed above was read b
 | Funded from July 2007: monovalent (2 doses, 2 and 4 months) in ACT, NSW, NT, Tas, WA; pentavalent (3 doses, 2, 4, 6 months) in Qld, SA, Vic | AU | NCIRS-ROTA | PDF | Rotarix and RotaTeq rows by state | High |
 | WA changed to pentavalent, May 2009; Qld, SA, Vic and WA to monovalent, July 2017 | AU | NCIRS-ROTA, VIC-TL ("Rotarix ... replacing RotaTeq") | PDF, page | 2009-05-01, 2017-07-01 | High |
 | Brands: monovalent Rotarix (2 doses), pentavalent RotaTeq (3 doses) | AU | VIC-TL, NIP-2020 | page | - | High |
-| Upper age: Rotarix dose 1 by 14 weeks, dose 2 by 24 weeks; RotaTeq dose 1 by 12 weeks, doses 2 and 3 by 32 weeks | AU | NIP-2026 notes; NCIRS-ROTA (2006 rows) | PDF | `max_days` 98, 168; 84, 224, 224 | High |
+| Upper age limits: Rotarix dose 1 "6–14 weeks (before turning 15 weeks of age)", dose 2 "10–24 weeks (before turning 25 weeks of age)"; RotaTeq dose 1 "6–12 weeks (before turning 13 weeks of age)", dose 2 "10–32 weeks", dose 3 "14–32 weeks (before turning 33 weeks of age)" | AU | HB-ROTA | page | `max_days` 104, 174; 90, 230, 230. A course is not continued once a dose is missed | High |
+| "Try to use the same brand of vaccine for the entire vaccination course ... However, if an infant received dose 1 or 2 as RotaTeq, give a 3rd dose of either rotavirus vaccine" | AU | HB-ROTA | page | At the 2009 (WA) and 2017 switches a course is finished with the brand it began with: the old brand's doses 2 and 3 run on to 2017-08-31 and 2017-10-31 (WA 2009: Rotarix dose 2 to 2009-07-01), the new brand starts with dose 1 (derived). Same brand throughout is the Handbook's first preference; that 2009 and 2017 guidance said the same is not confirmed (older editions not read) | Medium |
 
 ### Measles, mumps, rubella, varicella
 
@@ -139,6 +149,7 @@ Machine went offline during the work; every archive copy listed above was read b
 | Qld: infants and adolescents 15–19 years, full program in place by 1 March 2024, year 10 through the school program | Qld | QLD-MENB; NCIRS-MEN (March 2024, expanded February 2025) | page | Qld rows from 2024-03-01; infant doses at 2, 4, 12 months (a judgement: the NIP schedule points, as SA's program) | Medium |
 | NT: infants 6 weeks–12 months and year 9 students from January 2025 | NT | NT-MENB, NCIRS-MEN | search summary, PDF | NT rows from 2025-01-01, year 9 two doses 8 weeks apart | Medium |
 | Tas: infants at 6 weeks, 4 months and 12 months from 1 July 2026 | Tas | TAS-MENB, NCIRS-MEN | search summary, PDF | Tas rows from 2026-07-01 | Medium |
+| Each infant program starts with dose 1: a child already past the first dose's age when it began is not given a lone later dose (its catch-up is not drawn) | - | derived | derived | Doses 2 and 3 from 61 and 304 days after the start; the NIP's Aboriginal rows run on to the same days where a state program took over | - |
 | State MenACWY programs for adolescents 2017–2019 (NSW, Vic, Qld, WA, Tas, ACT) and the NT 12-month MenACWY from December 2017 | AU | NCIRS-MEN | PDF | Not drawn: the brief names only the MenB programs | - |
 
 ### Hepatitis A (Aboriginal and Torres Strait Islander children in NT, Qld, SA, WA)
@@ -184,8 +195,10 @@ Machine went offline during the work; every archive copy listed above was read b
 | Figure | Place and year | Source | How read | Use | Confidence |
 |---|---|---|---|---|---|
 | Fully vaccinated: 90.5% at 12 months, 88.4% at 24 months, 92.5% at 60 months | AU, 2025 | COV-2025 | PDF | `[immunisation.coverage]`, the fitting targets | High |
-| The register's milestones count DTPa, polio, hepB, Hib, PCV, MenC, MMR, varicella; rotavirus, hepatitis A, the Indigenous 4th PCV and MenB are "not part of fully vaccinated calculations" | AU, 2024 | COV-2024 (Table A2 and Methods) | PDF | `register = false` rows; the birth dose is not counted (Table A2 counts hepB dose 3) | High |
-| On time (within 30 days): DTP dose 2 79.7%, MMR dose 1 64.8% (last quarter of 2025) | AU, 2025 | COV-2025 | PDF | Checked against the fitted delays | High |
+| The register's definition, quoted: status "is assessed at 12 months of age (for vaccines due at 4 and 6 months), 24 months of age (for vaccines due at 6, 12 and 18 months) and 60 months of age (for vaccines due at 48 months). Only vaccines given on or before a child's first, second or fifth birthday, respectively, are included in coverage calculations. If a child's records indicate receipt of the last dose of a vaccine that required more than one dose to complete the series, it is assumed that earlier vaccines in the sequence were given." Table A2: at 12 months dose 3 DTPa, polio, hepB, Hib, "Dose 2 or 3 13vPCV (due at 4 or 6 months)"; at 24 months dose 4 DTPa, dose 3 polio and hepB, dose 4 Hib, dose 1 meningococcal C-containing vaccine, dose 1 varicella, dose 2 MMR, "Dose 3 or 4 13vPCV (due at 6 or 12 months)"; at 60 months "Dose 4 or 5 DTPa (due at 48 months)" and "Dose 4 polio (due at 48 months)"; Comvax needs dose 2 at 12 months and dose 3 at 24 | AU, 2024 | COV-2024 (Methods, Table A2) | PDF | `register` lists the milestones a row counts at; `fully_immunised` follows the definition | High |
+| Rotavirus, hepatitis A, the 4th PCV of Aboriginal children and MenB are "not part of fully vaccinated calculations"; Table A2 counts hepatitis B dose 3, not the birth dose | AU, 2024 | COV-2024 | PDF | Those rows carry no `register` | High |
+| On time (within 30 days): DTP dose 2 79.7%, MMR dose 1 64.8% (last quarter of 2025); on time is "before they were more than 5 months of age" and "13 months", over all Medicare-registered children of the cohort | AU, 2025 | COV-2025; definition COV-2024 | PDF | `[immunisation.timeliness]`, fitting targets with the coverage | High |
+| "vaccines due at older ages more likely to be received late compared to vaccines due at younger ages" | AU, 2025 | COV-2025 | PDF | `delay_growth`: lateness grows with the age a dose is due | High |
 | Influenza, children 6 months to <5 years: 27.6% (2024), 30.3% (2023) | AU | COV-2024 | PDF | `influenza_uptake` 0.276; uptake by single year of age: Not found | High |
 | HPV ≥1 dose by 15 years: girls 78.7%, boys 75.6%; adolescent MenACWY by 17 years: girls 73.0%, boys 69.2% | AU, 2025 | COV-2025 | PDF | Context for `school_recorded` | High |
 | Vaccinations of children under 7 given in general practice: ACT 68.1%, NSW 89.1%, NT 19.9%, Qld 86.1%, SA 85.0%, Tas 93.7%, Vic 75.9%, WA 76.4%, Australia 82.2%; councils 9.5% (Vic 22.3%), community health 6.1%, Indigenous health services 0.8%, hospitals 1.2% | AU, 2021 | COV-2021 (Figure 17) | PDF | `elsewhere` by state = 1 − the GP share | High (2021 the latest by state found) |
