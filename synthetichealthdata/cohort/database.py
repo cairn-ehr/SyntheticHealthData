@@ -65,7 +65,8 @@ CREATE TABLE clinician (
     provider_number TEXT NOT NULL,
     hpii TEXT NOT NULL,
     practice TEXT NOT NULL REFERENCES organisation (name),
-    role TEXT NOT NULL CHECK (role IN ('doctor', 'practice_nurse'))
+    role TEXT NOT NULL CHECK (role IN ('doctor', 'practice_nurse')),
+    CHECK ((role = 'practice_nurse') = (provider_number = ''))
 ) STRICT;
 CREATE TABLE patient (
     id TEXT PRIMARY KEY,
@@ -253,7 +254,7 @@ CREATE TABLE immunisation (
     given TEXT NOT NULL,
     vaccine TEXT NOT NULL,
     label TEXT NOT NULL,
-    dose INTEGER NOT NULL,
+    dose INTEGER NOT NULL CHECK (dose >= 1),
     point TEXT NOT NULL,
     brand TEXT NOT NULL,
     setting TEXT NOT NULL CHECK (setting IN ('practice', 'other_provider', 'school', 'hospital')),
@@ -261,7 +262,12 @@ CREATE TABLE immunisation (
     site TEXT,
     given_by_id INTEGER REFERENCES clinician (id),
     encounter_id TEXT REFERENCES encounter (id),
-    PRIMARY KEY (patient_id, n)
+    PRIMARY KEY (patient_id, n),
+    UNIQUE (patient_id, vaccine, dose, point),
+    CHECK ((given_by_id IS NULL) = (encounter_id IS NULL)),
+    CHECK ((given_by_id IS NULL) = (batch IS NULL)),
+    CHECK (batch IS NULL OR setting = 'practice'),
+    CHECK (site IS NULL OR batch IS NOT NULL)
 ) STRICT;
 CREATE TABLE message (
     seq INTEGER PRIMARY KEY,

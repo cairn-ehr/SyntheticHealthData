@@ -1,11 +1,11 @@
 """Optional: rewrite a templated document in freer clinical prose with a local language model.
 
-The model only rewords. The facts come from the record and stay in the facts sidecar. A
-rewrite is accepted only if it keeps every number, name, medicine, allergy and problem the
-template states (and in a nurse's note every vaccine, batch, site and centile), and adds no
-number and no character the template does not use. Otherwise the template text is kept, and the
-document says why. That way a model can make the text read like a person wrote it, but it can
-never change a result, invent a code or drop an incidental finding.
+The model only rewords. The facts come from the record and stay in the facts sidecar. A rewrite
+is accepted only if it keeps every number, name, medicine, allergy and problem the template
+states (and in a nurse's note each dose's brand, number, batch and site together, and every
+centile), and adds no number, no brand and no character the template does not use. Otherwise the
+template text is kept, and the document says why. That way a model can make the text read like a
+person wrote it, but it can never change a result, invent a code or drop an incidental finding.
 
 Only local models are used here, through any OpenAI-compatible server (oMLX, ollama, LM
 Studio, llama.cpp, vLLM). The documents are synthetic, but keeping generation local means no
@@ -17,9 +17,11 @@ from __future__ import annotations
 import json
 import re
 import urllib.request
+from collections import Counter
 from dataclasses import replace
 from typing import Protocol
 
+from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.model import Document, Person
 
 # A full stop after a number ends the sentence; only a digit after it makes a decimal.
@@ -28,6 +30,7 @@ ORDINAL = re.compile(r"\b\d+(?:st|nd|rd|th)\b")
 # A vaccine in a nurse's "Outstanding:" line: "(Infanrix hexa dose 2, Diphtheria, tetanus dose 4)",
 # whose label may hold parentheses of its own ("varicella (chickenpox)").
 OWED = re.compile(r"(?:\(|, )((?:[^()]|\([^()]*\))+?) dose \d+")
+DOSE = re.compile(r"\bdose \d+\b")
 INSTRUCTIONS = """You are an experienced Australian {author}. Rewrite the {kind} below the way
 you would really write it: in your own words and your usual layout. You may turn lists into
 sentences, merge or reorder sections and vary the phrasing. Use Australian spelling. Where
@@ -37,8 +40,9 @@ A program checks your text against the original, so:
 - Copy every number and date exactly as written, in the same format. Add no number of your own.
 - Keep every name of a person or an organisation exactly as spelled.
 - Name every medicine, vaccine, allergy, problem, result and finding in the same words as the
-  original, and keep every batch and injection site. You may add an abbreviation after a term,
-  never instead of it.
+  original, and keep every batch and injection site. Keep a vaccine's brand, dose number, batch
+  and site together in one sentence. You may add an abbreviation after a term, never instead of
+  it.
 - Add no medicine, result, finding, code or advice that is not in the original.
 - Plain text only: no markdown, no bold, no special symbols. Keep units as written.
 
@@ -119,16 +123,34 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
 
 
 def _vaccine_facts(doc: Document, text: str) -> list[str]:
-    """What a rewrite of a nurse's note lost: a brand, batch or site of a dose given, a centile
-    (NUMBER skips "16th" and "GW5566"), or a vaccine the note names as outstanding."""
+    """What a rewrite of a nurse's note lost or changed: the brand, number, batch and site of a
+    dose given, which must stay together in one line or sentence; a centile (NUMBER skips "16th"
+    and "GW5566"); a dose number; a vaccine the note names as outstanding; that a dose is overdue
+    or outstanding; or a brand it names that the note does not.
+
+    shortcut: a rewrite that puts two doses in one sentence can still swap their sides or batches,
+    and a renamed label is not seen; add each dose's label to the facts to close both."""
     problems: list[str] = []
-    lowered = text.lower()
+    lowered, template = text.lower(), doc.text.lower()
+    parts = re.split(r"\n|[.;](?=\s|$)", lowered)
     for dose in doc.facts["immunisations"]:
-        for key in ("brand", "batch", "site"):
-            if dose[key] and dose[key].lower() not in lowered:
-                problems.append(f"{key} dropped: {dose[key]}")
-    if lost := sorted(set(ORDINAL.findall(doc.text)) - set(ORDINAL.findall(text))):
+        stated = (dose["brand"], f"dose {dose['dose']}", dose["batch"], dose["site"])
+        wanted = [x.lower() for x in stated if x]
+        if not any(all(x in part for x in wanted) for part in parts):
+            problems.append(f"dose changed: {dose['brand']} dose {dose['dose']}")
+    for brand in childdata.brands():
+        if brand.lower() in lowered and brand.lower() not in template:
+            problems.append(f"brand added: {brand}")
+    if Counter(DOSE.findall(template)) != Counter(DOSE.findall(lowered)):
+        problems.append("dose numbers changed")
+    before, after = Counter(ORDINAL.findall(doc.text)), Counter(ORDINAL.findall(text))
+    if lost := sorted(before - after):
         problems.append("centiles dropped: " + ", ".join(lost))
+    if added := sorted(after - before):
+        problems.append("centiles added: " + ", ".join(added))
+    for phrase in ("below the 1st", "above the 99th", "overdue", "outstanding"):
+        if phrase in template and phrase not in lowered:
+            problems.append(f"dropped: {phrase}")
     line = next((x for x in doc.text.splitlines() if x.startswith("Outstanding:")), "")
     for name in dict.fromkeys(OWED.findall(line)):
         if name.lower() not in lowered:

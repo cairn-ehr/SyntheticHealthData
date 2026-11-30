@@ -13,6 +13,7 @@ from synthetichealthdata.cohort.immunisation import (
     due,
     fully_immunised,
     next_due,
+    outstanding,
 )
 from synthetichealthdata.cohort.model import Immunisation
 from synthetichealthdata.cohort.simulate import ZONES
@@ -23,9 +24,23 @@ cfg = childdata.parameters()["immunisation"]
 
 
 def test_the_schedule_is_whole() -> None:
+    known = {"vaccine", "label", "dose", "point", "due_days", "brands", "from", "until", "who",
+             "states", "setting", "oral", "max_days", "register"}  # fmt: skip
     for row in rows:
         assert row["brands"] and sum(row["brands"].values()) == pytest.approx(1.0)
         assert "from" not in row or "until" not in row or row["from"] < row["until"]
+        # A misspelt key or value is not refused when a dose is drawn: it is read as its default,
+        # and a dose for some children becomes a dose for all.
+        assert set(row) <= known, row
+        assert row["dose"] >= 1 and row["due_days"] >= 0
+        assert row.get("who", "indigenous") in ("indigenous", "non_indigenous"), row
+        assert row.get("setting", "school") in ("school", "hospital"), row
+        assert set(row.get("states", ())) <= set(ZONES), row
+        assert set(row.get("register", ())) <= {12, 24, 60}, row
+        assert ("oral" in row) == ("max_days" in row), row
+    flu = childdata.influenza()
+    for season in flu["brands"].values():
+        assert sum(season.values()) == pytest.approx(1.0)
     # For births every ten days from 1995, each (vaccine, dose) is due at most once, and no dose of
     # a series is due without the series' earlier doses (no lone later dose where a program begins).
     for day in (date(1995, 1, 1) + timedelta(days=10 * k) for k in range(32 * 37)):
@@ -272,3 +287,60 @@ def test_the_injections_of_one_visit_alternate_sides() -> None:
             visits += 1
             assert abs(sides[(day, "left")] - sides[(day, "right")]) <= 1
     assert visits > 500
+
+
+def test_a_later_dose_of_a_course_stands_for_an_earlier_one_of_another_vaccine() -> None:
+    # A child given only the 4-year DTPa-IPV. The 18-month DTPa is not outstanding: a later dose of
+    # the DTP course stands for it. The 6-month hexavalent dose is: its hepatitis B and its Hib are
+    # not given by any later dose.
+    birth = date(2021, 3, 1)
+    on = birth + timedelta(days=1500)
+    row = next(r for r in due(birth, False, "NSW", on, rows) if r["vaccine"] == "dtpa_ipv")
+    given = Immunisation(
+        given=row["due"],
+        vaccine="dtpa_ipv",
+        label=row["label"],
+        dose=row["dose"],
+        point=row["point"],
+        brand=next(iter(row["brands"])),
+        setting="practice",
+    )
+    owed = {(r["vaccine"], r["dose"]) for r in outstanding((given,), birth, False, "NSW", on, rows)}
+    assert row["dose"] == 5 and ("dtpa", 4) not in owed
+    assert {("dtpa_hepb_ipv_hib", 3), ("hib", 4), ("mmr", 1)} <= owed
+
+
+def test_influenza_is_given_in_its_ages_and_twice_in_the_first_season_only() -> None:
+    flu = childdata.influenza()
+    youngest, oldest = flu["ages_days"]
+    near, seen, twice = cfg["influenza_with_schedule_days"], 0, 0
+    for birth, _, _, entries in _drawn_children(23, 3000):
+        seasons: dict[str, list[Immunisation]] = {}
+        for i in entries:
+            if i.vaccine == "influenza":
+                seen += 1
+                seasons.setdefault(i.point, []).append(i)
+                # A dose given with a schedule visit may fall that many days after the season.
+                assert youngest <= (i.given - birth).days < oldest + near, (birth, i)
+        for n, doses in enumerate(seasons.values()):
+            assert [i.dose for i in doses] in ([1], [1, 2]), (birth, doses)
+            if len(doses) == 2:
+                twice += 1
+                year = int(doses[0].point.split()[1])
+                limit = flu["two_doses_under_days"][
+                    max(k for k in flu["two_doses_under_days"] if int(k) <= year)
+                ]
+                assert n == 0 and (doses[0].given - birth).days < limit, (birth, doses)
+                assert (doses[1].given - doses[0].given).days >= 28
+    assert seen > 1000 and twice > 100
+
+
+def test_no_dose_is_dated_after_the_day_the_cohort_is_drawn() -> None:
+    # In the influenza season, and at an age when schedule doses are falling due.
+    rng, end, flu = random.Random(31), date(2026, 5, 15), 0
+    for _ in range(2000):
+        birth = end - timedelta(days=rng.randint(0, 1800))
+        entries = draw_immunisations(rng, birth, False, "NSW", birth, end, cfg, rows)[0]
+        assert all(birth <= i.given <= end for i in entries), birth
+        flu += sum(i.point == "influenza 2026" for i in entries)
+    assert flu > 50

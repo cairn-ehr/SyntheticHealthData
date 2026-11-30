@@ -1,6 +1,11 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import os
+import subprocess
+import sys
+from collections import Counter
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -9,10 +14,13 @@ import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.children import child_self
 from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.immunisation import KINDS, due
 from synthetichealthdata.cohort.model import NextOfKin
 from synthetichealthdata.cohort.practice import number_of_practices
 from synthetichealthdata.cohort.simulate import (
+    ZONES,
     CohortSpec,
     _relation,
     child_share,
@@ -67,11 +75,60 @@ def test_a_child_share_outside_nought_to_one_is_refused(capsys: pytest.CaptureFi
     assert child_share(CohortSpec(seed=1, patients=10, child_share=1.0)) == 1.0
 
 
+def test_the_child_share_asked_for_is_the_one_drawn(tmp_path: Path) -> None:
+    from synthetichealthdata.cohort.__main__ import main
+
+    assert main([str(tmp_path), "--patients", "40", "--child-share", "0"]) == 0
+    assert json.loads((tmp_path / "manifest.json").read_text())["children"]["total"] == 0
+
+
+def test_the_file_s_own_share_is_held_to_the_same_range(monkeypatch: pytest.MonkeyPatch) -> None:
+    percent = {"population": {"share": 20.2}}
+    monkeypatch.setattr(childdata, "parameters", lambda: percent)
+    with pytest.raises(ValueError, match="child_share"):
+        child_share(CohortSpec(seed=1, patients=10))
+
+
 def test_the_paediatric_parameters_are_whole() -> None:
     p = childdata.parameters()["population"]
     assert 0.1 < p["share"] < 0.3
     assert sum(p["age_weights"].values()) == pytest.approx(1.0, abs=0.005)
     assert set(p["age_weights"]) == set(p["female_share"]) == {"0-4", "5-9", "10-14", "15-17"}
+    # A misspelt kind would be a child who is never late; a share as a percentage, everyone.
+    cfg = childdata.parameters()
+    imm = cfg["immunisation"]
+    assert set(imm["kinds"]) == set(KINDS) and sum(imm["kinds"].values()) == pytest.approx(1.0)
+    assert set(imm["delay_days"]) == set(KINDS) - {"none"} and set(imm["skip"]) == {"partial"}
+    assert set(imm["elsewhere"]) == set(ZONES)
+    shares = [
+        *p["female_share"].values(),
+        cfg["practice"]["female_nurse_share"],
+        cfg["families"]["mother_named"],
+        *(cfg["growth"][k] for k in ("overweight_share", "faltering", "gaining")),
+        *(
+            imm[k]
+            for k in ("declined_of_none", "birth_dose", "influenza_uptake", "school_recorded")
+        ),
+        *imm["skip"].values(),
+        *imm["elsewhere"].values(),
+        *imm["coverage"].values(),
+        *imm["timeliness"].values(),
+        *cfg["nurse_visits"]["measured"].values(),
+    ]
+    assert all(0 <= share <= 1 for share in shares)
+    assert cfg["practice"]["nurses_per_gp"] > 0
+
+
+def test_children_are_of_the_ages_that_attend() -> None:
+    spec, bands = CohortSpec(seed=4, patients=20000), Counter[str]()
+    for i in range(1, 20001):
+        if is_child(spec, i):
+            age = (spec.as_of - child_self(spec, i)[1]).days / 365.25
+            bands[
+                next(b for b in ("0-4", "5-9", "10-14", "15-17") if age < int(b.split("-")[1]) + 1)
+            ] += 1
+    for band, weight in childdata.parameters()["population"]["age_weights"].items():
+        assert bands[band] / sum(bands.values()) == pytest.approx(weight, abs=0.03), band
 
 
 def test_practices_are_sized_for_their_adults() -> None:
@@ -106,6 +163,41 @@ def test_children_are_under_18_and_adults_are_not(mixed) -> None:  # type: ignor
     spec = CohortSpec(seed=5, patients=1500)
     for i, r in enumerate(mixed, 1):
         assert (r.person.age_on(spec.as_of) < 18) == is_child(spec, i)
+
+
+def test_a_twin_or_a_namesake_is_an_adult_of_an_adult(mixed, by_id) -> None:  # type: ignore[no-untyped-def]
+    spec, seen = CohortSpec(seed=5, patients=1500), 0
+    for r in mixed:
+        if r.person.relation in ("twin", "same_name"):
+            seen += 1
+            assert r.person.age_on(spec.as_of) >= 18
+            assert by_id[r.person.relative_of].person.age_on(spec.as_of) >= 18
+    assert seen
+
+
+def test_a_child_s_doses_are_those_of_their_own_state_and_status(mixed) -> None:  # type: ignore[no-untyped-def]
+    spec, rows = CohortSpec(seed=5, patients=1500), childdata.schedule()
+    own_program = by_state = 0
+    for r in mixed:
+        p = r.person
+        indigenous = p.indigenous_status in ("1", "2", "3")
+        own = {
+            (x["vaccine"], x["dose"], x["point"]): x
+            for x in due(p.birth_date, indigenous, p.state, spec.as_of, rows)
+        }
+        other = {
+            (x["vaccine"], x["dose"], x["point"])
+            for state in ZONES
+            for x in due(p.birth_date, not indigenous, state, spec.as_of, rows)
+        }
+        for i in r.immunisations:
+            if i.vaccine != "influenza":
+                row = own[(i.vaccine, i.dose, i.point)]
+                own_program += row.get("who") == "indigenous"
+                by_state += "states" in row and (i.vaccine, i.dose, i.point) not in other
+    # Doses of the program for Aboriginal and Torres Strait Islander children, and doses no
+    # child of the other status is due in any state: they reached the children they are for.
+    assert own_program and by_state
 
 
 def test_a_linked_child_lives_with_a_parent_of_a_fitting_age(mixed, by_id) -> None:  # type: ignore[no-untyped-def]
@@ -210,6 +302,14 @@ def test_the_adults_of_a_mixed_cohort_are_drawn_as_adults_alone_would_be(mixed) 
             alone.medications,
             alone.allergies,
         )
+        # This cohort comes from one practice with or without its children: nothing else moves.
+        assert (r.episodes, r.observations, r.encounters, r.documents, r.admissions) == (
+            alone.episodes,
+            alone.observations,
+            alone.encounters,
+            alone.documents,
+            alone.admissions,
+        )
         assert replace(r.person, **home) == replace(alone.person, **home)
         compared += 1
     assert compared > 1000
@@ -221,3 +321,38 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert all(not r.registrations for r in records if r.person.age_on(spec.as_of) < 18)
     manifest = write_cohort(records, spec, tmp_path, letters_hl7=True, hl7_profile="strict")
     assert manifest["children"]["total"] > 0
+    # No message is about a child: none has a result or a letter yet.
+    messages = (tmp_path / "feed.hl7").read_text() + (tmp_path / "letters.hl7").read_text()
+    adults = [r.person.id for r in records if r.person.age_on(spec.as_of) >= 18]
+    assert any(i in messages for i in adults)
+    assert not any(r.person.id in messages for r in records if r.person.age_on(spec.as_of) < 18)
+
+
+def test_a_parent_has_a_given_name_whatever_the_noise() -> None:
+    # Identity noise gives some adults one name only; a child is not drawn into their household.
+    records = draw_cohort(CohortSpec(seed=5, patients=3000, identity_noise=1.0))
+    people = {r.person.id: r.person for r in records}
+    assert any(not p.given for p in people.values())
+    parents = [people[p.relative_of] for p in people.values() if p.relation == "child"]
+    assert parents and all(p.given and p.death_date is None for p in parents)
+
+
+def test_the_cohort_does_not_depend_on_the_order_of_a_hash(tmp_path: Path) -> None:
+    digests = []
+    for seed in ("1", "2"):
+        out = tmp_path / seed
+        subprocess.run(
+            [sys.executable, "-m", "synthetichealthdata.cohort", str(out), "--patients", "150",
+             "--seed", "5", "--identity-noise", "1"],
+            check=True,
+            capture_output=True,
+            env={**os.environ, "PYTHONHASHSEED": seed},
+        )  # fmt: skip
+        digests.append(
+            (
+                json.loads((out / "manifest.json").read_text())["content_digest"],
+                (out / "documents.jsonl").read_bytes(),
+                (out / "context.jsonl").read_bytes(),
+            )
+        )
+    assert digests[0] == digests[1]

@@ -31,6 +31,13 @@ def influenza() -> dict[str, Any]:
     return dict(_immunisation_file()["influenza"])
 
 
+@cache
+def brands() -> frozenset[str]:
+    """Every brand the schedule or the influenza program names."""
+    tables = [r["brands"] for r in schedule()] + list(influenza()["brands"].values())
+    return frozenset(brand for table in tables for brand in table)
+
+
 Row = tuple[float, float, float, float]
 
 

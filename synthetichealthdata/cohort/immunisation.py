@@ -3,12 +3,13 @@
 The schedule is the dated table of immunisation.toml (`childdata.schedule()`): a row applies to
 doses due in [from, until). A child is one kind for life: on time, late, partial (some doses never
 given) or none. The doses of one schedule point are given together, on a working day after a
-log-normal delay; a school dose within the school year it is due, whatever the child's lateness,
-and never in the summer holidays. A course keeps its first brand where the schedule allows it.
-Influenza is drawn in its season and given at a schedule visit within four weeks of that day if
-there is one. A practice dose given within the history carries a batch and a site; one given
-before it is a register entry with less detail. The knobs are [immunisation] in children.toml;
-the research is in "research_notes/Children, November 2026/immunisation.md".
+log-normal delay; a school dose within `school_spread_days` of the day it is due, whatever the
+child's lateness, and one falling in the summer holidays in the first term after them. A course
+keeps its first brand where the schedule allows it. Influenza is drawn in its season and given at a
+schedule visit within four weeks of that day if there is one. A practice dose given within the
+history carries a batch and a site; one given before it is a register entry with less detail. The
+knobs are [immunisation] in children.toml; the research is in
+"research_notes/Children, November 2026/immunisation.md".
 
 Every random number a dose needs is drawn whether or not it is used, so that the history's start
 changes the detail of the entries only, never which doses there are or when.
@@ -79,6 +80,14 @@ def _in_term(day: date) -> date:
     return working_day(working_day(date(start.year + 1, 2, 1)) + (day - start))
 
 
+def _lapsed(r: dict[str, Any], age_days: int, given: set[tuple[str, int]]) -> bool:
+    """An oral rotavirus dose (a row with `max_days`) is not given past its age limit, and its
+    course is not continued once a dose is missed."""
+    return "max_days" in r and (
+        age_days > r["max_days"] or any((r["vaccine"], d) not in given for d in range(1, r["dose"]))
+    )
+
+
 def _in_force(table: dict[str, Any], year: int) -> Any:
     """The entry of `table` (keyed by season year as text) in force in `year`."""
     return table[max(k for k in table if int(k) <= year)]
@@ -98,7 +107,7 @@ def draw_immunisations(
     kind = _pick(rng.random(), cfg["kinds"])
     declined = rng.random() < cfg["declined_of_none"]
     elsewhere = rng.random() < cfg["elsewhere"][state]
-    median, sigma = cfg["delay_days"].get(kind, (0, 0))
+    median, sigma = (0, 0) if kind == "none" else cfg["delay_days"][kind]
     # A late child is late throughout: one lateness for life, a little more at each point.
     lateness = math.exp(sigma * rng.gauss(0, 1))
     practice = "other_provider" if elsewhere else "practice"
@@ -130,13 +139,13 @@ def draw_immunisations(
     visits: dict[tuple[str, date], date] = {}
     last: dict[bool, date] = {}  # the last visit, at school and elsewhere
     given_doses: set[tuple[str, int]] = set()
-    chosen: dict[str, str] = {}  # the brand each vaccine's course began with
+    chosen: dict[str, str] = {}  # the brand of each vaccine's latest dose
     for r in due(birth, indigenous, state, end, rows):
         group = (r["point"], r["due"])
         if group not in visits:
             z, school = rng.gauss(0, 1), r.get("setting") == "school"
             if school:
-                # At school in the school year it is due, whatever the child's lateness.
+                # At school soon after it is due, whatever the child's lateness.
                 spread = cfg["school_spread_days"] * (1 + math.erf(z / math.sqrt(2))) / 2
                 visit = working_day(r["due"] + timedelta(days=round(spread)))
             elif r.get("setting") == "hospital":
@@ -161,12 +170,8 @@ def draw_immunisations(
             wanted = not (kind == "partial" and given_u < cfg["skip"]["partial"])
         if setting == "school":
             wanted = wanted and recorded_u < cfg["school_recorded"]
-        if (given - birth).days > r.get("max_days", math.inf):
+        if _lapsed(r, (given - birth).days, given_doses):
             wanted = False
-        if "max_days" in r and any(
-            (r["vaccine"], d) not in given_doses for d in range(1, r["dose"])
-        ):
-            wanted = False  # an oral rotavirus course is not continued once a dose is missed
         if kind == "none" or not wanted or given > end:
             continue
         # A course keeps the brand it began with where the row offers it.
@@ -270,6 +275,23 @@ def _series(vaccine: str) -> str:
     )
 
 
+_COURSES = {
+    "dtpa_hepb_ipv_hib": ("dtp", "hepb", "ipv", "hib"),
+    "dtpa_ipv": ("dtp", "ipv"),
+    "dtpa": ("dtp",),
+    "hib_hepb": ("hib", "hepb"),
+    "hib": ("hib",),
+}
+
+
+def _courses(vaccine: str) -> tuple[str, ...]:
+    """The courses a dose counts in. A combined vaccine's dose is one of each of its antigens,
+    numbered along courses that run across vaccines: the 18-month DTPa is dose 4 after the
+    hexavalent vaccine's three. The hospital's birth dose of hepatitis B and the Hib and
+    meningococcal C vaccine (dose 1 of its own) are numbered apart and stay so."""
+    return _COURSES.get(vaccine, (_series(vaccine),))
+
+
 def _years_on(day: date, years: int) -> date:
     try:
         return day.replace(year=day.year + years)
@@ -303,23 +325,20 @@ def outstanding(
 ) -> list[dict[str, Any]]:
     """The schedule rows due by `on` whose dose is not among `entries` and that the practice would
     still give: not the hospital's birth dose or a school dose, nor a rotavirus dose past its age
-    limit or after a missed earlier dose of its course, nor a dose of a series of which a later
-    dose is given (the register's rule, quoted in `fully_immunised`)."""
+    limit or after a missed earlier dose of its course, nor a dose each of whose courses has the
+    same or a later dose given (the register's rule, quoted in `fully_immunised`, by antigen). So
+    the 18-month DTPa is not outstanding once the 4-year DTPa and polio dose is given, but a
+    missed hexavalent dose is, for its hepatitis B, until that too has a later dose."""
     given = {(i.vaccine, i.dose) for i in entries}
     latest: dict[str, int] = {}
     for i in entries:
-        latest[_series(i.vaccine)] = max(latest.get(_series(i.vaccine), 0), i.dose)
+        for course in _courses(i.vaccine):
+            latest[course] = max(latest.get(course, 0), i.dose)
     return [
         r
         for r in due(birth, indigenous, state, on, rows)
         if r.get("setting", "practice") == "practice"
         and (r["vaccine"], r["dose"]) not in given
-        and latest.get(_series(r["vaccine"]), 0) < r["dose"]
-        and not (
-            "max_days" in r
-            and (
-                (on - birth).days > r["max_days"]
-                or any((r["vaccine"], d) not in given for d in range(1, r["dose"]))
-            )
-        )
+        and any(latest.get(course, 0) < r["dose"] for course in _courses(r["vaccine"]))
+        and not _lapsed(r, (on - birth).days, given)
     ]

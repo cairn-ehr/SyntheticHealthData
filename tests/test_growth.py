@@ -159,3 +159,9 @@ def test_after_the_blend_a_child_is_where_their_z_score_puts_them_on_the_cdc_cha
             m = measure(g, "male", months, rng, cfg)
             assert m["weight"] == round(value_at("weight", "male", months, g.z_weight), 1)
             assert m["height"] == round(value_at("height", "male", months, g.z_height), 1)
+
+
+def test_no_chart_has_a_month_missing() -> None:
+    # A value between two rows is interpolated, so a missing row would pass for a measurement.
+    for key, rows in childdata.growth_table().items():
+        assert all(b[0] - a[0] <= 1 for a, b in pairwise(rows)), key

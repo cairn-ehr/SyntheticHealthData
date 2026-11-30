@@ -430,3 +430,33 @@ def test_the_gp_view_lists_no_nurse(written_mixed) -> None:  # type: ignore[no-u
         "SELECT 1 FROM gp g JOIN clinician c ON c.id = g.clinician_id "
         "WHERE c.role = 'practice_nurse'"
     ).fetchall()
+
+
+def test_the_database_refuses_what_a_nurse_or_a_dose_cannot_be(
+    written_mixed, tmp_path: Path
+) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written_mixed
+    copy = tmp_path / "cohort.sqlite"
+    copy.write_bytes((out / "cohort.sqlite").read_bytes())
+    db = sqlite3.connect(copy)
+    for change in (
+        "UPDATE clinician SET provider_number = '2426621B' WHERE role = 'practice_nurse'",
+        "UPDATE clinician SET provider_number = '' WHERE role = 'doctor'",
+        "UPDATE immunisation SET dose = 0",
+        "UPDATE immunisation SET batch = 'AB1234' WHERE batch IS NULL",
+        "UPDATE immunisation SET encounter_id = NULL WHERE encounter_id IS NOT NULL",
+        "UPDATE immunisation SET batch = NULL WHERE site IS NOT NULL",
+        "INSERT INTO immunisation SELECT patient_id, n + 1000, given, vaccine, label, dose, point, "
+        "brand, setting, batch, site, given_by_id, encounter_id FROM immunisation",
+    ):
+        with pytest.raises(sqlite3.IntegrityError):
+            db.execute(change)
+
+
+def test_every_table_but_the_manifest_is_in_the_digest(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    from synthetichealthdata.cohort.database import KEYS
+
+    tables = {r[0] for r in _open(written_mixed[0]).execute(
+        "SELECT name FROM sqlite_master WHERE type = 'table'"
+    )}  # fmt: skip
+    assert set(KEYS) == tables - {"manifest"}

@@ -27,7 +27,12 @@ from synthetichealthdata.cohort.model import (
 )
 
 MONTH_DAYS = 30.4375
-_KINDS = {"weight": "weight", "height": "height", "head": "head_circumference"}
+_KINDS = {
+    "weight": ("weight", "kg"),
+    "height": ("height", "cm"),
+    "head": ("head_circumference", "cm"),
+}
+"""A measurement's observation kind and unit."""
 
 
 def _plural(n: int, unit: str) -> str:
@@ -106,19 +111,16 @@ def _measurements(
     length = "Length" if months < 24 else "Height"
     words: list[str] = []
     facts: dict[str, float] = {}
-    for key, chart, name, unit in (
-        ("weight", "weight", "Weight", "kg"),
-        ("height", "height", length, "cm"),
-        ("head", "head", "Head circumference", "cm"),
-    ):
+    for key, name in (("weight", "Weight"), ("height", length), ("head", "Head circumference")):
         if key in sizes:
-            c = centile(z_of(chart, sex, months, sizes[key]))
+            kind, unit = _KINDS[key]
+            c = centile(z_of(key, sex, months, sizes[key]))
             # As `measure` rounds it: a weight to 2 decimals under 24 months, the rest to 1.
             places = 2 if key == "weight" and months < 24 else 1
             text = f"{sizes[key]:.{places}f}"
             words.append(f"{name} {text} {unit} ({centile_in_words(c)} centile)")
-            facts[f"{_KINDS[key]}_{'kg' if unit == 'kg' else 'cm'}"] = sizes[key]
-            facts[f"{_KINDS[key]}_centile"] = round(c, 1)
+            facts[f"{kind}_{unit}"] = sizes[key]
+            facts[f"{kind}_centile"] = round(c, 1)
     if months >= 24:
         bmi = round(sizes["weight"] / (sizes["height"] / 100) ** 2, 1)
         c = centile(z_of("bmi", sex, months, bmi))
@@ -164,7 +166,8 @@ def immunisation_visits(
         following = next_due(before, person.birth_date, indigenous, person.state, day, rows)
         missing = outstanding(before, person.birth_date, indigenous, person.state, day, rows)
         words, facts = _measurements(sizes, person.sex, months) if measured else ([], {})
-        lines = [f"Immunisation, age {age_in_words(person.birth_date, day)}.", "Given:"]
+        age = age_in_words(person.birth_date, day)
+        lines = [f"Immunisation, age {age}.", "Given:"]
         lines += [f" - {_vaccine_line(i)}" for i in doses]
         if words:
             lines.append(". ".join(words) + ".")
@@ -183,7 +186,7 @@ def immunisation_visits(
                 title="Immunisation",
                 text="\n".join(lines),
                 facts={
-                    "age": age_in_words(person.birth_date, day),
+                    "age": age,
                     "immunisations": [
                         {
                             "vaccine": i.vaccine,
@@ -214,10 +217,8 @@ def immunisation_visits(
         )
         if measured:
             for key, value in sizes.items():
-                observations.append(
-                    Observation(when, _KINDS[key], value, "kg" if key == "weight" else "cm",
-                                None, visit_id, note_id)
-                )  # fmt: skip
+                kind, unit = _KINDS[key]
+                observations.append(Observation(when, kind, value, unit, None, visit_id, note_id))
         given.update({(i.given, i.vaccine, i.dose): (nurse, visit_id) for i in doses})
     immunisations = tuple(
         replace(i, given_by=given[k][0], encounter_id=given[k][1])

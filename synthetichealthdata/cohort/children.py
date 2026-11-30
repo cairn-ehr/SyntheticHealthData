@@ -12,9 +12,10 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.growth import draw_growth
-from synthetichealthdata.cohort.immunisation import draw_immunisations
+from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
 from synthetichealthdata.cohort.nurse_visits import immunisation_visits
+from synthetichealthdata.cohort.practice import Locality
 from synthetichealthdata.cohort.simulate import (
     STREET_KINDS,
     STREETS,
@@ -32,13 +33,6 @@ from synthetichealthdata.cohort.simulate import (
 )
 
 
-def _years_before(day: date, years: int) -> date:
-    try:
-        return day.replace(year=day.year - years)
-    except ValueError:  # 29 February in a year that has none
-        return day.replace(year=day.year - years, day=28)
-
-
 def child_self(spec: CohortSpec, index: int) -> tuple[str, date]:
     """(sex, date of birth) of child `index`: an age band and a sex as children attend a GP
     ([population] in children.toml), and a birth on any day before `spec.as_of` that makes the
@@ -48,8 +42,8 @@ def child_self(spec: CohortSpec, index: int) -> tuple[str, date]:
     band = weighted(rng, cfg["age_weights"])
     sex = "female" if rng.random() < cfg["female_share"][band] else "male"
     low, high = (int(x) for x in band.split("-"))
-    first = _years_before(spec.as_of, high + 1) + timedelta(days=1)
-    last = _years_before(spec.as_of, low) - timedelta(days=1)
+    first = _years_on(spec.as_of, -(high + 1)) + timedelta(days=1)
+    last = _years_on(spec.as_of, -low) - timedelta(days=1)
     return sex, first + timedelta(days=rng.randint(0, (last - first).days))
 
 
@@ -94,7 +88,7 @@ def parent_of(spec: CohortSpec, index: int) -> int | None:
 
 @cache
 def _children_of(spec: CohortSpec) -> dict[int, list[int]]:
-    """Each parent's children, by patient number, eldest in the cohort first."""
+    """Each parent's children, by patient number, lowest first."""
     out: dict[int, list[int]] = {}
     for child, parent in _families(spec).items():
         if parent is not None:
@@ -114,9 +108,8 @@ def _medicare(spec: CohortSpec, index: int, parent: int, card: str) -> str:
     return card[:10] + str(free[_children_of(spec)[parent].index(index)])
 
 
-def _person(spec: CohortSpec, index: int, parent: int | None) -> Person:
+def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) -> Person:
     sex, birth = child_self(spec, index)
-    home = _enrol(spec, index, household=parent)[3]
     identity = parameters()["identity"]
     families = childdata.parameters()["families"]
     rng = stream(spec.seed, "child", index, "person")
@@ -169,8 +162,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     growth, their immunisations since birth, and the nurse's visits at which the practice gave
     them during the history."""
     parent = parent_of(spec, index)
-    practice, gp, laboratory, _ = _enrol(spec, index, household=parent)
-    person = _person(spec, index, parent)
+    practice, gp, laboratory, home = _enrol(spec, index, household=parent)
+    person = _person(spec, index, parent, home)
     cfg, rows = childdata.parameters(), childdata.schedule()
     growth = draw_growth(stream(spec.seed, "child", index, "growth"), cfg["growth"])
     history = timedelta(days=round(spec.history_years * 365.25))
