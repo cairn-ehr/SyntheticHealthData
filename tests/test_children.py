@@ -3,11 +3,13 @@ from __future__ import annotations
 import hashlib
 from dataclasses import replace
 from datetime import date
+from pathlib import Path
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import NextOfKin
 from synthetichealthdata.cohort.practice import number_of_practices
 from synthetichealthdata.cohort.simulate import (
@@ -166,3 +168,11 @@ def test_the_adults_of_a_mixed_cohort_are_drawn_as_adults_alone_would_be(mixed) 
                 alone.sex,
                 alone.given,
             )
+
+
+def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
+    spec = CohortSpec(seed=6, patients=200, identity_noise=1.0)
+    records = draw_cohort(spec)
+    assert all(not r.registrations for r in records if r.person.age_on(spec.as_of) < 18)
+    manifest = write_cohort(records, spec, tmp_path, letters_hl7=True, hl7_profile="strict")
+    assert manifest["children"]["total"] > 0

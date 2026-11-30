@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +23,15 @@ def written(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, list[Any]]:
     return out, records
 
 
+@pytest.fixture(scope="module")
+def written_mixed(tmp_path_factory: pytest.TempPathFactory) -> tuple[Path, list[Any]]:
+    out = tmp_path_factory.mktemp("mixed")
+    spec = CohortSpec(seed=5, patients=300)
+    records = draw_cohort(spec)
+    write_cohort(records, spec, out, letters_hl7=True)
+    return out, records
+
+
 def _open(out: Path) -> sqlite3.Connection:
     db = sqlite3.connect(f"file:{out / 'cohort.sqlite'}?mode=ro", uri=True)
     db.row_factory = sqlite3.Row
@@ -39,7 +49,7 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     assert {
         k: json.loads(v) if k in ("spec", "documents", "imaging_findings", "files",
                                   "parameters", "medicines", "cautions", "notices",
-                                      "registrations") else v
+                                      "registrations", "children") else v
         for k, v in row.items()
     } == manifest  # fmt: skip
     mem = sqlite3.connect(":memory:")
@@ -51,7 +61,7 @@ def test_the_file_says_it_is_synthetic(written) -> None:  # type: ignore[no-unty
     with pytest.raises(sqlite3.IntegrityError):
         mem.execute(
             "INSERT INTO manifest VALUES (1, 2, 1, 'g', 'real', '{}', 'compatible', 0, 0, 0, 0, "
-            "0, 0, '{}', 0, 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
+            "0, 0, '{}', 0, '{}', 0, 0, '{}', 0, '{}', '{}', '', '{}', '{}', '[]', '[]', '')"
         )
     assert not list(out.glob("*.partial"))
 
@@ -86,6 +96,13 @@ def test_letters_hl7_is_written_only_when_asked(tmp_path: Path) -> None:
     assert (tmp_path / "letters.hl7").is_file()
     manifest = write_cohort(records, spec, tmp_path)
     assert not (tmp_path / "letters.hl7").exists() and "letters.hl7" not in manifest["files"]
+
+
+def _titled(db: sqlite3.Connection, clinician_id: int) -> str:
+    given, family, role = db.execute(
+        "SELECT given, family, role FROM clinician WHERE id = ?", (clinician_id,)
+    ).fetchone()
+    return f"{given} {family}, RN" if role == "practice_nurse" else f"Dr {given} {family}"
 
 
 def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
@@ -194,11 +211,7 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             {
                 "id": v["id"],
                 "occurred": v["occurred"],
-                "clinician": "Dr {} {}".format(
-                    *db.execute(
-                        "SELECT given, family FROM clinician WHERE id = ?", (v["clinician_id"],)
-                    ).fetchone()
-                ),
+                "clinician": _titled(db, v["clinician_id"]),
                 "mode": v["mode"],
                 "reason": v["reason"],
                 "document_id": v["document_id"],
@@ -219,6 +232,28 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
         ],
         "heart_failure_type": p["heart_failure_type"],
         "ckd_stage_at_start": p["ckd_stage_at_start"],
+        "immunisation_status": p["immunisation_status"],
+        "immunisations": [
+            {
+                **{
+                    k: i[k]
+                    for k in (
+                        "given",
+                        "vaccine",
+                        "label",
+                        "dose",
+                        "point",
+                        "brand",
+                        "setting",
+                        "batch",
+                        "site",
+                    )
+                },
+                "given_by": _titled(db, i["given_by_id"]) if i["given_by_id"] else None,
+                "encounter_id": i["encounter_id"],
+            }
+            for i in q("SELECT * FROM immunisation WHERE patient_id = ? ORDER BY n")
+        ],
         "collections": [
             {
                 "id": c["id"],
@@ -237,14 +272,17 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
     }
 
 
-def test_the_text_files_are_what_the_database_gives(written) -> None:  # type: ignore[no-untyped-def]
-    out, _ = written
+@pytest.mark.parametrize("fixture", ["written", "written_mixed"])
+def test_the_text_files_are_what_the_database_gives(fixture, request) -> None:  # type: ignore[no-untyped-def]
+    out, _ = request.getfixturevalue(fixture)
     db = _open(out)
     lines = [json.loads(line) for line in (out / "context.jsonl").read_text().splitlines()]
     assert [_context(db, c["patient"]["id"]) for c in lines] == lines
     documents = [json.loads(line) for line in (out / "documents.jsonl").read_text().splitlines()]
     rows = db.execute(
-        "SELECT d.*, a.given || ' ' || a.family || ', ' || a.practice AS a, "
+        "SELECT d.*, a.given || ' ' || a.family || "
+        "CASE a.role WHEN 'practice_nurse' THEN ', RN, ' ELSE ', ' END || a.practice AS a, "
+        "a.role AS role, "
         "r.given || ' ' || r.family AS r FROM document d JOIN clinician a ON a.id = d.author_id "
         "LEFT JOIN clinician r ON r.id = d.recipient_id"
     )
@@ -257,7 +295,7 @@ def test_the_text_files_are_what_the_database_gives(written) -> None:  # type: i
             "kind": d["kind"],
             "specialty": d["specialty"],
             "written": d["written"],
-            "author": "Dr " + d["a"],
+            "author": d["a"] if d["role"] == "practice_nurse" else "Dr " + d["a"],
             "recipient": "Dr " + d["r"] if d["r"] else None,
             "title": d["title"],
             "text": d["text"],
@@ -297,12 +335,98 @@ def _digest(out: Path) -> str:
     return str(json.loads((out / "manifest.json").read_text())["content_digest"])
 
 
-def test_same_seed_same_digest(written, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
-    out, _ = written
+@pytest.mark.parametrize("fixture", ["written", "written_mixed"])
+def test_same_seed_same_digest(fixture, request, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    out, _ = request.getfixturevalue(fixture)
     stored = _digest(out)
     assert content_digest(_open(out)) == stored
-    write_cohort(draw_cohort(SPEC), SPEC, tmp_path / "again")
+    spec = SPEC if fixture == "written" else CohortSpec(seed=5, patients=300)
+    write_cohort(draw_cohort(spec), spec, tmp_path / "again")
     assert _digest(tmp_path / "again") == stored
     other = CohortSpec(seed=4, patients=40, child_share=0.0)
     write_cohort(draw_cohort(other), other, tmp_path / "other")
     assert _digest(tmp_path / "other") != stored
+
+
+def test_format_7_holds_children_their_nurse_and_their_immunisations(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    out, records = written_mixed
+    db = _open(out)
+    assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+    given = sum(len(r.immunisations) for r in records)
+    assert db.execute("SELECT count(*) FROM immunisation").fetchone()[0] == given > 0
+    child_id = next(r.person.id for r in records if len(r.immunisations) > 1)
+    newest_first = [
+        row[0]
+        for row in db.execute(
+            "SELECT given FROM immunisation_history WHERE patient_id = ?", (child_id,)
+        )
+    ]
+    assert newest_first == sorted(newest_first, reverse=True) and len(newest_first) > 1
+    assert (
+        db.execute("SELECT count(*) FROM clinician WHERE role = 'practice_nurse'").fetchone()[0] > 0
+    )
+    assert db.execute("SELECT count(*) FROM patient WHERE relation = 'child'").fetchone()[0] > 0
+    assert (
+        db.execute("SELECT count(*) FROM observation WHERE kind = 'head_circumference'").fetchone()[
+            0
+        ]
+        > 0
+    )
+    assert {r[0] for r in db.execute("SELECT DISTINCT immunisation_status FROM patient")} >= {
+        "recorded",
+        "not_applicable",
+    }
+    manifest = json.loads((out / "manifest.json").read_text())
+    assert manifest["children"]["total"] == sum(
+        r.person.age_on(date(2026, 11, 1)) < 18 for r in records
+    )
+    assert 0 < manifest["children"]["with_parent_in_cohort"] <= manifest["children"]["total"]
+    assert manifest["immunisations"] == given
+    assert manifest["relatives"] == sum(r.person.relation in ("twin", "same_name") for r in records)
+
+
+def test_a_nurses_note_names_her_and_her_practice(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written_mixed
+    db = _open(out)
+    nurse_notes = [
+        d
+        for d in map(json.loads, (out / "documents.jsonl").read_text().splitlines())
+        if "-IMM-" in d["id"]
+    ]
+    assert nurse_notes
+    for d in nurse_notes:
+        name, practice = d["author"].split(", RN, ")
+        assert name and practice
+        row = db.execute(
+            "SELECT c.role, c.provider_number, c.practice FROM document d "
+            "JOIN clinician c ON c.id = d.author_id WHERE d.id = ?",
+            (d["id"],),
+        ).fetchone()
+        assert (row["role"], row["provider_number"], row["practice"]) == (
+            "practice_nurse",
+            "",
+            practice,
+        )
+
+
+def test_an_immunisation_visit_is_that_childs_on_that_day(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written_mixed
+    db = _open(out)
+    linked = db.execute(
+        "SELECT i.patient_id, i.given, e.patient_id AS ep, substr(e.occurred, 1, 10) AS day "
+        "FROM immunisation i JOIN encounter e ON e.id = i.encounter_id"
+    ).fetchall()
+    assert linked
+    assert db.execute(
+        "SELECT count(*) FROM immunisation WHERE encounter_id IS NOT NULL"
+    ).fetchone()[0] == len(linked)
+    assert all(r["patient_id"] == r["ep"] and r["given"] == r["day"] for r in linked)
+
+
+def test_the_gp_view_lists_no_nurse(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    out, _ = written_mixed
+    db = _open(out)
+    assert not db.execute(
+        "SELECT 1 FROM gp g JOIN clinician c ON c.id = g.clinician_id "
+        "WHERE c.role = 'practice_nurse'"
+    ).fetchall()

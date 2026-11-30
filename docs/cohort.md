@@ -97,7 +97,10 @@ see Checked against ReportTriage.
 Each line records what the health record knows about a patient, in addition to the results:
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
 - medicines, with concept keys, drugref moieties and PBS items;
-- the reason for each collection.
+- the reason for each collection;
+- `immunisation_status` (`recorded`, `none_recorded`, `declined`, or `not_applicable` for an adult) and
+  `immunisations`, oldest first: `given`, `vaccine`, `label`, `dose`, `point`, `brand`, `setting`,
+  `batch`, `site`, `given_by` (the nurse's titled name, or null) and `encounter_id`; empty for an adult.
 
 **Coding.** Every condition has an ICD-11 Foundation entity and every single-substance
 medicine a drugref moiety (`coding`, with `system` and `code`). A chosen share of rows is
@@ -196,7 +199,10 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `6`. Format 6 added a document's
+- `PRAGMA user_version` is the database format, now `7`. Format 7 added children: the `immunisation` table and
+  `immunisation_history` view, a patient's `immunisation_status` and the relation `child`, a clinician's
+  `role` (a practice nurse has no provider number), the observation kinds `height` and
+  `head_circumference`, and the manifest's `children` and `immunisations`. Format 6 added a document's
   `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
   counts in the manifest's `registrations`), and allowed an empty `given` for a person with
   one name. Format 5 added a patient's
@@ -222,8 +228,8 @@ codes only. There are no priority bands.
 |---|---|---|
 | `manifest` | the cohort | `database_format`, then every key of `manifest.json` under the same name (nested values as JSON), including `content_digest` |
 | `organisation` | a practice, laboratory, clinic or hospital | `name`, `hpio` (derived from the name, so always the same for it) |
-| `clinician` | a GP, specialist or reporting doctor | `id`, `family`, `given`, `provider_number`, `hpii`, `practice` (an organisation's name). Provider numbers are random and may repeat, so a clinician is identified by `id` |
-| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin` or `same_name`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
+| `clinician` | a GP, specialist, reporting doctor or practice nurse | `id`, `family`, `given`, `provider_number` (empty for a nurse), `hpii`, `practice` (an organisation's name), `role` (`doctor` or `practice_nurse`). Provider numbers are random and may repeat, so a clinician is identified by `id` |
+| `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin`, `same_name` or `child`; a child whose parent is not in the cohort has none), `immunisation_status` (`recorded`, `none_recorded`, `declined` or `not_applicable`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate`, `unidentified`, `imaging`, `clinic` or `hospital`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given` (empty for a person held under one name), `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
 | `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
@@ -234,8 +240,9 @@ codes only. There are no priority bands.
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
-| `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`), `document_id` (the note written at it) |
-| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `encounter` | a visit to the GP or a telehealth consultation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`), `document_id` (the note written at it) |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `height` and `head_circumference`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice) |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
 
@@ -256,7 +263,8 @@ to test that a reader got the meaning out of the message.
   narrative pathology reports: `document_id`,
   `patient_id`, `title`, `written`, `key`, `finding`, `actionable` (1 or 0), `placement`
   (`conclusion` or `findings_only`), and `details` (the whole fact as JSON).
-- `gp`: the GPs, with provider numbers and their number of patients.
+- `immunisation_history`: every dose, newest first within each patient, as a reader shows them.
+- `gp`: the GPs, with provider numbers and their number of patients (a nurse is no one's usual GP, so none is listed).
 
 ```sql
 SELECT drug FROM collection_medication WHERE collection_id = 'SHD000002-001';

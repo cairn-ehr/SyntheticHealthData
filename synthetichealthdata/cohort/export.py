@@ -175,6 +175,23 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
         ],
         "heart_failure_type": heart_failure_type(record),
         "ckd_stage_at_start": record.ckd_stage,
+        "immunisation_status": record.immunisation_status,
+        "immunisations": [
+            {
+                "given": i.given.isoformat(),
+                "vaccine": i.vaccine,
+                "label": i.label,
+                "dose": i.dose,
+                "point": i.point,
+                "brand": i.brand,
+                "setting": i.setting,
+                "batch": i.batch,
+                "site": i.site,
+                "given_by": i.given_by.titled if i.given_by else None,
+                "encounter_id": i.encounter_id,
+            }
+            for i in record.immunisations
+        ],
         "collections": [
             {
                 "id": e.id,
@@ -301,7 +318,15 @@ def write_cohort(
             kind: sum(1 for r in records for x in r.registrations if x.kind == kind)
             for kind in KINDS
         },
-        "relatives": sum(1 for r in records if r.person.relative_of),
+        "relatives": sum(1 for r in records if r.person.relation in ("twin", "same_name")),
+        "children": {
+            # A child whose parent is not in the cohort has no `relation`: age tells them apart.
+            "total": sum(1 for r in records if r.person.age_on(spec.as_of) < 18),
+            "with_parent_in_cohort": sum(
+                1 for r in records if r.person.relation == "child" and r.person.relative_of
+            ),
+        },
+        "immunisations": sum(len(r.immunisations) for r in records),
         "encounters": sum(len(r.encounters) for r in records),
         "collections": sum(len(r.episodes) for r in records),
         "reports": sum(len(e.panels) for r in records for e in r.episodes),
