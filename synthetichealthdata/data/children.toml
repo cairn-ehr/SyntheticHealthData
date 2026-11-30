@@ -164,3 +164,13 @@ at_60_months = 0.925
 [immunisation.timeliness]
 dtp_dose_2 = 0.797
 mmr_dose_1 = 0.648
+
+# The practice nurse's immunisation visits. The research is in
+# "research_notes/Children, November 2026/nurse_visits.md".
+[nurse_visits]
+# Chance that a child is weighed and measured at an immunisation visit, under 24 months of age
+# (infant) and from 24 months (child). Not found for general practice: a judgement. Infant: 85.2% of
+# child and family health nurses regularly measured infants' length and weight (Laws et al. 2015,
+# cited in a scoping review, PMC11607852, read as a search summary). Child: fewer, as infants grow
+# older (Kosowan et al. 2020, the same review); no figure, half is a judgement.
+measured = { infant = 0.85, child = 0.5 }

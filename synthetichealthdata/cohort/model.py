@@ -279,7 +279,7 @@ class Episode:
 
 @dataclass(frozen=True)
 class Encounter:
-    """A visit to the GP, or a consultation by telehealth."""
+    """A visit to the GP or the practice nurse, or a consultation by telehealth."""
 
     id: str
     when: datetime
@@ -287,7 +287,7 @@ class Encounter:
     mode: str
     """in_person or telehealth."""
     reason: str
-    """pathology request, results review or consultation."""
+    """pathology request, results review, consultation or immunisation."""
     document_id: str | None = None
     """The progress note written at it, if one was."""
 
@@ -299,8 +299,9 @@ class Observation:
 
     taken: datetime
     kind: str
-    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), or one
-    of the hospital's results a discharge summary reports: hospital_creatinine,
+    """blood_pressure (value over value2, mmHg), heart_rate (per minute), lvef (%), a child's
+    weight (kg), height (cm; recumbent length under 24 months) or head_circumference (cm), or
+    one of the hospital's results a discharge summary reports: hospital_creatinine,
     hospital_potassium, nt_probnp, weight, hospital_crp, hospital_white_cell_count, curb65."""
     value: float
     unit: str

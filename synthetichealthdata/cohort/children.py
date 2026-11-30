@@ -7,13 +7,18 @@ from __future__ import annotations
 
 from datetime import date, timedelta
 from functools import cache
+from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.growth import draw_growth
+from synthetichealthdata.cohort.immunisation import draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
+from synthetichealthdata.cohort.nurse_visits import immunisation_visits
 from synthetichealthdata.cohort.simulate import (
     STREET_KINDS,
     STREETS,
+    ZONES,
     CohortSpec,
     _enrol,
     _first_of_household,
@@ -148,13 +153,44 @@ def _person(spec: CohortSpec, index: int, parent: int | None) -> Person:
 
 
 def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
-    """The record of child `index`: who they are, their household and their usual GP."""
-    _, gp, laboratory, _ = _enrol(spec, index, household=parent_of(spec, index))
-    return PatientRecord(
-        person=_person(spec, index, parent_of(spec, index)),
+    """The record of child `index`: who they are, their household and their usual GP, their
+    growth, their immunisations since birth, and the nurse's visits at which the practice gave
+    them during the history."""
+    parent = parent_of(spec, index)
+    practice, gp, laboratory, _ = _enrol(spec, index, household=parent)
+    person = _person(spec, index, parent)
+    cfg, rows = childdata.parameters(), childdata.schedule()
+    growth = draw_growth(stream(spec.seed, "child", index, "growth"), cfg["growth"])
+    history = timedelta(days=round(spec.history_years * 365.25))
+    history_start = max(spec.as_of - history, person.birth_date)
+    immunisations, status = draw_immunisations(
+        stream(spec.seed, "child", index, "immunisation"),
+        person.birth_date,
+        person.indigenous_status in ("1", "2", "3"),
+        person.state,
+        history_start,
+        spec.as_of,
+        cfg["immunisation"],
+        rows,
+    )
+    record = PatientRecord(
+        person=person,
         gp=gp,
         laboratory=laboratory,
         conditions=(),
         medications=(),
         ckd_stage=None,
+        immunisations=immunisations,
+        immunisation_status=status,
+    )
+    return immunisation_visits(
+        stream(spec.seed, "child", index, "visits"),
+        record,
+        growth,
+        practice.nurses,
+        ZoneInfo(ZONES.get(person.state, "Australia/Sydney")),
+        history_start,
+        spec.as_of,
+        cfg,
+        rows,
     )
