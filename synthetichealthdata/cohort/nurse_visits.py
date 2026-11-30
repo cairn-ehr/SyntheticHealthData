@@ -16,7 +16,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.growth import Growth, centile, measure, z_of
-from synthetichealthdata.cohort.immunisation import due, next_due
+from synthetichealthdata.cohort.immunisation import due, next_due, outstanding
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -35,14 +35,14 @@ def _plural(n: int, unit: str) -> str:
 
 
 def age_in_words(birth: date, day: date) -> str:
-    """Under 24 months in months (under one month in weeks, under a week in days); from 24
-    months in years and months."""
+    """Under 3 months in weeks (under a week in days), then to 24 months in months, then in years
+    and months."""
     days = (day - birth).days
     months = int(days / MONTH_DAYS)
     if months >= 24:
         years, rest = divmod(months, 12)
         return _plural(years, "year") + (f" {_plural(rest, 'month')}" if rest else "")
-    if months:
+    if months >= 3:
         return _plural(months, "month")
     return _plural(days // 7, "week") if days >= 7 else _plural(days, "day")
 
@@ -79,6 +79,16 @@ def _overdue(
     return max(late, default=(0, doses[0].point))
 
 
+def _outstanding_line(rows: Sequence[dict[str, Any]]) -> str:
+    """The line "Outstanding: 4 months (Infanrix hexa dose 2, Prevenar 20 dose 2).": a row's brand
+    where the schedule names one, its label where it names several."""
+    points: dict[str, list[str]] = {}
+    for r in rows:
+        name = next(iter(r["brands"])) if len(r["brands"]) == 1 else r["label"]
+        points.setdefault(r["point"], []).append(f"{name} dose {r['dose']}")
+    return "Outstanding: " + "; ".join(f"{p} ({', '.join(v)})" for p, v in points.items()) + "."
+
+
 def _measurements(
     sizes: dict[str, float], sex: str, months: float
 ) -> tuple[list[str], dict[str, float]]:
@@ -93,13 +103,16 @@ def _measurements(
     ):
         if key in sizes:
             c = centile(z_of(chart, sex, months, sizes[key]))
-            words.append(f"{name} {sizes[key]} {unit} ({centile_in_words(c)} centile)")
+            # As `measure` rounds it: a weight to 2 decimals under 24 months, the rest to 1.
+            places = 2 if key == "weight" and months < 24 else 1
+            text = f"{sizes[key]:.{places}f}"
+            words.append(f"{name} {text} {unit} ({centile_in_words(c)} centile)")
             facts[f"{_KINDS[key]}_{'kg' if unit == 'kg' else 'cm'}"] = sizes[key]
             facts[f"{_KINDS[key]}_centile"] = round(c, 1)
     if months >= 24:
         bmi = round(sizes["weight"] / (sizes["height"] / 100) ** 2, 1)
         c = centile(z_of("bmi", sex, months, bmi))
-        words.append(f"BMI {bmi} ({centile_in_words(c)} centile)")
+        words.append(f"BMI {bmi:.1f} ({centile_in_words(c)} centile)")
         facts["bmi"], facts["bmi_centile"] = bmi, round(c, 1)
     return words, facts
 
@@ -139,6 +152,7 @@ def immunisation_visits(
         overdue, point = _overdue(doses, person.birth_date, indigenous, person.state, rows)
         before = [i for i in record.immunisations if i.given <= day]
         following = next_due(before, person.birth_date, indigenous, person.state, day, rows)
+        missing = outstanding(before, person.birth_date, indigenous, person.state, day, rows)
         words, facts = _measurements(sizes, person.sex, months) if measured else ([], {})
         lines = [f"Immunisation, age {age_in_words(person.birth_date, day)}.", "Given:"]
         lines += [f" - {_vaccine_line(i)}" for i in doses]
@@ -147,6 +161,8 @@ def immunisation_visits(
         lines.append("Observed for 15 minutes. No immediate reaction.")
         if overdue > 30:
             lines.append(f"Catch-up: {point} immunisations, {overdue // 7} weeks overdue.")
+        if missing:
+            lines.append(_outstanding_line(missing))
         lines.append(
             f"Next immunisations due {following[0]:%d/%m/%Y} ({following[1]})."
             if following
@@ -174,6 +190,11 @@ def immunisation_visits(
                     ],
                     **facts,
                     "overdue_days": max(0, overdue),
+                    "overdue_point": point if overdue > 30 else None,
+                    "outstanding": [
+                        {"vaccine": r["vaccine"], "dose": r["dose"], "point": r["point"]}
+                        for r in missing
+                    ],
                     "next_due": (
                         {"date": following[0].isoformat(), "point": following[1]}
                         if following

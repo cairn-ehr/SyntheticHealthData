@@ -91,11 +91,16 @@ def draw_immunisations(
     lateness = math.exp(sigma * rng.gauss(0, 1))
     practice = "other_provider" if elsewhere else "practice"
     entries: list[Immunisation] = []
+    shots: dict[date, tuple[bool, int]] = {}  # each day's first side, and injections so far
 
     def add(
         r: dict[str, Any], given: date, setting: str, brand: str, batch: str, left: bool
     ) -> None:
         detail = setting == "practice" and given >= history_start
+        if not r.get("oral", False):
+            # The injections of one visit alternate sides, the first as drawn.
+            first, n = shots.get(given, (left, 0))
+            left, shots[given] = first != (n % 2 == 1), (first, n + 1)
         entries.append(
             Immunisation(
                 given=given,
@@ -251,3 +256,30 @@ def next_due(
         if r["due"] > after and (r["vaccine"], r["dose"]) not in given:
             return r["due"], r["point"]
     return None
+
+
+def outstanding(
+    entries: Sequence[Immunisation],
+    birth: date,
+    indigenous: bool,
+    state: str,
+    on: date,
+    rows: Sequence[dict[str, Any]],
+) -> list[dict[str, Any]]:
+    """The schedule rows due by `on` whose dose is not among `entries` and that the practice would
+    still give: not the hospital's birth dose or a school dose, nor a rotavirus dose past its age
+    limit or after a missed earlier dose of its course."""
+    given = {(i.vaccine, i.dose) for i in entries}
+    return [
+        r
+        for r in due(birth, indigenous, state, on, rows)
+        if r.get("setting", "practice") == "practice"
+        and (r["vaccine"], r["dose"]) not in given
+        and not (
+            "max_days" in r
+            and (
+                (on - birth).days > r["max_days"]
+                or any((r["vaccine"], d) not in given for d in range(1, r["dose"]))
+            )
+        )
+    ]

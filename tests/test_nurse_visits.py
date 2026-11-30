@@ -4,6 +4,8 @@ from datetime import date, timedelta
 
 import pytest
 
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.immunisation import due
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
@@ -47,11 +49,14 @@ def test_a_note_states_the_measurements_of_its_own_visit(children) -> None:  # t
             assert taken.get("head_circumference") == d.facts.get("head_circumference_cm")
             if "weight" in taken:
                 measured += 1
-                assert f"{taken['weight']} kg" in d.text and 0 <= d.facts["weight_centile"] <= 100
                 months = (d.written.date() - r.person.birth_date).days / 30.4375
+                # The brief compared the float's repr; a weight is printed as measure rounds it.
+                weight = f"{taken['weight']:.{2 if months < 24 else 1}f} kg"
+                assert weight in d.text and 0 <= d.facts["weight_centile"] <= 100
+                assert f"{taken['height']:.1f} cm" in d.text
                 assert ("head_circumference" in taken) == (months < 24)
     # The brief asked for more than 300: this cohort has 352 notes, and [nurse_visits].measured
-    # (a judgement) measures about 265 of them.
+    # (a judgement) measures 250 of them.
     assert measured > 200
 
 
@@ -64,7 +69,53 @@ def test_a_note_says_what_is_due_next_or_overdue(children) -> None:  # type: ign
                 date.fromisoformat(due["date"]) > d.written.date() and due["point"] in d.text
             )
             late += d.facts["overdue_days"] > 30 and "catch-up" in d.text.lower()
+            point = d.facts["overdue_point"]
+            assert ("Catch-up:" in d.text) == (d.facts["overdue_days"] > 30) == (point is not None)
+            assert point is None or f"Catch-up: {point} " in d.text
     assert late
+
+
+def _outstanding(r: PatientRecord, day: date) -> list[dict[str, object]]:
+    """Doses due by `day` and not given by its end, that the practice would still give."""
+    p = r.person
+    given = {(i.vaccine, i.dose) for i in r.immunisations if i.given <= day}
+    out: list[dict[str, object]] = []
+    for row in due(p.birth_date, p.indigenous_status in ("1", "2", "3"), p.state, day,
+                   childdata.schedule()):  # fmt: skip
+        if row.get("setting", "practice") != "practice" or (row["vaccine"], row["dose"]) in given:
+            continue
+        if "max_days" in row and (
+            (day - p.birth_date).days > row["max_days"]
+            or any((row["vaccine"], k) not in given for k in range(1, row["dose"]))
+        ):
+            continue
+        out.append({"vaccine": row["vaccine"], "dose": row["dose"], "point": row["point"]})
+    return out
+
+
+def test_a_note_names_the_doses_still_outstanding(children) -> None:  # type: ignore[no-untyped-def]
+    some = 0
+    for r in children:
+        for d in r.documents:
+            expected = _outstanding(r, d.written.date())
+            assert d.facts["outstanding"] == expected
+            line = next((x for x in d.text.splitlines() if x.startswith("Outstanding:")), None)
+            assert (line is None) == (not expected)
+            assert all(o["point"] in line for o in expected if line)
+            some += bool(expected)
+    assert some
+
+
+def test_a_young_infant_s_age_is_in_weeks(children) -> None:  # type: ignore[no-untyped-def]
+    from synthetichealthdata.cohort.nurse_visits import age_in_words
+
+    birth = date(2024, 1, 31)
+    assert age_in_words(birth, birth + timedelta(days=49)) == "7 weeks"
+    for r in children:
+        for d in r.documents:
+            days = (d.written.date() - r.person.birth_date).days
+            if 7 <= days < 3 * 30.4375:
+                assert f"age {days // 7} weeks" in d.text
 
 
 def test_nothing_is_dated_outside_a_life_or_the_history() -> None:
@@ -87,8 +138,8 @@ def test_a_note_writes_ages_and_centiles_as_a_nurse_would() -> None:
     from synthetichealthdata.cohort.nurse_visits import age_in_words, centile_in_words
 
     birth = date(2024, 1, 31)
-    assert [age_in_words(birth, birth + timedelta(days=d)) for d in (0, 1, 9, 30, 31, 125)] == [
-        "0 days", "1 day", "1 week", "4 weeks", "1 month", "4 months"
+    assert [age_in_words(birth, birth + timedelta(days=d)) for d in (0, 1, 9, 31, 91, 125)] == [
+        "0 days", "1 day", "1 week", "4 weeks", "13 weeks", "4 months"
     ]  # fmt: skip
     assert age_in_words(birth, date(2026, 1, 31)) == "2 years"
     assert age_in_words(birth, date(2028, 4, 2)) == "4 years 2 months"

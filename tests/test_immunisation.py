@@ -225,3 +225,17 @@ def test_on_time_doses_are_as_the_register_reports() -> None:
                 on_time["mmr_dose_1"] += 1
     for key, share in cfg["timeliness"].items():
         assert on_time[key] / 3000 == pytest.approx(share, abs=0.05), key
+
+
+def test_the_injections_of_one_visit_alternate_sides() -> None:
+    rng, end, visits = random.Random(13), date(2026, 11, 1), 0
+    for _ in range(400):
+        birth = end - timedelta(days=rng.randint(30, 6000))
+        entries = draw_immunisations(rng, birth, False, "NSW", birth, end, cfg, rows)[0]
+        sides = Counter[tuple[date, str]](
+            (i.given, i.site.split()[0]) for i in entries if i.site is not None
+        )
+        for day in {d for d, _ in sides}:
+            visits += 1
+            assert abs(sides[(day, "left")] - sides[(day, "right")]) <= 1
+    assert visits > 500
