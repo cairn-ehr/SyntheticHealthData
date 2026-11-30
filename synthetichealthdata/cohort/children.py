@@ -51,7 +51,8 @@ def child_self(spec: CohortSpec, index: int) -> tuple[str, date]:
 @cache
 def _families(spec: CohortSpec) -> dict[int, int | None]:
     """Each child's parent, by patient number, or None ([families] in children.toml). A child
-    is offered only adults with a lower number, so a larger cohort keeps every family it had."""
+    is offered only adults with a lower number, so a larger cohort keeps every family it had, and
+    never one who died during the history: bereaved children are not modelled."""
     cfg = childdata.parameters()["families"]
     parents: dict[int, int | None] = {}
     births: dict[int, list[date]] = {}
@@ -70,6 +71,7 @@ def _families(spec: CohortSpec) -> dict[int, int | None]:
             had = births.get(j, [])
             if (
                 adult.given
+                and adult.death_date is None
                 and low <= adult.age_on(birth) <= high
                 and len(had) < cfg["max_children"]
                 and all(abs((birth - b).days) >= cfg["min_sibling_gap_days"] for b in had)

@@ -101,6 +101,7 @@ def test_a_linked_child_lives_with_a_parent_of_a_fitting_age(mixed, by_id) -> No
     for r in linked:
         child, parent = r.person, by_id[r.person.relative_of]
         low, high = cfg["parent_age_at_birth"][parent.person.sex]
+        assert parent.person.death_date is None
         assert low <= parent.person.age_on(child.birth_date) <= high
         assert (child.family, child.street, child.suburb, child.postcode) == (
             parent.person.family,
