@@ -128,7 +128,9 @@ def narrate(doc: Document, rewrite: Rewriter, patient: Person | None = None) -> 
     gender = patient and (patient.gender or patient.sex)
     prompt = INSTRUCTIONS.format(
         kind=doc.title.lower(),
-        author=AUTHORS.get(doc.kind, "clinician"),
+        author="practice nurse"
+        if doc.author.role == "practice_nurse"
+        else AUTHORS.get(doc.kind, "clinician"),
         pronouns=PRONOUNS.get(gender or "", "they/them"),
         text=doc.text,
     )

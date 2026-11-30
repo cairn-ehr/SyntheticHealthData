@@ -13,3 +13,14 @@ age_weights = { "0-4" = 0.299, "5-9" = 0.266, "10-14" = 0.267, "15-17" = 0.168 }
 # female). A judgement: about 48.7% of births are girls and children of both sexes attend alike;
 # the female excess among attenders begins in adolescence (cohort.toml has 0.545 for 18-44).
 female_share = { "0-4" = 0.49, "5-9" = 0.49, "10-14" = 0.49, "15-17" = 0.55 }
+
+# The practice's nurses. The research is in "research_notes/Children, November 2026/practice_nurse.md".
+[practice]
+# Nurses per GP headcount. A judgement: no per-practice count was found. Bracketed by 13,360 nurses
+# in general practice (ANMF, "Nursing and midwifery workforce overview", December 2025) over 40,375
+# GPs (RACGP Health of the Nation 2025, 2024 data) = 0.33, and by one practice nurse to 2.3 GPs =
+# 0.43 (AGPN 2008, cited in the APNA workforce literature). Every practice has at least one.
+nurses_per_gp = 0.35
+# Share of practice nurses who are women: 97.3% of 1,428 general practice nurses, APNA workforce
+# survey 2023 (You et al., Nursing & Health Sciences 2025;27:e70130, read as a search summary).
+female_nurse_share = 0.973

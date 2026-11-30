@@ -6,6 +6,7 @@ from dataclasses import replace
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.practice import number_of_practices
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
@@ -60,3 +61,14 @@ def test_practices_are_sized_for_their_adults() -> None:
     spec = CohortSpec(seed=1, patients=20000)
     adults = 20000 * (1 - child_share(spec))
     assert len(cohort_practices(spec)) == number_of_practices(round(adults), cfg)
+
+
+def test_every_practice_has_a_nurse_and_its_gps_are_who_they_were() -> None:
+    spec = CohortSpec(seed=2, patients=9000)
+    for practice in cohort_practices(spec):
+        assert practice.nurses
+        for nurse in practice.nurses:
+            assert nurse.role == "practice_nurse" and nurse.provider_number == ""
+            assert ids.luhn_valid(nurse.hpii) and nurse.practice == practice.name
+            assert nurse.titled == f"{nurse.given} {nurse.family}, RN"
+        assert all(gp.role == "doctor" and gp.titled.startswith("Dr ") for gp in practice.gps)

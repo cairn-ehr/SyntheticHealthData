@@ -370,6 +370,7 @@ def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
             name_pool(),
             STREETS,
             taken,
+            childdata.parameters()["practice"],
         )
         for k in range(count)
     )

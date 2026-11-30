@@ -129,6 +129,14 @@ class Clinician:
     provider_number: str
     hpii: str
     practice: str
+    role: str = "doctor"
+    """"doctor" or "practice_nurse". A nurse has no Medicare provider number: it is empty."""
+
+    @property
+    def titled(self) -> str:
+        if self.role == "practice_nurse":
+            return f"{self.given} {self.family}, RN"
+        return f"Dr {self.given} {self.family}"
 
 
 @dataclass(frozen=True)

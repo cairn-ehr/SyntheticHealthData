@@ -81,7 +81,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             "indigenous_status": p.indigenous_status,
             "concession_card": p.concession_card,
         },
-        "gp": asdict(record.gp),
+        "gp": {k: v for k, v in asdict(record.gp).items() if k != "role"},
         "conditions": [
             {
                 "concepts": [c.concept],
@@ -154,7 +154,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             {
                 "id": v.id,
                 "occurred": v.when.isoformat(),
-                "clinician": f"Dr {v.clinician.given} {v.clinician.family}",
+                "clinician": v.clinician.titled,
                 "mode": v.mode,
                 "reason": v.reason,
                 "document_id": v.document_id,
@@ -230,7 +230,7 @@ def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
         "kind": d.kind,
         "specialty": d.specialty,
         "written": d.written.isoformat(),
-        "author": f"Dr {d.author.given} {d.author.family}, {d.author.practice}",
+        "author": f"{d.author.titled}, {d.author.practice}",
         "recipient": (f"Dr {d.recipient.given} {d.recipient.family}" if d.recipient else None),
         "title": d.title,
         "text": d.text,
