@@ -129,11 +129,12 @@ And, as in any Australian practice, **immunisations** must be in the record (the
 
 ## Delivery, in order (one pull request each)
 
-1. **Children exist.** The child path, the population share, household and parent link, visits at
-   paediatric rates, growth, immunisations with the practice nurse and nurse's notes. Database format 7.
-2. **Acute episodes.** Presentations at the frequencies children bring them to GPs, notes with plans,
-   follow-up visits, open items, short medicine courses; the childhood conditions with their medicines and
-   allergies.
+1. **Children exist.** The child path, the population share, household and parent link, growth,
+   immunisations with the practice nurse, and the nurse's immunisation visits and notes (a child's only
+   visits). Database format 7.
+2. **Acute episodes.** Visits at paediatric rates: presentations at the frequencies children bring them to
+   GPs, notes with plans, follow-up visits, open items, short medicine courses; the childhood conditions with
+   their medicines and allergies.
 3. **Paediatric reports.** The tests and imaging episodes order, paediatric reference intervals and critical
    limits, sent through the feed as now.
 4. **Letters.** Paediatrician letters and emergency department discharge summaries.
