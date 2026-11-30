@@ -81,6 +81,9 @@ faltering_drop = 2.0
 # The rise a year of a gaining child's weight z-score. A judgement: no figure was found; about one
 # z-score over the six years the LSAC late-onset group took to become overweight.
 gain_per_year = 0.15
+# Highest weight-for-age z-score a child reaches, gaining or not. A judgement: about 117 kg for a
+# girl of 17.9 and 114 kg for a boy, where the CDC curve's upper tail would go on past 150 kg.
+weight_z_max = 2.5
 # The spread of one reading (kg, cm). Length and head: technical error of measurement in the WHO
 # Multicentre Growth Reference Study, 0.38 cm and 0.24 cm (WHO MGRS Group, Acta Paediatr Suppl
 # 2006;450:38-46, read as a search summary). Weight: a judgement, half the 100 g the study allowed

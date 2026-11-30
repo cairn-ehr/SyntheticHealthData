@@ -95,6 +95,17 @@ def test_a_newborn_and_a_seventeen_year_old_can_be_measured() -> None:
     assert set(measure(g, "male", 215.9, rng, cfg)) == {"weight", "height"}
 
 
+def test_no_teenager_weighs_beyond_the_ceiling() -> None:
+    # The CDC weight curve's upper tail runs to 300 kg for girls of 17; a gaining child stops at
+    # weight_z_max.
+    cfg, rng = childdata.parameters()["growth"], random.Random(17)
+    noise = 5 * cfg["measurement_sd"]["weight"]
+    for _ in range(4000):
+        g, sex = draw_growth(rng, cfg), rng.choice(("female", "male"))
+        ceiling = value_at("weight", sex, 215, cfg["weight_z_max"]) + noise
+        assert measure(g, sex, 215, rng, cfg)["weight"] <= ceiling, g
+
+
 def test_beyond_three_the_weight_charts_go_on_by_the_distance_between_two_and_three() -> None:
     # A girl's CDC weight curve at 216 months has no LMS value above z = 3.36; WHO's rule goes on.
     for chart, months in (("weight", 216.0), ("bmi", 60.0), ("weight", 6.0)):

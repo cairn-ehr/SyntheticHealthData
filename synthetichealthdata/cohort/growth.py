@@ -124,7 +124,7 @@ def _size(
     if months < 24 or share <= 0:
         return size
     # shortcut: recumbent length over standing height is inside the step, not modelled apart;
-    # upgrade if a chart needs the 0.7 cm of length over height on its own.
+    # upgrade if a chart needs the difference between length and height on its own.
     cdc = _value(chart, _lms(chart, sex, 24.0), z_at_24)
     who = _value(chart, _lms(chart, sex, 24.0, who=True), z_at_24)
     return size - share * (cdc - who)
@@ -134,9 +134,10 @@ def measure(
     g: Growth, sex: str, months: float, rng: random.Random, cfg: dict[str, Any]
 ) -> dict[str, float]:
     """Weight (kg), height (cm; recumbent length under 24 months) and, under 24 months, head
-    circumference (cm), each as read at one visit."""
-    sd = cfg["measurement_sd"]
-    weight = _size("weight", sex, months, weight_z(g, months), weight_z(g, 24.0), cfg)
+    circumference (cm), each as read at one visit. Weight goes no higher than `weight_z_max`."""
+    sd, top = cfg["measurement_sd"], float(cfg["weight_z_max"])
+    z, z_at_24 = min(top, weight_z(g, months)), min(top, weight_z(g, 24.0))
+    weight = _size("weight", sex, months, z, z_at_24, cfg)
     height = _size("height", sex, months, g.z_height, g.z_height, cfg)
     out = {
         "weight": round(weight + rng.gauss(0, sd["weight"]), 2 if months < 24 else 1),
