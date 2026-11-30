@@ -6,7 +6,7 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.immunisation import due
+from synthetichealthdata.cohort.immunisation import _series, due
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
@@ -62,18 +62,27 @@ def test_a_note_states_the_measurements_of_its_own_visit(children) -> None:  # t
 
 
 def test_a_note_says_what_is_due_next_or_overdue(children) -> None:  # type: ignore[no-untyped-def]
-    late = 0
+    late = school = 0
     for r in children:
         for d in r.documents:
             due = d.facts["next_due"]
             assert due is None or (
                 date.fromisoformat(due["date"]) > d.written.date() and due["point"] in d.text
             )
+            # A school program comes in its school year, not on a day the nurse could name.
+            if due and due["point"].startswith("year "):
+                school += 1
+                year = due["date"][:4]
+                assert f"Next immunisations due at school, {due['point']} (about {year})." in d.text
+            elif due:
+                assert (
+                    f"Next immunisations due {date.fromisoformat(due['date']):%d/%m/%Y}" in d.text
+                )
             late += d.facts["overdue_days"] > 30 and "catch-up" in d.text.lower()
             point = d.facts["overdue_point"]
             assert ("Catch-up:" in d.text) == (d.facts["overdue_days"] > 30) == (point is not None)
             assert point is None or f"Catch-up: {point} " in d.text
-    assert late
+    assert late and school
 
 
 def _outstanding(r: PatientRecord, day: date) -> list[dict[str, object]]:
@@ -84,6 +93,8 @@ def _outstanding(r: PatientRecord, day: date) -> list[dict[str, object]]:
     for row in due(p.birth_date, p.indigenous_status in ("1", "2", "3"), p.state, day,
                    childdata.schedule()):  # fmt: skip
         if row.get("setting", "practice") != "practice" or (row["vaccine"], row["dose"]) in given:
+            continue
+        if any(_series(v) == _series(row["vaccine"]) and k > row["dose"] for v, k in given):
             continue
         if "max_days" in row and (
             (day - p.birth_date).days > row["max_days"]
@@ -100,6 +111,12 @@ def test_a_note_names_the_doses_still_outstanding(children) -> None:  # type: ig
         for d in r.documents:
             expected = _outstanding(r, d.written.date())
             assert d.facts["outstanding"] == expected
+            # No earlier dose of a series of which a later dose is given (the register's rule).
+            had = [
+                (_series(i.vaccine), i.dose) for i in r.immunisations if i.given <= d.written.date()
+            ]
+            for o in d.facts["outstanding"]:
+                assert not any(v == _series(o["vaccine"]) and n > o["dose"] for v, n in had), d.text
             line = next((x for x in d.text.splitlines() if x.startswith("Outstanding:")), None)
             assert (line is None) == (not expected)
             assert all(o["point"] in line for o in expected if line)
@@ -108,7 +125,14 @@ def test_a_note_names_the_doses_still_outstanding(children) -> None:  # type: ig
 
 
 def test_narration_keeps_a_nurse_s_vaccines_and_centiles(children) -> None:  # type: ignore[no-untyped-def]
-    from synthetichealthdata.cohort.narrate import narrate
+    from synthetichealthdata.cohort.narrate import OWED, narrate
+
+    assert OWED.findall(
+        "Outstanding: 18 months (Measles, varicella (chickenpox) dose 1, ActHIB dose 4)."
+    ) == [
+        "Measles, varicella (chickenpox)",
+        "ActHIB",
+    ]
 
     d = next(
         d

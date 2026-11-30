@@ -3,10 +3,12 @@
 The schedule is the dated table of immunisation.toml (`childdata.schedule()`): a row applies to
 doses due in [from, until). A child is one kind for life: on time, late, partial (some doses never
 given) or none. The doses of one schedule point are given together, on a working day after a
-log-normal delay; a school dose within the school year it is due, whatever the child's lateness.
-A practice dose given within the history carries a batch and a site; one given before it is a
-register entry with less detail. The knobs are [immunisation] in children.toml; the research is
-in "research_notes/Children, November 2026/immunisation.md".
+log-normal delay; a school dose within the school year it is due, whatever the child's lateness,
+and never in the summer holidays. A course keeps its first brand where the schedule allows it.
+Influenza is drawn in its season and given at a schedule visit within four weeks of that day if
+there is one. A practice dose given within the history carries a batch and a site; one given
+before it is a register entry with less detail. The knobs are [immunisation] in children.toml;
+the research is in "research_notes/Children, November 2026/immunisation.md".
 
 Every random number a dose needs is drawn whether or not it is used, so that the history's start
 changes the detail of the entries only, never which doses there are or when.
@@ -67,6 +69,16 @@ def _site(given: date, birth: date, left: bool, oral: bool) -> str | None:
     return f"{'left' if left else 'right'} {muscle}"
 
 
+def _in_term(day: date) -> date:
+    """A school visit dated in the summer holidays, 10 December to 31 January (a judgement: the
+    states' holidays fall within it), moved as far into the school year: to the first working day
+    of February and as many days on as it was into the holidays."""
+    start = date(day.year - (day.month == 1), 12, 10)
+    if not start <= day <= date(start.year + 1, 1, 31):
+        return day
+    return working_day(working_day(date(start.year + 1, 2, 1)) + (day - start))
+
+
 def _in_force(table: dict[str, Any], year: int) -> Any:
     """The entry of `table` (keyed by season year as text) in force in `year`."""
     return table[max(k for k in table if int(k) <= year)]
@@ -118,6 +130,7 @@ def draw_immunisations(
     visits: dict[tuple[str, date], date] = {}
     last: dict[bool, date] = {}  # the last visit, at school and elsewhere
     given_doses: set[tuple[str, int]] = set()
+    chosen: dict[str, str] = {}  # the brand each vaccine's course began with
     for r in due(birth, indigenous, state, end, rows):
         group = (r["point"], r["due"])
         if group not in visits:
@@ -136,6 +149,8 @@ def draw_immunisations(
             if school in last:
                 # Points come in schedule order, each at least four weeks after the one before.
                 visit = max(visit, working_day(last[school] + timedelta(days=28)))
+            if school:
+                visit = _in_term(visit)
             visits[group] = last[school] = visit
         given_u, recorded_u = rng.random(), rng.random()
         brand, batch, left = _pick(rng.random(), r["brands"]), _batch(rng), rng.random() < 0.5
@@ -154,10 +169,15 @@ def draw_immunisations(
             wanted = False  # an oral rotavirus course is not continued once a dose is missed
         if kind == "none" or not wanted or given > end:
             continue
+        # A course keeps the brand it began with where the row offers it.
+        if chosen.get(r["vaccine"]) in r["brands"]:
+            brand = chosen[r["vaccine"]]
+        chosen[r["vaccine"]] = brand
         given_doses.add((r["vaccine"], r["dose"]))
         add(r, given, practice if setting == "practice" else setting, brand, batch, left)
 
-    _draw_influenza(rng, birth, end, cfg, kind != "none", practice, add)
+    own = sorted({i.given for i in entries if i.setting == practice})
+    _draw_influenza(rng, birth, end, cfg, kind != "none", practice, add, own)
     entries.sort(key=lambda i: (i.given, i.vaccine, i.dose))
     if kind == "none":
         return (), "declined" if declined else "none_recorded"
@@ -172,13 +192,27 @@ def _draw_influenza(
     takes: bool,
     setting: str,
     add: Callable[..., None],
+    visits: Sequence[date],
 ) -> None:
     """Yearly influenza from 6 months to under 5 years: two doses in a child's first season while
-    young enough, then one."""
+    young enough, then one. A dose falling within `influenza_with_schedule_days` of one of
+    `visits` (the days of the child's schedule doses in its own setting) is given at the nearest,
+    as a nurse gives what is due at the one visit."""
     flu = influenza()
     first, last = flu["months"]
     youngest, oldest = flu["ages_days"]
     vaccinated_before = False
+
+    def with_schedule(day: date, earliest: date) -> date:
+        near = [
+            v
+            for v in visits
+            if abs((v - day).days) <= cfg["influenza_with_schedule_days"]
+            and (v - birth).days >= youngest
+            and earliest <= v <= end
+        ]
+        return min(near, key=lambda v: (abs((v - day).days), v), default=day)
+
     for year in range(flu["from"].year, end.year + 1):
         opens = max(date(year, first, 1), birth + timedelta(days=youngest))
         closes = min(
@@ -191,13 +225,14 @@ def _draw_influenza(
         if not takes or u >= cfg["influenza_uptake"]:
             continue
         given = working_day(opens + timedelta(days=round(offset_u * (closes - opens).days)))
+        given = with_schedule(given, date.min)
         if given > end:
             continue
         row = {"vaccine": "influenza", "label": "Influenza", "point": f"influenza {year}"}
         brand = _pick(brand_u, _in_force(flu["brands"], year))
         add({**row, "dose": 1}, given, setting, brand, batches[0], sides[0])
         two = (given - birth).days < _in_force(flu["two_doses_under_days"], year)
-        second = working_day(given + timedelta(days=28))
+        second = with_schedule(working_day(given + timedelta(days=28)), given + timedelta(days=28))
         if not vaccinated_before and two and second <= end:
             add({**row, "dose": 2}, second, setting, brand, batches[1], sides[1])
         vaccinated_before = True
@@ -268,13 +303,18 @@ def outstanding(
 ) -> list[dict[str, Any]]:
     """The schedule rows due by `on` whose dose is not among `entries` and that the practice would
     still give: not the hospital's birth dose or a school dose, nor a rotavirus dose past its age
-    limit or after a missed earlier dose of its course."""
+    limit or after a missed earlier dose of its course, nor a dose of a series of which a later
+    dose is given (the register's rule, quoted in `fully_immunised`)."""
     given = {(i.vaccine, i.dose) for i in entries}
+    latest: dict[str, int] = {}
+    for i in entries:
+        latest[_series(i.vaccine)] = max(latest.get(_series(i.vaccine), 0), i.dose)
     return [
         r
         for r in due(birth, indigenous, state, on, rows)
         if r.get("setting", "practice") == "practice"
         and (r["vaccine"], r["dose"]) not in given
+        and latest.get(_series(r["vaccine"]), 0) < r["dose"]
         and not (
             "max_days" in r
             and (

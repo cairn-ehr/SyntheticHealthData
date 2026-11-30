@@ -128,6 +128,9 @@ birth_dose = 0.919
 # (NCIRS, Annual Immunisation Coverage Report 2024). Uptake by single year of age was not found:
 # the same share at every age.
 influenza_uptake = 0.276
+# Days from a schedule visit within which a child's influenza dose is given at that visit instead,
+# so that a nurse does not see the child twice in a few weeks. A knob.
+influenza_with_schedule_days = 28
 # Share of school-program doses that reach the child's GP record. Not found: a knob. (In 2025 78.7%
 # of girls and 75.6% of boys had an HPV dose by 15 years, and 73.0% and 69.2% an adolescent MenACWY
 # dose by 17: NCIRS, Annual Immunisation Coverage Report 2025 – Summary.)

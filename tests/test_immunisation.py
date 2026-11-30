@@ -198,8 +198,24 @@ def test_doses_come_in_order_and_at_least_four_weeks_apart() -> None:
             assert [g for _, g in scheduled] == sorted(g for _, g in scheduled), (birth, state)
 
 
+def test_a_child_s_visits_for_immunisation_are_at_least_four_weeks_apart() -> None:
+    # Influenza is given with a schedule visit near it, not ten days before or after one; but not
+    # at a visit before the child is old enough for it (3 pairs in these 3,000 children).
+    youngest, residual = childdata.influenza()["ages_days"][0], 0
+    for birth, _, state, entries in _drawn_children(14, 3000):
+        days = sorted({i.given for i in entries if i.setting in ("practice", "other_provider")})
+        for a, b in pairwise(days):
+            if (a - birth).days < youngest:
+                residual += (b - a).days < 28
+                continue
+            assert (b - a).days >= 28, (birth, state, a, b)
+    assert residual < 10
+
+
 def test_a_school_dose_is_given_in_the_school_year_it_is_due() -> None:
-    seen = 0
+    # A dose falling in the summer holidays (10 December to 31 January, 53 days) is moved to the
+    # first working day of February (at most 3 days on) and as many days on as it was into them.
+    seen, holidays = 0, 53 + 3 + 2
     for birth, indigenous, state, entries in _drawn_children(6, 3000):
         when = {
             (r["vaccine"], r["dose"], r["point"]): r["due"]
@@ -208,8 +224,25 @@ def test_a_school_dose_is_given_in_the_school_year_it_is_due() -> None:
         for i in entries:
             if i.setting == "school":
                 seen += 1
-                assert 0 <= (i.given - when[(i.vaccine, i.dose, i.point)]).days <= 365, (birth, i)
+                late = (i.given - when[(i.vaccine, i.dose, i.point)]).days
+                assert 0 <= late <= cfg["school_spread_days"] + holidays, (birth, i)
+                assert not (i.given.month == 1 or (i.given.month, i.given.day) >= (12, 10)), i
     assert seen > 500
+
+
+def test_a_course_keeps_its_brand_where_the_schedule_allows_it() -> None:
+    kept = 0
+    for birth, indigenous, state, entries in _drawn_children(15, 3000):
+        brands = {
+            (r["vaccine"], r["dose"], r["point"]): r["brands"]
+            for r in due(birth, indigenous, state, date(2026, 11, 1), rows)
+        }
+        course = [i for i in entries if i.vaccine == "dtpa_hepb_ipv_hib"]
+        for a, b in pairwise(course):
+            if a.brand in brands[(b.vaccine, b.dose, b.point)]:
+                kept += 1
+                assert b.brand == a.brand, (birth, state, a, b)
+    assert kept > 1000
 
 
 def test_on_time_doses_are_as_the_register_reports() -> None:

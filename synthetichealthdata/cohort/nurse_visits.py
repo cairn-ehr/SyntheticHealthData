@@ -89,6 +89,16 @@ def _outstanding_line(rows: Sequence[dict[str, Any]]) -> str:
     return "Outstanding: " + "; ".join(f"{p} ({', '.join(v)})" for p, v in points.items()) + "."
 
 
+def _next_line(following: tuple[date, str] | None, rows: Sequence[dict[str, Any]]) -> str:
+    """When the next dose is due, or that none is: a school program's by its year, not its day."""
+    if following is None:
+        return "No further childhood immunisations due."
+    day, point = following
+    if any(r["point"] == point and r.get("setting") == "school" for r in rows):
+        return f"Next immunisations due at school, {point} (about {day.year})."
+    return f"Next immunisations due {day:%d/%m/%Y} ({point})."
+
+
 def _measurements(
     sizes: dict[str, float], sex: str, months: float
 ) -> tuple[list[str], dict[str, float]]:
@@ -163,11 +173,7 @@ def immunisation_visits(
             lines.append(f"Catch-up: {point} immunisations, {overdue // 7} weeks overdue.")
         if missing:
             lines.append(_outstanding_line(missing))
-        lines.append(
-            f"Next immunisations due {following[0]:%d/%m/%Y} ({following[1]})."
-            if following
-            else "No further childhood immunisations due."
-        )
+        lines.append(_next_line(following, rows))
         documents.append(
             Document(
                 id=note_id,
