@@ -86,3 +86,6 @@ gain_per_year = 0.15
 # 2006;450:38-46, read as a search summary). Weight: a judgement, half the 100 g the study allowed
 # between two readings.
 measurement_sd = { weight = 0.05, height = 0.38, head = 0.24 }
+# Months from 24 over which the difference between the WHO and CDC charts at 24 months is spread,
+# so that a child's size does not step where the charts meet. A knob.
+chart_blend_months = 12

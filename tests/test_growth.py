@@ -2,11 +2,20 @@ from __future__ import annotations
 
 import random
 from collections import Counter
+from itertools import pairwise
+from typing import Any
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.growth import centile, draw_growth, measure, value_at, z_of
+from synthetichealthdata.cohort.growth import (
+    Growth,
+    centile,
+    draw_growth,
+    measure,
+    value_at,
+    z_of,
+)
 
 
 def test_the_tables_cover_birth_to_eighteen_for_both_sexes() -> None:
@@ -95,3 +104,47 @@ def test_beyond_three_the_weight_charts_go_on_by_the_distance_between_two_and_th
             ) == pytest.approx(z, abs=1e-6)
     sd2, sd3 = (value_at("weight", "female", 216.0, z) for z in (2.0, 3.0))
     assert value_at("weight", "female", 216.0, 4.0) == pytest.approx(sd3 + (sd3 - sd2))
+
+
+def _steady_children(cfg: dict[str, Any], count: int) -> list[Growth]:
+    rng = random.Random(5)
+    return [g for g in (draw_growth(rng, cfg) for _ in range(count * 2)) if g.kind == "steady"][
+        :count
+    ]
+
+
+def test_a_steady_child_does_not_jump_where_the_charts_meet() -> None:
+    cfg = dict(
+        childdata.parameters()["growth"], measurement_sd={"weight": 0, "height": 0, "head": 0}
+    )
+    rng = random.Random(1)
+    for g in _steady_children(cfg, 20):
+        for sex in ("female", "male"):
+            before, after = measure(g, sex, 23.99, rng, cfg), measure(g, sex, 24.0, rng, cfg)
+            # Weight is rounded to 0.01 kg before 24 months and to 0.1 kg after: 0.05 kg apart.
+            assert abs(after["weight"] - before["weight"]) < 0.06
+            assert abs(after["height"] - before["height"]) < 0.2
+
+
+def test_a_steady_child_never_gets_shorter() -> None:
+    cfg = dict(
+        childdata.parameters()["growth"], measurement_sd={"weight": 0, "height": 0, "head": 0}
+    )
+    rng = random.Random(1)
+    for g in _steady_children(cfg, 20):
+        for sex in ("female", "male"):
+            heights = [measure(g, sex, float(m), rng, cfg)["height"] for m in range(18, 49)]
+            assert all(b >= a for a, b in pairwise(heights))
+
+
+def test_after_the_blend_a_child_is_where_their_z_score_puts_them_on_the_cdc_chart() -> None:
+    cfg = dict(
+        childdata.parameters()["growth"], measurement_sd={"weight": 0, "height": 0, "head": 0}
+    )
+    rng = random.Random(1)
+    first = 24 + cfg["chart_blend_months"]
+    for g in _steady_children(cfg, 20):
+        for months in (first, first + 0.5, 100.0, 215.0):
+            m = measure(g, "male", months, rng, cfg)
+            assert m["weight"] == round(value_at("weight", "male", months, g.z_weight), 1)
+            assert m["height"] == round(value_at("height", "male", months, g.z_height), 1)

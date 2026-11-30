@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import math
 import random
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from typing import Any
 
@@ -35,12 +35,12 @@ class Growth:
     change: float
 
 
-def _lms(chart: str, sex: str, months: float) -> tuple[float, float, float]:
-    """L, M and S at an age. At 24 months the CDC row applies: WHO's is only approached."""
+def _lms(chart: str, sex: str, months: float, who: bool = False) -> tuple[float, float, float]:
+    """L, M and S at an age. At 24 months the CDC row applies, or WHO's if `who`."""
     rows = growth_table()[(chart, sex)]
     if not rows[0][0] <= months <= rows[-1][0]:
         raise ValueError(f"{chart} chart has no row for {months} months")
-    i = min(bisect_right([r[0] for r in rows], months), len(rows) - 1)
+    i = min((bisect_left if who else bisect_right)([r[0] for r in rows], months), len(rows) - 1)
     (a0, *lo), (a1, *hi) = rows[i - 1], rows[i]
     t = (months - a0) / (a1 - a0)
     lam, mu, sigma = (x + (y - x) * t for x, y in zip(lo, hi, strict=True))
@@ -58,7 +58,11 @@ def _box_cox(lam: float, mu: float, sigma: float, z: float) -> float:
 
 def value_at(chart: str, sex: str, months: float, z: float) -> float:
     """The value at z-score `z` on a chart: kg, cm or kg/m2."""
-    lam, mu, sigma = _lms(chart, sex, months)
+    return _value(chart, _lms(chart, sex, months), z)
+
+
+def _value(chart: str, lms: tuple[float, float, float], z: float) -> float:
+    lam, mu, sigma = lms
     if chart in _RESTRICTED and abs(z) > 3:
         sd3 = _box_cox(lam, mu, sigma, math.copysign(3, z))
         sd2 = _box_cox(lam, mu, sigma, math.copysign(2, z))
@@ -110,18 +114,33 @@ def weight_z(g: Growth, months: float) -> float:
     return g.z_weight
 
 
+def _size(
+    chart: str, sex: str, months: float, z: float, z_at_24: float, cfg: dict[str, Any]
+) -> float:
+    """The value at z-score `z`, less a share of the step between the charts at 24 months: all of
+    it at 24 months, none from `chart_blend_months` later, so that size is continuous."""
+    size = value_at(chart, sex, months, z)
+    share = 1 - (months - 24) / float(cfg["chart_blend_months"])
+    if months < 24 or share <= 0:
+        return size
+    # shortcut: recumbent length over standing height is inside the step, not modelled apart;
+    # upgrade if a chart needs the 0.7 cm of length over height on its own.
+    cdc = _value(chart, _lms(chart, sex, 24.0), z_at_24)
+    who = _value(chart, _lms(chart, sex, 24.0, who=True), z_at_24)
+    return size - share * (cdc - who)
+
+
 def measure(
     g: Growth, sex: str, months: float, rng: random.Random, cfg: dict[str, Any]
 ) -> dict[str, float]:
     """Weight (kg), height (cm; recumbent length under 24 months) and, under 24 months, head
     circumference (cm), each as read at one visit."""
     sd = cfg["measurement_sd"]
-    weight = value_at("weight", sex, months, weight_z(g, months)) + rng.gauss(0, sd["weight"])
+    weight = _size("weight", sex, months, weight_z(g, months), weight_z(g, 24.0), cfg)
+    height = _size("height", sex, months, g.z_height, g.z_height, cfg)
     out = {
-        "weight": round(weight, 2 if months < 24 else 1),
-        "height": round(
-            value_at("height", sex, months, g.z_height) + rng.gauss(0, sd["height"]), 1
-        ),
+        "weight": round(weight + rng.gauss(0, sd["weight"]), 2 if months < 24 else 1),
+        "height": round(height + rng.gauss(0, sd["height"]), 1),
     }
     if months < 24:
         out["head"] = round(value_at("head", sex, months, g.z_head) + rng.gauss(0, sd["head"]), 1)

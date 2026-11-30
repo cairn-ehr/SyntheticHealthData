@@ -56,11 +56,20 @@ permits it, but a maintainer should confirm before release.
 
 ### Where the charts meet at 24 months
 
-A child keeps their z-scores across the change of chart, as the RCH sheet expects them roughly to. Read from
-the two files: the WHO median weight at 24 months (12.15 kg boys, 11.48 kg girls) lies at z = -0.39 and -0.47
-on the CDC chart (the 35th and 32nd centiles), so a median child's weight steps up about 0.5 kg at 24 months.
-The WHO median length (87.82 cm boys, 86.41 cm girls) lies at z = +0.39 and +0.42 on the CDC stature chart, a
-step down of about 1.4 cm, within the RCH's "1-2 cm" of length over height.
+Read from the two files: the WHO median weight at 24 months (12.15 kg boys, 11.48 kg girls) lies at z = -0.39
+and -0.47 on the CDC chart (the 35th and 32nd centiles), and the WHO median length (87.82 cm boys, 86.41 cm
+girls) at z = +0.39 and +0.42 on the CDC stature chart, 1.4 cm above the CDC median, within the RCH's "1-2 cm"
+of length over height. A child who kept their z-score across the change would gain about 0.5 kg and lose
+about 1.4 cm at their second birthday.
+
+So `measure` keeps a child's size continuous instead. From 24 months a child's weight and height are the CDC
+values at their z-scores, less a share of the step between the charts at 24 months at those z-scores: all of
+it at 24 months, falling linearly to none at 24 + `chart_blend_months` (12, a knob). From 36 months a child is
+where their z-scores put them on the CDC charts, so the overweight calibration is unchanged. A median boy then
+measures 12.15 kg and 87.8 cm at 23.99 months, 12.2 kg and 87.8 cm at 24, 13.2 kg and 91.7 cm at 30, and
+14.3 kg and 95.0 cm at 36. Length over standing height (about 0.7 cm by WHO, a figure not read for this
+note) is inside the step, not modelled apart; the child's centile on the CDC chart drifts to its z-score over
+the year after the change.
 
 ## 3. How many children are overweight
 
@@ -78,11 +87,12 @@ read 2026-11-30.
 
 | Figure | Place and year | Source | How read | Use | Confidence |
 |---|---|---|---|---|---|
-| Weight faltering = weight gain conditional on birth weight below the 5th centile; 774 term infants | UK (Gateshead), 1999-2000 births | Wright CM, Parkinson KN, Drewett RF, Arch Dis Child 2006;91(4):312-7, doi:10.1136/adc.2005.077750 | abstract (PubMed) | The definition | High |
+| Weight faltering = conditional weight gain below the 5th centile, where conditional weight gain is the change in weight SD score adjusted for birth weight (the Thrive Index); 774 term infants | UK (Gateshead), 1999-2000 births | Wright CM, Parkinson KN, Drewett RF, Arch Dis Child 2006;91(4):312-7, doi:10.1136/adc.2005.077750 | abstract (PubMed) | The definition | High |
 | 92 children (10%) faltered at some time; 36 (4%) had sustained faltering in two or more of four age bands in the first year | UK, 1999-2000 births | the same | search summary | `faltering` = 0.04 | Medium |
 | NICE thresholds for concern: a fall across 1, 2 or 3 or more weight centile spaces for birth weight below the 9th, between the 9th and 91st, above the 91st centile | UK, 2017 | NICE NG75, recommendation 1.2.1, https://www.nice.org.uk/guidance/ng75 | search summary (the page refused the fetch) | `faltering_drop` = 2.0, three centile spaces | Medium |
 | A centile space is two thirds of a z-score: lines at z = -2, -4/3, -2/3 and 0 fall at centiles 2.3, 9.1, 25.2 and 50, the 2nd, 9th, 25th and 50th lines of the charts | - | `growth.centile` | derived | The 0.67 of the test | High |
 | Onset age of faltering | Not found | - | - | A judgement: uniform in the first 18 months | - |
+| Catch-up after faltering | Not found | - | - | A judgement: the drop is permanent, with no catch-up | - |
 | LSAC children 4-5 followed to 10-11: stable normal weight 68%, persistent overweight 15%, late-onset overweight 14%, resolving 3% (IOTF cut-offs) | AU, 2004-2010 | Jansen PW, Mensah FK, Nicholson JM, Wake M, PLoS ONE 2013;8(7):e69676, doi:10.1371/journal.pone.0069676 | page (fetched summary) | `gaining` = 0.14 | Medium |
 | How fast a late-onset child crosses centiles | Not found: the paper shows it only in a figure | - | - | `gain_per_year` = 0.15, a judgement: about one z-score over the six years 4-5 to 10-11 | - |
 | Onset of gaining | Not found | - | - | A judgement: uniform between 4 and 12 years | - |
