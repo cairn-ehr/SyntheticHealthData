@@ -21,14 +21,10 @@ from synthetichealthdata.cohort.hl7 import (
     encode_letters,
 )
 from synthetichealthdata.cohort.identity import KINDS
+from synthetichealthdata.cohort.medicines import calibration_medicines
 from synthetichealthdata.cohort.model import Document, PatientRecord
-from synthetichealthdata.cohort.simulate import (
-    CHRONIC,
-    CohortSpec,
-    calibration,
-    calibration_medicines,
-    parameters,
-)
+from synthetichealthdata.cohort.prevalence import CHRONIC, calibration
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 from synthetichealthdata.refdata.grants import load_grants
 from synthetichealthdata.refdata.profiles import cautions
 

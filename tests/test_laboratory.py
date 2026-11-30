@@ -6,7 +6,7 @@ from dataclasses import replace
 
 import pytest
 
-from synthetichealthdata.cohort import simulate
+from synthetichealthdata.cohort import monitoring
 from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import (
@@ -15,7 +15,8 @@ from synthetichealthdata.cohort.physiology import (
     ldl_friedewald,
     ldl_sampson,
 )
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, draw_patient, parameters
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=1, patients=2000, child_share=0.0)
 
@@ -101,7 +102,7 @@ def test_ldl_equations() -> None:
 def test_the_laboratory_can_report_ldl_by_sampson(monkeypatch: pytest.MonkeyPatch) -> None:
     assert parameters()["laboratory"]["ldl_equation"] == "friedewald"
     changed = {**parameters(), "laboratory": {"ldl_equation": "sampson"}}
-    monkeypatch.setattr(simulate, "parameters", lambda: changed)
+    monkeypatch.setattr(monitoring, "parameters", lambda: changed)
     reported = high_tg = 0
     for i in range(1, 400):
         record, _ = draw_patient(replace(SPEC, patients=400), i)

@@ -23,6 +23,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Children, pull request 1 of 4 (#20): who is a child and how many, households with a parent, the practice
       nurse, growth on the WHO and CDC charts, immunisations since birth under the schedule of the day, the
       nurse's visits and notes; database format 7.
+- [x] `cohort/simulate.py` (1,779 lines) split by topic into `spec`, `prevalence`, `people`, `medicines`,
+      `admissions`, `monitoring` and `advice`; a verbatim move, the same seed gives byte-identical files.
 
 ## Decisions owed
 
@@ -33,8 +35,6 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).
-- [ ] **(merge order)** ReportTriage's PR 108 for database format 7 (7 in its `DATABASE_FORMATS`), to be
-      merged before pull request 39 here.
 - [ ] **(decision)** Judgements to confirm for children, in `data/children.toml`: nurses per GP (0.35), the
       share of girls by age band, how often a child is measured at a visit, `parent_tries`, the 90-day spread
       of school doses and the summer holidays they avoid, the 12-month blend of the WHO and CDC charts, the
@@ -43,10 +43,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/simulate.py` (1,779),
-      `cohort/documents.py` (924), `cohort/physiology.py` (725), `tests/test_registrations.py` (649),
-      `cohort/calibrate.py` (634), `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py`
-      (539).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
+      `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
+      `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py` (539).
 
 ## The record (#20)
 

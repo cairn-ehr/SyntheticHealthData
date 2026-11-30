@@ -10,7 +10,8 @@ import pytest
 
 from synthetichealthdata.cohort.database import APPLICATION_ID, FORMAT, content_digest
 from synthetichealthdata.cohort.export import write_cohort
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec
 
 SPEC = CohortSpec(seed=3, patients=40, child_share=0.0)
 

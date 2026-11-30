@@ -23,7 +23,8 @@ from synthetichealthdata.cohort.hl7 import (
     entity,
     organisation,
 )
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, name_pool
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, name_pool
 from synthetichealthdata.cohort.translit import to_ascii
 
 SPEC = CohortSpec(seed=2, patients=300, child_share=0.0)

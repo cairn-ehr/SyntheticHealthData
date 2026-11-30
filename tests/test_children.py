@@ -18,18 +18,10 @@ from synthetichealthdata.cohort.children import child_self
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.immunisation import KINDS, due
 from synthetichealthdata.cohort.model import NextOfKin
+from synthetichealthdata.cohort.people import _relation, cohort_practices
 from synthetichealthdata.cohort.practice import number_of_practices
-from synthetichealthdata.cohort.simulate import (
-    ZONES,
-    CohortSpec,
-    _relation,
-    child_share,
-    cohort_practices,
-    draw_cohort,
-    draw_patient,
-    is_child,
-    parameters,
-)
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
+from synthetichealthdata.cohort.spec import ZONES, CohortSpec, child_share, is_child, parameters
 
 
 def _adult_digest(records) -> str:  # type: ignore[no-untyped-def]

@@ -10,16 +10,11 @@ from datetime import date, timedelta
 
 import pytest
 
+from synthetichealthdata.cohort.medicines import _strengths, min_egfr
 from synthetichealthdata.cohort.model import WITHHELD, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    _strengths,
-    draw_cohort,
-    draw_patient,
-    min_egfr,
-    parameters,
-)
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 from synthetichealthdata.cohort.workdays import is_working_day, working_day
 
 SPEC = CohortSpec(seed=1, patients=2000, child_share=0.0)
@@ -68,7 +63,7 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
 
 
 def test_medicines_reports_and_plans_follow_the_diagnosis(drawn) -> None:  # type: ignore[no-untyped-def]
-    from synthetichealthdata.cohort.simulate import _treated_for
+    from synthetichealthdata.cohort.admissions import _treated_for
 
     late = 0
     for r, _ in drawn:

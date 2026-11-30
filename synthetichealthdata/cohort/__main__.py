@@ -8,7 +8,8 @@ from pathlib import Path
 
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import PROFILES
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec
 
 
 def main(argv: list[str] | None = None) -> int:

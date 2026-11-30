@@ -14,7 +14,8 @@ from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import authority, encode_episode
 from synthetichealthdata.cohort.identity import misdate, misnumber, mistype
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 CLEAN = CohortSpec(seed=4, patients=400, child_share=0.0)
 NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0, child_share=0.0)

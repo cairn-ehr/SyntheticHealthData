@@ -17,7 +17,7 @@ from synthetichealthdata.cohort.calibrate import (
     render,
 )
 from synthetichealthdata.cohort.export import parameter_provenance
-from synthetichealthdata.cohort.simulate import CHRONIC, calibration, draw_conditions, marginal
+from synthetichealthdata.cohort.prevalence import CHRONIC, calibration, draw_conditions, marginal
 
 openpyxl = pytest.importorskip("openpyxl")
 
@@ -253,12 +253,9 @@ def test_strengths_sum_items_of_one_form_and_drop_rare_ones() -> None:
 
 def test_committed_medicine_calibration_drives_prescribing() -> None:
     from synthetichealthdata.cohort.export import medicine_provenance
-    from synthetichealthdata.cohort.simulate import (
-        CohortSpec,
-        calibration_medicines,
-        draw_cohort,
-        parameters,
-    )
+    from synthetichealthdata.cohort.medicines import calibration_medicines
+    from synthetichealthdata.cohort.simulate import draw_cohort
+    from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
     meds = calibration_medicines()
     assert {"acei_arb", "statin", "anticoagulant", "sglt2_inhibitor"} <= set(meds)
@@ -286,7 +283,8 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
 
 
 def test_af_prevalence_is_published_and_by_sex() -> None:
-    from synthetichealthdata.cohort.simulate import marginal, parameters
+    from synthetichealthdata.cohort.prevalence import marginal
+    from synthetichealthdata.cohort.spec import parameters
 
     by_sex = parameters()["conditions"]["atrial_fibrillation"]["prevalence_by_sex"]
     for band in range(4):

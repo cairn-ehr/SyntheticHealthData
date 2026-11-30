@@ -7,14 +7,10 @@ from collections import Counter
 import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.people import _script, cohort_practices
 from synthetichealthdata.cohort.practice import localities, number_of_practices
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    _script,
-    cohort_practices,
-    draw_cohort,
-    parameters,
-)
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=3, patients=3000, chronic_share=0.0, child_share=0.0)
 """No redrawing for a chronic condition, so the cohort follows [population] itself."""

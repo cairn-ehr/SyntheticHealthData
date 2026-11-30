@@ -15,17 +15,19 @@ from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
 from synthetichealthdata.cohort.nurse_visits import immunisation_visits
-from synthetichealthdata.cohort.practice import Locality
-from synthetichealthdata.cohort.simulate import (
-    STREET_KINDS,
-    STREETS,
-    ZONES,
-    CohortSpec,
+from synthetichealthdata.cohort.people import (
     _enrol,
     _first_of_household,
     _relation,
     _status,
     draw_name,
+)
+from synthetichealthdata.cohort.practice import Locality
+from synthetichealthdata.cohort.spec import (
+    STREET_KINDS,
+    STREETS,
+    ZONES,
+    CohortSpec,
     is_child,
     parameters,
     stream,

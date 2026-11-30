@@ -21,7 +21,8 @@ from synthetichealthdata.cohort.hl7 import (
     organisation,
 )
 from synthetichealthdata.cohort.narrate import NUMBER, local_rewriter, missing_facts, narrate
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec
 from synthetichealthdata.cohort.translit import to_ascii
 
 

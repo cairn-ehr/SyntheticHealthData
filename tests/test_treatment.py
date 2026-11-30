@@ -8,15 +8,12 @@ from math import sqrt
 
 import pytest
 
+from synthetichealthdata.cohort.medicines import intensity
 from synthetichealthdata.cohort.model import WITHHELD, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    calibration,
-    draw_patient,
-    intensity,
-    parameters,
-)
+from synthetichealthdata.cohort.prevalence import calibration
+from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=11, patients=5000, child_share=0.0)
 GLUCOSE_LOWERING = frozenset(
@@ -168,7 +165,7 @@ def test_sacubitril_with_valsartan_is_for_heart_failure_alone(drawn) -> None:  #
 
 
 def calibration_drugs(drug_class: str) -> set[str]:
-    from synthetichealthdata.cohort.simulate import calibration_medicines
+    from synthetichealthdata.cohort.medicines import calibration_medicines
 
     return set(calibration_medicines()[drug_class]["drugs"])
 

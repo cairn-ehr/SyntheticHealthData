@@ -38,6 +38,7 @@ from synthetichealthdata.cohort.model import (
     Result,
 )
 from synthetichealthdata.cohort.physiology import ANALYTES
+from synthetichealthdata.cohort.spec import name_pool, parameters
 from synthetichealthdata.cohort.workdays import working_day
 
 GPCCMP_START = date(2025, 7, 1)
@@ -362,8 +363,6 @@ def _listed(items: list[str], empty: str) -> list[str]:
 
 
 def _person(rng: random.Random, title_practice: str) -> Clinician:
-    from synthetichealthdata.cohort.simulate import name_pool
-
     female, male, surnames = name_pool()
     return Clinician(
         family=rng.choice(surnames),
@@ -382,7 +381,6 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     record = ctx.record
     results = ctx.results()
     collected = max((e.collected for _, e in results.values()), default=None)
-    from synthetichealthdata.cohort.simulate import parameters
     from synthetichealthdata.cohort.visits import blood_pressure
 
     hypertensive = any(

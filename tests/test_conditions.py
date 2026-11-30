@@ -6,17 +6,12 @@ from collections import Counter
 
 import pytest
 
+from synthetichealthdata.cohort.medicines import moiety_of, strength_of, substance_moiety
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.simulate import (
-    CHRONIC,
-    CohortSpec,
-    draw_patient,
-    moiety_of,
-    parameters,
-    strength_of,
-    substance_moiety,
-)
+from synthetichealthdata.cohort.prevalence import CHRONIC
+from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=7, patients=2500, child_share=0.0)
 FURTHER = CHRONIC[6:]
@@ -224,7 +219,7 @@ def test_the_note_has_a_plan_for_each_condition_naming_its_medicines(drawn) -> N
 
 def test_findings_of_the_review_stay_fixed(drawn) -> None:  # type: ignore[no-untyped-def]
     """An independent review of 2026-11-29 found each of these in the cohort."""
-    from synthetichealthdata.cohort.simulate import _treated_for
+    from synthetichealthdata.cohort.admissions import _treated_for
 
     # A kind of heart failure stands for heart failure, so its onset counts for a beta blocker.
     assert "heart_failure" in _treated_for()["beta_blocker"]
