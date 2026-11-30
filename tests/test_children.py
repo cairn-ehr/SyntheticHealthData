@@ -14,10 +14,11 @@ from synthetichealthdata.cohort.model import NextOfKin
 from synthetichealthdata.cohort.practice import number_of_practices
 from synthetichealthdata.cohort.simulate import (
     CohortSpec,
-    _first_of_household,
+    _relation,
     child_share,
     cohort_practices,
     draw_cohort,
+    draw_patient,
     is_child,
     parameters,
 )
@@ -52,6 +53,18 @@ def test_children_are_drawn_in_the_share_that_attends() -> None:
 def test_a_patient_number_is_a_child_whatever_the_size_of_the_cohort() -> None:
     small, large = CohortSpec(seed=4, patients=50), CohortSpec(seed=4, patients=5000)
     assert [is_child(small, i) for i in range(1, 51)] == [is_child(large, i) for i in range(1, 51)]
+
+
+def test_a_child_share_outside_nought_to_one_is_refused(capsys: pytest.CaptureFixture[str]) -> None:
+    from synthetichealthdata.cohort.__main__ import main
+
+    for share in (1.5, -0.2, float("nan")):
+        with pytest.raises(ValueError, match="child_share"):
+            child_share(CohortSpec(seed=1, patients=10, child_share=share))
+        with pytest.raises(SystemExit) as stop:
+            main(["/nonexistent", "--child-share", str(share)])
+        assert stop.value.code == 2 and "--child-share" in capsys.readouterr().err
+    assert child_share(CohortSpec(seed=1, patients=10, child_share=1.0)) == 1.0
 
 
 def test_the_paediatric_parameters_are_whole() -> None:
@@ -133,6 +146,30 @@ def test_a_family_shares_one_medicare_card_with_a_number_each(mixed, by_id) -> N
     assert cards and all(len(set(held)) == len(held) for held in cards.values())
 
 
+def test_a_child_s_reference_number_follows_the_parent_s_and_a_twin_s() -> None:
+    # Seed 1 has a parent (SHD000045) whose adult twin shares the card, with three children.
+    people = {r.person.id: r.person for r in draw_cohort(CohortSpec(seed=1, patients=1500))}
+    twins = 0
+    for parent in people.values():
+        kids = sorted(
+            p.id for p in people.values() if p.relation == "child" and p.relative_of == parent.id
+        )
+        if not kids or not parent.medicare:
+            continue
+        held = {
+            p.medicare[10]
+            for p in people.values()
+            if p.medicare and p.relation != "child" and p.medicare[:10] == parent.medicare[:10]
+        }
+        first = int(parent.medicare[10])
+        after = [str((first + k - 1) % 9 + 1) for k in range(1, 9)]  # the next digits, 9 to 1
+        assert [people[k].medicare[10] for k in kids] == [d for d in after if d not in held][
+            : len(kids)
+        ]
+        twins += len(held) > 1
+    assert twins
+
+
 def test_siblings_are_born_far_enough_apart(mixed) -> None:  # type: ignore[no-untyped-def]
     gap = childdata.parameters()["families"]["min_sibling_gap_days"]
     births: dict[str, list[date]] = {}
@@ -160,14 +197,22 @@ def test_a_larger_cohort_keeps_the_children_it_had(mixed) -> None:  # type: igno
 
 def test_the_adults_of_a_mixed_cohort_are_drawn_as_adults_alone_would_be(mixed) -> None:  # type: ignore[no-untyped-def]
     spec = CohortSpec(seed=5, patients=1500)
-    for i, r in enumerate(mixed[:300], 1):
-        if not is_child(spec, i) and r.person.relative_of is None:
-            alone = _first_of_household(replace(spec, child_share=0.0), i)[0]
-            assert (r.person.birth_date, r.person.sex, r.person.given) == (
-                alone.birth_date,
-                alone.sex,
-                alone.given,
-            )
+    adults, compared = replace(spec, child_share=0.0), 0
+    # Where the number of practices changes, an adult's enrolment does: suburb, state, postcode
+    # and the state-dependent Indigenous status. Nothing clinical may change.
+    home = {"suburb": "", "state": "", "postcode": "", "indigenous_status": ""}
+    for i, r in enumerate(mixed, 1):
+        if is_child(spec, i) or _relation(spec, i) != _relation(adults, i):
+            continue
+        alone = draw_patient(adults, i)[0]
+        assert (r.conditions, r.medications, r.allergies) == (
+            alone.conditions,
+            alone.medications,
+            alone.allergies,
+        )
+        assert replace(r.person, **home) == replace(alone.person, **home)
+        compared += 1
+    assert compared > 1000
 
 
 def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:

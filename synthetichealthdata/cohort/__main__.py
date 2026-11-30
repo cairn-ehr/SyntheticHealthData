@@ -27,7 +27,7 @@ def main(argv: list[str] | None = None) -> int:
         "--chronic-share",
         type=float,
         default=0.8,
-        help="share of patients with at least one chronic condition",
+        help="share of adult patients with at least one chronic condition",
     )
     p.add_argument(
         "--practices",
@@ -79,6 +79,8 @@ def main(argv: list[str] | None = None) -> int:
         "in every result group, SNOMED CT-AU document types in letters (docs/cohort.md)",
     )
     args = p.parse_args(argv)
+    if args.child_share is not None and not 0 <= args.child_share <= 1:
+        p.error(f"--child-share must be from 0 to 1, not {args.child_share}")
     spec = CohortSpec(
         seed=args.seed,
         patients=args.patients,

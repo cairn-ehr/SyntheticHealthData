@@ -356,10 +356,12 @@ def write_cohort(
                 if letters_hl7
                 else {}
             ),
-            "context.jsonl": "one line per patient: conditions, medicines and collections",
-            "documents.jsonl": "one line per document (progress notes, specialist letters, "
-            "imaging reports, discharge summaries), with the facts it states; imaging reports "
-            "are also in feed.hl7, letters and discharge summaries in cohort.sqlite as REF^I12",
+            "context.jsonl": "one line per patient: conditions, medicines, visits, "
+            "observations, collections and a child's immunisations",
+            "documents.jsonl": "one line per document (the GP's or the practice nurse's "
+            "progress notes, specialist letters, imaging reports, discharge summaries), with the "
+            "facts it states; imaging reports are also in feed.hl7, letters and discharge "
+            "summaries in cohort.sqlite as REF^I12",
             "documents/": "each document as plain text",
             "cohort.sqlite": "the whole cohort in one SQLite file, the same rows as the files "
             "above; see docs/cohort.md",

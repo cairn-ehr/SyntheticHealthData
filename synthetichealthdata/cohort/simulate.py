@@ -188,6 +188,8 @@ def child_share(spec: CohortSpec) -> float:
     """The share of the cohort's patients who are children."""
     if spec.child_share is None:
         return float(childdata.parameters()["population"]["share"])
+    if not 0 <= spec.child_share <= 1:
+        raise ValueError(f"child_share must be from 0 to 1, not {spec.child_share}")
     return spec.child_share
 
 

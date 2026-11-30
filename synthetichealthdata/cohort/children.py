@@ -92,14 +92,26 @@ def parent_of(spec: CohortSpec, index: int) -> int | None:
     return _families(spec).get(index)
 
 
+@cache
+def _children_of(spec: CohortSpec) -> dict[int, list[int]]:
+    """Each parent's children, by patient number, eldest in the cohort first."""
+    out: dict[int, list[int]] = {}
+    for child, parent in _families(spec).items():
+        if parent is not None:
+            out.setdefault(parent, []).append(child)
+    return out
+
+
 def _medicare(spec: CohortSpec, index: int, parent: int, card: str) -> str:
     """The parent's card number with an individual reference number of the child's own: the
-    next free digit after the parent's, and after an adult twin's who shares the card."""
+    next free digit after the parent's, and after an adult twin's who shares the card, going on
+    from 9 to 1."""
     taken = {int(card[10])}
     if _relation(spec, parent + 1) == "twin":
         taken.add(int(card[10]) % 9 + 1)
-    elder = sum(1 for c, j in _families(spec).items() if j == parent and c < index)
-    return card[:10] + str([d for d in range(1, 10) if d not in taken][elder])
+    top = max(taken)
+    free = [d for d in (*range(top + 1, 10), *range(1, top)) if d not in taken]
+    return card[:10] + str(free[_children_of(spec)[parent].index(index)])
 
 
 def _person(spec: CohortSpec, index: int, parent: int | None) -> Person:
