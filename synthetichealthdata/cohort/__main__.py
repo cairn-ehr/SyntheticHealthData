@@ -75,9 +75,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument(
         "--hl7-profile",
         choices=PROFILES,
-        default="compatible",
-        help="'strict' follows the ADRM where the default does not: no NTE, a display segment "
-        "in every result group, SNOMED CT-AU document types in letters (docs/cohort.md)",
+        default="strict",
+        help="'strict' (default) follows the ADRM: no NTE, a display segment in every result "
+        "group, SNOMED CT-AU document types in letters. 'compatible' keeps the older shape "
+        "where it differs: the synthetic marker in an NTE, an imaging report as FT segments, "
+        "LOINC document types (docs/cohort.md)",
     )
     args = p.parse_args(argv)
     if args.child_share is not None and not 0 <= args.child_share <= 1:

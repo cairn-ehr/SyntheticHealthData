@@ -268,12 +268,12 @@ def write_cohort(
     spec: CohortSpec,
     out: Path,
     letters_hl7: bool = False,
-    hl7_profile: str = "compatible",
+    hl7_profile: str = "strict",
 ) -> dict[str, Any]:
     """Write the cohort to `out`. The letters as REF^I12 are always in cohort.sqlite; with
     `letters_hl7` they are also written to letters.hl7, which a laboratory reader given the
-    whole directory would count as rejected messages. `hl7_profile` is "compatible" or
-    "strict" (see synthetichealthdata.cohort.hl7)."""
+    whole directory would count as rejected messages. `hl7_profile` is "strict", the default,
+    or "compatible" (see synthetichealthdata.cohort.hl7)."""
     if hl7_profile not in PROFILES:
         raise ValueError(f"hl7_profile must be one of {PROFILES}, not {hl7_profile!r}")
     strict = hl7_profile == "strict"
@@ -370,8 +370,11 @@ def write_cohort(
             *(
                 [
                     "The letters carry SNOMED CT-AU document type codes (hl7_profile strict). "
-                    "Whether a data set containing them may be given to others, and under which "
-                    "licence, has not been decided for this project: check before sharing."
+                    "This project's decision (2026-12-01) is that a data set carrying them may "
+                    "be shared provided it is synthetic and holds no real patient data, as "
+                    "every cohort written here is; the decision does not cover a data set that "
+                    "real patient data has been added to. A recipient needs the SNOMED CT-AU "
+                    "licence (see notices)."
                 ]
                 if strict
                 else []

@@ -66,8 +66,8 @@ there is none, stop and tell me. Use `gh pr` / `gh run` / `gh issue`, not `gh ap
      and `uv run python -m report_triage.survey <abs path>/out/check --timezone Australia/Brisbane`. Every
      message must be read, none rejected. If `FORMAT` in `cohort/database.py` was raised, ReportTriage's
      `DATABASE_FORMATS` will refuse the file until its own PR adds the number: name that PR as a merge-order
-     dependency in this PR's body. Repeat with `--hl7-profile strict` and `--identity-noise 1` if the PR
-     touches either.
+     dependency in this PR's body. Repeat with `--hl7-profile compatible` (strict is the default) and
+     `--identity-noise 1` if the PR touches either.
    - **Upstream sources.** If the PR touches `synthetichealthdata/refdata/`, run `uv run pytest -m network`.
    - **Legacy scripts.** The top-level generator scripts (`SyntheticHealthData.py` and friends) are outside
      ruff, mypy and the tests (issue 28). If the PR touches them, say that nothing checked them.

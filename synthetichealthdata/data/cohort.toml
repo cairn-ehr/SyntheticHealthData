@@ -1894,7 +1894,7 @@ comment = "Multi-resistant organism. Nitrofurantoin is the only oral agent teste
 #   potassium below `acei_arb_potassium_below`. Where a letter advises both, the ACE
 #   inhibitor or ARB is started and the SGLT2 inhibitor is not: one medicine for a letter,
 #   and Kidney Health Australia puts the ACE inhibitor or ARB first (CKD Management in
-#   Primary Care, 5th edition, 2024).
+#   Primary Care, 5th edition, 2024). The maintainer confirmed that order on 2026-12-01.
 # The medicines so started are part of the shares in [treatment_targets], which [treatment]
 # was refitted to reach with them. Starting an ACE inhibitor or ARB adds a check of
 # electrolytes one to two weeks later; its day is drawn with the medicine, so that the
@@ -1907,6 +1907,7 @@ nephrology = ["acei_arb", "sglt2_inhibitor"]
 # "Potassium allows": none is started with the potassium the letter quotes, or the latest
 # on the day of starting, at this level or above. A judgement: Kidney Health
 # Australia advises caution above 5.5 mmol/L and no starting level; 5.0 is a common one.
+# Confirmed by the maintainer on 2026-12-01 for starting an ACE inhibitor or ARB.
 acei_arb_potassium_below = 5.0
 
 # Hospital admissions, each ending in a discharge summary to the GP. At most one per patient.
