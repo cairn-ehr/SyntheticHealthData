@@ -32,7 +32,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   ReportTriage"). The default now writes the messages that `--hl7-profile strict` wrote then, byte for byte.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 334 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 337 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -42,9 +42,6 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask before building.
 
 1. **Owed by the maintainer** (ask at the start of the session):
-   - Stage 5 kidney disease on record (#41): whether every patient at G5 has `esrf` recorded, on dialysis or
-     not, and whether the record follows an eGFR that stays below 15. Without it most of what ReportTriage
-     puts at the front of a queue comes from this one gap.
    - The bundled name list, `address_book.db` (#42): which data set it came from and under which licence.
      Neither is recorded, and the list is redistributed with the repository.
    - `synthetichealthdata/pbs.py`, and the `random_*` functions of `synthetichealthdata/medical.py`: nothing
@@ -59,7 +56,10 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
    a parent); the 90-day spread of school doses (`[immunisation] school_spread_days`), and the summer holidays
    they avoid, 10 December to 31 January (in `cohort/immunisation.py`); the 12-month blend where the WHO and
    CDC charts meet (`[growth] chart_blend_months`); the ceiling of a child's weight-for-age z-score
-   (`[growth] weight_z_max`, 2.5). And in `cohort/immunisation.py` (`outstanding`): a nurse's note drops an
+   (`[growth] weight_z_max`, 2.5). For kidney failure (#41, decided 2026-12-01: every patient at stage 5
+   has it on record): that the record says so 90 days after the eGFR first falls below 15
+   (`[conditions.esrf] recorded_after_days` in `cohort.toml`), and that nobody starts dialysis during the
+   history. And in `cohort/immunisation.py` (`outstanding`): a nurse's note drops an
    outstanding dose only when every antigen in it has a later dose given, so a missed hexavalent dose stays
    outstanding after a later DTPa or Hib dose, for its hepatitis B and polio.
 3. **Split the remaining oversized modules** before adding to them (see ROADMAP, "Housekeeping"):

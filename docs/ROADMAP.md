@@ -32,8 +32,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** Stage 5 kidney disease on record: `esrf` for every patient at G5, and a record that
-      follows an eGFR below 15 (#41).
+- [x] Stage 5 kidney disease on record (#41, decided 2026-12-01): `esrf` for every patient at G5, and
+      for one whose eGFR falls below 15 during the history, 90 days after it does.
 - [ ] **(decision)** The source and licence of the bundled name list, `address_book.db` (#42).
 - [ ] **(decision)** Keep or remove `synthetichealthdata/pbs.py` and the `random_*` functions of
       `synthetichealthdata/medical.py`, which nothing calls since the legacy scripts were retired.
@@ -50,7 +50,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Housekeeping
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
-      `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
+      `cohort/physiology.py` (744), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
       `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py` (539).
 - [ ] Make an installed wheel able to draw a cohort: `address_book.db` is read from the repository root.
       Waits on #42 (whether the name list may be distributed).
