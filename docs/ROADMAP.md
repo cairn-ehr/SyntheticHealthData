@@ -30,14 +30,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] `cohort/simulate.py` (1,779 lines) split by topic into `spec`, `prevalence`, `people`, `medicines`,
       `admissions`, `monitoring` and `advice`; a verbatim move, the same seed gives byte-identical files.
 
+- [x] Decided and built on 2026-12-01: the name lists replaced by published counts of names, and
+      `address_book.db` removed (#42), so an installed wheel can draw a cohort; stage 5 kidney disease on
+      record for every patient at G5 and from the day the results confirm it (#41); #25 closed, the
+      compatible profile stays; `pbs.py` and the `random_*` functions of `medical.py` kept for a later use.
+
 ## Decisions owed
 
-- [ ] **(decision)** Stage 5 kidney disease on record: `esrf` for every patient at G5, and a record that
-      follows an eGFR below 15 (#41).
-- [ ] **(decision)** The source and licence of the bundled name list, `address_book.db` (#42).
-- [ ] **(decision)** Keep or remove `synthetichealthdata/pbs.py` and the `random_*` functions of
-      `synthetichealthdata/medical.py`, which nothing calls since the legacy scripts were retired.
-- [ ] **(decision)** Close #25 or name what remains of it; whether the compatible profile stays.
+- [ ] **(decision)** Remove `address_book.db` from the git history (a rewrite of `main` and a forced push),
+      or leave the history as it is (#42).
+- [ ] **(decision)** Confirm the sources of the name lists and the knob `HISPANIC_BELOW` in
+      `cohort/namelist.py` (#42).
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).
@@ -52,8 +55,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
       `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
       `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py` (539).
-- [ ] Make an installed wheel able to draw a cohort: `address_book.db` is read from the repository root.
-      Waits on #42 (whether the name list may be distributed).
+- [ ] With identity noise, an imprecise date of birth moves a patient's creatinine: keep the true date
+      beside the recorded one (#45).
 
 ## The record (#20)
 
@@ -84,7 +87,8 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
       exacerbation, myocardial infarction), severity.
 - [ ] More document types: MRI, mammography, cytology; letters from psychiatry, respiratory, orthopaedics.
 - [ ] More than one admission per patient; calibrated admission rates and lengths of stay.
-- [ ] Names that match in origin (needs a name list with origins); DVA cards (file number format unverified).
+- [ ] Names drawn by how common they are and matched in origin (the census table has shares by origin;
+      an Australian surname list was not found); DVA cards (file number format unverified).
 - [ ] Indigenous status in PID-10; a late result after a death.
 - [ ] Type 1 diabetes and basal-bolus insulin; weight and hypoglycaemia that respond to medicines.
 
@@ -93,8 +97,3 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 - [ ] LDL below 2.0 in diabetes is about twice NHMS's share; cause unknown.
 - [ ] Lipids outside diabetes not checked against NHMS.
 - [ ] Treatment shares are 2025 estimates; weakest listed in cohort.md, "Treatment in 2025".
-
-## HL7 (#25)
-
-- [ ] Strict is the default; nothing is planned until the maintainer says what remains of #25 (see
-      "Decisions owed").

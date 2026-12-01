@@ -536,14 +536,28 @@ and in the sections above was measured before children were added, on adults alo
   of the population.
 - **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
   other. There are four synthetic networks, in each state.
-- **Names.** A given name and a surname are drawn separately from the bundled list. A given
-  name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
-  the two, so pairs from different naming traditions still occur. The list is
-  `address_book.db` at the repository root: the given name, surname and sex of 10,000 rows,
-  and nothing else (its other columns are empty). The script that built it (retired on
-  2026-12-01, in the git history as `synthetic_databank.py`) read the first 10,000 rows of a
-  file `name_dataset/data/GB.csv` on the maintainer's machine. Where that file came from and
-  under which licence is not recorded here (issue 42).
+- **Names.** A given name and a surname are drawn separately, each evenly from a bundled
+  list. Both lists are counts of names that governments publish, and neither is a list of
+  people. Given names (`data/given_names.csv`: 737 for women, 522 for men) are those given
+  to at least 100 babies of that sex in South Australia from 1944 to 2013. Surnames
+  (`data/surnames.csv`: 5,000) are the commonest in the United States' 2010 census, which
+  publishes a surname only where 100 people or more bear it. A surname is left out when half
+  or more of its bearers reported Hispanic origin: such names are 15% of the 5,000
+  commonest there and rare in Australia. That is a knob (`HISPANIC_BELOW` in
+  `cohort/namelist.py`), to be confirmed by the maintainer. `cohort/namelist.py` builds both
+  files and writes each source file's SHA-256 at the top. The census writes a surname in
+  capitals without its space or apostrophe: `Mc` names and 21 others (O'Brien, St John) are
+  put back as people write them, and the rest are left as the census has them (Vandyke,
+  Delacruz).
+
+  These lists replaced `address_book.db` on 2026-12-01 (issue 42). That file held the given
+  name, surname and sex of the first 10,000 rows of a file `name_dataset/data/GB.csv`. Its
+  name and columns match a public data set that was extracted from the 2021 leak of 533
+  million Facebook accounts, so its rows were probably the names of real people. A cohort
+  drawn before that date carries names from it, drawn apart. The same seed still gives
+  patients of the same age and sex with the same conditions, under other names. What is
+  drawn after the name from the same random stream differs: the dates conditions began,
+  the patient's usual results, and the medicines.
 - **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
   Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021
   shares of the patient's state and age. A fifth of patients have no status recorded (code
@@ -561,6 +575,8 @@ and in the sections above was measured before children were added, on adults alo
 | Adults per GP, GPs per practice, women among GPs | 620 per FTE; 0.73 FTE per GP; 5.9; 51% | Same workbook (22.85 million patients, 30,476 GP FTE, 41,862 GPs, 21,296 women); about 7,132 accredited practices (RACGP, *Health of the Nation 2025*). |
 | State shares | NSW 31.1%, Vic 25.6%, Qld 20.5%, WA 11.0%, SA 6.9%, Tas 2.1%, ACT 1.8%, NT 1.0% | ABS, *National, state and territory population*, March 2026, Table 4 (30 June 2025). |
 | People by suburb | `data/localities.csv` | ABS Census 2021, table G01 by postal area, fetched with `shd-refdata fetch abs-census-2021-poa` (CC BY 4.0). |
+| Given names | `data/given_names.csv` | Government of South Australia, Attorney-General's Department, *Popular Baby Names*, the file "Most popular Baby Names (1944-2013)" (CC BY 4.0), https://data.sa.gov.au/data/dataset/popular-baby-names, read 2026-12-01. |
+| Surnames | `data/surnames.csv` | United States Census Bureau, *Frequently Occurring Surnames from the 2010 Census*, `Names_2010Census.csv` (a work of the US Government, in the public domain), https://www.census.gov/topics/population/genealogy/data/2010_surnames.html. The Bureau's server refused a scripted download on 2026-12-01, so `names.zip` was taken from the Internet Archive's copy of 2020-12-24 of https://www2.census.gov/topics/genealogy/2010surnames/names.zip. |
 | Main laboratory share; networks | 81%; 31%, 30%, 20%, 19% | BEACH 2015–16 (GPs with a collection centre at the practice); market shares from one analyst note (Morningstar, April 2024). Weak: no source says how many laboratories a practice uses. |
 | Indigenous status by state and age | 0.3% to 32% | ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021. Not carried forward to 2025. |
 | Status not recorded | 20% | A knob between 4.9% not stated in the 2021 Census and 44.5% missing in 95 general practices in 2011 (Ford et al., *Aust N Z J Public Health* 2019). For review. |
@@ -589,6 +605,18 @@ and in the sections above was measured before children were added, on adults alo
   default are drawn until they have one, and some of the rest have one by chance (about 92%
   in all, 1.8 conditions each). CKD
   has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+
+  Stage 5 (`esrf`, coded GB61.5) is on record for every patient at G5 at entry, on dialysis
+  or not, and the record follows the results: it is added on the day an eGFR below 15
+  comes 90 days or more after an earlier one, with every eGFR between them below 15 too
+  (KDIGO 2024: G5 is an eGFR below 15, and chronic is longer than three months;
+  `[conditions.esrf]` in `cohort.toml`; the maintainer's decision of 2026-12-01, issue 41).
+  A dip below 15 during an acute kidney injury does not count unless it lasts that long.
+  The new row is coded where the patient's CKD row is coded, and typed without a code
+  where that one was. Documents list it from that day. Nobody starts dialysis during the
+  history. Of 3,000 patients (seed 3, 2026-12-01), 227 have CKD and 9 of them are at G5 at
+  entry, 3 on dialysis; 10 more have stage 5 recorded during the history. An eGFR was below
+  15 at least once in 22 patients, and 19 of them have stage 5 on record.
 
   A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
   back as the patient was an adult. Eleven conditions may then begin during the history
@@ -1535,6 +1563,17 @@ The first passed its 6 tests, the check against the `result` table among them.
   patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
   explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
   either (2026-11-28).
+- **Names are not Australia's mix, and none is written with an accent or in another
+  script.** A rare name is as likely as a common one. Surnames are the commonest of the
+  United States without those mostly borne by people of Hispanic origin; given names are
+  South Australia's. The two are not matched in origin (issue 27). The list used until
+  2026-12-01 held names with accents and in Greek and Cyrillic script, which a message
+  carried romanised and the record did not: no cohort shows a reader that difference now.
+  The romanising itself is still tested, with a name of its own.
+- **Stage 5 kidney disease goes on record on the day the results confirm it.** No practice
+  is that prompt, and no patient starts dialysis during the history or is referred for it.
+  A patient whose eGFR is below 15 has stage 5 on record only after 90 days of such
+  results, so their first results below 15 are still those of a patient without it.
 - **DVA cards are not modelled.** The number of holders was read from a search result
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
