@@ -7,8 +7,6 @@ license = "AGPL-3.0-or-later"
 dependencies = []
 
 [project.optional-dependencies]
-# The existing note generator scripts (SyntheticHealthData.py and friends).
-generate = ["ollama", "tqdm"]
 calibrate = [
     "openpyxl>=3.1.5",
 ]

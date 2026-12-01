@@ -70,7 +70,7 @@ It prints a one-line summary, for example
 | `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
 | `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. It reaches adults only. ReportTriage reads a noisy cohort (see Checked against ReportTriage in docs/cohort.md). |
 | `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
-| `--hl7-profile` | `compatible` | `strict` follows the HL7 Australia standard where the default does not: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. Check ReportTriage reads it before relying on it, and read the SNOMED CT caution in the manifest before sharing. See [docs/cohort.md](../../cohort.md). |
+| `--hl7-profile` | `strict` | The default follows the HL7 Australia standard: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. `compatible` keeps the older shape (the synthetic marker in an NTE, imaging text as FT segments, LOINC document types) for a reader that counts a display segment as a result; ReportTriage reads the default from its pull request 89. A cohort carrying the SNOMED CT-AU codes may be shared because it is synthetic: never add real patient data to it, and a recipient needs the SNOMED CT-AU licence (see the manifest's notices and cautions). See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
 | `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
@@ -223,10 +223,10 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
-**A cohort with children is database format 7.** ReportTriage refuses `cohort.sqlite` (with
-`--cohort`, and in its own tests) until its `DATABASE_FORMATS` lists 7, which its pull
-request for format 7 adds; until that is merged, use a ReportTriage with that change. The
-survey and `--record` read the text files and are not affected.
+**A cohort with children is database format 7.** ReportTriage reads it from its pull request
+108 (merged 2026-12-01); an older ReportTriage refuses `cohort.sqlite` (with `--cohort`, and
+in its own tests), so update it first. The survey and `--record` read the text files and are
+not affected.
 
 ### 4.1 Survey: no database needed
 
@@ -455,7 +455,7 @@ These files hold every clinical judgement in the generator, for review and editi
 | `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c, lipid and uACR settings, AF prevalence by sex (from Ball et al. 2015), admissions |
 | `synthetichealthdata/data/children.toml` | Children: their share and ages, practice nurses, parents and households, growth, immunisation coverage and lateness, how often the nurse measures a child |
 | `synthetichealthdata/data/immunisation.toml` | The childhood immunisation schedule as dated eras since 2008, with brands, and the influenza seasons |
-| `synthetichealthdata/data/icpc2_chapters.toml` | For the older NER generator (`SyntheticHealthData.py`): which specialties see which ICPC-2 chapter, sex and age limits |
+| `synthetichealthdata/data/icpc2_chapters.toml` | For `synthetichealthdata.medical` (diagnoses by specialty, which no cohort uses): which specialties see which ICPC-2 chapter, sex and age limits |
 
 After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence
 still matches the calibration and that diabetic HbA1c still matches the NHMS target. Then

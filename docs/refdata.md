@@ -110,26 +110,23 @@ its manifest (`profiles.cautions()`), and `shd-refdata show` and `status` displa
 the letter arrives, set `status = "written"` and add its reference. If permission is refused,
 delete the grant: the source's own restrictions then apply again.
 
-## PBS codes in generated notes
+## PBS codes in text a model wrote
 
-`synthetichealthdata.pbs` reads the cached schedule. `SyntheticHealthData.py` loads it when
-it is present and then does three things:
+`synthetichealthdata.pbs` reads the cached schedule and corrects PBS codes in free text. It
+was written for the older note generator (`SyntheticHealthData.py`), which was retired on
+2026-12-01 (issue 28; the scripts are in the git history). Nothing calls it now: the cohort
+never passes a code through a model, and takes its PBS items from the calibration. The
+module and its tests remain:
 
-- **It asks the model not to write codes.** The prompt says to name medicines and never write
-  PBS codes.
-- **It corrects code claims the model writes anyway.** `fix_pbs_codes()` finds "(PBS code:
-  73219)", "[PBS Code: X8AD]", "authority code 12345" and similar claims:
+- `fix_pbs_codes()` finds "(PBS code: 73219)", "[PBS Code: X8AD]", "authority code 12345" and
+  similar claims:
   - an item code becomes the real code of the medicine named just before it, at the strength
     given if there is one;
   - an authority code becomes that medicine's streamlined authority code, matched to the
     patient's condition;
   - a claim with no listed medicine before it is removed. For example, losartan is not on the
     PBS.
-- **It fills the `{pbs_authority}` placeholder** with a real streamlined code for a medicine
-  the note names (`authority_code_for()`).
-
-Each output directory gets a `corpus_manifest.json`. It lists the schedule used and any
-cautions.
+- `authority_code_for()` gives a real streamlined code for a medicine a text names.
 
 ## Adding a source
 

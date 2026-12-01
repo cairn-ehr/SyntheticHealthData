@@ -147,17 +147,16 @@ def test_the_strict_profile_sends_snomed_document_types_in_letters(cohort) -> No
 
 def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) -> None:
     records = draw_cohort(CohortSpec(seed=2, patients=40, child_share=0.0))
-    plain = write_cohort(records, CohortSpec(seed=2, patients=40, child_share=0.0), tmp_path / "a")
-    strict = write_cohort(
-        records,
-        CohortSpec(seed=2, patients=40, child_share=0.0),
-        tmp_path / "b",
-        hl7_profile="strict",
-    )
+    spec = CohortSpec(seed=2, patients=40, child_share=0.0)
+    plain = write_cohort(records, spec, tmp_path / "a", hl7_profile="compatible")
+    # Strict is the default (the maintainer's decision of 2026-12-01, issue 25).
+    strict = write_cohort(records, spec, tmp_path / "b")
     assert plain["hl7_profile"] == "compatible" and strict["hl7_profile"] == "strict"
     assert not any("SNOMED" in n for n in plain["notices"] + plain["cautions"])
     assert any("SNOMED CT" in n for n in strict["notices"])
-    assert any("SNOMED CT-AU" in c for c in strict["cautions"])
+    # The caution says on what condition the codes may be shared: the data is synthetic.
+    caution = next(c for c in strict["cautions"] if "SNOMED CT-AU" in c)
+    assert "synthetic" in caution and "not been decided" not in caution
     assert plain["content_digest"] != strict["content_digest"]
     assert json.loads((tmp_path / "b" / "manifest.json").read_text())["hl7_profile"] == "strict"
     assert (tmp_path / "b" / "feed.hl7").read_bytes().isascii()
@@ -168,3 +167,12 @@ def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) 
             tmp_path / "c",
             hl7_profile="x",
         )
+
+
+def test_the_command_line_writes_the_strict_profile_unless_told_otherwise(tmp_path: Path) -> None:
+    from synthetichealthdata.cohort.__main__ import main
+
+    assert main([str(tmp_path / "a"), "--patients", "5"]) == 0
+    assert json.loads((tmp_path / "a" / "manifest.json").read_text())["hl7_profile"] == "strict"
+    assert main([str(tmp_path / "b"), "--patients", "5", "--hl7-profile", "compatible"]) == 0
+    assert json.loads((tmp_path / "b" / "manifest.json").read_text())["hl7_profile"] == "compatible"

@@ -7,11 +7,13 @@ throughout. The text of the ADRM is not reproduced; docs/cohort.md lists each de
 the section or conformance point it rests on. Specialist letters and discharge summaries are
 sent as REF^I12 (see encode_letter), in a separate stream from the laboratory feed.
 
-Two profiles. "compatible", the default, keeps the result messages in the shape ReportTriage
-was checked against: the synthetic marker in an NTE, and an imaging report as FT segments
-with no observation code. "strict" follows the standard where it rules those out
-(HL7au:000023 allows no NTE; HL7au:000008 requires a display segment in every result group)
-and sends the SNOMED CT-AU document type the standard asks for in a referral's OBR-4.
+Two profiles. "strict", the default that `write_cohort` and the command line take, follows the
+standard: no NTE (HL7au:000023), a display segment in every result group (HL7au:000008), and
+the SNOMED CT-AU document type the standard asks for in a referral's OBR-4. "compatible"
+keeps the result messages in the shape ReportTriage was first checked against: the synthetic
+marker in an NTE, an imaging report as FT segments with no observation code, and a LOINC
+document type. The encoders below take the profile as `strict`, and write the compatible
+shape when it is not passed.
 
 Every message is marked synthetic: processing ID T (training) in MSH-11, a sending
 application of SHD^SYNTHETIC, and the words SYNTHETIC DATA in every report.

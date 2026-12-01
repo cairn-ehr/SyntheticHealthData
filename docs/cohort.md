@@ -53,25 +53,33 @@ laboratory's own. This project does not distribute LOINC content until the licen
 Every message is marked synthetic three ways:
 - MSH-11 = `T` (training);
 - the sending application is `SHD^SYNTHETIC`;
-- every report carries the words SYNTHETIC DATA: in an NTE, or in the strict profile in a
-  report comment and as the first line of the display segment.
+- every report carries the words SYNTHETIC DATA: in a report comment and as the first line
+  of the display segment, or in the compatible profile in an NTE.
 
-**Two profiles.** `--hl7-profile compatible` (the default) keeps result messages in the shape
-ReportTriage was checked against. `--hl7-profile strict` follows the standard on three points
-where the default does not. The first three no longer wait on anything: ReportTriage reads
-a strict cohort from its pull request 89 (2026-11-29), which takes the display segment as
-the report's text and not as a result. Whether strict becomes the default is the
-maintainer's to decide; the fourth waits on a decision of its own:
+**Two profiles.** `--hl7-profile strict` is the default (the maintainer's decision of
+2026-12-01): it follows the standard on the four points below. `--hl7-profile compatible`
+keeps the older shape, which ReportTriage was first checked against and which was the
+default until then. ReportTriage reads a strict cohort from its pull request 89
+(2026-11-29), which takes the display segment as the report's text and not as a result; an
+older reader counts each display segment as a result and needs the compatible profile.
 
-| Point | Compatible | Strict | Waits on |
+| Point | Strict (the default) | Compatible | What a reader needs for strict |
 |---|---|---|---|
-| The synthetic marker in a result | an NTE after each panel | a report comment OBX (LOINC 8251-1) | nothing: ReportTriage reads it as a comment and as narrative |
-| Display segment in a pathology result | none | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | ReportTriage's pull request 89 being merged; before it, each is counted as a result |
-| Imaging report text | FT segments, one per line, with an empty OBX-3 | the display segment alone | the same pull request, which reads the narrative from the display segment |
-| Document type of a letter (OBR-4) | LOINC 11488-4 or 18842-5 | SNOMED CT-AU 183561008 or 1135761000168101 | a decision on distributing SNOMED CT-AU codes |
+| The synthetic marker in a result | a report comment OBX (LOINC 8251-1) | an NTE after each panel | nothing: ReportTriage reads it as a comment and as narrative |
+| Display segment in a pathology result | a last OBX `TXT^Display format in text^AUSPDI` with the panel as a text table, lines of at most 80 characters | none | to take it as the report's text (ReportTriage's pull request 89); before it, each is counted as a result |
+| Imaging report text | the display segment alone | FT segments, one per line, with an empty OBX-3 | the same: to read the narrative from the display segment |
+| Document type of a letter (OBR-4) | SNOMED CT-AU 183561008 or 1135761000168101 | LOINC 11488-4 or 18842-5 | the SNOMED CT-AU licence |
+
+**Sharing a cohort that carries SNOMED CT-AU codes.** The maintainer decided on 2026-12-01
+that a data set carrying the two SNOMED CT-AU document type codes may be shared, provided
+it is synthetic and holds no real patient data. Every cohort written here is; the decision
+does not cover a data set that real patient data has been added to. No other SNOMED CT-AU
+content is in a cohort: no descriptions beyond the two preferred terms, no relationships,
+no reference sets.
 
 The manifest records the profile (`hl7_profile`). A strict cohort's manifest carries the
-SNOMED CT notice and a caution.
+SNOMED CT notice, which says a recipient needs the SNOMED CT-AU licence, and a caution that
+states the condition above.
 
 **What was decided against the ADRM, and on what evidence.** The standard's text was read in
 full on 2026-11-28 (HL7 Australia's wiki, space `OOADRM20211`, all 24 pages, with the example
@@ -94,8 +102,8 @@ messages of appendix 6). Section and conformance point numbers are the standard'
 | Document type of a letter (OBR-4) | LOINC (compatible); SNOMED CT-AU (strict): 1135761000168101 Hospital discharge summary to GP, and 183561008 Referral to general practitioner for a specialist's letter. | Section 4.4.1.4.1: the code "should be either a child concept of ... 373942005 Discharge Summary ... or a child of 3457005 Patient referral". SNOMED CT-AU (20261130, read on CSIRO's Ontoserver) has no letter or consultation-report concept under either parent: 371530004 Clinical consultation report sits elsewhere. 183561008 is what the standard's own specialist-to-GP examples carry. |
 
 ReportTriage was run against a cohort of this version on 2026-12-01, in both profiles,
-with a one-line change of its own that is still to merge: see Checked against
-ReportTriage.
+with a one-line change of its own that has since merged (its pull request 108): see Checked
+against ReportTriage.
 
 ### `context.jsonl`
 
@@ -445,11 +453,12 @@ later (`[advice]` in `cohort.toml`; knobs):
 - after the nephrologist's, an ACE inhibitor or ARB where the letter said to consider one
   "if albuminuric and potassium allows" and the results it quotes say both (a uACR in
   category A2 or above, and a potassium below 5.0 mmol/L: `acei_arb_potassium_below`, a
-  judgement), and the latest potassium on the day it is started still does; otherwise an
+  judgement the maintainer confirmed on 2026-12-01 as the level below which one is
+  started), and the latest potassium on the day it is started still does; otherwise an
   SGLT2 inhibitor, where the letter suggested one. It is an ACE inhibitor or an ARB, never
-  sacubitril with valsartan. One medicine
-  for a letter: where both are advised the ACE inhibitor or ARB comes first, as Kidney
-  Health Australia puts it.
+  sacubitril with valsartan. One medicine for a letter: where both are advised the ACE
+  inhibitor or ARB comes first, as Kidney Health Australia puts it (an order the maintainer
+  confirmed on 2026-12-01).
 
 The medicine is in the record from that day, with a strength and directions, so the results
 after it follow it (HbA1c falls on a GLP-1 receptor agonist, potassium rises on an ACE
@@ -529,7 +538,12 @@ and in the sections above was measured before children were added, on adults alo
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately from the bundled list. A given
   name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
-  the two, so pairs from different naming traditions still occur.
+  the two, so pairs from different naming traditions still occur. The list is
+  `address_book.db` at the repository root: the given name, surname and sex of 10,000 rows,
+  and nothing else (its other columns are empty). The script that built it (retired on
+  2026-12-01, in the git history as `synthetic_databank.py`) read the first 10,000 rows of a
+  file `name_dataset/data/GB.csv` on the maintainer's machine. Where that file came from and
+  under which licence is not recorded here (issue 42).
 - **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
   Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021
   shares of the patient's state and age. A fifth of patients have no status recorded (code
@@ -1356,8 +1370,8 @@ ReportTriage repository):
 pull request 89, which was needed: its `main` refused every cohort since format 4.
 
 - **Messages:** all 1,313 read, none rejected, giving 4,269 reports for 300 patients, in
-  the default profile and the strict one. The earlier figures are of a cohort with six
-  conditions; this one has sixteen and fewer collections for each patient.
+  the compatible profile (the default then) and the strict one. The earlier figures are of
+  a cohort with six conditions; this one has sixteen and fewer collections for each patient.
 - **The messages against the `result` table:** the same on every message, in both profiles,
   with identity noise, and on 2,000 patients (seed 7). In the strict profile the display
   segment is read as the report's text and the report comment as a comment.
@@ -1396,7 +1410,7 @@ its reader reads changed: it reads `message`,
 `patient_identifier`, `condition`, `medication`, `medication_concept` and a patient's
 name, sex, date of birth and Indigenous status, and none of the `relation`, `role`,
 observation kinds or tables that format 7 added. Two commands were run from the clone on a
-cohort in the default profile, one in the strict profile and one with
+cohort in the compatible profile (the default then), one in the strict profile and one with
 `--identity-noise 1`, and each exited 0 every time:
 
 ```bash
@@ -1549,9 +1563,9 @@ The first passed its 6 tests, the check against the `result` table among them.
   respiratory physician, orthopaedic surgeon or cardiologist about the further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence.
-- **Results differ from the ADRM in the default profile** on the NTE and the display segment,
-  and letters on the SNOMED CT-AU document type; `--hl7-profile strict` follows it (see
-  `feed.hl7`).
+- **The compatible profile differs from the ADRM** on the NTE and the display segment in
+  results, and on the SNOMED CT-AU document type in letters. The default, strict, follows
+  it (see `feed.hl7`); what both profiles decide against the standard is in the table there.
 - **Five conditions never develop during the history** (diabetes, chronic kidney disease,
   atrial fibrillation, heart failure and ischaemic heart disease), no condition resolves,
   and a new diagnosis has no consultation or note of its own: it is a date in the record.
