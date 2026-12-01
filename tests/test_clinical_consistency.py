@@ -39,7 +39,8 @@ def _latest(record: PatientRecord, analyte: str) -> float | None:
 
 def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  # type: ignore[no-untyped-def]
     """Issue 20: conditions never developed during the history. Those with no tests or
-    letters of their own now may; the rest still predate it."""
+    letters of their own now may; the rest still predate it, but for stage 5 kidney disease,
+    which goes on record once the results confirm it (issue 41)."""
     may = set(parameters()["may_begin_in_history"])
     assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
     dialysis = followed = 0
@@ -52,8 +53,8 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
             if concept in may:
                 began.append(day >= START)
             elif concept == "esrf" and r.ckd_stage != "G5":
-                # Not at stage 5 at entry: recorded on the day the results confirmed it
-                # (issue 41), which is in the history.
+                # Not at stage 5 at entry: recorded once the results confirmed it, which is
+                # in the history.
                 followed += 1
                 assert day >= START, (r.person.id, concept)
             else:

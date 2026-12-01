@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-01: `main` as it will be once pull request 46 merges)
+## State (2026-12-02: `main` as it will be once pull request 46 merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -20,12 +20,16 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   or letters yet. Parameters in `data/children.toml`; research in `research_notes/Children, November 2026/`;
   the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
-  `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`.
-  `address_book.db` is removed: it probably held the names of real people (a public data set extracted from
-  the 2021 Facebook leak). An installed wheel can now draw a cohort. **The same seed gives other names than
-  before**, and other onset dates, usual results and medicines; age, sex and conditions are the same.
+  `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
+  refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
+  held the names of real people (a public data set extracted from the 2021 Facebook leak). An installed wheel
+  can now draw a cohort. **The same seed gives other names than before**; age and sex are the same, and so
+  are the conditions but for stage 5 kidney disease. In about one patient in five the onset dates, usual
+  results or medicines differ too.
 - **Stage 5 kidney disease** (#41): `esrf` is on record for every patient at G5 at entry, and is added during
-  the history on the day the results confirm an eGFR below 15 for 90 days (`[conditions.esrf]`).
+  the history once the results confirm an eGFR below 15 for 90 days (`[conditions.esrf]`): on the working
+  day after the confirming result is issued, and without counting the results of an acute admission or the
+  60 days after it (`cohort/kidney_failure.py`).
 - **Options:** the HL7 profile is `strict` by default (the ADRM 2021.1 followed fully), and
   `--hl7-profile compatible` keeps the older shape; it stays (decided 2026-12-01). `--identity-noise 1` adds
   each sender's own registration of a patient, duplicates, missing identifiers, imprecise dates of birth,
@@ -35,13 +39,13 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads formats 4 to 7 from its PR 108 (merged 2026-12-01). A 300-patient cohort was read
-  whole, none rejected, in both profiles and with noise (2026-12-01; [cohort.md](cohort.md), "Checked against
-  ReportTriage"). **Not run again since the names and stage 5 changed**; the format is still 7. The
+- **ReportTriage** reads formats 4 to 7 from its PR 108 (merged 2026-12-01). A 300-patient cohort with the
+  new names and stage 5 on record was read whole, none rejected, in both profiles and with noise
+  (2026-12-02; [cohort.md](cohort.md), "Checked against ReportTriage"); the format is still 7. The
   `finalcheck` skill runs it.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 343 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 348 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -57,6 +61,10 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
    - The name lists: confirm the two sources, and the knob `HISPANIC_BELOW` in `cohort/namelist.py` (a surname
      is left out when half or more of its bearers in the United States reported Hispanic origin; without it
      15% of surnames are such names). Chosen by the session of 2026-12-01, not by the maintainer.
+   - Stage 5 on record: confirm the two readings of the decision that the review of pull request 46 added
+     (2026-12-02). The GP records it the working day after the confirming result is issued, so that result
+     is still one of a patient without it; and an eGFR of an acute kidney injury or a decompensation of
+     heart failure, or of the 60 days after discharge, does not count towards the 90 days.
 2. **Judgements to confirm** (marked in [cohort.md](cohort.md)): the identity-noise knobs. For children, each
    in `data/children.toml`: nurses per GP, 0.35 (`[practice] nurses_per_gp`); the share of girls by age band
    (`[population] female_share`); how often a child is measured at a visit (`[nurse_visits] measured`, 0.85
@@ -87,9 +95,9 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
 - **Clinical parameters are the maintainer's.** Every value in `data/cohort.toml`, `data/children.toml` and
   `data/immunisation.toml` cites a source or is marked a judgement or knob. Never tune one to pass a test.
 - **Not in CI:** ReportTriage's check and the `network` tests.
-- **Tests that count rare things break when the cohort changes.** A new name list broke three of them. Give
-  a tolerance from the sample's size (as `test_buried_actions_are_only_in_the_clinical_course` does), not a
-  round number that the seed of the day happens to meet.
+- **Tests that count rare things break when the cohort changes.** A new name list broke eight tests. Give a
+  tolerance from the sample's size (as `test_buried_actions_are_only_in_the_clinical_course` does), not a
+  round number that the seed of the day happens to meet, and count enough for it to mean something.
 - **`seed_data/` is read only by the calibration** and by `synthetichealthdata.medical`, from the repository
   root. A cohort needs none of it.
 - **ReportTriage's issue 88** (a date of birth known to the year only read as none) was closed by its PR 99:

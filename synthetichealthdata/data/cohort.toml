@@ -507,12 +507,14 @@ share_of_g5 = 0.5
 label = "End-stage renal failure"
 icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 # On record for every patient at G5 when the history starts, on dialysis or not, and added
-# during the history once the eGFR has stayed below 15 for three months: on the day of the
-# first result below `egfr_below` that comes `confirmed_after_days` or more after an earlier
-# one, with every result between them below it too (the maintainer's decision of 2026-12-01,
-# issue 41). G5 is an eGFR below 15, and kidney disease is chronic when it has lasted longer
-# than three months: KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management
-# of Chronic Kidney Disease, Kidney Int 2024;105(4S):S117-S314,
+# during the history once the eGFR has stayed below 15 for three months (the maintainer's
+# decision of 2026-12-01, issue 41). The result that confirms it is the first below
+# `egfr_below` that comes `confirmed_after_days` or more after an earlier one, with every
+# result between them below it too; a result of an acute admission or the weeks after it is
+# left out (`cohort/kidney_failure.py`). The GP records it the working day after that result
+# is issued. G5 is an eGFR below 15, and kidney disease is chronic when it has been present
+# for a minimum of three months: KDIGO 2024 Clinical Practice Guideline for the Evaluation
+# and Management of Chronic Kidney Disease, Kidney Int 2024;105(4S):S117-S314,
 # doi:10.1016/j.kint.2023.10.018, section 1.1. Nobody starts dialysis during the history.
 egfr_below = 15
 confirmed_after_days = 90

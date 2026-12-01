@@ -468,8 +468,9 @@ regenerate.
 Before you give a generated data set to anyone outside the project, read its
 `manifest.json`:
 
-- **`notices`.** Attribution that must travel with the data (ABS CC BY 4.0, WHO ICD-11,
-  LOINC, the WHO Child Growth Standards and the CDC growth charts).
+- **`notices`.** Attribution that must travel with the data (ABS and South Australia's
+  baby names under CC BY 4.0, the United States census's surnames, WHO ICD-11, LOINC, the
+  WHO Child Growth Standards and the CDC growth charts).
 - **The WHO growth standard tables.** The tables for birth to 24 months are in the
   repository (`synthetichealthdata/data/growth_who.csv`) by the maintainer's decision of
   2026-12-01. WHO's terms of use ask for written permission to reproduce substantial

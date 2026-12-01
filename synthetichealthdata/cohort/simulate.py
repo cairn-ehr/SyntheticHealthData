@@ -12,6 +12,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `medicines`: what they take, at what strength, with which codes;
 - `admissions`: a hospital admission and its medicine changes;
 - `monitoring`: pathology collections and their results;
+- `kidney_failure`: stage 5 kidney disease, on record once those results confirm it;
 - `advice`: a medicine started on a specialist's letter.
 
 Children are drawn in `children`.
@@ -315,7 +316,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         # Stage 5 kidney disease goes on record once these results confirm it, before the
         # documents, so that a note written afterwards lists it.
-        record = kidney_failure.recorded(record, cfg["esrf"])
+        record = kidney_failure.recorded(record, cfg["esrf"], end)
         record = replace(
             record,
             documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),

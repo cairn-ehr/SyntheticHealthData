@@ -120,9 +120,10 @@ def test_untreated_hypertension_exists_and_treatment_is_often_combined(drawn) ->
 
 def test_new_classes_reach_the_record_and_the_notes(drawn) -> None:  # type: ignore[no-untyped-def]
     seen = Counter(m.drug_class for r, _ in drawn for m in r.medications)
-    for drug_class in ("sulfonylurea", "dpp4_inhibitor", "glp1_ra", "insulin", "digoxin"):
-        # Digoxin is the rarest: about ten in 5,000 patients, more or fewer by seed.
-        assert seen[drug_class] > 3, drug_class
+    for drug_class in ("sulfonylurea", "dpp4_inhibitor", "glp1_ra", "insulin"):
+        assert seen[drug_class] > 10, drug_class
+    # Digoxin is the rarest: 10 to 28 among these patients, by seed (seeds 11 to 13).
+    assert seen["digoxin"] > 3
     coded = {m.drugref for r, _ in drawn for m in r.medications if m.drug == "digoxin"}
     assert coded - {None} == {"eb30f2e2-3218-5e47-b65e-d0085e99e0c1"}
     lines = {

@@ -508,8 +508,10 @@ through the model.
 
 This section describes the adults; children are drawn on a path of their own (see
 Children). A figure measured on a cohort of a given size ("5,000 patients, seed 5") here
-and in the sections above was measured before children were added, on adults alone:
-`--child-share 0` draws those same adults again.
+and in the sections above was measured on adults alone (`--child-share 0`), unless it is
+dated 2026-12-01 or later: those are of a cohort with the default options. A figure
+measured before 2026-12-01 is not reproduced exactly, because the same seed has drawn
+other patients since the name lists were replaced (see Names below).
 
 - **Who they are.** The cohort is the patients on a practice's books, each once. An
   adult's age and sex follow the people who saw a GP in 2025 (`[population]` in
@@ -537,27 +539,28 @@ and in the sections above was measured before children were added, on adults alo
 - **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately, each evenly from a bundled
-  list. Both lists are counts of names that governments publish, and neither is a list of
-  people. Given names (`data/given_names.csv`: 737 for women, 522 for men) are those given
+  list. Both lists are built from counts of names that governments publish, and neither is
+  a list of people. Given names (`data/given_names.csv`: 737 for women, 522 for men) are those given
   to at least 100 babies of that sex in South Australia from 1944 to 2013. Surnames
   (`data/surnames.csv`: 5,000) are the commonest in the United States' 2010 census, which
   publishes a surname only where 100 people or more bear it. A surname is left out when half
   or more of its bearers reported Hispanic origin: such names are 15% of the 5,000
   commonest there and rare in Australia. That is a knob (`HISPANIC_BELOW` in
   `cohort/namelist.py`), to be confirmed by the maintainer. `cohort/namelist.py` builds both
-  files and writes each source file's SHA-256 at the top. The census writes a surname in
-  capitals without its space or apostrophe: `Mc` names and 21 others (O'Brien, St John) are
-  put back as people write them, and the rest are left as the census has them (Vandyke,
-  Delacruz).
+  files, refuses a source file whose SHA-256 is not the published file's, and writes that
+  SHA-256 at the top of each list. The census writes a surname in capitals without its
+  space or apostrophe: `Mc` names and 21 others (O'Brien, St John) are put back as people
+  write them, and the rest are left as the census has them (Vandyke, Odell).
 
   These lists replaced `address_book.db` on 2026-12-01 (issue 42). That file held the given
   name, surname and sex of the first 10,000 rows of a file `name_dataset/data/GB.csv`. Its
   name and columns match a public data set that was extracted from the 2021 leak of 533
   million Facebook accounts, so its rows were probably the names of real people. A cohort
   drawn before that date carries names from it, drawn apart. The same seed still gives
-  patients of the same age and sex with the same conditions, under other names. What is
-  drawn after the name from the same random stream differs: the dates conditions began,
-  the patient's usual results, and the medicines.
+  patients of the same age and sex, under other names, with the same conditions but for
+  stage 5 kidney disease (see Conditions below). In about one patient in five, something
+  drawn after the name from the same random stream differs too: the dates conditions
+  began, the patient's usual results, or the medicines (seed 3, the first 400 patients).
 - **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
   Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021
   shares of the patient's state and age. A fifth of patients have no status recorded (code
@@ -607,16 +610,21 @@ and in the sections above was measured before children were added, on adults alo
   has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
 
   Stage 5 (`esrf`, coded GB61.5) is on record for every patient at G5 at entry, on dialysis
-  or not, and the record follows the results: it is added on the day an eGFR below 15
+  or not, and the record follows the results: it is confirmed by an eGFR below 15 that
   comes 90 days or more after an earlier one, with every eGFR between them below 15 too
-  (KDIGO 2024: G5 is an eGFR below 15, and chronic is longer than three months;
-  `[conditions.esrf]` in `cohort.toml`; the maintainer's decision of 2026-12-01, issue 41).
-  A dip below 15 during an acute kidney injury does not count unless it lasts that long.
-  The new row is coded where the patient's CKD row is coded, and typed without a code
-  where that one was. Documents list it from that day. Nobody starts dialysis during the
-  history. Of 3,000 patients (seed 3, 2026-12-01), 227 have CKD and 9 of them are at G5 at
-  entry, 3 on dialysis; 10 more have stage 5 recorded during the history. An eGFR was below
-  15 at least once in 22 patients, and 19 of them have stage 5 on record.
+  (KDIGO 2024: G5 is an eGFR below 15, and chronic is present for a minimum of three
+  months; `[conditions.esrf]` in `cohort.toml`; the maintainer's decision of 2026-12-01,
+  issue 41). An eGFR collected during an acute kidney injury or a decompensation of heart
+  failure, or in the 60 days after discharge, is left out, as it is when a note stages the
+  disease. The GP records stage 5 on the working day after the confirming result is
+  issued, so that result is still one of a patient without stage 5 on record. Those two
+  rules are the session's reading of the decision (2026-12-02), for the maintainer to
+  confirm. The new row is coded where the patient's CKD row is coded, and typed without a
+  code where that one was. Documents list it from that day. Nobody starts dialysis during
+  the history. Of 3,000 patients (seed 3, default options, 2026-12-02), 227 have CKD and 9
+  of them are at G5 at entry, 3 on dialysis; 10 more have stage 5 recorded during the
+  history. An eGFR was below 15 at least once in 22 patients, and 19 of them have stage 5
+  on record.
 
   A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
   back as the patient was an adult. Eleven conditions may then begin during the history
@@ -1134,7 +1142,8 @@ still **illustrative**.
 
 A child is a patient under 18 on `--as-of`. Children are drawn on a path of their own
 (`cohort/children.py`), beside the adults', so that no adult is redrawn or altered by
-them: with `--child-share 0` a cohort is the adults it was before children were added.
+them: with `--child-share 0` a cohort is its adults alone, and a test pins their digest
+(`tests/test_children.py`).
 This is the first of four pull requests
 (`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a
 household, growth, immunisations since birth and the practice nurse's visits, and nothing
@@ -1474,6 +1483,14 @@ The first passed its 6 tests, the check against the `result` table among them.
   to it) wait for pull request 3, which sends a child's results.
 - **Not repeated:** the run of the record through its pipeline in memory of 2026-11-29.
 
+**On 2026-12-02, with the new name lists and stage 5 kidney disease on record** (database
+format 7 still; 300 patients, seed 1), against ReportTriage's `main` (commit dd41f54), the
+same two commands were run on a cohort in the strict profile (now the default), one in the
+compatible profile and one with `--identity-noise 1`, and each exited 0 every time. The
+first passed its 7 tests. All 999 messages were read, none rejected, giving 3,192 reports;
+the survey sees 229 patients, and 277 with noise. Nothing else was compared with the run
+of 2026-12-01.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -1570,10 +1587,13 @@ The first passed its 6 tests, the check against the `result` table among them.
   2026-12-01 held names with accents and in Greek and Cyrillic script, which a message
   carried romanised and the record did not: no cohort shows a reader that difference now.
   The romanising itself is still tested, with a name of its own.
-- **Stage 5 kidney disease goes on record on the day the results confirm it.** No practice
-  is that prompt, and no patient starts dialysis during the history or is referred for it.
-  A patient whose eGFR is below 15 has stage 5 on record only after 90 days of such
-  results, so their first results below 15 are still those of a patient without it.
+- **Stage 5 kidney disease goes on record the working day after the result that confirms
+  it.** Few practices are that prompt, and no patient starts dialysis during the history
+  or is referred for it. A patient whose eGFR is below 15 has stage 5 on record only after
+  90 days of such results, so their first results below 15 are still those of a patient
+  without it. Chronic kidney disease itself never begins during the history (issue 20):
+  over a history of decades (`--years`), a patient with no kidney disease on record can
+  come to have stage 5 on record with no row for chronic kidney disease.
 - **DVA cards are not modelled.** The number of holders was read from a search result
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's

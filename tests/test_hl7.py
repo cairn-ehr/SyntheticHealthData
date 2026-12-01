@@ -46,7 +46,7 @@ def test_names_are_romanised_as_a_message_must_carry_them() -> None:
     assert to_ascii("Ανδρέας Παπαδόπουλος") == "Andreas Papadopoulos"
     assert to_ascii("Василий Чехов Щукин") == "Vasiliy Chekhov Shchukin"
     assert to_ascii("eGFR ≥ 60 – stable") == "eGFR >= 60 - stable"
-    # Every name in the bundled list has an ASCII form, with nothing left unknown.
+    # Every name in the bundled lists has an ASCII form, with nothing left unknown.
     for names in name_pool():
         for name in names:
             roman = to_ascii(name)
@@ -154,7 +154,8 @@ def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) 
     assert not any("SNOMED" in n for n in plain["notices"] + plain["cautions"])
     assert any("SNOMED CT" in n for n in strict["notices"])
     # Both sources of the name lists are credited, in either profile.
-    assert any("Popular Baby Names" in n and "Census" in n for n in plain["notices"])
+    for manifest in (plain, strict):
+        assert any("Popular Baby Names" in n and "Census" in n for n in manifest["notices"])
     # The caution says on what condition the codes may be shared: the data is synthetic.
     caution = next(c for c in strict["cautions"] if "SNOMED CT-AU" in c)
     assert "synthetic" in caution and "not been decided" not in caution

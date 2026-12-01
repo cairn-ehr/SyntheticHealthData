@@ -29,11 +29,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       SGLT2 inhibitor, are confirmed.
 - [x] `cohort/simulate.py` (1,779 lines) split by topic into `spec`, `prevalence`, `people`, `medicines`,
       `admissions`, `monitoring` and `advice`; a verbatim move, the same seed gives byte-identical files.
-
-- [x] Decided and built on 2026-12-01: the name lists replaced by published counts of names, and
-      `address_book.db` removed (#42), so an installed wheel can draw a cohort; stage 5 kidney disease on
-      record for every patient at G5 and from the day the results confirm it (#41); #25 closed, the
-      compatible profile stays; `pbs.py` and the `random_*` functions of `medical.py` kept for a later use.
+- [x] Built on the maintainer's decisions of 2026-12-01: the name lists replaced by lists built from
+      published counts of names, and `address_book.db` removed (#42), so an installed wheel can draw a
+      cohort; stage 5 kidney disease on record for every patient at G5 and once the results confirm it
+      (#41); #25 closed, the compatible profile stays; `pbs.py` and the `random_*` functions of `medical.py`
+      kept for a later use.
 
 ## Decisions owed
 
@@ -41,6 +41,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       or leave the history as it is (#42).
 - [ ] **(decision)** Confirm the sources of the name lists and the knob `HISPANIC_BELOW` in
       `cohort/namelist.py` (#42).
+- [ ] **(decision)** Confirm when stage 5 goes on record: the working day after the confirming result is
+      issued, with the results of an acute admission and the 60 days after it not counted (#41).
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).
@@ -52,11 +54,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
-      `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
-      `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py` (539).
 - [ ] With identity noise, an imprecise date of birth moves a patient's creatinine: keep the true date
       beside the recorded one (#45).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
+      `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
+      `cohort/hl7.py` (604), `cohort/database.py` (563), `cohort/identity.py` (539).
 
 ## The record (#20)
 

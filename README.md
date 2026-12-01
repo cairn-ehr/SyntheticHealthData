@@ -209,10 +209,11 @@ check that never reports.
 The code is licensed under the [GNU Affero General Public License](LICENSE), version 3 or
 later.
 
-Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes and the
-child growth standards from the WHO, the CDC growth charts, and LOINC codes. Each cohort's
-`manifest.json` lists them, with any cautions. The WHO growth standard tables are
-distributed with this repository by the maintainer's decision (see
-[docs/cohort.md](docs/cohort.md), Children). Read [section 8 of the
+Generated data carries its own notices: ABS data and South Australia's baby names under
+CC BY 4.0, the United States census's surnames, ICD-11 codes and the child growth standards
+from the WHO, the CDC growth charts, and LOINC codes. Each cohort's `manifest.json` lists
+them, with any cautions. The WHO growth standard tables are distributed with this
+repository by the maintainer's decision (see [docs/cohort.md](docs/cohort.md), Children).
+Read [section 8 of the
 runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set) before giving a
 data set to anyone outside the project.

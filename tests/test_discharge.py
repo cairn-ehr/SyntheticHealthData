@@ -8,8 +8,8 @@ import pytest
 
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
-from synthetichealthdata.cohort.physiology import _after_kidney_injury
-from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.physiology import Baseline, _after_kidney_injury, creatinine_for
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 
@@ -88,9 +88,9 @@ def test_the_gp_checks_electrolytes_after_discharge(cohort: list[PatientRecord])
     assert checked
 
 
-def test_buried_actions_are_only_in_the_clinical_course(cohort: list[PatientRecord]) -> None:
+def test_buried_actions_are_only_in_the_clinical_course(large: list[PatientRecord]) -> None:
     placements = {"course_only": 0, "follow_up": 0}
-    for _, d in _summaries(cohort):
+    for _, d in _summaries(large):
         course = _section(d.text, "Clinical course:", "Investigations:")
         follow_up = d.text.split("\nFollow-up:\n")[1]
         for x in d.facts["gp_actions"]:
@@ -102,7 +102,9 @@ def test_buried_actions_are_only_in_the_clinical_course(cohort: list[PatientReco
         assert "GP review within 1 week of discharge" in follow_up
     counted = sum(placements.values())
     share = placements["course_only"] / counted
-    # Within three standard errors of the share drawn from: a few dozen actions are counted.
+    # Within three standard errors of the share drawn from. The large cohort is counted,
+    # with some hundreds of actions: among a few dozen, three standard errors are 0.24.
+    assert counted > 200
     buried = parameters()["admissions"]["buried_share"]
     assert abs(share - buried) < 3 * math.sqrt(buried * (1 - buried) / counted)
 
@@ -154,10 +156,13 @@ def test_a_class_is_never_taken_twice_at_once() -> None:
                 )
 
 
+LARGE = CohortSpec(seed=4, patients=5000, child_share=0.0)
+
+
 @pytest.fixture(scope="module")
 def large() -> list[PatientRecord]:
     """A cohort large enough to hold a hundred acute kidney injuries."""
-    return draw_cohort(CohortSpec(seed=4, patients=5000, child_share=0.0))
+    return draw_cohort(LARGE)
 
 
 @pytest.fixture(scope="module")
@@ -176,6 +181,14 @@ def _creatinine(record: PatientRecord) -> list[tuple[date, float]]:
     ]
 
 
+def _own_creatinine(record: PatientRecord, baseline: Baseline, day: date) -> float:
+    """The creatinine the patient's own kidney function gives on `day`: the eGFR declining
+    from its baseline (`physiology.measure`), with no injury, medicine or variation."""
+    start = LARGE.as_of - timedelta(days=round(LARGE.history_years * 365.25))
+    egfr = max(5.0, baseline.egfr - baseline.egfr_decline * (day - start).days / 365.25)
+    return creatinine_for(egfr, record.person.age_on(day), record.person.sex)
+
+
 def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> None:
     """Issue 27: creatinine was back at baseline at the check a week after discharge. Now
     it starts from the level the summary gives at discharge and settles over weeks."""
@@ -192,27 +205,33 @@ def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> No
         stated_peak, stated_out = summary.facts["hospital_results"]["creatinine_umol_l"]
         baseline = summary.facts["hospital_results"]["baseline_creatinine_umol_l"]
         assert stated_peak == round(baseline * peak) and stated_out == round(baseline * out)
-        before = [v for day, v in _creatinine(r) if day < a.admitted]
+        before = [(day, v) for day, v in _creatinine(r) if day < a.admitted]
         if not before:
             continue
-        usual = sum(before) / len(before)
+        usual = sum(v for _, v in before) / len(before)
+        _, baseline = draw_patient(LARGE, int(r.person.id.removeprefix("SHD")))
+        own = sum(_own_creatinine(r, baseline, day) for day, _ in before) / len(before)
         for day, value in _creatinine(r):
             since = (day - a.discharged).days
             if 0 <= since <= 10:
                 early.append(value / usual)
             elif since > 90:
-                late.append(value / usual)
+                # Against what the patient's own kidney function has come to by then: these
+                # results are a year and a half after the earlier ones on average, and
+                # kidney disease progresses (by 9% to 16% in creatinine, by seed).
+                late.append(value / usual / (_own_creatinine(r, baseline, day) / own))
     assert len(early) > 20
     # A week on, about half of the excess at discharge (20-50%) is left.
     assert 1.10 < sum(early) / len(early) < 1.30
-    # Months later nothing of the injury is left in the creatinine. It is still higher than
-    # before the admission, because these results are 20 months later on average and kidney
-    # disease progresses: 10% to 15% higher, by seed (measured 2026-12-01, seeds 4 to 6).
+    # Months later nothing of the injury is left in the creatinine: not in what multiplies
+    # it, and not in the results. Measured 0.99 to 1.00 on seeds 4 to 6 (2026-12-02), with a
+    # standard error of 0.003; a tenth of the excess at discharge left for good would show.
     assert all(
         _after_kidney_injury(r, r.admissions[0].discharged + timedelta(days=90)) < 1.001
         for r in injured
     )
-    assert 0.97 < sum(late) / len(late) < 1.25
+    assert len(late) > 200
+    assert 0.97 < sum(late) / len(late) < 1.03
 
 
 def test_the_gp_sees_the_creatinine_of_a_decompensation_settle(large: list[PatientRecord]) -> None:

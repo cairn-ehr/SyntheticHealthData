@@ -61,9 +61,8 @@ def parameters() -> dict[str, Any]:
 def name_pool() -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """(female given names, male given names, surnames) from the bundled name lists.
 
-    `data/given_names.csv` and `data/surnames.csv` are counts of names published by
-    governments, built by `cohort/namelist.py`. Given names and surnames are drawn
-    independently.
+    `cohort/namelist.py` builds `data/given_names.csv` and `data/surnames.csv` from counts
+    of names that governments publish. Given names and surnames are drawn independently.
     """
     given = _name_rows("given_names.csv")
     female = tuple(r["name"] for r in given if r["sex"] == "female")
