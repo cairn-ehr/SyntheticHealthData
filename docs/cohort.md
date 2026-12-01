@@ -538,7 +538,12 @@ and in the sections above was measured before children were added, on adults alo
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately from the bundled list. A given
   name in Greek or Cyrillic script takes a surname in the same script. Nothing else matches
-  the two, so pairs from different naming traditions still occur.
+  the two, so pairs from different naming traditions still occur. The list is
+  `address_book.db` at the repository root: the given name, surname and sex of 10,000 rows,
+  and nothing else (its other columns are empty). The script that built it (retired on
+  2026-12-01, in the git history as `synthetic_databank.py`) read the first 10,000 rows of a
+  file `name_dataset/data/GB.csv` on the maintainer's machine. Where that file came from and
+  under which licence is not recorded here (issue 42).
 - **Aboriginal and Torres Strait Islander status** is recorded with the national codes (1
   Aboriginal, 2 Torres Strait Islander, 3 both, 4 neither, 9 not stated), at the 2021
   shares of the patient's state and age. A fifth of patients have no status recorded (code

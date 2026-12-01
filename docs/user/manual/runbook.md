@@ -224,7 +224,7 @@ The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
 **A cohort with children is database format 7.** ReportTriage reads it from its pull request
-108 (merged 2026-11-30); an older ReportTriage refuses `cohort.sqlite` (with `--cohort`, and
+108 (merged 2026-12-01); an older ReportTriage refuses `cohort.sqlite` (with `--cohort`, and
 in its own tests), so update it first. The survey and `--record` read the text files and are
 not affected.
 
@@ -455,7 +455,7 @@ These files hold every clinical judgement in the generator, for review and editi
 | `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c, lipid and uACR settings, AF prevalence by sex (from Ball et al. 2015), admissions |
 | `synthetichealthdata/data/children.toml` | Children: their share and ages, practice nurses, parents and households, growth, immunisation coverage and lateness, how often the nurse measures a child |
 | `synthetichealthdata/data/immunisation.toml` | The childhood immunisation schedule as dated eras since 2008, with brands, and the influenza seasons |
-| `synthetichealthdata/data/icpc2_chapters.toml` | For the older NER generator (`SyntheticHealthData.py`): which specialties see which ICPC-2 chapter, sex and age limits |
+| `synthetichealthdata/data/icpc2_chapters.toml` | For `synthetichealthdata.medical` (diagnoses by specialty, which no cohort uses): which specialties see which ICPC-2 chapter, sex and age limits |
 
 After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence
 still matches the calibration and that diabetic HbA1c still matches the NHMS target. Then

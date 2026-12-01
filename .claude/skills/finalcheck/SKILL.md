@@ -69,5 +69,3 @@ there is none, stop and tell me. Use `gh pr` / `gh run` / `gh issue`, not `gh ap
      dependency in this PR's body. Repeat with `--hl7-profile compatible` (strict is the default) and
      `--identity-noise 1` if the PR touches either.
    - **Upstream sources.** If the PR touches `synthetichealthdata/refdata/`, run `uv run pytest -m network`.
-   - **Legacy scripts.** The top-level generator scripts (`SyntheticHealthData.py` and friends) are outside
-     ruff, mypy and the tests (issue 28). If the PR touches them, say that nothing checked them.

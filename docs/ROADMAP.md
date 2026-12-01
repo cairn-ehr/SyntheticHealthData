@@ -23,15 +23,21 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Children, pull request 1 of 4 (#20): who is a child and how many, households with a parent, the practice
       nurse, growth on the WHO and CDC charts, immunisations since birth under the schedule of the day, the
       nurse's visits and notes; database format 7.
+- [x] Decided on 2026-12-01: `--hl7-profile strict` is the default (#25); a synthetic cohort carrying SNOMED
+      CT-AU document type codes may be shared (#25); the legacy top-level scripts are retired and removed
+      (#28); potassium below 5.0 mmol/L for starting an ACE inhibitor or ARB, and that medicine before an
+      SGLT2 inhibitor, are confirmed.
 - [x] `cohort/simulate.py` (1,779 lines) split by topic into `spec`, `prevalence`, `people`, `medicines`,
       `admissions`, `monitoring` and `advice`; a verbatim move, the same seed gives byte-identical files.
 
 ## Decisions owed
 
-- [ ] **(decision)** `--hl7-profile strict` as the default (#25).
-- [ ] **(decision)** Whether SNOMED CT-AU document types may be in a shared data set (#25).
-- [ ] **(decision)** Package or retire the legacy top-level scripts; with it, make an installed wheel able to
-      draw a cohort (`address_book.db`, `seed_data/` are read from the repository root) (#28).
+- [ ] **(decision)** Stage 5 kidney disease on record: `esrf` for every patient at G5, and a record that
+      follows an eGFR below 15 (#41).
+- [ ] **(decision)** The source and licence of the bundled name list, `address_book.db` (#42).
+- [ ] **(decision)** Keep or remove `synthetichealthdata/pbs.py` and the `random_*` functions of
+      `synthetichealthdata/medical.py`, which nothing calls since the legacy scripts were retired.
+- [ ] **(decision)** Close #25 or name what remains of it; whether the compatible profile stays.
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).
@@ -46,6 +52,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
       `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
       `cohort/hl7.py` (602), `cohort/database.py` (563), `cohort/identity.py` (539).
+- [ ] Make an installed wheel able to draw a cohort: `address_book.db` is read from the repository root.
+      Waits on #42 (whether the name list may be distributed).
 
 ## The record (#20)
 
@@ -88,4 +96,5 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 
 ## HL7 (#25)
 
-- [ ] What remains of the ADRM differences after the strict-profile decision.
+- [ ] Strict is the default; nothing is planned until the maintainer says what remains of #25 (see
+      "Decisions owed").
