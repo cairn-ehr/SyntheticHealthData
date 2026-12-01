@@ -37,9 +37,12 @@ def _adult_digest(records) -> str:  # type: ignore[no-untyped-def]
 
 
 def test_without_children_the_cohort_is_what_it_was() -> None:
+    # Pinned again on 2026-12-01, when the name lists were replaced (issue 42) and stage 5
+    # kidney disease came to follow the results (issue 41): both change the adults. Before
+    # that the digest was the one taken before children were added.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "148f16b25d9afeae6f9a764349c667d61bd0d50cc0ccd1e4038cc9172c1d3482"
+        _adult_digest(records) == "479e5093fa4c82fd473cfac8ab0c1a0079003d887b887ac45dd5cd9a256a80d5"
     )
 
 

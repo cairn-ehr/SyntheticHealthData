@@ -12,21 +12,18 @@ imported from anywhere without a circular import.
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import random
-import sqlite3
 import tomllib
 from dataclasses import dataclass
 from datetime import date
 from functools import cache
 from importlib.resources import files
-from pathlib import Path
 from typing import Any
 
 from synthetichealthdata.cohort import childdata
 
-SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
-NAMES_DB = SEED_DIR.parent / "address_book.db"
 ZONES = {
     "NSW": "Australia/Sydney",
     "ACT": "Australia/Sydney",
@@ -62,29 +59,22 @@ def parameters() -> dict[str, Any]:
 
 @cache
 def name_pool() -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
-    """(female given names, male given names, surnames) from the bundled name list.
+    """(female given names, male given names, surnames) from the bundled name lists.
 
-    Given names and surnames are drawn independently, so no output pairs a row's names.
+    `data/given_names.csv` and `data/surnames.csv` are counts of names published by
+    governments, built by `cohort/namelist.py`. Given names and surnames are drawn
+    independently.
     """
-    with sqlite3.connect(f"file:{NAMES_DB}?mode=ro", uri=True) as db:
-        rows = db.execute("SELECT firstname, surname, gender FROM addresses").fetchall()
-    female = tuple(sorted({g for f, _, sex in rows if sex == "F" and (g := _given(f))}))
-    male = tuple(sorted({g for f, _, sex in rows if sex == "M" and (g := _given(f))}))
-    surnames = tuple(sorted({s for _, s, _ in rows if s and _plausible(s)}))
-    return female, male, surnames
+    given = _name_rows("given_names.csv")
+    female = tuple(r["name"] for r in given if r["sex"] == "female")
+    male = tuple(r["name"] for r in given if r["sex"] == "male")
+    return female, male, tuple(r["name"] for r in _name_rows("surnames.csv"))
 
 
-def _plausible(name: str) -> bool:
-    """One or two capitalised parts of two letters or more: drops entries like "A K"."""
-    parts = name.split()
-    return 1 <= len(parts) <= 2 and all(
-        len(p) >= 2 and p[0].isupper() and all(c.isalpha() or c in "-'" for c in p) for p in parts
-    )
-
-
-def _given(name: str | None) -> str | None:
-    first = (name or "").split()[:1]
-    return first[0] if first and _plausible(first[0]) else None
+def _name_rows(file: str) -> list[dict[str, str]]:
+    """The rows of a bundled name list, without its `#` comment lines."""
+    text = files("synthetichealthdata.data").joinpath(file).read_text("utf-8")
+    return list(csv.DictReader(line for line in text.splitlines() if not line.startswith("#")))
 
 
 def stream(seed: int, *parts: object) -> random.Random:

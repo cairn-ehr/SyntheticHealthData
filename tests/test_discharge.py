@@ -1,12 +1,14 @@
 from __future__ import annotations
 
 import itertools
-from datetime import date
+import math
+from datetime import date, timedelta
 
 import pytest
 
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
+from synthetichealthdata.cohort.physiology import _after_kidney_injury
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -98,8 +100,11 @@ def test_buried_actions_are_only_in_the_clinical_course(cohort: list[PatientReco
             else:
                 assert x["action"] in follow_up and x["action"] not in course
         assert "GP review within 1 week of discharge" in follow_up
-    share = placements["course_only"] / sum(placements.values())
-    assert abs(share - parameters()["admissions"]["buried_share"]) < 0.12
+    counted = sum(placements.values())
+    share = placements["course_only"] / counted
+    # Within three standard errors of the share drawn from: a few dozen actions are counted.
+    buried = parameters()["admissions"]["buried_share"]
+    assert abs(share - buried) < 3 * math.sqrt(buried * (1 - buried) / counted)
 
 
 def test_withheld_medicines_are_to_be_recommenced(cohort: list[PatientRecord]) -> None:
@@ -200,8 +205,14 @@ def test_the_gp_sees_a_kidney_injury_recover(injured: list[PatientRecord]) -> No
     assert len(early) > 20
     # A week on, about half of the excess at discharge (20-50%) is left.
     assert 1.10 < sum(early) / len(early) < 1.30
-    # Months later the creatinine is the patient's own again, a little higher with age.
-    assert 0.97 < sum(late) / len(late) < 1.10
+    # Months later nothing of the injury is left in the creatinine. It is still higher than
+    # before the admission, because these results are 20 months later on average and kidney
+    # disease progresses: 10% to 15% higher, by seed (measured 2026-12-01, seeds 4 to 6).
+    assert all(
+        _after_kidney_injury(r, r.admissions[0].discharged + timedelta(days=90)) < 1.001
+        for r in injured
+    )
+    assert 0.97 < sum(late) / len(late) < 1.25
 
 
 def test_the_gp_sees_the_creatinine_of_a_decompensation_settle(large: list[PatientRecord]) -> None:

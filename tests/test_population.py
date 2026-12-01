@@ -7,7 +7,7 @@ from collections import Counter
 import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.people import _script, cohort_practices
+from synthetichealthdata.cohort.people import cohort_practices
 from synthetichealthdata.cohort.practice import localities, number_of_practices
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
@@ -95,16 +95,6 @@ def test_practices_are_placed_by_population() -> None:
     )
     for state in ("NSW", "VIC", "QLD", "WA"):
         assert found[state] / 600 == pytest.approx(states[state], abs=0.06), state
-
-
-def test_a_name_in_another_script_takes_a_surname_in_that_script(monitored) -> None:  # type: ignore[no-untyped-def]
-    scripts = Counter()  # type: ignore[var-annotated]
-    for r in monitored:
-        given, family = _script(r.person.given), _script(r.person.family)
-        scripts[given] += 1
-        if given != "latin":
-            assert family == given, (r.person.given, r.person.family)
-    assert scripts["latin"] > 0.9 * len(monitored)
 
 
 def test_status_cards_and_deaths(monitored) -> None:  # type: ignore[no-untyped-def]
