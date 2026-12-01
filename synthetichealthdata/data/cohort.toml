@@ -500,12 +500,22 @@ lvef_preserved = [52, 62]
 [conditions.haemodialysis]
 label = "Dialysis (haemodialysis or peritoneal)"
 icd11_entity = "1638226305"  # QB42 Dependence on renal dialysis
-# Drawn only for CKD G5; with it comes esrf.
+# Drawn only for CKD G5, where esrf is always on record.
 share_of_g5 = 0.5
 
 [conditions.esrf]
 label = "End-stage renal failure"
 icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
+# On record for every patient at G5 when the history starts, on dialysis or not, and added
+# during the history once the eGFR has stayed below 15 for three months: on the day of the
+# first result below `egfr_below` that comes `confirmed_after_days` or more after an earlier
+# one, with every result between them below it too (the maintainer's decision of 2026-12-01,
+# issue 41). G5 is an eGFR below 15, and kidney disease is chronic when it has lasted longer
+# than three months: KDIGO 2024 Clinical Practice Guideline for the Evaluation and Management
+# of Chronic Kidney Disease, Kidney Int 2024;105(4S):S117-S314,
+# doi:10.1016/j.kint.2023.10.018, section 1.1. Nobody starts dialysis during the history.
+egfr_below = 15
+confirmed_after_days = 90
 
 # Further conditions (issue 27): the problems Australian GPs manage most often after the
 # cardiometabolic ones above. Rates of management per 100 encounters in BEACH 2015-16 (Britt

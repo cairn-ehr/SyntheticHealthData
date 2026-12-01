@@ -24,6 +24,7 @@ from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort import kidney_failure
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import ADVISING, _advised, _started_on_advice
 from synthetichealthdata.cohort.children import draw_child
@@ -161,9 +162,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             if spec.as_of - timedelta(days=round(anywhere * 365.25)) < end - timedelta(days=60):
                 years_before = anywhere
         onsets[concept] = spec.as_of - timedelta(days=round(years_before * 365.25))
-    if "haemodialysis" in onsets:
-        # Kidney disease, then kidney failure, then dialysis: never the other way round.
+    # Kidney disease, then kidney failure, then dialysis: never the other way round.
+    if "esrf" in onsets:
         onsets["esrf"] = max(onsets["ckd"], onsets["esrf"])
+    if "haemodialysis" in onsets:
         onsets["haemodialysis"] = max(onsets["esrf"], onsets["haemodialysis"])
     conditions = [
         ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
@@ -311,6 +313,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
                 for e in episodes
             ),
         )
+        # Stage 5 kidney disease goes on record once these results confirm it, before the
+        # documents, so that a note written afterwards lists it.
+        record = kidney_failure.recorded(record, cfg["esrf"])
         record = replace(
             record,
             documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),
