@@ -11,7 +11,8 @@ from synthetichealthdata.cohort.immunisation import _courses, due
 from synthetichealthdata.cohort.immunisation import due as due_rows
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.nurse_visits import centile_in_words
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec
 
 
 @pytest.fixture(scope="module")

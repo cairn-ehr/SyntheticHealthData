@@ -1102,7 +1102,7 @@ source or marked a judgement or a knob; the research, with how each figure was r
 `research_notes/Children, November 2026/`.
 
 **Who is a child, and how many.** Each patient number is a child or an adult by a draw of
-its own (`simulate.is_child`), so a larger cohort keeps the children it had. The share is
+its own (`spec.is_child`), so a larger cohort keeps the children it had. The share is
 that of people with an MBS primary care service by a GP in 2025 who were aged 0 to 17:
 20.2% (`[population] share`; the Department of Health workbook the adults' ages come from,
 with 15 to 17 taken as three fifths of the 15–19 group). `--child-share` sets another
@@ -1387,12 +1387,12 @@ pull request 89, which was needed: its `main` refused every cohort since format 
   not read by ReportTriage yet.
 
 **On 2026-12-01, against this version** (database format 7, with children; 300 patients,
-seed 1, as of 2026-11-01). ReportTriage's `main` (commit 31c99f5, its pull request 99)
-refuses format 7, as it must until its `DATABASE_FORMATS` lists it. It was run with that
-one change: 7 added to `DATABASE_FORMATS` in `adapters/cohort_database.py`, with the
-comment beside it and its own test, made in a clone of it. That change is ReportTriage's
-pull request for format 7, which is still to be opened, and which must merge before this
-project's. Nothing else its reader reads changed: it reads `message`,
+seed 1, as of 2026-11-01). ReportTriage's `main` of the day (commit 31c99f5, its pull
+request 99) refused format 7, as it must until its `DATABASE_FORMATS` lists it. It was run
+with that one change: 7 added to `DATABASE_FORMATS` in `adapters/cohort_database.py`, with
+the comment beside it and its own test, made in a clone of it. That change has since
+merged as ReportTriage's pull request 108, so its `main` now reads format 7. Nothing else
+its reader reads changed: it reads `message`,
 `patient_identifier`, `condition`, `medication`, `medication_concept` and a patient's
 name, sex, date of birth and Indigenous status, and none of the `relation`, `role`,
 observation kinds or tables that format 7 added. Two commands were run from the clone on a

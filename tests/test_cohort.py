@@ -18,17 +18,11 @@ from synthetichealthdata.cohort.hl7 import (
     encode_feed,
     escape,
 )
+from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
+from synthetichealthdata.cohort.people import _draw_self, _relative
 from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    _draw_self,
-    _relative,
-    calibration_medicines,
-    draw_cohort,
-    draw_patient,
-    moiety_of,
-    parameters,
-)
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=3, patients=60, child_share=0.0)
 
@@ -255,7 +249,7 @@ def _diabetes_cohort():  # type: ignore[no-untyped-def]
 
 
 def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
-    from synthetichealthdata.cohort.simulate import parameters
+    from synthetichealthdata.cohort.spec import parameters
 
     latest = []
     for r in _diabetes_cohort():
@@ -278,7 +272,7 @@ def test_diabetic_control_matches_nhms_and_spans_good_and_poor() -> None:
 
 def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     """The latest result of each diabetic patient, against ABS NHMS 2022-24's RACGP goals."""
-    from synthetichealthdata.cohort.simulate import parameters
+    from synthetichealthdata.cohort.spec import parameters
 
     goals = parameters()["diabetes"]["nhms_goals"]
 
@@ -318,7 +312,8 @@ def test_ckd_review_follows_the_kha_action_plans() -> None:
     from itertools import pairwise
     from statistics import median
 
-    from synthetichealthdata.cohort.simulate import ckd_plan, parameters
+    from synthetichealthdata.cohort.monitoring import ckd_plan
+    from synthetichealthdata.cohort.spec import parameters
 
     assert ckd_plan("G3a", "A1") == "yellow"
     assert ckd_plan("G3a", "A2") == ckd_plan("G3b", "A1") == ckd_plan("G3b", "A2") == "orange"

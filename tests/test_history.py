@@ -9,14 +9,11 @@ import pytest
 
 from synthetichealthdata.cohort.documents import allergy_line
 from synthetichealthdata.cohort.history import adverse_effects
+from synthetichealthdata.cohort.medicines import substance_moiety
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, AllergyEntry, Document
 from synthetichealthdata.cohort.narrate import missing_facts
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    draw_cohort,
-    parameters,
-    substance_moiety,
-)
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=5, patients=4000, child_share=0.0)
 ARBS = {"candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"}

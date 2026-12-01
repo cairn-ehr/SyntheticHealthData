@@ -3,7 +3,7 @@
 Written in the shape of an Australian public hospital discharge summary, by a resident
 medical officer on behalf of the admitting consultant: diagnoses, presenting complaint,
 clinical course, investigations, medicines on discharge with what changed, and follow-up.
-The admission and its medicine changes are in the record (simulate._admit); this module
+The admission and its medicine changes are in the record (admissions._admit); this module
 only describes them, so the summary can never disagree with what the GP's results show
 afterwards.
 
@@ -29,6 +29,7 @@ from synthetichealthdata.cohort.documents import (
 )
 from synthetichealthdata.cohort.identity import HOSPITAL
 from synthetichealthdata.cohort.model import CEASED, Admission, Document
+from synthetichealthdata.cohort.spec import parameters
 
 DIAGNOSES = {
     "heart_failure": "Acute decompensated heart failure",
@@ -55,8 +56,6 @@ def discharge_summary(
     ctx: Context, admission: Admission, rng: random.Random, zone: ZoneInfo, number: int
 ) -> Document:
     """The discharge summary of `admission`; `ctx` is the record on the discharge day."""
-    from synthetichealthdata.cohort.simulate import parameters
-
     record, a = ctx.record, admission
     p = record.person
     hospital = HOSPITAL.format(state=p.state)

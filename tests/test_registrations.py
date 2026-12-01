@@ -34,7 +34,8 @@ from synthetichealthdata.cohort.identity import (
     sent_under,
 )
 from synthetichealthdata.cohort.model import PatientRecord, Person, Registration
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, name_pool, parameters
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, name_pool, parameters
 
 NOISY = CohortSpec(seed=4, patients=3000, identity_noise=1.0, child_share=0.0)
 SWAPPED = "name order: family and given names in each other's place"
@@ -607,7 +608,7 @@ def test_a_name_moved_to_the_given_field_takes_what_differs_about_it_along() -> 
     from dataclasses import replace
 
     from synthetichealthdata.cohort.identity import misname
-    from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, parameters
+    from synthetichealthdata.cohort.simulate import draw_patient
 
     cfg = parameters()["identity"]
     forced = {**cfg, "single_name": {**cfg["single_name"], "held_differently": 1.0,
@@ -634,7 +635,6 @@ def test_a_name_moved_to_the_given_field_takes_what_differs_about_it_along() -> 
 def test_a_middle_name_is_not_both_missing_and_an_initial() -> None:
     """Found in review, in older code: a second registration that left the middle name out
     and then had an initial put there said both."""
-    from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort
 
     seen = 0
     for record in draw_cohort(

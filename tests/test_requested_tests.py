@@ -13,6 +13,7 @@ import pytest
 from synthetichealthdata.cohort.documents import result_plans
 from synthetichealthdata.cohort.hl7 import LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord, Result
+from synthetichealthdata.cohort.monitoring import _collection_times, albuminuria
 from synthetichealthdata.cohort.physiology import (
     ANALYTES,
     PANELS,
@@ -21,14 +22,8 @@ from synthetichealthdata.cohort.physiology import (
     draw_extras,
     measure_extras,
 )
-from synthetichealthdata.cohort.simulate import (
-    CohortSpec,
-    _collection_times,
-    albuminuria,
-    draw_patient,
-    parameters,
-    stream,
-)
+from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 
 SPEC = CohortSpec(seed=9, patients=2500, child_share=0.0)
 ADDED = {a for code in REQUESTED for a in PANELS[code][2]}

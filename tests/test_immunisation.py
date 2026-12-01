@@ -16,7 +16,7 @@ from synthetichealthdata.cohort.immunisation import (
     outstanding,
 )
 from synthetichealthdata.cohort.model import Immunisation
-from synthetichealthdata.cohort.simulate import ZONES
+from synthetichealthdata.cohort.spec import ZONES
 from synthetichealthdata.cohort.workdays import is_working_day
 
 rows = childdata.schedule()

@@ -8,8 +8,10 @@ import pytest
 
 from synthetichealthdata.cohort import simulate
 from synthetichealthdata.cohort.documents import Context
+from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_patient, min_egfr, parameters
+from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=6, patients=2500, child_share=0.0)
 Pair = tuple[PatientRecord, PatientRecord, list[MedicationEntry]]

@@ -7,7 +7,8 @@ import pytest
 
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
-from synthetichealthdata.cohort.simulate import CohortSpec, draw_cohort, parameters
+from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 
 @pytest.fixture(scope="module")
