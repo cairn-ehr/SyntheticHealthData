@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once pull requests 48 and NN merge)
+## State (2026-12-02: `main` as it will be once pull requests 48 and 49 merge)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -74,7 +74,7 @@ Nothing below is blocked on code. Every decision and judgement that was owed was
    `physiology.py` (725 lines) is the largest, and children's pull request 3 (paediatric reference
    intervals) will add to it. A verbatim move by exact line ranges, test count unchanged, and the same seed
    must give byte-identical files before and after (how `simulate.py` and `documents.py` were split, pull
-   requests 40 and NN).
+   requests 40 and 49).
 3. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
    of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
    `research_notes/Children, November 2026/`.
