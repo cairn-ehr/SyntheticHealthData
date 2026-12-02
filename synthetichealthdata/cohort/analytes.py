@@ -183,7 +183,7 @@ PANELS = {
 }
 REQUESTED = ("TFT", "IRON", "VITD", "B12", "CRP", "PSA")
 """The panels a GP adds to a routine collection. Their results come from a patient's
-`Extras` and a stream of their own (`measure_extras`), so adding one to a collection changes
-none of its other results."""
+`physiology.Extras` and a stream of their own (`extras.measure_extras`), so adding one to a
+collection changes none of its other results."""
 EGFR_REPORT_CAP = 90
 """Australian laboratories report an eGFR above 90 as ">90"."""

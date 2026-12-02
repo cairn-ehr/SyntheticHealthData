@@ -44,7 +44,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] `cohort/documents.py` (922 lines) split into `note_plans`, `rendering`, `notes`, `letters` and
       `scans`, keeping `documents_for`; a verbatim move, the same seed gives byte-identical files.
 - [x] `cohort/physiology.py` (725 lines) split into `analytes`, `equations` and `extras`, keeping the
-      usual values and `measure` (373 lines); a verbatim move, the same seed gives byte-identical files.
+      usual values and `measure` (371 lines); a verbatim move, the same seed gives byte-identical files.
 
 ## Decisions owed
 

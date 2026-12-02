@@ -80,7 +80,7 @@ class Extras:
 
     Illustrative distributions, set so that the share of results outside each interval is
     about what Australian surveys and laboratories find; each figure is beside its draw in
-    `draw_extras`. They are for clinical review like everything else here.
+    `extras.draw_extras`. They are for clinical review like everything else in this package.
     """
 
     tsh_z: float

@@ -3,7 +3,8 @@
 `_collection_times` plans every collection of the history ([monitoring] in cohort.toml: routine
 intervals by condition and CKD plan, checks after a discharge or a new medicine, INR on warfarin)
 and `_request` adds the tests a GP asks for now and then ([requests]). `_episodes` then measures
-each collection from the patient's physiology (`cohort/physiology.py`).
+each collection from the patient's physiology (`physiology.measure`, and `extras.measure_extras`
+for the tests a GP adds).
 
 The tests' stream takes the same draws whatever is added to a collection, so adding a test or a
 check never changes the results already there.
