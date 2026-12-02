@@ -400,6 +400,11 @@ def write_cohort(
             "mix of patients and the number of GPs follow Department of Health, Disability and "
             "Ageing, General Practice Workforce providing Primary Care services in Australia, "
             "2025.",
+            "Given names are those of Government of South Australia, Attorney-General's "
+            "Department, Popular Baby Names, 1944 to 2013, licensed under CC BY 4.0. Surnames "
+            "are from United States Census Bureau, Frequently Occurring Surnames from the 2010 "
+            "Census (public domain). A given name and a surname are drawn separately: any "
+            "likeness to a real person is chance.",
             "Atrial fibrillation prevalence by age and sex from Ball J et al., Estimating the "
             "current and future prevalence of atrial fibrillation in the Australian adult "
             "population, Med J Aust 2015;202(1):32-35 (Box 1). Anticoagulation share in AF from "

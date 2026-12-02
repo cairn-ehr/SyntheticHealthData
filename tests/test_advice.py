@@ -158,7 +158,8 @@ def test_results_and_notes_follow_the_new_medicine(pairs: list[Pair]) -> None:
         for d in with_advice.documents:
             if d.kind == "progress_note":
                 for m in new:
-                    if m.started <= d.written.date():
+                    # Taken on the day of the note: one withheld in hospital since is not.
+                    if m.active_on(d.written.date()):
                         listed += 1
                         assert m.line in d.facts["medications"]
     # A GLP-1 receptor agonist or insulin lowers every later HbA1c, unless insulin had

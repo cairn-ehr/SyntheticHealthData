@@ -8,8 +8,8 @@ record keeps the name as the person writes it.
 
 Accents are dropped by Unicode decomposition. Letters that do not decompose, and the Greek and
 Cyrillic alphabets, are romanised from the tables below (Greek after ELOT 743, Cyrillic after
-the BGN/PCGN system, both simplified). They cover the bundled name list; a character outside
-them becomes "?", which a test holds never to happen for that list.
+the BGN/PCGN system, both simplified). A character outside them becomes "?". The bundled name
+lists hold ASCII names only, so the tables serve a name that comes from elsewhere.
 """
 
 from __future__ import annotations

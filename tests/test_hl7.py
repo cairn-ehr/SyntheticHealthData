@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -45,7 +46,7 @@ def test_names_are_romanised_as_a_message_must_carry_them() -> None:
     assert to_ascii("Ανδρέας Παπαδόπουλος") == "Andreas Papadopoulos"
     assert to_ascii("Василий Чехов Щукин") == "Vasiliy Chekhov Shchukin"
     assert to_ascii("eGFR ≥ 60 – stable") == "eGFR >= 60 - stable"
-    # Every name in the bundled list has an ASCII form, with nothing left unknown.
+    # Every name in the bundled lists has an ASCII form, with nothing left unknown.
     for names in name_pool():
         for name in names:
             roman = to_ascii(name)
@@ -57,13 +58,11 @@ def test_every_message_is_ascii(cohort, strict: bool) -> None:  # type: ignore[n
     """HL7au:00048.1: only ASCII 32 to 126, and CR only between segments."""
     text = encode_feed(cohort, strict) + encode_letters(cohort, strict)
     assert all(32 <= ord(ch) <= 126 or ch == "\r" for ch in text)
-    # The cohort has names that are not ASCII, so the romanised form is what was sent.
-    foreign = [r for r in cohort if not (r.person.family + r.person.given).isascii()]
-    assert foreign
-    r = next(r for r in foreign if r.episodes)
+    # A name that is not ASCII is sent romanised. The bundled lists hold none, so one is given.
+    r = next(r for r in cohort if r.episodes)
+    r = replace(r, person=replace(r.person, family="Nguyễn", given="Đức", middle=None))
     pid = next(s for s in _segments(encode_episode(r, r.episodes[0])) if s[0] == "PID")
-    name = [r.person.family, r.person.given, *([r.person.middle] if r.person.middle else [])]
-    assert pid[5] == "^".join(to_ascii(part) for part in name)
+    assert pid[5] == "Nguyen^Duc"
 
 
 def test_organisations_are_sent_by_hpio_and_identifiers_are_qualified(cohort) -> None:  # type: ignore[no-untyped-def]
@@ -154,6 +153,9 @@ def test_the_profile_is_recorded_and_strict_carries_its_notices(tmp_path: Path) 
     assert plain["hl7_profile"] == "compatible" and strict["hl7_profile"] == "strict"
     assert not any("SNOMED" in n for n in plain["notices"] + plain["cautions"])
     assert any("SNOMED CT" in n for n in strict["notices"])
+    # Both sources of the name lists are credited, in either profile.
+    for manifest in (plain, strict):
+        assert any("Popular Baby Names" in n and "Census" in n for n in manifest["notices"])
     # The caution says on what condition the codes may be shared: the data is synthetic.
     caution = next(c for c in strict["cautions"] if "SNOMED CT-AU" in c)
     assert "synthetic" in caution and "not been decided" not in caution

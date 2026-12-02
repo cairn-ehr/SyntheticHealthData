@@ -12,6 +12,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `medicines`: what they take, at what strength, with which codes;
 - `admissions`: a hospital admission and its medicine changes;
 - `monitoring`: pathology collections and their results;
+- `kidney_failure`: stage 5 kidney disease, on record once those results confirm it;
 - `advice`: a medicine started on a specialist's letter.
 
 Children are drawn in `children`.
@@ -24,6 +25,7 @@ from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort import kidney_failure
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import ADVISING, _advised, _started_on_advice
 from synthetichealthdata.cohort.children import draw_child
@@ -55,7 +57,6 @@ from synthetichealthdata.cohort.physiology import (
     draw_baseline,
     draw_chemistry,
     draw_extras,
-    kidney_failure_from,
 )
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.spec import (
@@ -172,17 +173,6 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         for concept, onset in onsets.items()
     ]
     baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
-    # A patient whose kidney disease reaches stage 5 during the history has that recorded,
-    # some months after the eGFR first says so ([conditions.esrf] in cohort.toml).
-    failing = kidney_failure_from(baseline, history_start)
-    if "ckd" in onsets and "esrf" not in onsets and failing is not None:
-        recorded = failing + timedelta(days=cfg["esrf"]["recorded_after_days"])
-        if recorded < end:
-            conditions.append(
-                ConditionEntry(
-                    "esrf", cfg["esrf"]["label"], cfg["esrf"].get("icd11_entity"), recorded
-                )
-            )
     chemistry = draw_chemistry(
         stream(spec.seed, "chemistry", index),
         sex,
@@ -324,6 +314,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
                 for e in episodes
             ),
         )
+        # Stage 5 kidney disease goes on record once these results confirm it, before the
+        # documents, so that a note written afterwards lists it.
+        record = kidney_failure.recorded(record, cfg["esrf"], end)
         record = replace(
             record,
             documents=documents_for(record, stream(spec.seed, "documents", person.id), zone, end),

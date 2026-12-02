@@ -12,7 +12,6 @@ Children are drawn in `cohort/children.py`, which uses `_enrol`, `_status` and
 from __future__ import annotations
 
 import random
-import unicodedata
 from dataclasses import replace
 from datetime import date, timedelta
 from functools import cache
@@ -42,33 +41,11 @@ from synthetichealthdata.cohort.spec import (
 )
 
 
-def _script(name: str) -> str:
-    """The script a name is written in: latin, greek or cyrillic."""
-    for ch in name:
-        if ch.isalpha() and not ch.isascii():
-            described = unicodedata.name(ch, "")
-            if described.startswith("GREEK"):
-                return "greek"
-            if described.startswith("CYRILLIC"):
-                return "cyrillic"
-    return "latin"
-
-
-@cache
-def _surnames_by_script() -> dict[str, tuple[str, ...]]:
-    found: dict[str, list[str]] = {}
-    for surname in name_pool()[2]:
-        found.setdefault(_script(surname), []).append(surname)
-    return {script: tuple(names) for script, names in found.items()}
-
-
 def draw_name(rng: random.Random, sex: str) -> tuple[str, str]:
-    """(family, given), each from the bundled list and never both from one row of it. A given
-    name in Greek or Cyrillic script takes a surname in the same script."""
+    """(family, given), each drawn on its own from the bundled lists (see `name_pool`)."""
     female, male, surnames = name_pool()
     given = rng.choice(female if sex == "female" else male)
-    pool = _surnames_by_script().get(_script(given), surnames)
-    return rng.choice(pool), given
+    return rng.choice(surnames), given
 
 
 def _in_band(ages: list[int], age: int) -> int:

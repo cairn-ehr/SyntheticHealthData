@@ -137,13 +137,13 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 | Path | Contents |
 |---|---|
 | `synthetichealthdata/cohort/` | The cohort generator: simulation, physiology, HL7, documents, SQLite export, calibration. |
-| `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` for adults, `children.toml` and the immunisation schedule `immunisation.toml` for children; and the growth charts, as CSV. |
+| `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` for adults, `children.toml` and the immunisation schedule `immunisation.toml` for children; and the growth charts, the suburbs and the name lists, as CSV. |
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
 | `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
 | `research_notes/Open issues, November 2026/`, `research_notes/Children, November 2026/` | The research behind the parameters added in November 2026, for adults and for children, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
-| `address_book.db`, `seed_data/` | `address_book.db` is the list of given names and surnames a cohort is drawn from; `seed_data/` holds the ICPC-2, specialty and hospital lists that the calibration and `synthetichealthdata.medical` read. Both are read from the repository root, so a cohort can be drawn from a checkout, not yet from an installed wheel. |
+| `seed_data/` | The ICPC-2, specialty and hospital lists that the calibration and `synthetichealthdata.medical` read, from the repository root. A cohort needs none of it: the names it draws from are in `synthetichealthdata/data/` (`given_names.csv`, `surnames.csv`), built by `cohort/namelist.py` from published counts of names. |
 
 ## Development
 
@@ -209,10 +209,11 @@ check that never reports.
 The code is licensed under the [GNU Affero General Public License](LICENSE), version 3 or
 later.
 
-Generated data carries its own notices: ABS data under CC BY 4.0, ICD-11 codes and the
-child growth standards from the WHO, the CDC growth charts, and LOINC codes. Each cohort's
-`manifest.json` lists them, with any cautions. The WHO growth standard tables are
-distributed with this repository by the maintainer's decision (see
-[docs/cohort.md](docs/cohort.md), Children). Read [section 8 of the
+Generated data carries its own notices: ABS data and South Australia's baby names under
+CC BY 4.0, the United States census's surnames, ICD-11 codes and the child growth standards
+from the WHO, the CDC growth charts, and LOINC codes. Each cohort's `manifest.json` lists
+them, with any cautions. The WHO growth standard tables are distributed with this
+repository by the maintainer's decision (see [docs/cohort.md](docs/cohort.md), Children).
+Read [section 8 of the
 runbook](docs/user/manual/runbook.md#8-licences-and-sharing-a-data-set) before giving a
 data set to anyone outside the project.

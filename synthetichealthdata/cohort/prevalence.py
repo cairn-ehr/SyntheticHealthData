@@ -85,9 +85,7 @@ def draw_conditions(
     if has["ckd"]:
         stage = weighted(rng, cfg["ckd"]["stages"])
         if stage == "G5":
-            # Stage 5 is kidney failure, and is on the record whether or not the patient
-            # is on dialysis.
+            # Stage 5 is on record for every patient at G5, on dialysis or not (issue 41).
+            has["haemodialysis"] = rng.random() < cfg["haemodialysis"]["share_of_g5"]
             has["esrf"] = True
-            if rng.random() < cfg["haemodialysis"]["share_of_g5"]:
-                has["haemodialysis"] = True
     return has, stage

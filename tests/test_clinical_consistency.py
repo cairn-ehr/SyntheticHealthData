@@ -39,12 +39,11 @@ def _latest(record: PatientRecord, analyte: str) -> float | None:
 
 def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  # type: ignore[no-untyped-def]
     """Issue 20: conditions never developed during the history. Those with no tests or
-    letters of their own now may; the rest still predate it. Kidney failure is recorded
-    when the eGFR reaches it (issue 41, tests/test_kidney_failure.py), so it may too,
-    unless the patient was at stage 5 from the start."""
+    letters of their own now may; the rest still predate it, but for stage 5 kidney disease,
+    which goes on record once the results confirm it (issue 41)."""
     may = set(parameters()["may_begin_in_history"])
     assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
-    dialysis = 0
+    dialysis = followed = 0
     began: list[bool] = []
     for r, _ in drawn:
         onset = {c.concept: c.onset for c in r.conditions}
@@ -53,12 +52,17 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
             assert day < end, r.person.id
             if concept in may:
                 began.append(day >= START)
-            elif concept != "esrf" or r.ckd_stage == "G5":
+            elif concept == "esrf" and r.ckd_stage != "G5":
+                # Not at stage 5 at entry: recorded once the results confirmed it, which is
+                # in the history.
+                followed += 1
+                assert day >= START, (r.person.id, concept)
+            else:
                 assert day < START, (r.person.id, concept)
         if "haemodialysis" in onset:
             dialysis += 1
             assert onset["ckd"] <= onset["esrf"] <= onset["haemodialysis"]
-    assert dialysis
+    assert dialysis and followed
     # Onsets spread over up to 25 adult years: about an eighth fall in a three-year history,
     # more among the young, whose adult years are few.
     assert 0.10 < sum(began) / len(began) < 0.25

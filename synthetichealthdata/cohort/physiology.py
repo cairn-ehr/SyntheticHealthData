@@ -14,7 +14,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass
-from datetime import date, timedelta
+from datetime import date
 from typing import Any
 
 from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
@@ -532,25 +532,6 @@ def draw_baseline(
         platelets=max(150.0, rng.gauss(260, 45)),
         inr=rng.gauss(1.0, 0.05),
     )
-
-
-def kidney_failure_from(baseline: Baseline, history_start: date) -> date | None:
-    """The day the patient's own eGFR falls below 15, which is stage G5: kidney failure.
-
-    The eGFR falls in a straight line from its value at the start of the history, as in
-    `measure`, so the day is known without any result. The first day of the history for a
-    patient already below 15, and None for one whose eGFR does not fall, or falls so
-    slowly that it would take more than a lifetime.
-    """
-    if baseline.egfr < 15:
-        return history_start
-    if baseline.egfr_decline <= 0:
-        return None
-    years = (baseline.egfr - 15) / baseline.egfr_decline
-    if years > 120:
-        # Also keeps the date in range: a decline of almost nothing gives a huge number.
-        return None
-    return history_start + timedelta(days=math.ceil(years * 365.25))
 
 
 def _ramp(med: MedicationEntry, day: date, days_to_full: int = 14) -> float:
