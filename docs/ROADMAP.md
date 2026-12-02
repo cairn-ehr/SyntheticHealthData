@@ -45,6 +45,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `scans`, keeping `documents_for`; a verbatim move, the same seed gives byte-identical files.
 - [x] `cohort/physiology.py` (725 lines) split into `analytes`, `equations` and `extras`, keeping the
       usual values and `measure` (371 lines); a verbatim move, the same seed gives byte-identical files.
+- [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
+      `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
 
 ## Decisions owed
 
@@ -59,8 +61,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Housekeeping
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (649),
-      `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/database.py` (563), `cohort/identity.py`
-      (539).
+      `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/identity.py` (539).
 
 ## The record (#20)
 
