@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once the pull request splitting `physiology.py` merges)
+## State (2026-12-02: `main` as it will be once pull request 51 merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -75,7 +75,7 @@ Nothing below is blocked on code or on a decision: every decision and judgement 
 2. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py`,
    `database.py` and `identity.py` are the ones children's pull requests are likely to touch). A verbatim
    move by exact line ranges, test count unchanged, and the same seed must give byte-identical files
-   before and after (pull requests 40, 49 and the `physiology.py` split).
+   before and after (pull requests 40, 49 and 51).
 
 ## Things to know
 
