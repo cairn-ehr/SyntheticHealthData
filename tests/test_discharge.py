@@ -6,9 +6,10 @@ from datetime import date, timedelta
 
 import pytest
 
+from synthetichealthdata.cohort.equations import creatinine_for
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
-from synthetichealthdata.cohort.physiology import Baseline, _after_kidney_injury, creatinine_for
+from synthetichealthdata.cohort.physiology import Baseline, _after_kidney_injury
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 

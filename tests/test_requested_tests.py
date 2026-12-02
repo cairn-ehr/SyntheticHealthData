@@ -10,18 +10,13 @@ from datetime import date, timedelta
 
 import pytest
 
+from synthetichealthdata.cohort.analytes import ANALYTES, PANELS, REQUESTED
+from synthetichealthdata.cohort.extras import draw_extras, measure_extras
 from synthetichealthdata.cohort.hl7 import LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, albuminuria
 from synthetichealthdata.cohort.note_plans import result_plans
-from synthetichealthdata.cohort.physiology import (
-    ANALYTES,
-    PANELS,
-    REQUESTED,
-    Baseline,
-    draw_extras,
-    measure_extras,
-)
+from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 

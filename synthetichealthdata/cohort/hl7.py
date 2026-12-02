@@ -31,6 +31,7 @@ from collections.abc import Iterable
 from datetime import date, datetime
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -40,7 +41,6 @@ from synthetichealthdata.cohort.model import (
     Registration,
     Result,
 )
-from synthetichealthdata.cohort.physiology import ANALYTES
 from synthetichealthdata.cohort.translit import to_ascii
 
 PROFILES = ("compatible", "strict")
@@ -58,7 +58,7 @@ LOINC = {
     "white_cell_count": "6690-2",
     "lymphocytes": "731-0",
     # eGFR by the CKD-EPI (2009) creatinine equation, which Australian laboratories report
-    # (see physiology.egfr_ckd_epi). 98979-8 is the 2021 refit, not used in Australia. Both
+    # (see equations.egfr_ckd_epi). 98979-8 is the 2021 refit, not used in Australia. Both
     # are in the RCPA SPIA chemical pathology reference set.
     "egfr": "62238-1",
     # Checked against LOINC's long common names through the NLM Clinical Tables service.

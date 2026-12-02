@@ -7,14 +7,10 @@ from dataclasses import replace
 import pytest
 
 from synthetichealthdata.cohort import monitoring
+from synthetichealthdata.cohort.analytes import ANALYTES
+from synthetichealthdata.cohort.equations import LDL_MAX_TRIGLYCERIDES, ldl_friedewald, ldl_sampson
 from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord
-from synthetichealthdata.cohort.physiology import (
-    ANALYTES,
-    LDL_MAX_TRIGLYCERIDES,
-    ldl_friedewald,
-    ldl_sampson,
-)
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 

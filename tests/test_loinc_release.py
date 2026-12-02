@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.hl7 import COMMENT_LOINC, LOINC, REF_CODES
-from synthetichealthdata.cohort.physiology import ANALYTES
 
 RELEASES = sorted((Path(__file__).parents[1] / "seed_data" / "LOINC").glob("**/Loinc_*.zip"))
 pytestmark = pytest.mark.skipif(not RELEASES, reason="no LOINC release in seed_data/LOINC/")

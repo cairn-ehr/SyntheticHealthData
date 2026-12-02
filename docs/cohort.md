@@ -933,7 +933,7 @@ other patients since the name lists were replaced (see Names below).
   the ones used are common among Australian laboratories (TSH 0.40–4.00 mIU/L, free T4 10–20
   pmol/L, ferritin 30–200 ug/L in women and 30–300 in men, vitamin D 50 nmol/L or more, B12
   150–700 pmol/L, CRP below 5 mg/L, PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and
-  70). The usual values behind them are illustrative (`physiology.draw_extras`).
+  70). The usual values behind them are illustrative (`extras.draw_extras`).
   - TSH on levothyroxine takes six weeks to settle from the untreated level, and is checked
     at the first routine collection after that.
   - Iron and transferrin follow ferritin: with ferritin below 30 the iron is low and the

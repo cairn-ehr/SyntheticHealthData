@@ -43,6 +43,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       measured follows it, the laboratory's eGFR and intervals follow the recorded date (#45).
 - [x] `cohort/documents.py` (922 lines) split into `note_plans`, `rendering`, `notes`, `letters` and
       `scans`, keeping `documents_for`; a verbatim move, the same seed gives byte-identical files.
+- [x] `cohort/physiology.py` (725 lines) split into `analytes`, `equations` and `extras`, keeping the
+      usual values and `measure` (371 lines); a verbatim move, the same seed gives byte-identical files.
 
 ## Decisions owed
 
@@ -56,9 +58,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/physiology.py` (725),
-      `tests/test_registrations.py` (649), `cohort/calibrate.py` (634), `cohort/hl7.py` (604),
-      `cohort/database.py` (563), `cohort/identity.py` (539).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (649),
+      `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/database.py` (563), `cohort/identity.py`
+      (539).
 
 ## The record (#20)
 
