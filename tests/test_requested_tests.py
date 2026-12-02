@@ -10,10 +10,10 @@ from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.documents import result_plans
 from synthetichealthdata.cohort.hl7 import LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, albuminuria
+from synthetichealthdata.cohort.note_plans import result_plans
 from synthetichealthdata.cohort.physiology import (
     ANALYTES,
     PANELS,

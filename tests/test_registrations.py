@@ -15,7 +15,6 @@ from pathlib import Path
 import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.documents import patient_named
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import (
     authority,
@@ -34,6 +33,7 @@ from synthetichealthdata.cohort.identity import (
     sent_under,
 )
 from synthetichealthdata.cohort.model import PatientRecord, Person, Registration
+from synthetichealthdata.cohort.rendering import patient_named
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, name_pool, parameters
 

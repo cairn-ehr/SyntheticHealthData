@@ -134,7 +134,7 @@ def test_stage_5_goes_on_record_the_working_day_after_the_result_is_issued() -> 
 
 
 def test_results_of_an_acute_admission_and_its_recovery_do_not_count() -> None:
-    """`documents.unsettled`: an eGFR of an acute kidney injury or the weeks after it is not
+    """`rendering.unsettled`: an eGFR of an acute kidney injury or the weeks after it is not
     the patient's usual kidney function, so it neither counts towards the three months nor
     starts them again."""
     record = _with_ckd_coded(_patient_with_ckd(), None)

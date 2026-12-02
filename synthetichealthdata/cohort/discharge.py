@@ -19,7 +19,9 @@ from datetime import timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.documents import (
+from synthetichealthdata.cohort.identity import HOSPITAL
+from synthetichealthdata.cohort.model import CEASED, Admission, Document
+from synthetichealthdata.cohort.rendering import (
     Context,
     _day,
     _listed,
@@ -27,8 +29,6 @@ from synthetichealthdata.cohort.documents import (
     _person,
     patient_named,
 )
-from synthetichealthdata.cohort.identity import HOSPITAL
-from synthetichealthdata.cohort.model import CEASED, Admission, Document
 from synthetichealthdata.cohort.spec import parameters
 
 DIAGNOSES = {

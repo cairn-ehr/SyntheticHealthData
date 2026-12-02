@@ -15,8 +15,8 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any
 
-from synthetichealthdata.cohort.documents import unsettled
 from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord
+from synthetichealthdata.cohort.rendering import unsettled
 from synthetichealthdata.cohort.workdays import working_day
 
 
@@ -45,7 +45,7 @@ def egfr_results(record: PatientRecord) -> list[tuple[datetime, float]]:
     the laboratory reported it).
 
     One collected during an admission that moves the creatinine, or in the weeks after it, is
-    left out (`documents.unsettled`): a dip during an acute illness is not chronic disease.
+    left out (`rendering.unsettled`): a dip during an acute illness is not chronic disease.
     """
     return [
         (e.collected, r.value)

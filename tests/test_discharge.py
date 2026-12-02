@@ -280,8 +280,8 @@ def test_a_creatinine_after_a_decompensation_does_not_stage_kidney_disease() -> 
     but the review does not call it an acute kidney injury."""
     from datetime import timedelta
 
-    from synthetichealthdata.cohort.documents import recovering, unsettled
     from synthetichealthdata.cohort.model import Admission
+    from synthetichealthdata.cohort.rendering import recovering, unsettled
 
     spec = CohortSpec(seed=4, patients=40, child_share=0.0)
     record = draw_cohort(spec)[0]

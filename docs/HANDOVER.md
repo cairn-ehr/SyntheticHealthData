@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once pull request 48 merges)
+## State (2026-12-02: `main` as it will be once pull requests 48 and 49 merge)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -12,7 +12,10 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 7**). `simulate.py` holds `draw_patient`
   and `draw_cohort` only; the steps they call are in `spec.py` (the cohort's specification, parameters and
   random streams), `prevalence.py`, `people.py`, `medicines.py`, `admissions.py`, `monitoring.py`,
-  `advice.py` and `kidney_failure.py`.
+  `advice.py` and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record
+  calls for, and when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and
+  `discharge.py`, what they share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's
+  note in `note_plans.py`.
 - **Children** (#20, pull request 1 of 4 in `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
   20.2% of patients by default (`--child-share`), nearly all in the household of a parent who is a patient,
   with growth on the WHO and CDC charts, immunisations since birth under the schedule of the day
@@ -68,9 +71,10 @@ Nothing below is blocked on code. Every decision and judgement that was owed was
    family name), or does a parent never have only one name? Then the fix, and a test that compares a
    cohort with children with and without noise: the identity tests draw none (`child_share=0.0`).
 2. **Split the remaining oversized modules** before adding to them (see ROADMAP, "Housekeeping"):
-   `documents.py` (922 lines) is the largest and the one children's pull requests 2 to 4 will add to. A
-   verbatim move, test count unchanged, and the same seed must give byte-identical files before and after
-   (how `simulate.py` was split, pull request 40).
+   `physiology.py` (725 lines) is the largest, and children's pull request 3 (paediatric reference
+   intervals) will add to it. A verbatim move by exact line ranges, test count unchanged, and the same seed
+   must give byte-identical files before and after (how `simulate.py` and `documents.py` were split, pull
+   requests 40 and 49).
 3. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
    of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
    `research_notes/Children, November 2026/`.
