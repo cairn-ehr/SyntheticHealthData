@@ -588,7 +588,12 @@ and in the sections above was measured before children were added, on adults alo
   Most of the cohort has at least one condition, like the patients a practice sees: 80% by
   default are drawn until they have one, and some of the rest have one by chance (about 92%
   in all, 1.8 conditions each). CKD
-  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis. Every
+  G5 patient has end-stage renal failure on record (GB61.5, stage 5), on dialysis or not
+  (the maintainer, 2026-12-01, issue 41). A patient whose eGFR falls below 15 during the
+  history has it recorded 90 days later (`[conditions.esrf] recorded_after_days`: kidney
+  disease is chronic after 3 months, KDIGO 2012; that the record follows then is a
+  judgement), and nobody starts dialysis during the history.
 
   A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
   back as the patient was an adult. Eleven conditions may then begin during the history

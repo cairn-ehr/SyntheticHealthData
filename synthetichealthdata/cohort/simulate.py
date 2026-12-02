@@ -55,6 +55,7 @@ from synthetichealthdata.cohort.physiology import (
     draw_baseline,
     draw_chemistry,
     draw_extras,
+    kidney_failure_from,
 )
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.spec import (
@@ -161,15 +162,27 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             if spec.as_of - timedelta(days=round(anywhere * 365.25)) < end - timedelta(days=60):
                 years_before = anywhere
         onsets[concept] = spec.as_of - timedelta(days=round(years_before * 365.25))
-    if "haemodialysis" in onsets:
-        # Kidney disease, then kidney failure, then dialysis: never the other way round.
+    # Kidney disease, then kidney failure, then dialysis: never the other way round.
+    if "esrf" in onsets:
         onsets["esrf"] = max(onsets["ckd"], onsets["esrf"])
+    if "haemodialysis" in onsets:
         onsets["haemodialysis"] = max(onsets["esrf"], onsets["haemodialysis"])
     conditions = [
         ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
         for concept, onset in onsets.items()
     ]
     baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
+    # A patient whose kidney disease reaches stage 5 during the history has that recorded,
+    # some months after the eGFR first says so ([conditions.esrf] in cohort.toml).
+    failing = kidney_failure_from(baseline, history_start)
+    if "ckd" in onsets and "esrf" not in onsets and failing is not None:
+        recorded = failing + timedelta(days=cfg["esrf"]["recorded_after_days"])
+        if recorded < end:
+            conditions.append(
+                ConditionEntry(
+                    "esrf", cfg["esrf"]["label"], cfg["esrf"].get("icd11_entity"), recorded
+                )
+            )
     chemistry = draw_chemistry(
         stream(spec.seed, "chemistry", index),
         sex,
