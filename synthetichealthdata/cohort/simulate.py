@@ -30,6 +30,7 @@ from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis,
 from synthetichealthdata.cohort.advice import ADVISING, _advised, _started_on_advice
 from synthetichealthdata.cohort.children import draw_child
 from synthetichealthdata.cohort.documents import documents_for
+from synthetichealthdata.cohort.extras import draw_extras
 from synthetichealthdata.cohort.history import allergy_list, past_medicines
 from synthetichealthdata.cohort.identity import (
     addressed,
@@ -52,12 +53,7 @@ from synthetichealthdata.cohort.medicines import (
 from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord, Person, Registration
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
-from synthetichealthdata.cohort.physiology import (
-    Baseline,
-    draw_baseline,
-    draw_chemistry,
-    draw_extras,
-)
+from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,

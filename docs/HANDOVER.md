@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once pull requests 48, 49 and 50 merge)
+## State (2026-12-02: `main` as it will be once the pull request splitting `physiology.py` merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -15,7 +15,9 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   `advice.py` and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record
   calls for, and when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and
   `discharge.py`, what they share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's
-  note in `note_plans.py`.
+  note in `note_plans.py`. `physiology.py` holds each patient's usual values and `measure`; the analytes,
+  their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
+  `equations.py`, and the tests a GP adds to a routine collection in `extras.py`.
 - **Children** (#20, pull request 1 of 4 in `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
   20.2% of patients by default (`--child-share`), nearly all in the household of a parent who is a patient,
   with growth on the WHO and CDC charts, immunisations since birth under the schedule of the day
@@ -66,14 +68,14 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code or on a decision: every decision and judgement that was owed was given on
 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Split the remaining oversized modules** before adding to them (see ROADMAP, "Housekeeping"):
-   `physiology.py` (725 lines) is the largest, and children's pull request 3 (paediatric reference
-   intervals) will add to it. A verbatim move by exact line ranges, test count unchanged, and the same seed
-   must give byte-identical files before and after (how `simulate.py` and `documents.py` were split, pull
-   requests 40 and 49).
-2. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
-   of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
-   `research_notes/Children, November 2026/`.
+1. **Children's pull requests 2 to 4** (ROADMAP, "Children"), then the remaining gaps of #27 and #20 in
+   ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
+   `research_notes/Children, November 2026/`. Paediatric reference intervals (pull request 3) go in
+   `analytes.py` (`Analyte.by_age` already holds intervals that change with age).
+2. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py`,
+   `database.py` and `identity.py` are the ones children's pull requests are likely to touch). A verbatim
+   move by exact line ranges, test count unchanged, and the same seed must give byte-identical files
+   before and after (pull requests 40, 49 and the `physiology.py` split).
 
 ## Things to know
 

@@ -9,6 +9,7 @@ from pathlib import Path
 import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import (
     LOINC,
@@ -20,7 +21,6 @@ from synthetichealthdata.cohort.hl7 import (
 )
 from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
 from synthetichealthdata.cohort.people import _draw_self, _relative
-from synthetichealthdata.cohort.physiology import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -224,8 +224,8 @@ def test_statins_lower_ldl() -> None:
 
 
 def test_every_result_is_coded() -> None:
+    from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
     from synthetichealthdata.cohort.hl7 import LOCAL_CODES
-    from synthetichealthdata.cohort.physiology import ANALYTES, PANELS
 
     in_panels = {a for _, _, analytes in PANELS.values() for a in analytes}
     assert in_panels <= set(ANALYTES)
