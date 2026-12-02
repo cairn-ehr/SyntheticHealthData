@@ -391,7 +391,7 @@ def measure_extras(
     """The results of the added tests on this day. The same draws are taken whichever
     analytes are asked for."""
     person = record.person
-    age = person.age_on(day)
+    age = person.recorded_age_on(day)  # the laboratory's, for its intervals (issue 45)
     classes = {m.drug_class: _ramp(m, day, 90) for m in record.taking(day)}
     noise = [rng.gauss(0, 1) for _ in range(8)]
     hypothyroid = any(c.concept == "hypothyroidism" and c.onset <= day for c in record.conditions)
@@ -557,7 +557,7 @@ def measure(
     """
     equation = (laboratory or {}).get("ldl_equation", "friedewald")
     person = record.person
-    age = person.age_on(day)
+    age, reported_age = person.age_on(day), person.recorded_age_on(day)  # real; the lab's (#45)
     meds = record.taking(day)
     classes = {m.drug_class: _ramp(m, day) for m in meds}
     dialysis = record.has("haemodialysis")
@@ -583,7 +583,7 @@ def measure(
         creatinine *= rng.gauss(1.0, 0.05)
         creatinine *= _after_kidney_injury(record, day)
     values["creatinine"] = creatinine
-    values["egfr"] = egfr_ckd_epi(creatinine, age, person.sex)
+    values["egfr"] = egfr_ckd_epi(creatinine, reported_age, person.sex)
     values["potassium"] = baseline.potassium + shift("potassium") + rng.gauss(0, 0.2)
     values["sodium"] = baseline.sodium + shift("sodium") + rng.gauss(0, 1.0)
     values["haemoglobin"] = baseline.haemoglobin + shift("haemoglobin") + rng.gauss(0, 4)
@@ -605,7 +605,7 @@ def measure(
                 classes,
                 stage,
                 dialysis,
-                values["egfr"],
+                egfr_ckd_epi(creatinine, age, person.sex),  # the kidneys', for the urea
                 rng,
                 effects.get("hba1c"),
                 effects.get("hba1c_titrated_to"),
@@ -628,8 +628,8 @@ def measure(
         comparator = None
         if key == "egfr" and value > EGFR_REPORT_CAP:
             value, comparator = float(EGFR_REPORT_CAP), ">"
-        low, high = a.interval(person.sex, age)
-        flag = "N" if comparator else a.flag(value, person.sex, age)
+        low, high = a.interval(person.sex, reported_age)
+        flag = "N" if comparator else a.flag(value, person.sex, reported_age)
         if key == "inr" and on_warfarin:
             # The request says warfarin: the interval of people not anticoagulated does not
             # apply, so none is printed and only a critical result is flagged.

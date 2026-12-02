@@ -133,13 +133,16 @@ Set a share to 0 for a fully coded cohort.
 
 By default every identity is clean: one record for each patient, complete, and the same
 header on every message. `--identity-noise 1` turns on what real records have, at the
-rates of `[identity]` in `cohort.toml`; other values scale them. The patients, their
-conditions, medicines and results are the same at any setting: only what is known and held
-about who they are changes. It is off by default because it changes what a message's PID
-carries. ReportTriage was run against it on 2026-11-29 and 2026-12-01 (see Checked against
-ReportTriage): it reads every message. One thing about the people themselves follows the
-setting: with noise, a few have only one name (below). The noise reaches adults only: a
-child has no registration, no second chart and an exact date of birth.
+rates of `[identity]` in `cohort.toml`; other values scale them. The rates marked as knobs
+below were confirmed by the maintainer on 2026-12-02. The patients, their conditions,
+medicines and results are the same at any setting: only what is known and held about who
+they are changes. It is off by default because it changes what a message's PID carries.
+ReportTriage was run against it on 2026-11-29 and 2026-12-01 (see Checked against
+ReportTriage): it reads every message. Two things follow the setting. With noise, a few
+people have only one name (below). And where the date of birth is recorded imprecisely,
+the laboratory calculates with the age that date gives (below), so an eGFR can differ by
+1 from the same seed's without noise. The noise reaches adults only: a child has no
+registration, no second chart and an exact date of birth.
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
 Around it are **registrations**: the same person as another holder has them, each with a
@@ -190,6 +193,16 @@ after the patient was identified, and is sent under the hospital's own registrat
 A person with one name has no middle name, no twin or same-name relative in the cohort, and
 a next of kin who does not share the name. Their one name is the given name the same seed
 gives them without noise.
+
+A person whose date of birth is recorded imprecisely is still as old as they are. What is
+measured follows the day they were born: the creatinine, the urea that rises with it, and
+every other value are those of the same seed without noise, as are their conditions,
+medicines, allergies and visits (issue 45; before 2026-12-02 the creatinine followed the
+recorded date, and moved by about 1 µmol/L on some days). What the laboratory calculates
+follows the date it was given, the recorded one: the eGFR, from the creatinine and the age
+by that date, and the reference intervals and flags of that age. So does what the GP does
+with an eGFR: stage 5 kidney disease goes on record by the eGFR as reported. The day they
+were born is kept in the generator only (`Person.true_birth_date`) and is in no file.
 
 Each of these registrations is drawn from a random stream of its own, named by its holder.
 Adding them changed nothing else of a cohort with noise: the patients, the laboratory's
@@ -546,11 +559,12 @@ other patients since the name lists were replaced (see Names below).
   publishes a surname only where 100 people or more bear it. A surname is left out when half
   or more of its bearers reported Hispanic origin: such names are 15% of the 5,000
   commonest there and rare in Australia. That is a knob (`HISPANIC_BELOW` in
-  `cohort/namelist.py`), to be confirmed by the maintainer. `cohort/namelist.py` builds both
-  files, refuses a source file whose SHA-256 is not the published file's, and writes that
-  SHA-256 at the top of each list. The census writes a surname in capitals without its
-  space or apostrophe: `Mc` names and 21 others (O'Brien, St John) are put back as people
-  write them, and the rest are left as the census has them (Vandyke, Odell).
+  `cohort/namelist.py`); the maintainer confirmed it and the two sources on 2026-12-02.
+  `cohort/namelist.py` builds both files, refuses a source file whose SHA-256 is not the
+  published file's, and writes that SHA-256 at the top of each list. The census writes a
+  surname in capitals without its space or apostrophe: `Mc` names and 21 others (O'Brien,
+  St John) are put back as people write them, and the rest are left as the census has them
+  (Vandyke, Odell).
 
   These lists replaced `address_book.db` on 2026-12-01 (issue 42). That file held the given
   name, surname and sex of the first 10,000 rows of a file `name_dataset/data/GB.csv`. Its
@@ -617,14 +631,14 @@ other patients since the name lists were replaced (see Names below).
   issue 41). An eGFR collected during an acute kidney injury or a decompensation of heart
   failure, or in the 60 days after discharge, is left out, as it is when a note stages the
   disease. The GP records stage 5 on the working day after the confirming result is
-  issued, so that result is still one of a patient without stage 5 on record. Those two
-  rules are the session's reading of the decision (2026-12-02), for the maintainer to
-  confirm. The new row is coded where the patient's CKD row is coded, and typed without a
-  code where that one was. Documents list it from that day. Nobody starts dialysis during
-  the history. Of 3,000 patients (seed 3, default options, 2026-12-02), 227 have CKD and 9
-  of them are at G5 at entry, 3 on dialysis; 10 more have stage 5 recorded during the
-  history. An eGFR was below 15 at least once in 22 patients, and 19 of them have stage 5
-  on record.
+  issued, so that result is still one of a patient without stage 5 on record. The
+  maintainer confirmed those two rules on 2026-12-02. The new row is coded where the
+  patient's CKD row is coded, and typed without a code where that one was. Documents list
+  it from that day. Nobody starts dialysis during the history (a judgement the maintainer
+  confirmed on 2026-12-02). Of 3,000 patients (seed 3, default options, 2026-12-02), 227
+  have CKD and 9 of them are at G5 at entry, 3 on dialysis; 10 more have stage 5 recorded
+  during the history. An eGFR was below 15 at least once in 22 patients, and 19 of them
+  have stage 5 on record.
 
   A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
   back as the patient was an adult. Eleven conditions may then begin during the history
@@ -1150,7 +1164,11 @@ household, growth, immunisations since birth and the practice nurse's visits, an
 else yet (see What it does not do yet). The parameters are in
 `synthetichealthdata/data/children.toml` and `immunisation.toml`, each value with its
 source or marked a judgement or a knob; the research, with how each figure was read, is in
-`research_notes/Children, November 2026/`.
+`research_notes/Children, November 2026/`. The maintainer confirmed the judgements of this
+section as they stand on 2026-12-02: nurses per GP, the share of girls, how often a child
+is measured, `parent_tries`, the spread of school doses and the summer holidays they avoid,
+the blend of the two growth charts, the ceiling of the weight z-score, and the hexavalent
+dose that stays outstanding.
 
 **Who is a child, and how many.** Each patient number is a child or an adult by a draw of
 its own (`spec.is_child`), so a larger cohort keeps the children it had. The share is

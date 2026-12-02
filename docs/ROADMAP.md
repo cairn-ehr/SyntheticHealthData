@@ -34,28 +34,24 @@ do yet". Items marked **(decision)** wait on the maintainer.
       cohort; stage 5 kidney disease on record for every patient at G5 and once the results confirm it
       (#41); #25 closed, the compatible profile stays; `pbs.py` and the `random_*` functions of `medical.py`
       kept for a later use.
+- [x] Decided on 2026-12-02: `address_book.db` stays in the git history (#42); the sources of the name
+      lists and the knob `HISPANIC_BELOW` are confirmed (#42); stage 5 goes on record the working day after
+      the confirming result, and the results of an acute admission and the 60 days after it do not count
+      (#41); the judgements for children in `data/children.toml` and `cohort/immunisation.py`, the
+      identity-noise knobs, and that nobody starts dialysis during the history are confirmed as they stand.
+- [x] With identity noise, a patient keeps their real age whatever date of birth is recorded: what is
+      measured follows it, the laboratory's eGFR and intervals follow the recorded date (#45).
 
 ## Decisions owed
 
-- [ ] **(decision)** Remove `address_book.db` from the git history (a rewrite of `main` and a forced push),
-      or leave the history as it is (#42).
-- [ ] **(decision)** Confirm the sources of the name lists and the knob `HISPANIC_BELOW` in
-      `cohort/namelist.py` (#42).
-- [ ] **(decision)** Confirm when stage 5 goes on record: the working day after the confirming result is
-      issued, with the results of an acute admission and the 60 days after it not counted (#41).
+- [ ] **(decision)** May a person with only one name be a parent? With identity noise such an adult is
+      never one, so a few children have another parent than without noise (#47).
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).
-- [ ] **(decision)** Judgements to confirm for children, in `data/children.toml`: nurses per GP (0.35), the
-      share of girls by age band, how often a child is measured at a visit, `parent_tries`, the 90-day spread
-      of school doses and the summer holidays they avoid, the 12-month blend of the WHO and CDC charts, the
-      ceiling of a child's weight-for-age z-score (2.5). In `cohort/immunisation.py`: a missed hexavalent
-      dose stays outstanding in a nurse's note after a later DTPa or Hib dose.
 
 ## Housekeeping
 
-- [ ] With identity noise, an imprecise date of birth moves a patient's creatinine: keep the true date
-      beside the recorded one (#45).
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
       `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
       `cohort/hl7.py` (604), `cohort/database.py` (563), `cohort/identity.py` (539).

@@ -243,10 +243,12 @@ def _person(
         person = replace(person, ihi=None)
     if draws[3] < cfg["birth_year_only"] * noise:
         person = replace(person, birth_date=date(birth.year, 1, 1), birth_precision="year")
+        person = replace(person, true_birth_date=birth)
     elif draws[3] < (cfg["birth_year_only"] + cfg["birth_default_day"]) * noise:
         days = cfg["default_days"]
         month, day = (int(x) for x in days[int(draws[4] * len(days))].split("-"))
         person = replace(person, birth_date=date(birth.year, month, day), birth_precision="default")
+        person = replace(person, true_birth_date=birth)
     if relative is None:
         # A person with only one name ([identity.single_name]): the name they were given is
         # recorded as the family name, and the given name is left blank. Never one of two
@@ -273,7 +275,12 @@ def _person(
     if card_number is not None and person.medicare is not None:
         irn = int(card_number[10]) % 9 + 1
         shared = replace(shared, medicare=card_number[:10] + str(irn))
-    twin = replace(shared, birth_date=other.birth_date, birth_precision=other.birth_precision)
+    twin = replace(
+        shared,
+        birth_date=other.birth_date,
+        birth_precision=other.birth_precision,
+        true_birth_date=other.true_birth_date,
+    )
     return _social(spec, index, twin, age, other)
 
 

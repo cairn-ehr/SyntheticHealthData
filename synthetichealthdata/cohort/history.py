@@ -153,7 +153,7 @@ def allergy_list(
     taken_drugs = {m.drug for m in record.medications}
     any_entry, count, asked = rng.random(), rng.random(), rng.random()
     if any_entry < cfg["any_by_age"][band] * cfg["sex_factor"][p.sex]:
-        adult = date(p.birth_date.year + 18, p.birth_date.month, min(p.birth_date.day, 28))
+        adult = date(p.born.year + 18, p.born.month, min(p.born.day, 28))
         agents = cfg["agents"]
         seen: set[str] = set()
         for _ in range(int(_pick(count, cfg["entries"]))):
