@@ -29,7 +29,9 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 - **Stage 5 kidney disease** (#41): `esrf` is on record for every patient at G5 at entry, and is added during
   the history once the results confirm an eGFR below 15 for 90 days (`[conditions.esrf]`): on the working
   day after the confirming result is issued, and without counting the results of an acute admission or the
-  60 days after it (`cohort/kidney_failure.py`).
+  60 days after it (`cohort/kidney_failure.py`). This replaces the rule of pull request 44, which was on
+  `main` for a few hours (the row 90 days after the patient's own eGFR fell below 15, whatever the results
+  showed): the maintainer's choice of 2026-12-02.
 - **Options:** the HL7 profile is `strict` by default (the ADRM 2021.1 followed fully), and
   `--hl7-profile compatible` keeps the older shape; it stays (decided 2026-12-01). `--identity-noise 1` adds
   each sender's own registration of a patient, duplicates, missing identifiers, imprecise dates of birth,
@@ -72,9 +74,10 @@ Nothing below is blocked on code. Items 1 and 2 need the maintainer first; ask b
    a parent); the 90-day spread of school doses (`[immunisation] school_spread_days`), and the summer holidays
    they avoid, 10 December to 31 January (in `cohort/immunisation.py`); the 12-month blend where the WHO and
    CDC charts meet (`[growth] chart_blend_months`); the ceiling of a child's weight-for-age z-score
-   (`[growth] weight_z_max`, 2.5). And in `cohort/immunisation.py` (`outstanding`): a nurse's note drops an
-   outstanding dose only when every antigen in it has a later dose given, so a missed hexavalent dose stays
-   outstanding after a later DTPa or Hib dose, for its hepatitis B and polio.
+   (`[growth] weight_z_max`, 2.5). For kidney failure (#41): that nobody starts dialysis during the history
+   (when stage 5 goes on record is under item 1). And in `cohort/immunisation.py` (`outstanding`): a nurse's
+   note drops an outstanding dose only when every antigen in it has a later dose given, so a missed hexavalent
+   dose stays outstanding after a later DTPa or Hib dose, for its hepatitis B and polio.
 3. **Fix #45:** with identity noise, an imprecise date of birth changes the patient's age on some days and
    with it the creatinine. Keep the true date beside the recorded one; the true age gives the creatinine, the
    recorded age the laboratory's eGFR. `tests/test_identity.py` compares results only where the date was left
