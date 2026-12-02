@@ -41,6 +41,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       identity-noise knobs, and that nobody starts dialysis during the history are confirmed as they stand.
 - [x] With identity noise, a patient keeps their real age whatever date of birth is recorded: what is
       measured follows it, the laboratory's eGFR and intervals follow the recorded date (#45).
+- [x] `cohort/documents.py` (922 lines) split into `note_plans`, `rendering`, `notes`, `letters` and
+      `scans`, keeping `documents_for`; a verbatim move, the same seed gives byte-identical files.
 
 ## Decisions owed
 
@@ -52,9 +54,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Housekeeping
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/documents.py` (922),
-      `cohort/physiology.py` (725), `tests/test_registrations.py` (649), `cohort/calibrate.py` (634),
-      `cohort/hl7.py` (604), `cohort/database.py` (563), `cohort/identity.py` (539).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `cohort/physiology.py` (725),
+      `tests/test_registrations.py` (649), `cohort/calibrate.py` (634), `cohort/hl7.py` (604),
+      `cohort/database.py` (563), `cohort/identity.py` (539).
 
 ## The record (#20)
 

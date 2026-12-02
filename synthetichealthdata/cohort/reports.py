@@ -19,10 +19,10 @@ from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.documents import _day, _moment, _person, _planted_facts
 from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.identity import IMAGING
 from synthetichealthdata.cohort.model import Clinician, Document, PatientRecord
+from synthetichealthdata.cohort.rendering import _day, _moment, _person, _planted_facts
 from synthetichealthdata.cohort.workdays import working_day
 
 SKIN_SITES = ("left forearm", "right forearm", "upper back", "left cheek", "right shin", "scalp")

@@ -7,9 +7,9 @@ from datetime import timedelta
 import pytest
 
 from synthetichealthdata.cohort import simulate
-from synthetichealthdata.cohort.documents import Context
 from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
+from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 

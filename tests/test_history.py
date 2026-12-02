@@ -7,11 +7,11 @@ from datetime import date
 
 import pytest
 
-from synthetichealthdata.cohort.documents import allergy_line
 from synthetichealthdata.cohort.history import adverse_effects
 from synthetichealthdata.cohort.medicines import substance_moiety
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, AllergyEntry, Document
 from synthetichealthdata.cohort.narrate import missing_facts
+from synthetichealthdata.cohort.rendering import allergy_line
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 

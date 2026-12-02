@@ -12,7 +12,6 @@ import random
 from dataclasses import replace
 from datetime import date, timedelta
 
-from synthetichealthdata.cohort.documents import Context
 from synthetichealthdata.cohort.medicines import _choose_drug, _dosed, _entry
 from synthetichealthdata.cohort.model import (
     CEASED,
@@ -22,6 +21,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.monitoring import CHECKED_AFTER_START
+from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
 
