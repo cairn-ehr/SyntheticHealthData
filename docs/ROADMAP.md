@@ -46,8 +46,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** May a person with only one name be a parent? With identity noise such an adult is
-      never one, so a few children have another parent than without noise (#47).
+- [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
+      child's family name; built, so a child has the same parent with and without identity noise (#47).
+      Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:
+      not needed yet, every one-name person of a cohort truly has one name.
 - [x] **(decided 2026-12-01)** The WHO growth standard tables (`data/growth_who.csv`) may be distributed
       with this repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and
       WHO's concern was with reproductions in print (#20).

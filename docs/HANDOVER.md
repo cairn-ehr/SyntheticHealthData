@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once pull requests 48 and 49 merge)
+## State (2026-12-02: `main` as it will be once pull requests 48, 49 and NN merge)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -43,7 +43,8 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   swapped and single names; it is off by default. A patient whose date of birth is recorded imprecisely
   keeps their real age (`Person.true_birth_date`, in no file): what is measured follows it, and what the
   laboratory calculates (the eGFR, the reference intervals) follows the recorded date (#45, fixed
-  2026-12-02).
+  2026-12-02). A person with only one name can be a parent, and the one name is then the child's family
+  name (#47, the maintainer's decision of 2026-12-02): a child has the same parent at any noise.
 - **Decided on 2026-12-01** (recorded in [cohort.md](cohort.md)): strict is the default and #25 is closed; a
   synthetic cohort carrying the two SNOMED CT-AU document type codes may be shared; potassium below 5.0 mmol/L
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
@@ -62,20 +63,15 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 
 ## Next
 
-Nothing below is blocked on code. Every decision and judgement that was owed was given on 2026-12-02
-(recorded in [cohort.md](cohort.md)); only item 1 needs the maintainer, so ask before building it.
+Nothing below is blocked on code or on a decision: every decision and judgement that was owed was given on
+2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Owed by the maintainer, #47:** with identity noise an adult with one name is never a parent, so 2 to 5
-   of about 630 children in 3,000 patients have another parent than without noise (family name, sometimes
-   Indigenous status and immunisations). May a person with one name be a parent (and what is the child's
-   family name), or does a parent never have only one name? Then the fix, and a test that compares a
-   cohort with children with and without noise: the identity tests draw none (`child_share=0.0`).
-2. **Split the remaining oversized modules** before adding to them (see ROADMAP, "Housekeeping"):
+1. **Split the remaining oversized modules** before adding to them (see ROADMAP, "Housekeeping"):
    `physiology.py` (725 lines) is the largest, and children's pull request 3 (paediatric reference
    intervals) will add to it. A verbatim move by exact line ranges, test count unchanged, and the same seed
    must give byte-identical files before and after (how `simulate.py` and `documents.py` were split, pull
    requests 40 and 49).
-3. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
+2. **Then, without a decision:** children's pull requests 2 to 4 (ROADMAP, "Children"), and the remaining gaps
    of #27 and #20 in ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
    `research_notes/Children, November 2026/`.
 
