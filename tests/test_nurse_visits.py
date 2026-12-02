@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import re
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -15,10 +16,22 @@ from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 
 
+def _nurse_only(r: PatientRecord) -> PatientRecord:
+    """The record as the nurse made it: the GP's acute visits (test_acute_visits.py) left out."""
+    notes = tuple(d for d in r.documents if d.author.role == "practice_nurse")
+    ids = {d.id for d in notes}
+    return replace(
+        r,
+        documents=notes,
+        encounters=tuple(e for e in r.encounters if e.reason == "immunisation"),
+        observations=tuple(o for o in r.observations if o.document_id in ids),
+    )
+
+
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
     spec = CohortSpec(seed=5, patients=1500)
-    return [r for r in draw_cohort(spec) if r.person.age_on(spec.as_of) < 18]
+    return [_nurse_only(r) for r in draw_cohort(spec) if r.person.age_on(spec.as_of) < 18]
 
 
 def test_every_practice_dose_of_the_history_has_its_visit_and_its_note(children) -> None:  # type: ignore[no-untyped-def]

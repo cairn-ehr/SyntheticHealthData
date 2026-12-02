@@ -1,0 +1,389 @@
+# A child's acute illnesses: how often a child brings one to the GP, which, and what the GP does.
+# Every value cites its source or is marked a judgement or a knob. The research is in
+# "research_notes/Children, November 2026/acute_episodes.md" (cited below as "acute_episodes.md",
+# with its section); the sources themselves are named there.
+#
+# Left out until their tests and imaging can be sent (pull request 3): urinary tract infection,
+# pneumonia, sprains. Left out until children have asthma (pull request 2b): asthma flares.
+# Otitis externa is left out: its ear drops were not researched.
+
+[visits]
+# GP services per resident child per year, 2025, by age band: MBS GP services (the Department's
+# HWD workbook, 2025) over the ABS estimated resident population at 30 June 2025 (acute_episodes.md,
+# section 1, derived). The 15-17 figure is that of 15-19.
+per_year = { "0-4" = 5.3, "5-9" = 2.9, "10-14" = 2.8, "15-17" = 3.5 }
+# Share of a child's GP visits that are for an acute illness, a first visit or its review. A
+# judgement (acute_episodes.md, section 1): BEACH 2012-15 counts infections at 52 per 100
+# encounters with children, and immunisation and check-ups at about 16.
+acute_share = 0.60
+# A girl's visits for every boy's at 15 to 17. A judgement (acute_episodes.md, section 1): below
+# the 1.7 of ages 15 to 24, where contraception and pregnancy care raise girls' visits.
+girls_15_17 = 1.3
+# How respiratory presentations weigh in the mix in winter (June to August) and summer (December
+# to February), against the year: upper respiratory infections were 21.9 and 14.4 per 100
+# encounters with children under 5 in winter and summer, against 18.6 over the year (Biezen et al.
+# 2015; acute_episodes.md, section 2, derived).
+season = { winter = 1.18, summer = 0.77 }
+# Share of a planned review the child comes back for. A judgement: no figure was found for
+# missed reviews; a planned review not attended is the open item a reader must find.
+review_attended = 0.8
+# Share of first visits whose note records what to come back for. A judgement (acute_episodes.md,
+# section 5): carers are usually told, notes record less than is said (Edwards et al. 2019).
+safety_net = 0.75
+# Share of reviews at which the illness is not settling. A judgement: TARGET found 4% reconsulted
+# for worsening within 30 days (acute_episodes.md, section 5); a planned review sees more of them.
+not_settling = 0.2
+# Age from which a child is given capsules, not an oral liquid. A judgement: a young child may
+# need more liquid than one pack holds (Mostaghim et al. 2020, acute_episodes.md, section 4).
+capsules_from_years = 12
+# Age below which a child is weighed at every first visit; older children are weighed when a
+# dose is calculated from their weight. A judgement.
+weighed_under_years = 5
+# Temperature with and without fever, in degrees Celsius, drawn evenly between the two. A
+# judgement: 38.0 is the usual threshold of fever. No infant under 3 months is drawn with a fever: a GP sends
+# one to hospital, and referrals are not drawn yet.
+febrile = [38.0, 39.6]
+afebrile = [36.4, 37.4]
+# How many days a child has been ill at the first visit, drawn evenly between the two. A
+# judgement.
+days_ill = [1, 4]
+
+# Presentations. `weights` are per 100 encounters with children of each age band: a judgement
+# built on BEACH (acute_episodes.md, section 2, its table), normalised within the band.
+# `months` bounds the child's age in months where a presentation belongs to some ages only.
+# `febrile`: share of first visits with a fever, a judgement. `review`: share with a planned
+# review (acute_episodes.md, section 5, judgement), `review_days` its timing. `treatments`: the
+# share given each medicine and its dose, from acute_episodes.md, sections 3 and 4.
+# `history`, `findings` and `plan` hold what the note says, each one of the alternatives;
+# "{days}" is the number of days ill. `advice` is the safety net, when the note records one.
+# `settled` and `unsettled` are what a review finds, as the illness is settling or not.
+
+[presentations.urti]
+label = "Upper respiratory tract infection"
+weights = { "0-4" = 18, "5-9" = 16, "10-14" = 14, "15-17" = 11 }
+respiratory = true
+febrile = 0.4
+review = 0.1
+review_days = [3, 7]
+history = [
+  "{days} days of runny nose and cough, mild fever.",
+  "{days} days of blocked nose, sore throat and cough.",
+]
+findings = [
+  "Throat mildly red. Ears normal. Chest clear. Well hydrated.",
+  "Clear nasal discharge. Ears normal. Chest clear, no increased work of breathing.",
+]
+plan = ["Viral; fluids and rest. Cough may last 2-3 weeks."]
+advice = "Return if breathing fast, not drinking, drowsy, or fever beyond 3 days."
+settled = "Cough easing, eating and drinking. Chest clear."
+unsettled = "Still coughing at night and febrile. Chest clear, ears normal."
+# Antibiotics for 20.2 of 100 upper respiratory infections under 5 (Biezen et al. 2015). The
+# dose is that of otitis media: a judgement.
+[presentations.urti.treatments.amoxicillin]
+share = 0.2
+mg_per_kg = 30
+max_mg = 1000
+times = 2
+days = 5
+
+[presentations.aom]
+label = "Acute otitis media"
+weights = { "0-4" = 9, "5-9" = 6, "10-14" = 3, "15-17" = 1 }
+respiratory = true
+febrile = 0.6
+# Review within 48-72 hours where the GP waits before an antibiotic (RACGP 2022).
+review = 0.25
+review_days = [2, 3]
+history = [
+  "{days} days of fever and right ear pain, unsettled overnight.",
+  "{days} days of left ear pain after a cold.",
+]
+findings = [
+  "Right tympanic membrane red and bulging. Left normal. Chest clear.",
+  "Left tympanic membrane red and bulging. Right normal. Throat mildly red.",
+]
+plan = ["Paracetamol or ibuprofen for pain."]
+advice = "Return if not better in 48 hours, discharge from the ear, or more unwell."
+settled = "Ear pain gone, sleeping well. Tympanic membrane less red."
+unsettled = "Still in pain and febrile. Tympanic membrane red and bulging."
+# Antibiotics for 79.7 of 100 otitis media problems in 2011-15, fewer since RACGP's 2022 advice
+# on watchful waiting: 0.75 is a judgement. Amoxicillin was 97% of them (Monaghan et al. 2022).
+# Dose: 30 mg/kg (max 1 g) twice daily for 5 days (RCH; TG as Monaghan quotes it).
+[presentations.aom.treatments.amoxicillin]
+share = 0.75
+mg_per_kg = 30
+max_mg = 1000
+times = 2
+days = 5
+
+[presentations.viral_illness]
+label = "Viral illness"
+weights = { "0-4" = 5, "5-9" = 3.5, "10-14" = 2.5, "15-17" = 2 }
+febrile = 0.8
+review = 0.1
+review_days = [1, 2]
+history = [
+  "{days} days of fever, off food, drinking well.",
+  "{days} days of fever and tiredness, no other symptoms.",
+]
+findings = [
+  "Alert and well hydrated. No rash. Ears and throat normal. Chest clear. Abdomen soft.",
+]
+plan = ["No focus found. Fluids, paracetamol for comfort."]
+advice = "Return if a rash appears, drowsy, not drinking, or fever beyond 3 days."
+settled = "Fever gone, back to usual activity."
+unsettled = "Still febrile. No focus found again, well hydrated."
+
+[presentations.bronchiolitis]
+label = "Bronchiolitis"
+weights = { "0-4" = 4.5 }
+months = [0, 24]
+respiratory = true
+febrile = 0.4
+# Review the next day for 0.3 (acute_episodes.md, section 5).
+review = 0.3
+review_days = [1, 1]
+history = [
+  "{days} days of runny nose and cough, now wheezy. Feeding a little less than usual.",
+]
+findings = [
+  "Mild tachypnoea, no recession. Scattered wheeze and crackles. Alert, well hydrated.",
+]
+# No salbutamol, steroids or antibiotics (RCH, Bronchiolitis, 2023).
+plan = ["Supportive care: small frequent feeds. Worst around day 2-3, cough may last weeks."]
+advice = "Return or go to the emergency department if breathing hard, feeding less than half, or pauses in breathing."
+settled = "Breathing easier, feeding better."
+unsettled = "Still wheezy, feeding a little less. No recession, well hydrated."
+
+[presentations.acute_bronchitis]
+label = "Acute bronchitis"
+weights = { "0-4" = 4.5, "5-9" = 2, "10-14" = 1.5, "15-17" = 1.5 }
+months = [24, 216]
+respiratory = true
+febrile = 0.3
+review = 0.1
+review_days = [5, 7]
+history = ["{days} days of wet cough after a cold."]
+findings = ["Coarse crackles that clear with coughing. No increased work of breathing."]
+plan = ["Likely viral. Fluids and rest."]
+advice = "Return if breathing fast, fever beyond 3 days, or cough beyond 3 weeks."
+settled = "Cough settling. Chest clear."
+unsettled = "Cough persisting. Scattered crackles, no increased work of breathing."
+# Bronchitis and bronchiolitis together had antibiotics for 55.2 of 100 under 5 (Biezen et al.
+# 2015), bronchiolitis none: 0.5 for bronchitis is a judgement, as is the dose of otitis media.
+[presentations.acute_bronchitis.treatments.amoxicillin]
+share = 0.5
+mg_per_kg = 30
+max_mg = 1000
+times = 2
+days = 5
+
+[presentations.tonsillitis]
+label = "Tonsillitis"
+weights = { "0-4" = 2.7, "5-9" = 4, "10-14" = 3.5, "15-17" = 3 }
+respiratory = true
+febrile = 0.7
+review = 0.1
+review_days = [2, 3]
+history = ["{days} days of sore throat and fever, not eating well."]
+findings = [
+  "Enlarged red tonsils with exudate. Tender anterior cervical nodes. Ears normal.",
+  "Red swollen tonsils, no exudate. Tender cervical nodes.",
+]
+plan = ["Paracetamol or ibuprofen for pain; soft food and fluids."]
+advice = "Return if unable to swallow fluids, drooling, or not better in 3 days."
+settled = "Throat better, eating again."
+unsettled = "Throat still sore, tonsils swollen, swallowing fluids."
+# Antibiotics for 88.6 of 100 under 5 (Biezen et al. 2015): 0.85 is a judgement. All are
+# phenoxymethylpenicillin, 15 mg/kg (max 500 mg) twice daily for 10 days (RCH; TG): a judgement,
+# as no children's figure for the choice and no children's amoxicillin dose for it were found.
+[presentations.tonsillitis.treatments.phenoxymethylpenicillin]
+share = 0.85
+mg_per_kg = 15
+max_mg = 500
+times = 2
+days = 10
+
+[presentations.gastroenteritis]
+label = "Gastroenteritis"
+weights = { "0-4" = 3.5, "5-9" = 2.5, "10-14" = 1.5, "15-17" = 1.5 }
+febrile = 0.3
+review = 0.1
+review_days = [1, 2]
+history = [
+  "{days} days of vomiting and diarrhoea. Drinking small amounts, passing urine.",
+  "Vomiting since yesterday, now diarrhoea. Keeping small sips down.",
+]
+findings = ["Alert, moist mucous membranes, capillary refill under 2 seconds. Abdomen soft, non-tender."]
+plan = ["Oral rehydration solution in small frequent amounts."]
+advice = "Return if vomiting everything, fewer wet nappies or less urine, blood in the stool, or drowsy."
+settled = "Vomiting stopped, stools firming. Well hydrated."
+unsettled = "Still loose stools, drinking. Mucous membranes moist."
+# Ondansetron for 0.3 of visits from 6 months with persistent vomiting, a judgement; the dose
+# by weight is RCH's (Gastroenteritis, 2025): given only from 15 kg, as the 2 mg dose below
+# that is half a wafer.
+[presentations.gastroenteritis.treatments.ondansetron]
+share = 0.3
+days = 2
+
+[presentations.conjunctivitis]
+label = "Conjunctivitis"
+weights = { "0-4" = 2.5, "5-9" = 1.5, "10-14" = 1, "15-17" = 0.8 }
+febrile = 0.1
+review = 0.1
+review_days = [2, 3]
+history = ["{days} days of red sticky eyes, worse in the morning."]
+findings = ["Both conjunctivae red with mucopurulent discharge. Corneas clear. Vision normal for age."]
+plan = ["Clean the eyes with cooled boiled water."]
+advice = "Return if the eye is painful, the eyelid swells, or vision changes."
+settled = "Eyes clearing, no discharge."
+unsettled = "Still red and sticky. Corneas clear."
+# Chloramphenicol drops for 0.6, a judgement (acute_episodes.md, section 3).
+[presentations.conjunctivitis.treatments.chloramphenicol]
+share = 0.6
+days = 5
+
+[presentations.croup]
+label = "Croup"
+weights = { "0-4" = 1.5, "5-9" = 0.5 }
+months = [6, 72]
+respiratory = true
+febrile = 0.5
+review = 0.1
+review_days = [1, 1]
+history = ["Barking cough and hoarse voice since last night, noisy breathing when upset."]
+findings = ["Stridor when upset, none at rest. No recession. Alert and interactive."]
+plan = ["Mild croup. Keep calm; cool air is not needed."]
+# Return if stridor at rest recurs, even after steroids (RCH, Croup, 2024).
+advice = "Return or go to the emergency department if noisy breathing at rest, working hard to breathe, or drowsy."
+settled = "Cough settling, no stridor."
+unsettled = "Still barking at night, no stridor at rest."
+# A steroid for 0.8 of croup with stridor, a judgement; prednisolone 1 mg/kg once (RCH, Croup,
+# 2024). The 50 mg maximum is that of an asthma flare (acute_episodes.md, section 4).
+[presentations.croup.treatments.prednisolone]
+share = 0.8
+mg_per_kg = 1
+max_mg = 50
+times = 1
+days = 1
+
+[presentations.viral_exanthem]
+label = "Viral exanthem"
+weights = { "0-4" = 2, "5-9" = 1, "10-14" = 0.7, "15-17" = 0.5 }
+febrile = 0.4
+review = 0.1
+review_days = [2, 3]
+history = ["Rash since yesterday, after {days} days of fever."]
+findings = ["Blanching maculopapular rash over the trunk. Alert, well hydrated. Throat mildly red."]
+plan = ["Viral rash, settles over a few days."]
+advice = "Return if the rash stops blanching under a glass, or if drowsy or not drinking."
+settled = "Rash fading, well."
+unsettled = "Rash still present and blanching, well hydrated."
+
+[presentations.impetigo]
+label = "Impetigo"
+weights = { "0-4" = 1, "5-9" = 1, "10-14" = 0.5, "15-17" = 0.3 }
+febrile = 0.0
+review = 0.1
+review_days = [5, 7]
+history = ["{days} days of crusted sores around the nose and mouth."]
+findings = ["Honey-crusted lesions around the nostrils and chin. No fever, otherwise well."]
+plan = ["Keep sores covered; home from school or childcare until treated for 24 hours."]
+advice = "Return if spreading, or if fever."
+settled = "Sores crusting over, no new lesions."
+unsettled = "New sores around the mouth."
+# Topical mupirocin 0.6 and oral cefalexin 0.3, a judgement (acute_episodes.md, section 3).
+# Cefalexin 20 mg/kg (max 750 mg) three times daily for 5 days (RCH, Antimicrobial guidelines).
+[presentations.impetigo.treatments.mupirocin]
+share = 0.6
+days = 5
+[presentations.impetigo.treatments.cefalexin]
+share = 0.3
+mg_per_kg = 20
+max_mg = 750
+times = 3
+days = 5
+
+[presentations.laceration]
+label = "Laceration"
+weights = { "0-4" = 0.8, "5-9" = 1.2, "10-14" = 1.5, "15-17" = 1.5 }
+febrile = 0.0
+# Wound check or removal of sutures at 5-10 days for 0.5, a judgement (acute_episodes.md,
+# section 5).
+review = 0.5
+review_days = [5, 10]
+history = [
+  "Fell and cut chin on a table edge an hour ago. No loss of consciousness.",
+  "Cut knee on a sharp edge this morning.",
+]
+findings = ["2 cm laceration, clean edges, no foreign body. Sensation and movement normal."]
+plan = [
+  "Wound cleaned and closed with adhesive strips.",
+  "Wound cleaned and closed with 3 sutures under local anaesthetic.",
+]
+advice = "Return if the wound becomes red, swollen, hot or weeps."
+settled = "Wound healing well, edges together."
+unsettled = "Wound edges a little red, no discharge."
+
+# Medicines: how each is written. `liquids`: each oral liquid's milligrams per 5 mL, PBS item,
+# form and strength as the item words them; a dose is given in the first whose volume is 10 mL or less, else in the last. `capsule`:
+# milligrams and PBS item, from `capsules_from_years`. `directions`: a medicine of fixed dose.
+# PBS items read on pbs.gov.au (acute_episodes.md, section 4); the capsules read as a search
+# summary of pbs.gov.au on 2026-12-03 (the same file, section 7).
+[medicines.amoxicillin]
+drug_class = "antibiotic"
+liquids = [
+  { per_5_ml = 250, pbs = "1887H", form = "Powder for oral liquid 250 mg per 5 mL", strength = "250 mg/5 mL" },
+  { per_5_ml = 500, pbs = "8705E", form = "Powder for oral liquid 500 mg per 5 mL", strength = "500 mg/5 mL" },
+]
+capsule = [500, "1889K"]
+
+[medicines.phenoxymethylpenicillin]
+drug_class = "antibiotic"
+liquids = [
+  { per_5_ml = 250, pbs = "8977L", form = "Powder for oral liquid 250 mg per 5 mL", strength = "250 mg/5 mL" },
+]
+capsule = [500, "2965C"]
+
+[medicines.cefalexin]
+drug_class = "antibiotic"
+liquids = [
+  { per_5_ml = 250, pbs = "3095X", form = "Powder for oral liquid 250 mg per 5 mL", strength = "250 mg/5 mL" },
+]
+capsule = [500, "3119E"]
+
+# Prednisolone 5 mg/mL oral liquid at every age: a judgement, so that no tablet count is drawn.
+[medicines.prednisolone]
+drug_class = "corticosteroid"
+liquids = [
+  { per_5_ml = 25, pbs = "8285C", form = "Oral liquid 5 mg per mL, 30 mL", strength = "5 mg/mL" },
+]
+
+# A 4 mg orally disintegrating tablet: 4 mg from 15 kg, 8 mg over 30 kg (RCH, Gastroenteritis).
+[medicines.ondansetron]
+drug_class = "antiemetic"
+form = "Tablet (orally disintegrating) 4 mg"
+strength = "4 mg"
+pbs = "5470X"
+unit_mg = 4
+by_weight = [[15, 4], [30, 8]]
+
+# On the PBS only for Aboriginal and Torres Strait Islander patients; for any other child a
+# private script (acute_episodes.md, section 4).
+[medicines.chloramphenicol]
+drug_class = "antibiotic"
+form = "Eye drops 5 mg per mL (0.5%), 10 mL"
+strength = "0.5%"
+pbs = "11112W"
+pbs_indigenous_only = true
+# Optometry Australia, the Pharmaceutical Society and the Chlorsig product information, as a
+# search summary (acute_episodes.md, section 4).
+directions = "1 drop to each affected eye every 2 hours for 2 days, then every 6 hours to day 5"
+
+# Mupirocin ointment for impetigo is a private script (acute_episodes.md, section 4).
+[medicines.mupirocin]
+drug_class = "antibiotic"
+form = "Ointment 20 mg per g (2%), 15 g"
+strength = "2%"
+# Three times daily for 5 days (RCH, Antimicrobial guidelines).
+directions = "apply thinly three times daily for 5 days"

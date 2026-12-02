@@ -4,12 +4,12 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-03: `main` as it will be once pull request 52 merges)
+## State (2026-12-03: `main` as it will be once pull requests 52 and 53 merge)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
   urine cultures, specialist letters and discharge summaries. It writes HL7 v2.4 (`feed.hl7`, optional
-  `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 7**). `simulate.py` holds `draw_patient`
+  `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 8**). `simulate.py` holds `draw_patient`
   and `draw_cohort` only; the steps they call are in `spec.py` (the cohort's specification, parameters and
   random streams), `prevalence.py`, `people.py`, `medicines.py`, `admissions.py`, `monitoring.py`,
   `advice.py` and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record
@@ -19,12 +19,15 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
   `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
   `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
-- **Children** (#20, pull request 1 of 4 in `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
+- **Children** (#20, pull requests 1 and 2a of `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
   20.2% of patients by default (`--child-share`), nearly all in the household of a parent who is a patient,
   with growth on the WHO and CDC charts, immunisations since birth under the schedule of the day
-  (`data/immunisation.toml`), and the practice nurse's visits and notes. No conditions, acute visits, results
-  or letters yet. Parameters in `data/children.toml`; research in `research_notes/Children, November 2026/`;
-  the reference is [cohort.md](cohort.md), "Children".
+  (`data/immunisation.toml`), and the practice nurse's visits and notes. Since pull request 53 (2a) a child
+  brings acute illnesses to the GP at the rate of their age: twelve presentations, a GP's note with a plan,
+  a short course dosed by weight, a safety net, a review attended or left open, a temperature
+  (`data/acute.toml`; `cohort/acute.py` draws, `cohort/acute_visits.py` writes). No conditions, results or
+  letters yet. Parameters in `data/children.toml` and `data/acute.toml`; research in
+  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -53,27 +56,34 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads formats 4 to 7 from its PR 108 (merged 2026-12-01). A 300-patient cohort with the
-  new names and stage 5 on record was read whole, none rejected, in both profiles and with noise
-  (2026-12-02; [cohort.md](cohort.md), "Checked against ReportTriage"); the format is still 7. The
-  `finalcheck` skill runs it.
+- **ReportTriage** reads format 8 from its PR 119, which **must merge before pull request 53**. A 300-patient
+  format 8 cohort passed its database tests and was read whole, none rejected, in both profiles and with
+  noise (2026-12-03; [cohort.md](cohort.md), "Checked against ReportTriage"). Its worker was not run against
+  format 8: owed. The `finalcheck` skill runs the check.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 350 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 372 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 
 ## Next
 
-Nothing below is blocked on code or on a decision: every decision and judgement that was owed was given on
-2026-12-02 (recorded in [cohort.md](cohort.md)).
+Nothing below is blocked on code. The judgements of pull request 53 (item 2) wait on the maintainer; the
+earlier ones were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull requests 2 to 4** (ROADMAP, "Children"), then the remaining gaps of #27 and #20 in
-   ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
-   `research_notes/Children, November 2026/`. Paediatric reference intervals (pull request 3) go in
-   `analytes.py` (`Analyte.by_age` already holds intervals that change with age).
-2. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
+1. **Children's pull request 2b, the childhood conditions** (ROADMAP, "Children"): asthma, eczema, food
+   allergy, allergic rhinitis, ADHD, adolescent anxiety and depression, type 1 diabetes, with medicines,
+   allergies and GP visits; asthma flares as an acute presentation (`data/acute.toml`); medically at-risk
+   doses in `immunisation.py`. The research is done (`research_notes/Children, November 2026/
+   childhood_conditions.md`; the PBS codes there are December 2026's) and still to be read against the
+   build. Then pull requests 3 and 4, then the remaining gaps of #27 and #20 in ROADMAP order. Paediatric
+   reference intervals (pull request 3) go in `analytes.py` (`Analyte.by_age` already holds intervals that
+   change with age).
+2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
+   were on 2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and
+   attendance shares, the safety net, the age for capsules, the infant fever rule. Each is marked there.
+3. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull
    requests 40, 49, 51 and 52).

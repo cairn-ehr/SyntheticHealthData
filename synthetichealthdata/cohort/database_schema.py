@@ -222,7 +222,7 @@ CREATE TABLE observation (
     kind TEXT NOT NULL CHECK (kind IN (
         'blood_pressure', 'heart_rate', 'lvef', 'hospital_creatinine', 'hospital_potassium',
         'nt_probnp', 'weight', 'hospital_crp', 'hospital_white_cell_count', 'curb65',
-        'height', 'head_circumference')),
+        'height', 'head_circumference', 'temperature')),
     value REAL NOT NULL,
     value2 REAL,
     unit TEXT NOT NULL,

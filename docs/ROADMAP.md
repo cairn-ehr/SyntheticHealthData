@@ -7,7 +7,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Done (summary)
 
 - [x] Cohort generator: structured record first, every document rendered from it; HL7 v2.4 ORU^R01 and
-      REF^I12, JSON Lines, `cohort.sqlite` (format 7); content digest; same seed, same cohort.
+      REF^I12, JSON Lines, `cohort.sqlite` (format 8); content digest; same seed, same cohort.
 - [x] Calibrated to ABS NHS 2022, NHMS 2022–24 and PBS Date of Supply; treatment set to 2025 (#24).
 - [x] Laboratory conventions settled: LOINC, UCUM, harmonised intervals, critical limits (#26).
 - [x] Medicines and conditions coded: UNII, drugref moiety, PBS item, ICD-11, with a realistic uncoded share
@@ -45,11 +45,16 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `scans`, keeping `documents_for`; a verbatim move, the same seed gives byte-identical files.
 - [x] `cohort/physiology.py` (725 lines) split into `analytes`, `equations` and `extras`, keeping the
       usual values and `measure` (371 lines); a verbatim move, the same seed gives byte-identical files.
+- [x] Children, pull request 2a (#20): acute illnesses at the rate of a child's age, twelve presentations
+      with BEACH's mix, the GP's notes with plans, short courses dosed by weight, safety nets, reviews
+      attended or left open, temperatures; database format 8 (ReportTriage's pull request 119 first).
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
 
 ## Decisions owed
 
+- [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
+      the acute share of visits, presentation weights, treatment, review and attendance shares, safety net.
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:
@@ -73,14 +78,18 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Children (#20)
 
-The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull request 1 is done.
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1 and 2a are
+done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
 
-- [ ] Pull request 2, acute episodes: presentations at the rates children bring them to GPs, notes with plans,
-      follow-up visits, open items, short medicine courses; the childhood conditions with their medicines and
-      allergies; medically at-risk doses.
+- [ ] Pull request 2b, childhood conditions: asthma, eczema, food allergy, allergic rhinitis, ADHD, adolescent
+      anxiety and depression, type 1 diabetes, with their medicines, allergies and GP visits; asthma flares
+      among the acute illnesses; medically at-risk doses. Research done:
+      `research_notes/Children, November 2026/childhood_conditions.md`.
 - [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
-      intervals and critical limits, through the feed.
-- [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries.
+      intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and
+      sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).
+- [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
+      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
 
 ## Representativeness and course of illness (#27)
 

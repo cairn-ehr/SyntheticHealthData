@@ -1,0 +1,157 @@
+"""A child's acute illnesses (cohort/acute.py): how many, which, and the doses written."""
+
+from __future__ import annotations
+
+import random
+from collections import Counter
+from datetime import date, timedelta
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.acute import (
+    band_of,
+    draw_illnesses,
+    first_visits_per_year,
+    prescription,
+)
+from synthetichealthdata.cohort.workdays import is_working_day
+
+CFG = childdata.acute()
+
+
+def test_band_of() -> None:
+    assert [band_of(y) for y in (0, 4, 5, 9, 10, 14, 15, 17)] == [
+        "0-4", "0-4", "5-9", "5-9", "10-14", "10-14", "15-17", "15-17",
+    ]  # fmt: skip
+
+
+def test_first_visits_leave_room_for_their_reviews() -> None:
+    """First visits and their attended reviews together are the acute share of the visits."""
+    for band in ("0-4", "5-9", "10-14"):
+        first = first_visits_per_year(band, "male", CFG)
+        whole = CFG["visits"]["per_year"][band] * CFG["visits"]["acute_share"]
+        assert 0.8 * whole < first < whole
+        assert first == first_visits_per_year(band, "female", CFG)
+
+
+def test_girls_of_15_to_17_come_more_often_than_boys() -> None:
+    girls = first_visits_per_year("15-17", "female", CFG)
+    boys = first_visits_per_year("15-17", "male", CFG)
+    assert girls / boys == pytest.approx(CFG["visits"]["girls_15_17"])
+    # Together they keep the band's rate: an equal number of each.
+    assert (girls + boys) / 2 == pytest.approx(first_visits_per_year("15-17", None, CFG), rel=1e-9)
+
+
+def _draw(seed: int, birth: date, start: date, end: date, busy: frozenset[date] = frozenset()):  # type: ignore[no-untyped-def]
+    return draw_illnesses(random.Random(seed), birth, "female", start, end, busy, CFG)
+
+
+def test_illnesses_fall_on_working_days_within_the_history_and_not_on_busy_days() -> None:
+    birth, start, end = date(2019, 3, 1), date(2020, 6, 1), date(2025, 6, 1)
+    busy = frozenset(start + timedelta(days=k) for k in range(0, 1800, 3))
+    for seed in range(20):
+        for i in _draw(seed, birth, start, end, busy):
+            assert start <= i.day < end and is_working_day(i.day) and i.day not in busy
+            if i.review is not None:
+                assert i.review > i.day and is_working_day(i.review)
+            assert not i.reviewed or (i.review is not None and i.review < end)
+
+
+def test_presentations_keep_to_their_ages() -> None:
+    """Bronchiolitis only under 24 months, croup from 6 months to 6 years, acute bronchitis
+    from 24 months."""
+    birth = date(2018, 1, 1)
+    seen: Counter[str] = Counter()
+    for seed in range(300):
+        for i in _draw(seed, birth, birth, date(2025, 12, 31)):
+            months = (i.day - birth).days / 30.4375
+            seen[i.presentation] += 1
+            low, high = CFG["presentations"][i.presentation].get("months", [0, 216])
+            assert low <= months < high, (i.presentation, months)
+    assert seen["bronchiolitis"] and seen["croup"] and seen["acute_bronchitis"]
+
+
+def test_the_number_of_illnesses_meets_the_rate() -> None:
+    """A 5-year history of a child aged 5 to 9 has about five years of that band's first visits."""
+    birth = date(2015, 1, 1)
+    counts = [len(_draw(seed, birth, date(2020, 1, 1), date(2025, 1, 1))) for seed in range(400)]
+    expected = 5 * first_visits_per_year("5-9", "female", CFG)
+    mean = sum(counts) / len(counts)
+    # The mean of 400 Poisson counts has a standard error of sqrt(expected / 400).
+    assert abs(mean - expected) < 4 * (expected / 400) ** 0.5
+
+
+def test_a_treatment_is_one_the_presentation_allows() -> None:
+    for seed in range(100):
+        for i in _draw(seed, date(2012, 5, 1), date(2020, 1, 1), date(2025, 1, 1)):
+            options = CFG["presentations"][i.presentation].get("treatments", {})
+            assert i.treatment is None or i.treatment in options
+
+
+def test_respiratory_illness_is_a_larger_share_in_winter() -> None:
+    """The season moves the mix, not the rate ([visits].season in acute.toml)."""
+    seen = {"winter": Counter[bool](), "summer": Counter[bool]()}
+    for seed in range(300):
+        for i in _draw(seed, date(2021, 1, 1), date(2021, 1, 1), date(2025, 12, 31)):
+            season = {6: "winter", 7: "winter", 8: "winter", 12: "summer", 1: "summer", 2: "summer"}
+            if i.day.month in season:
+                seen[season[i.day.month]][
+                    bool(CFG["presentations"][i.presentation].get("respiratory"))
+                ] += 1
+    share = {s: c[True] / c.total() for s, c in seen.items()}
+    # About 0.73 against 0.64 for a young child's mix.
+    assert share["winter"] > share["summer"] + 0.05
+
+
+# Doses: the regimens of acute.toml, written as a GP writes them.
+AOM = CFG["presentations"]["aom"]["treatments"]["amoxicillin"]
+
+
+def test_a_liquid_dose_is_rounded_to_half_a_millilitre() -> None:
+    # 30 mg/kg of 14 kg is 420 mg: 8.4 mL of 250 mg/5 mL, written 8.5 mL (425 mg).
+    form, strength, directions, pbs = prescription("amoxicillin", AOM, 14.0, 3, False, CFG)
+    assert (strength, pbs) == ("250 mg/5 mL", "1887H")
+    assert directions == "8.5 mL (425 mg) twice daily for 5 days"
+    assert form == "Powder for oral liquid 250 mg per 5 mL"
+
+
+def test_a_large_volume_moves_to_the_stronger_liquid_and_the_maximum_holds() -> None:
+    # 30 mg/kg of 30 kg is 900 mg: 18 mL of 250 mg/5 mL, so 9 mL of 500 mg/5 mL.
+    _, strength, directions, pbs = prescription("amoxicillin", AOM, 30.0, 9, False, CFG)
+    assert (strength, pbs, directions) == (
+        "500 mg/5 mL",
+        "8705E",
+        "9 mL (900 mg) twice daily for 5 days",
+    )
+    # 30 mg/kg of 40 kg is 1200 mg, held at the 1 g maximum.
+    _, _, directions, _ = prescription("amoxicillin", AOM, 40.0, 11, False, CFG)
+    assert directions == "10 mL (1000 mg) twice daily for 5 days"
+
+
+def test_an_adolescent_is_given_capsules() -> None:
+    form, strength, directions, pbs = prescription("amoxicillin", AOM, 52.0, 14, False, CFG)
+    assert (form, strength, pbs) == ("Capsule 500 mg", "500 mg", "1889K")
+    assert directions == "2 capsules (1000 mg) twice daily for 5 days"
+    tonsils = CFG["presentations"]["tonsillitis"]["treatments"]["phenoxymethylpenicillin"]
+    _, _, directions, _ = prescription("phenoxymethylpenicillin", tonsils, 60.0, 16, False, CFG)
+    assert directions == "1 capsule (500 mg) twice daily for 10 days"
+
+
+def test_a_single_dose_and_a_fixed_dose() -> None:
+    croup = CFG["presentations"]["croup"]["treatments"]["prednisolone"]
+    _, strength, directions, pbs = prescription("prednisolone", croup, 13.0, 2, False, CFG)
+    assert (strength, pbs, directions) == ("5 mg/mL", "8285C", "2.5 mL (12.5 mg) once")
+    drops = CFG["presentations"]["conjunctivitis"]["treatments"]["chloramphenicol"]
+    _, _, directions, pbs = prescription("chloramphenicol", drops, 12.0, 2, False, CFG)
+    assert directions.startswith("1 drop") and pbs is None
+    assert prescription("chloramphenicol", drops, 12.0, 2, True, CFG)[3] == "11112W"
+
+
+def test_ondansetron_by_weight_and_none_under_15_kg() -> None:
+    gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
+    assert prescription("ondansetron", gastro, 12.0, 2, False, CFG) is None
+    assert prescription("ondansetron", gastro, 20.0, 6, False, CFG)[2].startswith("1 tablet (4 mg)")
+    assert prescription("ondansetron", gastro, 45.0, 13, False, CFG)[2].startswith(
+        "2 tablets (8 mg)"
+    )
