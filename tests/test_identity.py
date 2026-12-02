@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import sqlite3
 from collections import Counter
+from dataclasses import replace
 from datetime import date
 from pathlib import Path
 
@@ -58,25 +59,91 @@ def test_without_noise_every_identity_is_clean_and_complete() -> None:
             assert pid[7] == p.birth_date.strftime("%Y%m%d")
 
 
+def _measured(record, but=()) -> list[tuple[str, float]]:  # type: ignore[no-untyped-def]
+    """Every value measured for a patient, in order, but for the analytes named."""
+    return [
+        (r.analyte, r.value)
+        for e in record.episodes
+        for panel in e.panels
+        for r in panel.results
+        if r.analyte not in but
+    ]
+
+
+def _same_person(a, b) -> None:  # type: ignore[no-untyped-def]
+    """Assert that `b`, drawn with noise, is the patient `a` drawn without it.
+
+    Two things may differ where the practice holds an imprecise date of birth, because the
+    laboratory has that date too. The eGFR, which it calculates from the creatinine and the
+    age it believes, and what follows from it: the reference intervals of that age, and
+    whether stage 5 kidney disease is on record. Nothing measured may differ (issue 45)."""
+    named = (
+        (b.person.family, b.person.given) if b.person.given else (a.person.family, b.person.family)
+    )
+    assert (a.person.family, a.person.given, a.person.sex) == (*named, b.person.sex)
+    assert a.medications == b.medications and a.allergies == b.allergies
+    if a.person.birth_date == b.person.birth_date:
+        assert a.conditions == b.conditions
+        assert [e.panels for e in a.episodes] == [e.panels for e in b.episodes]
+        return
+    assert [c for c in a.conditions if c.concept != "esrf"] == [
+        c for c in b.conditions if c.concept != "esrf"
+    ]
+    assert _measured(a, but=("egfr",)) == _measured(b, but=("egfr",))
+    for x, y in zip(a.episodes, b.episodes, strict=True):
+        day = x.collected.date()
+        # On a day the recorded date gives the patient's real age, the report is the same.
+        if b.person.recorded_age_on(day) == a.person.age_on(day):
+            assert x.panels == y.panels
+
+
 def test_noise_leaves_the_practice_record_the_same_person(noisy) -> None:  # type: ignore[no-untyped-def]
     """The patients, their conditions, medicines and results do not depend on the noise.
     One thing about who they are does: with noise a few have only one name, the name they
-    were given, which the practice records as the family name (tests/test_registrations.py).
-
-    And one result does, which is an error (issue 45): a date of birth recorded imprecisely
-    makes the patient a year older or younger on some days, and the creatinine is derived
-    from that age. Until it is fixed, results are compared where the date was left alone."""
+    were given, which the practice records as the family name (tests/test_registrations.py)."""
     clean = draw_cohort(CohortSpec(seed=4, patients=300, child_share=0.0))
     for a, b in zip(clean, noisy[:300], strict=True):
-        named = (
-            (b.person.family, b.person.given)
-            if b.person.given
-            else (a.person.family, b.person.family)
-        )
-        assert (a.person.family, a.person.given, a.person.sex) == (*named, b.person.sex)
-        assert a.conditions == b.conditions and a.medications == b.medications
-        if a.person.birth_date == b.person.birth_date:
-            assert [e.panels for e in a.episodes] == [e.panels for e in b.episodes]
+        _same_person(a, b)
+
+
+def test_a_person_has_their_real_age_whatever_date_is_recorded() -> None:
+    """A date of birth known to the year only is recorded as 1 January. The person is as old
+    as they are; the recorded date gives the age a laboratory calculates with."""
+    person = draw_cohort(CohortSpec(seed=4, patients=1, child_share=0.0))[0].person
+    born = date(1956, 8, 29)
+    person = replace(person, birth_date=born)
+    recorded = replace(
+        person, birth_date=date(1956, 1, 1), birth_precision="year", true_birth_date=born
+    )
+    day = date(2024, 2, 10)  # between 1 January and the birthday
+    assert person.age_on(day) == person.recorded_age_on(day) == 67
+    assert recorded.age_on(day) == 67
+    assert recorded.recorded_age_on(day) == 68
+
+
+def test_an_imprecise_date_of_birth_changes_no_measurement() -> None:
+    """Issue 45: the creatinine followed the recorded date of birth, so it moved with the
+    noise. The noise is turned up forty times here so that about a quarter of the patients
+    have an imprecise date, enough to say something."""
+    spec = CohortSpec(seed=4, patients=300, child_share=0.0)
+    clean = draw_cohort(spec)
+    noisy = draw_cohort(replace(spec, identity_noise=40.0))
+    imprecise = 0
+    egfr_moved = 0
+    for a, b in zip(clean, noisy, strict=True):
+        _same_person(a, b)
+        # Two cohorts of one size have the same practices, so the visits can be compared too.
+        assert a.admissions == b.admissions and a.encounters == b.encounters
+        assert a.observations == b.observations
+        if b.person.birth_precision != "day":
+            imprecise += 1
+            assert b.person.true_birth_date == a.person.birth_date
+            egfr_moved += _measured(a) != _measured(b)
+        else:
+            assert b.person.true_birth_date is None
+    assert imprecise >= 40
+    # The laboratory calculates the eGFR with the age it has, so some do move.
+    assert egfr_moved >= 5
 
 
 def test_incomplete_facts_follow_their_rates(noisy) -> None:  # type: ignore[no-untyped-def]

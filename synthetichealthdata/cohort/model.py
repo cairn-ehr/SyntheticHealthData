@@ -24,6 +24,11 @@ class NextOfKin:
     """Their own patient number, where they are a patient of the cohort too."""
 
 
+def _years_between(born: date, day: date) -> int:
+    """Whole years from a date of birth to a day: one fewer before the birthday of the year."""
+    return day.year - born.year - ((day.month, day.day) < (born.month, born.day))
+
+
 @dataclass(frozen=True)
 class Person:
     id: str
@@ -71,6 +76,11 @@ class Person:
     """The name the person goes by, where it is not their given name: a short form, a middle
     name, or a name of their gender."""
     next_of_kin: NextOfKin | None = None
+    true_birth_date: date | None = None
+    """The day the person was born, where `birth_date` is not it: with identity noise the
+    practice may know only the year, or hold a default day. None where `birth_date` is the
+    day they were born. It is never written to a file: a reader is given what the practice
+    holds."""
 
     @property
     def birth_text(self) -> str:
@@ -81,9 +91,20 @@ class Person:
             else (self.birth_date.isoformat())
         )
 
+    @property
+    def born(self) -> date:
+        """The day the person was born, whatever date the practice has recorded."""
+        return self.true_birth_date or self.birth_date
+
     def age_on(self, day: date) -> int:
-        years = day.year - self.birth_date.year
-        return years - ((day.month, day.day) < (self.birth_date.month, self.birth_date.day))
+        """The person's age in whole years: what their body and their history follow."""
+        return _years_between(self.born, day)
+
+    def recorded_age_on(self, day: date) -> int:
+        """The age by the recorded date of birth: what a laboratory calculates an eGFR with
+        and chooses a reference interval by. It is `age_on` unless the recorded date is
+        imprecise (issue 45)."""
+        return _years_between(self.birth_date, day)
 
 
 @dataclass(frozen=True)

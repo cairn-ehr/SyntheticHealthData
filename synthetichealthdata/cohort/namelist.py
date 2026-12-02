@@ -48,7 +48,7 @@ SURNAMES = 5000
 HISPANIC_BELOW = 50.0
 """A knob, not a source: a surname is left out when this percentage or more of its bearers
 reported Hispanic origin. The table is of the United States, where 15% of the 5,000 commonest
-surnames are such names; in Australia they are rare."""
+surnames are such names; in Australia they are rare. Confirmed by the maintainer, 2026-12-02."""
 
 RESPELL = {
     "OBRIEN": "O'Brien",
