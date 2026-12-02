@@ -326,13 +326,37 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert not any(r.person.id in messages for r in records if r.person.age_on(spec.as_of) < 18)
 
 
-def test_a_parent_has_a_given_name_whatever_the_noise() -> None:
-    # Identity noise gives some adults one name only; a child is not drawn into their household.
-    records = draw_cohort(CohortSpec(seed=5, patients=3000, identity_noise=1.0))
-    people = {r.person.id: r.person for r in records}
-    assert any(not p.given for p in people.values())
-    parents = [people[p.relative_of] for p in people.values() if p.relation == "child"]
-    assert parents and all(p.given and p.death_date is None for p in parents)
+def test_identity_noise_gives_no_child_another_parent() -> None:
+    """Issue 47, and the maintainer's decision of 2026-12-02: a person with only one name can
+    be a parent, and the one name is then their child's family name. So the families are the
+    same with and without noise. The noise is turned up forty times here, so that about one
+    adult in eight has one name: at its usual rate there would be too few to say anything."""
+    spec = CohortSpec(seed=5, patients=600)
+    clean = draw_cohort(spec)
+    noisy = draw_cohort(replace(spec, identity_noise=40.0))
+    parents = {r.person.id: r.person for r in noisy}
+    of_one_name = 0
+    for a, b in zip(clean, noisy, strict=True):
+        if a.person.relation != "child":
+            assert b.person.relation != "child"
+            continue
+        child, parent = b.person, parents[b.person.relative_of]
+        assert child.relative_of == a.person.relative_of
+        assert (child.given, child.sex, child.birth_date) == (
+            a.person.given,
+            a.person.sex,
+            a.person.birth_date,
+        )
+        assert child.indigenous_status == a.person.indigenous_status
+        assert (b.immunisations, b.observations) == (a.immunisations, a.observations)
+        # The family name is the parent's: their one name, where they have only one.
+        assert child.family == parent.family
+        assert child.next_of_kin == NextOfKin(parent.family, parent.given, "parent", parent.id)
+        if parent.given:
+            assert child.family == a.person.family
+        else:
+            of_one_name += 1
+    assert of_one_name >= 5
 
 
 def test_the_cohort_does_not_depend_on_the_order_of_a_hash(tmp_path: Path) -> None:

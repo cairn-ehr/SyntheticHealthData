@@ -342,7 +342,8 @@ def _social(
         else:
             kin_sex = "female" if u[7] < 0.5 else "male"
         family, given = names[kin_sex]
-        # The one name of a person with only one is not a family's name: nobody shares it.
+        # The one name of a person with only one is not shared by a next of kin drawn here.
+        # Their child in the cohort does take it as a family name (children.py).
         if u[8] < cfg["same_family_name"][relationship] and person.given:
             family = person.family
         kin = NextOfKin(family, given, relationship)

@@ -142,7 +142,9 @@ ReportTriage): it reads every message. Two things follow the setting. With noise
 people have only one name (below). And where the date of birth is recorded imprecisely,
 the laboratory calculates with the age that date gives (below), so an eGFR can differ by
 1 from the same seed's without noise. The noise reaches adults only: a child has no
-registration, no second chart and an exact date of birth.
+registration, no second chart and an exact date of birth, and the same parent, doses and
+growth at any setting. One thing about a child follows a parent's: the family name, where
+the parent has only one name (below), and the Medicare number, where the parent has none.
 
 The practice's own record of a patient stays the truth, and `person_id` names the person.
 Around it are **registrations**: the same person as another holder has them, each with a
@@ -192,7 +194,13 @@ after the patient was identified, and is sent under the hospital's own registrat
 
 A person with one name has no middle name, no twin or same-name relative in the cohort, and
 a next of kin who does not share the name. Their one name is the given name the same seed
-gives them without noise.
+gives them without noise. They can be a parent, and their one name is then the child's
+family name: Emma, the child of Eric, is Emma Eric (the maintainer's decision of
+2026-12-02, who sees patients with a single name; issue 47. Before it such an adult was
+never a parent, so a few children had another parent with noise than without). The
+decision has a second part that the cohort does not need yet: where a parent has more
+names and the practice knows only one, the child's family name stands in as "son of" or
+"daughter of" that name. Every one-name person of a cohort truly has one name.
 
 A person whose date of birth is recorded imprecisely is still as old as they are. What is
 measured follows the day they were born: the creatinine, the urea that rises with it, and
@@ -1193,8 +1201,8 @@ fits is the parent:
   holds 99.3% and 99.4% of births (ABS, *Births, Australia, 2024*, by age of mother and of
   father);
 - they did not die during the history: a child is never linked to a dead parent;
-- they were not drawn as the twin or same-name relative of the patient before them, and
-  have a given name;
+- they were not drawn as the twin or same-name relative of the patient before them (a
+  person with only one name can be a parent: see Identity noise);
 - they have fewer than four children in the cohort (`max_children`, a knob: a parent and
   four children fill one Medicare card of five names), and none born within 300 days of
   this one (`min_sibling_gap_days`, a judgement), so there are no twins among children.

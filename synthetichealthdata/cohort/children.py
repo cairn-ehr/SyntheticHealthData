@@ -70,9 +70,11 @@ def _families(spec: CohortSpec) -> dict[int, int | None]:
             adult = _first_of_household(spec, j)[0]
             low, high = cfg["parent_age_at_birth"][adult.sex]
             had = births.get(j, [])
+            # Nothing here may follow the identity noise, or a child would have another parent
+            # with it (issue 47). So a person with only one name can be a parent: the child's
+            # family name is then that one name (the maintainer's decision of 2026-12-02).
             if (
-                adult.given
-                and adult.death_date is None
+                adult.death_date is None
                 and low <= adult.age_on(birth) <= high
                 and len(had) < cfg["max_children"]
                 and all(abs((birth - b).days) >= cfg["min_sibling_gap_days"] for b in had)
