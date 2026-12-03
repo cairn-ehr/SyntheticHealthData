@@ -64,13 +64,12 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads format 8 from its PR 119, **still open on 2026-12-03 although pull request 53 has
-  merged**, and does not read format 9 at all: it needs a pull request adding 9 to `DATABASE_FORMATS`
-  (and changing its test that uses 9 as an unknown format), which should also read a condition's
-  `resolved`. Until then ReportTriage refuses a cohort drawn from this `main`. A format 9 cohort read by a
-  local copy with 9 added passed its database tests and its survey read all 999 messages, none rejected,
-  in both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against ReportTriage"). Its
-  worker was not run against format 8 or 9: owed. The `finalcheck` skill runs the check.
+- **ReportTriage** reads format 8 since its PR 119 (merged 2026-12-03), and format 9 from its PR 120, which
+  **must merge before pull request 56**. PR 120 also reads a condition's `resolved`: a resolved condition is
+  current only before that day. Its database tests pass and its survey reads all 999 messages, none
+  rejected, on a format 9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md),
+  "Checked against ReportTriage"). Its worker was not run against format 8 or 9: owed. The `finalcheck`
+  skill runs the check.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
 - **Gates:** 406 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
@@ -83,8 +82,8 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **ReportTriage reads format 9** (its own pull request, after or with its 119): a merge-order dependency
-   of pull request 56. Then **children's pull request 2b, second half** (ROADMAP,
+1. **ReportTriage's PR 120 (format 9)** merges, then pull request 56. Then **children's pull request 2b,
+   second half** (ROADMAP,
    "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with their medicines and visits,
    and the influenza doses of medically at-risk children (severe asthma: treatment level 3 and above, not
    drawn yet; type 1 diabetes) in `immunisation.py`. The research is in `research_notes/Children, November

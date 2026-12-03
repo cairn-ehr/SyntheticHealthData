@@ -1638,14 +1638,12 @@ yet), so the feed holds as many messages as on 2026-12-02. ReportTriage's worker
 owed.
 
 **On 2026-12-03, with children's conditions** (database format 9; 300 patients, seed 1),
-from a local copy of ReportTriage's pull request 119 branch, with 9 added to its
-`DATABASE_FORMATS`: `tests/test_cohort_database.py` passed 6 of its 7 tests on a cohort in
-each of the strict profile, the compatible profile and `--identity-noise 1`; the seventh
-uses 9 as its example of a format it does not know, and fails only for that. The survey read
-all 999 messages of each, none rejected: a child's conditions reach no message. ReportTriage
-reads a condition's `onset` and not yet its `resolved`, so it would hold a child's outgrown
-eczema or egg allergy as current; its pull request for format 9 should read it. Its worker
-was not run: owed.
+from ReportTriage's pull request 120, which adds 9 to its `DATABASE_FORMATS` and reads a
+condition's `resolved` (a resolved condition is current only before that day; a merge-order
+dependency of this one): `tests/test_cohort_database.py` passed its 8 tests on a cohort in
+each of the strict profile, the compatible profile and `--identity-noise 1`, and the survey
+read all 999 messages of each, none rejected: a child's conditions reach no message. Its
+worker was not run: owed.
 
 ## What it does not do yet
 
