@@ -8,8 +8,11 @@ at a review drawn within `band_change_days` after the birthday that changes the 
 Handbook's band, and an inhaled steroid or montelukast started is reviewed in 4 to 6 weeks, or
 left open where the child does not come back. A food allergy is on the allergy list while it
 lasts. A child given an adrenaline device is given the larger one from 5 years; one on the
-smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. Every
-medicine, weight and height a note states is in the record and in its `facts`.
+smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. ADHD,
+anxiety and depression bring the medicine of their `Treatment` at diagnosis (one antidepressant
+serves both), stopped on its day without a visit; ADHD is reviewed only while the GP writes
+its scripts, and not after the medicine stops. Every medicine, weight and height a note states
+is in the record and in its `facts`.
 """
 
 from __future__ import annotations
@@ -25,9 +28,11 @@ from synthetichealthdata.cohort.acute import MONTH_DAYS, _years, band_of
 from synthetichealthdata.cohort.child_conditions import (
     YEAR_DAYS,
     Course,
+    Treatment,
     adrenaline_device,
     asthma_band,
     asthma_medicines,
+    draw_treatment,
     eczema_steroid,
 )
 from synthetichealthdata.cohort.growth import Growth, measure
@@ -43,6 +48,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.nurse_visits import age_in_words
+from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.visits import _poisson
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -54,6 +60,8 @@ STOPPED_ON_RESOLUTION = {
     "food_allergy": "food allergy resolved",
 }
 LARGER_DEVICE = "changed to the larger device for weight"
+NO_LONGER_TAKEN = "no longer taken"
+"""The reason_stopped of an ADHD medicine stopped at the persistence rates of [treatment]."""
 
 
 @dataclass
@@ -99,7 +107,7 @@ def _medicine(key: str, started: date, coded: bool, cfg: dict[str, Any]) -> Medi
     return MedicationEntry(
         drug=m["drug"],
         drug_class=m["drug_class"],
-        concepts=(m["drug_class"],),
+        concepts=tuple(parameters()["drug_concepts"].get(m["drug"], [m["drug_class"]])),
         started=started,
         drugref=moiety_of(m["drug"]) if coded else None,
         pbs_code=m["pbs"],
@@ -140,6 +148,8 @@ def condition_visits(
     uncoded = coding["uncoded_conditions"]
     device_review = False
     """Whether a device review near the fifth birthday is drawn: for the first allergy given one."""
+    plans: dict[str, Treatment] = {}
+    """The treatment of each condition that has one, by condition."""
     for c in courses:
         cc = cfg["conditions"][c.condition]
         # A diagnosis or a resolution in the history is on the day of the visit for it; one
@@ -165,6 +175,10 @@ def condition_visits(
             visits.append(Visit(resolved, c, "resolved"))
         rates = v["reviews"].get(_group(c))
         last = resolved or as_of
+        if plan := draw_treatment(rng, c, birth, person.state, cfg):
+            plans[c.condition] = plan
+            rates = rates if plan.reviewed else None
+            last = min(last, plan.stops or last)
         block = max(start, onset + timedelta(days=1))
         while rates and block < last:
             length = min(30, (last - block).days)
@@ -255,6 +269,15 @@ def condition_visits(
                 regimen(day, years)
             elif item.condition == "eczema":
                 begin(eczema_steroid(rng, years, cfg), day)
+            elif what == "stop":
+                stop(next(k for k, m in current.items() if _for(item, m, cfg)), day,
+                     NO_LONGER_TAKEN)  # fmt: skip
+            elif plan := plans.get(item.condition):
+                if plan.medicine and not any(_for(item, m, cfg) for m in current.values()):
+                    begin(plan.medicine, day)
+                    if plan.stops and plan.stops < as_of:
+                        heapq.heappush(events, (plan.stops, tie, "stop", item))
+                        tie += 1
             elif item.adrenaline and not any(_for(item, m, cfg) for m in current.values()):
                 begin(cfg["food_allergy"]["devices"][1 if years >= 5 else 0], day)
             continue
@@ -337,6 +360,9 @@ def _asthma_keys(cfg: dict[str, Any]) -> set[str]:
 def _for(c: Course, m: MedicationEntry, cfg: dict[str, Any]) -> bool:
     """Whether medicine `m` is for the condition of course `c`."""
     group = _group(c)
+    if treatment := cfg["conditions"][c.condition].get("treatment"):
+        tables = cfg["treatment"][treatment]["medicines"].values()
+        return m.drug_class in {cfg["medicines"][k]["drug_class"] for t in tables for k in t}
     if group == "asthma":
         return m.drug_class in ("saba", "ics", "ltra", "ics_laba")
     if group == "eczema":

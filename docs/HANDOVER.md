@@ -20,21 +20,24 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
   `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
 - **Children** (#20, pull requests 1, 2a and half of 2b of
-  `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
-  20.2% of patients by default (`--child-share`), nearly all in the household of a parent who is a patient,
-  with growth on the WHO and CDC charts, immunisations since birth under the schedule of the day
-  (`data/immunisation.toml`), and the practice nurse's visits and notes. Since pull request 53 (2a) a child
-  brings acute illnesses to the GP at the rate of their age: twelve presentations, a GP's note with a plan,
-  a short course dosed by weight, a safety net, a review attended or left open, a temperature
-  (`data/acute.toml`; `cohort/acute.py` draws, `cohort/acute_visits.py` writes); no two GP visits on one
-  day (#55). Since 2b's first half a child may have asthma, eczema, food allergy (egg, peanut, tree nuts,
-  cow's milk) or allergic rhinitis, each with an onset and a remission drawn from curves derived to meet
-  the cited prevalence; the medicines by age (Asthma Handbook), adrenaline devices by weight, the food
-  allergy list, the GP's diagnosis, review and resolution visits with notes, and asthma flares among the
-  acute illnesses (`data/child_conditions.toml`; `cohort/child_conditions.py` draws,
-  `cohort/condition_visits.py` writes). A condition has a `resolved` date (database format 9). No ADHD,
-  mental health, type 1 diabetes, results or letters yet. Parameters in `data/children.toml`,
-  `data/acute.toml` and `data/child_conditions.toml`; research in
+  `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
+  (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
+  charts, immunisations since birth under the schedule of the day (`data/immunisation.toml`), and the practice
+  nurse's visits and notes. Since pull request 53 (2a) a child brings acute illnesses to the GP at the rate of
+  their age: twelve presentations, a GP's note with a plan, a short course dosed by weight, a safety net, a
+  review attended or left open, a temperature (`data/acute.toml`; `cohort/acute.py` draws,
+  `cohort/acute_visits.py` writes); no two GP visits on one day (#55). Since 2b's first half a child may have
+  asthma, eczema, food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis, each with an onset
+  and a remission drawn from curves derived to meet the cited prevalence; the medicines by age (Asthma
+  Handbook), adrenaline devices by weight, the food allergy list, the GP's diagnosis, review and resolution
+  visits with notes, and asthma flares among the acute illnesses (`data/child_conditions.toml`;
+  `cohort/child_conditions.py` draws, `cohort/condition_visits.py` writes). A condition has a `resolved` date
+  (database format 9), and every reader of the condition list follows it (#58). Since 2b's second half (in
+  part, this session's pull request) a child may have ADHD (from 4) and a teenager anxiety or depression (from
+  15), with the medicine of `[treatment]` (`draw_treatment`): stimulants started by a paediatrician, continued
+  by the GP for half (Qld 0.8) with 6-monthly reviews, stopped at Bruno's persistence; one SSRI for 0.4 of
+  teenagers, with a mental health plan and 2.5 reviews a year. No type 1 diabetes, results or letters yet.
+  Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`; research in
   `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
@@ -75,7 +78,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 416 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 428 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -85,13 +88,14 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull request 2b, second half** (ROADMAP, "Children"), in two pull requests (the
-   maintainer's choice of 2026-12-03): first #58 and ADHD, adolescent anxiety and depression with their
-   medicines and visits; then type 1 diabetes, severe asthma (treatment level 3 and above, not drawn yet)
-   and the influenza doses of medically at-risk children in `immunisation.py`. The research is in
-   `research_notes/Children, November 2026/childhood_conditions.md`; follow `child_conditions.py`'s curves
-   and `condition_visits.py`'s visits (`[visits.reviews]`, `[notes]`). Before a child's record reaches the
-   adult renderers, switch them to a condition's `resolved` (#58). Then pull requests 3 and 4, then the
+1. **The last part of children's pull request 2b** (ROADMAP, "Children"; the maintainer split the second
+   half in two on 2026-12-03, and ADHD, anxiety and depression are this session's pull request): type 1
+   diabetes, severe asthma (treatment level 3 and above, not drawn yet) and the influenza doses of
+   medically at-risk children in `immunisation.py`, which must then take the child's conditions (draw the
+   courses before the immunisations: they have their own stream). The research is in
+   `research_notes/Children, November 2026/childhood_conditions.md`, sections 1, 2, 4, 5; follow
+   `child_conditions.py`'s curves and `[treatment]`, and `condition_visits.py`'s visits (463 lines: put
+   new code in a module of its own). Then pull requests 3 and 4, then the
    remaining gaps of #27 and #20 in ROADMAP order. Paediatric reference intervals (pull request 3) go in
    `analytes.py`.
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
@@ -101,8 +105,11 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis and food hypersensitivity were read from Wikidata: to be
-   read from WHO's API. Whether a food anaphylaxis always brings an adrenaline device, and three
-   undocumented judgements, are #59.
+   read from WHO's API, as ADHD's now. Whether a food anaphylaxis always brings an adrenaline device, and
+   three undocumented judgements, are #59. For ADHD and mood (ROADMAP, "Decisions owed"): ADHD's three
+   figures cannot all hold (boys 5.1% on a medicine at 12 against dispensing's 7.5%), and medicines
+   started at 4 or 5; the 0.75 and 0.4 treated, the GP's share of scripts, the forms and doses, the
+   review rates and the note wording are judgements.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull
