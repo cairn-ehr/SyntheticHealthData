@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-02: `main` as it will be once pull request 51 merges)
+## State (2026-12-03: `main` as it will be once pull request 52 merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -17,7 +17,8 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   `discharge.py`, what they share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's
   note in `note_plans.py`. `physiology.py` holds each patient's usual values and `measure`; the analytes,
   their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
-  `equations.py`, and the tests a GP adds to a routine collection in `extras.py`.
+  `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
+  `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
 - **Children** (#20, pull request 1 of 4 in `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`):
   20.2% of patients by default (`--child-share`), nearly all in the household of a parent who is a patient,
   with growth on the WHO and CDC charts, immunisations since birth under the schedule of the day
@@ -72,10 +73,10 @@ Nothing below is blocked on code or on a decision: every decision and judgement 
    ROADMAP order. Research for them is in `research_notes/Open issues, November 2026/` and
    `research_notes/Children, November 2026/`. Paediatric reference intervals (pull request 3) go in
    `analytes.py` (`Analyte.by_age` already holds intervals that change with age).
-2. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py`,
-   `database.py` and `identity.py` are the ones children's pull requests are likely to touch). A verbatim
-   move by exact line ranges, test count unchanged, and the same seed must give byte-identical files
-   before and after (pull requests 40, 49 and 51).
+2. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
+   `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
+   ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull
+   requests 40, 49, 51 and 52).
 
 ## Things to know
 

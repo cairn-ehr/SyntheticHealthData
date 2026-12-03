@@ -455,7 +455,7 @@ def test_the_database_refuses_what_a_nurse_or_a_dose_cannot_be(
 
 
 def test_every_table_but_the_manifest_is_in_the_digest(written_mixed) -> None:  # type: ignore[no-untyped-def]
-    from synthetichealthdata.cohort.database import KEYS
+    from synthetichealthdata.cohort.database_schema import KEYS
 
     tables = {r[0] for r in _open(written_mixed[0]).execute(
         "SELECT name FROM sqlite_master WHERE type = 'table'"
