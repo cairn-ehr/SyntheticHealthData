@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-03: `main` as it will be once the pull request of branch `childhood-atopic` merges)
+## State (2026-12-03: `main` as it will be once pull request 56 merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -84,7 +84,7 @@ Nothing below is blocked on code. The judgements of items 2 and 3 wait on the ma
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **ReportTriage reads format 9** (its own pull request, after or with its 119): a merge-order dependency
-   of the `childhood-atopic` pull request. Then **children's pull request 2b, second half** (ROADMAP,
+   of pull request 56. Then **children's pull request 2b, second half** (ROADMAP,
    "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with their medicines and visits,
    and the influenza doses of medically at-risk children (severe asthma: treatment level 3 and above, not
    drawn yet; type 1 diabetes) in `immunisation.py`. The research is in `research_notes/Children, November
