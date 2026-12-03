@@ -154,7 +154,8 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
                 if c["icd11_entity"]
                 else None,
                 "onset": c["onset"],
-                "active": True,
+                "resolved": c["resolved"],
+                "active": c["resolved"] is None,
             }
             for c in q("SELECT * FROM condition WHERE patient_id = ? ORDER BY n")
         ],
@@ -329,7 +330,7 @@ def test_views_answer_the_common_questions(written) -> None:  # type: ignore[no-
                 "SELECT concept FROM collection_condition WHERE collection_id = ?", (e.id,)
             ).fetchall()
             day = e.collected.date()
-            assert [h[0] for h in held] == [c.concept for c in r.conditions if c.onset <= day]
+            assert [h[0] for h in held] == [c.concept for c in r.conditions if c.active_on(day)]
 
 
 def _digest(out: Path) -> str:
@@ -463,10 +464,10 @@ def test_every_table_but_the_manifest_is_in_the_digest(written_mixed) -> None:  
     assert set(KEYS) == tables - {"manifest"}
 
 
-def test_format_8_holds_a_child_s_acute_visits_courses_and_temperatures(written_mixed) -> None:  # type: ignore[no-untyped-def]
+def test_format_9_holds_a_child_s_acute_visits_courses_and_temperatures(written_mixed) -> None:  # type: ignore[no-untyped-def]
     out, records = written_mixed
     db = _open(out)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 8
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 9
     temperatures = sum(1 for r in records for o in r.observations if o.kind == "temperature")
     query = "SELECT count(*) FROM observation WHERE kind = 'temperature' AND unit = 'Cel'"
     assert db.execute(query).fetchone()[0] == temperatures > 0

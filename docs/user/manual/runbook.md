@@ -65,7 +65,7 @@ It prints a one-line summary, for example
 | `--seed S` | 1 | The same seed always gives the same cohort. Increasing `--patients` keeps every patient the smaller cohort had and adds more. |
 | `--as-of YYYY-MM-DD` | 2026-11-01 | The "today" each history runs up to. |
 | `--years Y` | 3 | Length of each patient's history. |
-| `--chronic-share F` | 0.8 | Share of adult patients drawn until they have a chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. Children have no conditions yet. |
+| `--chronic-share F` | 0.8 | Share of adult patients drawn until they have a chronic condition. 0.8 resembles a practice's monitored patients; `0` gives a population sample. Children's conditions are drawn at their own prevalences, whatever this share. |
 | `--child-share F` | 0.202 | Share of patients under 18: by default the share of children among the people who saw a GP in 2025. `0` gives an adult cohort. A child has a household (usually with a parent who is also a patient) and immunisations since birth; one given doses at the practice during the history also has the practice nurse's notes and the measurements taken at those visits. See [docs/cohort.md](../../cohort.md), Children. |
 | `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
 | `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. It reaches adults only. ReportTriage reads a noisy cohort (see Checked against ReportTriage in docs/cohort.md). |
@@ -74,13 +74,14 @@ It prints a one-line summary, for example
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
 | `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
-Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages,
-3,100 pathology reports, 40 imaging reports, 75 histology and urine culture reports, 20
-letters and discharge summaries, 220 GP progress notes and 100 nurse's notes, and 1,000
-immunisations, in a few seconds. (Fewer messages than before children were added, because
-the same number of patients holds fewer adults and no message is about a child yet; and
-fewer than before the further conditions of issue 27, because fewer of the patients have
-kidney disease, diabetes or heart failure, which are monitored most often.)
+Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages, 3,100
+pathology reports, 40 imaging reports, 75 histology and urine culture reports, 20 letters and
+discharge summaries, 220 GP progress notes for adults and 510 for children (430 for acute illness,
+80 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few seconds. (Fewer messages
+than before children were added, because the same number of patients holds fewer adults and no
+message is about a child yet; and fewer than before the further conditions of issue 27, because
+fewer of the patients have kidney disease, diabetes or heart failure, which are monitored most
+often.)
 
 ### Choosing parameters
 
@@ -223,8 +224,8 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
-**A cohort is database format 8** (children's acute illnesses, from 2026-12-03). ReportTriage
-reads it from its pull request 119; an older ReportTriage refuses `cohort.sqlite` (with
+**A cohort is database format 9** (a condition's `resolved`, from 2026-12-03). ReportTriage
+reads it from its pull request 120; an older ReportTriage refuses `cohort.sqlite` (with
 `--cohort`, and in its own tests), so update it first. The survey and `--record` read the
 text files and are not affected.
 

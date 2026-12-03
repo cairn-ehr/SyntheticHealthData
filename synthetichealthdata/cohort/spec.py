@@ -106,7 +106,8 @@ class CohortSpec:
     chronic_share: float = 0.8
     """Share of the adults redrawn until they have at least one of the conditions: the
     patients a practice sees, not the population. Some of the rest have one by chance, so the
-    share of adults with a condition is higher (about 92% at 0.8). Children have none yet."""
+    share of adults with a condition is higher (about 92% at 0.8). Children's conditions are
+    drawn apart, at their own prevalences (child_conditions.toml)."""
 
     identity_noise: float = 0.0
     """0 for clean identities: every message carries the practice's own record. 1 for the

@@ -11,8 +11,10 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.acute import draw_illnesses
+from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_visits import acute_visits
+from synthetichealthdata.cohort.child_conditions import draw_courses
+from synthetichealthdata.cohort.condition_visits import condition_visits
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
@@ -166,7 +168,8 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
 def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     """The record of child `index`: who they are, their household and their usual GP, their
     growth, their immunisations since birth, the nurse's visits at which the practice gave
-    them during the history, and the GP's visits for their acute illnesses."""
+    them during the history, their long-term conditions with the GP's visits for them, and
+    the GP's visits for their acute illnesses, asthma flares among them."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -206,20 +209,54 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         cfg,
         rows,
     )
-    acute = childdata.acute()
+    acute, conditions = childdata.acute(), childdata.conditions()
+    courses = draw_courses(
+        stream(spec.seed, "child", index, "conditions"),
+        person.birth_date,
+        person.sex,
+        spec.as_of,
+        conditions,
+    )
+    record, asthma = condition_visits(
+        stream(spec.seed, "child", index, "condition visits"),
+        record,
+        courses,
+        growth,
+        zone,
+        {e.when.date() for e in record.encounters},
+        history_start,
+        spec.as_of,
+        conditions,
+        acute,
+        cfg["growth"],
+        parameters()["encounters"]["usual_gp"],
+        practice.gps,
+        parameters()["coding"],
+        parameters()["allergies"]["not_asked"],
+    )
+    busy = {e.when.date() for e in record.encounters}
+    flares = draw_flares(
+        stream(spec.seed, "child", index, "flares"),
+        person.birth_date,
+        asthma,
+        conditions["visits"]["flares_per_year"],
+        busy,
+        acute,
+    )
+    busy |= {d for f in flares for d in (f.day, f.review) if d is not None}
     illnesses = draw_illnesses(
         stream(spec.seed, "child", index, "illnesses"),
         person.birth_date,
         person.sex,
         history_start,
         spec.as_of,
-        {e.when.date() for e in record.encounters},
+        busy,
         acute,
     )
     return acute_visits(
         stream(spec.seed, "child", index, "acute"),
         record,
-        illnesses,
+        sorted([*flares, *illnesses], key=lambda i: i.day),
         growth,
         practice.gps,
         zone,

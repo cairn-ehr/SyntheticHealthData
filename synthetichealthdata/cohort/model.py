@@ -191,6 +191,12 @@ class ConditionEntry:
     label: str
     icd11_entity: str | None
     onset: date
+    resolved: date | None = None
+    """The day the condition was recorded as resolved: a child's eczema or egg allergy that
+    was outgrown. The entry stays, as past history. None while it is current."""
+
+    def active_on(self, day: date) -> bool:
+        return self.onset <= day and (self.resolved is None or day < self.resolved)
 
 
 WITHHELD = "withheld in hospital during acute kidney injury"

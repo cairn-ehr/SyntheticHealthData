@@ -120,6 +120,7 @@ CREATE TABLE condition (
     label TEXT NOT NULL,
     icd11_entity TEXT,
     onset TEXT NOT NULL,
+    resolved TEXT,
     PRIMARY KEY (patient_id, n)
 ) STRICT;
 CREATE TABLE medication (
@@ -273,6 +274,7 @@ CREATE VIEW collection_condition AS
            k.onset
     FROM collection c JOIN condition k
       ON k.patient_id = c.patient_id AND k.onset <= substr(c.collected, 1, 10)
+     AND (k.resolved IS NULL OR substr(c.collected, 1, 10) < k.resolved)
     ORDER BY c.id, k.n;
 CREATE VIEW collection_medication AS
     SELECT c.id AS collection_id, c.patient_id, c.collected, m.n AS medication_n, m.drug,

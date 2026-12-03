@@ -79,7 +79,9 @@ What is modelled:
   the practice during the history (about a third, nearly all under 5) has the practice
   nurse's visits and notes, with growth along the WHO and CDC charts measured at them.
   Children bring acute illnesses to the GP at the rate of their age, each with a note, a
-  short course where one is given, and a review the note may ask for. Conditions, results
+  short course where one is given, and a review the note may ask for. Some have asthma,
+  eczema, a food allergy or allergic rhinitis, with their medicines, allergy list and the
+  GP's visits for them; asthma brings flares. ADHD, mental health, type 1 diabetes, results
   and letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
@@ -103,9 +105,9 @@ What is modelled:
 - **Calibrated to Australian data.** Prevalence comes from the ABS National Health Survey
   2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
   codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
-  2025. Every parameter's source is beside it in `cohort.toml`, `children.toml` and
-  `immunisation.toml`, and in [docs/cohort.md](docs/cohort.md), which also says which
-  values are judgements.
+  2025. Every parameter's source is beside it in `cohort.toml`, `children.toml`,
+  `immunisation.toml`, `acute.toml` and `child_conditions.toml`, and in
+  [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local model (oMLX, ollama or any OpenAI-compatible server)
