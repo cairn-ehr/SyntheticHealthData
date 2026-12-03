@@ -124,6 +124,13 @@ def test_no_acute_visit_falls_on_an_immunisation_day(children) -> None:  # type:
         assert not nurse & gp
 
 
+def test_no_two_gp_visits_of_a_child_fall_on_one_day(children) -> None:  # type: ignore[no-untyped-def]
+    """Issue 55: a practice sees a child once a day and writes one note."""
+    for r in children:
+        days = [e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")]
+        assert len(days) == len(set(days)), r.person.id
+
+
 def test_no_young_infant_is_febrile_at_the_practice(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         for d in _acute(r):

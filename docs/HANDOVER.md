@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-03: `main` as it will be once pull request 53 merges)
+## State (2026-12-03: `main` after pull request 53)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -56,7 +56,8 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads format 8 from its PR 119, which **must merge before pull request 53**. A 300-patient
+- **ReportTriage** reads format 8 from its PR 119, **still open on 2026-12-03 although pull request 53 has
+  merged**: until it merges, ReportTriage's `main` refuses a cohort drawn from this `main`. A 300-patient
   format 8 cohort passed its database tests and was read whole, none rejected, in both profiles and with
   noise (2026-12-03; [cohort.md](cohort.md), "Checked against ReportTriage"). Its worker was not run against
   format 8: owed. The `finalcheck` skill runs the check.

@@ -141,18 +141,22 @@ def draw_illnesses(
     """The acute illnesses a child brings to the GP from `start` to before `end`, oldest first:
     a Poisson count in each 30 days at the rate of the child's age then, each on a working day
     that is not one of `busy` (the days the nurse immunises: a sick child is not vaccinated),
-    and so is its review."""
+    and so is its review. Nor is it the day or the review of an earlier illness: a practice
+    sees a child once a day (issue 55)."""
     out: list[Illness] = []
+    taken = set(busy)
     block = start
     while block < end:
         length = min(30, (end - block).days)
         rate = first_visits_per_year(band_of(_years(birth, block)), sex, cfg)
         for _ in range(_poisson(rng, rate * length / 365.25)):
             day = working_day(block + timedelta(days=rng.randrange(length)))
-            while day in busy:
+            while day in taken:
                 day = working_day(day + timedelta(days=1))
             if day < end:
-                out.append(_illness(rng, birth, day, end, busy, cfg))
+                illness = _illness(rng, birth, day, end, taken, cfg)
+                out.append(illness)
+                taken.update(d for d in (illness.day, illness.review) if d is not None)
         block += timedelta(days=length)
     return sorted(out, key=lambda i: i.day)
 
