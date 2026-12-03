@@ -102,7 +102,7 @@ def chest_xray(
     pneumonia_side: str | None = None,
 ) -> Document:
     """A chest X-ray: the follow-up of a pneumonia (`pneumonia_side`), or a film in COPD."""
-    held = {c.concept for c in record.conditions if c.onset <= day}
+    held = {c.concept for c in record.conditions if c.active_on(day)}
     if pneumonia_side:
         history = "Community-acquired pneumonia 6 weeks ago. Follow-up to confirm resolution."
         lungs = f"The {pneumonia_side} lower zone consolidation seen on admission has resolved."
@@ -163,7 +163,7 @@ def knee_xray(
             "bones",
             # Not "normal" where the record holds osteoporosis.
             "The bones are osteopenic. No fracture."
-            if any(c.concept == "osteoporosis" and c.onset <= day for c in record.conditions)
+            if any(c.concept == "osteoporosis" and c.active_on(day) for c in record.conditions)
             else "Bone density is normal. No fracture.",
         ),
     ]

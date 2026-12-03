@@ -106,7 +106,7 @@ def _nephrology_letter(
     causes = [
         name
         for concept, name in (("type_2_diabetes", "diabetes"), ("hypertension", "hypertension"))
-        if any(c.concept == concept and c.onset <= ctx.day for c in record.conditions)
+        if any(c.concept == concept and c.active_on(ctx.day) for c in record.conditions)
     ]
     cause = (
         "most likely related to " + " and ".join(causes)

@@ -29,7 +29,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     from synthetichealthdata.cohort.visits import blood_pressure
 
     hypertensive = any(
-        c.concept == "hypertension" and c.onset <= ctx.day for c in record.conditions
+        c.concept == "hypertension" and c.active_on(ctx.day) for c in record.conditions
     )
     # The reading follows the medicines taken on the day ([blood_pressure] in cohort.toml).
     systolic, diastolic = blood_pressure(record, ctx.day, rng, parameters()["blood_pressure"])
@@ -109,7 +109,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     reviewed = any("NSAID use to be reviewed" in line for line in plan)
     if "nsaid" in taken and not reviewed:
         failing = any(
-            c.concept == "heart_failure" and c.onset <= ctx.day for c in record.conditions
+            c.concept == "heart_failure" and c.active_on(ctx.day) for c in record.conditions
         )
         beside = "an anticoagulant" if "anticoagulant" in taken else None
         beside = beside or ("heart failure" if failing else None)

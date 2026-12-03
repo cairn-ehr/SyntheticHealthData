@@ -5,6 +5,7 @@ import random
 import re
 import threading
 from dataclasses import replace
+from datetime import timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
@@ -21,6 +22,7 @@ from synthetichealthdata.cohort.hl7 import (
     organisation,
 )
 from synthetichealthdata.cohort.narrate import NUMBER, local_rewriter, missing_facts, narrate
+from synthetichealthdata.cohort.rendering import CONDITION_NAMES, Context
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 from synthetichealthdata.cohort.translit import to_ascii
@@ -306,3 +308,19 @@ def test_missing_facts_notices_a_dropped_finding(cohort) -> None:  # type: ignor
             kind = "incidental finding" if f["actionable"] else "decoy"
             assert f"{kind} dropped: {f['finding']}" in missing_facts(d, trimmed)
         assert missing_facts(replace(d), d.text) == []
+
+
+def test_a_resolved_condition_is_no_longer_a_problem() -> None:
+    """Issue 58: a document lists the conditions current on its day, not every one ever
+    recorded. A child's eczema or egg allergy resolves; so would an adult's condition."""
+    record = next(r for r in draw_cohort(CohortSpec(seed=2, patients=20, child_share=0.0))
+                  if r.has("hypertension"))  # fmt: skip
+    entry = next(c for c in record.conditions if c.concept == "hypertension")
+    ends = entry.onset + timedelta(days=400)
+    record = replace(
+        record,
+        conditions=tuple(replace(c, resolved=ends) if c is entry else c for c in record.conditions),
+    )
+    named = CONDITION_NAMES["hypertension"]
+    assert any(p.startswith(named) for p in Context(record, ends - timedelta(days=1)).problems())
+    assert not any(p.startswith(named) for p in Context(record, ends).problems())
