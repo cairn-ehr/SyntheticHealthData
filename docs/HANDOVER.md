@@ -78,7 +78,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 428 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 429 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -131,7 +131,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   rare kind of identity noise, turn the noise up: `--identity-noise` is a multiplier, and
   `test_an_imprecise_date_of_birth_changes_no_measurement` draws at 40.
 - **`Person.age_on` is the person's real age; `recorded_age_on` is the age by the recorded date of birth.**
-  Use the second only for what a laboratory or another holder calculates from the date it was given.
+  Use the second only for what a laboratory or another holder calculates from the date it was given. It is
+  the practice's date: a laboratory's own registration can hold a mistyped one, which the message carries
+  while its results were calculated from the practice's (#62).
 - **`seed_data/` is read only by the calibration** and by `synthetichealthdata.medical`, from the repository
   root. A cohort needs none of it.
 - **ReportTriage's issue 88** (a date of birth known to the year only read as none) was closed by its PR 99:

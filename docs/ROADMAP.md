@@ -51,7 +51,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
 - [x] A child's GP visits keep to separate days (#55).
-- [x] No eGFR is reported before 18, by the laboratory's date of birth: the creatinine is sent alone (#57).
+- [x] No eGFR is reported before 18, by the recorded date of birth: the creatinine is sent alone (#57).
 - [x] Children, pull request 2b, first half (#20): asthma, eczema, food allergy (egg, peanut, tree nuts,
       cow's milk) and allergic rhinitis, with their courses and remission, medicines by age, adrenaline
       devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with

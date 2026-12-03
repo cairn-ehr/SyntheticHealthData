@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import random
 from dataclasses import replace
+from datetime import date, timedelta
 
 import pytest
 
@@ -11,6 +13,7 @@ from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.equations import LDL_MAX_TRIGLYCERIDES, ldl_friedewald, ldl_sampson
 from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, encode_episode
 from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.physiology import measure
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -119,8 +122,8 @@ def test_the_laboratory_can_report_ldl_by_sampson(monkeypatch: pytest.MonkeyPatc
 def test_no_egfr_is_reported_before_18(cohort) -> None:  # type: ignore[no-untyped-def]
     """Issue 57: Australian laboratories report an eGFR for adults only (Australasian
     Creatinine Consensus Working Group; Johnson et al., Med J Aust 2012;197:224-5). A patient
-    whose history began before 18 has renal panels then: the creatinine without the eGFR. The
-    laboratory goes by the date of birth it was given."""
+    whose history began before 18 has renal panels then: the creatinine without the eGFR.
+    From the 18th birthday every renal panel has one."""
     young = adult = 0
     for r, e, _ in _results(cohort, "creatinine"):
         analytes = {x.analyte for p in e.panels for x in p.results}
@@ -128,5 +131,33 @@ def test_no_egfr_is_reported_before_18(cohort) -> None:  # type: ignore[no-untyp
             young += 1
             assert "egfr" not in analytes
         else:
-            adult += "egfr" in analytes
+            adult += 1
+            assert "egfr" in analytes
     assert young >= 50 and adult > 1000
+
+
+def test_the_age_for_an_egfr_is_the_recorded_one() -> None:
+    """The age 18 goes by the practice's recorded date of birth, the age the eGFR is
+    calculated with (issue 45), not by the day the person was born."""
+    record, baseline = draw_patient(SPEC, 1)
+    day = date(2024, 6, 1)
+
+    def reported(recorded: date, born: date, precision: str) -> set[str]:
+        person = replace(
+            record.person, birth_date=recorded, birth_precision=precision, true_birth_date=born
+        )
+        results = measure(
+            replace(record, person=person),
+            baseline,
+            day - timedelta(days=365),
+            day,
+            ("creatinine", "egfr"),
+            {},
+            random.Random(0),
+        )
+        return {x.analyte for x in results}
+
+    # Known to the year only: recorded as 1 January 2006, 18 on the day; born in September, 17.
+    assert "egfr" in reported(date(2006, 1, 1), date(2006, 9, 1), "year")
+    # A default day: recorded as 1 September 2006, 17 on the day; born in January, 18.
+    assert "egfr" not in reported(date(2006, 9, 1), date(2006, 1, 1), "default")
