@@ -1674,7 +1674,8 @@ children (issue 57).
     reference intervals, and with them the presentations that need a test or imaging
     (urinary tract infection, pneumonia, sprains); paediatricians' letters and emergency
     department discharge summaries, and with them the referrals a GP makes. ReportTriage's
-    rules for a child's creatinine, haemoglobin and HbA1c are still reached by no cohort;
+    rules for a child's creatinine, haemoglobin and HbA1c are reached only by adults monitored
+    before 18 (issue 57), with unremarkable values;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no
