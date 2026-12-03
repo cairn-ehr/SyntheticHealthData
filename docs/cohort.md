@@ -233,7 +233,8 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `8`. Format 8 added a child's GP visits for acute
+- `PRAGMA user_version` is the database format, now `9`. Format 9 added a condition's `resolved`
+  (a child's eczema, asthma or food allergy that remitted). Format 8 added a child's GP visits for acute
   illness (the encounter reasons `acute illness` and `review`), their notes, short courses of
   medicine (`reason_stopped` `course completed`) and the observation kind `temperature`. Format 7
   added children: the `immunisation` table and `immunisation_history` view, a patient's
@@ -267,7 +268,7 @@ codes only. There are no priority bands.
 | `patient` | a patient | `id` (the MRN), `person_id` (the person: the same as `id`, and as the `person_id` of each of their registrations), `family`, `given` (empty for a person with only one name, which is then `family`), `middle`, `sex`, `gender` (`male`, `female` or `non-binary`), `preferred_name`, `next_of_kin` (JSON: `family`, `given`, `relationship`, and `patient_id` where they are a patient of the cohort), `birth_date`, `birth_precision` (`day`, `year` or `default`), `relative_of`, `relation` (`twin`, `same_name` or `child`; a child whose parent is not in the cohort has none), `immunisation_status` (`recorded`, `none_recorded`, `declined` or `not_applicable`), `heart_failure_type` (`reduced`, `preserved` or null), `street`, `suburb`, `state`, `postcode`, `indigenous_status` (1, 2, 3, 4 or 9), `concession_card` (`PCC`, `CSHC`, `HCC` or null), `death_date`, `allergy_status`, `gp_id`, `laboratory`, `ckd_stage_at_start` |
 | `registration` | the same person as another holder has them (see Identity noise) | `patient_id`, `n`, `person_id`, `kind` (`laboratory`, `duplicate`, `unidentified`, `imaging`, `clinic` or `hospital`), `holder`, `id` (the holder's number), `hl7` (its PID-3 authority and type), `family`, `given` (empty for a person held under one name), `middle`, `sex`, `birth`, `ihi`, `medicare`, `street`, `suburb`, `state`, `postcode`, `valid_from`, `valid_to`, `differences` (JSON list) |
 | `patient_identifier` | an identifier of a patient | `patient_id`, `n`, `system`, `value`, `hl7` (the PID-3 assigning authority and type, MRN only) |
-| `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset` |
+| `condition` | a condition | `patient_id`, `n`, `concept` (ReportTriage's key), `label`, `icd11_entity`, `onset`, `resolved` (the day it was recorded as resolved; empty while current) |
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
 | `allergy` | a line of the allergy and adverse reaction list | `patient_id`, `n`, `substance`, `category`, `substance_group`, `kind`, `reaction`, `severity`, `source`, `recorded`, `drugref` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
@@ -1169,9 +1170,11 @@ them: with `--child-share 0` a cohort is its adults alone, and a test pins their
 The work comes in four pull requests, the second in two parts
 (`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a
 household, growth, immunisations since birth, the practice nurse's visits, and the GP's
-visits for acute illness with their notes and short courses (pull request 2a), and nothing
-else yet (see What it does not do yet). The parameters are in
-`synthetichealthdata/data/children.toml` and `immunisation.toml`, each value with its
+visits for acute illness with their notes and short courses (pull request 2a), and for
+asthma, eczema, food allergy and allergic rhinitis with their medicines and allergy list
+(pull request 2b, its first half), and nothing else yet (see What it does not do yet). The
+parameters are in `synthetichealthdata/data/children.toml`, `immunisation.toml`, `acute.toml`
+and `child_conditions.toml`, each value with its
 source or marked a judgement or a knob; the research, with how each figure was read, is in
 `research_notes/Children, November 2026/`. The maintainer confirmed the judgements of this
 section as they stand on 2026-12-02: nurses per GP, the share of girls, how often a child
@@ -1400,7 +1403,7 @@ reword a note, as a practice nurse; the rewrite must keep each dose's brand, dos
 batch and site together, every centile and every vaccine named as outstanding (see "Optional
 rewriting by a local model"). A child's other visits are the GP's, for acute illness (below).
 In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
-992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
+992 children, 1,109 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
 (108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their remaining
 doses are school doses, given at school.
 
@@ -1446,10 +1449,70 @@ due after `--as-of`, is left open: the first note's `review_due` with no review 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
 note; the rewrite must keep every number, the problem and each medicine. In 300 patients
-(seed 1) 70 of the 71 children have acute notes: 388 first visits, 35 reviews, 9 reviews left
-open, 147 courses (1 still running); in 5,000, 962 of 992 children, 5,400 first visits, 632
-reviews, 180 left open and 1,921 courses. A visit's rate per child-year meets its target:
-3.17 against 3.18 at 0 to 4 (3,000 children, seed 21).
+(seed 1) 70 of the 71 children have acute notes: 395 first visits (7 of them asthma flares),
+38 reviews, 10 reviews left open, 151 courses (1 still running); in 5,000, 962 of 992
+children, 5,480 first visits (80 flares), 666 reviews, 192 left open and 1,967 courses. A visit's rate per child-year meets its target:
+3.17 against 3.18 at 0 to 4 (3,000 children, seed 21). No two of a child's GP visits fall on
+one day: an illness and its review keep clear of every earlier one's (issue 55).
+
+**Long-term conditions (pull request 2b, its first half).** A child may have asthma, atopic
+eczema, a food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis. Each has a
+course: the age it is diagnosed at, from a curve of the share diagnosed by each age, and for
+all but rhinitis the age it remits at, from a curve of the share in remission by the years
+since diagnosis. The onset curves are derived so that the share with the condition current
+meets the cited figures (asthma: ABS National Health Survey 2022 and AIHW, boys 13.1% at 5 to
+9; eczema and food allergy: HealthNuts and SchoolNuts, Melbourne; rhinitis: ABS 2022 and
+HealthNuts); a test holds them within 15%. The remission curves are judgements from the
+research (eczema half remitted by 6, egg allergy 89% resolved by 6, peanut 29%). A food
+allergy is drawn mostly in a child whose eczema began before 2 (SchoolNuts' adjusted odds
+ratio 14.1, taken as a risk ratio) and in boys (1.3 times girls), and a child born from 2016
+has peanut allergy 0.7 times as often (a news report of MCRI's study; low confidence). The
+parameters are in `synthetichealthdata/data/child_conditions.toml`, each with its source or
+marked a judgement; the research in `research_notes/Children, November 2026/
+childhood_conditions.md`; the draws in `cohort/child_conditions.py`, the record and visits in
+`cohort/condition_visits.py`.
+
+A condition is a `condition` row from its diagnosis; one that resolves keeps its row, with
+the day in the new column `resolved` (context.jsonl's `resolved`, and `active` false). Eczema,
+allergic rhinitis and food allergy (ICD-11 4A85.2, Food hypersensitivity, one row for each
+food) are coded with entities read from Wikidata, which gives asthma the entity WHO's API
+gave: to be read from WHO's API. A diagnosis or a resolution within the history is a GP's
+visit (reason `consultation`) with a note on the day; while the condition is current the GP
+reviews it (asthma once a year, eczema once a year under 5 and every two years later, a food
+allergy every two years: judgements from BEACH and the research), and an asthma or food
+allergy review weighs and measures the child (observations `weight` and `height`).
+
+The medicines follow the Australian Asthma Handbook by age: under 12, salbutamol by spacer
+for all, and a preventer for half (under 6 fluticasone 50 micrograms, or montelukast 4 mg
+from 2; 6 to 11 budesonide 200 micrograms, or montelukast 5 mg); from 12, budesonide with
+formoterol as needed (0.6), as maintenance and reliever (0.2), or budesonide with salbutamol
+(0.2). The regimen is redrawn at a review within 90 days after the sixth and twelfth
+birthdays (before the history, on the birthday), the old medicines stopped with
+`reason_stopped` `changed at asthma review`. A preventer started is reviewed in 4 to 6 weeks,
+or left open (`review_due`) where the child does not come back. A note records a written
+asthma action plan at 0.7 of asthma visits. Eczema is given a topical steroid at diagnosis
+(under 2 hydrocortisone 1% or methylprednisolone aceponate; later mostly methylprednisolone
+aceponate, judgements). A peanut or tree nut allergy brings an adrenaline device for 0.8, egg
+or milk for 0.2: 150 micrograms, then 300 micrograms once the child is weighed at 20 kg or
+more at a food allergy review (one is drawn near the fifth birthday). A resolved condition
+stops its medicines (`asthma in remission`, `eczema resolved`, `food allergy resolved`). Each
+medicine carries its PBS item and, where coded, its drugref moiety. A current food allergy is
+on the allergy list (category `food`, reaction anaphylaxis for 0.3 of peanut and tree nut
+entries and 0.1 of egg and milk, severity `severe` then; `documented` where the child has a
+device), and goes from it when the allergy resolves; a child with no entry has
+`allergy_status` `none_known`, or `not_asked` at cohort.toml's 0.05. While asthma is current
+a child has flares at 0.5 a year among the acute illnesses (presentation `asthma_flare`:
+prednisolone 1 mg/kg for 3 days for half, a review in about a week for half).
+
+The facts sidecar states the condition, the visit (`diagnosis`, `review` or `resolved`), the
+weight and height, each medicine started, stopped or continued as the plan words it, the
+action plan and a preventer's review date. In 300 patients (seed 1) 41 of the 71 children
+have a condition on record and 81 notes for them (11 diagnoses, 61 reviews, 9 resolutions);
+current are eczema 15, allergic rhinitis 14, asthma 6 and food allergy 3, with 27 resolved
+(eczema 16, egg 7). In 5,000 (seed 1), 497 of 992 children have one, with 865 notes; current
+are eczema 175 (17.6%), allergic rhinitis 158 (15.9%), asthma 70 (7.1%), egg 24, tree nuts
+18, peanut 17 and milk 8, and 65 children have a food allergy on their allergy list (883 none
+known, 44 not asked).
 
 ## Checked against ReportTriage
 
@@ -1574,15 +1637,36 @@ messages of each, none rejected. A child's acute visits reach no message (no tes
 yet), so the feed holds as many messages as on 2026-12-02. ReportTriage's worker was not run:
 owed.
 
+**On 2026-12-03, with children's conditions** (database format 9; 300 patients, seed 1),
+from a local copy of ReportTriage's pull request 119 branch, with 9 added to its
+`DATABASE_FORMATS`: `tests/test_cohort_database.py` passed 6 of its 7 tests on a cohort in
+each of the strict profile, the compatible profile and `--identity-noise 1`; the seventh
+uses 9 as its example of a format it does not know, and fails only for that. The survey read
+all 999 messages of each, none rejected: a child's conditions reach no message. ReportTriage
+reads a condition's `onset` and not yet its `resolved`, so it would hold a child's outgrown
+eczema or egg allergy as current; its pull request for format 9 should read it. Its worker
+was not run: owed.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Children (issue 20) have a household, growth, immunisations and acute illnesses** (see
-  Children). Still to come, one pull request each (the design in `docs/superpowers/specs/`):
-  - no conditions, long-term medicines or allergies (`allergy_status` is `not_asked`), and so
-    no asthma flare and no medically at-risk dose, until pull request 2b, the childhood
-    conditions;
+- **Children (issue 20) have a household, growth, immunisations, acute illnesses and four
+  conditions** (see Children). Still to come, one pull request each (the design in
+  `docs/superpowers/specs/`):
+  - of the childhood conditions, asthma, eczema, food allergy and allergic rhinitis are
+    drawn (pull request 2b, first half); ADHD, adolescent anxiety and depression, type 1
+    diabetes and the influenza doses of medically at-risk children (severe asthma) come with
+    its second half. As built: no medicine for allergic rhinitis (not researched); no sesame
+    or other food allergy; no penicillin allergy label; eczema's steroid is not changed with
+    age, nor its strength with severity; asthma treatment levels 3 and above are not drawn,
+    nor an allergist's challenge, an ED visit for anaphylaxis or a specialist's letter; a
+    child's food allergies are reviewed each on its own, and asthma flares add to a child's
+    acute illnesses rather than replacing some;
+  - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
+    13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
+    17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
+    follow is the maintainer's;
   - no results or letters until pull requests 3 and 4: paediatric reports with their
     reference intervals, and with them the presentations that need a test or imaging
     (urinary tract infection, pneumonia, sprains); paediatricians' letters and emergency
@@ -1595,7 +1679,7 @@ owed.
     (amoxicillin 50 mg/kg a day for 7 days, Leach 2021); no ondansetron under 15 kg; the
     season moves the mix of presentations, not their rate; a review is always with the GP of
     the first visit, and one not settling is not reviewed again; no prescription is checked
-    against an allergy, as a child has none yet.
+    against an allergy, as a child has no drug allergy yet.
 
   And as built, by decision:
   - no child dies, and no child is linked to a parent who died during the history:

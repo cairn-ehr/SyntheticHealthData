@@ -42,10 +42,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # that the digest was the one taken before children were added. And on 2026-12-02 (issue
     # 45): every person gained the field `true_birth_date`, and SHD000067, whose date of birth
     # is recorded as 1 July, has the results of their real age. The other 119 patients were
-    # compared one by one, with the new field left out, and are what they were.
+    # compared one by one, with the new field left out, and are what they were. And on
+    # 2026-12-03: a condition gained the field `resolved` (None for every adult); with it left
+    # out, the digest is the one pinned before.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "cc6e6c9daa01c6928a900a403886b344fab1b338b6405ace43445b5b8d986994"
+        _adult_digest(records) == "9df0f36cd3d8033e04ecb459537d19448249d80ec7c2be9daf2456aa9daee842"
     )
 
 

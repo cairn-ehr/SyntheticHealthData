@@ -21,7 +21,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 8
+FORMAT = 9
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 
@@ -46,7 +46,7 @@ def _collection_digest(record: PatientRecord, e: Episode, message: str, before: 
     day = e.collected.date()
     case = {
         "message": message,
-        "conditions": [c.concept for c in record.conditions if c.onset <= day],
+        "conditions": [c.concept for c in record.conditions if c.active_on(day)],
         "medications": [[m.drug, m.started.isoformat()] for m in record.taking(day)],
         "before": before,
     }
@@ -157,9 +157,10 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
             )  # fmt: skip
         for n, c in enumerate(r.conditions, 1):
             db.execute(
-                "INSERT INTO condition VALUES (?, ?, ?, ?, ?, ?)",
-                (p.id, n, c.concept, c.label, c.icd11_entity, c.onset.isoformat()),
-            )
+                "INSERT INTO condition VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (p.id, n, c.concept, c.label, c.icd11_entity, c.onset.isoformat(),
+                 c.resolved.isoformat() if c.resolved else None),
+            )  # fmt: skip
         for n, m in enumerate(r.medications, 1):
             db.execute(
                 "INSERT INTO medication VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",

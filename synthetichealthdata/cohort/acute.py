@@ -90,17 +90,19 @@ def _illness(
     end: date,
     busy: Collection[date],
     cfg: dict[str, Any],
+    key: str | None = None,
 ) -> Illness:
+    """One illness on `day`: of the presentation `key`, or one drawn from the mix."""
     v = cfg["visits"]
     months = (day - birth).days / MONTH_DAYS
     band, season = band_of(_years(birth, day)), _season(day)
     options: dict[str, float] = {}
-    for key, p in cfg["presentations"].items():
+    for name, p in cfg["presentations"].items():
         low, high = p.get("months", [0, 216])
         weight = float(p["weights"].get(band, 0.0))
         if low <= months < high and weight > 0 and histories(p, months):
-            options[key] = weight * (v["season"][season] if season and p.get("respiratory") else 1)
-    key = weighted(rng, options)
+            options[name] = weight * (v["season"][season] if season and p.get("respiratory") else 1)
+    key = key or weighted(rng, options)
     p = cfg["presentations"][key]
     # Every draw is taken whatever the earlier ones gave.
     days_ill = rng.randint(*v["days_ill"])
@@ -127,6 +129,31 @@ def _illness(
         reviewed=review is not None and review < end and attended,
         settling=settling,
     )
+
+
+def draw_flares(
+    rng: random.Random,
+    birth: date,
+    periods: list[tuple[date, date]],
+    rate: float,
+    busy: Collection[date],
+    cfg: dict[str, Any],
+) -> list[Illness]:
+    """The asthma flares a child brings to the GP: a Poisson count of `rate` a year in each
+    of `periods` (from, before; the days asthma is current within the history), each on a
+    working day that is not `busy` nor an earlier flare's day or review."""
+    out: list[Illness] = []
+    taken = set(busy)
+    for start, end in periods:
+        for _ in range(_poisson(rng, rate * (end - start).days / 365.25)):
+            day = working_day(start + timedelta(days=rng.randrange(max(1, (end - start).days))))
+            while day in taken:
+                day = working_day(day + timedelta(days=1))
+            if day < end:
+                flare = _illness(rng, birth, day, end, taken, cfg, "asthma_flare")
+                out.append(flare)
+                taken.update(d for d in (flare.day, flare.review) if d is not None)
+    return sorted(out, key=lambda i: i.day)
 
 
 def draw_illnesses(

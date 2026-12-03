@@ -50,8 +50,20 @@ do yet". Items marked **(decision)** wait on the maintainer.
       attended or left open, temperatures; database format 8 (ReportTriage's pull request 119 first).
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
+- [x] A child's GP visits keep to separate days (#55).
+- [x] Children, pull request 2b, first half (#20): asthma, eczema, food allergy (egg, peanut, tree nuts,
+      cow's milk) and allergic rhinitis, with their courses and remission, medicines by age, adrenaline
+      devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
+      notes, asthma flares among the acute illnesses; database format 9 (a condition's `resolved`).
 
 ## Decisions owed
+
+- [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
+      onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
+      a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
+      figures with the judged remission leave about 13% current against the ABS survey's 3%.
+- [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis and food hypersensitivity were read
+      from Wikidata, not WHO's API: to be confirmed against WHO's.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
@@ -83,17 +95,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1 and 2a are
 done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
 
-- [ ] Pull request 2b, childhood conditions: asthma, eczema, food allergy, allergic rhinitis, ADHD, adolescent
-      anxiety and depression, type 1 diabetes, with their medicines, allergies and GP visits; asthma flares
-      among the acute illnesses; medically at-risk doses. Research done:
-      `research_notes/Children, November 2026/childhood_conditions.md`.
+- [ ] Pull request 2b, second half: ADHD, adolescent anxiety and depression, type 1 diabetes, with their
+      medicines and GP visits; the influenza doses of medically at-risk children (severe asthma, type 1
+      diabetes) in `immunisation.py`. Research done: `research_notes/Children, November 2026/
+      childhood_conditions.md`, sections 1, 2, 4 and 5.
 - [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
       intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and
       sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
       GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
-- [ ] Keep a child's acute visits on separate days: two illnesses, or an illness and an earlier one's review,
-      can fall on the same day (#55).
 
 ## Representativeness and course of illness (#27)
 

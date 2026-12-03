@@ -86,7 +86,8 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 if c.icd11_entity
                 else None,
                 "onset": c.onset.isoformat(),
-                "active": True,
+                "resolved": c.resolved.isoformat() if c.resolved else None,
+                "active": c.resolved is None,
             }
             for c in record.conditions
         ],

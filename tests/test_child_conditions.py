@@ -1,0 +1,122 @@
+"""A child's long-term conditions (cohort/child_conditions.py): the curves meet the figures the
+research cites, and the draws follow the curves."""
+
+from __future__ import annotations
+
+import random
+from datetime import date
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.child_conditions import (
+    adrenaline_device,
+    asthma_medicines,
+    at,
+    draw_course,
+    draw_courses,
+    eczema_factor,
+    inverse,
+    onset_curve,
+    prevalence_at,
+    sex_factor,
+)
+
+CFG = childdata.conditions()
+
+
+def test_a_curve_is_linear_between_its_points_and_flat_beyond() -> None:
+    curve = [[1.0, 0.0], [3.0, 0.2], [6.0, 0.2], [10.0, 0.4]]
+    assert at(curve, 0.5) == 0 and at(curve, 2) == pytest.approx(0.1) and at(curve, 20) == 0.4
+    assert inverse(curve, 0.1) == pytest.approx(2) and inverse(curve, 0.3) == pytest.approx(8)
+    assert inverse(curve, 0.2) == pytest.approx(3) and inverse(curve, 0.5) is None
+    assert at([], 5) == 0 and inverse([], 0.1) is None
+
+
+def _mean(c: dict, sex: str, low: float, high: float) -> float:  # type: ignore[type-arg]
+    if low == high:
+        return prevalence_at(c, sex, low)
+    return sum(prevalence_at(c, sex, low + (high - low) * (i + 0.5) / 10) for i in range(10)) / 10
+
+
+@pytest.mark.parametrize("key", list(CFG["conditions"]))
+def test_the_curves_meet_the_cited_prevalence(key: str) -> None:
+    """Each condition's onset and remission give the share with it current that the research
+    cites, within 15% (boys' asthma, whose fall at 15-17 the remission cannot fully give, is
+    the furthest: child_conditions.toml says so)."""
+    c = CFG["conditions"][key]
+    for sex in ("male", "female"):
+        targets = c["prevalence"][sex] if isinstance(c["prevalence"], dict) else c["prevalence"]
+        for low, high, share in targets:
+            assert _mean(c, sex, low, high) == pytest.approx(share, rel=0.15), (sex, low, high)
+
+
+def test_the_factors_keep_the_mean() -> None:
+    c = CFG["conditions"]["peanut_allergy"]
+    assert (sex_factor(c, "male") + sex_factor(c, "female")) / 2 == pytest.approx(1)
+    assert sex_factor(c, "male") / sex_factor(c, "female") == pytest.approx(c["boys"])
+    eczema = CFG["conditions"]["eczema"]
+    q = at(onset_curve(eczema, "male"), 2.0)
+    with_, without = eczema_factor(c, True, eczema), eczema_factor(c, False, eczema)
+    assert q * with_ + (1 - q) * without == pytest.approx(1)
+    assert with_ / without == pytest.approx(c["with_infant_eczema"])
+
+
+def test_a_drawn_course_follows_its_curves() -> None:
+    """Over many children, the share with egg allergy at 1 year and at 6 is the curve's."""
+    c, birth = CFG["conditions"]["egg_allergy"], date(2015, 1, 1)
+    rng, n = random.Random(3), 40_000
+    courses = [draw_course(rng, "egg_allergy", birth, c, "male", 1.0) for _ in range(n)]
+
+    def current(day: date) -> float:
+        return sum(
+            1 for x in courses
+            if x and x.onset <= day and (x.resolved is None or day < x.resolved)
+        ) / n  # fmt: skip
+
+    assert current(date(2016, 1, 1)) == pytest.approx(prevalence_at(c, "male", 1), rel=0.1)
+    assert current(date(2021, 1, 1)) == pytest.approx(prevalence_at(c, "male", 6), rel=0.25)
+
+
+def test_food_allergy_follows_infant_eczema() -> None:
+    rng = random.Random(5)
+    with_eczema = without = allergic_with = allergic_without = 0
+    for _ in range(20_000):
+        courses = draw_courses(rng, date(2012, 6, 1), "male", date(2025, 6, 1), CFG)
+        names = {c.condition for c in courses}
+        eczema = next((c for c in courses if c.condition == "eczema"), None)
+        infant = eczema is not None and (eczema.onset - date(2012, 6, 1)).days < 730
+        allergic = any(n.endswith("_allergy") for n in names)
+        with_eczema += infant
+        without += not infant
+        allergic_with += infant and allergic
+        allergic_without += allergic and not infant
+    assert allergic_with / with_eczema > 5 * allergic_without / without
+
+
+def test_a_course_ends_unresolved_where_its_resolution_is_not_yet_known() -> None:
+    rng = random.Random(9)
+    for _ in range(2_000):
+        for c in draw_courses(rng, date(2020, 1, 1), "female", date(2023, 1, 1), CFG):
+            assert c.onset < date(2023, 1, 1)
+            assert c.resolved is None or c.onset < c.resolved < date(2023, 1, 1)
+
+
+def test_asthma_medicines_follow_the_handbook_by_age() -> None:
+    rng = random.Random(1)
+    for years in range(1, 18):
+        for _ in range(200):
+            keys = asthma_medicines(rng, years, CFG)
+            for k in keys:
+                assert years >= CFG["medicines"][k].get("from_years", 0)
+            # A child under 12 always has a reliever; montelukast's strength is its age's.
+            if years < 12:
+                assert "salbutamol" in keys
+            assert "montelukast_4" not in keys or years < 6
+            assert "montelukast_5" not in keys or 6 <= years < 12
+            assert "fluticasone_50" not in keys or years < 6
+
+
+def test_the_adrenaline_device_follows_weight() -> None:
+    assert adrenaline_device(19.9, CFG) == "adrenaline_150"
+    assert adrenaline_device(20.0, CFG) == "adrenaline_300"

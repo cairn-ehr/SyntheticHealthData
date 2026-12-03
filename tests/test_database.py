@@ -154,7 +154,8 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
                 if c["icd11_entity"]
                 else None,
                 "onset": c["onset"],
-                "active": True,
+                "resolved": c["resolved"],
+                "active": c["resolved"] is None,
             }
             for c in q("SELECT * FROM condition WHERE patient_id = ? ORDER BY n")
         ],
@@ -466,7 +467,7 @@ def test_every_table_but_the_manifest_is_in_the_digest(written_mixed) -> None:  
 def test_format_8_holds_a_child_s_acute_visits_courses_and_temperatures(written_mixed) -> None:  # type: ignore[no-untyped-def]
     out, records = written_mixed
     db = _open(out)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 8
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 9
     temperatures = sum(1 for r in records for o in r.observations if o.kind == "temperature")
     query = "SELECT count(*) FROM observation WHERE kind = 'temperature' AND unit = 'Cel'"
     assert db.execute(query).fetchone()[0] == temperatures > 0

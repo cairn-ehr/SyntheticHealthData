@@ -17,6 +17,8 @@ from synthetichealthdata.cohort.spec import CohortSpec
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.acute()
+LONG_TERM = {m["drug_class"] for m in childdata.conditions()["medicines"].values()}
+"""The classes of a child's long-term medicines (child_conditions.toml): not acute courses."""
 
 
 @pytest.fixture(scope="module")
@@ -43,23 +45,27 @@ def test_children_have_acute_visits_with_notes(children) -> None:  # type: ignor
 def test_every_course_is_in_one_note_and_every_note_course_in_the_record(children) -> None:  # type: ignore[no-untyped-def]
     courses = 0
     for r in children:
-        written = Counter((m.started, m.line) for m in r.medications)
+        acute = [m for m in r.medications if m.drug_class not in LONG_TERM]
+        written = Counter((m.started, m.line) for m in acute)
         stated = Counter((d.written.date(), x) for d in _acute(r) for x in d.facts["medications"])
         assert written == stated
         for d in _acute(r):
             assert all(line in d.text for line in d.facts["medications"])
-        for m in r.medications:
+        for m in acute:
             courses += 1
             if m.stopped is None:  # still running at the as-of date
                 assert m.reason_stopped is None and m.started > SPEC.as_of - timedelta(days=10)
                 continue
             assert m.reason_stopped == COURSE_DONE and m.stopped <= SPEC.as_of
-            assert (m.stopped - m.started).days in (1, 2, 5, 10)
+            assert (m.stopped - m.started).days in (1, 2, 3, 5, 10)  # 3: an asthma flare
     assert courses > 200
 
 
 def test_a_course_still_running_at_the_as_of_date_is_left_open(children) -> None:  # type: ignore[no-untyped-def]
-    running = [m for r in children for m in r.medications if m.stopped is None]
+    running = [
+        m for r in children for m in r.medications
+        if m.stopped is None and m.drug_class not in LONG_TERM
+    ]  # fmt: skip
     assert running and all(m.reason_stopped is None for m in running)
 
 

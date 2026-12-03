@@ -927,6 +927,14 @@ phenoxymethylpenicillin = "Z61I075U2W"  # GSRS names it penicillin V
 ondansetron = "4AF302ESOS"
 chloramphenicol = "66974FR9Q1"
 mupirocin = "D0GX863OA5"
+# Medicines of a child's conditions (data/child_conditions.toml), read from GSRS on 2026-12-03
+# by an exact root-name search. An ester is the record of the name the PBS gives the drug, as
+# for fluticasone propionate. GSRS names adrenaline epinephrine.
+montelukast = "MHM278SD3E"
+"hydrocortisone acetate" = "3X7931PO74"
+"methylprednisolone aceponate" = "ET54W9J4U2"
+"mometasone furoate" = "04201GDN4R"
+adrenaline = "YKH834O4BH"
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,

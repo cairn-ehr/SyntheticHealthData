@@ -61,3 +61,10 @@ def acute() -> dict[str, Any]:
     """acute.toml: a child's acute illnesses, and the medicines written for them."""
     text = files("synthetichealthdata.data").joinpath("acute.toml").read_text("utf-8")
     return tomllib.loads(text)
+
+
+@cache
+def conditions() -> dict[str, Any]:
+    """child_conditions.toml: a child's long-term conditions, their medicines and visits."""
+    text = files("synthetichealthdata.data").joinpath("child_conditions.toml").read_text("utf-8")
+    return tomllib.loads(text)

@@ -1,0 +1,375 @@
+# A child's long-term conditions: asthma, eczema, food allergy and allergic rhinitis, with their
+# medicines, allergy entries and GP visits (pull request 2b of the paediatric records, its first
+# half). Every value cites its source or is marked a judgement or a knob. The research is in
+# "research_notes/Children, November 2026/childhood_conditions.md" (cited as
+# "childhood_conditions.md", with its section); the sources themselves are named there. Values
+# marked "Suggested, judgement" in it are judgements here, for the maintainer to confirm.
+#
+# Left for pull request 2b's second half: ADHD, adolescent anxiety and depression, type 1
+# diabetes, and the influenza doses of medically at-risk children (severe asthma). Not drawn:
+# the medicines of allergic rhinitis (not researched), sesame and other food allergies, a
+# change of eczema steroid with age, and asthma treatment levels 3 and above.
+#
+# How a condition's course is drawn (cohort/child_conditions.py):
+# - `onset`: the cumulative share of children diagnosed by each age in years, [[age, share]],
+#   linear between the points; one curve, or one for each sex. Derived: drawn so that, with
+#   `remission`, the share with the condition current meets `prevalence`. No source gives the
+#   age at diagnosis, so the shape between the cited figures is a judgement.
+# - `remission`: of those diagnosed, the cumulative share in remission by the years since
+#   diagnosis. Absent: it does not remit in childhood.
+# - `prevalence`: the cited figures, [[from, to, share]], the share with it current averaged
+#   over ages `from` to `to` in years (a single age where they are equal); one list, or one
+#   for each sex. A test holds the curves to them.
+# - `boys`: how many times a girl's risk a boy's is, keeping the curve's mean.
+# - `icd11_entity`: the ICD-11 Foundation entity. Asthma's is cohort.toml's, read from WHO's
+#   ICD-11 API. Eczema's, allergic rhinitis's and food hypersensitivity's were read from
+#   Wikidata (properties P7807 and P7329) on 2026-12-03, which gives asthma the entity WHO's API
+#   gave; they are still to be read from WHO's API.
+
+[conditions.asthma]
+label = "Asthma"
+icd11_entity = "1656445230"  # CA23 Asthma
+# 0-14: boys 10.1%, girls 6.2% (ABS NHS 2022); by age, 0-4 x 0.55, 5-9 x 1.3, 10-14 x 1.2 of the
+# 0-14 rate (AIHW, 2017-18, derived); 15-17: boys 9%, girls 11%, a judgement within the 0-14
+# and 15-24 figures, the sex ratio reversing after puberty (childhood_conditions.md, section 1).
+prevalence = { male = [[0, 5, 0.056], [5, 10, 0.131], [10, 15, 0.121], [15, 18, 0.09]], female = [[0, 5, 0.034], [5, 10, 0.081], [10, 15, 0.074], [15, 18, 0.11]] }
+# Diagnosis rarely before 1 year, 60% by 6, adolescent onset mostly in girls: a judgement
+# (section 1, "Onset"). Derived to meet `prevalence`: girls 62% by 6. Boys' prevalence falls
+# from 13.1% at 5-9 to 9% at 15-17, which a remission of 0.3 can meet only if no boy is
+# diagnosed after 6; even so the curve gives boys 10% at 15-17 and 10.7% at 10-14.
+onset = { male = [[1, 0.0], [3, 0.0826], [6, 0.1461]], female = [[1, 0.0], [3, 0.049], [6, 0.0947], [14, 0.099], [17, 0.1527]] }
+# Of children diagnosed before 10, 0.3 in remission by 17: a judgement from two Australian
+# cohorts (section 1, "Remission"), taken as 0.3 by 10 years after diagnosis.
+remission = [[0, 0.0], [10, 0.3]]
+
+[conditions.eczema]
+label = "Atopic eczema"
+icd11_entity = "215767047"   # EA80 Atopic eczema
+# Observed eczema at 12 months 20.3% (HealthNuts); current eczema 15.3% at 6 and 12.9% at 10;
+# No sex difference after infancy, so none is drawn (section 1). Not met: 3% of 15-17
+# year-olds recorded as active (ABS NHS 2022, conditions lasting 6 months or more, a
+# different measure from HealthNuts'); with the remission below the curve gives them about
+# 13%. Which to follow is the maintainer's decision.
+prevalence = [[1, 1, 0.20], [5, 10, 0.15], [10, 15, 0.13]]
+# 0.8 of infant eczema begins by 6 months (HealthNuts, section 1). Derived to meet
+# `prevalence`: 0.19 by 6 months (0.7 of the 0.27 diagnosed by 2) and later onset continuing,
+# which keeps HealthNuts' steady 1 in 6 from 4 to 10 while early eczema remits.
+onset = [[0, 0.0], [0.5, 0.1879], [2, 0.2684], [6, 0.2942], [10, 0.3266], [17, 0.3416]]
+# Of eczema at 1 year, 0.5 in remission by 6 and 0.65 by 12: a judgement (section 1), taken as
+# 5 and 11 years after diagnosis.
+remission = [[0, 0.0], [5, 0.5], [11, 0.65]]
+
+[conditions.egg_allergy]
+label = "Egg allergy"
+icd11_entity = "1028477872"  # 4A85.2 Food hypersensitivity
+allergen = "egg"
+# Raw egg 8.9% at 12 months, challenge-proven (HealthNuts); 1.2% at 6 years (section 1).
+prevalence = [[1, 1, 0.089], [6, 6, 0.012]]
+# Derived to meet `prevalence`: all before 1 year, from 3 months, a judgement of the shape.
+onset = [[0.25, 0.0], [1, 0.108]]
+# Resolved in 47% by 2 years and 89% by 6 (HealthNuts), taken as 1 and 5 years after diagnosis.
+remission = [[0, 0.0], [1, 0.47], [5, 0.89]]
+# Food allergy is more likely in boys (adjusted odds ratio 1.55 at 10-14; suggested 1.3) and
+# after eczema that began in infancy (aOR 14.1; SchoolNuts, section 1), taken here as a risk
+# ratio, a judgement. Both keep the curve's mean.
+boys = 1.3
+with_infant_eczema = 14.1
+# Share of the entries that record anaphylaxis, a judgement (section 3); the other reactions
+# recorded are a judgement too.
+anaphylaxis = 0.1
+reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
+# Share given an adrenaline device: egg or milk allergy without anaphylaxis 0.2, a judgement
+# (section 2, "Food allergy").
+adrenaline = 0.2
+
+[conditions.peanut_allergy]
+label = "Peanut allergy"
+icd11_entity = "1028477872"  # 4A85.2 Food hypersensitivity
+allergen = "peanut"
+# 3.0% at 12 months, 3.1% at 6 years (HealthNuts); 2.7% at 10-14 (SchoolNuts; section 1).
+prevalence = [[1, 1, 0.030], [6, 6, 0.031], [10, 15, 0.027]]
+# New-onset peanut allergy 0.7% by 6 years (HealthNuts): onset continues after 1 year.
+# Derived to meet `prevalence`: 0.9% diagnosed from 3 to 6 years.
+onset = [[0.25, 0.0], [1, 0.0306], [3, 0.0306], [6, 0.0397]]
+# Resolved in about 22% by 4 years and 29% by 6 (HealthNuts), taken as 3 and 5 years after
+# diagnosis.
+remission = [[0, 0.0], [3, 0.22], [5, 0.29]]
+boys = 1.3
+with_infant_eczema = 14.1
+# Children born from 2016, after the advice to give peanut and egg in the first year: food
+# allergy at 6 fell 31% (a news report of MCRI's study, section 1; low confidence).
+born_from = [2016, 0.7]
+anaphylaxis = 0.3
+reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
+# Peanut or tree nut allergy: 0.8 hold a device, a judgement (section 2).
+adrenaline = 0.8
+
+[conditions.tree_nut_allergy]
+label = "Tree nut allergy"
+icd11_entity = "1028477872"  # 4A85.2 Food hypersensitivity
+allergen = "tree nuts"
+# At 6 similar to peanut, about 3% (HealthNuts); 2.3% at 10-14 (SchoolNuts; section 1).
+prevalence = [[6, 6, 0.03], [10, 15, 0.023]]
+# Derived to meet `prevalence`, diagnosed from 2 to 6 years: a judgement of the shape.
+onset = [[2, 0.0], [6, 0.0336]]
+# Peanut's, a judgement: no figure for tree nut was found.
+remission = [[0, 0.0], [3, 0.22], [5, 0.29]]
+boys = 1.3
+with_infant_eczema = 14.1
+anaphylaxis = 0.3
+reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
+adrenaline = 0.8
+
+[conditions.milk_allergy]
+label = "Cow's milk allergy"
+icd11_entity = "1028477872"  # 4A85.2 Food hypersensitivity
+allergen = "cow's milk"
+# More than 2% of infants; about 80% outgrow it by 3 to 5 years (ASCIA; section 1).
+prevalence = [[1, 1, 0.02], [5, 5, 0.004]]
+# Derived to meet `prevalence`, diagnosed from 6 to 12 months: a judgement of the shape.
+onset = [[0.5, 0.0], [1, 0.0205]]
+remission = [[0, 0.0], [4, 0.8]]
+boys = 1.3
+with_infant_eczema = 14.1
+anaphylaxis = 0.1
+reactions = { urticaria = 0.5, vomiting = 0.3, "facial swelling" = 0.2 }
+adrenaline = 0.2
+
+[conditions.allergic_rhinitis]
+label = "Allergic rhinitis"
+icd11_entity = "1711769234"  # CA08.0 Allergic rhinitis
+# 0-14: boys 14.0%, girls 11.5% (ABS NHS 2022), so boys 1.22 times girls; 15.1% at 6 and 25.0%
+# at 10 (HealthNuts); 15-17 25% (ABS NHS 2022, 15-24); before 3 not found, 0-4 3% a judgement
+# (section 1). No remission in childhood, a judgement.
+prevalence = [[0, 5, 0.03], [5, 10, 0.15], [10, 15, 0.22], [15, 18, 0.25]]
+# Derived to meet `prevalence`, from 3 years.
+onset = [[3, 0.0], [5, 0.1484], [8, 0.1484], [10, 0.1669], [14, 0.2517]]
+boys = 1.22
+
+# The GP's visits for a child's conditions (cohort/condition_visits.py). A condition diagnosed
+# during the history brings a visit with a note on the day; one that resolves, a visit that
+# records it; and while it is current, reviews at `reviews` a year, by age band.
+[visits]
+# Asthma: about 1.7 GP contacts a year per child with asthma (BEACH 2012-15 over AIHW
+# prevalence, derived), suggested 1.5: one review with the action plan, the rest flares
+# (section 5). Eczema 1 a year under 5, 0.5 later; food allergy 0.5 a year (adrenaline script,
+# action plan for school): judgements (section 5). Allergic rhinitis: none, a judgement.
+reviews = { asthma = { "0-4" = 1.0, "5-9" = 1.0, "10-14" = 1.0, "15-17" = 1.0 }, eczema = { "0-4" = 1.0, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, food_allergy = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 } }
+# Asthma flares a year while asthma is current: the 1.5 contacts less the review (section 5).
+# They are acute illnesses, written as acute.toml's asthma_flare.
+flares_per_year = 0.5
+# Share of asthma visits whose note records the written action plan given or updated: 67.2%
+# of children with asthma have one (ABS 2022), 71% of those 14 and under (AIHW; section 2).
+action_plan = 0.7
+# A preventer started is reviewed in 4 to 6 weeks (Australian Asthma Handbook, children 1-5;
+# section 5). Whether the child comes back is acute.toml's `review_attended`.
+preventer_review_days = [28, 42]
+# A regimen changes with age at the first review after the birthday that changes the band,
+# drawn within these days of it: a judgement. Before the history it changes on the birthday.
+band_change_days = [1, 90]
+
+[asthma]
+# The Australian Asthma Handbook's age bands, by the first year of each (section 2).
+bands = ["12-17", "6-11", "1-5"]
+
+# What a child is put on, by band: the share of each regimen and its medicines (keys of
+# [medicines]). Over 50% of children with asthma had been supplied a preventer (PBS
+# post-market review, 2007-08), taken as 0.5 under 12. Under 6: inhaled steroid 0.8,
+# montelukast 0.2 (Handbook children 1-5; montelukast from 2 years, so a younger child is
+# given the first regimen). 6-11: low-dose inhaled steroid, montelukast the alternative,
+# shares a judgement. 12 and over: budesonide-formoterol as needed 0.6, maintenance and
+# reliever 0.2, inhaled steroid with salbutamol 0.2 (Handbook adults and adolescents). All
+# section 2. Treatment levels 3 and above are not drawn.
+[asthma.regimens."1-5".reliever_only]
+share = 0.5
+medicines = ["salbutamol"]
+[asthma.regimens."1-5".fluticasone]
+share = 0.4
+medicines = ["salbutamol", "fluticasone_50"]
+[asthma.regimens."1-5".montelukast]
+share = 0.1
+medicines = ["salbutamol", "montelukast_4"]
+[asthma.regimens."6-11".reliever_only]
+share = 0.5
+medicines = ["salbutamol"]
+[asthma.regimens."6-11".budesonide]
+share = 0.4
+medicines = ["salbutamol", "budesonide_200"]
+[asthma.regimens."6-11".montelukast]
+share = 0.1
+medicines = ["salbutamol", "montelukast_5"]
+[asthma.regimens."12-17".as_needed]
+share = 0.6
+medicines = ["budesonide_formoterol_as_needed"]
+[asthma.regimens."12-17".maintenance_and_reliever]
+share = 0.2
+medicines = ["budesonide_formoterol_maintenance"]
+[asthma.regimens."12-17".inhaled_steroid]
+share = 0.2
+medicines = ["salbutamol", "budesonide_200"]
+
+[eczema]
+# The topical steroid written at diagnosis, by age: under 2 hydrocortisone 1% 0.7,
+# methylprednisolone aceponate 0.3; from 2 methylprednisolone aceponate 0.6, hydrocortisone
+# 0.2, mometasone 0.2. A judgement (section 2). Emollients are advice, not a script.
+under_2 = { hydrocortisone = 0.7, methylprednisolone_aceponate = 0.3 }
+from_2 = { methylprednisolone_aceponate = 0.6, hydrocortisone = 0.2, mometasone = 0.2 }
+
+[food_allergy]
+# ASCIA: 150 microgram device for 7.5-20 kg, 300 microgram over 20 kg (section 2). A child is
+# weighed at a food allergy review and moves to the larger device from 20 kg; before the
+# history, on the fifth birthday ("about 5 years and over"). A review is drawn within
+# `band_change_days` of the fifth birthday for a child on the smaller device.
+devices = ["adrenaline_150", "adrenaline_300"]
+larger_from_kg = 20
+
+# The medicines, as written. `drug` names the substance (its UNII is in cohort.toml's [unii]),
+# `drug_class` the class. PBS items read on pbs.gov.au on 2026-12-03, the December 2026
+# schedule (section 2); where a form has several items the first general-schedule one is
+# used, its restrictions not read. `from_years`: not given younger. Forms and strengths are
+# worded after the PBS items; directions are judgements unless they cite a source.
+[medicines.salbutamol]
+drug = "salbutamol"
+drug_class = "saba"
+form = "Pressurised inhalation 100 micrograms per dose, 200 doses"
+strength = "100 micrograms/dose"
+pbs = "12108G"
+directions = "2 puffs via spacer when needed for wheeze or cough"
+
+[medicines.fluticasone_50]
+drug = "fluticasone propionate"
+drug_class = "ics"
+form = "Pressurised inhalation 50 micrograms per dose"
+strength = "50 micrograms/dose"
+# Authority Required (Streamlined 14180), not to be started over 6 years.
+pbs = "8516F"
+directions = "2 puffs via spacer twice daily"
+
+[medicines.budesonide_200]
+drug = "budesonide"
+drug_class = "ics"
+form = "Powder for oral inhalation 200 micrograms per dose"
+strength = "200 micrograms/dose"
+pbs = "2071B"
+directions = "1 inhalation twice daily"
+
+[medicines.montelukast_4]
+drug = "montelukast"
+drug_class = "ltra"
+form = "Tablet (chewable) 4 mg"
+strength = "4 mg"
+# Streamlined 6666, aged 2 to 5 years.
+pbs = "8627C"
+directions = "1 tablet at night"
+from_years = 2
+
+[medicines.montelukast_5]
+drug = "montelukast"
+drug_class = "ltra"
+form = "Tablet (chewable) 5 mg"
+strength = "5 mg"
+# Streamlined 6674, aged 6 to 14 years.
+pbs = "8628D"
+directions = "1 tablet at night"
+
+[medicines.budesonide_formoterol_as_needed]
+drug = "budesonide + formoterol"
+drug_class = "ics_laba"
+form = "Powder for oral inhalation 200 micrograms-6 micrograms per dose"
+strength = "200/6 micrograms/dose"
+pbs = "12041R"
+directions = "1 inhalation when needed for symptoms"
+
+[medicines.budesonide_formoterol_maintenance]
+drug = "budesonide + formoterol"
+drug_class = "ics_laba"
+form = "Powder for oral inhalation 200 micrograms-6 micrograms per dose"
+strength = "200/6 micrograms/dose"
+pbs = "12041R"
+directions = "1 inhalation twice daily and 1 when needed for symptoms"
+
+[medicines.hydrocortisone]
+drug = "hydrocortisone acetate"
+drug_class = "topical_corticosteroid"
+form = "Cream 10 mg per g (1%), 30 g"
+strength = "1%"
+pbs = "11710H"
+directions = "apply thinly twice daily to eczema until clear"
+
+[medicines.methylprednisolone_aceponate]
+drug = "methylprednisolone aceponate"
+drug_class = "topical_corticosteroid"
+form = "Cream 1 mg per g (0.1%), 15 g"
+strength = "0.1%"
+pbs = "8054X"
+directions = "apply thinly once daily to eczema until clear"
+
+[medicines.mometasone]
+drug = "mometasone furoate"
+drug_class = "topical_corticosteroid"
+form = "Cream 1 mg per g (0.1%), 15 g"
+strength = "0.1%"
+pbs = "1913Q"
+directions = "apply thinly once daily to eczema until clear"
+
+[medicines.adrenaline_150]
+drug = "adrenaline"
+drug_class = "adrenaline_autoinjector"
+form = "Injection 150 micrograms in 0.3 mL single dose autoinjector"
+strength = "150 micrograms"
+# Authority Required, at most 2 devices, no repeats.
+pbs = "8697R"
+directions = "inject into the outer thigh for anaphylaxis, as the action plan says"
+
+[medicines.adrenaline_300]
+drug = "adrenaline"
+drug_class = "adrenaline_autoinjector"
+form = "Injection 300 micrograms in 0.3 mL single dose autoinjector"
+strength = "300 micrograms"
+pbs = "8698T"
+directions = "inject into the outer thigh for anaphylaxis, as the action plan says"
+
+# What a note says, by condition (a food allergy's is [notes.food_allergy]) and visit:
+# diagnosis, review or resolved. One of each list's alternatives is chosen; "{allergen}" is
+# the food. The medicines started, changed and stopped are added to the plan from the record.
+# All the wording is a judgement.
+[notes.asthma.diagnosis]
+history = ["Recurrent wheeze and night cough, worse with colds and exercise; settles with salbutamol.", "Episodes of wheeze and shortness of breath with colds, cough at night between them."]
+findings = ["Chest clear today. No recession.", "Mild expiratory wheeze, no increased work of breathing."]
+plan = ["Asthma diagnosed. Inhaler technique with spacer shown to parent."]
+[notes.asthma.review]
+history = ["Asthma review. Reliever used about once a week, no night waking.", "Asthma review. Well controlled, no flares since last seen.", "Asthma review. Reliever needed more often with recent colds."]
+findings = ["Chest clear.", "Chest clear, no wheeze."]
+plan = ["Inhaler technique checked."]
+[notes.asthma.resolved]
+history = ["No wheeze or reliever use for over a year."]
+findings = ["Chest clear."]
+plan = ["Asthma in remission; inhalers no longer needed. Return if wheeze recurs."]
+[notes.eczema.diagnosis]
+history = ["Dry itchy rash for some weeks, worse in skin creases.", "Itchy red rash on cheeks and limbs, scratching at night."]
+findings = ["Dry erythematous patches in the flexures, no infection.", "Eczematous patches on cheeks and extensor surfaces, not weeping."]
+plan = ["Atopic eczema. Moisturiser twice daily and after bathing; avoid soap."]
+[notes.eczema.review]
+history = ["Eczema review. Flares settle with the steroid cream.", "Eczema review. Mostly controlled with moisturiser."]
+findings = ["Mild dry patches only.", "A few eczematous patches in the flexures, no infection."]
+plan = ["Continue moisturiser; steroid cream for flares."]
+[notes.eczema.resolved]
+history = ["No eczema for many months, no creams needed."]
+findings = ["Skin clear."]
+plan = ["Eczema resolved. Moisturiser if dry."]
+[notes.food_allergy.diagnosis]
+history = ["Reaction within minutes of eating {allergen}: {reaction}."]
+findings = ["Well today, skin clear, chest clear."]
+plan = ["{label}: avoid {allergen}. Referral to allergist for confirmation; ASCIA action plan given."]
+[notes.food_allergy.review]
+history = ["Food allergy review. No reactions since last seen; avoiding {allergen}.", "Food allergy review. Action plan needed for school."]
+findings = ["Well, skin clear."]
+plan = ["Continue avoiding {allergen}. ASCIA action plan updated."]
+[notes.food_allergy.resolved]
+history = ["Allergist challenge passed: {allergen} tolerated."]
+findings = ["Well."]
+plan = ["{label} resolved: {allergen} may be eaten."]
+[notes.allergic_rhinitis.diagnosis]
+history = ["Sneezing, itchy eyes and blocked nose each spring."]
+findings = ["Pale swollen nasal mucosa, clear discharge."]
+plan = ["Allergic rhinitis."]

@@ -4,7 +4,7 @@
 # with its section); the sources themselves are named there.
 #
 # Left out until their tests and imaging can be sent (pull request 3): urinary tract infection,
-# pneumonia, sprains. Left out until children have asthma (pull request 2b): asthma flares.
+# pneumonia, sprains. Asthma flares come only to a child with asthma (child_conditions.toml).
 # Otitis externa is left out: its ear drops were not researched.
 
 [visits]
@@ -329,6 +329,31 @@ plan = [
 advice = "Return if the wound becomes red, swollen, hot or weeps."
 settled = "Wound healing well, edges together."
 unsettled = "Wound edges a little red, no discharge."
+
+# An asthma flare: drawn only for a child whose asthma is current, at child_conditions.toml's
+# `flares_per_year`, so it has no weights in the mix. Prednisolone 1 mg/kg (max 50 mg) each
+# morning for 3 days for 0.5 of flares, a judgement (Australian Asthma Handbook, as a search
+# summary; acute_episodes.md, section 4); review in about a week for 0.5, a judgement (RCH,
+# Asthma acute, 2023, section 5). Febrile share a judgement: flares follow colds.
+[presentations.asthma_flare]
+label = "Asthma flare"
+weights = {}
+respiratory = true
+febrile = 0.3
+review = 0.5
+review_days = [5, 9]
+history = ["{days} of cough and wheeze with a cold, reliever needed every few hours.", "Wheeze and shortness of breath since a cold began, {days} ago."]
+findings = ["Expiratory wheeze, mild recession. Talking in sentences. Well hydrated.", "Scattered wheeze, no recession. Settled after salbutamol in the surgery."]
+plan = ["Salbutamol via spacer as the asthma action plan says.", "Salbutamol via spacer every 3-4 hours until settling, then as needed."]
+advice = "Go to the emergency department if salbutamol is needed more than every 3 hours, or if breathing is hard or speech short."
+settled = "Wheeze settled, reliever rarely needed. Chest clear."
+unsettled = "Still wheezy with reliever every 4 hours; no recession."
+[presentations.asthma_flare.treatments.prednisolone]
+share = 0.5
+mg_per_kg = 1
+max_mg = 50
+times = 1
+days = 3
 
 # Medicines: how each is written. `liquids`: each oral liquid's milligrams per 5 mL, PBS item,
 # form and strength as the item words them; a dose is given in the first whose volume is 10 mL
