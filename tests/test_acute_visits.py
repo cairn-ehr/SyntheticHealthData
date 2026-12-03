@@ -3,17 +3,20 @@ the record holds, reviews pick up their illness, and some planned reviews are le
 
 from __future__ import annotations
 
+import re
 from collections import Counter
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.acute_visits import COURSE_DONE
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.acute_visits import COURSE_DONE, _weight_based
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
+CFG = childdata.acute()
 
 
 @pytest.fixture(scope="module")
@@ -46,10 +49,42 @@ def test_every_course_is_in_one_note_and_every_note_course_in_the_record(childre
         for d in _acute(r):
             assert all(line in d.text for line in d.facts["medications"])
         for m in r.medications:
-            assert m.reason_stopped == COURSE_DONE and m.stopped is not None
-            assert (m.stopped - m.started).days in (1, 2, 5, 10)
             courses += 1
+            if m.stopped is None:  # still running at the as-of date
+                assert m.reason_stopped is None and m.started > SPEC.as_of - timedelta(days=10)
+                continue
+            assert m.reason_stopped == COURSE_DONE and m.stopped <= SPEC.as_of
+            assert (m.stopped - m.started).days in (1, 2, 5, 10)
     assert courses > 200
+
+
+def test_a_course_still_running_at_the_as_of_date_is_left_open(children) -> None:  # type: ignore[no-untyped-def]
+    running = [m for r in children for m in r.medications if m.stopped is None]
+    assert running and all(m.reason_stopped is None for m in running)
+
+
+def test_a_dose_by_weight_is_written_with_the_weight_in_the_note(children) -> None:  # type: ignore[no-untyped-def]
+    reviews = 0
+    for r in children:
+        for d in _acute(r):
+            if any(_weight_based(x.split(" ")[0], CFG) for x in d.facts["medications"]):
+                assert d.facts["weight_kg"] is not None
+                assert f"Weight {d.facts['weight_kg']:g} kg." in d.text
+                reviews += "review_of" in d.facts
+    # Some reviews of an illness not settling write the course the first visit held back.
+    assert reviews > 5
+
+
+def test_a_note_says_no_fever_it_did_not_measure(children) -> None:  # type: ignore[no-untyped-def]
+    for r in children:
+        for d in _acute(r):
+            examination = next(x for x in d.text.split("\n") if x.startswith("Examination:"))
+            if "febrile" in examination:
+                assert d.facts["temperature_c"] >= 38.0, d.text
+
+
+def test_a_history_gives_its_days_in_words(children) -> None:  # type: ignore[no-untyped-def]
+    assert not [d.text for r in children for d in _acute(r) if re.search(r"\b1 days", d.text)]
 
 
 def test_a_note_states_the_measurements_of_its_visit(children) -> None:  # type: ignore[no-untyped-def]
@@ -85,7 +120,8 @@ def test_a_review_picks_up_its_illness_on_the_day_asked(children) -> None:  # ty
 def test_no_acute_visit_falls_on_an_immunisation_day(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         nurse = {e.when.date() for e in r.encounters if e.reason == "immunisation"}
-        assert not nurse & {e.when.date() for e in r.encounters if e.reason == "acute illness"}
+        gp = {e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")}
+        assert not nurse & gp
 
 
 def test_no_young_infant_is_febrile_at_the_practice(children) -> None:  # type: ignore[no-untyped-def]
@@ -93,6 +129,9 @@ def test_no_young_infant_is_febrile_at_the_practice(children) -> None:  # type: 
         for d in _acute(r):
             if (d.written.date() - r.person.birth_date).days < 3 * 30.4375:
                 assert (d.facts["temperature_c"] or 0) < 38.0
+                # Nor does the history give one: a GP sends a febrile infant to hospital.
+                history = next((x for x in d.text.split("\n") if x.startswith("History:")), "")
+                assert "fever" not in history, d.text
 
 
 def test_narration_refuses_a_note_that_drops_its_medicine(children) -> None:  # type: ignore[no-untyped-def]

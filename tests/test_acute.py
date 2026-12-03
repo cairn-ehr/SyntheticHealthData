@@ -155,3 +155,40 @@ def test_ondansetron_by_weight_and_none_under_15_kg() -> None:
     assert prescription("ondansetron", gastro, 45.0, 13, False, CFG)[2].startswith(
         "2 tablets (8 mg)"
     )
+
+
+def test_capsules_from_12_years_and_a_maximum_off_the_half_millilitre() -> None:
+    assert prescription("amoxicillin", AOM, 40.0, 11, False, CFG)[1] == "500 mg/5 mL"
+    assert prescription("amoxicillin", AOM, 40.0, 12, False, CFG)[1] == "500 mg"
+    # A 980 mg maximum is 9.8 mL: written down to 9.5 mL, never rounded up past it.
+    _, _, directions, _ = prescription("amoxicillin", {**AOM, "max_mg": 980}, 40.0, 11, False, CFG)
+    assert directions == "9.5 mL (950 mg) twice daily for 5 days"
+
+
+def test_ondansetron_at_the_edges_of_its_weights() -> None:
+    gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
+    for kg, years, dose in ((15.0, 4, "1 tablet (4 mg)"), (30.0, 9, "2 tablets (8 mg)")):
+        assert prescription("ondansetron", gastro, kg, years, False, CFG)[2].startswith(dose)
+
+
+def test_acute_toml_holds_together() -> None:
+    """A typo in acute.toml would otherwise drop a presentation or a medicine without a word."""
+    from synthetichealthdata.cohort.acute import BANDS, TIMES
+    from synthetichealthdata.cohort.medicines import moiety_of
+
+    bands = {band for band, _ in BANDS}
+    for key, p in CFG["presentations"].items():
+        assert set(p["weights"]) <= bands, key
+        assert p["review_days"][0] <= p["review_days"][1], key
+        assert all(h.format(days="2 days") for h in p["history"]), key
+        treatments = p.get("treatments", {})
+        assert sum(t["share"] for t in treatments.values()) <= 1, key
+        for drug, regimen in treatments.items():
+            med = CFG["medicines"][drug]
+            assert sum(k in med for k in ("liquids", "by_weight", "directions")) == 1, drug
+            if "liquids" in med:
+                assert regimen["times"] in TIMES and regimen["max_mg"] > 0, drug
+    for band in bands:
+        assert any(p["weights"].get(band, 0) > 0 for p in CFG["presentations"].values()), band
+    for drug in CFG["medicines"]:
+        assert moiety_of(drug)

@@ -1,6 +1,6 @@
 # Evidence for children's conditions: prevalence, medicines, allergies, at-risk immunisation and visits
 
-Research date: 2026-12-03. Cohort year represented: 2025. Evidence for pull request 2 of the paediatric records
+Research date: 2026-12-03. Cohort year represented: 2025. Evidence for pull request 2b of the paediatric records
 work: asthma, atopic eczema, food allergy, allergic rhinitis, ADHD, adolescent anxiety and depression, and
 type 1 diabetes in children aged 0 to 17.
 

@@ -54,7 +54,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Decisions owed
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
-      the acute share of visits, presentation weights, treatment, review and attendance shares, safety net.
+      the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
+      the age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack,
+      an adolescent's cefalexin, a review not settling on treatment).
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:
@@ -90,6 +92,8 @@ done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the condit
       sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
       GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
+- [ ] Keep a child's acute visits on separate days: two illnesses, or an illness and an earlier one's review,
+      can fall on the same day (#55).
 
 ## Representativeness and course of illness (#27)
 

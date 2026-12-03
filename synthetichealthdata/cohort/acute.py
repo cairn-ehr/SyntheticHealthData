@@ -33,10 +33,11 @@ class Illness:
     presentation: str
     """A key of [presentations] in acute.toml."""
     days_ill: int
-    """Days ill before the first visit, as the history says."""
+    """Days ill before the first visit; the history states it where its wording has `{days}`."""
     febrile: bool
     treatment: str | None
-    """The medicine chosen, a key of the presentation's treatments; None for none."""
+    """The medicine chosen, a key of the presentation's treatments; None for none. A medicine
+    not given at the child's weight is chosen but not written (acute_visits.py)."""
     review: date | None
     """The day of the review the first note asks for, or None."""
     reviewed: bool
@@ -76,7 +77,20 @@ def _season(day: date) -> str | None:
     )
 
 
-def _illness(rng: random.Random, birth: date, day: date, end: date, cfg: dict[str, Any]) -> Illness:
+def histories(p: dict[str, Any], months: float) -> list[str]:
+    """The histories a presentation's note may give a child of `months`: none that states a
+    fever under 3 months, as a GP sends a febrile infant to hospital ([visits] in acute.toml)."""
+    return [h for h in p["history"] if months >= 3 or "fever" not in h]
+
+
+def _illness(
+    rng: random.Random,
+    birth: date,
+    day: date,
+    end: date,
+    busy: Collection[date],
+    cfg: dict[str, Any],
+) -> Illness:
     v = cfg["visits"]
     months = (day - birth).days / MONTH_DAYS
     band, season = band_of(_years(birth, day)), _season(day)
@@ -84,14 +98,14 @@ def _illness(rng: random.Random, birth: date, day: date, end: date, cfg: dict[st
     for key, p in cfg["presentations"].items():
         low, high = p.get("months", [0, 216])
         weight = float(p["weights"].get(band, 0.0))
-        if low <= months < high and weight > 0:
+        if low <= months < high and weight > 0 and histories(p, months):
             options[key] = weight * (v["season"][season] if season and p.get("respiratory") else 1)
     key = weighted(rng, options)
     p = cfg["presentations"][key]
     # Every draw is taken whatever the earlier ones gave.
     days_ill = rng.randint(*v["days_ill"])
     # An infant under 3 months with a fever is sent to hospital, not treated at the practice
-    # (acute.toml, [visits]); those referrals come with the emergency department's letters.
+    # (acute.toml, [visits]); those referrals are left for the emergency department's letters.
     febrile = rng.random() < p["febrile"] and months >= 3
     u, treatment, total = rng.random(), None, 0.0
     for name, t in p.get("treatments", {}).items():
@@ -101,6 +115,8 @@ def _illness(rng: random.Random, birth: date, day: date, end: date, cfg: dict[st
     planned, after = rng.random() < p["review"], rng.randint(*p["review_days"])
     attended, settling = rng.random() < v["review_attended"], rng.random() >= v["not_settling"]
     review = working_day(day + timedelta(days=after)) if planned else None
+    while review is not None and review in busy:
+        review = working_day(review + timedelta(days=1))
     return Illness(
         day=day,
         presentation=key,
@@ -124,7 +140,8 @@ def draw_illnesses(
 ) -> list[Illness]:
     """The acute illnesses a child brings to the GP from `start` to before `end`, oldest first:
     a Poisson count in each 30 days at the rate of the child's age then, each on a working day
-    that is not one of `busy` (the days the nurse immunises: a sick child is not vaccinated)."""
+    that is not one of `busy` (the days the nurse immunises: a sick child is not vaccinated),
+    and so is its review."""
     out: list[Illness] = []
     block = start
     while block < end:
@@ -135,7 +152,7 @@ def draw_illnesses(
             while day in busy:
                 day = working_day(day + timedelta(days=1))
             if day < end:
-                out.append(_illness(rng, birth, day, end, cfg))
+                out.append(_illness(rng, birth, day, end, busy, cfg))
         block += timedelta(days=length)
     return sorted(out, key=lambda i: i.day)
 

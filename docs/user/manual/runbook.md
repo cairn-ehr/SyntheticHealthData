@@ -225,8 +225,8 @@ The commands below are run from the ReportTriage folder, with the cohort at
 
 **A cohort is database format 8** (children's acute illnesses, from 2026-12-03). ReportTriage
 reads it from its pull request 119; an older ReportTriage refuses `cohort.sqlite` (with
-`--cohort`, and in its own tests), so update it first. The survey and `--record` read the text files and are
-not affected.
+`--cohort`, and in its own tests), so update it first. The survey and `--record` read the
+text files and are not affected.
 
 ### 4.1 Survey: no database needed
 

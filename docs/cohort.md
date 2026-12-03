@@ -234,27 +234,24 @@ test holds them equal to what the database gives.
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
 - `PRAGMA user_version` is the database format, now `8`. Format 8 added a child's GP visits for acute
-  illness (the encounter reasons `acute illness` and `review`), their notes, short courses of medicine
-  (`reason_stopped` `course completed`) and the observation kind `temperature`. Format 7 added children: the
-  `immunisation` table and
-  `immunisation_history` view, a patient's `immunisation_status` and the relation `child`, a clinician's
-  `role` (a practice nurse has no provider number), the observation kinds `height` and
-  `head_circumference`, the encounter reason `immunisation`, and the manifest's `children` and
-  `immunisations`. Format 6 added a document's
-  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
-  counts in the manifest's `registrations`), and allowed an empty `given` for a person with
-  one name. Format 5 added a patient's
-  `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
-  `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
-  `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
-  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
-  table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
-  a medicine's `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation`
-  tables, a patient's `heart_failure_type`, a patient's
-  `person_id`, `middle`, `birth_precision`, `relative_of` and `relation`, a collection's
-  `registration_n`, and the
-  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations`, `relatives` and `encounters`. A table or column
-  is added by raising it;
+  illness (the encounter reasons `acute illness` and `review`), their notes, short courses of
+  medicine (`reason_stopped` `course completed`) and the observation kind `temperature`. Format 7
+  added children: the `immunisation` table and `immunisation_history` view, a patient's
+  `immunisation_status` and the relation `child`, a clinician's `role` (a practice nurse has no
+  provider number), the observation kinds `height` and `head_circumference`, the encounter reason
+  `immunisation`, and the manifest's `children` and `immunisations`. Format 6 added a document's
+  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their counts in
+  the manifest's `registrations`), and allowed an empty `given` for a person with one name. Format 5
+  added a patient's `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its
+  kind `unidentified`, and the observation kinds of a hospital's results. Format 2 added the
+  manifest's `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
+  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation` table, a
+  patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`, a medicine's
+  `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation` tables, a patient's
+  `heart_failure_type`, a patient's `person_id`, `middle`, `birth_precision`, `relative_of` and
+  `relation`, a collection's `registration_n`, and the manifest's `hl7_profile`, `practices`, `gps`,
+  `deceased`, `registrations`, `relatives` and `encounters`. A table or column is added by raising
+  it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -1400,59 +1397,59 @@ reason `immunisation`), between 9 am and 4.45 pm, and one note (`document` of ki
 
 The facts sidecar states each of these but the observation line as data. `--narrate` may
 reword a note, as a practice nurse; the rewrite must keep each dose's brand, dose number,
-batch and site together, every centile and every vaccine named as outstanding (see
-"Optional rewriting by a local model"). A child's other visits are the GP's, for acute
-illness (below). In
-300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
-992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to
-9 (108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their
-remaining doses are school doses, given at school.
+batch and site together, every centile and every vaccine named as outstanding (see "Optional
+rewriting by a local model"). A child's other visits are the GP's, for acute illness (below).
+In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
+992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
+(108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their remaining
+doses are school doses, given at school.
 
 **Acute illness (pull request 2a).** A child brings acute illnesses to the GP at the rate of
 their age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9,
 2.8 at 10 to 14, 3.5 at 15 to 17), of which a judged 0.60 are for an acute illness, a first
 visit or its review; a girl of 15 to 17 comes 1.3 times as often as a boy (a judgement). The
 presentations are twelve, weighted by age band on BEACH's rates per 100 encounters with
-children (a judgement built on Bayram 2015, Biezen 2015, Charles 2004 and Henschke 2014):
-upper respiratory infection, acute otitis media, viral illness, bronchiolitis (under 2),
-acute bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6 months to 6
-years), viral exanthem, impetigo and laceration. Respiratory presentations weigh 1.18 times
-as much in winter and 0.77 in summer (Biezen 2015). No illness falls on a day the nurse
-immunises the child. The parameters are in `synthetichealthdata/data/acute.toml`, with each
-presentation's wording; the research in `research_notes/Children, November 2026/
-acute_episodes.md`. The draws are in `cohort/acute.py`, the visits and notes in
-`cohort/acute_visits.py`.
+children (a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and
+Henschke 2014): upper respiratory infection, acute otitis media, viral illness, bronchiolitis
+(under 2), acute bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6
+months to 6 years), viral exanthem, impetigo and laceration. Respiratory presentations weigh
+1.18 times as much in winter and 0.77 in summer (Biezen 2015). No illness or review falls on
+a day the nurse immunises the child. The parameters are in
+`synthetichealthdata/data/acute.toml`, with each presentation's wording; the research in
+`research_notes/Children, November 2026/acute_episodes.md`. The draws are in
+`cohort/acute.py`, the visits and notes in `cohort/acute_visits.py`.
 
 Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own
 GP three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of
 kind `progress_note`, titled by the presentation): the child's age, the history, the
 examination with a temperature (an observation `temperature`, none for a laceration or
-impetigo; no infant under 3 months is drawn febrile, as a GP would send one to hospital) and,
-under 5 or where a dose is calculated, a weight (an observation `weight`), the assessment,
-and the plan. The plan may write a short course: the share treated and the dose are from
-BEACH, RCH Melbourne's guidelines and Therapeutic Guidelines as quoted (otitis media 0.75
-amoxicillin 30 mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup
-0.8 prednisolone 1 mg/kg once; and so on). A liquid dose is rounded to half a millilitre,
-moving to the stronger liquid above 10 mL and never above the maximum; from 12 years an
-antibiotic is given as capsules. The course is a `medication` row from the visit to the end
-of its days, `reason_stopped` `course completed`, with its PBS item (none for mupirocin, nor
-for chloramphenicol drops but for an Aboriginal or Torres Strait Islander child: a private
-script). The plan gives a safety net in 0.75 of notes, and asks for a review in a share set
-by presentation (otitis media 0.25 in 2 to 3 days, bronchiolitis 0.3 the next day,
-laceration 0.5 in 5 to 10 days; judgements). The child comes back for 0.8 of reviews: the
-review is a second visit (reason `review`) with the same GP and a note of its own, naming the
-first in its facts (`review_of`), finding the illness settling or not (0.2 not, a
-judgement); one not settling and not yet treated is given the presentation's first medicine.
-A review not attended, or due after `--as-of`, is left open: the first note's
-`review_due` with no review note.
+impetigo; no infant under 3 months is drawn febrile, nor with a history of fever, as a GP
+would send one to hospital) and, under 5 or where a dose is calculated, a weight (an
+observation `weight`), the assessment, and the plan. The plan may write a short course: the
+share treated and the dose are from BEACH, RCH Melbourne's guidelines and Therapeutic
+Guidelines as quoted (otitis media 0.75 amoxicillin 30 mg/kg twice daily for 5 days;
+tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1 mg/kg once; and so on). A
+liquid dose is rounded to half a millilitre, moving to the stronger liquid above 10 mL and
+never above the maximum; from 12 years an oral antibiotic is given as capsules. The course is
+a `medication` row from the visit to the end of its days, `reason_stopped` `course completed`
+(one still running at `--as-of` is left open, with no end and no reason), with its PBS item
+(none for mupirocin, nor for chloramphenicol drops but for an Aboriginal or Torres Strait
+Islander child: a private script). The plan gives a safety net in 0.75 of notes, and asks for
+a review in a share set by presentation (otitis media 0.25 in 2 to 3 days, bronchiolitis 0.3
+the next day, laceration 0.5 in 5 to 10 days; judgements). The child comes back for 0.8 of
+reviews: the review is a second visit (reason `review`) with the same GP and a note of its
+own, naming the first in its facts (`review_of`), finding the illness settling or not (0.2
+not, a judgement); one not settling and not yet treated is given the presentation's first
+medicine, the note giving the weight its dose is calculated from. A review not attended, or
+due after `--as-of`, is left open: the first note's `review_due` with no review note.
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
 note; the rewrite must keep every number, the problem and each medicine. In 300 patients
-(seed 1) 70 of the 71 children have acute notes: 388 first visits, 35 reviews, 9 reviews
-left open, 146 courses; in 5,000, 962 of 992 children, 5,403 first visits, 632 reviews, 179
-left open and 1,917 courses. A visit's rate per child-year meets its target in each age band
-(3.17 against 3.18 at 0 to 4, 3,000 children, seed 21).
+(seed 1) 70 of the 71 children have acute notes: 388 first visits, 35 reviews, 9 reviews left
+open, 147 courses (1 still running); in 5,000, 962 of 992 children, 5,400 first visits, 632
+reviews, 180 left open and 1,921 courses. A visit's rate per child-year meets its target:
+3.17 against 3.18 at 0 to 4 (3,000 children, seed 21).
 
 ## Checked against ReportTriage
 

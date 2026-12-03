@@ -223,6 +223,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         growth,
         practice.gps,
         zone,
+        spec.as_of,
         acute,
         cfg["growth"],
         parameters()["encounters"]["usual_gp"],

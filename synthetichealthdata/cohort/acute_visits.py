@@ -15,7 +15,14 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.acute import MONTH_DAYS, Illness, _count, _years, prescription
+from synthetichealthdata.cohort.acute import (
+    MONTH_DAYS,
+    Illness,
+    _count,
+    _years,
+    histories,
+    prescription,
+)
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
@@ -83,15 +90,16 @@ def acute_visits(
     growth: Growth,
     gps: tuple[Clinician, ...],
     zone: ZoneInfo,
+    as_of: date,
     cfg: dict[str, Any],
     growth_cfg: dict[str, Any],
     usual_gp: float,
     uncoded: float,
 ) -> PatientRecord:
     """The record with a visit and a note for each illness and each review attended, and the
-    courses written at them. `cfg` is the whole of acute.toml; `usual_gp` the share of visits
-    with the child's own GP, `uncoded` the share of medicines left without a drugref code
-    ([encounters] and [coding] in cohort.toml)."""
+    courses written at them; a course still running at `as_of` is left open. `cfg` is the whole
+    of acute.toml; `usual_gp` the share of visits with the child's own GP, `uncoded` the share
+    of medicines left without a drugref code ([encounters] and [coding] in cohort.toml)."""
     person = record.person
     indigenous = person.indigenous_status in ("1", "2", "3")
     others = [g for g in gps if g != record.gp]
@@ -131,7 +139,7 @@ def acute_visits(
         measured = {"temperature": reading} if taken else {}
         if weighed:
             measured["weight"] = kg
-        history = rng.choice(p["history"]).format(days=ill.days_ill)
+        history = rng.choice(histories(p, months)).format(days=_count(ill.days_ill, "day"))
         findings, plan_line = rng.choice(p["findings"]), rng.choice(p["plan"])
         netted = rng.random() < cfg["visits"]["safety_net"]
         course = None
@@ -193,10 +201,14 @@ def acute_visits(
         if later:
             medications.append(later)
             plan.append(f"Not settling: {later.line}.")
+            if _weight_based(later.drug, cfg):  # the dose is the weight's: the note gives it
+                again["weight"] = kg
         elif not ill.settling:
             plan.append("Not settling: supportive care continues.")
             plan.append(p["advice"])
         examination = f"Temperature {reading:.1f} C. " if taken else ""
+        if "weight" in again:
+            examination += f"Weight {kg:g} kg. "
         lines = [f"Review of {p['label'].lower()}, seen {ill.day.day} {ill.day:%B %Y}.",
                  f"Examination: {examination}{p['settled' if ill.settling else 'unsettled']}",
                  "Plan:", *[f" - {x}" for x in plan]]  # fmt: skip
@@ -213,10 +225,16 @@ def acute_visits(
                 "problems": [p["label"]],
                 "settling": ill.settling,
                 "temperature_c": again.get("temperature"),
+                "weight_kg": again.get("weight"),
                 "medications": [later.line] if later else [],
             },
         )
         seen(back, clinician, "review", doc, again)
+    # A course still running at the as-of date is current: its end is not yet in the record.
+    medications = [
+        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
+        for m in medications
+    ]
     return replace(
         record,
         medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),

@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-03: `main` as it will be once pull requests 52 and 53 merge)
+## State (2026-12-03: `main` as it will be once pull request 53 merges)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -62,7 +62,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   format 8: owed. The `finalcheck` skill runs the check.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 372 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 379 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -82,7 +82,8 @@ earlier ones were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    change with age).
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
    were on 2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and
-   attendance shares, the safety net, the age for capsules, the infant fever rule. Each is marked there.
+   attendance shares, the safety net, the age for capsules, the infant fever rule. Each is marked there. The
+   dose questions of #54 are theirs too.
 3. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull
