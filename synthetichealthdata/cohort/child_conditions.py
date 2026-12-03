@@ -5,11 +5,11 @@ Pure functions over child_conditions.toml (`cfg`, the whole file) and a stream. 
 has a course: the day it was diagnosed and, for some, the day it resolved. Its onset follows a
 curve of the cumulative share diagnosed by each age, and its remission a curve of the share in
 remission by the years since diagnosis; `prevalence_at` gives the share with it current at an
-age, which a test holds to the figures the research cites. ADHD, anxiety and depression have
-a `Treatment`: the medicine started at diagnosis, when it stops, and whether the GP reviews
-them. What a course puts in the record (the GP's visits, the medicines, the allergy list) is
-drawn in condition_visits.py. The
-research is in "research_notes/Children, November 2026/childhood_conditions.md".
+age, which a test holds to the figures the research cites. ADHD, anxiety and depression have a
+`Treatment`: the medicine started at diagnosis, when it stops, and whether the GP reviews them.
+What a course puts in the record (the GP's visits, the medicines, the allergy list) is drawn in
+condition_visits.py. The research is in
+"research_notes/Children, November 2026/childhood_conditions.md".
 """
 
 from __future__ import annotations
@@ -190,7 +190,8 @@ def draw_treatment(
 ) -> Treatment | None:
     """The treatment of course `c` for a child born on `birth` in `state`, or None for a
     condition without one (no draw is taken then). Otherwise every draw is taken whether or
-    not a medicine is started, so that one child's draws do not shift another's."""
+    not a medicine is started, so that whether one is started does not shift the draws that
+    follow in this child's stream."""
     name = cfg["conditions"][c.condition].get("treatment")
     if name is None:
         return None

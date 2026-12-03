@@ -4,6 +4,7 @@ the GP's visits, against [treatment] in child_conditions.toml."""
 
 from __future__ import annotations
 
+import math
 import random
 from collections import Counter
 from datetime import date, timedelta
@@ -11,7 +12,14 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.child_conditions import Course, by_age, draw_treatment
+from synthetichealthdata.cohort.child_conditions import (
+    Course,
+    by_age,
+    draw_course,
+    draw_treatment,
+    prevalence_at,
+    sex_factor,
+)
 from synthetichealthdata.cohort.condition_visits import NO_LONGER_TAKEN
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
@@ -83,17 +91,26 @@ def test_a_teenagers_mood_medicine_follows_its_table() -> None:
         assert {d.medicine for d in treated} == set(t["medicines"]["0"])
 
 
-def test_adhd_is_diagnosed_and_treated_at_about_the_cited_rates(children) -> None:  # type: ignore[no-untyped-def]
-    """Boys 10-14: 10% diagnosed, 7.5% on a medicine (PBS dispensing, Wood et al.); wide
-    bounds for a sample of this size."""
+def test_adhd_is_diagnosed_and_treated_at_the_curves_rates(children) -> None:  # type: ignore[no-untyped-def]
+    """Boys 10-14: as many diagnosed as the onset curve gives for their ages, and of those as
+    many on a medicine as the treated share and the stopping allow (Bruno et al.: at least 19%
+    persist), each within four standard deviations of the sample."""
+    c, t = CFG["conditions"]["adhd"], CFG["treatment"]["adhd"]
     boys = [
         r for r in children if r.person.sex == "male" and 10 <= r.person.age_on(SPEC.as_of) < 15
     ]
+    p = [
+        prevalence_at(c, "male", (SPEC.as_of - r.person.born).days / 365.25, sex_factor(c, "male"))
+        for r in boys
+    ]
     diagnosed = [r for r in boys if any(c.concept == "adhd" for c in r.conditions)]
+    assert abs(len(diagnosed) - sum(p)) < 4 * math.sqrt(sum(x * (1 - x) for x in p))
     treated = [r for r in diagnosed
                if any(m.drug_class in ADHD for m in r.taking(SPEC.as_of))]  # fmt: skip
-    assert 0.05 < len(diagnosed) / len(boys) < 0.16
-    assert 0.03 < len(treated) / len(boys) < 0.13
+    n = len(diagnosed)
+    for share, below in ((t["share"], False), (0.19 * t["share"], True)):
+        margin = 4 * math.sqrt(n * share * (1 - share))
+        assert (len(treated) > n * share - margin) if below else (len(treated) < n * share + margin)
 
 
 def test_an_adhd_medicine_starts_at_diagnosis_and_stops_without_a_visit(children) -> None:  # type: ignore[no-untyped-def]
@@ -133,4 +150,18 @@ def test_anxiety_and_depression_are_diagnosed_from_15_with_one_medicine(children
             antidepressants = [m for m in r.taking(day) if m.drug_class == "antidepressant"]
             assert len(antidepressants) <= 1, r.person.id
             assert all("ssri_snri" in m.concepts for m in antidepressants)
-    assert seen["anxiety"] >= 3 and seen["depression"] >= 3
+    assert seen["anxiety"] + seen["depression"] > 0  # their rates: the test below
+
+
+@pytest.mark.parametrize("condition", ["anxiety", "depression"])
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_a_teenagers_mood_condition_follows_its_curve(condition: str, sex: str) -> None:
+    """Over many drawn courses, the share diagnosed by 16 and a half is the curve's, within
+    four standard deviations."""
+    c, birth, n = CFG["conditions"][condition], date(2008, 1, 1), 20_000
+    rng, factor = random.Random(7), sex_factor(c, sex)
+    courses = [draw_course(rng, condition, birth, c, sex, factor) for _ in range(n)]
+    day = birth + timedelta(days=round(16.5 * 365.25))
+    share = sum(1 for x in courses if x and x.onset <= day) / n
+    p = prevalence_at(c, sex, 16.5, factor)
+    assert abs(share - p) < 4 * math.sqrt(p * (1 - p) / n)

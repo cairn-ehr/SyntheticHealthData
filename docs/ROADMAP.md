@@ -56,7 +56,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       cow's milk) and allergic rhinitis, with their courses and remission, medicines by age, adrenaline
       devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
       notes, asthma flares among the acute illnesses; database format 9 (a condition's `resolved`).
-- [x] Every reader of the condition list follows a condition's `resolved` (#58).
+- [x] Every reader of the condition list a child's record reaches follows a condition's `resolved` (#58).
 - [x] Children, pull request 2b, second half, first part (#20): ADHD from 4 (diagnosis = 2021 dispensing
       over 0.75), anxiety and depression from 15 (Young Minds Matter × 0.416 seen by a GP), stimulants
       and SSRIs with their GP visits and notes; stimulants stop at Bruno's persistence.
@@ -70,9 +70,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were
       read from Wikidata, not WHO's API: to be confirmed against WHO's.
 - [ ] **(decision)** ADHD: its three figures cannot all hold (diagnosis = dispensing / 0.75, 0.75 treated,
-      Bruno's stopping leave boys 5.1% and girls 2.0% on a medicine at 12, dispensing 7.5% and 2.8%);
-      medicines started at 4 or 5 (which may be, not read). Judgements in `child_conditions.toml`: the
-      0.75 and 0.4 treated, the GP's share of ADHD scripts, forms and doses, review rates, note wording.
+      Bruno's stopping leave boys 5.0% and girls 2.0% on a medicine at 12, dispensing 7.5% and 2.8%); most
+      medicines started at 4 or 5, against the age gradient of Wood's dispensing (#63; which may be started
+      under 6, not read). Judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the GP's share of
+      ADHD scripts, forms and doses, review rates, note wording.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,

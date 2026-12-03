@@ -154,14 +154,15 @@ label = "Attention deficit hyperactivity disorder"
 # 6A05 Attention deficit hyperactivity disorder, read from Wikidata (property P7807, with
 # P7329 6A05) on 2026-12-04, as eczema's; to be read from WHO's API.
 icd11_entity = "821852937"
-# The research's "diagnosed, treated ADHD record" is the share on a stimulant, read from PBS
-# dispensing in 2021 (Wood et al., Med J Aust 2023): boys 5-9 6%, 10-14 7.5%, girls 2% and
-# 2.8% (section 1). Divided by the 0.75 on a medicine ([treatment.adhd]) it is the share
-# diagnosed: the maintainer's reading of 2026-12-03, who chose to follow what Australian
-# records hold. A diagnosis stays on record, so 15-17 holds 10-14's share. Not met: with the
-# stopping of [treatment.adhd], about 5.1% of boys and 2.0% of girls are on a medicine at 12
-# (dispensing 7.5% and 2.8%), 4.9% and 1.8% at 16 (5.5% and 2.7%). The three figures (the
-# share treated, the 0.75 and the stopping) cannot all be met: the maintainer's decision.
+# The research's "diagnosed, treated ADHD record" is the share on a stimulant, judged from
+# PBS dispensing in 2021 (Wood et al., Med J Aust 2023, by 0-6, 7-12 and 13-18): boys 5-9
+# 6%, 10-14 7.5%, girls 2% and 2.8% (section 1). Divided by the 0.75 on a medicine
+# ([treatment.adhd]) it is the share diagnosed: the maintainer's reading of 2026-12-03, who
+# chose to follow what Australian records hold. A diagnosis stays on record, so 15-17 holds
+# 10-14's share. Not met: with the stopping of [treatment.adhd], about 5.0% of boys and 2.0%
+# of girls are on a medicine at 12 (dispensing 7.5% and 2.8%), 4.9% and 1.9% at 16 (5.5% and
+# 2.7%). The three figures (the share treated, the 0.75 and the stopping) cannot all be met:
+# the maintainer's decision.
 prevalence = { male = [[5, 10, 0.08], [10, 15, 0.10], [15, 18, 0.10]], female = [[5, 10, 0.0267], [10, 15, 0.0373], [15, 18, 0.0373]] }
 # None diagnosed before 4, most boys at 5-9, girls later: a judgement (section 1, "Age at
 # ADHD diagnosis", not found). Derived to meet `prevalence`. No remission in childhood, a
@@ -170,13 +171,15 @@ onset = { male = [[4, 0.0], [6, 0.074], [10, 0.10]], female = [[4, 0.0], [6, 0.0
 treatment = "adhd"
 
 # Anxiety and depression are diagnosed from 15 (the maintainer's choice of 2026-12-03, the
-# research's band). Young Minds Matter 2013-14 found anxiety disorders in boys 6% and girls 8%
-# at 15-17, major depressive disorder in boys 5% and girls 8% (section 1), by a diagnostic
-# interview; 41.6% of 12-17-year-olds with a disorder saw a GP for it (YMM Table 7-12,
-# section 5). The share with a diagnosis on record is the survey's times 0.416: the
-# maintainer's choice of 2026-12-03. The concept keys and ICD-11 entities are the adults'
-# (cohort.toml, read from WHO's API). No remission is recorded before 18, a judgement; the two
-# are drawn apart, so a teenager has both only by chance.
+# research's band). Young Minds Matter 2013-14 found at 12-17, by a diagnostic interview,
+# anxiety disorders in boys 6.3% and girls 7.7%, major depressive disorder in boys 4.3% and
+# girls 5.8%; the research suggests for 15-17 anxiety 6% and 8%, depression 5% and 8% (the
+# parent report rises with age; section 1); 41.6% of 12-17-year-olds with a disorder saw a
+# GP for it (YMM Table 7-12, section 5). The share with a diagnosis on record is the
+# research's 15-17 figure times 0.416: the maintainer's choice of 2026-12-03. The concept
+# keys and ICD-11 entities are the adults' (cohort.toml, read from WHO's API). No remission
+# is recorded before 18, a judgement; the two are drawn apart, so a teenager has both only
+# by chance.
 [conditions.anxiety]
 label = "Anxiety"
 icd11_entity = "1336943699"  # 6B00-6B0Z Anxiety or fear-related disorders

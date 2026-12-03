@@ -1167,24 +1167,22 @@ still **illustrative**.
 ## Children
 
 A child is a patient under 18 on `--as-of`. Children are drawn on a path of their own
-(`cohort/children.py`), beside the adults', so that no adult is redrawn or altered by
-them: with `--child-share 0` a cohort is its adults alone, and a test pins their digest
-(`tests/test_children.py`).
-The work comes in four pull requests, the second in two parts
-(`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a
-household, growth, immunisations since birth, the practice nurse's visits, and the GP's
-visits for acute illness with their notes and short courses (pull request 2a), and for
-asthma, eczema, food allergy and allergic rhinitis with their medicines and allergy list
-(pull request 2b, its first half), and for ADHD and a teenager's anxiety and depression (its
-second half, in part), and nothing else yet (see What it does not do yet). The
-parameters are in `synthetichealthdata/data/children.toml`, `immunisation.toml`, `acute.toml`
-and `child_conditions.toml`, each value with its
-source or marked a judgement or a knob; the research, with how each figure was read, is in
-`research_notes/Children, November 2026/`. The maintainer confirmed the judgements of this
-section as they stand on 2026-12-02: nurses per GP, the share of girls, how often a child
-is measured, `parent_tries`, the spread of school doses and the summer holidays they avoid,
-the blend of the two growth charts, the ceiling of the weight z-score, and the hexavalent
-dose that stays outstanding.
+(`cohort/children.py`), beside the adults', so that no adult is redrawn or altered by them:
+with `--child-share 0` a cohort is its adults alone, and a test pins their digest
+(`tests/test_children.py`). The work comes in four pull requests, the second in two parts
+(`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a household,
+growth, immunisations since birth, the practice nurse's visits, and the GP's visits for
+acute illness with their notes and short courses (pull request 2a), and for asthma, eczema,
+food allergy and allergic rhinitis with their medicines and allergy list (pull request 2b,
+its first half), and for ADHD and a teenager's anxiety and depression (its second half, in
+part), and nothing else yet (see What it does not do yet). The parameters are in
+`synthetichealthdata/data/children.toml`, `immunisation.toml`, `acute.toml` and
+`child_conditions.toml`, each value with its source or marked a judgement or a knob; the
+research, with how each figure was read, is in `research_notes/Children, November 2026/`.
+The maintainer confirmed the judgements of this section as they stand on 2026-12-02: nurses
+per GP, the share of girls, how often a child is measured, `parent_tries`, the spread of
+school doses and the summer holidays they avoid, the blend of the two growth charts, the
+ceiling of the weight z-score, and the hexavalent dose that stays outstanding.
 
 **Who is a child, and how many.** Each patient number is a child or an adult by a draw of
 its own (`spec.is_child`), so a larger cohort keeps the children it had. The share is
@@ -1509,16 +1507,18 @@ it when the allergy resolves; a child with no entry has `allergy_status` `none_k
 asthma is current a child has flares at 0.5 a year among the acute illnesses (presentation
 `asthma_flare`: prednisolone 1 mg/kg for 3 days for half, a review in about a week for half).
 
-**ADHD, anxiety and depression (pull request 2b, its second half).** ADHD is diagnosed from
-4 years, boys 10% and girls 3.7% by 10 to 14, held to 17. These are the shares on a stimulant
-in PBS dispensing of 2021 (Wood et al., *Med J Aust* 2023; boys 7.5%, girls 2.8% at 10 to 14),
-divided by the 0.75 of diagnosed children judged to take a medicine: the maintainer chose on
-2026-12-03 to follow what Australian records hold. Anxiety and depression are diagnosed from
-15 only (the maintainer's choice): Young Minds Matter's 15 to 17 figures (anxiety boys 6%,
-girls 8%; depression boys 5%, girls 8%) times the 41.6% of adolescents with a disorder who
-saw a GP for it, so about 2.5% and 3.3% have each on record. The two are drawn apart, and
-none remits before 18 (a judgement). Their concept keys and ICD-11 entities are the adults'
-(`depression`, `anxiety`); ADHD's (6A05, 821852937) was read from Wikidata.
+**ADHD, anxiety and depression (pull request 2b, its second half).** ADHD is diagnosed from 4 years,
+boys 10% and girls 3.7% by 10 to 14, held to 17. These are the research's judgement of the shares on
+a stimulant from PBS dispensing of 2021 (Wood et al., *Med J Aust* 2023, whose bands are 0 to 6, 7
+to 12 and 13 to 18): boys 7.5%, girls 2.8% at 10 to 14, divided by the 0.75 of diagnosed children
+judged to take a medicine: the maintainer chose on 2026-12-03 to follow what Australian records
+hold. Anxiety and depression are diagnosed from 15 only (the maintainer's choice): the research's 15
+to 17 figures (anxiety boys 6%, girls 8%; depression boys 5%, girls 8%), from Young Minds Matter's
+12 to 17 (anxiety 6.3% and 7.7%, major depressive disorder 4.3% and 5.8%; for girls' depression the
+parent report rises with age), times the 41.6% of adolescents with a disorder who saw a GP for it,
+so about 2.5% of boys and 3.3% of girls have anxiety on record, and 2.1% and 3.3% depression. The
+two are drawn apart, and none remits before 18 (a judgement). Their concept keys and ICD-11 entities
+are the adults' (`depression`, `anxiety`); ADHD's (6A05, 821852937) was read from Wikidata.
 
 At diagnosis 0.75 of children with ADHD start a medicine: methylphenidate, lisdexamfetamine,
 dexamfetamine or atomoxetine in the shares of 2021's dispensing, by age at starting (7 to 12, 13 to
@@ -1526,7 +1526,7 @@ dexamfetamine or atomoxetine in the shares of 2021's dispensing, by age at start
 Queensland) and reviews the ADHD every 6 months while doing so. Medicines stop at Bruno et al.'s
 persistence (64%, 69% and 19% still taking them 5 years after starting at 0 to 5, 6 to 12 and 13 to
 17), on the day drawn, with no visit and `reason_stopped` `no longer taken`. GP reviews end then
-too. So about 5.1% of boys and 2.0% of girls are on a medicine at 12, below dispensing: the three
+too. So about 5.0% of boys and 2.0% of girls are on a medicine at 12, below dispensing: the three
 figures cannot all hold, a decision owed. Of teenagers with anxiety or depression, 0.4 start
 fluoxetine, sertraline or escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both
 conditions, with the adults' concept `ssri_snri`. The GP prepares a mental health treatment plan
@@ -1685,8 +1685,8 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Children (issue 20) have a household, growth, immunisations, acute illnesses and four
-  conditions** (see Children). Still to come, one pull request each (the design in
+- **Children (issue 20) have a household, growth, immunisations, acute illnesses and
+  long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
   - of the childhood conditions, asthma, eczema, food allergy, allergic rhinitis, ADHD and a
     teenager's anxiety and depression are drawn (pull request 2b); type 1 diabetes, severe
@@ -1701,10 +1701,14 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
     allergies are reviewed each on its own, and asthma flares add to a child's acute illnesses
     rather than replacing some;
   - **decision owed:** ADHD's three figures cannot all hold: the share diagnosed (dispensing
-    over 0.75), the 0.75 on a medicine and Bruno's stopping leave boys 5.1% and girls 2.0% on
-    a medicine at 12, against dispensing's 7.5% and 2.8%. Which to give up is the
+    over 0.75), the 0.75 on a medicine and Bruno's stopping leave boys 5.0% and girls 2.0%
+    on a medicine at 12, against dispensing's 7.5% and 2.8%. Which to give up is the
     maintainer's. A child diagnosed at 4 or 5 starts the medicine at once, lisdexamfetamine
-    among them; which medicines may be started under 6 was not read;
+    among them; which medicines may be started under 6 was not read. The onset curve, fitted
+    to the research's 6% of boys at 5 to 9, puts most diagnoses, and so most starts, at 4
+    and 5: on a medicine per 1000 at 0 to 6, boys 11.9 and girls 7.5 against dispensing's
+    7.3 and 2.15, at 7 to 12, 49 and 17.8 against 72.6 and 25.9 (seed 3, 6,000 children;
+    #63);
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
