@@ -89,7 +89,7 @@ Nothing below is blocked on code. The judgements of items 2 and 3 wait on the ma
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **The last part of children's pull request 2b** (ROADMAP, "Children"; the maintainer split the second
-   half in two on 2026-12-03, and ADHD, anxiety and depression are this session's pull request): type 1
+   half in two on 2026-12-03; ADHD, anxiety and depression are pull request 61, after 60, issue 57): type 1
    diabetes, severe asthma (treatment level 3 and above, not drawn yet) and the influenza doses of
    medically at-risk children in `immunisation.py`, which must then take the child's conditions (draw the
    courses before the immunisations: they have their own stream). The research is in
