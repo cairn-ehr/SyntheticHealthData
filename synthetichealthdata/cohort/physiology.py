@@ -263,7 +263,7 @@ def measure(
         if key not in values:
             continue  # an analyte added after this baseline was drawn
         if key == "egfr" and reported_age < EGFR_FROM_AGE:
-            continue  # by the date of birth the laboratory was given
+            continue  # by the recorded date of birth, as the eGFR itself (#45)
         a = ANALYTES[key]
         if key == "ldl":
             if round(values["triglycerides"], 1) > LDL_MAX_TRIGLYCERIDES[equation]:
