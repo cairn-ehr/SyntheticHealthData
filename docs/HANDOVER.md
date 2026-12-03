@@ -68,8 +68,9 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   **must merge before pull request 56**. PR 120 also reads a condition's `resolved`: a resolved condition is
   current only before that day. Its database tests pass and its survey reads all 999 messages, none
   rejected, on a format 9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md),
-  "Checked against ReportTriage"). Its worker was not run against format 8 or 9: owed. The `finalcheck`
-  skill runs the check.
+  "Checked against ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages
+  34,445 reports to the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the
+  check. Found there: adults whose history began before 18 are monitored as minors and sent an eGFR (#57).
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
 - **Gates:** 406 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where

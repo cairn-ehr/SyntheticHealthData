@@ -1643,7 +1643,12 @@ condition's `resolved` (a resolved condition is current only before that day; a 
 dependency of this one): `tests/test_cohort_database.py` passed its 8 tests on a cohort in
 each of the strict profile, the compatible profile and `--identity-noise 1`, and the survey
 read all 999 messages of each, none rejected: a child's conditions reach no message. Its
-worker was not run: owed.
+worker, run against a scratch store on 3,000 patients (seed 3) in format 8 and in format 9,
+stored and triaged 34,445 reports, IMMEDIATE 129 and SOON 372 in both, as in format 7 on that
+seed, and a second run stored nothing (its pull request 121). It found that patients of 15
+have results: adults aged 18 to 20 on `--as-of`, whose history began before 18, are
+monitored as adults and sent an eGFR, which Australian laboratories do not report for
+children (issue 57).
 
 ## What it does not do yet
 
