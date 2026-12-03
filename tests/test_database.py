@@ -352,7 +352,7 @@ def test_same_seed_same_digest(fixture, request, tmp_path: Path) -> None:  # typ
 def test_format_7_holds_children_their_nurse_and_their_immunisations(written_mixed) -> None:  # type: ignore[no-untyped-def]
     out, records = written_mixed
     db = _open(out)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == 7
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT
     given = sum(len(r.immunisations) for r in records)
     assert db.execute("SELECT count(*) FROM immunisation").fetchone()[0] == given > 0
     child_id = next(r.person.id for r in records if len(r.immunisations) > 1)
@@ -461,3 +461,21 @@ def test_every_table_but_the_manifest_is_in_the_digest(written_mixed) -> None:  
         "SELECT name FROM sqlite_master WHERE type = 'table'"
     )}  # fmt: skip
     assert set(KEYS) == tables - {"manifest"}
+
+
+def test_format_8_holds_a_child_s_acute_visits_courses_and_temperatures(written_mixed) -> None:  # type: ignore[no-untyped-def]
+    out, records = written_mixed
+    db = _open(out)
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 8
+    temperatures = sum(1 for r in records for o in r.observations if o.kind == "temperature")
+    query = "SELECT count(*) FROM observation WHERE kind = 'temperature' AND unit = 'Cel'"
+    assert db.execute(query).fetchone()[0] == temperatures > 0
+    as_of = CohortSpec().as_of
+    query = (
+        "SELECT count(*) FROM medication m JOIN patient p ON p.id = m.patient_id "
+        "WHERE m.reason_stopped = 'course completed' AND p.birth_date > ?"
+    )
+    child = as_of.replace(year=as_of.year - 18).isoformat()
+    assert db.execute(query, (child,)).fetchone()[0] > 0
+    reasons = {row[0] for row in db.execute("SELECT DISTINCT reason FROM encounter")}
+    assert {"acute illness", "review", "immunisation"} <= reasons

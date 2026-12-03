@@ -1,0 +1,211 @@
+"""A child's acute illnesses: how many a child brings to the GP, which, and the doses written.
+
+Pure functions over acute.toml (`cfg`, the whole file) and a stream. `draw_illnesses` decides
+each illness and its course; `prescription` writes a medicine for the child's weight. The visits
+and notes are drawn from them in acute_visits.py. The research is in
+"research_notes/Children, November 2026/acute_episodes.md".
+"""
+
+from __future__ import annotations
+
+import math
+import random
+from collections.abc import Collection
+from dataclasses import dataclass
+from datetime import date, timedelta
+from typing import Any
+
+from synthetichealthdata.cohort.spec import weighted
+from synthetichealthdata.cohort.visits import _poisson
+from synthetichealthdata.cohort.workdays import working_day
+
+BANDS = (("0-4", 0), ("5-9", 5), ("10-14", 10), ("15-17", 15))
+"""The age bands of acute.toml, by the first year of each."""
+MONTH_DAYS = 30.4375
+TIMES = {1: "once daily", 2: "twice daily", 3: "three times daily"}
+
+
+@dataclass(frozen=True)
+class Illness:
+    """One acute illness, as first seen by the GP, and how it went on."""
+
+    day: date
+    presentation: str
+    """A key of [presentations] in acute.toml."""
+    days_ill: int
+    """Days ill before the first visit; the history states it where its wording has `{days}`."""
+    febrile: bool
+    treatment: str | None
+    """The medicine chosen, a key of the presentation's treatments; None for none. A medicine
+    not given at the child's weight is chosen but not written (acute_visits.py)."""
+    review: date | None
+    """The day of the review the first note asks for, or None."""
+    reviewed: bool
+    """Whether the child came back for it: a review not attended is left open."""
+    settling: bool
+    """At the review: whether the illness is settling."""
+
+
+def band_of(years: int) -> str:
+    return next(band for band, low in reversed(BANDS) if years >= low)
+
+
+def first_visits_per_year(band: str, sex: str | None, cfg: dict[str, Any]) -> float:
+    """First visits for an acute illness a child of the band makes in a year: the band's acute
+    visits, less the reviews that the band's mix of presentations brings ([visits] in
+    acute.toml). A girl of 15 to 17 comes `girls_15_17` times as often as a boy, keeping the
+    band's rate between them; sex None gives the band's rate."""
+    v, presentations = cfg["visits"], cfg["presentations"]
+    weights = {k: p["weights"].get(band, 0.0) for k, p in presentations.items()}
+    reviews = sum(w * presentations[k]["review"] for k, w in weights.items())
+    reviews /= sum(weights.values())
+    rate: float = v["per_year"][band] * v["acute_share"] / (1 + reviews * v["review_attended"])
+    if band == "15-17" and sex is not None:
+        g = float(v["girls_15_17"])
+        rate *= 2 * (g if sex == "female" else 1) / (1 + g)
+    return rate
+
+
+def _years(birth: date, day: date) -> int:
+    return day.year - birth.year - ((day.month, day.day) < (birth.month, birth.day))
+
+
+def _season(day: date) -> str | None:
+    """Southern hemisphere: winter June to August, summer December to February."""
+    return {6: "winter", 7: "winter", 8: "winter", 12: "summer", 1: "summer", 2: "summer"}.get(
+        day.month
+    )
+
+
+def histories(p: dict[str, Any], months: float) -> list[str]:
+    """The histories a presentation's note may give a child of `months`: none that states a
+    fever under 3 months, as a GP sends a febrile infant to hospital ([visits] in acute.toml)."""
+    return [h for h in p["history"] if months >= 3 or "fever" not in h]
+
+
+def _illness(
+    rng: random.Random,
+    birth: date,
+    day: date,
+    end: date,
+    busy: Collection[date],
+    cfg: dict[str, Any],
+) -> Illness:
+    v = cfg["visits"]
+    months = (day - birth).days / MONTH_DAYS
+    band, season = band_of(_years(birth, day)), _season(day)
+    options: dict[str, float] = {}
+    for key, p in cfg["presentations"].items():
+        low, high = p.get("months", [0, 216])
+        weight = float(p["weights"].get(band, 0.0))
+        if low <= months < high and weight > 0 and histories(p, months):
+            options[key] = weight * (v["season"][season] if season and p.get("respiratory") else 1)
+    key = weighted(rng, options)
+    p = cfg["presentations"][key]
+    # Every draw is taken whatever the earlier ones gave.
+    days_ill = rng.randint(*v["days_ill"])
+    # An infant under 3 months with a fever is sent to hospital, not treated at the practice
+    # (acute.toml, [visits]); those referrals are left for the emergency department's letters.
+    febrile = rng.random() < p["febrile"] and months >= 3
+    u, treatment, total = rng.random(), None, 0.0
+    for name, t in p.get("treatments", {}).items():
+        total += t["share"]
+        if treatment is None and u < total:
+            treatment = name
+    planned, after = rng.random() < p["review"], rng.randint(*p["review_days"])
+    attended, settling = rng.random() < v["review_attended"], rng.random() >= v["not_settling"]
+    review = working_day(day + timedelta(days=after)) if planned else None
+    while review is not None and review in busy:
+        review = working_day(review + timedelta(days=1))
+    return Illness(
+        day=day,
+        presentation=key,
+        days_ill=days_ill,
+        febrile=febrile,
+        treatment=treatment,
+        review=review,
+        reviewed=review is not None and review < end and attended,
+        settling=settling,
+    )
+
+
+def draw_illnesses(
+    rng: random.Random,
+    birth: date,
+    sex: str,
+    start: date,
+    end: date,
+    busy: Collection[date],
+    cfg: dict[str, Any],
+) -> list[Illness]:
+    """The acute illnesses a child brings to the GP from `start` to before `end`, oldest first:
+    a Poisson count in each 30 days at the rate of the child's age then, each on a working day
+    that is not one of `busy` (the days the nurse immunises: a sick child is not vaccinated),
+    and so is its review."""
+    out: list[Illness] = []
+    block = start
+    while block < end:
+        length = min(30, (end - block).days)
+        rate = first_visits_per_year(band_of(_years(birth, block)), sex, cfg)
+        for _ in range(_poisson(rng, rate * length / 365.25)):
+            day = working_day(block + timedelta(days=rng.randrange(length)))
+            while day in busy:
+                day = working_day(day + timedelta(days=1))
+            if day < end:
+                out.append(_illness(rng, birth, day, end, busy, cfg))
+        block += timedelta(days=length)
+    return sorted(out, key=lambda i: i.day)
+
+
+def _count(n: int, unit: str) -> str:
+    return f"{n} {unit}" + ("" if n == 1 else "s")
+
+
+def prescription(
+    drug: str,
+    regimen: dict[str, Any],
+    kg: float,
+    years: int,
+    indigenous: bool,
+    cfg: dict[str, Any],
+) -> tuple[str, str, str, str | None] | None:
+    """(form, strength, directions, PBS item) of `drug` for a child of `kg` and `years`, by the
+    presentation's `regimen` and [medicines] in acute.toml; None where the medicine is not
+    given at this weight. The PBS item is None for a private script."""
+    med = cfg["medicines"][drug]
+    days = regimen["days"]
+    pbs = None if med.get("pbs_indigenous_only") and not indigenous else med.get("pbs")
+    if "by_weight" in med:
+        mg = next((mg for low, mg in reversed(med["by_weight"]) if kg >= low), None)
+        if mg is None:
+            return None
+        tablets = _count(mg // med["unit_mg"], "tablet")
+        directions = (
+            f"{tablets} ({mg} mg) on the tongue every 8 hours if vomiting, up to {days} days"
+        )
+        return med["form"], med["strength"], directions, pbs
+    if "directions" in med:
+        return med["form"], med["strength"], med["directions"], pbs
+    most = regimen["max_mg"]
+    mg = min(regimen["mg_per_kg"] * kg, most)
+    once = regimen["times"] == 1 and days == 1
+    how = "once" if once else f"{TIMES[regimen['times']]} for {days} days"
+    if years >= cfg["visits"]["capsules_from_years"] and "capsule" in med:
+        unit, item = med["capsule"]
+        n = max(1, min(round(mg / unit), most // unit))
+        return (
+            f"Capsule {unit} mg",
+            f"{unit} mg",
+            f"{_count(n, 'capsule')} ({n * unit} mg) {how}",
+            item,
+        )
+    for liquid in med["liquids"]:
+        per_ml = liquid["per_5_ml"] / 5
+        # To the nearest half millilitre, never above the maximum.
+        ml = max(0.5, round(mg / per_ml * 2) / 2)
+        if ml * per_ml > most:
+            ml = math.floor(most / per_ml * 2) / 2
+        if ml <= 10:
+            break
+    directions = f"{ml:g} mL ({ml * per_ml:g} mg) {how}"
+    return liquid["form"], liquid["strength"], directions, liquid["pbs"]

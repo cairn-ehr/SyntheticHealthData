@@ -78,7 +78,9 @@ What is modelled:
   birth under the National Immunisation Program schedule of the day. A child given doses at
   the practice during the history (about a third, nearly all under 5) has the practice
   nurse's visits and notes, with growth along the WHO and CDC charts measured at them.
-  Conditions, acute visits, results and letters for children are still to come.
+  Children bring acute illnesses to the GP at the rate of their age, each with a note, a
+  short course where one is given, and a review the note may ask for. Conditions, results
+  and letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins

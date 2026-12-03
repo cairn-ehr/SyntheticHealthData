@@ -233,25 +233,25 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `7`. Format 7 added children: the `immunisation` table and
-  `immunisation_history` view, a patient's `immunisation_status` and the relation `child`, a clinician's
-  `role` (a practice nurse has no provider number), the observation kinds `height` and
-  `head_circumference`, the encounter reason `immunisation`, and the manifest's `children` and
-  `immunisations`. Format 6 added a document's
-  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their
-  counts in the manifest's `registrations`), and allowed an empty `given` for a person with
-  one name. Format 5 added a patient's
-  `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its kind
-  `unidentified`, and the observation kinds of a hospital's results. Format 2 added the manifest's
-  `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
-  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation`
-  table, a patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`,
-  a medicine's `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation`
-  tables, a patient's `heart_failure_type`, a patient's
-  `person_id`, `middle`, `birth_precision`, `relative_of` and `relation`, a collection's
-  `registration_n`, and the
-  manifest's `hl7_profile`, `practices`, `gps`, `deceased`, `registrations`, `relatives` and `encounters`. A table or column
-  is added by raising it;
+- `PRAGMA user_version` is the database format, now `8`. Format 8 added a child's GP visits for acute
+  illness (the encounter reasons `acute illness` and `review`), their notes, short courses of
+  medicine (`reason_stopped` `course completed`) and the observation kind `temperature`. Format 7
+  added children: the `immunisation` table and `immunisation_history` view, a patient's
+  `immunisation_status` and the relation `child`, a clinician's `role` (a practice nurse has no
+  provider number), the observation kinds `height` and `head_circumference`, the encounter reason
+  `immunisation`, and the manifest's `children` and `immunisations`. Format 6 added a document's
+  `registration_n`, the registration kinds `imaging`, `clinic` and `hospital` (and their counts in
+  the manifest's `registrations`), and allowed an empty `given` for a person with one name. Format 5
+  added a patient's `gender`, `preferred_name` and `next_of_kin`, a registration's `valid_to` and its
+  kind `unidentified`, and the observation kinds of a hospital's results. Format 2 added the
+  manifest's `imaging_findings` and the `imaging_finding` view; format 3 added the `letter_message`
+  table; format 4 added a medicine's `form`, `strength` and `directions`, the `organisation` table, a
+  patient's `indigenous_status`, `concession_card`, `death_date` and `allergy_status`, a medicine's
+  `reason_stopped`, the `allergy`, `registration`, `encounter` and `observation` tables, a patient's
+  `heart_failure_type`, a patient's `person_id`, `middle`, `birth_precision`, `relative_of` and
+  `relation`, a collection's `registration_n`, and the manifest's `hl7_profile`, `practices`, `gps`,
+  `deceased`, `registrations`, `relatives` and `encounters`. A table or column is added by raising
+  it;
 - the one-row `manifest` table has `CHECK (provenance = 'synthetic')`.
 
 All tables are `STRICT`. Dates and date-times are ISO 8601 text; date-times carry their UTC
@@ -275,8 +275,8 @@ codes only. There are no priority bands.
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
-| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`), `document_id` (the note written at it) |
-| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height` and `head_circumference`, and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
+| `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height`, `head_circumference` and `temperature` (unit `Cel`), and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice). The file refuses a dose listed twice (`vaccine`, `dose` and `point` are unique within a patient), a `dose` below 1, a `batch` without its nurse and visit or for a dose given elsewhere, and a `site` without a `batch` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
@@ -1166,9 +1166,10 @@ A child is a patient under 18 on `--as-of`. Children are drawn on a path of thei
 (`cohort/children.py`), beside the adults', so that no adult is redrawn or altered by
 them: with `--child-share 0` a cohort is its adults alone, and a test pins their digest
 (`tests/test_children.py`).
-This is the first of four pull requests
+The work comes in four pull requests, the second in two parts
 (`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a
-household, growth, immunisations since birth and the practice nurse's visits, and nothing
+household, growth, immunisations since birth, the practice nurse's visits, and the GP's
+visits for acute illness with their notes and short courses (pull request 2a), and nothing
 else yet (see What it does not do yet). The parameters are in
 `synthetichealthdata/data/children.toml` and `immunisation.toml`, each value with its
 source or marked a judgement or a knob; the research, with how each figure was read, is in
@@ -1396,12 +1397,59 @@ reason `immunisation`), between 9 am and 4.45 pm, and one note (`document` of ki
 
 The facts sidecar states each of these but the observation line as data. `--narrate` may
 reword a note, as a practice nurse; the rewrite must keep each dose's brand, dose number,
-batch and site together, every centile and every vaccine named as outstanding (see
-"Optional rewriting by a local model"). A child has no other visit. In
-300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
-992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to
-9 (108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their
-remaining doses are school doses, given at school.
+batch and site together, every centile and every vaccine named as outstanding (see "Optional
+rewriting by a local model"). A child's other visits are the GP's, for acute illness (below).
+In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
+992 children, 1,112 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
+(108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their remaining
+doses are school doses, given at school.
+
+**Acute illness (pull request 2a).** A child brings acute illnesses to the GP at the rate of
+their age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9,
+2.8 at 10 to 14, 3.5 at 15 to 17), of which a judged 0.60 are for an acute illness, a first
+visit or its review; a girl of 15 to 17 comes 1.3 times as often as a boy (a judgement). The
+presentations are twelve, weighted by age band on BEACH's rates per 100 encounters with
+children (a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and
+Henschke 2014): upper respiratory infection, acute otitis media, viral illness, bronchiolitis
+(under 2), acute bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6
+months to 6 years), viral exanthem, impetigo and laceration. Respiratory presentations weigh
+1.18 times as much in winter and 0.77 in summer (Biezen 2015). No illness or review falls on
+a day the nurse immunises the child. The parameters are in
+`synthetichealthdata/data/acute.toml`, with each presentation's wording; the research in
+`research_notes/Children, November 2026/acute_episodes.md`. The draws are in
+`cohort/acute.py`, the visits and notes in `cohort/acute_visits.py`.
+
+Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own
+GP three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of
+kind `progress_note`, titled by the presentation): the child's age, the history, the
+examination with a temperature (an observation `temperature`, none for a laceration or
+impetigo; no infant under 3 months is drawn febrile, nor with a history of fever, as a GP
+would send one to hospital) and, under 5 or where a dose is calculated, a weight (an
+observation `weight`), the assessment, and the plan. The plan may write a short course: the
+share treated and the dose are from BEACH, RCH Melbourne's guidelines and Therapeutic
+Guidelines as quoted (otitis media 0.75 amoxicillin 30 mg/kg twice daily for 5 days;
+tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1 mg/kg once; and so on). A
+liquid dose is rounded to half a millilitre, moving to the stronger liquid above 10 mL and
+never above the maximum; from 12 years an oral antibiotic is given as capsules. The course is
+a `medication` row from the visit to the end of its days, `reason_stopped` `course completed`
+(one still running at `--as-of` is left open, with no end and no reason), with its PBS item
+(none for mupirocin, nor for chloramphenicol drops but for an Aboriginal or Torres Strait
+Islander child: a private script). The plan gives a safety net in 0.75 of notes, and asks for
+a review in a share set by presentation (otitis media 0.25 in 2 to 3 days, bronchiolitis 0.3
+the next day, laceration 0.5 in 5 to 10 days; judgements). The child comes back for 0.8 of
+reviews: the review is a second visit (reason `review`) with the same GP and a note of its
+own, naming the first in its facts (`review_of`), finding the illness settling or not (0.2
+not, a judgement); one not settling and not yet treated is given the presentation's first
+medicine, the note giving the weight its dose is calculated from. A review not attended, or
+due after `--as-of`, is left open: the first note's `review_due` with no review note.
+
+The facts sidecar states the presentation, the problem, the temperature, the weight, each
+course as the note words it, the safety net and the review's date. `--narrate` may reword a
+note; the rewrite must keep every number, the problem and each medicine. In 300 patients
+(seed 1) 70 of the 71 children have acute notes: 388 first visits, 35 reviews, 9 reviews left
+open, 147 courses (1 still running); in 5,000, 962 of 992 children, 5,400 first visits, 632
+reviews, 180 left open and 1,921 courses. A visit's rate per child-year meets its target:
+3.17 against 3.18 at 0 to 4 (3,000 children, seed 21).
 
 ## Checked against ReportTriage
 
@@ -1517,19 +1565,37 @@ first passed its 7 tests. All 999 messages were read, none rejected, giving 3,19
 the survey sees 229 patients, and 277 with noise. Nothing else was compared with the run
 of 2026-12-01.
 
+**On 2026-12-03, with children's acute illnesses** (database format 8; 300 patients, seed
+1), from a branch of ReportTriage's `main` (commit 7c85046) that adds 8 to its
+`DATABASE_FORMATS` (its pull request 119, a merge-order dependency of this one):
+`tests/test_cohort_database.py` passed its 7 tests on a cohort in the strict profile, one in
+the compatible profile and one with `--identity-noise 1`, and the survey read all 999
+messages of each, none rejected. A child's acute visits reach no message (no test is ordered
+yet), so the feed holds as many messages as on 2026-12-02. ReportTriage's worker was not run:
+owed.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
-- **Children (issue 20) have only a household, growth and immunisations** (see Children).
-  Still to come, one pull request each (the design in `docs/superpowers/specs/`):
-  - no acute visits, conditions, medicines, allergies (`allergy_status` is `not_asked`),
-    results or letters until pull requests 2 to 4: acute episodes and the childhood
-    conditions; paediatric reports with their reference intervals; paediatricians' letters
-    and emergency department discharge summaries. A child's only visits are the nurse's.
-    ReportTriage's rules for a child's creatinine, haemoglobin and HbA1c are still reached
-    by no cohort;
-  - no medically at-risk doses: no child has a condition until pull request 2.
+- **Children (issue 20) have a household, growth, immunisations and acute illnesses** (see
+  Children). Still to come, one pull request each (the design in `docs/superpowers/specs/`):
+  - no conditions, long-term medicines or allergies (`allergy_status` is `not_asked`), and so
+    no asthma flare and no medically at-risk dose, until pull request 2b, the childhood
+    conditions;
+  - no results or letters until pull requests 3 and 4: paediatric reports with their
+    reference intervals, and with them the presentations that need a test or imaging
+    (urinary tract infection, pneumonia, sprains); paediatricians' letters and emergency
+    department discharge summaries, and with them the referrals a GP makes. ReportTriage's
+    rules for a child's creatinine, haemoglobin and HbA1c are still reached by no cohort;
+  - a child sees the GP only for an acute illness: no check-ups, contraception, mental
+    health or administrative visits;
+  - as built for acute illness: no otitis externa (its drops were not researched); no
+    delayed script; no Aboriginal and Torres Strait Islander otitis media regimen
+    (amoxicillin 50 mg/kg a day for 7 days, Leach 2021); no ondansetron under 15 kg; the
+    season moves the mix of presentations, not their rate; a review is always with the GP of
+    the first visit, and one not settling is not reviewed again; no prescription is checked
+    against an allergy, as a child has none yet.
 
   And as built, by decision:
   - no child dies, and no child is linked to a parent who died during the history:
@@ -1548,7 +1614,7 @@ of 2026-12-01.
   - a patient is a child or an adult for the whole history, by their age on `--as-of`: one
     of 18 is drawn as an adult even for the years before their 18th birthday, and one of
     17 as a child;
-  - children aged about 10 to 17 have few or no notes: within a three-year history their
+  - children aged about 10 to 17 have few or no nurse's notes: within a three-year history their
     remaining doses are school doses;
   - the schedule before 2008 is that of 2008, and influenza seasons before 2019 are not
     drawn (the brands of the earlier state programs were not found);

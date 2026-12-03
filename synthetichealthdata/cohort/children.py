@@ -11,6 +11,8 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
+from synthetichealthdata.cohort.acute import draw_illnesses
+from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
@@ -163,8 +165,8 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
 
 def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     """The record of child `index`: who they are, their household and their usual GP, their
-    growth, their immunisations since birth, and the nurse's visits at which the practice gave
-    them during the history."""
+    growth, their immunisations since birth, the nurse's visits at which the practice gave
+    them during the history, and the GP's visits for their acute illnesses."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -192,14 +194,38 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         immunisations=immunisations,
         immunisation_status=status,
     )
-    return immunisation_visits(
+    zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
+    record = immunisation_visits(
         stream(spec.seed, "child", index, "visits"),
         record,
         growth,
         practice.nurses,
-        ZoneInfo(ZONES.get(person.state, "Australia/Sydney")),
+        zone,
         history_start,
         spec.as_of,
         cfg,
         rows,
+    )
+    acute = childdata.acute()
+    illnesses = draw_illnesses(
+        stream(spec.seed, "child", index, "illnesses"),
+        person.birth_date,
+        person.sex,
+        history_start,
+        spec.as_of,
+        {e.when.date() for e in record.encounters},
+        acute,
+    )
+    return acute_visits(
+        stream(spec.seed, "child", index, "acute"),
+        record,
+        illnesses,
+        growth,
+        practice.gps,
+        zone,
+        spec.as_of,
+        acute,
+        cfg["growth"],
+        parameters()["encounters"]["usual_gp"],
+        parameters()["coding"]["uncoded_medicines"],
     )

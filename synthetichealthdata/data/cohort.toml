@@ -920,6 +920,13 @@ doxycycline = "334895S862"        # INN 2125, on the anhydrous record
 "metoprolol succinate" = "GEB06NHM23"
 # Premixed insulin aspart with its protamine-crystallised form is one substance.
 "insulin aspart + insulin aspart protamine" = "D933668QVX"
+# Medicines of a child's acute illness (data/acute.toml), read from GSRS on 2026-12-03: the
+# record of the name, an exact root-name search ("Children, November 2026/acute_episodes.md").
+prednisolone = "9PHQ9Y1OLM"
+phenoxymethylpenicillin = "Z61I075U2W"  # GSRS names it penicillin V
+ondansetron = "4AF302ESOS"
+chloramphenicol = "66974FR9Q1"
+mupirocin = "D0GX863OA5"
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,

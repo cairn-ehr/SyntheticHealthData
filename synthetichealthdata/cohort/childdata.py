@@ -54,3 +54,10 @@ def growth_table() -> dict[tuple[str, str], tuple[Row, ...]]:
             table.setdefault((r["chart"], r["sex"]), []).append(row)
     # A stable sort by age alone keeps WHO's row at 24 months before CDC's.
     return {key: tuple(sorted(rows, key=lambda row: row[0])) for key, rows in table.items()}
+
+
+@cache
+def acute() -> dict[str, Any]:
+    """acute.toml: a child's acute illnesses, and the medicines written for them."""
+    text = files("synthetichealthdata.data").joinpath("acute.toml").read_text("utf-8")
+    return tomllib.loads(text)
