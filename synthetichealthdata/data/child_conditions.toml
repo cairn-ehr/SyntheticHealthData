@@ -78,8 +78,8 @@ with_infant_eczema = 14.1
 # recorded are a judgement too.
 anaphylaxis = 0.1
 reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
-# Share given an adrenaline device: egg or milk allergy without anaphylaxis 0.2, a judgement
-# (section 2, "Food allergy").
+# Share given an adrenaline device, whatever the reaction recorded: 0.2, a judgement from the
+# research's 0.2 for egg or milk allergy without anaphylaxis (section 2, "Food allergy").
 adrenaline = 0.2
 
 [conditions.peanut_allergy]
@@ -164,8 +164,8 @@ action_plan = 0.7
 # A preventer started is reviewed in 4 to 6 weeks (Australian Asthma Handbook, children 1-5;
 # section 5). Whether the child comes back is acute.toml's `review_attended`.
 preventer_review_days = [28, 42]
-# A regimen changes with age at the first review after the birthday that changes the band,
-# drawn within these days of it: a judgement. Before the history it changes on the birthday.
+# A regimen changes with age at a review drawn within these days after the sixth and twelfth
+# birthdays: a judgement. Before the history it changes on the day drawn, with no visit.
 band_change_days = [1, 90]
 
 [asthma]
@@ -217,9 +217,9 @@ from_2 = { methylprednisolone_aceponate = 0.6, hydrocortisone = 0.2, mometasone 
 
 [food_allergy]
 # ASCIA: 150 microgram device for 7.5-20 kg, 300 microgram over 20 kg (section 2). A child is
-# weighed at a food allergy review and moves to the larger device from 20 kg; before the
-# history, on the fifth birthday ("about 5 years and over"). A review is drawn within
-# `band_change_days` of the fifth birthday for a child on the smaller device.
+# weighed at a food allergy review and moves to the larger device from 20 kg. A review is
+# drawn within `band_change_days` after the fifth birthday ("about 5 years and over") for the
+# first allergy given a device; before the history the change is made that day, unweighed.
 devices = ["adrenaline_150", "adrenaline_300"]
 larger_from_kg = 20
 
@@ -331,8 +331,9 @@ directions = "inject into the outer thigh for anaphylaxis, as the action plan sa
 
 # What a note says, by condition (a food allergy's is [notes.food_allergy]) and visit:
 # diagnosis, review or resolved. One of each list's alternatives is chosen; "{allergen}" is
-# the food. The medicines started, changed and stopped are added to the plan from the record.
-# All the wording is a judgement.
+# the food, "{label}" the condition, "{reaction}" the reaction recorded. The medicines
+# started, changed and stopped are added to the plan from the record. All the wording is a
+# judgement.
 [notes.asthma.diagnosis]
 history = ["Recurrent wheeze and night cough, worse with colds and exercise; settles with salbutamol.", "Episodes of wheeze and shortness of breath with colds, cough at night between them."]
 findings = ["Chest clear today. No recession.", "Mild expiratory wheeze, no increased work of breathing."]

@@ -70,10 +70,11 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   rejected, on a format 9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md),
   "Checked against ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages
   34,445 reports to the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the
-  check. Found there: adults whose history began before 18 are monitored as minors and sent an eGFR (#57).
+  check. Found there: adults whose history began before 18 are monitored as adults while still under 18
+  and sent an eGFR (#57).
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 406 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 415 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -84,13 +85,14 @@ Nothing below is blocked on code. The judgements of items 2 and 3 wait on the ma
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **ReportTriage's PR 120 (format 9)** merges, then pull request 56. Then **children's pull request 2b,
-   second half** (ROADMAP,
-   "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with their medicines and visits,
-   and the influenza doses of medically at-risk children (severe asthma: treatment level 3 and above, not
-   drawn yet; type 1 diabetes) in `immunisation.py`. The research is in `research_notes/Children, November
-   2026/childhood_conditions.md`; follow `child_conditions.py`'s curves and `condition_visits.py`'s visits
-   (`[visits.reviews]`, `[notes]`). Then pull requests 3 and 4, then the remaining gaps of #27 and #20 in
-   ROADMAP order. Paediatric reference intervals (pull request 3) go in `analytes.py`.
+   second half** (ROADMAP, "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with their
+   medicines and visits, and the influenza doses of medically at-risk children (severe asthma: treatment
+   level 3 and above, not drawn yet; type 1 diabetes) in `immunisation.py`. The research is in
+   `research_notes/Children, November 2026/childhood_conditions.md`; follow `child_conditions.py`'s curves
+   and `condition_visits.py`'s visits (`[visits.reviews]`, `[notes]`). Before a child's record reaches the
+   adult renderers, switch them to a condition's `resolved` (#58). Then pull requests 3 and 4, then the
+   remaining gaps of #27 and #20 in ROADMAP order. Paediatric reference intervals (pull request 3) go in
+   `analytes.py`.
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
    were on 2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and
    attendance shares, the safety net, the age for capsules, the infant fever rule, and now the asthma
@@ -98,7 +100,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis and food hypersensitivity were read from Wikidata: to be
-   read from WHO's API.
+   read from WHO's API. Whether a food anaphylaxis always brings an adrenaline device, and three
+   undocumented judgements, are #59.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull

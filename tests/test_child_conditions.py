@@ -4,6 +4,7 @@ research cites, and the draws follow the curves."""
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from datetime import date
 
 import pytest
@@ -120,3 +121,57 @@ def test_asthma_medicines_follow_the_handbook_by_age() -> None:
 def test_the_adrenaline_device_follows_weight() -> None:
     assert adrenaline_device(19.9, CFG) == "adrenaline_150"
     assert adrenaline_device(20.0, CFG) == "adrenaline_300"
+
+
+def test_a_child_diagnosed_with_asthma_before_1_takes_the_youngest_regimen() -> None:
+    """A diagnosis at 1.0 years falls a day before the first birthday across a 29 February."""
+    assert set(asthma_medicines(random.Random(0), 0, CFG)) <= {
+        k for r in CFG["asthma"]["regimens"]["1-5"].values() for k in r["medicines"]
+    }
+
+
+def test_a_childs_past_does_not_change_with_the_end() -> None:
+    """What was diagnosed before an earlier end is what a later end gives before it: infant
+    eczema diagnosed after the end still counts towards a food allergy before it."""
+    birth, near, far = date(2024, 2, 1), date(2024, 11, 1), date(2030, 1, 1)
+    for seed in range(4_000):
+        early = draw_courses(random.Random(seed), birth, "male", near, CFG)
+        later = [
+            replace(c, resolved=c.resolved if c.resolved and c.resolved < near else None)
+            for c in draw_courses(random.Random(seed), birth, "male", far, CFG)
+            if c.onset < near
+        ]
+        assert early == later, seed
+
+
+def test_the_condition_parameters_are_whole() -> None:
+    """A misspelt optional key would silently mean "off": no devices, no reviews, no eczema link."""
+    conditions = CFG["conditions"]
+    allowed = {
+        "label", "icd11_entity", "onset", "remission", "boys", "with_infant_eczema",
+        "born_from", "allergen", "reactions", "anaphylaxis", "adrenaline", "prevalence",
+    }  # fmt: skip
+    for key, c in conditions.items():
+        assert set(c) <= allowed, (key, set(c) - allowed)
+        if "allergen" in c:
+            assert {"reactions", "anaphylaxis", "adrenaline", "with_infant_eczema"} <= set(c), key
+            assert sum(c["reactions"].values()) == pytest.approx(1.0), key
+            assert 0 <= c["anaphylaxis"] <= 1 and 0 <= c["adrenaline"] <= 1, key
+    # A food allergy reads the eczema drawn before it.
+    order = list(conditions)
+    assert all(order.index("eczema") < order.index(k)
+               for k, c in conditions.items() if "with_infant_eczema" in c)  # fmt: skip
+    medicines = set(CFG["medicines"])
+    for band in CFG["asthma"]["regimens"].values():
+        assert sum(r["share"] for r in band.values()) == pytest.approx(1.0)
+        assert all(set(r["medicines"]) <= medicines for r in band.values())
+    for table in CFG["eczema"].values():
+        assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
+    assert set(CFG["food_allergy"]["devices"]) <= medicines
+    groups = {"food_allergy" if k.endswith("_allergy") else k for k in conditions}
+    reviews = CFG["visits"]["reviews"]
+    assert set(CFG["notes"]) == groups and set(reviews) <= groups
+    for group in reviews:
+        assert set(CFG["notes"][group]) == {"diagnosis", "review", "resolved"}, group
+        assert set(reviews[group]) == {"0-4", "5-9", "10-14", "15-17"}, group
+    assert set(CFG["notes"]["allergic_rhinitis"]) == {"diagnosis"}

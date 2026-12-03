@@ -106,8 +106,8 @@ What is modelled:
   2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
   codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
   2025. Every parameter's source is beside it in `cohort.toml`, `children.toml`,
-  `immunisation.toml`, `acute.toml` and `child_conditions.toml`, and in [docs/cohort.md](docs/cohort.md), which also says which
-  values are judgements.
+  `immunisation.toml`, `acute.toml` and `child_conditions.toml`, and in
+  [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
 - **No model writes facts.** A local model (oMLX, ollama or any OpenAI-compatible server)

@@ -84,8 +84,8 @@ def sex_factor(c: dict[str, Any], sex: str) -> float:
 
 
 def eczema_factor(c: dict[str, Any], infant_eczema: bool, eczema: dict[str, Any]) -> float:
-    """How a food allergy's risk follows eczema before 2 years ([conditions] `with_infant_
-    eczema`, a risk ratio), keeping the curve's mean over all children."""
+    """How a food allergy's risk follows eczema before 2 years ([conditions]
+    `with_infant_eczema`, a risk ratio), keeping the curve's mean over all children."""
     k = float(c.get("with_infant_eczema", 1.0))
     q = at(onset_curve(eczema, "male"), 2.0)
     return (k if infant_eczema else 1.0) / (k * q + 1 - q)
@@ -97,13 +97,13 @@ def draw_course(
     """The condition's course for a child born on `birth`, or None where they never have it.
     Every draw is taken whether or not the child has it."""
     u, v, w, r = rng.random(), rng.random(), rng.random(), rng.random()
+    other = weighted(rng, c["reactions"]) if "reactions" in c else None
     years = inverse(onset_curve(c, sex), u / factor)
     if years is None:
         return None
     onset = birth + timedelta(days=round(years * YEAR_DAYS))
     after = inverse(c.get("remission", []), v)
     resolved = None if after is None else onset + timedelta(days=max(1, round(after * YEAR_DAYS)))
-    other = weighted(rng, c["reactions"]) if "reactions" in c else None
     reaction = "anaphylaxis" if r < c.get("anaphylaxis", 0.0) else other
     return Course(key, onset, resolved, w < c.get("adrenaline", 0.0), reaction)
 
@@ -111,8 +111,9 @@ def draw_course(
 def draw_courses(
     rng: random.Random, birth: date, sex: str, end: date, cfg: dict[str, Any]
 ) -> list[Course]:
-    """Every condition a child has been diagnosed with before `end`, eczema first: a food
-    allergy follows eczema before 2 years. A resolution on or after `end` is not yet known."""
+    """Every condition a child has been diagnosed with before `end`, in the file's order:
+    eczema before the food allergies, which follow eczema before 2 years (diagnosed before
+    `end` or not). A resolution on or after `end` is not yet known."""
     conditions = cfg["conditions"]
     out: list[Course] = []
     infant_eczema = False
@@ -124,10 +125,10 @@ def draw_courses(
         if cohort and birth.year >= cohort[0]:
             factor *= cohort[1]
         course = draw_course(rng, key, birth, c, sex, factor)
+        if key == "eczema" and course is not None:
+            infant_eczema = course.onset < birth + timedelta(days=round(2 * YEAR_DAYS))
         if course is None or course.onset >= end:
             continue
-        if key == "eczema":
-            infant_eczema = course.onset < birth + timedelta(days=round(2 * YEAR_DAYS))
         if course.resolved is not None and course.resolved >= end:
             course = Course(key, course.onset, None, course.adrenaline, course.reaction)
         out.append(course)
@@ -136,7 +137,9 @@ def draw_courses(
 
 def asthma_band(years: int, cfg: dict[str, Any]) -> str:
     """The Asthma Handbook's age band of a child: "1-5", "6-11" or "12-17"."""
-    return str(next(b for b in cfg["asthma"]["bands"] if years >= int(b.split("-")[0])))
+    bands = cfg["asthma"]["bands"]
+    # A diagnosis at 1.0 years can fall a day before the first birthday (a 29 February).
+    return str(next((b for b in bands if years >= int(b.split("-")[0])), bands[-1]))
 
 
 def asthma_medicines(rng: random.Random, years: int, cfg: dict[str, Any]) -> list[str]:

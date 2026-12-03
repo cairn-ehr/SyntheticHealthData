@@ -7,7 +7,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Done (summary)
 
 - [x] Cohort generator: structured record first, every document rendered from it; HL7 v2.4 ORU^R01 and
-      REF^I12, JSON Lines, `cohort.sqlite` (format 8); content digest; same seed, same cohort.
+      REF^I12, JSON Lines, `cohort.sqlite` (format 9); content digest; same seed, same cohort.
 - [x] Calibrated to ABS NHS 2022, NHMS 2022–24 and PBS Date of Supply; treatment set to 2025 (#24).
 - [x] Laboratory conventions settled: LOINC, UCUM, harmonised intervals, critical limits (#26).
 - [x] Medicines and conditions coded: UNII, drugref moiety, PBS item, ICD-11, with a realistic uncoded share
@@ -97,8 +97,8 @@ done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the condit
 
 - [ ] Pull request 2b, second half: ADHD, adolescent anxiety and depression, type 1 diabetes, with their
       medicines and GP visits; the influenza doses of medically at-risk children (severe asthma, type 1
-      diabetes) in `immunisation.py`. Research done: `research_notes/Children, November 2026/
-      childhood_conditions.md`, sections 1, 2, 4 and 5.
+      diabetes) in `immunisation.py`. Research done:
+      `research_notes/Children, November 2026/childhood_conditions.md`, sections 1, 2, 4 and 5.
 - [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
       intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and
       sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).

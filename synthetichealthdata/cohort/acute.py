@@ -167,9 +167,9 @@ def draw_illnesses(
 ) -> list[Illness]:
     """The acute illnesses a child brings to the GP from `start` to before `end`, oldest first:
     a Poisson count in each 30 days at the rate of the child's age then, each on a working day
-    that is not one of `busy` (the days the nurse immunises: a sick child is not vaccinated),
-    and so is its review. Nor is it the day or the review of an earlier illness: a practice
-    sees a child once a day (issue 55)."""
+    that is not one of `busy` (the days of the nurse's visits, the condition visits and the
+    asthma flares: a sick child is not vaccinated), and so is its review. Nor is it the day or
+    the review of an earlier illness: a practice sees a child once a day (issue 55)."""
     out: list[Illness] = []
     taken = set(busy)
     block = start

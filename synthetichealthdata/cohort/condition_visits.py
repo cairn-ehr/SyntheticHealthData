@@ -4,11 +4,12 @@ list, and the GP's visits with their notes.
 Each course of child_conditions.py is a condition entry. A diagnosis during the history is a
 visit with a note on the day; a resolution, a visit that records it; and while the condition is
 current the child is reviewed at the rates of child_conditions.toml. An asthma regimen changes
-at the review after the birthday that changes the Asthma Handbook's band, and a preventer
-started is reviewed in 4 to 6 weeks, or left open where the child does not come back. A food
-allergy is on the allergy list while it lasts; a child given an adrenaline device moves to the
-larger one when weighed at 20 kg or more. Every fact a note states is in the record and in its
-`facts`.
+at a review drawn within `band_change_days` after the birthday that changes the Asthma
+Handbook's band, and an inhaled steroid or montelukast started is reviewed in 4 to 6 weeks, or
+left open where the child does not come back. A food allergy is on the allergy list while it
+lasts. A child given an adrenaline device is given the larger one from 5 years; one on the
+smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. Every
+medicine, weight and height a note states is in the record and in its `facts`.
 """
 
 from __future__ import annotations
@@ -125,7 +126,7 @@ def condition_visits(
     coding: dict[str, Any],
     not_asked: float,
 ) -> tuple[PatientRecord, list[tuple[date, date]]]:
-    """The record with the children's conditions, medicines, allergy list and the visits
+    """The record with the child's conditions, medicines, allergy list and the visits
     for them, and the periods within the history in which asthma is current (for its flares).
     `busy` holds the days already taken by other visits; `coding` is cohort.toml's [coding],
     `not_asked` its share of patients never asked about allergies."""
@@ -137,10 +138,15 @@ def condition_visits(
     """Changes with age before the history: made on the day, with no visit or note."""
     entries: list[ConditionEntry] = []
     uncoded = coding["uncoded_conditions"]
+    device_review = False
+    """Whether a device review near the fifth birthday is drawn: for the first allergy given one."""
     for c in courses:
         cc = cfg["conditions"][c.condition]
-        # A diagnosis or a resolution in the history is on the day of the visit for it.
+        # A diagnosis or a resolution in the history is on the day of the visit for it; one
+        # moved onto the end of the history is not made yet.
         onset = days.take(c.onset) if c.onset >= start else c.onset
+        if onset >= as_of:
+            continue
         resolved = c.resolved
         if resolved is not None and resolved >= start:
             resolved = days.take(resolved)
@@ -171,8 +177,8 @@ def condition_visits(
         forced: list[tuple[int, str]] = []
         if c.condition == "asthma":
             forced = [(6, "band"), (12, "band")]
-        elif c.adrenaline and c is next(x for x in courses if x.adrenaline):
-            forced = [(5, "device")]
+        elif c.adrenaline and not device_review:
+            forced, device_review = [(5, "device")], True
         for years, reason in forced:
             day = _birthday(birth, years) + timedelta(days=rng.randint(*v["band_change_days"]))
             if not onset < day < last:
@@ -216,12 +222,13 @@ def condition_visits(
         return [f"Stop {stop(small, day, LARGER_DEVICE).line}.", f"Start {begin(large, day).line}."]
 
     entry_of = {e.concept: e for e in entries}
+    courses = [c for c in courses if c.condition in entry_of]
     allergies = [c for c in courses if _group(c) == "food_allergy"]
     devices = [c for c in allergies if c.adrenaline]
     periods: list[tuple[date, date]] = []
-    # Every change is made in order of day: the medicines started at diagnosis (before the
-    # history too), the changes with age before it, then the visits, each of which may bring
-    # a preventer's review in 4 to 6 weeks.
+    # Every change is made in order of day: the medicines started at diagnosis and stopped at
+    # a resolution before the history, the changes with age before it, then the visits, each
+    # of which may bring a preventer's review in 4 to 6 weeks.
     events: list[tuple[date, int, str, Visit | Course]] = []
     for n, c in enumerate(courses):
         events.append((entry_of[c.condition].onset, n, "start", c))
@@ -281,7 +288,7 @@ def condition_visits(
         if group == "asthma" and preventer and visit.kind != "resolved":
             back = days.take(day + timedelta(days=rng.randint(*v["preventer_review_days"])))
             visit.review_due = back
-            if back < as_of and rng.random() < acute["visits"]["review_attended"]:
+            if back < (c.resolved or as_of) and rng.random() < acute["visits"]["review_attended"]:
                 heapq.heappush(events, (back, tie, "visit", Visit(back, c, "review", "preventer")))
                 tie += 1
         visit.lines = lines
@@ -303,7 +310,7 @@ def condition_visits(
         for c in allergies
         if entry_of[c.condition].resolved is None
     ]
-    asked = rng.random() >= not_asked
+    asked = rng.random() >= not_asked or bool(allergies)
     status = "recorded" if entries_now else ("none_known" if asked else "not_asked")
     record = replace(
         record,
@@ -344,7 +351,7 @@ def _resolve(c, day, current, stop, entry_of, devices, cfg) -> list[str]:  # typ
         entry_of[d.condition].onset <= day
         and (entry_of[d.condition].resolved is None or entry_of[d.condition].resolved > day)
         for d in devices
-        if d is not c
+        if d.condition != c.condition
     ):
         return []
     why = STOPPED_ON_RESOLUTION[_group(c)]
@@ -369,7 +376,7 @@ def _write(
     person, c = record.person, visit.course
     group = _group(c)
     cc = cfg["conditions"][c.condition]
-    text = cfg["notes"][group].get(visit.kind) or cfg["notes"][group]["review"]
+    text = cfg["notes"][group][visit.kind]
     fill = {"allergen": cc.get("allergen", ""), "label": cc["label"], "reaction": c.reaction}
     when = datetime.combine(visit.day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
     clinician = record.gp

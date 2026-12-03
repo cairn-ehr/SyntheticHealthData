@@ -3,19 +3,24 @@ allergy lists, the medicines, and the GP's visits, each note saying what the rec
 
 from __future__ import annotations
 
+import random
 import sqlite3
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.condition_visits import CHANGED, LARGER_DEVICE
+from synthetichealthdata.cohort.child_conditions import Course
+from synthetichealthdata.cohort.condition_visits import CHANGED, LARGER_DEVICE, condition_visits
 from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
-from synthetichealthdata.cohort.spec import CohortSpec
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.conditions()
@@ -75,6 +80,15 @@ def test_a_diagnosis_or_resolution_in_the_history_has_its_visit(children) -> Non
                 assert (c.concept, "resolved", c.resolved) in notes
 
 
+def test_every_condition_and_its_notes_fall_within_the_history(children) -> None:  # type: ignore[no-untyped-def]
+    """A change with age before the history has no note; nothing is dated from the end on."""
+    start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+    for r in children:
+        assert all(c.onset < SPEC.as_of for c in r.conditions), r.person.id
+        for d in _notes(r):
+            assert max(start, r.person.birth_date) <= d.written.date() < SPEC.as_of, d.id
+
+
 def test_every_medicine_a_note_names_is_in_the_record_that_day(children) -> None:  # type: ignore[no-untyped-def]
     checked = 0
     for r in children:
@@ -100,6 +114,8 @@ def test_asthma_medicines_fit_the_age_they_are_taken_at(children) -> None:  # ty
                 assert _years(r, m.started) < 6
             if m.reason_stopped == CHANGED:
                 assert _years(r, m.stopped) in (6, 7, 12, 13)
+            if m.pbs_code == "8627C":  # replaced within the band change's days of turning 6
+                assert _years(r, (m.stopped or SPEC.as_of) - timedelta(days=91)) < 6
 
 
 def test_the_adrenaline_device_follows_the_weight_written(children) -> None:  # type: ignore[no-untyped-def]
@@ -168,3 +184,79 @@ def test_resolved_is_written_to_the_database(children, tmp_path: Path) -> None: 
         assert resolved.fetchone()[0] == sum(
             1 for r in children for c in r.conditions if c.resolved
         )
+
+
+def _visits(r: PatientRecord, courses: list[Course], start: date, as_of: date,
+            busy: frozenset[date] = frozenset(), seed: int = 0,
+            not_asked: float = 0.0) -> PatientRecord:  # fmt: skip
+    """condition_visits on child `r` stripped of its conditions, with the cohort's parameters."""
+    bare = replace(r, conditions=(), medications=(), allergies=(), documents=(), encounters=(),
+                   observations=())  # fmt: skip
+    paediatric = childdata.parameters()
+    growth = draw_growth(random.Random(seed), paediatric["growth"])
+    record, _ = condition_visits(
+        random.Random(seed), bare, courses, growth, ZoneInfo("Australia/Brisbane"), set(busy),
+        start, as_of, CFG, childdata.acute(), paediatric["growth"],
+        parameters()["encounters"]["usual_gp"], (r.gp,), parameters()["coding"], not_asked,
+    )  # fmt: skip
+    return record
+
+
+def _child_born_by(children: list[PatientRecord], day: date) -> PatientRecord:
+    return next(r for r in children if r.person.birth_date <= day)
+
+
+def test_a_diagnosis_moved_onto_the_end_is_not_yet_made(children) -> None:  # type: ignore[no-untyped-def]
+    """The day of a diagnosis moves past a busy day; one moved onto `as_of` is not made yet."""
+    r = _child_born_by(children, date(2023, 1, 1))
+    saturday = date(2025, 6, 7)
+    course = Course("eczema", saturday, None, False, None)
+    record = _visits(r, [course], date(2024, 1, 1), date(2025, 6, 9), busy=frozenset({saturday}))
+    assert record.conditions == () and record.medications == () and _notes(record) == []
+
+
+def test_a_device_given_before_five_is_changed_for_the_larger_one(children) -> None:  # type: ignore[no-untyped-def]
+    r = _child_born_by(children, SPEC.as_of - timedelta(days=9 * 365))
+    birth = r.person.birth_date
+    course = Course("peanut_allergy", birth + timedelta(days=400), None, True, "anaphylaxis")
+    start = birth + timedelta(days=8 * 365)  # the history begins at 8, after the change at 5
+    record = _visits(r, [course], start, SPEC.as_of)
+    changed = [m for m in record.medications if m.reason_stopped == LARGER_DEVICE]
+    assert len(changed) == 1 and changed[0].stopped is not None
+    assert 5 <= _years(record, changed[0].stopped) < 6
+    assert [m.strength for m in record.taking(SPEC.as_of)] == ["300 micrograms"]
+
+
+def test_no_preventer_review_comes_after_the_asthma_resolved(children) -> None:  # type: ignore[no-untyped-def]
+    r = _child_born_by(children, date(2016, 1, 1))
+    onset = date(2025, 3, 4)
+    asked = 0
+    for seed in range(60):
+        course = Course("asthma", onset, onset + timedelta(days=20), False, None)
+        record = _visits(r, [course], date(2024, 1, 1), SPEC.as_of, seed=seed)
+        (asthma,) = record.conditions
+        assert asthma.resolved is not None
+        notes = _notes(record)
+        assert all(d.written.date() <= asthma.resolved for d in notes), seed
+        asked += any(d.facts["review_due"] for d in notes)
+    assert asked > 0
+
+
+def test_a_child_with_an_allergy_recorded_was_asked_about_allergies(children) -> None:  # type: ignore[no-untyped-def]
+    r = _child_born_by(children, date(2020, 1, 1))
+    course = Course("egg_allergy", date(2024, 3, 5), date(2025, 3, 4), False, "urticaria")
+    record = _visits(r, [course], date(2024, 1, 1), SPEC.as_of, not_asked=1.0)
+    assert record.allergies == () and record.allergy_status == "none_known"
+
+
+def test_a_device_is_kept_while_another_allergy_it_is_for_is_current(children) -> None:  # type: ignore[no-untyped-def]
+    r = _child_born_by(children, date(2019, 1, 1))
+    egg = Course("egg_allergy", date(2024, 3, 5), date(2025, 3, 4), True, "anaphylaxis")
+    peanut = Course("peanut_allergy", date(2024, 4, 2), None, True, "anaphylaxis")
+    record = _visits(r, [egg, peanut], date(2024, 1, 1), SPEC.as_of)
+    assert [m.drug_class for m in record.taking(SPEC.as_of)] == ["adrenaline_autoinjector"]
+    gone = replace(peanut, resolved=date(2025, 9, 2))
+    record = _visits(r, [egg, gone], date(2024, 1, 1), SPEC.as_of)
+    (last,) = [m for m in record.medications if m.reason_stopped == "food allergy resolved"]
+    (resolved,) = [c.resolved for c in record.conditions if c.concept == "peanut_allergy"]
+    assert record.taking(SPEC.as_of) == [] and last.stopped == resolved
