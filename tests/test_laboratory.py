@@ -114,3 +114,19 @@ def test_the_laboratory_can_report_ldl_by_sampson(monkeypatch: pytest.MonkeyPatc
                     high_tg += tg > 4.5
                     assert res["ldl"] == pytest.approx(max(0.3, ldl_sampson(tc, hdl, tg)), abs=0.2)
     assert reported > 100 and high_tg > 0
+
+
+def test_no_egfr_is_reported_before_18(cohort) -> None:  # type: ignore[no-untyped-def]
+    """Issue 57: Australian laboratories report an eGFR for adults only (Australasian
+    Creatinine Consensus Working Group; Johnson et al., Med J Aust 2012;197:224-5). A patient
+    whose history began before 18 has renal panels then: the creatinine without the eGFR. The
+    laboratory goes by the date of birth it was given."""
+    young = adult = 0
+    for r, e, _ in _results(cohort, "creatinine"):
+        analytes = {x.analyte for p in e.panels for x in p.results}
+        if r.person.recorded_age_on(e.collected.date()) < 18:
+            young += 1
+            assert "egfr" not in analytes
+        else:
+            adult += "egfr" in analytes
+    assert young >= 50 and adult > 1000

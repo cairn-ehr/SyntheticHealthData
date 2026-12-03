@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from synthetichealthdata.cohort.analytes import ANALYTES, EGFR_REPORT_CAP
+from synthetichealthdata.cohort.analytes import ANALYTES, EGFR_FROM_AGE, EGFR_REPORT_CAP
 from synthetichealthdata.cohort.equations import (
     LDL_EQUATIONS,
     LDL_MAX_TRIGLYCERIDES,
@@ -262,6 +262,8 @@ def measure(
     for key in analytes:
         if key not in values:
             continue  # an analyte added after this baseline was drawn
+        if key == "egfr" and reported_age < EGFR_FROM_AGE:
+            continue  # by the date of birth the laboratory was given
         a = ANALYTES[key]
         if key == "ldl":
             if round(values["triglycerides"], 1) > LDL_MAX_TRIGLYCERIDES[equation]:

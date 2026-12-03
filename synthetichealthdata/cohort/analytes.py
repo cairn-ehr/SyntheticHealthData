@@ -187,3 +187,7 @@ REQUESTED = ("TFT", "IRON", "VITD", "B12", "CRP", "PSA")
 collection changes none of its other results."""
 EGFR_REPORT_CAP = 90
 """Australian laboratories report an eGFR above 90 as ">90"."""
+EGFR_FROM_AGE = 18
+"""Australian laboratories report an eGFR for adults only: in children the creatinine is sent
+alone (Australasian Creatinine Consensus Working Group, Johnson et al., Med J Aust
+2012;197:224-5; issue 57, the age confirmed by the maintainer on 2026-12-03)."""

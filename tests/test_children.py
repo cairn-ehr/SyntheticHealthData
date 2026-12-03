@@ -44,10 +44,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # is recorded as 1 July, has the results of their real age. The other 119 patients were
     # compared one by one, with the new field left out, and are what they were. And on
     # 2026-12-03: a condition gained the field `resolved` (None for every adult); with it left
-    # out, the digest is the one pinned before.
+    # out, the digest is the one pinned before. And on 2026-12-04 (issue 57): no eGFR before
+    # 18, which removes it from 4 renal panels; with every eGFR left out, all 120 patients
+    # are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "9df0f36cd3d8033e04ecb459537d19448249d80ec7c2be9daf2456aa9daee842"
+        _adult_digest(records) == "2a28d7e0f59a73ea9f19379eac8796eb3b06aaedbb69c7c9b1634bcae9548cb5"
     )
 
 
