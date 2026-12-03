@@ -64,14 +64,13 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads format 8 since its PR 119 (merged 2026-12-03), and format 9 from its PR 120, which
-  **must merge before pull request 56**. PR 120 also reads a condition's `resolved`: a resolved condition is
-  current only before that day. Its database tests pass and its survey reads all 999 messages, none
-  rejected, on a format 9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md),
-  "Checked against ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages
-  34,445 reports to the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the
-  check. Found there: adults whose history began before 18 are monitored as adults while still under 18
-  and sent an eGFR (#57).
+- **ReportTriage** reads format 8 since its PR 119 and format 9 since its PR 120 (both merged 2026-12-03,
+  before pull request 56). PR 120 also reads a condition's `resolved`: a resolved condition is current only
+  before that day. Its database tests pass and its survey reads all 999 messages, none rejected, on a format
+  9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against
+  ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages 34,445 reports to
+  the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the check. Found there:
+  adults whose history began before 18 are monitored as adults while still under 18 and sent an eGFR (#57).
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
 - **Gates:** 415 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
@@ -84,10 +83,10 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **ReportTriage's PR 120 (format 9)** merges, then pull request 56. Then **children's pull request 2b,
-   second half** (ROADMAP, "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with their
-   medicines and visits, and the influenza doses of medically at-risk children (severe asthma: treatment
-   level 3 and above, not drawn yet; type 1 diabetes) in `immunisation.py`. The research is in
+1. **Pull request 56** merges (ReportTriage's PR 120, format 9, is merged). Then **children's pull request
+   2b, second half** (ROADMAP, "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with
+   their medicines and visits, and the influenza doses of medically at-risk children (severe asthma:
+   treatment level 3 and above, not drawn yet; type 1 diabetes) in `immunisation.py`. The research is in
    `research_notes/Children, November 2026/childhood_conditions.md`; follow `child_conditions.py`'s curves
    and `condition_visits.py`'s visits (`[visits.reviews]`, `[notes]`). Before a child's record reaches the
    adult renderers, switch them to a condition's `resolved` (#58). Then pull requests 3 and 4, then the

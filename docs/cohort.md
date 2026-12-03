@@ -1649,7 +1649,9 @@ stored and triaged 34,445 reports, IMMEDIATE 129 and SOON 372 in both, as in for
 seed, and a second run stored nothing (its pull request 121). It found that patients of 15
 have results: adults aged 18 to 20 on `--as-of`, whose history began before 18, are
 monitored as adults and sent an eGFR, which Australian laboratories do not report for
-children (issue 57).
+children (issue 57). After the fixes of pull request 56's final review, ReportTriage's `main`
+(commit 54a4d2d, with pull requests 120 and 121) passed its 9 tests and read all 999 messages,
+none rejected, in each of the three cohorts.
 
 ## What it does not do yet
 
