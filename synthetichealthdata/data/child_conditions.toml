@@ -6,10 +6,10 @@
 # marked "Suggested, judgement" in it are judgements here, for the maintainer to confirm.
 #
 # The second half of pull request 2b adds ADHD and adolescent anxiety and depression, with
-# their medicines ([treatment]) and visits. Left for its last part: type 1 diabetes, and the
-# influenza doses of medically at-risk children (severe asthma). Not drawn: the medicines of
-# allergic rhinitis (not researched), sesame and other food allergies, a change of eczema
-# steroid with age, and asthma treatment levels 3 and above.
+# their medicines ([treatment]) and visits; its last part type 1 diabetes, severe asthma and
+# the influenza doses of medically at-risk children. Not drawn: the medicines of allergic
+# rhinitis (not researched), sesame and other food allergies, a change of eczema steroid
+# with age, and asthma treatment levels 4 and 5.
 #
 # How a condition's course is drawn (cohort/child_conditions.py):
 # - `onset`: the cumulative share of children diagnosed by each age in years, [[age, share]],
@@ -196,6 +196,26 @@ prevalence = { male = [[15, 18, 0.0208]], female = [[15, 18, 0.0333]] }
 onset = { male = [[15, 0.0], [18, 0.0416]], female = [[15, 0.0], [18, 0.0666]] }
 treatment = "mood"
 
+[conditions.type_1_diabetes]
+label = "Type 1 diabetes"
+# 5A10 Type 1 diabetes mellitus, read from Wikidata (property P7807, with P7329 5A10) on
+# 2026-12-05, as eczema's; to be read from WHO's API.
+icd11_entity = "1651053999"
+# Living with type 1 diabetes in 2021: 27 per 100,000 at 0-4 and 416 per 100,000 at 15-19, 211
+# per 100,000 at 0-19, 81% of them aged 10-19 (AIHW, National Diabetes Register; section 1). By
+# the cohort's bands 0.0003, 0.0012, 0.0028 and 0.0040: a judgement between the published
+# bands. About one child in a cohort of 3,000 patients: the true prevalence, with no knob to
+# raise it (the maintainer's choice of 2026-12-05).
+prevalence = [[0, 5, 0.0003], [5, 10, 0.0012], [10, 15, 0.0028], [15, 18, 0.0040]]
+# Derived to meet `prevalence`, from 6 months (a judgement of the shape: no source gives the
+# youngest age). The curve's new diagnoses a year, per 100,000: 15 before 5, 21 at 5-9, 43 at
+# 10-14, beside the register's incidence of about 12, 20 and 38 in 2000-11 and 36 (boys) and
+# 31 (girls) at 10-14 in 2021 (section 1). It does not remit.
+onset = [[0.5, 0.0], [5, 0.000667], [10, 0.001733], [15, 0.003867], [18, 0.004133]]
+# Incidence at 0-14 was 4.9% higher in boys (National Diabetes Register 2000-11; section 1).
+boys = 1.05
+treatment = "type_1_diabetes"
+
 # The medicine a condition is treated with (cohort/child_conditions.py, `draw_treatment`).
 # `share`: of children diagnosed, those started on a medicine at diagnosis. `medicines`: the
 # shares of each (keys of [medicines]) by the age at starting, keyed by the first year of
@@ -235,6 +255,19 @@ reviewed_while_scripted = true
 share = 0.4
 medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 
+[treatment.type_1_diabetes]
+# Every child is on insulin from diagnosis. The regimen is drawn then, by age, and kept (the
+# maintainer's choice of 2026-12-05): an insulin pump, or injections of a basal insulin with
+# a rapid-acting one at meals (`insulin_glargine`, which is taken with `insulin_aspart`). Pump
+# use under 6 years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a
+# diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
+# so 0.5 from 5: a judgement below the pooled figure (section 2). Not drawn: a change from
+# injections to a pump, pump consumables (supplied by the NDSS, not the PBS), and who writes
+# the script (the research suggests the hospital team for 0.7, a judgement): the insulin is
+# on the GP's medicine list either way.
+share = 1.0
+medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
+
 # The GP's visits for a child's conditions (cohort/condition_visits.py). A condition diagnosed
 # during the history brings a visit with a note on the day; one that resolves, a visit that
 # records it; and while it is current, reviews at `reviews` a year, by age band.
@@ -246,8 +279,10 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 # ADHD: one script visit every 6 months (a stimulant script, 30 with 5 repeats, lasts 6
 # months; section 5), while the GP writes them. Anxiety and depression at 15-17: 2-3 GP visits
 # a year (YMM Table 7-13, section 5), taken as 2.5 each, so a teenager with both is seen
-# about 5 times a year: a judgement.
-reviews = { asthma = { "0-4" = 1.0, "5-9" = 1.0, "10-14" = 1.0, "15-17" = 1.0 }, eczema = { "0-4" = 1.0, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, food_allergy = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, adhd = { "0-4" = 2.0, "5-9" = 2.0, "10-14" = 2.0, "15-17" = 2.0 }, anxiety = { "15-17" = 2.5 }, depression = { "15-17" = 2.5 } }
+# about 5 times a year: a judgement. Type 1 diabetes: the hospital's diabetes team sees the
+# child every 3 months (ISPAD 2022, read as a search summary); GP visits for the diabetes
+# itself 0.5 a year, a judgement (section 5).
+reviews = { asthma = { "0-4" = 1.0, "5-9" = 1.0, "10-14" = 1.0, "15-17" = 1.0 }, eczema = { "0-4" = 1.0, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, food_allergy = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, adhd = { "0-4" = 2.0, "5-9" = 2.0, "10-14" = 2.0, "15-17" = 2.0 }, anxiety = { "15-17" = 2.5 }, depression = { "15-17" = 2.5 }, type_1_diabetes = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 } }
 # Asthma flares a year while asthma is current: the 1.5 contacts less the review (section 5).
 # They are acute illnesses, written as acute.toml's asthma_flare.
 flares_per_year = 0.5
@@ -489,6 +524,34 @@ strength = "10 mg"
 pbs = "8700X"
 directions = "1 tablet daily"
 
+# Insulin for type 1 diabetes (section 2): glargine or degludec with aspart for injections,
+# aspart alone in a pump; glargine is the one drawn, a judgement. The items' wording was read
+# on pbs.gov.au on 2026-12-05. No strength and no dose is written, as for an adult's insulin
+# (cohort.toml, `no_strength`): the dose is the child's own, set by the diabetes team. The
+# class is the adults'. A pump is filled here from cartridges: no vial item was read. `with`:
+# the medicines always taken with this one, started beside it. Directions are judgements.
+[medicines.insulin_glargine]
+drug = "insulin glargine"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL pen devices"
+pbs = "11815W"
+directions = "subcutaneously once daily, dose as directed by the diabetes team"
+with = ["insulin_aspart"]
+
+[medicines.insulin_aspart]
+drug = "insulin aspart"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL pen devices"
+pbs = "12254Y"
+directions = "subcutaneously with meals, dose as directed by the diabetes team"
+
+[medicines.insulin_pump]
+drug = "insulin aspart"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL cartridges"
+pbs = "8435Y"
+directions = "by insulin pump, as directed by the diabetes team"
+
 # What a note says, by condition (a food allergy's is [notes.food_allergy]) and visit:
 # diagnosis, review or resolved. One of each list's alternatives is chosen; "{allergen}" is
 # the food, "{label}" the condition, "{reaction}" the reaction recorded. The medicines
@@ -558,3 +621,11 @@ plan = ["Depression. GP mental health treatment plan prepared; referred to a psy
 history = ["Depression review. Mood a little brighter, seeing the psychologist.", "Depression review. Still low at times, sleeping better."]
 findings = ["Brighter, no thoughts of self-harm."]
 plan = ["Continue psychology sessions; review the treatment plan."]
+[notes.type_1_diabetes.diagnosis]
+history = ["Admitted to hospital after weeks of thirst, passing urine often and weight loss; type 1 diabetes diagnosed there.", "Sent to hospital with thirst, tiredness and weight loss; type 1 diabetes diagnosed and insulin started there."]
+findings = ["Well today.", "Well, no abnormality on examination."]
+plan = ["Type 1 diabetes, under the hospital's diabetes team; their plan recorded."]
+[notes.type_1_diabetes.review]
+history = ["Type 1 diabetes review. Attending the hospital's diabetes clinic.", "Type 1 diabetes review. Seen by the diabetes team since the last visit here."]
+findings = ["Well.", "Well, no concerns on examination."]
+plan = ["Insulin and its doses stay with the diabetes team."]

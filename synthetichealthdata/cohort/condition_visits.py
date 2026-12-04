@@ -112,7 +112,7 @@ def _medicine(key: str, started: date, coded: bool, cfg: dict[str, Any]) -> Medi
         drugref=moiety_of(m["drug"]) if coded else None,
         pbs_code=m["pbs"],
         form=m["form"],
-        strength=m["strength"],
+        strength=m.get("strength"),  # none for insulin, whose dose is the child's own
         directions=m["directions"],
     )
 
@@ -274,7 +274,8 @@ def condition_visits(
                      NO_LONGER_TAKEN)  # fmt: skip
             elif plan := plans.get(item.condition):
                 if plan.medicine and not any(_for(item, m, cfg) for m in current.values()):
-                    begin(plan.medicine, day)
+                    for key in (plan.medicine, *cfg["medicines"][plan.medicine].get("with", ())):
+                        begin(key, day)
                     if plan.stops and plan.stops < as_of:
                         heapq.heappush(events, (plan.stops, tie, "stop", item))
                         tie += 1

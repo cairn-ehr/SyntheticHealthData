@@ -304,3 +304,38 @@ def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, mon
     )
     reviews = [d.written.date() for d in record.documents if d.facts.get("visit") == "review"]
     assert reviews and all(d < stops for d in reviews)
+
+
+def test_type_1_diabetes_brings_insulin_by_regimen_and_reviews(children) -> None:  # type: ignore[no-untyped-def]
+    """A child with type 1 diabetes takes insulin aspart by pump, or insulin glargine with
+    insulin aspart, from the day of diagnosis, with no dose written; the GP reviews it about
+    once in two years, each note continuing the insulin."""
+    r = next(c for c in children if 10 <= c.person.age_on(SPEC.as_of) < 11)
+    onset = _at(r, 6.0)
+    pumps, reviews = 0, 0
+    for seed in range(40):
+        course = Course("type_1_diabetes", onset, None)
+        record = _visits(r, [course], onset - timedelta(days=30), SPEC.as_of, seed=seed)
+        (entry,) = record.conditions
+        insulin = record.taking(SPEC.as_of)
+        assert {m.drug for m in insulin} in (
+            {"insulin aspart"},
+            {"insulin glargine", "insulin aspart"},
+        )
+        pump = len(insulin) == 1
+        pumps += pump
+        assert pump == any("pump" in m.directions for m in insulin)
+        for m in insulin:
+            assert m.started == entry.onset and m.strength is None, m
+            assert m.drug_class == "insulin" and m.pbs_code and "diabetes team" in m.directions
+        first, *later = _notes(record)
+        assert first.facts["visit"] == "diagnosis" and first.written.date() == entry.onset
+        assert sorted(first.facts["plan_medicines"]) == sorted(f"Start {m.line}." for m in insulin)
+        for note in later:
+            assert note.facts["visit"] == "review"
+            assert sorted(note.facts["plan_medicines"]) == sorted(
+                f"Continue {m.line}." for m in insulin
+            )
+        reviews += len(later)
+    # Both regimens at 0.5 each from 5 years; 0.5 reviews a year over 40 records of 4 years.
+    assert 8 <= pumps <= 32 and 40 <= reviews <= 120

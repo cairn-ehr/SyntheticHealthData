@@ -5,17 +5,19 @@ from __future__ import annotations
 
 import random
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.child_conditions import (
+    Course,
     adrenaline_device,
     asthma_medicines,
     at,
     draw_course,
     draw_courses,
+    draw_treatment,
     eczema_factor,
     inverse,
     onset_curve,
@@ -169,6 +171,8 @@ def test_the_condition_parameters_are_whole() -> None:
     for table in CFG["eczema"].values():
         assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
     assert set(CFG["food_allergy"]["devices"]) <= medicines
+    # A medicine always taken with another names medicines of the file.
+    assert all(set(m.get("with", ())) <= medicines for m in CFG["medicines"].values())
     treatments = CFG["treatment"]
     assert {c["treatment"] for c in conditions.values() if "treatment" in c} == set(treatments)
     for t in treatments.values():
@@ -191,3 +195,16 @@ def test_the_condition_parameters_are_whole() -> None:
         bands = [b for b in ("0-4", "5-9", "10-14", "15-17") if int(b.split("-")[1]) >= first]
         assert set(reviews[group]) == set(bands), group
     assert set(CFG["notes"]["allergic_rhinitis"]) == {"diagnosis"}
+
+
+def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
+    """Every child is started on insulin at diagnosis and keeps it: by pump for 0.4 of those
+    diagnosed before 5 and 0.5 from 5 (child_conditions.toml, [treatment.type_1_diabetes])."""
+    rng, birth, n = random.Random(4), date(2012, 1, 1), 20_000
+    for years, share in ((3, 0.4), (8, 0.5)):
+        course = Course("type_1_diabetes", birth + timedelta(days=round(years * 365.25)), None)
+        drawn = [draw_treatment(rng, course, birth, "NSW", CFG) for _ in range(n)]
+        assert all(t and t.medicine and t.stops is None and t.reviewed for t in drawn)
+        pumps = sum(t.medicine == "insulin_pump" for t in drawn if t) / n
+        assert pumps == pytest.approx(share, abs=3 * (share * (1 - share) / n) ** 0.5)
+        assert {t.medicine for t in drawn if t} == {"insulin_pump", "insulin_glargine"}
