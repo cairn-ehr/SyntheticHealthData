@@ -51,6 +51,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
 - [x] A child's GP visits keep to separate days (#55).
+- [x] No eGFR is reported before 18, by the recorded date of birth: the creatinine is sent alone (#57).
 - [x] Children, pull request 2b, first half (#20): asthma, eczema, food allergy (egg, peanut, tree nuts,
       cow's milk) and allergic rhinitis, with their courses and remission, medicines by age, adrenaline
       devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
@@ -104,12 +105,6 @@ done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the condit
       sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
       GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
-
-## Fixes
-
-- [ ] Adults aged 18 to 20 on `--as-of` are monitored as adults from the history's start, while under 18,
-      and their renal panels carry an eGFR, which Australian laboratories do not report for children
-      (#57). Also no eGFR in pregnancy. The age cut-off is the maintainer's.
 
 ## Representativeness and course of illness (#27)
 

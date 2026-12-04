@@ -4,7 +4,7 @@ Read this at the start of every session (the `nextsession` skill). It is true of
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
 
-## State (2026-12-03: `main` as it will be once pull request 56 merges)
+## State (2026-12-04)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -70,10 +70,12 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against
   ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages 34,445 reports to
   the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the check. Found there:
-  adults whose history began before 18 are monitored as adults while still under 18 and sent an eGFR (#57).
+  adults whose history began before 18 are monitored as adults while still under 18 and were sent an
+  eGFR; since #57 no eGFR is reported before 18 (by the recorded date of birth; the age confirmed by the
+  maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 415 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 417 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -83,10 +85,10 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Pull request 56** merges (ReportTriage's PR 120, format 9, is merged). Then **children's pull request
-   2b, second half** (ROADMAP, "Children"): ADHD, adolescent anxiety and depression, type 1 diabetes with
-   their medicines and visits, and the influenza doses of medically at-risk children (severe asthma:
-   treatment level 3 and above, not drawn yet; type 1 diabetes) in `immunisation.py`. The research is in
+1. **Children's pull request 2b, second half** (ROADMAP, "Children"), in two pull requests (the
+   maintainer's choice of 2026-12-03): first #58 and ADHD, adolescent anxiety and depression with their
+   medicines and visits; then type 1 diabetes, severe asthma (treatment level 3 and above, not drawn yet)
+   and the influenza doses of medically at-risk children in `immunisation.py`. The research is in
    `research_notes/Children, November 2026/childhood_conditions.md`; follow `child_conditions.py`'s curves
    and `condition_visits.py`'s visits (`[visits.reviews]`, `[notes]`). Before a child's record reaches the
    adult renderers, switch them to a condition's `resolved` (#58). Then pull requests 3 and 4, then the
@@ -122,7 +124,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   rare kind of identity noise, turn the noise up: `--identity-noise` is a multiplier, and
   `test_an_imprecise_date_of_birth_changes_no_measurement` draws at 40.
 - **`Person.age_on` is the person's real age; `recorded_age_on` is the age by the recorded date of birth.**
-  Use the second only for what a laboratory or another holder calculates from the date it was given.
+  Use the second only for what a laboratory or another holder calculates from the date it was given. It is
+  the practice's date: a laboratory's own registration can hold a mistyped one, which the message carries
+  while its results were calculated from the practice's (#62).
 - **`seed_data/` is read only by the calibration** and by `synthetichealthdata.medical`, from the repository
   root. A cohort needs none of it.
 - **ReportTriage's issue 88** (a date of birth known to the year only read as none) was closed by its PR 99:

@@ -851,9 +851,12 @@ other patients since the name lists were replaced (see Names below).
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
     inverting CKD-EPI 2009 without its race coefficient, the equation Australian
-    laboratories report (LOINC 62238-1), and eGFR above 90 is reported as ">90". A patient
-    without CKD starts above 70, so few measure below 60 during the history: CKD prevalence
-    is calibrated to measured eGFR below 60, and the rest of the cohort must not add to it.
+    laboratories report (LOINC 62238-1), and eGFR above 90 is reported as ">90". No eGFR is
+    reported before 18, by the recorded date of birth: the creatinine is sent alone,
+    as Australian laboratories do for children (Australasian Creatinine Consensus Working
+    Group, Med J Aust 2012;197:224-5; issue 57). A patient without CKD starts above 70, so
+    few measure below 60 during the history: CKD prevalence is calibrated to measured eGFR
+    below 60, and the rest of the cohort must not add to it.
   - Potassium rises with ACE inhibitors and ARBs, MRAs and CKD stage, and falls with
     diuretics.
   - Sodium falls with thiazides.
@@ -1638,20 +1641,19 @@ messages of each, none rejected. A child's acute visits reach no message (no tes
 yet), so the feed holds as many messages as on 2026-12-02. ReportTriage's worker was not run:
 owed.
 
-**On 2026-12-03, with children's conditions** (database format 9; 300 patients, seed 1),
-from ReportTriage's pull request 120, which adds 9 to its `DATABASE_FORMATS` and reads a
-condition's `resolved` (a resolved condition is current only before that day; a merge-order
-dependency of this one): `tests/test_cohort_database.py` passed its 8 tests on a cohort in
-each of the strict profile, the compatible profile and `--identity-noise 1`, and the survey
-read all 999 messages of each, none rejected: a child's conditions reach no message. Its
-worker, run against a scratch store on 3,000 patients (seed 3) in format 8 and in format 9,
-stored and triaged 34,445 reports, IMMEDIATE 129 and SOON 372 in both, as in format 7 on that
-seed, and a second run stored nothing (its pull request 121). It found that patients of 15
-have results: adults aged 18 to 20 on `--as-of`, whose history began before 18, are
-monitored as adults and sent an eGFR, which Australian laboratories do not report for
-children (issue 57). After the fixes of pull request 56's final review, ReportTriage's `main`
-(commit 54a4d2d, with pull requests 120 and 121) passed its 9 tests and read all 999 messages,
-none rejected, in each of the three cohorts.
+**On 2026-12-03, with children's conditions** (database format 9; 300 patients, seed 1), from
+ReportTriage's pull request 120, which adds 9 to its `DATABASE_FORMATS` and reads a condition's
+`resolved` (a resolved condition is current only before that day; a merge-order dependency of this
+one): `tests/test_cohort_database.py` passed its 8 tests on a cohort in each of the strict profile,
+the compatible profile and `--identity-noise 1`, and the survey read all 999 messages of each, none
+rejected: a child's conditions reach no message. Its worker, run against a scratch store on 3,000
+patients (seed 3) in format 8 and in format 9, stored and triaged 34,445 reports, IMMEDIATE 129 and
+SOON 372 in both, as in format 7 on that seed, and a second run stored nothing (its pull request
+121). It found that patients of 15 have results: adults aged 18 to 20 on `--as-of`, whose history
+began before 18, are monitored as adults and sent an eGFR, which Australian laboratories do not
+report for children (issue 57; since fixed: no eGFR is sent before 18). After the fixes of pull
+request 56's final review, ReportTriage's `main` (commit 54a4d2d, with pull requests 120 and 121)
+passed its 9 tests and read all 999 messages, none rejected, in each of the three cohorts.
 
 ## What it does not do yet
 
@@ -1678,7 +1680,7 @@ none rejected, in each of the three cohorts.
     (urinary tract infection, pneumonia, sprains); paediatricians' letters and emergency
     department discharge summaries, and with them the referrals a GP makes. ReportTriage's
     rules for a child's creatinine, haemoglobin and HbA1c are reached only by adults monitored
-    before 18 (issue 57), with unremarkable values;
+    before 18, with unremarkable values and no eGFR (issue 57);
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no
