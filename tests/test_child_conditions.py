@@ -152,7 +152,7 @@ def test_the_condition_parameters_are_whole() -> None:
     allowed = {
         "label", "icd11_entity", "onset", "remission", "boys", "with_infant_eczema",
         "born_from", "allergen", "reactions", "anaphylaxis", "adrenaline", "prevalence",
-        "treatment",
+        "treatment", "severe",
     }  # fmt: skip
     for key, c in conditions.items():
         assert set(c) <= allowed, (key, set(c) - allowed)
@@ -166,7 +166,11 @@ def test_the_condition_parameters_are_whole() -> None:
                for k, c in conditions.items() if "with_infant_eczema" in c)  # fmt: skip
     medicines = set(CFG["medicines"])
     for band in CFG["asthma"]["regimens"].values():
-        assert sum(r["share"] for r in band.values()) == pytest.approx(1.0)
+        # The shares are among the children of one severity: each severity's sum to 1.
+        for severe in (False, True):
+            shares = [r["share"] for r in band.values() if r.get("severe", False) == severe]
+            assert sum(shares) == pytest.approx(1.0)
+        assert all(set(r) <= {"share", "medicines", "severe"} for r in band.values())
         assert all(set(r["medicines"]) <= medicines for r in band.values())
     for table in CFG["eczema"].values():
         assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
@@ -208,3 +212,49 @@ def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
         pumps = sum(t.medicine == "insulin_pump" for t in drawn if t) / n
         assert pumps == pytest.approx(share, abs=3 * (share * (1 - share) / n) ** 0.5)
         assert {t.medicine for t in drawn if t} == {"insulin_pump", "insulin_glargine"}
+
+
+def test_a_fifth_of_children_with_asthma_have_it_severe() -> None:
+    """Severity is drawn with the course, for asthma alone ([conditions.asthma] `severe`)."""
+    rng, asthma, severe = random.Random(8), 0, 0
+    for _ in range(20_000):
+        for c in draw_courses(rng, date(2008, 1, 1), "male", date(2026, 1, 1), CFG):
+            assert c.condition == "asthma" or not c.severe
+            asthma += c.condition == "asthma"
+            severe += c.severe
+    share = CFG["conditions"]["asthma"]["severe"]
+    assert asthma > 2_000
+    assert severe / asthma == pytest.approx(share, abs=3 * (share * (1 - share) / asthma) ** 0.5)
+
+
+def test_severe_asthma_takes_the_level_3_regimen_of_its_age() -> None:
+    """The maintainer's choice of 2026-12-05; montelukast is not given before 2."""
+    rng = random.Random(2)
+    wanted = {
+        1: ["salbutamol", "fluticasone_50"],
+        3: ["salbutamol", "fluticasone_50", "montelukast_4"],
+        8: ["salbutamol", "fluticasone_salmeterol"],
+        14: ["budesonide_formoterol_maintenance"],
+    }
+    for years, keys in wanted.items():
+        assert asthma_medicines(rng, years, CFG, severe=True) == keys, years
+        # A child whose asthma is not severe is never given the severe regimen of an age at
+        # which it differs from the others.
+        if years != 1:
+            assert all(asthma_medicines(rng, years, CFG) != keys for _ in range(300)), years
+
+
+def test_the_regimen_shares_overall_are_the_handbooks() -> None:
+    """With a fifth of children severe, half of those under 12 take a reliever alone, and at
+    12-17 the shares are the Handbook's 0.6, 0.2 and 0.2 (child_conditions.toml, [asthma])."""
+    severe = CFG["conditions"]["asthma"]["severe"]
+    for band, regimens in CFG["asthma"]["regimens"].items():
+        overall = {
+            k: r["share"] * (severe if r.get("severe") else 1 - severe) for k, r in regimens.items()
+        }
+        if band == "12-17":
+            assert overall == pytest.approx(
+                {"as_needed": 0.6, "inhaled_steroid": 0.2, "maintenance_and_reliever": 0.2}
+            )
+        else:
+            assert overall["reliever_only"] == pytest.approx(0.5), band

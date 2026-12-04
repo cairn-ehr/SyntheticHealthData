@@ -44,6 +44,10 @@ onset = { male = [[1, 0.0], [3, 0.0826], [6, 0.1461]], female = [[1, 0.0], [3, 0
 # Of children diagnosed before 10, 0.3 in remission by 17: a judgement from two Australian
 # cohorts (section 1, "Remission"), taken as 0.3 by 10 years after diagnosis.
 remission = [[0, 0.0], [10, 0.3]]
+# Share whose asthma is severe, for as long as it lasts: asthma at treatment level 3 or above,
+# about 0.2 of children with asthma, a judgement (section 4, not found). Such a child takes
+# the regimens marked `severe` in [asthma] and is medically at risk for influenza.
+severe = 0.2
 
 [conditions.eczema]
 label = "Atopic eczema"
@@ -301,40 +305,64 @@ band_change_days = [1, 90]
 bands = ["12-17", "6-11", "1-5"]
 
 # What a child is put on, by band: the share of each regimen and its medicines (keys of
-# [medicines]). Over 50% of children with asthma had been supplied a preventer (PBS
+# [medicines]). A regimen marked `severe` is for a child whose asthma is severe
+# ([conditions.asthma] `severe`), the others for the rest; a share is among the children of
+# the one severity, so each severity's shares sum to 1.
+#
+# Over all children with asthma (section 2): over 50% had been supplied a preventer (PBS
 # post-market review, 2007-08), taken as 0.5 under 12. Under 6: inhaled steroid 0.8,
-# montelukast 0.2 (Handbook children 1-5; montelukast from 2 years, so a younger child is
-# given the first regimen). 6-11: low-dose inhaled steroid, montelukast the alternative,
-# shares a judgement. 12 and over: budesonide-formoterol as needed 0.6, maintenance and
-# reliever 0.2, inhaled steroid with salbutamol 0.2 (Handbook adults and adolescents). All
-# section 2. Treatment levels 3 and above are not drawn.
+# montelukast 0.2 of those on one preventer (Handbook children 1-5; montelukast from 2
+# years, so a younger child is given the reliever alone). 6-11: low-dose inhaled steroid,
+# montelukast the alternative, shares a judgement. 12 and over: budesonide-formoterol as
+# needed 0.6, maintenance and reliever 0.2, inhaled steroid with salbutamol 0.2 (Handbook
+# adults and adolescents).
+#
+# With 0.2 severe, the shares below are those figures among the 0.8 who are not, derived:
+# under 12 reliever alone 0.5 / 0.8 = 0.625, and of the 0.375 on a preventer the inhaled
+# steroid 0.8 and montelukast 0.2; at 12-17 as needed 0.6 / 0.8 and inhaled steroid 0.2 / 0.8,
+# maintenance and reliever being the 0.2 who are severe.
+#
+# Severe asthma is the Handbook's treatment level 3, the medicines the maintainer's choice of
+# 2026-12-05: at 1-5 the low-dose inhaled steroid with montelukast (the steroid alone before
+# 2, montelukast added at a review after the second birthday); at 6-11 a low-dose inhaled
+# steroid with a long-acting beta agonist; from 12 budesonide-formoterol as maintenance and
+# reliever. Treatment levels 4 and 5 are not drawn.
 [asthma.regimens."1-5".reliever_only]
-share = 0.5
+share = 0.625
 medicines = ["salbutamol"]
 [asthma.regimens."1-5".fluticasone]
-share = 0.4
+share = 0.3
 medicines = ["salbutamol", "fluticasone_50"]
 [asthma.regimens."1-5".montelukast]
-share = 0.1
+share = 0.075
 medicines = ["salbutamol", "montelukast_4"]
+[asthma.regimens."1-5".fluticasone_and_montelukast]
+severe = true
+share = 1.0
+medicines = ["salbutamol", "fluticasone_50", "montelukast_4"]
 [asthma.regimens."6-11".reliever_only]
-share = 0.5
+share = 0.625
 medicines = ["salbutamol"]
 [asthma.regimens."6-11".budesonide]
-share = 0.4
+share = 0.3
 medicines = ["salbutamol", "budesonide_200"]
 [asthma.regimens."6-11".montelukast]
-share = 0.1
+share = 0.075
 medicines = ["salbutamol", "montelukast_5"]
+[asthma.regimens."6-11".fluticasone_salmeterol]
+severe = true
+share = 1.0
+medicines = ["salbutamol", "fluticasone_salmeterol"]
 [asthma.regimens."12-17".as_needed]
-share = 0.6
+share = 0.75
 medicines = ["budesonide_formoterol_as_needed"]
-[asthma.regimens."12-17".maintenance_and_reliever]
-share = 0.2
-medicines = ["budesonide_formoterol_maintenance"]
 [asthma.regimens."12-17".inhaled_steroid]
-share = 0.2
+share = 0.25
 medicines = ["salbutamol", "budesonide_200"]
+[asthma.regimens."12-17".maintenance_and_reliever]
+severe = true
+share = 1.0
+medicines = ["budesonide_formoterol_maintenance"]
 
 [eczema]
 # The topical steroid written at diagnosis, by age: under 2 hydrocortisone 1% 0.7,
@@ -399,6 +427,17 @@ strength = "5 mg"
 # Streamlined 6674, aged 6 to 14 years.
 pbs = "8628D"
 directions = "1 tablet at night"
+
+[medicines.fluticasone_salmeterol]
+drug = "fluticasone propionate + salmeterol"
+drug_class = "ics_laba"
+# "fluticasone propionate 50 microgram/actuation + salmeterol 25 microgram/actuation
+# inhalation, 120 actuations", restricted to asthma with no age limit (pbs.gov.au, read
+# 2026-12-05). The directions are the maintainer's choice of 2026-12-05.
+form = "Pressurised inhalation 50 micrograms-25 micrograms per dose, 120 doses"
+strength = "50/25 micrograms/dose"
+pbs = "8517G"
+directions = "2 puffs via spacer twice daily"
 
 [medicines.budesonide_formoterol_as_needed]
 drug = "budesonide + formoterol"

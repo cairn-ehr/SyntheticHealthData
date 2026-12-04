@@ -339,3 +339,34 @@ def test_type_1_diabetes_brings_insulin_by_regimen_and_reviews(children) -> None
         reviews += len(later)
     # Both regimens at 0.5 each from 5 years; 0.5 reviews a year over 40 records of 4 years.
     assert 8 <= pumps <= 32 and 40 <= reviews <= 120
+
+
+def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None:  # type: ignore[no-untyped-def]
+    """Severe asthma diagnosed before 2 starts on the inhaled steroid alone; montelukast is
+    added at a review after the second birthday, or on the day with no visit where that is
+    before the history, and not at all once the asthma has resolved or where it is not severe."""
+    r = _child_born_by(children, SPEC.as_of - timedelta(days=6 * 365))
+    end = _at(r, 5.0)
+    severe = Course("asthma", _at(r, 1.2), None, severe=True)
+
+    def montelukast(record: PatientRecord) -> list:  # type: ignore[type-arg]
+        return [m for m in record.medications if m.drug == "montelukast"]
+
+    record = _visits(r, [severe], _at(r, 1.0), end)
+    first = [m.drug for m in record.medications if m.started == record.conditions[0].onset]
+    assert sorted(first) == ["fluticasone propionate", "salbutamol"]
+    (m,) = montelukast(record)
+    assert _at(r, 2.0) < m.started < _at(r, 2.0) + timedelta(days=100) and m.strength == "4 mg"
+    (note,) = [d for d in _notes(record) if d.written.date() == m.started]
+    assert note.facts["visit"] == "review" and note.facts["plan_medicines"] == [f"Start {m.line}."]
+
+    record = _visits(r, [severe], _at(r, 4.0), end)
+    (m,) = montelukast(record)
+    assert _at(r, 2.0) < m.started < _at(r, 2.0) + timedelta(days=100)
+    assert all(d.written.date() >= _at(r, 4.0) for d in _notes(record))
+
+    gone = replace(severe, resolved=_at(r, 1.8))
+    assert montelukast(_visits(r, [gone], _at(r, 1.0), end)) == []
+    for seed in range(20):
+        mild = replace(severe, severe=False)
+        assert montelukast(_visits(r, [mild], _at(r, 1.0), end, seed=seed)) == []
