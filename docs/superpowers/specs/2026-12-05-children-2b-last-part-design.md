@@ -11,9 +11,9 @@ influenza dose the NIP funds for medically at-risk children. The research is
 ## Approaches
 
 - **(a) Chosen.** Follow what is there: a condition is a course drawn from an onset curve
-  (`child_conditions.py`), its medicine a `[treatment]`, its visits `condition_visits.py`'s. Severity
-  is a property of the child's asthma, drawn with the course, so the immunisations (drawn before
-  the visits, from their own stream) can read it.
+  (`child_conditions.py`), its medicine a `[treatment]`, its visits `condition_visits.py`'s.
+  Severity is a property of the child's asthma, drawn with the course, so the immunisations
+  (drawn before the visits, from their own stream) can read it.
 - (b) Severity read from the regimen drawn at each age band: the regimen is drawn with the visits
   and again at 6 and 12, so a child would be at risk in some years and not in others.
 - (c) A module of its own for type 1 diabetes, as the adults' conditions have: nothing in it would

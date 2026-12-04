@@ -54,7 +54,8 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Adults
 
-- **Type 1 diabetes**, basal-bolus insulin, and weight and hypoglycaemia that respond to medicines.
+- **Type 1 diabetes in adults**, basal-bolus insulin, and weight and hypoglycaemia that respond to
+  medicines.
 - **Conditions that begin during the history** for diabetes, CKD, AF, heart failure and ischaemic
   heart disease; a consultation or note for a new diagnosis; **no adult condition resolves**.
 - **Dose changes**: a medicine's dose never changes, so a cardiologist's advice to up-titrate is
@@ -76,8 +77,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Children
 
-- **Type 1 diabetes, severe asthma** (treatment level 3 and above) and influenza doses for
-  medically at-risk children (next part of the work).
+- **Of type 1 diabetes**: results (HbA1c comes with part 3), the diabetes clinic's letters, insulin
+  doses, a change from injections to a pump, pump consumables. **Of severe asthma**: treatment
+  levels 4 and 5, more flares than other asthma, a severity that changes. **Of immunisation for
+  children at risk**: the unfunded pneumococcal dose, influenza seasons before 2019, and the
+  program's own brands for ages 5 to 17.
 - **Pathology and imaging for children** (part 3), with paediatric reference intervals, and the
   presentations that need them (urinary tract infection, pneumonia, sprains).
 - **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
