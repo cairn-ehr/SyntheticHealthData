@@ -440,3 +440,21 @@ def test_under_five_the_higher_uptake_is_offered_once() -> None:
         # Six months old only after the 2021 season; then every season, once.
         assert sorted(seasons) == [2022, 2023, 2024, 2025, 2026], birth
         assert [[i.dose for i in doses] for doses in seasons.values()] == [[1, 2], *[[1]] * 4]
+
+
+def test_a_risk_with_a_low_uptake_does_not_lower_the_routine_one() -> None:
+    """Under 5 the uptake is the higher of the routine one and the risk's."""
+    children = _at_risk(13, 3000, date(2022, 7, 1), [(date(2022, 1, 1), None, 0.05)], 300)
+    given = sum(year in seasons for _, seasons in children for year in (2024, 2025, 2026))
+    routine, offered = cfg["influenza_uptake"], 3 * len(children)
+    assert given / offered == pytest.approx(
+        routine, abs=3 * (routine * (1 - routine) / offered) ** 0.5
+    )
+
+
+def test_a_child_at_risk_who_turns_five_in_the_season_has_the_whole_season() -> None:
+    """The routine window closes on the fifth birthday; a child at risk has to the season's end."""
+    risk = [(date(2025, 1, 1), None, 1.0)]
+    children = _at_risk(17, 300, date(2021, 4, 5), risk, 20)  # five in April 2026
+    late = sum((s[2026][0].given - birth).days >= 1826 + 28 for birth, s in children)
+    assert all(2026 in s for _, s in children) and late > len(children) / 3

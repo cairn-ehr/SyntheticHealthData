@@ -219,7 +219,8 @@ def test_a_fifth_of_children_with_asthma_have_it_severe() -> None:
     """Severity is drawn with the course, for asthma alone ([conditions.asthma] `severe`)."""
     rng, asthma, severe = random.Random(8), 0, 0
     for _ in range(20_000):
-        for c in draw_courses(rng, date(2008, 1, 1), "male", date(2026, 1, 1), CFG):
+        # Born in 2016: many a remission falls after the end, and is then not yet known.
+        for c in draw_courses(rng, date(2016, 1, 1), "male", date(2026, 1, 1), CFG):
             assert c.condition == "asthma" or not c.severe
             asthma += c.condition == "asthma"
             severe += c.severe

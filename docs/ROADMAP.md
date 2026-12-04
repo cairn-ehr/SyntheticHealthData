@@ -64,7 +64,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       shares on a medicine at 0-6, 7-12 and 13-18, stopping continued after 5 years, dexamfetamine alone
       before 6 (PBS and TGA age limits).
 - [x] Children, pull request 2b, last part (#20): type 1 diabetes at its true prevalence, on a pump or on
-      glargine with aspart, with GP reviews; severe asthma (a fifth, the Handbook's level 3 medicines by
+      glargine with aspart, with GP reviews; severe asthma (a fifth, with the medicines of their
       age); yearly influenza at any age for a child with either. Format 9 still.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
@@ -83,7 +83,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `child_conditions.toml` and `immunisation.toml`: the prevalence by age band and the onset from 6
       months, the pump share from 5, the GP's 0.5 reviews a year, a pump filled from cartridges (no vial
       item was read), the 0.2 of asthma that is severe, the influenza uptake of 0.4 and 0.6 a season and
-      the brands at 5 to 17, the directions and the note wording.
+      the brands at 5 to 17, the directions and the note wording; and whether montelukast added to an
+      inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer.
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms and doses
       (dexamfetamine 5 mg twice a day at any age; its product information starts a child of 3 to 5 at 2.5 mg a

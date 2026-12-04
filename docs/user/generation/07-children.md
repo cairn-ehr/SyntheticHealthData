@@ -218,8 +218,8 @@ study; low confidence).
   plan is recorded at 0.7 of asthma visits. While asthma is current a child has flares at 0.5 a
   year among the acute illnesses.
 - **Severe asthma.** A fifth of children with asthma have it severe for as long as it lasts (the
-  Handbook's treatment level 3; the share a judgement). Their medicines are the maintainer's
-  choice of 2026-12-05: at 1–5 the inhaled steroid with montelukast (the steroid alone before 2);
+  share a judgement). Their medicines are the maintainer's choice of 2026-12-05, the Handbook's
+  treatment level 3 under 12 and its level 2 from 12: at 1–5 the inhaled steroid with montelukast (the steroid alone before 2);
   at 6–11 fluticasone propionate with salmeterol; from 12 budesonide with formoterol as
   maintenance and reliever, which only they take. The other children's shares are rescaled so
   that the figures above hold over all children with asthma.

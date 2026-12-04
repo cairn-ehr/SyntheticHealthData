@@ -44,9 +44,11 @@ onset = { male = [[1, 0.0], [3, 0.0826], [6, 0.1461]], female = [[1, 0.0], [3, 0
 # Of children diagnosed before 10, 0.3 in remission by 17: a judgement from two Australian
 # cohorts (section 1, "Remission"), taken as 0.3 by 10 years after diagnosis.
 remission = [[0, 0.0], [10, 0.3]]
-# Share whose asthma is severe, for as long as it lasts: asthma at treatment level 3 or above,
-# about 0.2 of children with asthma, a judgement (section 4, not found). Such a child takes
-# the regimens marked `severe` in [asthma] and is medically at risk for influenza.
+# Share whose asthma is severe, for as long as it lasts: the research counts as severe asthma
+# on an inhaled steroid with a long-acting beta agonist, a medium-dose inhaled steroid, or
+# maintenance and reliever treatment (the Handbook's level 3 or above under 12), about 0.2 of
+# children with asthma, a judgement (section 4, not found). Such a child takes the regimens
+# marked `severe` in [asthma] and is medically at risk for influenza.
 severe = 0.2
 # Severe asthma is a condition for which the NIP funds influenza vaccine every year from 6
 # months (Australian Immunisation Handbook, September 2026; section 4). Share of children with
@@ -217,9 +219,10 @@ icd11_entity = "1651053999"
 # raise it (the maintainer's choice of 2026-12-05).
 prevalence = [[0, 5, 0.0003], [5, 10, 0.0012], [10, 15, 0.0028], [15, 18, 0.0040]]
 # Derived to meet `prevalence`, from 6 months (a judgement of the shape: no source gives the
-# youngest age). The curve's new diagnoses a year, per 100,000: 15 before 5, 21 at 5-9, 43 at
+# youngest age). The curve's new diagnoses a year, per 100,000: 13 at 0-4, 21 at 5-9, 43 at
 # 10-14, beside the register's incidence of about 12, 20 and 38 in 2000-11 and 36 (boys) and
-# 31 (girls) at 10-14 in 2021 (section 1). It does not remit.
+# 31 (girls) at 10-14 in 2021 (section 1); and 9 at 15-17, which no source checks: the judged
+# prevalence at 15-17 leaves room for no more. It does not remit.
 onset = [[0.5, 0.0], [5, 0.000667], [10, 0.001733], [15, 0.003867], [18, 0.004133]]
 # Incidence at 0-14 was 4.9% higher in boys (National Diabetes Register 2000-11; section 1).
 boys = 1.05
@@ -276,8 +279,8 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 # use under 6 years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a
 # diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
 # so 0.5 from 5: a judgement below the pooled figure (section 2). Not drawn: a change from
-# injections to a pump, pump consumables (supplied by the NDSS, not the PBS), and who writes
-# the script (the research suggests the hospital team for 0.7, a judgement): the insulin is
+# injections to a pump, pump consumables (taken to come through the NDSS, not the PBS: not
+# checked), and who writes the script (the research suggests the hospital team for 0.7, a judgement): the insulin is
 # on the GP's medicine list either way.
 share = 1.0
 medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
@@ -332,11 +335,17 @@ bands = ["12-17", "6-11", "1-5"]
 # steroid 0.8 and montelukast 0.2; at 12-17 as needed 0.6 / 0.8 and inhaled steroid 0.2 / 0.8,
 # maintenance and reliever being the 0.2 who are severe.
 #
-# Severe asthma is the Handbook's treatment level 3, the medicines the maintainer's choice of
-# 2026-12-05: at 1-5 the low-dose inhaled steroid with montelukast (the steroid alone before
-# 2, montelukast added at a review after the second birthday); at 6-11 a low-dose inhaled
-# steroid with a long-acting beta agonist; from 12 budesonide-formoterol as maintenance and
-# reliever. Treatment levels 4 and 5 are not drawn.
+# The medicines of severe asthma are the maintainer's choice of 2026-12-05: at 1-5 the
+# low-dose inhaled steroid with montelukast (the steroid alone before 2, montelukast added at
+# a review after the second birthday); at 6-11 a low-dose inhaled steroid with a long-acting
+# beta agonist (both the Handbook's level 3 for their ages); from 12 low-dose
+# budesonide-formoterol as maintenance and reliever (the Handbook's level 2 from 12, which
+# the research counts as severe). Treatment levels 4 and 5 are not drawn.
+#
+# To decide: montelukast 4 mg's PBS item (8627C, [medicines.montelukast_4]) is restricted to
+# a child of 2 to 5 on it as the single preventer (section 2); with an inhaled steroid it is
+# written here with the same item, a judgement. Whether such a script carries the item, or
+# none, is the maintainer's.
 [asthma.regimens."1-5".reliever_only]
 share = 0.625
 medicines = ["salbutamol"]

@@ -20,7 +20,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
   `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
   `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
-- **Children** (#20, pull requests 1, 2a and 2b of
+- **Children** (#20, pull requests 1, 2a and 2b, the last part being pull request 66, of
   `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
   (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
   charts, immunisations since birth under the schedule of the day (`data/immunisation.toml`), and the practice
@@ -87,7 +87,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 457 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 460 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -123,7 +123,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    after 5 years, the GP's share of scripts, the forms and doses, the review rates and the note wording are
    judgements. For type 1 diabetes, severe asthma and the influenza of children at risk (ROADMAP, "Decisions
    owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
-   and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too.
+   and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
+   and whether montelukast added to an inhaled steroid carries its PBS item is to decide.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull

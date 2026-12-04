@@ -6,8 +6,9 @@ visit with a note on the day; a resolution, a visit that records it; and while t
 current the child is reviewed at the rates of child_conditions.toml. An asthma regimen changes
 at a review drawn within `band_change_days` after the birthday that changes the Asthma
 Handbook's band (and after the second birthday of a child with severe asthma, who is then
-given montelukast), and an inhaled steroid or montelukast started is reviewed in 4 to 6 weeks,
-or left open where the child does not come back. A food allergy is on the allergy list while it
+given montelukast), and an inhaled steroid or montelukast started (for a child with severe
+asthma, a combination inhaler too) is reviewed in 4 to 6 weeks, or left open where the child
+does not come back. A food allergy is on the allergy list while it
 lasts. A child given an adrenaline device is given the larger one from 5 years; one on the
 smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. ADHD,
 anxiety, depression and type 1 diabetes bring the medicine of their `Treatment` at diagnosis
@@ -224,7 +225,7 @@ def condition_visits(
         current[key] = _medicine(key, day, kept(), cfg)
         return current[key]
 
-    severe = any(c.severe for c in courses)
+    severe = any(c.severe for c in courses if c.condition == "asthma")
 
     def regimen(day: date, years: int) -> list[str]:
         """Put the asthma regimen of a child of `years` in place on `day`; its plan lines."""
@@ -316,9 +317,9 @@ def condition_visits(
             large = cfg["food_allergy"]["devices"][1]
             if adrenaline_device(measured["weight"], cfg) == large:
                 lines += larger_device(day)
-        preventer = any(
-            m.started == day and m.drug_class in ("ics", "ltra") for m in current.values()
-        )
+        # A severe child's combination inhaler is a preventer started, like a steroid alone.
+        classes = ("ics", "ltra", "ics_laba") if severe else ("ics", "ltra")
+        preventer = any(m.started == day and m.drug_class in classes for m in current.values())
         if group == "asthma" and preventer and visit.kind != "resolved":
             back = days.take(day + timedelta(days=rng.randint(*v["preventer_review_days"])))
             visit.review_due = back

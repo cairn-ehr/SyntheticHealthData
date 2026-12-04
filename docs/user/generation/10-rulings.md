@@ -75,7 +75,7 @@ maintainer again.
 | Ruling | Where it applies |
 |---|---|
 | **Children's ADHD is calibrated to stimulant dispensing by age** (issue 63): the onset of each sex is fitted to the 2021 shares on a medicine at 0–6, 7–12 and 13–18, holding the 0.75 treated and the stopping; the share diagnosed is the fit's output. This replaces the ruling of 2026-12-03. | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
-| **Severe asthma's medicines** (the Asthma Handbook's treatment level 3): at 1–5 the inhaled steroid with montelukast (the steroid alone before 2); at 6–11 fluticasone propionate with salmeterol 50/25 micrograms, 2 puffs twice daily; from 12 budesonide with formoterol as maintenance and reliever. | [Ch. 7](07-children.md#long-term-conditions) |
+| **Severe asthma's medicines** (the Asthma Handbook's treatment level 3 under 12, its level 2 from 12): at 1–5 the inhaled steroid with montelukast (the steroid alone before 2); at 6–11 fluticasone propionate with salmeterol 50/25 micrograms, 2 puffs twice daily; from 12 budesonide with formoterol as maintenance and reliever. | [Ch. 7](07-children.md#long-term-conditions) |
 | **A child's type 1 diabetes is treated with an insulin pump (insulin aspart) or with insulin glargine and insulin aspart**, drawn at diagnosis by age and kept; no dose is written. | [Ch. 7](07-children.md#type-1-diabetes) |
 | **Type 1 diabetes keeps its true prevalence** (about one child in 3,000 patients); no knob raises it. | [Ch. 7](07-children.md#type-1-diabetes) |
 
@@ -105,7 +105,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, doses (dexamfetamine 5 mg twice a day at any age), review rates, note wording; no boy diagnosed after 12 (the fit's output). |
-| **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording. |
+| **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 

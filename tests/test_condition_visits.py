@@ -338,7 +338,8 @@ def test_type_1_diabetes_brings_insulin_by_regimen_and_reviews(children) -> None
             )
         reviews += len(later)
     # Both regimens at 0.5 each from 5 years; 0.5 reviews a year over 40 records of 4 years.
-    assert 8 <= pumps <= 32 and 40 <= reviews <= 120
+    # (The child is 10: 4 to 5 years of reviews, so 80 to 100 expected; half the rate fails.)
+    assert 8 <= pumps <= 32 and 60 <= reviews <= 125
 
 
 def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None:  # type: ignore[no-untyped-def]
@@ -367,6 +368,7 @@ def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None
 
     gone = replace(severe, resolved=_at(r, 1.8))
     assert montelukast(_visits(r, [gone], _at(r, 1.0), end)) == []
+    assert montelukast(_visits(r, [gone], _at(r, 4.0), end)) == []  # nor before the history
     for seed in range(20):
         mild = replace(severe, severe=False)
         assert montelukast(_visits(r, [mild], _at(r, 1.0), end, seed=seed)) == []
@@ -387,3 +389,17 @@ def test_only_children_at_risk_have_influenza_past_five(children) -> None:  # ty
             if i.setting == "practice" and i.given >= start:
                 assert i.encounter_id and i.given_by, (r.person.id, i)
     assert late > 5
+
+
+def test_a_severe_childs_combination_inhaler_is_reviewed_like_any_preventer(children) -> None:  # type: ignore[no-untyped-def]
+    """Fluticasone with salmeterol started at 6 to 11 is reviewed in 4 to 6 weeks, as an inhaled
+    steroid alone is: the sickest children are not the only ones without a follow-up."""
+    r = next(c for c in children if 9 <= c.person.age_on(SPEC.as_of) < 10)
+    onset = _at(r, 7.0)
+    for seed in range(40):
+        course = Course("asthma", onset, None, severe=True)
+        record = _visits(r, [course], onset - timedelta(days=30), _at(r, 8.5), seed=seed)
+        first = _notes(record)[0]
+        assert first.facts["visit"] == "diagnosis" and first.facts["review_due"], seed
+        gap = date.fromisoformat(first.facts["review_due"]) - first.written.date()
+        assert 28 <= gap.days <= 50, (seed, gap)

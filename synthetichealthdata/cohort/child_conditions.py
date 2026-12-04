@@ -43,7 +43,7 @@ class Course:
     reaction: str | None = None
     """For a food allergy: the reaction the allergy list records."""
     severe: bool = False
-    """For asthma: whether it is severe (the Asthma Handbook's treatment level 3), for life.
+    """For asthma: whether it is severe (needing the regimens marked `severe`), for life.
     A severe child takes the regimens marked `severe` and is medically at risk for influenza."""
 
 

@@ -236,9 +236,14 @@ def _draw_influenza(
         season_end = date(year, last + 1, 1) - timedelta(days=1)
         closes = min(season_end, birth + timedelta(days=oldest - 1))
         uptake = cfg["influenza_uptake"] if opens <= closes else 0.0
-        at_risk = [r for r in risks if r[0] <= opens and (r[1] is None or r[1] > opens)]
+        # The uptake of each risk the child is under on the day their season opens.
+        at_risk = [
+            share
+            for start, until, share in risks
+            if start <= opens and (until is None or until > opens)
+        ]
         if at_risk and opens <= season_end:
-            closes, uptake = season_end, max(uptake, *(r[2] for r in at_risk))
+            closes, uptake = season_end, max(uptake, *at_risk)
         if opens > closes:
             continue
         u, offset_u, brand_u = rng.random(), rng.random(), rng.random()

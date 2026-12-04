@@ -1551,9 +1551,9 @@ strengths and directions are judgements.
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
 2021 (AIHW: 27 per 100,000 at 0 to 4, 416 per 100,000 at 15 to 19; by the cohort's bands 0.03%,
 0.12%, 0.28% and 0.40%, a judgement between the published bands), boys 1.05 times girls. The
-onset curve is derived to meet it, from 6 months (a judgement of shape), and gives about 15, 21
+onset curve is derived to meet it, from 6 months (a judgement of shape), and gives about 13, 21
 and 43 new diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside the Register's 12,
-20 and 38 in 2000-11; it does not remit. This is the true prevalence, so about one child in a
+20 and 38 in 2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the true prevalence, so about one child in a
 cohort of 3,000 patients has it, and no knob raises it (the maintainer's choice of 2026-12-05).
 Its entity (5A10, 1651053999) was read from Wikidata. The regimen is drawn at diagnosis by age and
 kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (0.4 of those
@@ -1567,12 +1567,17 @@ made in hospital and the GP's note records it; the GP then reviews the diabetes 
 its letters are not in the record yet.
 
 A fifth of children with asthma have it **severe** for as long as it lasts (`severe = 0.2`, the
-research's judgement: asthma at the Handbook's treatment level 3 or above), drawn with the
-course. They take the level 3 regimen of their age (the maintainer's choice of 2026-12-05): at 1
+research's judgement: asthma on an inhaled steroid with a long-acting beta agonist, a
+medium-dose inhaled steroid or maintenance and reliever treatment), drawn with the course. They
+take the regimen of severe asthma for their age (the maintainer's choice of 2026-12-05): at 1
 to 5 salbutamol, fluticasone 50 micrograms and montelukast 4 mg (the steroid alone before 2, and
 montelukast added at a review within 90 days after the second birthday); at 6 to 11 salbutamol and
 fluticasone propionate with salmeterol 50/25 micrograms, 2 puffs twice daily via spacer (PBS
-8517G); from 12 budesonide with formoterol as maintenance and reliever, which only they take.
+8517G); from 12 budesonide with formoterol as maintenance and reliever, which only they take
+(the Handbook's level 3 under 12, its level 2 from 12). A preventer a severe child starts, the
+combination inhaler included, is reviewed in 4 to 6 weeks like any other. Montelukast 4 mg
+keeps its PBS item (8627C) though the item's restriction is to montelukast as the single
+preventer: whether an add-on script carries it is the maintainer's to decide.
 
 A child with severe asthma (while it lasts) or type 1 diabetes (from its diagnosis) is medically
 at risk for influenza, and the NIP funds the vaccine every year from 6 months (Australian
@@ -1590,12 +1595,12 @@ action plan and a preventer's review date. In 300 patients (seed 1) 42 of the 71
 have a condition on record and 85 notes for them (14 diagnoses, 62 reviews, 9 resolutions);
 current are eczema 15, allergic rhinitis 9, asthma 6, ADHD 3 and food allergy 3, with 29
 resolved (eczema 16, egg 7, asthma 2, milk 2, peanut 1, tree nuts 1). In 5,000 (seed 1), 517
-of 992 children have one, with 1,006 notes; current are eczema 175 (17.6%), allergic rhinitis
+of 992 children have one, with 1,011 notes; current are eczema 175 (17.6%), allergic rhinitis
 145 (14.6%), asthma 70 (7.1%), ADHD 49 (4.9%), egg 24, peanut 20, tree nuts 19, milk 8,
 anxiety 5, depression 5 and type 1 diabetes 2 (both on glargine and aspart). 24 take an ADHD
 medicine and 5 an antidepressant; 6 take fluticasone with salmeterol and 8 budesonide with
 formoterol as maintenance and reliever; 68 children have a food allergy on their allergy list
-(885 none known, 39 not asked). 16 children have 42 influenza doses given past the routine
+(884 none known, 40 not asked). 16 children have 42 influenza doses given past the routine
 ages, of 887 influenza doses in all.
 
 ## Checked against ReportTriage
