@@ -1,0 +1,171 @@
+# 3. Adult conditions
+
+[Back to the guide](README.md)
+
+Children's conditions are drawn differently and are in [chapter 7](07-children.md). The
+parameters here are in `[conditions]` of `cohort.toml` and in `cohort_calibration.toml`; the
+code is `cohort/prevalence.py`.
+
+## Which conditions
+
+Sixteen chronic problems that Australian GPs manage most often (BEACH 2015–16): hypertension,
+type 2 diabetes, dyslipidaemia, chronic kidney disease (CKD), atrial fibrillation (AF), heart
+failure, ischaemic heart disease, asthma, COPD, osteoarthritis, chronic low back pain,
+depression, anxiety, gastro-oesophageal reflux disease, hypothyroidism and osteoporosis. Stage 5
+kidney disease and haemodialysis are recorded as conditions of their own.
+
+The first six (cardiometabolic and renal) were the original cohort; the other ten were added for
+issue 27 so that the cohort looks like the patients a practice sees rather than a renal clinic.
+Before they were added, the step that draws patients until they have a condition made the cohort
+much older and less female than real attenders (14% aged 18–44, 52% women).
+
+## How often: prevalence by sex and age
+
+Each condition has a prevalence for each sex in four age bands (18–44, 45–64, 65–74, 75+).
+
+| Condition | Source of the prevalence | Measure |
+|---|---|---|
+| Hypertension, type 2 diabetes, dyslipidaemia, heart failure | ABS *National Health Survey 2022*, Table 3 | Self-reported (diabetes: type 2 only; type 1 and unknown type are not modelled) |
+| Ischaemic heart disease, asthma, COPD, osteoarthritis, osteoporosis | The same table | Self-reported. Ischaemic heart disease includes angina and heart attack; osteoporosis includes osteopenia |
+| CKD (G3a and worse) | ABS *National Health Measures Survey 2022–24*, Table 3 | **Measured** eGFR below 60, because the cohort defines CKD by eGFR and self-report misses most of it |
+| Depression | NHS 2022 × 0.65 | "Depression / feeling depressed" is 12.4% of people; diagnosed depression in general practice is 8.0% (Harrison et al., *PLoS One* 2017, BEACH 2012–16) |
+| Anxiety | NHS 2022 × 0.34 | "Anxiety disorders / feeling anxious, nervous or tense" is 17.1%; diagnosed anxiety 5.8% (same source) |
+| Chronic low back pain | NHS 2022 × 0.3 | "Back problems" is 19.9% of adults; chronic back pain is recorded for 6.7% of adult GP patients (González-Chica et al., *BMC Musculoskelet Disord* 2018) and 4.1% of the population (Harrison 2017) |
+| Hypothyroidism | NHS 2022 × 0.8 | "Disorders of thyroid gland" covers every thyroid disorder. 0.8 gives 4.6% of adults; 2.23 million levothyroxine prescriptions in 2025 put 4.7–5.5% on it (derived). **The weakest of these** |
+| Reflux | Derived: Harrison 2017 (4.9% of the population) and BEACH 2015–16 (7.0% at 45–64), shaped by age and sex as people dispensed a proton pump inhibitor in 2015–16 (Daniels et al., *Ther Adv Gastroenterol* 2020) | The ABS survey does not ask about reflux |
+| Atrial fibrillation | Ball et al., *Med J Aust* 2015;202:32–35, Box 1 | **Modelled**, not measured: international (chiefly Rotterdam Study) rates applied to Australians aged 55 and over. The ABS surveys do not cover AF, and there is no national count |
+
+**Why self-report.** A GP's record holds diagnosed conditions, which is what people report
+having been told. Where the survey's category is wider than what a GP records ("feeling
+depressed" against diagnosed depression), it is multiplied by a stated `scale`.
+
+**How the ABS figures are rebuilt.** The calibration tool (`cohort/calibrate.py`) reads the ABS
+data cubes and, for each cohort band, sums the ABS estimates (in thousands) of the age groups
+that make it up and divides by their population, rather than averaging proportions. The NHS 2022
+band 15–44 stands for the cohort's 18–44. `cohort_calibration.toml` records the table, row and
+columns behind every number. The [runbook, section 6](../manual/runbook.md#6-optional-recalibrate-from-newer-data)
+shows how to rebuild it from newer releases.
+
+**Atrial fibrillation's bands.** Ball et al.'s five-year rates are folded into the cohort's bands
+with approximate 2014 population weights: men 1.0%, 6.0% and 14.9% at 45–64, 65–74 and 75+;
+women 0.5%, 4.0% and 12.2%; 0.1% for both at 18–44. The 45–54 rate is an assumption, as the
+article gives only "about 0.1%" below 55.
+
+The calibrated prevalences, as `cohort_calibration.toml` holds them on 2026-12-04 (per cent):
+
+| Condition | Women 18–44 | 45–64 | 65–74 | 75+ | Men 18–44 | 45–64 | 65–74 | 75+ |
+|---|---|---|---|---|---|---|---|---|
+| Hypertension | 2.1 | 15.9 | 33.7 | 46.6 | 2.3 | 19.2 | 35.0 | 44.3 |
+| Type 2 diabetes | 0.9 | 6.8 | 10.1 | 14.6 | 1.4 | 7.7 | 15.7 | 19.4 |
+| Dyslipidaemia | 1.5 | 12.2 | 24.7 | 30.6 | 2.0 | 15.0 | 23.2 | 27.4 |
+| CKD (eGFR < 60) | 0.0 | 2.9 | 12.3 | 31.9 | 0.5 | 2.1 | 12.3 | 28.6 |
+| Heart failure | 0.1 | 0.3 | 0.6 | 3.3 | 0.2 | 0.7 | 1.6 | 5.2 |
+| Ischaemic heart disease | 0.3 | 1.7 | 3.8 | 8.8 | 0.4 | 4.0 | 9.2 | 18.8 |
+| Asthma | 12.9 | 14.9 | 13.7 | 12.7 | 9.0 | 9.0 | 9.3 | 10.8 |
+| COPD | 1.5 | 3.3 | 7.8 | 5.2 | 0.9 | 3.2 | 6.0 | 8.3 |
+| Osteoarthritis | 1.0 | 16.5 | 33.6 | 34.6 | 1.2 | 10.1 | 17.4 | 23.9 |
+| Chronic low back pain | 4.0 | 6.1 | 7.5 | 8.2 | 3.9 | 8.0 | 8.9 | 8.5 |
+| Depression | 11.3 | 10.6 | 12.4 | 9.0 | 7.7 | 9.8 | 6.5 | 6.8 |
+| Anxiety | 9.6 | 6.7 | 5.8 | 4.9 | 5.5 | 5.4 | 3.6 | 3.4 |
+| Hypothyroidism | 3.9 | 9.7 | 12.2 | 10.3 | 0.9 | 1.7 | 1.9 | 2.7 |
+| Osteoporosis | 0.3 | 6.1 | 19.8 | 26.1 | 0.2 | 1.2 | 4.1 | 7.1 |
+
+These are population figures. A cohort is deliberately richer in disease (next section).
+
+## Conditions that go together
+
+Some conditions make others more likely. A multiplier raises the chance of a condition in a
+patient who already has the other one:
+
+| Condition | More likely with | Status |
+|---|---|---|
+| CKD | diabetes ×2, hypertension ×1.5 | Illustrative |
+| Atrial fibrillation | hypertension ×1.5 | Illustrative (in `cohort.toml`, without a cited source) |
+| Heart failure | AF ×2, hypertension ×1.3, diabetes ×1.3 | Illustrative |
+| Ischaemic heart disease | diabetes ×2, hypertension ×1.9, dyslipidaemia ×2, heart failure ×3 | Cited: Emerging Risk Factors Collaboration (*Lancet* 2010) and INTERHEART (*Lancet* 2004), both international; heart failure a judgement |
+| COPD | asthma ×5, ischaemic heart disease ×2.3 | Cited: ABS NHS 2022, Table 16.3; a third of GP patients with COPD had asthma recorded (PBS review of COPD medicines, 2017) |
+| Depression | chronic back pain ×2.5, osteoarthritis ×2.3 | Cited: ABS NHS 2022, Table 16.3 (odds ratios 2.1 to 2.9 for any mental condition) |
+| Anxiety | depression ×8 | Cited, then lowered: ABS National Study of Mental Health and Wellbeing 2020–22, Table 8.3, gives an odds ratio of about 12 by interview; set lower for recorded diagnoses, a judgement |
+| Osteoporosis | osteoarthritis ×1.5 | Cited: ABS NHS 2022, Table 16.3 |
+
+**Keeping each condition at its prevalence.** A multiplier alone would push a condition above
+its ABS figure. So each condition's base rate is divided by the mean of its multiplier across the
+population, which keeps its overall prevalence at the calibrated figure (treating the conditions
+it depends on as independent of each other, an approximation). Conditions are drawn in a fixed
+order so that each can depend on those before it. A test draws 20,000 patients of each sex at
+70 and at 82 and checks that every condition's share is within 1.5 points of the calibrated
+figure (`tests/test_calibration.py`).
+
+## The patients a practice sees
+
+The cohort is not the population: by default 80% of adults (`--chronic-share`) are redrawn until
+they have at least one of the sixteen conditions, as the patients a practice sees mostly do. Some
+of the rest have one by chance, so about 92% of adults have at least one, 1.8 each on average.
+In seeds 3 and 5 of 5,000 patients, hypertension is in 27% of the cohort, osteoarthritis and
+asthma in 19% each, and depression in 15%.
+
+Because most of the cohort is drawn from people with a condition, each condition is more common
+in the cohort than in the ABS figure. That is intended. The prevalence test above checks the
+draw of conditions itself, before this selection.
+
+## Chronic kidney disease and stage 5
+
+A patient with CKD has an eGFR category at entry: G3a 55%, G3b 30%, G4 12%, G5 3% (illustrative).
+Half of patients at G5 are on dialysis.
+
+**Stage 5 on record (the maintainer's rulings of 2026-12-01 and 2026-12-02, issue 41).** Stage
+5 (`esrf`, ICD-11 GB61.5) is on record for every patient at G5 at entry, on dialysis or not. It
+also goes on record during the history once the results confirm it, following KDIGO 2024 (G5 is
+an eGFR below 15; chronic means present for at least three months):
+
+- an eGFR below 15 that comes 90 days or more after an earlier one, with every eGFR between them
+  below 15 too;
+- not counting results collected during an acute kidney injury or a decompensation of heart
+  failure, or in the 60 days after discharge;
+- recorded by the GP on the **working day after** the confirming result is issued, so the
+  confirming result is still one of a patient without stage 5 on record.
+
+Nobody starts dialysis during the history, a judgement the maintainer confirmed on 2026-12-02.
+On 3,000 patients (seed 3, 2026-12-02), 227 had CKD, 9 of them at G5 at entry (3 on dialysis),
+and 10 more had stage 5 recorded during the history.
+
+## When a condition began
+
+A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far back as
+the patient was an adult.
+
+- **Eleven conditions may begin during the history** (`may_begin_in_history`): hypertension,
+  dyslipidaemia, asthma, COPD, osteoarthritis, chronic low back pain, depression, anxiety, reflux,
+  hypothyroidism and osteoporosis. About 15% of them begin during a three-year history. For
+  hypertension this fits: AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2%
+  of adults against a quarter who have it. For the others no incidence was looked up. Such a
+  condition is in the record from its onset: problem lists, plans, medicines, imaging and the
+  conditions linked to each collection all follow the date.
+- **Five never begin during the history**: type 2 diabetes, CKD, AF, heart failure and ischaemic
+  heart disease. Their tests, staging and letters run from the first day of the history, and
+  nothing yet describes the event a diagnosis begins with (a first HbA1c above the threshold, a
+  heart attack). Their onset is pushed back before the history.
+- **No adult condition resolves.** (A child's may: see [chapter 7](07-children.md).)
+
+## How conditions are coded
+
+Every condition has an ICD-11 **Foundation entity** (not a crosswalk from another terminology).
+The entities were read from WHO's ICD-11 API on 2026-11-28 and 29, and each title is in the
+comment beside its code. Hypertension is 761947693 (BA00 Essential hypertension), as WHO indexes
+"hypertension NOS"; dyslipidaemia is the block 5C80–5C8Z, as WHO indexes "dyslipidaemia NOS".
+The concept keys are ReportTriage's, so its terminology maps them unchanged; the keys of the ten
+further conditions are this project's own.
+
+**Some conditions are left uncoded on purpose,** because "not yet coded" is a state a consumer
+must handle. Such a row keeps its label and concept key, and its `coding` is null:
+
+| Condition | Left uncoded | Source |
+|---|---|---|
+| Type 2 diabetes | 3% | Cited: in 84 Victorian general practices in 2021–22, the diagnosis was free text for 2.6% of patients with type 2 diabetes, 22.6% with CKD, 36.7% with asthma and 18.8% with COPD (Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, Table 1) |
+| CKD, stage 5, dialysis | 23% | The same |
+| Asthma | 37% | The same |
+| COPD | 19% | The same |
+| Every other condition | 15% | Judgement between the study's figures |
+
+On 300 patients (seed 1), 368 of 452 conditions are coded. Set the shares to 0 in `[coding]` for
+a fully coded cohort.

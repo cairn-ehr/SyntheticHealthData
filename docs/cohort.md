@@ -1,6 +1,9 @@
 # Synthetic general-practice cohort
 
 To run it, and to feed it to ReportTriage, see the [runbook](user/manual/runbook.md).
+For an explanation of how the data is generated and what it rests on (sources, judgements and
+the maintainer's rulings, in date order), written for users and reviewers, see the
+[generation guide](user/generation/README.md).
 
 `synthetichealthdata.cohort` draws a cohort of synthetic patients, adults and children
 (see Children). Each patient has one record. An adult's holds:

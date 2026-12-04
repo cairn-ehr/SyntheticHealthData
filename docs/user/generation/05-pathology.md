@@ -1,0 +1,204 @@
+# 5. Pathology and physiology
+
+[Back to the guide](README.md)
+
+This chapter covers how results are produced: each patient's usual values, how medicines and
+disease move them, which tests are done when, and how the synthetic laboratory reports and flags
+them. Children have no pathology yet ([chapter 7](07-children.md)). The parameters are in
+`[laboratory]`, `[effects]`, `[hba1c]`, `[diabetes]`, `[monitoring]`, `[requests]` and
+`[blood_pressure]` of `cohort.toml`; the code is `cohort/physiology.py`, `cohort/analytes.py`,
+`cohort/equations.py`, `cohort/extras.py` and `cohort/monitoring.py`.
+
+## The idea: one physiology, many measurements
+
+Each adult has their own usual values (a *baseline*), drawn once: an eGFR and how fast it falls,
+sodium, potassium, haemoglobin, liver enzymes, lipids, HbA1c, urine albumin/creatinine ratio,
+and the usual values behind the six occasional tests. On each day blood is collected, a result
+is the patient's usual value on that day, moved by their conditions and the medicines they take
+that day, plus the variation every test has. So:
+
+- results agree with each other (the creatinine and eGFR come from one kidney function; the four
+  lipid results always add up);
+- results follow the record (potassium rises after an ACE inhibitor is started, HbA1c falls
+  after a GLP-1 receptor agonist);
+- a medicine's effect builds over its first fortnight.
+
+**Most effect sizes are illustrative.** The places where the cohort has been calibrated against
+Australian measurements are named below; elsewhere the values are plausible starting points.
+
+## What is measured
+
+| Panel | Analytes |
+|---|---|
+| EUC | sodium, potassium, urea, creatinine, eGFR |
+| FBC | haemoglobin, white cell count, neutrophils, lymphocytes, platelets |
+| LFT | bilirubin, ALP, GGT, ALT, AST, albumin |
+| Lipids | total cholesterol, triglycerides, HDL, calculated LDL |
+| HbA1c | NGSP % first, then IFCC mmol/mol, because most Australian reports still lead with % |
+| uACR | urine albumin/creatinine ratio (specimen: urine) |
+| INR | INR |
+| Added now and then | thyroid function (TSH, with free T4 where there is thyroid disease or the TSH is out of range, as Medicare funds it), iron studies, vitamin D, vitamin B12, CRP, PSA |
+
+Each result carries a LOINC code (without LOINC's names: the test names are the synthetic
+laboratory's own), a UCUM unit, a reference interval and a flag. HbA1c in mmol/mol is sent
+under LOINC 59261-8 and uACR under 32294-1, the terms in the RCPA SPIA chemical pathology
+reference set (checked on CSIRO's Ontoserver, 2026-11-28).
+
+## How results behave
+
+- **Kidney function.** eGFR declines each year, faster in CKD and diabetes. Creatinine is derived
+  from it by inverting the **CKD-EPI 2009 equation without its race coefficient**, which
+  Australian laboratories report (LOINC 62238-1). An eGFR above 90 is reported as ">90". A
+  patient without CKD starts above 70, so few measure below 60: CKD prevalence is calibrated to
+  measured eGFR below 60, and the rest of the cohort must not add to it.
+- **No eGFR before 18.** The creatinine is sent alone, as Australian laboratories do for children
+  (Australasian Creatinine Consensus Working Group, *Med J Aust* 2012;197:224–5). The age is
+  read from the recorded date of birth; the maintainer confirmed the age on 2026-12-03 (issue 57).
+- **Potassium** rises with ACE inhibitors and ARBs (+0.15 mmol/L), mineralocorticoid antagonists
+  (+0.35) and CKD stage (+0.1 at G3a to +0.8 at G5), and falls with loop (−0.25) and thiazide
+  (−0.30) diuretics (illustrative).
+- **Sodium** falls with thiazides (−3.0), loop diuretics (−1.0) and antidepressants (−1.0)
+  (illustrative).
+- **Haemoglobin** falls with CKD stage. **Albumin** falls a little in G4–G5.
+- **Urea** rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high. Its
+  usual level and its interval rise with age and differ by sex, as the AACB recommends.
+- **INR** runs at about 2.5 on warfarin. The report prints no reference interval and flags only
+  a critical result (8.0 or more). The interval of people not anticoagulated (0.9–1.3) does not
+  apply, and laboratories often do not know the indication for warfarin, so they cannot give a
+  therapeutic range (the maintainer's ruling of 2026-11-28).
+- **HbA1c** in diabetes starts from an untreated level and falls with each glucose-lowering class
+  (below). NGSP % is derived from IFCC mmol/mol by the IFCC–NGSP master equation.
+- **Lipids.** Statins lower LDL by about 45% and triglycerides a little. LDL is calculated by
+  Friedewald by default, so the four results always agree; above a triglyceride of 4.5 mmol/L
+  no LDL is reported. `[laboratory] ldl_equation = "sampson"` uses the Sampson-NIH equation
+  instead, valid to 9.0. Most Australian laboratories still used Friedewald in 2025; some have
+  moved to Sampson (Alfred Health from May 2024, Sonic's Hobart Pathology in 2024), and there is
+  no national recommendation.
+- **uACR** rises with CKD stage and diabetes, and falls with ACE inhibitors, ARBs and SGLT2
+  inhibitors.
+
+### How medicines move results
+
+The fall in HbA1c on each class, as add-on therapy (`[effects.hba1c]`, illustrative):
+
+| Class | Fall in HbA1c (mmol/mol) |
+|---|---|
+| DPP-4 inhibitor, SGLT2 inhibitor | 6 (about 0.5–0.7%) |
+| Metformin, sulfonylurea | 8 (about 0.7%) |
+| GLP-1 receptor agonist | 12 (about 1.1%) |
+| Insulin | 14 (about 1.3%), titrated to no lower than 50 |
+
+## Calibration against Australian measurements
+
+### Diabetes
+
+The untreated HbA1c, and the way diabetes moves lipids and albuminuria (`[diabetes]`: higher
+triglycerides and uACR, lower HDL and untreated total cholesterol), are tuned so that the share
+of diabetic patients meeting each RACGP goal on their latest result matches the ABS *National
+Health Measures Survey 2022–24* for adults with known diabetes. Diabetic patients take a statin
+with or without recorded dyslipidaemia (about 62% do).
+
+| Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 811 with diabetes) |
+|---|---|---|
+| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.0% |
+| Total cholesterol < 4.0 mmol/L | 48.3% | 47.2% |
+| Triglycerides < 2.0 mmol/L | 46.2% | 47.0% |
+| HDL ≥ 1.0 mmol/L | 80.6% | 81.9% |
+| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
+| LDL < 2.0 mmol/L | 29.3% | 62.1% |
+
+A test holds every row but LDL to within 8 points. **LDL cannot match**: with the HDL and
+triglycerides above, a total cholesterol under 4.0 needs a Friedewald LDL under about 1.8, so the
+two NHMS figures cannot both hold in one population under Friedewald. NHMS's LDL counts only
+people who fasted and may be calculated another way. Total cholesterol, measured in everyone, was
+matched. Sampson lowers the cohort's share only to 54%, so the gap's cause is not known; the
+maintainer had no data on it either (2026-11-28).
+
+**Australian norms, not American ones.** Well-controlled patients below 42 mmol/mol occur, as
+they do in Australian practice with intensive treatment; an earlier floor at 42 was removed on the
+maintainer's correction of 2026-11-27. Poor control occurs too.
+
+### Blood pressure
+
+A patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
+lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
+pressure is tuned so that 54% of treated patients read below 140/90, as in May Measurement Month
+Australia 2017–2021 (53.2% to 54.7%; Carnagarin et al.) and MedicineInsight 2017 (54.9% of
+diagnosed hypertension; Roseleur et al., *J Hypertens* 2021). The cohort gives 54–56%, with a
+mean of 135/80 on treatment, and a test holds it.
+
+Nearly every patient with hypertension has a reading in the last year, where MedicineInsight
+found 85.3%: the cohort's records are more complete than real ones there.
+
+## Reference intervals and flags
+
+The synthetic laboratory reports as an Australian one does:
+
+| Analytes | Interval | Source |
+|---|---|---|
+| Sodium, potassium, creatinine, ALP, ALT, AST, GGT | Australasian harmonised intervals | AACB; Koerbin et al., *Clin Chem Lab Med* 2019 |
+| Urea | By age and sex: men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0, 3.5–8.0, 4.0–9.0 | AACB recommendation (same paper), adopted by NSW Health Pathology among others |
+| Lipids | Flagged at the AACB's harmonised decision limits (2018) | AACB guideline for harmonised lipid reporting: these are neither reference intervals nor treatment targets |
+| uACR | Albuminuria from 2.5 mg/mmol in men, 3.5 in women | Kidney Health Australia |
+| Haematology, albumin, bilirubin | Common Australian values (lymphocytes 1.0–4.0, platelets 150–400, neutrophils 2.0–7.5, albumin 35–50) | No national intervals exist; NSW Health Pathology's haematology intervals differ (1.5–4.0, 150–450, 1.7–7.0) |
+| TSH, free T4, ferritin, iron, vitamin D, B12, CRP, PSA | TSH 0.40–4.00 mIU/L; free T4 10–20 pmol/L; ferritin 30–200 ug/L (women), 30–300 (men); vitamin D 50 nmol/L or more; B12 150–700 pmol/L; CRP below 5 mg/L; PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and 70 | Common among Australian laboratories. Ferritin below 30 is the threshold for iron deficiency in an adult (Garcia-Casal et al., Cochrane 2021); vitamin D from Nowson et al., *Med J Aust* 2012; PSA limits from Oesterling et al., *JAMA* 1993, a US community |
+
+**Critical limits.** Sodium below 120 or above 155, and potassium below 2.8 or above 6.2 mmol/L,
+are flagged critical (`LL`, `HH`) at the RCPA-AACB alert thresholds (a draft position statement
+of August 2025, accepted by the maintainer on 2026-11-28). Critical limits for haemoglobin,
+white cells, platelets and INR are the laboratory's own: no national ones were found.
+ReportTriage's own limits differ (potassium 2.5 and 6.5), so a laboratory's critical flag and a
+reader's band need not agree; that is a case a reader has to handle.
+
+**LOINC licence.** By the maintainer's ruling of 2026-11-27, the project uses LOINC **codes** but
+distributes no LOINC content (names, descriptions, tables) until LOINC's licence is clarified.
+Where a LOINC release is present locally, a test checks every code the cohort sends against it;
+release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
+
+## Which tests are done when: monitoring
+
+| Who | What | How often |
+|---|---|---|
+| Everyone | Routine collection with EUC | Annually, or as often as a condition below asks |
+| Everyone | FBC and LFT with a routine collection | Annually (FBC more often in CKD G4–G5 and on warfarin) |
+| Diabetes | Review with HbA1c | 6-monthly |
+| Heart failure | Review | 3-monthly |
+| Diabetes, dyslipidaemia, or on a statin | Lipids | Annually |
+| Diabetes or CKD | uACR | Annually |
+| On warfarin | INR | Monthly |
+| Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
+| After hospital discharge | Electrolytes | 5–10 days after discharge |
+
+**CKD follows Kidney Health Australia's colour-coded action plans** (*CKD Management in Primary
+Care*, 5th edition, 2024), by eGFR category and the albuminuria category of the patient's usual
+uACR at the start of the history:
+
+| Plan | Who | Interval used |
+|---|---|---|
+| Yellow | G3a with A1 | 12 months |
+| Orange | G3b with A1; G3a or G3b with A2 | 135 days (within KHA's 3–6 months) |
+| Red | A3 at any eGFR, or G4 | 60 days (within KHA's 1–3 months) |
+| — | G5 | Monthly |
+
+The day counts within KHA's ranges were confirmed by the maintainer on 2026-11-28.
+
+## The added tests
+
+In each year of the history a patient may have each of six tests with that year's first routine
+collection (`[requests]`). They are drawn from streams of their own, so a collection's other
+results are what they would be without them. On 6,000 patients (seed 5):
+
+| Test | Tested in a year | Outside the interval | Evidence |
+|---|---|---|---|
+| Thyroid function | 34% of women, 20% of men; everyone on levothyroxine | TSH: 24% on levothyroxine; 7% of the rest above | 7.8 million Medicare thyroid tests in 2016–17; a quarter of people on thyroxine had an abnormal TSH (Empson et al., *Intern Med J* 2007); subclinical hypothyroidism in 5% (Walsh et al., *Med J Aust* 2016) |
+| Iron studies | 20% of women, 12% of men | Ferritin below 30 in 23% of women under 50 and 1–3% of others | 6.7 million requests in 2017–18. The low-ferritin share is illustrative |
+| Vitamin D | 21% of women, 11% of men; half with osteoporosis | 23% below 50 nmol/L | Gordon et al., *Med J Aust* 2020; ABS *Australian Health Survey: Biomedical Results for Nutrients* 2011–12 |
+| Vitamin B12 | 8%; 15% on metformin | 1% below 150; 5% on metformin | BEACH 2015–16 order rates; metformin lowered B12 by 19% (de Jager et al., *BMJ* 2010) |
+| CRP | 6–8% | 10% above 5 mg/L | BEACH 2015–16 order rates; illustrative |
+| PSA | 12% of men (18% at 45–74) | 7% above the limit for age | 48% of men aged 50–69 tested in five years (Kohar et al., *Cancer Epidemiol* 2023) |
+
+The shares tested are approximations from counts of tests, not measured shares of people: no
+Australian table gives those. TSH on levothyroxine takes six weeks to settle; iron and transferrin
+follow ferritin, and the saturation is calculated from the two so the four results agree.
+Haemoglobin does not yet follow iron stores. The GP's progress note quotes the added tests of the
+year before it and acts on those outside their interval ([chapter 6](06-documents.md)).

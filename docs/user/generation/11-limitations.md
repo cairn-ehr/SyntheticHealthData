@@ -1,0 +1,112 @@
+# 11. Limitations
+
+[Back to the guide](README.md)
+
+What the generator does not do yet, and where its data is known to differ from reality. Before
+drawing conclusions from a cohort, check whether your question touches one of these. The complete,
+current list for developers is "What it does not do yet" in [docs/cohort.md](../../cohort.md#what-it-does-not-do-yet);
+the work planned to close the gaps is in [docs/ROADMAP.md](../../ROADMAP.md).
+
+## By design
+
+These are deliberate, and are not expected to change:
+
+- **No priority bands.** How urgent a report is, is a clinician's judgement, written independently
+  of the generator.
+- **Not for clinical use.** The clinical wording is conservative and illustrative.
+- **Synthetic identifiers are valid in form**, so one can by chance be a real person's. Keep the
+  synthetic markers with the data and never mix it with real patient data.
+- **The cohort is richer in disease than the population**: by default 80% of adults are drawn
+  until they have a chronic condition, as a practice's patients mostly do (`--chronic-share`).
+
+## Calibration gaps
+
+Where the cohort's numbers are known to be weak or to differ from Australian figures:
+
+- **Treatment shares are estimates for 2025, not measurements.** The weakest are untreated
+  hypertension, statins in high cholesterol, beta blockers in hypertension, SGLT2 inhibitors in
+  CKD, every class in ischaemic heart disease, the COPD inhaler mix, and antidepressants in anxiety.
+- **LDL below 2.0 mmol/L in diabetes is about twice NHMS's share** (62% against 29%); the cause is
+  not known ([chapter 5](05-pathology.md#diabetes)).
+- **Lipids outside diabetes are not checked against NHMS**: lipids are tested only in patients
+  with diabetes, dyslipidaemia or a statin, and total cholesterol does not differ by sex as it
+  does in the survey.
+- **AF prevalence is modelled**, not measured, and some comorbidity multipliers are illustrative
+  (CKD, AF, heart failure).
+- **Most effect sizes, monitoring intervals, admission rates and lengths of stay are illustrative**,
+  not calibrated.
+- **Laboratories** per practice and their market shares rest on weak sources.
+- **Aboriginal and Torres Strait Islander status** uses 2021 shares, not carried forward to 2025;
+  among children it follows the parent's, so too few children are Aboriginal or Torres Strait
+  Islander (2.9% against 6.5–7.0%).
+- **Names** are not Australia's mix: a rare name is as likely as a common one, surnames are from
+  the United States census, given names from South Australia, and the two are not matched in
+  origin. No name has an accent or is in another script.
+- **Records are more complete than real ones**: nearly every hypertensive patient has a blood
+  pressure in the last year (85% in MedicineInsight), and nearly every child is linked to a parent
+  in the cohort.
+- **Children's immunisation coverage at 12 months** runs about two points above the register's.
+- **A dose is not adjusted to the patient**: strength shares are right for the cohort, but a
+  patient whose age, weight and creatinine call for apixaban 2.5 mg is not given it for that
+  reason.
+
+## Not modelled yet
+
+### Adults
+
+- **Type 1 diabetes**, basal-bolus insulin, and weight and hypoglycaemia that respond to medicines.
+- **Conditions that begin during the history** for diabetes, CKD, AF, heart failure and ischaemic
+  heart disease; a consultation or note for a new diagnosis; **no adult condition resolves**.
+- **Dose changes**: a medicine's dose never changes, so a cardiologist's advice to up-titrate is
+  not acted on; no medicine is stopped on advice; no letter answers the GP.
+- **An allergy that conflicts with a prescription**, to test a reader's allergy check.
+- **At most one admission per patient, from three causes**; no COPD exacerbation or heart attack.
+  A heart failure decompensation leaves only its creatinine in later results.
+- **The further conditions have little beyond the record and the review note**: no spirometry or
+  bone densitometry, no letters, no admissions, no severity, no joint replacements; depression and
+  anxiety have no episodes.
+- **Few document types**: no MRI, mammography, cytology or bone densitometry; letters only for CKD,
+  heart failure and poorly controlled diabetes.
+- **Microbiology and histopathology are text only**, and a positive culture or a melanoma changes
+  nothing else in the record (no antibiotic course, new condition or wider excision).
+- **Stage 5 kidney disease goes on record promptly** (the working day after the confirming result),
+  more promptly than most practices; nobody starts dialysis or is referred for it.
+- **DVA cards**, Indigenous status in message headers (PID-10), and a late result after a death.
+- **Over-the-counter medicines** are not in the record.
+
+### Children
+
+- **Type 1 diabetes, severe asthma** (treatment level 3 and above) and influenza doses for
+  medically at-risk children (next part of the work).
+- **Pathology and imaging for children** (part 3), with paediatric reference intervals, and the
+  presentations that need them (urinary tract infection, pneumonia, sprains).
+- **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
+  referrals that bring them.
+- **Other reasons to see the GP**: check-ups, contraception, administrative visits.
+- **As built for ADHD and mood**: no second ADHD medicine or dose titration, no paediatrician's or
+  psychologist's letter, no anxiety or depression before 15, no remission.
+- **As built for the other conditions**: no medicine for allergic rhinitis, no sesame or other food
+  allergy, no penicillin allergy label, no allergist's challenge or ED visit for anaphylaxis.
+- **As built for acute illness**: no otitis externa, no delayed script, no Aboriginal and Torres
+  Strait Islander otitis media regimen, no ondansetron under 15 kg; the season changes the mix of
+  presentations, not their rate.
+- **Immunisation**: no catch-up schedules (a partly immunised child keeps the schedule's dose
+  numbers), no birth-cohort catch-up programs, no infant RSV immunisation (nirsevimab, a state
+  program), the 2008 schedule for anyone born earlier, no influenza seasons before 2019.
+- **By decision**: no child dies or is linked to a parent who died; no twins among children; one
+  parent linked, never two; a child's gender is their sex; identity noise does not reach a child;
+  a patient is a child or an adult for the whole history, by their age on the cohort's date.
+
+## Questions the cohort cannot answer well
+
+Given the above, be cautious about using a cohort to estimate:
+
+- the incidence of any condition, or the rate of hospital admission;
+- medicine persistence or switching, beyond the stated shares;
+- the distribution of names or of Aboriginal and Torres Strait Islander status;
+- anything about lipid control outside diabetes;
+- anything about children's pathology, letters or hospital care.
+
+The cohort is built to test software that reads general-practice records and incoming reports:
+that the software reads every message, links it to the right person, weighs the record, and
+notices what a clinician would notice. It is not a substitute for real-world epidemiological data.
