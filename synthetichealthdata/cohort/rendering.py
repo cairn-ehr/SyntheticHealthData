@@ -97,7 +97,7 @@ class Context:
     def problems(self) -> list[str]:
         out = []
         for c in self.record.conditions:
-            if c.onset <= self.day:
+            if c.active_on(self.day):
                 name = CONDITION_NAMES.get(c.concept, c.label)
                 if c.concept == "ckd":
                     stage = self.ckd_stage()

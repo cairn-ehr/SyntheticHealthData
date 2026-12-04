@@ -56,6 +56,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       cow's milk) and allergic rhinitis, with their courses and remission, medicines by age, adrenaline
       devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
       notes, asthma flares among the acute illnesses; database format 9 (a condition's `resolved`).
+- [x] Every reader of the condition list a child's record reaches follows a condition's `resolved` (#58).
+- [x] Children, pull request 2b, second half, first part (#20): ADHD from 4 (diagnosis = 2021 dispensing
+      over 0.75), anxiety and depression from 15 (Young Minds Matter × 0.416 seen by a GP), stimulants
+      and SSRIs with their GP visits and notes; stimulants stop at Bruno's persistence.
 
 ## Decisions owed
 
@@ -63,8 +67,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
       figures with the judged remission leave about 13% current against the ABS survey's 3%.
-- [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis and food hypersensitivity were read
-      from Wikidata, not WHO's API: to be confirmed against WHO's.
+- [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were
+      read from Wikidata, not WHO's API: to be confirmed against WHO's.
+- [ ] **(decision)** ADHD: its three figures cannot all hold (diagnosis = dispensing / 0.75, 0.75 treated,
+      Bruno's stopping leave boys 5.0% and girls 2.0% on a medicine at 12, dispensing 7.5% and 2.8%); most
+      medicines started at 4 or 5, against the age gradient of Wood's dispensing (#63; which may be started
+      under 6, not read). Judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the GP's share of
+      ADHD scripts, forms and doses, review rates, note wording.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
@@ -96,9 +105,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1 and 2a are
 done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
 
-- [ ] Pull request 2b, second half: ADHD, adolescent anxiety and depression, type 1 diabetes, with their
-      medicines and GP visits; the influenza doses of medically at-risk children (severe asthma, type 1
-      diabetes) in `immunisation.py`. Research done:
+- [ ] Pull request 2b, last part: type 1 diabetes with its medicines and GP visits, severe asthma
+      (treatment levels 3 and above), and the influenza doses of medically at-risk children (severe
+      asthma, type 1 diabetes) in `immunisation.py`. Research done:
       `research_notes/Children, November 2026/childhood_conditions.md`, sections 1, 2, 4 and 5.
 - [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
       intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and

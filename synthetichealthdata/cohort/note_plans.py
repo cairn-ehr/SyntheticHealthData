@@ -71,7 +71,7 @@ def condition_plans(
     medicines taken for it: "Reflux: symptoms controlled; continue pantoprazole.". `recent`
     holds the added tests of the last year: with a TSH, the hypothyroidism line states it."""
     taking = {m.drug_class: m.drug for m in record.taking(day)}
-    held = {c.concept for c in record.conditions if c.onset <= day}
+    held = {c.concept for c in record.conditions if c.active_on(day)}
     out = []
     for concept, opening in PLAN_LINES:
         if concept not in held:
@@ -103,7 +103,7 @@ def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) ->
     doi:10.5694/j.1326-5377.2010.tb04038.x)."""
     out = []
     person = record.person
-    held = {c.concept for c in record.conditions if c.onset <= day}
+    held = {c.concept for c in record.conditions if c.active_on(day)}
 
     def flagged(analyte: str, flag: str) -> bool:
         return analyte in recent and recent[analyte].flag == flag

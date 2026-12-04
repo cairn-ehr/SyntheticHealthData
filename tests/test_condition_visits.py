@@ -14,8 +14,14 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.child_conditions import Course
-from synthetichealthdata.cohort.condition_visits import CHANGED, LARGER_DEVICE, condition_visits
+from synthetichealthdata.cohort import condition_visits as visits
+from synthetichealthdata.cohort.child_conditions import Course, Treatment
+from synthetichealthdata.cohort.condition_visits import (
+    CHANGED,
+    LARGER_DEVICE,
+    NO_LONGER_TAKEN,
+    condition_visits,
+)
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
@@ -260,3 +266,41 @@ def test_a_device_is_kept_while_another_allergy_it_is_for_is_current(children) -
     (last,) = [m for m in record.medications if m.reason_stopped == "food allergy resolved"]
     (resolved,) = [c.resolved for c in record.conditions if c.concept == "peanut_allergy"]
     assert record.taking(SPEC.as_of) == [] and last.stopped == resolved
+
+
+def _at(r: PatientRecord, years: float) -> date:
+    return r.person.birth_date + timedelta(days=round(years * 365.25))
+
+
+def test_one_antidepressant_serves_anxiety_and_depression(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A teenager diagnosed with depression while taking an SSRI for anxiety is not started on
+    a second one."""
+    r = next(c for c in children if 16 <= c.person.age_on(date(2025, 1, 1)) < 17)
+    drugs = iter(["fluoxetine", "sertraline"])
+    monkeypatch.setattr(visits, "draw_treatment", lambda *a: Treatment(next(drugs), None, True))
+    first = _at(r, 15.2)
+    courses = [Course("anxiety", first, None), Course("depression", _at(r, 15.6), None)]
+    record = _visits(r, courses, first - timedelta(days=30), _at(r, 17.5))
+    taken = [(m.drug, m.started) for m in record.medications if m.drug_class == "antidepressant"]
+    assert taken == [("fluoxetine", record.conditions[0].onset)]
+
+
+def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The medicine stops on the day the treatment drew, and the GP's reviews end before it."""
+    r = next(c for c in children if 9 <= c.person.age_on(date(2025, 1, 1)) < 10)
+    onset = _at(r, 6.5)
+    stops = onset + timedelta(days=700)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", stops, True)
+    )
+    record = _visits(
+        r, [Course("adhd", onset, None)], onset - timedelta(days=30), onset + timedelta(days=1500)
+    )
+    (m,) = [m for m in record.medications if m.drug == "methylphenidate"]
+    assert (m.started, m.stopped, m.reason_stopped) == (
+        record.conditions[0].onset,
+        stops,
+        NO_LONGER_TAKEN,
+    )
+    reviews = [d.written.date() for d in record.documents if d.facts.get("visit") == "review"]
+    assert reviews and all(d < stops for d in reviews)

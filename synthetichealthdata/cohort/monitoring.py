@@ -171,7 +171,7 @@ def _request(
         start = history_start + timedelta(days=365 * year)
         window = [d for d in routine if start <= d < start + timedelta(days=365)]
         taking = {m.drug_class for m in record.taking(window[0])} if window else set()
-        held = {c.concept for c in record.conditions if window and c.onset <= window[0]}
+        held = {c.concept for c in record.conditions if window and c.active_on(window[0])}
         for panel in REQUESTED:
             rule = cfg[panel]
             p = float(rule[sex][band])

@@ -1,12 +1,15 @@
-"""A child's long-term conditions: asthma, eczema, food allergy and allergic rhinitis.
+"""A child's long-term conditions: asthma, eczema, food allergy, allergic rhinitis, ADHD,
+and a teenager's anxiety and depression.
 
 Pure functions over child_conditions.toml (`cfg`, the whole file) and a stream. Each condition
 has a course: the day it was diagnosed and, for some, the day it resolved. Its onset follows a
 curve of the cumulative share diagnosed by each age, and its remission a curve of the share in
 remission by the years since diagnosis; `prevalence_at` gives the share with it current at an
-age, which a test holds to the figures the research cites. What a course puts in the record
-(the GP's visits, the medicines, the allergy list) is drawn in condition_visits.py. The
-research is in "research_notes/Children, November 2026/childhood_conditions.md".
+age, which a test holds to the figures the research cites. ADHD, anxiety and depression have a
+`Treatment`: the medicine started at diagnosis, when it stops, and whether the GP reviews them.
+What a course puts in the record (the GP's visits, the medicines, the allergy list) is drawn in
+condition_visits.py. The research is in
+"research_notes/Children, November 2026/childhood_conditions.md".
 """
 
 from __future__ import annotations
@@ -163,3 +166,43 @@ def adrenaline_device(kg: float, cfg: dict[str, Any]) -> str:
     """The adrenaline device (a key of [medicines]) for a child of `kg`."""
     low, high = cfg["food_allergy"]["devices"]
     return str(high if kg >= cfg["food_allergy"]["larger_from_kg"] else low)
+
+
+@dataclass(frozen=True)
+class Treatment:
+    """The medicine of one child's condition, from [treatment] in child_conditions.toml."""
+
+    medicine: str | None
+    """The key of [medicines] started at diagnosis, or None where none is."""
+    stops: date | None
+    """The day the medicine is stopped, or None where it is taken through childhood."""
+    reviewed: bool
+    """Whether the GP reviews the condition: for ADHD only while writing its scripts."""
+
+
+def by_age(table: dict[str, Any], years: float) -> Any:
+    """The entry for `years` of a table keyed by the first year of each age band."""
+    return table[max((k for k in table if int(k) <= years), key=int, default=min(table, key=int))]
+
+
+def draw_treatment(
+    rng: random.Random, c: Course, birth: date, state: str, cfg: dict[str, Any]
+) -> Treatment | None:
+    """The treatment of course `c` for a child born on `birth` in `state`, or None for a
+    condition without one (no draw is taken then). Otherwise every draw is taken whether or
+    not a medicine is started, so that whether one is started does not shift the draws that
+    follow in this child's stream."""
+    name = cfg["conditions"][c.condition].get("treatment")
+    if name is None:
+        return None
+    t, years = cfg["treatment"][name], (c.onset - birth).days / YEAR_DAYS
+    u, v, w = rng.random(), rng.random(), rng.random()
+    medicine = weighted(rng, by_age(t["medicines"], years))
+    scripted = t.get("reviewed_while_scripted", False)
+    if u >= t["share"]:
+        return Treatment(None, None, not scripted)
+    after = inverse(by_age(t["stops"], years), v) if "stops" in t else None
+    stops = None if after is None else c.onset + timedelta(days=max(1, round(after * YEAR_DAYS)))
+    scripts = t.get("gp_scripts")
+    by_gp = scripts is None or w < scripts.get(state, scripts["default"])
+    return Treatment(medicine, stops, by_gp or not scripted)

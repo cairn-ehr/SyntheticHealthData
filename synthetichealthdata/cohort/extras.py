@@ -72,7 +72,7 @@ def measure_extras(
     age = person.recorded_age_on(day)  # the laboratory's, for its intervals (issue 45)
     classes = {m.drug_class: _ramp(m, day, 90) for m in record.taking(day)}
     noise = [rng.gauss(0, 1) for _ in range(8)]
-    hypothyroid = any(c.concept == "hypothyroidism" and c.onset <= day for c in record.conditions)
+    hypothyroid = any(c.concept == "hypothyroidism" and c.active_on(day) for c in record.conditions)
     settled = min(
         (
             _ramp(m, day, 7 * LEVOTHYROXINE_WEEKS)

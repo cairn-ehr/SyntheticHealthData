@@ -5,7 +5,9 @@ import random
 import re
 import threading
 from dataclasses import replace
+from datetime import date, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -20,7 +22,11 @@ from synthetichealthdata.cohort.hl7 import (
     letter_messages,
     organisation,
 )
+from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord, Result
 from synthetichealthdata.cohort.narrate import NUMBER, local_rewriter, missing_facts, narrate
+from synthetichealthdata.cohort.note_plans import condition_plans, result_plans
+from synthetichealthdata.cohort.rendering import CONDITION_NAMES, Context
+from synthetichealthdata.cohort.reports import chest_xray, knee_xray
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 from synthetichealthdata.cohort.translit import to_ascii
@@ -306,3 +312,50 @@ def test_missing_facts_notices_a_dropped_finding(cohort) -> None:  # type: ignor
             kind = "incidental finding" if f["actionable"] else "decoy"
             assert f"{kind} dropped: {f['finding']}" in missing_facts(d, trimmed)
         assert missing_facts(replace(d), d.text) == []
+
+
+def test_a_resolved_condition_is_no_longer_a_problem() -> None:
+    """Issue 58: a document lists the conditions current on its day, not every one ever
+    recorded. A child's eczema or egg allergy resolves; so would an adult's condition."""
+    record = next(r for r in draw_cohort(CohortSpec(seed=2, patients=20, child_share=0.0))
+                  if r.has("hypertension"))  # fmt: skip
+    entry = next(c for c in record.conditions if c.concept == "hypertension")
+    ends = entry.onset + timedelta(days=400)
+    record = replace(
+        record,
+        conditions=tuple(replace(c, resolved=ends) if c is entry else c for c in record.conditions),
+    )
+    named = CONDITION_NAMES["hypertension"]
+    assert any(p.startswith(named) for p in Context(record, ends - timedelta(days=1)).problems())
+    assert not any(p.startswith(named) for p in Context(record, ends).problems())
+
+
+ENDS = date(2024, 6, 1)
+ZONE = ZoneInfo("Australia/Sydney")
+HIGH_TSH = {"tsh": Result("tsh", 9.0, "mIU/L", 0.4, 4.0, "H")}
+READERS = {  # the condition each holds, and what it says while the condition is current
+    "asthma plan": (
+        "asthma",
+        lambda r, d: any(p.startswith("Asthma") for p in condition_plans(r, d)),
+    ),
+    "TSH plan": ("hypothyroidism", lambda r, d: not result_plans(r, d, HIGH_TSH)),
+    "chest film": (
+        "heart_failure",
+        lambda r, d: "enlarged" in chest_xray(r, random.Random(0), ZONE, d, 1).text,
+    ),
+    "knee film": (
+        "osteoporosis",
+        lambda r, d: "osteopenic" in knee_xray(r, random.Random(0), ZONE, d, 1).text,
+    ),
+}
+
+
+@pytest.mark.parametrize("reader", READERS)
+def test_a_reader_of_the_conditions_follows_the_resolved_date(reader: str) -> None:
+    """Issue 58, for the plans and the films: a condition resolved on `ENDS` is held on the
+    day before and not on that day."""
+    concept, says = READERS[reader]
+    adult: PatientRecord = draw_cohort(CohortSpec(seed=2, patients=1, child_share=0.0))[0]
+    entry = ConditionEntry(concept, concept, None, ENDS - timedelta(days=900), ENDS)
+    record = replace(adult, conditions=(entry,), medications=())
+    assert says(record, ENDS - timedelta(days=1)) and not says(record, ENDS)

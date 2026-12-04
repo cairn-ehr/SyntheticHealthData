@@ -150,6 +150,7 @@ def test_the_condition_parameters_are_whole() -> None:
     allowed = {
         "label", "icd11_entity", "onset", "remission", "boys", "with_infant_eczema",
         "born_from", "allergen", "reactions", "anaphylaxis", "adrenaline", "prevalence",
+        "treatment",
     }  # fmt: skip
     for key, c in conditions.items():
         assert set(c) <= allowed, (key, set(c) - allowed)
@@ -168,10 +169,25 @@ def test_the_condition_parameters_are_whole() -> None:
     for table in CFG["eczema"].values():
         assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
     assert set(CFG["food_allergy"]["devices"]) <= medicines
+    treatments = CFG["treatment"]
+    assert {c["treatment"] for c in conditions.values() if "treatment" in c} == set(treatments)
+    for t in treatments.values():
+        assert set(t) <= {"share", "medicines", "stops", "gp_scripts", "reviewed_while_scripted"}
+        for table in t["medicines"].values():
+            assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
+        assert 0 <= t["share"] <= 1 and "0" in t["medicines"] and "0" in t.get("stops", {"0": 0})
     groups = {"food_allergy" if k.endswith("_allergy") else k for k in conditions}
     reviews = CFG["visits"]["reviews"]
     assert set(CFG["notes"]) == groups and set(reviews) <= groups
     for group in reviews:
-        assert set(CFG["notes"][group]) == {"diagnosis", "review", "resolved"}, group
-        assert set(reviews[group]) == {"0-4", "5-9", "10-14", "15-17"}, group
+        members = [c for k, c in conditions.items()
+                   if group in (k, "food_allergy" if k.endswith("_allergy") else k)]  # fmt: skip
+        # A note for a resolution only where the condition remits.
+        remits = any("remission" in c for c in members)
+        wanted = {"diagnosis", "review", "resolved"} if remits else {"diagnosis", "review"}
+        assert set(CFG["notes"][group]) == wanted, group
+        # A rate for every age band from the first age of onset on.
+        first = min(onset_curve(c, sex)[0][0] for c in members for sex in ("male", "female"))
+        bands = [b for b in ("0-4", "5-9", "10-14", "15-17") if int(b.split("-")[1]) >= first]
+        assert set(reviews[group]) == set(bands), group
     assert set(CFG["notes"]["allergic_rhinitis"]) == {"diagnosis"}
