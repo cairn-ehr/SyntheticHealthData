@@ -370,3 +370,20 @@ def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None
     for seed in range(20):
         mild = replace(severe, severe=False)
         assert montelukast(_visits(r, [mild], _at(r, 1.0), end, seed=seed)) == []
+
+
+def test_only_children_at_risk_have_influenza_past_five(children) -> None:  # type: ignore[no-untyped-def]
+    """An influenza dose past the routine ages belongs to a child with asthma or type 1
+    diabetes on record, and the nurse's visit for it is in the record like any other."""
+    late = 0
+    for r in children:
+        start = max(SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25)),
+                    r.person.birth_date)  # fmt: skip
+        for i in r.immunisations:
+            if i.vaccine != "influenza" or (i.given - r.person.birth_date).days < 1826 + 28:
+                continue
+            late += 1
+            assert {c.concept for c in r.conditions} & {"asthma", "type_1_diabetes"}, r.person.id
+            if i.setting == "practice" and i.given >= start:
+                assert i.encounter_id and i.given_by, (r.person.id, i)
+    assert late > 5

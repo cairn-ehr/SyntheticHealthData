@@ -16,11 +16,13 @@ condition_visits.py. The research is in
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any
 
+from synthetichealthdata.cohort.immunisation import Risk
 from synthetichealthdata.cohort.spec import weighted
 
 YEAR_DAYS = 365.25
@@ -155,6 +157,19 @@ def draw_courses(
         if course.resolved is not None and course.resolved >= end:
             course = replace(course, resolved=None)
         out.append(course)
+    return out
+
+
+def influenza_risks(courses: Sequence[Course], cfg: dict[str, Any]) -> list[Risk]:
+    """The periods in which a child's conditions put them medically at risk for influenza, each
+    with the share given the vaccine in a season ([conditions] `influenza_uptake`): type 1
+    diabetes from diagnosis, and asthma while it lasts where it is severe (a condition with a
+    `severe` share is a risk only for the children who have it severe)."""
+    out: list[Risk] = []
+    for c in courses:
+        cc = cfg["conditions"][c.condition]
+        if "influenza_uptake" in cc and (c.severe or "severe" not in cc):
+            out.append((c.onset, c.resolved, cc["influenza_uptake"]))
     return out
 
 

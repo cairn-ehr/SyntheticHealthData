@@ -344,3 +344,99 @@ def test_no_dose_is_dated_after_the_day_the_cohort_is_drawn() -> None:
         assert all(birth <= i.given <= end for i in entries), birth
         flu += sum(i.point == "influenza 2026" for i in entries)
     assert flu > 50
+
+
+END = date(2026, 11, 1)
+
+
+def _seasons(entries: tuple[Immunisation, ...]) -> dict[int, list[Immunisation]]:
+    """A child's influenza doses by season year."""
+    out: dict[int, list[Immunisation]] = {}
+    for i in entries:
+        if i.vaccine == "influenza":
+            out.setdefault(int(i.point.split()[1]), []).append(i)
+    return out
+
+
+def _at_risk(seed: int, n: int, first_birth: date, risks: list, span: int = 1825):  # type: ignore[no-untyped-def, type-arg]
+    """(birth, influenza doses by season) of the children who take vaccines among `n` born
+    within `span` days of `first_birth` and drawn with `risks`."""
+    rng, out = random.Random(seed), []
+    for _ in range(n):
+        birth = first_birth + timedelta(days=rng.randrange(span))
+        entries, _ = draw_immunisations(rng, birth, False, "NSW", birth, END, cfg, rows, risks)
+        if entries:  # a child of the kind with no dose at all takes none for a risk either
+            out.append((birth, _seasons(entries)))
+    return out
+
+
+def test_a_child_at_risk_is_offered_influenza_at_any_age() -> None:
+    """Children of 3 to 8 in 2020, medically at risk from then: a dose in 0.6 of the seasons
+    since, whatever their age; two doses only in the first season and under 9 years."""
+    flu = childdata.influenza()
+    under_9 = flu["two_doses_under_days_at_risk"]["2015"]
+    children = _at_risk(41, 3000, date(2012, 1, 1), [(date(2020, 1, 1), None, 0.6)])
+    given = past_five = 0
+    for birth, seasons in children:
+        for n, (year, doses) in enumerate(sorted(seasons.items())):
+            age = (doses[0].given - birth).days
+            if year < 2020:  # not yet at risk: the routine doses, to under 5 years
+                assert age < flu["ages_days"][1] + cfg["influenza_with_schedule_days"]
+                continue
+            given += 1
+            past_five += age >= flu["ages_days"][1]
+            first = n == 0 and age < under_9
+            assert [i.dose for i in doses] == ([1, 2] if first else [1]), (birth, doses)
+    offered = 7 * len(children)  # the seasons 2020 to 2026
+    assert given / offered == pytest.approx(0.6, abs=3 * (0.6 * 0.4 / offered) ** 0.5)
+    assert past_five > 5000
+
+
+def test_at_risk_two_doses_stay_the_rule_under_nine_in_2026() -> None:
+    """From 2026 a healthy child has two doses in a first season only under 2 years; a child
+    with a risk condition still under 9 (immunisation.toml, `two_doses_under_days_at_risk`)."""
+    twice = 0
+    for _, seasons in _at_risk(7, 400, date(2019, 6, 1), [(date(2026, 1, 1), None, 1.0)], 300):
+        assert 2026 in seasons
+        if list(seasons) == [2026]:
+            twice += 1
+            assert [i.dose for i in seasons[2026]] == [1, 2]
+    assert twice > 50
+
+
+def test_a_risk_changes_nothing_else() -> None:
+    """The same child with and without a risk has the same doses but for influenza, and no
+    risk is what `draw_immunisations` gives when none is passed."""
+    risk = [(date(2015, 1, 1), None, 0.9)]
+    for seed in range(60):
+        birth = date(2010, 1, 1) + timedelta(days=97 * seed)
+        args = (birth, False, "VIC", birth, END, cfg, rows)
+        plain = draw_immunisations(random.Random(seed), *args)
+        assert plain == draw_immunisations(random.Random(seed), *args, ())
+        risky = draw_immunisations(random.Random(seed), *args, risk)
+        assert [i for i in plain[0] if i.vaccine != "influenza"] == [
+            i for i in risky[0] if i.vaccine != "influenza"
+        ]
+        assert plain[1] == risky[1]
+
+
+def test_a_risk_must_be_open_when_the_season_opens() -> None:
+    """A condition diagnosed after the season opened waits for the next season, and one that
+    ended before it brings no dose. The uptake of 1.0 makes every season at risk certain."""
+    born = date(2017, 1, 1)  # 7 years old in the 2024 season
+    late = _at_risk(3, 200, born, [(date(2024, 5, 1), None, 1.0)], 60)
+    over = _at_risk(3, 200, born, [(date(2020, 1, 1), date(2023, 12, 31), 1.0)], 60)
+    assert len(late) > 150 and len(over) > 150
+    for _, seasons in late:
+        assert 2024 not in seasons and 2025 in seasons and 2026 in seasons
+    for _, seasons in over:
+        assert 2023 in seasons and not {2024, 2025, 2026} & set(seasons)
+
+
+def test_under_five_the_higher_uptake_is_offered_once() -> None:
+    """A child at risk and under 5 is offered the season's dose once, at the higher uptake."""
+    risk = [(date(2021, 1, 1), None, 1.0)]
+    for birth, seasons in _at_risk(9, 200, date(2021, 3, 1), risk, 30):
+        # Six months old only after the 2021 season; then every season, once.
+        assert sorted(seasons) == [2022, 2023, 2024, 2025, 2026], birth
+        assert [[i.dose for i in doses] for doses in seasons.values()] == [[1, 2], *[[1]] * 4]

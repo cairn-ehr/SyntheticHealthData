@@ -19,6 +19,7 @@ from synthetichealthdata.cohort.child_conditions import (
     draw_courses,
     draw_treatment,
     eczema_factor,
+    influenza_risks,
     inverse,
     onset_curve,
     prevalence_at,
@@ -152,7 +153,7 @@ def test_the_condition_parameters_are_whole() -> None:
     allowed = {
         "label", "icd11_entity", "onset", "remission", "boys", "with_infant_eczema",
         "born_from", "allergen", "reactions", "anaphylaxis", "adrenaline", "prevalence",
-        "treatment", "severe",
+        "treatment", "severe", "influenza_uptake",
     }  # fmt: skip
     for key, c in conditions.items():
         assert set(c) <= allowed, (key, set(c) - allowed)
@@ -258,3 +259,12 @@ def test_the_regimen_shares_overall_are_the_handbooks() -> None:
             )
         else:
             assert overall["reliever_only"] == pytest.approx(0.5), band
+
+
+def test_influenza_risks_are_severe_asthma_and_type_1_diabetes() -> None:
+    """Asthma is a risk only where severe, and while it lasts; type 1 diabetes from diagnosis."""
+    day, later = date(2019, 3, 1), date(2023, 3, 1)
+    mild = Course("asthma", day, None)
+    assert influenza_risks([mild, Course("eczema", day, None)], CFG) == []
+    courses = [replace(mild, severe=True, resolved=later), Course("type_1_diabetes", later, None)]
+    assert influenza_risks(courses, CFG) == [(day, later, 0.4), (later, None, 0.6)]

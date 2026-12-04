@@ -1637,11 +1637,19 @@ setting = "school"
 # months, NIP-funded: ATAGI-FLU 2019); 2020 FluQuadri and Vaxigrip Tetra (VIC-TL), kept to 2025
 # (2021-2024 not found, a judgement; 2025 the same pair, FLU-2025); 2026 Vaxigrip, the NIP's
 # trivalent vaccine for these ages (ATAGI-FLU 2026). Uptake is `influenza_uptake` in children.toml.
+#
+# A child with a medical risk condition (severe asthma, type 1 diabetes: child_conditions.toml,
+# `influenza_uptake`) is funded every year from 6 months at any age (NIP from January 2010,
+# NCIRS-FLU), and has two doses in a first season under 9 years, in 2026 as before (Australian
+# Immunisation Handbook, "Influenza", 30 September 2026; "childhood_conditions.md", section 4).
+# Their seasons too are drawn from 2019, and with the brands below: the NIP's brands for ages 5
+# to 17 were not researched, a judgement.
 [influenza]
 from = 2019-01-01
 months = [4, 6]
 ages_days = [183, 1826]
 two_doses_under_days = { "2015" = 3287, "2026" = 730 }
+two_doses_under_days_at_risk = { "2015" = 3287 }
 
 [influenza.brands]
 "2019" = { "Fluarix Tetra" = 1.0 }

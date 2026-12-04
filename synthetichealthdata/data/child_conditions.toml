@@ -48,6 +48,11 @@ remission = [[0, 0.0], [10, 0.3]]
 # about 0.2 of children with asthma, a judgement (section 4, not found). Such a child takes
 # the regimens marked `severe` in [asthma] and is medically at risk for influenza.
 severe = 0.2
+# Severe asthma is a condition for which the NIP funds influenza vaccine every year from 6
+# months (Australian Immunisation Handbook, September 2026; section 4). Share of children with
+# it vaccinated in a season: not found, 0.4 a judgement (section 4). Read only where the
+# asthma is severe (cohort/child_conditions.py, `influenza_risks`).
+influenza_uptake = 0.4
 
 [conditions.eczema]
 label = "Atopic eczema"
@@ -219,6 +224,11 @@ onset = [[0.5, 0.0], [5, 0.000667], [10, 0.001733], [15, 0.003867], [18, 0.00413
 # Incidence at 0-14 was 4.9% higher in boys (National Diabetes Register 2000-11; section 1).
 boys = 1.05
 treatment = "type_1_diabetes"
+# Type 1 diabetes is a condition for which the NIP funds influenza vaccine every year from 6
+# months (Australian Immunisation Handbook, September 2026; section 4). Share vaccinated in a
+# season: not found, 0.6 a judgement (section 4). The unfunded pneumococcal dose recommended
+# for diabetes and severe asthma is not drawn.
+influenza_uptake = 0.6
 
 # The medicine a condition is treated with (cohort/child_conditions.py, `draw_treatment`).
 # `share`: of children diagnosed, those started on a medicine at diagnosis. `medicines`: the
