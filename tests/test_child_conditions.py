@@ -4,6 +4,7 @@ research cites, and the draws follow the curves."""
 from __future__ import annotations
 
 import random
+from collections import Counter
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -25,6 +26,7 @@ from synthetichealthdata.cohort.child_conditions import (
     prevalence_at,
     sex_factor,
 )
+from synthetichealthdata.cohort.spec import parameters
 
 CFG = childdata.conditions()
 
@@ -128,23 +130,29 @@ def test_the_adrenaline_device_follows_weight() -> None:
 
 def test_a_child_diagnosed_with_asthma_before_1_takes_the_youngest_regimen() -> None:
     """A diagnosis at 1.0 years falls a day before the first birthday across a 29 February."""
-    assert set(asthma_medicines(random.Random(0), 0, CFG)) <= {
+    keys = asthma_medicines(random.Random(0), 0, CFG)
+    assert "salbutamol" in keys
+    assert set(keys) <= {
         k for r in CFG["asthma"]["regimens"]["1-5"].values() for k in r["medicines"]
     }
 
 
 def test_a_childs_past_does_not_change_with_the_end() -> None:
     """What was diagnosed before an earlier end is what a later end gives before it: infant
-    eczema diagnosed after the end still counts towards a food allergy before it."""
-    birth, near, far = date(2024, 2, 1), date(2024, 11, 1), date(2030, 1, 1)
-    for seed in range(4_000):
-        early = draw_courses(random.Random(seed), birth, "male", near, CFG)
-        later = [
-            replace(c, resolved=c.resolved if c.resolved and c.resolved < near else None)
-            for c in draw_courses(random.Random(seed), birth, "male", far, CFG)
-            if c.onset < near
-        ]
-        assert early == later, seed
+    eczema diagnosed after the end still counts towards a food allergy before it, and asthma
+    whose remission is not yet known is as severe as it will be (the child of 2015)."""
+    for birth, near, far in (
+        (date(2024, 2, 1), date(2024, 11, 1), date(2030, 1, 1)),
+        (date(2015, 2, 1), date(2021, 11, 1), date(2032, 1, 1)),
+    ):
+        for seed in range(4_000):
+            early = draw_courses(random.Random(seed), birth, "male", near, CFG)
+            later = [
+                replace(c, resolved=c.resolved if c.resolved and c.resolved < near else None)
+                for c in draw_courses(random.Random(seed), birth, "male", far, CFG)
+                if c.onset < near
+            ]
+            assert early == later, (birth, seed)
 
 
 def test_the_condition_parameters_are_whole() -> None:
@@ -176,8 +184,15 @@ def test_the_condition_parameters_are_whole() -> None:
     for table in CFG["eczema"].values():
         assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
     assert set(CFG["food_allergy"]["devices"]) <= medicines
-    # A medicine always taken with another names medicines of the file.
-    assert all(set(m.get("with", ())) <= medicines for m in CFG["medicines"].values())
+    no_strength = parameters()["dosing"]["no_strength"]
+    for key, m in CFG["medicines"].items():
+        assert set(m) <= {
+            "drug", "drug_class", "form", "strength", "pbs", "directions", "from_years", "with",
+        }, key  # fmt: skip
+        # Only insulin, as an adult's, has no strength: a misspelt key would drop any other's.
+        assert ("strength" in m) == (m["drug_class"] not in no_strength), key
+        # A medicine always taken with another names medicines of the file.
+        assert set(m.get("with", ())) <= medicines, key
     treatments = CFG["treatment"]
     assert {c["treatment"] for c in conditions.values() if "treatment" in c} == set(treatments)
     for t in treatments.values():
@@ -185,6 +200,11 @@ def test_the_condition_parameters_are_whole() -> None:
         for table in t["medicines"].values():
             assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
         assert 0 <= t["share"] <= 1 and "0" in t["medicines"] and "0" in t.get("stops", {"0": 0})
+        # A stop ends one medicine (condition_visits.py): none that stops comes with another.
+        if "stops" in t:
+            assert not any(
+                "with" in CFG["medicines"][k] for x in t["medicines"].values() for k in x
+            )
     groups = {"food_allergy" if k.endswith("_allergy") else k for k in conditions}
     reviews = CFG["visits"]["reviews"]
     assert set(CFG["notes"]) == groups and set(reviews) <= groups
@@ -206,7 +226,7 @@ def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
     """Every child is started on insulin at diagnosis and keeps it: by pump for 0.4 of those
     diagnosed before 5 and 0.5 from 5 (child_conditions.toml, [treatment.type_1_diabetes])."""
     rng, birth, n = random.Random(4), date(2012, 1, 1), 20_000
-    for years, share in ((3, 0.4), (8, 0.5)):
+    for years, share in ((4.9, 0.4), (5.1, 0.5)):
         course = Course("type_1_diabetes", birth + timedelta(days=round(years * 365.25)), None)
         drawn = [draw_treatment(rng, course, birth, "NSW", CFG) for _ in range(n)]
         assert all(t and t.medicine and t.stops is None and t.reviewed for t in drawn)
@@ -229,7 +249,7 @@ def test_a_fifth_of_children_with_asthma_have_it_severe() -> None:
     assert severe / asthma == pytest.approx(share, abs=3 * (share * (1 - share) / asthma) ** 0.5)
 
 
-def test_severe_asthma_takes_the_level_3_regimen_of_its_age() -> None:
+def test_severe_asthma_takes_the_severe_regimen_of_its_age() -> None:
     """The maintainer's choice of 2026-12-05; montelukast is not given before 2."""
     rng = random.Random(2)
     wanted = {
@@ -246,20 +266,37 @@ def test_severe_asthma_takes_the_level_3_regimen_of_its_age() -> None:
             assert all(asthma_medicines(rng, years, CFG) != keys for _ in range(300)), years
 
 
-def test_the_regimen_shares_overall_are_the_handbooks() -> None:
-    """With a fifth of children severe, half of those under 12 take a reliever alone, and at
-    12-17 the shares are the Handbook's 0.6, 0.2 and 0.2 (child_conditions.toml, [asthma])."""
+def test_the_regimens_drawn_overall_keep_the_researched_shares() -> None:
+    """With a fifth of children severe, half of those drawn under 12 take a reliever alone, and
+    at 12-17 the shares are the research's 0.6, 0.2 and 0.2 (child_conditions.toml, [asthma])."""
+    rng, n = random.Random(12), 20_000
     severe = CFG["conditions"]["asthma"]["severe"]
-    for band, regimens in CFG["asthma"]["regimens"].items():
-        overall = {
-            k: r["share"] * (severe if r.get("severe") else 1 - severe) for k, r in regimens.items()
-        }
-        if band == "12-17":
-            assert overall == pytest.approx(
-                {"as_needed": 0.6, "inhaled_steroid": 0.2, "maintenance_and_reliever": 0.2}
-            )
-        else:
-            assert overall["reliever_only"] == pytest.approx(0.5), band
+
+    def shares(years: int) -> dict[str, float]:
+        regimens = (asthma_medicines(rng, years, CFG, rng.random() < severe) for _ in range(n))
+        return {k: v / n for k, v in Counter("+".join(keys) for keys in regimens).items()}
+
+    for years in (3, 8):
+        assert shares(years)["salbutamol"] == pytest.approx(0.5, abs=0.015), years
+    assert shares(14) == pytest.approx(
+        {
+            "budesonide_formoterol_as_needed": 0.6,
+            "salbutamol+budesonide_200": 0.2,
+            "budesonide_formoterol_maintenance": 0.2,
+        },
+        abs=0.015,
+    )
+
+
+def test_type_1_diabetes_is_drawn_at_its_prevalence() -> None:
+    """Rare as it is, it is drawn: among many children of 16, at the share of its curve (the
+    cohorts the other tests draw are too small to hold a child with it)."""
+    c, birth = CFG["conditions"]["type_1_diabetes"], date(2010, 1, 1)
+    rng, n = random.Random(6), 200_000
+    factor = sex_factor(c, "male")
+    courses = [draw_course(rng, "type_1_diabetes", birth, c, "male", factor) for _ in range(n)]
+    have = sum(x is not None and x.onset <= date(2026, 1, 1) for x in courses) / n
+    assert have == pytest.approx(prevalence_at(c, "male", 16, factor), rel=0.15)
 
 
 def test_influenza_risks_are_severe_asthma_and_type_1_diabetes() -> None:

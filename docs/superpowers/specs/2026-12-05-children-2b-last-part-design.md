@@ -26,10 +26,10 @@ influenza dose the NIP funds for medically at-risk children. The research is
   inhaled steroid alone under 2); at 6-11 salbutamol and fluticasone propionate with salmeterol
   50/25 micrograms (PBS 8517G), 2 puffs twice daily via spacer; at 12-17 budesonide with formoterol
   200/6 as maintenance and reliever, which only a child with severe asthma then takes.
-- **Type 1 diabetes's insulin**, drawn at diagnosis by age and kept: an insulin pump (0.4 under 5,
-  0.5 from 5) with insulin aspart alone, or insulin glargine and insulin aspart pens. No dose is
-  written, as for an adult's insulin. Diagnosed in hospital; the GP's note records it; 0.5 GP
-  reviews a year.
+- **Type 1 diabetes's insulin**, drawn at diagnosis by age and kept: an insulin pump with insulin
+  aspart alone, or insulin glargine and insulin aspart pens. No dose is written, as for an adult's
+  insulin. Diagnosed in hospital; the GP's note records it. (The pump's share, 0.4 under 5 and 0.5
+  from 5, and the 0.5 GP reviews a year are the research's suggestions: judgements, still owed.)
 - **True prevalence**: about one child in a cohort of 3,000 patients has type 1 diabetes. No knob.
 
 ## Design

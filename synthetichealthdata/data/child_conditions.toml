@@ -1,15 +1,14 @@
-# A child's long-term conditions: asthma, eczema, food allergy and allergic rhinitis, with their
-# medicines, allergy entries and GP visits (pull request 2b of the paediatric records, its first
-# half). Every value cites its source or is marked a judgement or a knob. The research is in
+# A child's long-term conditions: asthma (severe in some), eczema, food allergy, allergic
+# rhinitis, ADHD, a teenager's anxiety and depression, and type 1 diabetes, with their medicines
+# ([treatment], [medicines]), allergy entries and GP visits, and the influenza uptake of the
+# conditions that put a child medically at risk (pull request 2b of the paediatric records).
+# Every value cites its source or is marked a judgement or a knob. The research is in
 # "research_notes/Children, November 2026/childhood_conditions.md" (cited as
 # "childhood_conditions.md", with its section); the sources themselves are named there. Values
 # marked "Suggested, judgement" in it are judgements here, for the maintainer to confirm.
 #
-# The second half of pull request 2b adds ADHD and adolescent anxiety and depression, with
-# their medicines ([treatment]) and visits; its last part type 1 diabetes, severe asthma and
-# the influenza doses of medically at-risk children. Not drawn: the medicines of allergic
-# rhinitis (not researched), sesame and other food allergies, a change of eczema steroid
-# with age, and asthma treatment levels 4 and 5.
+# Not drawn: the medicines of allergic rhinitis (not researched), sesame and other food
+# allergies, a change of eczema steroid with age, and asthma treatment levels 4 and 5.
 #
 # How a condition's course is drawn (cohort/child_conditions.py):
 # - `onset`: the cumulative share of children diagnosed by each age in years, [[age, share]],
@@ -24,6 +23,9 @@
 # - `boys`: how many times a girl's risk a boy's is, keeping the curve's mean.
 # - `treatment`: a key of [treatment], the medicine started at diagnosis and how long it is
 #   taken (cohort/child_conditions.py, `draw_treatment`).
+# - `severe`: for asthma, the share of children whose asthma is severe.
+# - `influenza_uptake`: for a condition that puts a child medically at risk for influenza, the
+#   share given the vaccine in a season (cohort/child_conditions.py, `influenza_risks`).
 # - `icd11_entity`: the ICD-11 Foundation entity. Asthma's is cohort.toml's, read from WHO's
 #   ICD-11 API. Eczema's, allergic rhinitis's and food hypersensitivity's were read from
 #   Wikidata (properties P7807 and P7329) on 2026-12-03, which gives asthma the entity WHO's API
@@ -280,8 +282,8 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 # diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
 # so 0.5 from 5: a judgement below the pooled figure (section 2). Not drawn: a change from
 # injections to a pump, pump consumables (taken to come through the NDSS, not the PBS: not
-# checked), and who writes the script (the research suggests the hospital team for 0.7, a judgement): the insulin is
-# on the GP's medicine list either way.
+# checked), and who writes the script (the research suggests the hospital team for 0.7, a
+# judgement): the insulin is on the GP's medicine list either way.
 share = 1.0
 medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
 
@@ -401,8 +403,9 @@ larger_from_kg = 20
 # The medicines, as written. `drug` names the substance (its UNII is in cohort.toml's [unii]),
 # `drug_class` the class. PBS items read on pbs.gov.au on 2026-12-03, the December 2026
 # schedule (section 2); where a form has several items the first general-schedule one is
-# used, its restrictions not read. `from_years`: not given younger. Forms and strengths are
-# worded after the PBS items; directions are judgements unless they cite a source.
+# used, its restrictions not read. `from_years`: not given younger. `with`: the medicines
+# always taken with this one, started beside it. Forms and strengths are worded after the PBS
+# items; directions are judgements unless they cite a source.
 [medicines.salbutamol]
 drug = "salbutamol"
 drug_class = "saba"
@@ -583,11 +586,11 @@ pbs = "8700X"
 directions = "1 tablet daily"
 
 # Insulin for type 1 diabetes (section 2): glargine or degludec with aspart for injections,
-# aspart alone in a pump; glargine is the one drawn, a judgement. The items' wording was read
-# on pbs.gov.au on 2026-12-05. No strength and no dose is written, as for an adult's insulin
-# (cohort.toml, `no_strength`): the dose is the child's own, set by the diabetes team. The
-# class is the adults'. A pump is filled here from cartridges: no vial item was read. `with`:
-# the medicines always taken with this one, started beside it. Directions are judgements.
+# aspart alone in a pump; glargine is the one drawn (the maintainer's choice of 2026-12-05).
+# The items' wording was read on pbs.gov.au on 2026-12-05. No strength and no dose is written,
+# as for an adult's insulin (cohort.toml, `no_strength`): the dose is the child's own, set by
+# the diabetes team. The class is the adults'. A pump is filled here from cartridges: no vial
+# item was read. Directions are judgements.
 [medicines.insulin_glargine]
 drug = "insulin glargine"
 drug_class = "insulin"
@@ -680,7 +683,7 @@ history = ["Depression review. Mood a little brighter, seeing the psychologist."
 findings = ["Brighter, no thoughts of self-harm."]
 plan = ["Continue psychology sessions; review the treatment plan."]
 [notes.type_1_diabetes.diagnosis]
-history = ["Admitted to hospital after weeks of thirst, passing urine often and weight loss; type 1 diabetes diagnosed there.", "Sent to hospital with thirst, tiredness and weight loss; type 1 diabetes diagnosed and insulin started there."]
+history = ["Seen after discharge from hospital: admitted after weeks of thirst, passing urine often and weight loss; type 1 diabetes diagnosed there and insulin started.", "Seen after discharge from hospital: sent there with thirst, tiredness and weight loss; type 1 diabetes diagnosed and insulin started there."]
 findings = ["Well today.", "Well, no abnormality on examination."]
 plan = ["Type 1 diabetes, under the hospital's diabetes team; their plan recorded."]
 [notes.type_1_diabetes.review]

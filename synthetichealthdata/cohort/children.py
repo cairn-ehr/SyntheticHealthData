@@ -167,10 +167,10 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
 
 def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     """The record of child `index`: who they are, their household and their usual GP, their
-    growth, their immunisations since birth (influenza every year for a child medically at
-    risk), the nurse's visits at which the practice gave them during the history, their
-    long-term conditions with the GP's visits for them, and the GP's visits for their acute
-    illnesses, asthma flares among them."""
+    growth, their immunisations since birth (influenza offered every season to a child
+    medically at risk), the nurse's visits at which the practice gave them during the history,
+    their long-term conditions with the GP's visits for them, and the GP's visits for their
+    acute illnesses, asthma flares among them."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)

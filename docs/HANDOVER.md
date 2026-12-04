@@ -40,12 +40,13 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   of `[treatment]` (`draw_treatment`): stimulants started by a paediatrician, continued by the GP for half
   (Qld 0.8) with 6-monthly reviews, the onset and stopping calibrated to dispensing by age (#63, pull request
   65); one SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part
-  (the maintainer's choices of 2026-12-05) a child may have type 1 diabetes at its true prevalence (about one
-  child in 3,000 patients), on a pump (aspart) or on glargine with aspart, a medicine's `with` naming what
-  is taken beside it, reviewed by the GP 0.5 times a year; a fifth of asthma is severe (`Course.severe`,
-  drawn with the course) and takes the regimens marked `severe`; and a child with severe asthma or type 1
-  diabetes is offered influenza every season at any age (`influenza_risks`, passed to
-  `draw_immunisations`, so the courses are drawn before the immunisations). No results or letters yet.
+  a child may have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump
+  (aspart) or on glargine with aspart, a medicine's `with` naming what is taken beside it, reviewed by the GP
+  0.5 times a year; a fifth of asthma is severe (`Course.severe`, drawn with the course) and takes the
+  regimens marked `severe`; and a child with severe asthma or type 1 diabetes is offered influenza every
+  season at any age (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the
+  immunisations). The true prevalence, the insulin regimens and severe asthma's medicines are the
+  maintainer's choices of 2026-12-05; the rest are judgements still owed (below). No results or letters yet.
   Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`; research in
   `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
@@ -87,12 +88,12 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 460 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 463 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
-- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to this pull
-  request, ADHD's calibration included): eleven chapters explaining the pipeline, each domain's method and
+- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to pull request
+  66, ADHD's calibration included): eleven chapters explaining the pipeline, each domain's method and
   sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the decisions
   owed (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and
   links to them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter, and a
@@ -124,7 +125,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    judgements. For type 1 diabetes, severe asthma and the influenza of children at risk (ROADMAP, "Decisions
    owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
    and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
-   and whether montelukast added to an inhaled steroid carries its PBS item is to decide.
+   whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
+   wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
+   review of asthma weeks after a diagnosis made just past a band's birthday is #69.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
    `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
    ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull

@@ -14,8 +14,14 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import children as child
 from synthetichealthdata.cohort import condition_visits as visits
-from synthetichealthdata.cohort.child_conditions import Course, Treatment
+from synthetichealthdata.cohort.child_conditions import (
+    Course,
+    Treatment,
+    draw_courses,
+    influenza_risks,
+)
 from synthetichealthdata.cohort.condition_visits import (
     CHANGED,
     LARGER_DEVICE,
@@ -26,7 +32,7 @@ from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
-from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.conditions()
@@ -375,20 +381,44 @@ def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None
 
 
 def test_only_children_at_risk_have_influenza_past_five(children) -> None:  # type: ignore[no-untyped-def]
-    """An influenza dose past the routine ages belongs to a child with asthma or type 1
-    diabetes on record, and the nurse's visit for it is in the record like any other."""
-    late = 0
-    for r in children:
-        start = max(SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25)),
-                    r.person.birth_date)  # fmt: skip
+    """An influenza dose past the routine ages is of a season that opened while the child was
+    at risk (severe asthma, not asthma of any kind: the risks of the child's own courses), and
+    the nurse's visit for it is in the record like any other."""
+    late, month = 0, childdata.influenza()["months"][0]
+    for index, r in enumerate(children, 1):
+        birth = r.person.birth_date
+        start = max(SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25)), birth)
+        rng = stream(SPEC.seed, "child", index, "conditions")
+        risks = influenza_risks(draw_courses(rng, birth, r.person.sex, SPEC.as_of, CFG), CFG)
         for i in r.immunisations:
-            if i.vaccine != "influenza" or (i.given - r.person.birth_date).days < 1826 + 28:
+            if i.vaccine != "influenza" or (i.given - birth).days < 1826 + 28:
                 continue
             late += 1
-            assert {c.concept for c in r.conditions} & {"asthma", "type_1_diabetes"}, r.person.id
+            opens = date(int(i.point.split()[1]), month, 1)
+            assert any(a <= opens and (b is None or b > opens) for a, b, _ in risks), (index, i)
             if i.setting == "practice" and i.given >= start:
                 assert i.encounter_id and i.given_by, (r.person.id, i)
     assert late > 5
+
+
+def test_type_1_diabetes_brings_influenza_past_five(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """No child of this cohort has type 1 diabetes, so twelve of the older ones are drawn again
+    with it from 5 years: most have had a dose in a season since."""
+    older = [i for i, r in enumerate(children, 1) if r.person.age_on(SPEC.as_of) >= 10][:12]
+    monkeypatch.setattr(
+        child,
+        "draw_courses",
+        lambda rng, birth, *rest: [Course("type_1_diabetes", birth + timedelta(days=1830), None)],
+    )
+    dosed = 0
+    for index in older:
+        r = child.draw_child(SPEC, index)
+        assert [c.concept for c in r.conditions] == ["type_1_diabetes"]
+        dosed += any(
+            i.vaccine == "influenza" and (i.given - r.person.birth_date).days >= 1826 + 28
+            for i in r.immunisations
+        )
+    assert len(older) == 12 and dosed >= 8
 
 
 def test_a_severe_childs_combination_inhaler_is_reviewed_like_any_preventer(children) -> None:  # type: ignore[no-untyped-def]
@@ -397,9 +427,10 @@ def test_a_severe_childs_combination_inhaler_is_reviewed_like_any_preventer(chil
     r = next(c for c in children if 9 <= c.person.age_on(SPEC.as_of) < 10)
     onset = _at(r, 7.0)
     for seed in range(40):
-        course = Course("asthma", onset, None, severe=True)
-        record = _visits(r, [course], onset - timedelta(days=30), _at(r, 8.5), seed=seed)
-        first = _notes(record)[0]
+        # Eczema first, as the file's order has it: the severity read is the asthma's.
+        courses = [Course("eczema", _at(r, 1.0), None), Course("asthma", onset, None, severe=True)]
+        record = _visits(r, courses, onset - timedelta(days=30), _at(r, 8.5), seed=seed)
+        first = next(d for d in _notes(record) if d.facts["condition"] == "asthma")
         assert first.facts["visit"] == "diagnosis" and first.facts["review_due"], seed
         gap = date.fromisoformat(first.facts["review_due"]) - first.written.date()
         assert 28 <= gap.days <= 50, (seed, gap)

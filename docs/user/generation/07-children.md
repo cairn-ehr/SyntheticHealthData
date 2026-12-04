@@ -19,7 +19,8 @@ paediatricians' letters and emergency department summaries (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
-`child_conditions.toml` are still owed ([chapter 10](10-rulings.md#decisions-owed)).
+`child_conditions.toml`, and the influenza brands given at 5 to 17 to a child at risk
+(`immunisation.toml`), are still owed ([chapter 10](10-rulings.md#decisions-owed)).
 
 ## Who is a child, and how many
 
@@ -140,7 +141,8 @@ together to the Australian Immunisation Register:
   coverage, NCIRS), given with schedule doses where one falls within 28 days. A child with severe
   asthma or type 1 diabetes, conditions for which the program funds the vaccine every year, is
   offered it at any age from 6 months, at 0.4 and 0.6 a season (judgements: no figure was found),
-  with two doses in a first season under 9 years (Australian Immunisation Handbook, 2026).
+  with two doses in a first season under 9 years (Australian Immunisation Handbook, 2026), and
+  never at a schedule visit before the child was at risk.
 - **Brands** follow the eras; where a schedule names two, each is drawn at even odds, and a course
   keeps its first brand (judgements: no shares were found).
 
@@ -219,10 +221,10 @@ study; low confidence).
   year among the acute illnesses.
 - **Severe asthma.** A fifth of children with asthma have it severe for as long as it lasts (the
   share a judgement). Their medicines are the maintainer's choice of 2026-12-05, the Handbook's
-  treatment level 3 under 12 and its level 2 from 12: at 1–5 the inhaled steroid with montelukast (the steroid alone before 2);
-  at 6–11 fluticasone propionate with salmeterol; from 12 budesonide with formoterol as
-  maintenance and reliever, which only they take. The other children's shares are rescaled so
-  that the figures above hold over all children with asthma.
+  treatment level 3 under 12 and its level 2 from 12: at 1–5 the inhaled steroid with
+  montelukast (the steroid alone before 2); at 6–11 fluticasone propionate with salmeterol; from
+  12 budesonide with formoterol as maintenance and reliever, which only they take. The other
+  children's shares are rescaled so that the figures above hold over all children with asthma.
 - **Eczema** is given a topical steroid at diagnosis (judgements on which).
 - **Food allergy** brings an adrenaline device for 0.8 of peanut or tree nut allergies and 0.2 of
   egg or milk (150 micrograms, 300 from 5 years or once weighed at 20 kg or more), and goes on the

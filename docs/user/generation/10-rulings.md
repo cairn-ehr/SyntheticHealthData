@@ -66,7 +66,7 @@ maintainer again.
 | Ruling | Where it applies |
 |---|---|
 | **No eGFR is reported before 18**, by the recorded date of birth (issue 57). | [Ch. 5](05-pathology.md#how-results-behave) |
-| **Children's ADHD diagnosis follows what Australian records hold**: the share diagnosed is the share dispensed a stimulant in 2021 divided by the 0.75 judged treated. | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
+| **Children's ADHD diagnosis follows what Australian records hold**: the share diagnosed is the share dispensed a stimulant in 2021 divided by the 0.75 judged treated. Replaced on 2026-12-05 (below). | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
 | **Anxiety and depression in children are diagnosed from 15 only**, at the research's 15–17 figures times the 41.6% of adolescents with a disorder who saw a GP for it. | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
 | **The second half of children's part 2b is split in two**: ADHD, anxiety and depression first; type 1 diabetes, severe asthma and influenza doses for at-risk children after. | [Ch. 7](07-children.md) |
 

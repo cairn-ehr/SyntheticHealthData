@@ -405,14 +405,12 @@ def test_at_risk_two_doses_stay_the_rule_under_nine_in_2026() -> None:
 
 
 def test_a_risk_changes_nothing_else() -> None:
-    """The same child with and without a risk has the same doses but for influenza, and no
-    risk is what `draw_immunisations` gives when none is passed."""
+    """The same child with and without a risk has the same doses but for influenza."""
     risk = [(date(2015, 1, 1), None, 0.9)]
     for seed in range(60):
         birth = date(2010, 1, 1) + timedelta(days=97 * seed)
         args = (birth, False, "VIC", birth, END, cfg, rows)
         plain = draw_immunisations(random.Random(seed), *args)
-        assert plain == draw_immunisations(random.Random(seed), *args, ())
         risky = draw_immunisations(random.Random(seed), *args, risk)
         assert [i for i in plain[0] if i.vaccine != "influenza"] == [
             i for i in risky[0] if i.vaccine != "influenza"
@@ -431,6 +429,27 @@ def test_a_risk_must_be_open_when_the_season_opens() -> None:
         assert 2024 not in seasons and 2025 in seasons and 2026 in seasons
     for _, seasons in over:
         assert 2023 in seasons and not {2024, 2025, 2026} & set(seasons)
+    # The days themselves: a risk that begins on the day the season opens counts, and one
+    # that ends on it does not.
+    opens, before = date(2024, 4, 1), date(2020, 1, 1)
+    for risk, counts in (
+        ((opens, None, 1.0), True),
+        ((before, opens, 1.0), False),
+        ((before, opens + timedelta(days=1), 1.0), True),
+    ):
+        drawn = _at_risk(3, 50, born, [risk], 60)
+        assert drawn and all((2024 in seasons) == counts for _, seasons in drawn), risk
+    # Of two risks at once, the higher uptake.
+    both = _at_risk(3, 50, born, [(before, None, 0.05), (before, None, 1.0)], 60)
+    assert both and all({2024, 2025, 2026} <= set(seasons) for _, seasons in both)
+
+
+def test_a_dose_at_risk_is_not_brought_forward_to_before_the_risk() -> None:
+    """A dose joins a schedule visit within four weeks of it, but not one before the child was
+    at risk: here the 4-year visit of March 2024, with a risk that begins on the 31st."""
+    began = date(2024, 3, 31)
+    children = _at_risk(5, 300, date(2020, 3, 5), [(began, None, 1.0)], 20)
+    assert len(children) > 200 and all(s[2024][0].given >= began for _, s in children)
 
 
 def test_under_five_the_higher_uptake_is_offered_once() -> None:

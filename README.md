@@ -82,8 +82,8 @@ What is modelled:
   short course where one is given, and a review the note may ask for. Some have asthma
   (severe in a fifth), eczema, a food allergy, allergic rhinitis, ADHD, anxiety or depression
   in their teens, or type 1 diabetes, with their medicines, allergy list and the GP's visits
-  for them; asthma brings flares, and severe asthma and type 1 diabetes a yearly influenza
-  dose. Results and letters for children are still to come.
+  for them; asthma brings flares, and a child with severe asthma or type 1 diabetes is
+  offered influenza vaccine every season. Results and letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins

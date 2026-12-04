@@ -43,8 +43,8 @@ class Course:
     reaction: str | None = None
     """For a food allergy: the reaction the allergy list records."""
     severe: bool = False
-    """For asthma: whether it is severe (needing the regimens marked `severe`), for life.
-    A severe child takes the regimens marked `severe` and is medically at risk for influenza."""
+    """For asthma: whether it is severe, for as long as the asthma lasts. A severe child takes
+    the regimens marked `severe` and is medically at risk for influenza."""
 
 
 def at(curve: Curve, x: float) -> float:

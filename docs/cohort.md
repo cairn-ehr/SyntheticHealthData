@@ -672,8 +672,9 @@ other patients since the name lists were replaced (see Names below).
   sodium, so those eight antidepressants carry that key beside `antidepressant`
   (`[drug_concepts]`). ReportTriage has keys the cohort never sends, among them
   `potassium_supplement`, `trimethoprim`, `carbamazepine`, `amiodarone`, `methotrexate`,
-  `clozapine`, `type_1_diabetes`, `cirrhosis` and its haematological conditions: no cohort
-  exercises the rules that read them.
+  `clozapine`, `cirrhosis` and its haematological conditions: no cohort exercises the rules
+  that read them. Nor those that read `type_1_diabetes`, which the cohort sends for a child
+  only, and a child has no results yet.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -1553,8 +1554,9 @@ part).** A child may have type 1 diabetes at the prevalence of the National Diab
 0.12%, 0.28% and 0.40%, a judgement between the published bands), boys 1.05 times girls. The
 onset curve is derived to meet it, from 6 months (a judgement of shape), and gives about 13, 21
 and 43 new diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside the Register's 12,
-20 and 38 in 2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the true prevalence, so about one child in a
-cohort of 3,000 patients has it, and no knob raises it (the maintainer's choice of 2026-12-05).
+20 and 38 in 2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the
+true prevalence, so about one child in a cohort of 3,000 patients has it, and no knob raises it
+(the maintainer's choice of 2026-12-05).
 Its entity (5A10, 1651053999) was read from Wikidata. The regimen is drawn at diagnosis by age and
 kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (0.4 of those
 diagnosed before 5, the Australasian Diabetes Data Network's 39.2% under 6; 0.5 from 5, a
@@ -1585,9 +1587,10 @@ Immunisation Handbook, September 2026). One at risk on the day their season open
 dose that season at any age: 0.4 take it with severe asthma and 0.6 with type 1 diabetes
 (`influenza_uptake` in `child_conditions.toml`; judgements, no figure was found), or the routine
 27.6% under 5 if higher; two doses in a first season under 9 years, which stays the rule for a
-risk condition in 2026. A condition diagnosed after the season opened waits for the next. The
-seasons are drawn from 2019 and with the routine doses' brands (those of the program for ages 5
-to 17 were not researched: a judgement). The nurse's visit and note follow as for any dose.
+risk condition in 2026. A condition diagnosed after the season opened waits for the next, and a
+dose is not brought forward to a schedule visit before the child was at risk. The seasons are
+drawn from 2019 and with the routine doses' brands (those of the program for ages 5 to 17 were
+not researched: a judgement). The nurse's visit and note follow as for any dose.
 
 The facts sidecar states the condition, the visit (`diagnosis`, `review` or `resolved`), the
 weight and height, each medicine started, stopped or continued as the plan words it, the
@@ -1601,7 +1604,8 @@ anxiety 5, depression 5 and type 1 diabetes 2 (both on glargine and aspart). 24 
 medicine and 5 an antidepressant; 6 take fluticasone with salmeterol and 8 budesonide with
 formoterol as maintenance and reliever; 68 children have a food allergy on their allergy list
 (884 none known, 40 not asked). 16 children have 42 influenza doses given past the routine
-ages, of 887 influenza doses in all.
+ages (more than four weeks after the fifth birthday, the reach of a schedule visit), of 887
+influenza doses in all.
 
 ## Checked against ReportTriage
 

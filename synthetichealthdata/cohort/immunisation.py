@@ -5,11 +5,11 @@ doses due in [from, until). A child is one kind for life: on time, late, partial
 given) or none. The doses of one schedule point are given together, on a working day after a
 log-normal delay; a school dose within `school_spread_days` of the day it is due, whatever the
 child's lateness, and one falling in the summer holidays in the first term after them. A course
-keeps its first brand where the schedule allows it. Influenza is drawn in its season and given at a
-schedule visit within four weeks of that day if there is one: to under 5 years for every child,
-and at any age for one medically at risk (`Risk`: severe asthma, type 1 diabetes). A practice dose
-given within the history carries a batch and a site; one given before it is a register entry with
-less detail. The knobs are [immunisation] in children.toml; the research is in
+keeps its first brand where the schedule allows it. Influenza is drawn in its season, from 6
+months to under 5 years for every child and at any age for one medically at risk (`Risk`: severe
+asthma, type 1 diabetes), and given at a schedule visit within four weeks of that day if there is
+one. A practice dose given within the history carries a batch and a site; one given before it is a
+register entry with less detail. The knobs are [immunisation] in children.toml; the research is in
 "research_notes/Children, November 2026/immunisation.md".
 
 Every random number a dose needs is drawn whether or not it is used, so that the history's start
@@ -215,7 +215,8 @@ def _draw_influenza(
     A child medically at risk (`risks`) on the day their season opens is offered the dose at any
     age, to the season's end: at the higher of the routine uptake (under 5) and the risk's, and
     twice in a first season under the age of `two_doses_under_days_at_risk`. A risk that begins
-    after the season opened waits for the next season."""
+    after the season opened waits for the next season, and the dose is not brought forward to a
+    schedule visit before the child was at risk."""
     flu = influenza()
     first, last = flu["months"]
     youngest, oldest = flu["ages_days"]
@@ -236,14 +237,15 @@ def _draw_influenza(
         season_end = date(year, last + 1, 1) - timedelta(days=1)
         closes = min(season_end, birth + timedelta(days=oldest - 1))
         uptake = cfg["influenza_uptake"] if opens <= closes else 0.0
-        # The uptake of each risk the child is under on the day their season opens.
+        # The first day and the uptake of each risk the child is under when their season opens.
         at_risk = [
-            share
+            (start, share)
             for start, until, share in risks
             if start <= opens and (until is None or until > opens)
         ]
+        since = min((start for start, _ in at_risk), default=date.min)
         if at_risk and opens <= season_end:
-            closes, uptake = season_end, max(uptake, *at_risk)
+            closes, uptake = season_end, max(uptake, *(share for _, share in at_risk))
         if opens > closes:
             continue
         u, offset_u, brand_u = rng.random(), rng.random(), rng.random()
@@ -251,7 +253,7 @@ def _draw_influenza(
         if not takes or u >= uptake:
             continue
         given = working_day(opens + timedelta(days=round(offset_u * (closes - opens).days)))
-        given = with_schedule(given, date.min)
+        given = with_schedule(given, since)
         if given > end:
             continue
         row = {"vaccine": "influenza", "label": "Influenza", "point": f"influenza {year}"}
