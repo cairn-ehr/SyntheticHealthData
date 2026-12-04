@@ -1,0 +1,222 @@
+# 9. Sources
+
+[Back to the guide](README.md)
+
+Every source the generator rests on, grouped by what it is used for. Each entry says what was
+taken from it. Where a figure was read only as an abstract or a search-result summary (because the
+publisher's site refused automated access), that is said; such figures are weaker than those read
+in full. The research notes give, for every figure, how it was read:
+
+- [`reports/Australian synthetic clinical report sources.md`](../../../reports/Australian%20synthetic%20clinical%20report%20sources.md):
+  the design research, with the licence of every source considered;
+- [`research_notes/Australian synthetic clinical report sources/`](../../../research_notes/Australian%20synthetic%20clinical%20report%20sources/):
+  its supporting notes (pathology, imaging and correspondence, GP chronic disease, terminology,
+  generation methods, existing generators);
+- [`research_notes/Open issues, November 2026/`](../../../research_notes/Open%20issues%2C%20November%202026/):
+  demographics, conditions and treatment, identity, the HL7 ADRM, record gaps;
+- [`research_notes/Children, November 2026/`](../../../research_notes/Children%2C%20November%202026/):
+  population, families, growth, immunisation, the practice nurse, acute episodes, childhood
+  conditions.
+
+## Data sets the calibration reads
+
+These are fetched with `shd-refdata` ([docs/refdata.md](../../refdata.md)), and the results are
+committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort needs no download.
+
+| Source | Licence | Used for |
+|---|---|---|
+| ABS, *National Health Survey 2022*, Table 3 (long-term conditions by age and sex) | CC BY 4.0 | Prevalence of thirteen conditions ([chapter 3](03-conditions.md)) |
+| ABS, *National Health Measures Survey 2022–24*, Table 3 (chronic disease biomarkers) | CC BY 4.0 | CKD prevalence by measured eGFR; diabetes control targets ([chapter 5](05-pathology.md)) |
+| ABS, *Census 2021*, table G01 by postal area | CC BY 4.0 | People by suburb |
+| PBS and RPBS *Date of Supply* data, with the item-to-drug map (ATC5) | PBS terms; redistribution under a permission assumed pending written confirmation | Drug choice within a class, strengths, PBS items, the 2021–2025 supply trend ([chapter 4](04-medicines.md)) |
+
+## Population, practices and people
+
+- Department of Health, Disability and Ageing, *General Practice Workforce providing Primary Care
+  services in Australia*, calendar years 2020 to 2025 (hwd.health.gov.au, read 2026-11-28): ages of
+  patients, children's share and ages, patients per GP, GPs, women among GPs. Its licence is for
+  personal or internal use; figures are cited, not redistributed.
+- ABS, *Patient Experiences 2024–25*, Table 2.1: women among people who saw a GP.
+- RACGP, *Health of the Nation 2025*: number of accredited practices.
+- ABS, *National, state and territory population*, March 2026, Table 4: state shares.
+- ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021: status by
+  state and age.
+- Ford et al., *Aust N Z J Public Health* 2019: Indigenous status missing in general practice.
+- Department of Social Services, *Benefit and Payment Recipient Demographics*, June 2025 quarter
+  (CC BY 3.0 AU): concession cards.
+- ABS, *Life expectancy 2022–2024*, Table 9: probability of death.
+- ABS, *Estimates and characteristics of LGBTI+ populations in Australia* 2022: gender.
+- Parsons et al., *BMJ Open* 2016: preferred names.
+- Brown et al., *BMC Med Res Methodol* 2017: middle names; agreement between linked records.
+- ABS, *Births* 2025; Wang et al., *BMC Pregnancy Childbirth* 2018: twins.
+- ABS Census 2021: partners by sex and age (next of kin).
+- BEACH 2015–16 (Bettering the Evaluation and Care of Health): encounters by age and sex;
+  collection centres at practices.
+- Morningstar analyst note, April 2024: laboratory market shares (weak).
+- MBS GP services per patient, 2025; Productivity Commission, *Report on Government Services
+  2026*: visits and telehealth share.
+- Government of South Australia, *Popular Baby Names*, "Most popular Baby Names (1944-2013)",
+  data.sa.gov.au (CC BY 4.0, read 2026-12-01): given names.
+- US Census Bureau, *Frequently Occurring Surnames from the 2010 Census*, `Names_2010Census.csv`
+  (public domain; taken from the Internet Archive's copy of 2020-12-24, as the Bureau's server
+  refused a scripted download): surnames.
+
+## Conditions
+
+- ABS *National Health Survey 2022*, Tables 3 and 16.3; ABS *National Health Measures Survey
+  2022–24*, Table 3.
+- Ball et al., *Med J Aust* 2015;202:32–35, Box 1: modelled AF prevalence.
+- Harrison et al., *PLoS One* 2017 (BEACH 2012–16): diagnosed depression, anxiety, reflux and back
+  pain in general practice.
+- González-Chica et al., *BMC Musculoskelet Disord* 2018: chronic back pain recorded in general
+  practice.
+- Daniels et al., *Ther Adv Gastroenterol* 2020: proton pump inhibitor use by age and sex.
+- ABS *National Study of Mental Health and Wellbeing 2020–22*, Tables 8.3 and 17: anxiety with
+  depression; antidepressant use.
+- Emerging Risk Factors Collaboration, *Lancet* 2010; INTERHEART, *Lancet* 2004: risk factors for
+  ischaemic heart disease.
+- PBS post-market review of COPD medicines, 2017: asthma with COPD; COPD treatment in 2016.
+- AusDiab (1999–2012): incidence of hypertension.
+- KDIGO 2024: definition of CKD stage 5.
+- Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
+  diagnoses held as free text in Victorian general practice.
+
+## Treatment in 2025
+
+- PBS Drug Utilisation Sub-Committee, analysis of semaglutide, June 2024.
+- PBS utilisation analyses of heart failure medicines (May 2024) and antihypertensives (November
+  2024); PBS DUSC, June 2016 (listing dates of the direct oral anticoagulants).
+- Falster et al. 2026, doi:10.1002/bcp.70715: private GLP-1 receptor agonist use.
+- Hamblin et al. 2024, PMID 39381086: insulin in type 2 diabetes (NDSS).
+- Mnatzaganian et al. 2024, doi:10.1186/s12916-024-03698-0: statins in diabetes.
+- Wallace et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541: ACE inhibitors,
+  ARBs and statins in diabetes and CKD.
+- Bezabhe et al. 2020, doi:10.3390/jcm9030783 (CKD) and 2021, doi:10.1111/imj.15514 (AF,
+  MedicineInsight).
+- Neuen et al. 2024, doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026,
+  doi:10.34067/KID.0000001323: SGLT2 inhibitors in CKD.
+- The SHAPE study, *ESC Heart Fail* 2021, doi:10.1002/ehf2.13661: heart failure treatment.
+- BEACH SAND abstracts 236 and 238 (2015).
+- Lee et al., *Heart* 2019, PMID 31337667 (abstract only); Livori et al., *Heart Lung Circ* 2024,
+  PMID 38964944; Chow et al., *Heart Asia* 2019, PMID 30728864: ischaemic heart disease.
+- Reddel et al., *Med J Aust* 2026, doi:10.5694/mja2.70221: asthma inhalers.
+- Jahan et al., *BMC Prim Care* 2022, PMID 36526976: antidepressants in depression.
+- Miller et al., *Aust Fam Physician* 2015, PMID 26484482: reflux management.
+- Bennell et al., *Lancet Reg Health West Pac* 2021, PMID 34527976: NSAIDs in osteoarthritis.
+- Black-Tiong et al., *BMJ Open* 2021, PMID 33827841: long-term opioids.
+- Schaffer et al., *BJGP Open* 2021, PMID 33172853: pregabalin.
+- ABS *National Health Survey 2022*, Table 27.3: daily paracetamol.
+
+## Past medicines and allergies
+
+- Talic et al., *Cardiovasc Drugs Ther* 2022: statin switching.
+- Ofori-Asenso et al., *Adv Ther* 2019 (SGLT2 inhibitor persistence) and *Br J Clin Pharmacol*
+  2019 (statin discontinuation).
+- Yuson et al., *Intern Med J* 2022: self-reported drug allergy in South Australia.
+- Foreman et al., *Pharmacol Res Perspect* 2020: adverse reactions in South Australia's hospital
+  record.
+- Trubiano et al., *Med J Aust* 2016: antibiotic allergy labels and reactions.
+- Inglis et al. 2021: opioid reactions.
+- RACGP *Standards for general practices*: allergy status recorded for at least 90%.
+
+## Laboratory and physiology
+
+- Koerbin et al., *Clin Chem Lab Med* 2019 (AACB): harmonised reference intervals; recommended
+  urea intervals.
+- AACB guideline for harmonised lipid reporting, 2018: decision limits.
+- RCPA-AACB High-Risk Results Working Party, draft position statement, 28 August 2025: critical
+  limits for sodium and potassium.
+- Australasian Creatinine Consensus Working Group, Johnson et al., *Med J Aust* 2012;197:224–5:
+  no eGFR in children.
+- Kidney Health Australia, *CKD Management in Primary Care*, 5th edition, 2024: monitoring by
+  action plan; albuminuria thresholds; order of ACE inhibitor or ARB and SGLT2 inhibitor.
+- CKD-EPI 2009 equation (without race coefficient); Friedewald and Sampson-NIH LDL equations;
+  IFCC–NGSP HbA1c master equation.
+- Garcia-Casal et al., Cochrane 2021, doi:10.1002/14651858.CD011817.pub2: ferritin threshold.
+- Nowson et al., *Med J Aust* 2012;196:686–7, doi:10.5694/mja11.10301: vitamin D.
+- Oesterling et al., *JAMA* 1993;270:860–4: age-related PSA limits (a US community).
+- Empson et al., *Intern Med J* 2007; Walsh et al., *Med J Aust* 2016: thyroid testing.
+- Gordon et al., *Med J Aust* 2020: vitamin D testing; ABS *Australian Health Survey: Biomedical
+  Results for Nutrients* 2011–12: vitamin D deficiency.
+- de Jager et al., *BMJ* 2010: metformin and vitamin B12.
+- Kohar et al., *Cancer Epidemiol* 2023: PSA testing.
+- Law, Morris and Wald, *BMJ* 2009: blood pressure lowering per class.
+- May Measurement Month Australia 2017–2021 (Carnagarin et al.); Roseleur et al., *J Hypertens*
+  2021 (MedicineInsight): blood pressure control.
+- RCPA SPIA chemical pathology reference set, read on CSIRO's Ontoserver (2026-11-28): LOINC terms
+  for HbA1c in mmol/mol and uACR.
+
+## Structure of documents and messages
+
+- HL7 Australia, *ADRM 2021.1* (Australian Diagnostics and Referral Messaging), read in full on
+  2026-11-28 from HL7 Australia's wiki: every message.
+- HL7 AU Base profiles (CC0): identifier check-digit algorithms.
+- RANZCR reporting guidance and the National Lung Cancer Screening Program's structured CT
+  template: imaging report structure (from the design research).
+- Australian Digital Health Agency, specialist letter logical model: letter structure.
+- RACGP *Standards for general practices*, criterion C7.1: the GP's record.
+- MBS items 967 (GP Chronic Condition Management Plan, from 1 July 2025) and 732 (GP Management
+  Plan, before it).
+- BEACH 2015–16: imaging and urine culture order rates.
+
+## Identity
+
+- Randall et al., *BMC Med Inform Decis Mak* 2013; Brown et al. 2017: agreement between linked
+  records.
+- Just et al., *Perspect Health Inf Manag* 2016: fields that differ in duplicate records (US).
+- The Febrl data generator: typing error mix.
+- AIHW METeOR 287007: default dates of birth.
+- Services Australia, Operational Blueprint 011-44110010: people with one name.
+- ABS, June 2025: temporary visa holders.
+
+## Children
+
+- ABS, *Births, Australia, 2024*: parents' ages (medians read as a search summary).
+- Longitudinal Study of Australian Children, Wave 1: the mother as primary carer.
+- ABC News report of Victorian births 2005–2010 (search summary): children's family names.
+- APNA workforce survey 2023 (You et al., *Nursing & Health Sciences* 2025, search summary):
+  practice nurses.
+- WHO Child Growth Standards (tables in `data/growth_who.csv`; distributed by the maintainer's
+  ruling) and CDC 2000 growth charts (public domain); Royal Children's Hospital Melbourne, "The 10
+  top things about growth charts", 2013.
+- ABS, *Waist circumference and BMI*, 2022: overweight and obesity in children.
+- Wright et al., *Arch Dis Child* 2006 (Gateshead Millennium Study): weight faltering; NICE NG75.
+- Jansen et al., *PLoS ONE* 2013 (LSAC): late-onset overweight.
+- WHO Multicentre Growth Reference Study: measurement error (search summary).
+- National Immunisation Program schedules 2008–2026 (archived copies); NCIRS history tables and
+  *Annual Immunisation Coverage Reports* 2021, 2024 and 2025; Victoria's vaccine history timeline;
+  the Australian Immunisation Handbook; state health departments' meningococcal B programs.
+- Beard et al., *Med J Aust* 2016: vaccination objection (search summary).
+- BEACH papers on children's encounters: Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011,
+  Henschke 2014.
+- RCH Melbourne clinical practice guidelines and Therapeutic Guidelines (as quoted in the
+  research): doses of short courses.
+- Leach 2021: otitis media in Aboriginal and Torres Strait Islander children (not yet used).
+- Australian Asthma Handbook: asthma medicines by age.
+- HealthNuts and SchoolNuts (Melbourne): eczema and food allergy; MCRI's peanut study (news report,
+  low confidence).
+- AIHW and ABS NHS 2022: childhood asthma and allergic rhinitis.
+- Wood et al., *Med J Aust* 2023: ADHD medicines and antidepressants dispensed to children, 2021.
+- Bruno et al.: persistence of ADHD medicines.
+- Young Minds Matter (the second Australian Child and Adolescent Survey of Mental Health and
+  Wellbeing): anxiety and depression at 12–17; the share who saw a GP.
+
+## Terminology and codes
+
+| Source | Used for | Access |
+|---|---|---|
+| WHO ICD-11 API (Foundation) | Every adult condition's entity, read 2026-11-28 and 29 | WHO's public API |
+| Wikidata | ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD | To be confirmed against WHO's API |
+| FDA Global Substance Registration System (GSRS) | Each medicine's UNII, read 2026-11-28 and 29 | Public API |
+| drugref | How a moiety is derived from a UNII, and which substances it admits | Its derivation, reproduced and tested against ReportTriage's seed |
+| LOINC | Result codes only, no text | Release 2.83 checked locally |
+| CSIRO Ontoserver | SNOMED CT-AU edition 20261130 (document types); RCPA SPIA value sets | Public FHIR server |
+| UCUM | Units | Open |
+| ReportTriage's seed terminology | Concept keys | The sibling project |
+
+## Sources considered and not used
+
+The design research also weighed, and set aside: Synthea and the two Australian data sets built
+with it (US coding and prescribing), SynGP500, Asclepius and RXL-RADSet (CC BY-NC-SA, incompatible
+with the AGPL), MIMIC and its derivatives (credentialed access), and existing HL7 v2 generators
+(none knows the ADRM). See [chapter 1](01-principles-and-pipeline.md) and the design research.

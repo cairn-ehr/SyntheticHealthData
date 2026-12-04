@@ -2,7 +2,8 @@
 
 Read this at the start of every session (the `nextsession` skill). It is true of `main` only. All planned work
 is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
-[cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md).
+[cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
+is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
 ## State (2026-12-04)
 
@@ -84,6 +85,12 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
+- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04): eleven chapters explaining the
+  pipeline, each domain's method and sources, a consolidated source list (ch. 9), a dated register of the
+  maintainer's rulings and the decisions owed (ch. 10), and limitations (ch. 11). It summarises
+  [cohort.md](cohort.md) and the parameter files and links to them. **Keep it in step**: a new ruling goes
+  in chapter 10 as well as beside its parameter, and a change to what a cohort contains updates the
+  chapter it belongs to.
 
 ## Next
 

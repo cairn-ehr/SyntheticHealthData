@@ -1,0 +1,250 @@
+# 7. Children
+
+[Back to the guide](README.md)
+
+A child is a patient under 18 on the cohort's date (`--as-of`). Children are drawn on a path of
+their own (`cohort/children.py`), so no adult is redrawn or altered by them. The parameters are
+in `data/children.toml`, `data/immunisation.toml`, `data/acute.toml` and
+`data/child_conditions.toml`, each value with its source or marked a judgement or knob. The
+research, with how each figure was read, is in
+[`research_notes/Children, November 2026/`](../../../research_notes/Children%2C%20November%202026/),
+and the design in
+[`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`](../../superpowers/specs/2026-11-30-paediatric-records-design.md).
+
+The work comes in four parts. Done: households, growth, immunisations and the nurse's visits
+(part 1); acute illnesses (part 2a); asthma, eczema, food allergy, allergic rhinitis, ADHD and a
+teenager's anxiety and depression (part 2b, most of it). Still to come: type 1 diabetes, severe
+asthma and influenza doses for at-risk children (the rest of 2b); paediatric pathology and imaging
+(part 3); paediatricians' letters and emergency department summaries (part 4).
+
+**Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
+immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
+`child_conditions.toml` are still owed ([chapter 10](10-rulings.md#decisions-owed)).
+
+## Who is a child, and how many
+
+Each patient number is a child or an adult by a draw of its own, so a larger cohort keeps the
+children it had. The share is that of people with an MBS primary care service by a GP in 2025 who
+were aged 0 to 17: **20.2%** (the Department of Health workbook the adults' ages come from, with
+15–17 taken as three fifths of the 15–19 group). `--child-share` sets another share; 0 gives an
+adult cohort.
+
+| What | Value | Status |
+|---|---|---|
+| Ages | 0–4 29.9%, 5–9 26.6%, 10–14 26.7%, 15–17 16.8%; the day of birth evenly within the band | Cited: the same workbook, 2025 |
+| Girls | 49% to 14 years, 55% at 15–17 | Judgement: the workbook splits patients by sex in total only. About 48.7% of births are girls; women are 54.5% of adults aged 18–44 who saw a GP |
+
+## A child's household
+
+A child is drawn into the household of an adult patient with a lower number where one fits, so a
+larger cohort keeps every family it had. Up to 40 earlier patients are tried at random
+(`parent_tries`, a knob), and the first who fits is the parent:
+
+- aged 18 to 45 at the child's birth for a mother, 18 to 55 for a father, which holds 99.3% and
+  99.4% of births (ABS, *Births, Australia, 2024*);
+- alive throughout the history: a child is never linked to a parent who died;
+- not drawn as an adult's twin or same-name relative;
+- with fewer than four children in the cohort (`max_children`, a knob: a parent and four children
+  fill one Medicare card of five names), and none born within 300 days of this one (a judgement),
+  so there are no twins among children.
+
+A linked child takes the parent's family name, address, practice, Aboriginal and Torres Strait
+Islander status and Medicare card, with a reference number of their own, and a concession card
+where the parent holds one (not a Seniors Health Card). The parent is the next of kin. One parent
+is linked, never two. A child with no parent who fits has a household of their own, with their
+mother (97%) as next of kin who is not a patient (a judgement from the Longitudinal Study of
+Australian Children, where the mother was the primary carer in 97% of families).
+
+**Stated simplifications:**
+
+- The family name is the parent's for every child. This is right for about 90% of children
+  linked to a father and 61% linked to a mother (Victorian births 2005–2010, as reported by ABC
+  News, read as a search summary).
+- Nearly every child is linked (98.3% to 100% as measured), more than in a real practice, where
+  many children's parents attend elsewhere.
+- Parents are older at a child's birth than Australia's (mothers' median 34 against 32.1;
+  fathers' 41 against 33.9), because the age windows are filled almost evenly.
+- A child's Aboriginal and Torres Strait Islander status follows the parent's, so 2.9% of
+  children with a status recorded are Aboriginal or Torres Strait Islander, against the ABS's
+  6.5% to 7.0%.
+- A child's gender is their sex. Identity noise does not reach a child.
+- A person with only one name can be a parent, and the one name is then the child's family name:
+  Emma, the child of Eric, is Emma Eric (the maintainer's ruling of 2026-12-02, issue 47; the
+  maintainer sees patients with a single name).
+
+## Growth
+
+A child's weight, height and head circumference follow the charts Australian practice uses: the
+**WHO Child Growth Standards from birth to 24 months**, which all Australian jurisdictions agreed
+to adopt in 2012, and the **CDC 2000 charts from 24 months**, which the NHMRC's dietary guidelines
+suggest (Royal Children's Hospital Melbourne, "The 10 top things about growth charts", 2013).
+Under 24 months height is recumbent length. The charts' L, M and S values are in
+`data/growth_who.csv` and `data/growth_cdc.csv`, unchanged.
+
+| What | Value | Status |
+|---|---|---|
+| A child's place on the charts | Weight z-score with mean 0.35 and SD 0.8; height correlated with it at 0.7; head independent | Calibrated: on 20,000 girls aged 5 to 17, 27.3% at or above the CDC 85th BMI centile and 8.1% at the 95th, against 27.7% overweight or obese and 8.3% obese among children of 5 to 17 (ABS, *Waist circumference and BMI*, 2022). Correlation from US NHANES (search summary). Head a judgement |
+| Weight that falters in infancy | 4% of children; weight z falls by 2.0 over six months, beginning in the first 18 months | Cited: 4% of term infants had sustained faltering (Gateshead Millennium Study, Wright et al., *Arch Dis Child* 2006); the fall is NICE NG75's threshold for concern; onset and permanence are judgements |
+| Weight that rises across centiles | 14% of children, from an age between 4 and 12, by 0.15 z a year, to a z-score of 2.5 at most | Cited: the late-onset overweight group of LSAC (Jansen et al., *PLoS ONE* 2013); rate, onset and ceiling are judgements |
+| Measurement error | SD 0.38 cm for length and height, 0.24 cm for head, 0.05 kg for weight | Cited: WHO Multicentre Growth Reference Study (search summary); weight a judgement |
+
+The two charts disagree where they meet at 24 months (WHO's median length is 1.4 cm above the
+CDC's median height). So a child's size is kept continuous and the difference is spread over the
+following year (`chart_blend_months`, 12, a knob): their centile on the CDC chart drifts to its
+place between 2 and 3 years, as on a real change of chart.
+
+**The WHO tables are in the repository by the maintainer's ruling of 2026-12-01.** WHO's terms
+allow extracts for research or private study with acknowledgement; the maintainer clarified this
+use with WHO for an earlier project (GNUmed), and WHO's concern was with reproductions in print.
+WHO also distributes the same standards under GPL-3 in its R package `anthro`. The CDC charts
+are in the public domain. Each cohort's manifest acknowledges both.
+
+## Immunisations
+
+Every child has their whole immunisation history since birth (`cohort/immunisation.py`). Each dose
+follows the **National Immunisation Program schedule in force on the day it fell due**:
+`immunisation.toml` holds the schedule as dated eras, 134 rows from the schedule of 2008 to the one
+current from 9 October 2026, with the extra doses for Aboriginal and Torres Strait Islander
+children (pneumococcal, hepatitis A, meningococcal B) and the state meningococcal B programs (SA
+from 2018, Queensland from 2024, NT from 2025, Tasmania from 2026). Each era cites the NCIRS
+history tables, the NIP schedules of the day (archived copies), Victoria's vaccine history
+timeline, the Australian Immunisation Handbook or a state's health department. A child born before
+2008 is given the 2008 schedule.
+
+**How timely each child is.** A child is one kind for life: on time 86.2%, late 5.0%, partial
+5.5% (each dose missed with probability 0.2), or none 3.3%. The last is the share with registered
+or presumed vaccination objection in 2013 (Beard et al., *Med J Aust* 2016). Of those with none,
+60% have a recorded refusal (a judgement). The other shares and the lateness are calibrated
+together to the Australian Immunisation Register:
+
+| | Register, 2025 | Cohort (seeds 9, 1 and 2) |
+|---|---|---|
+| Fully vaccinated at 12 months | 90.5% | 92.1% to 92.6% |
+| Fully vaccinated at 24 months | 88.4% | 89.5% to 89.8% |
+| Fully vaccinated at 60 months | 92.5% | 91.9% |
+| DTP dose 2 within 30 days of 4 months | 79.7% | 78.0% to 78.3% |
+| MMR dose 1 within 30 days of 12 months | 64.8% | 67.9% to 68.6% |
+
+(Register figures: NCIRS, *Annual Immunisation Coverage Report 2025 – Summary*.)
+
+**Where each dose is given:**
+
+- **The birth dose** of hepatitis B in hospital, for 91.9% (timely in NSW in 2023; no national
+  figure was found).
+- **School doses** (dTpa and HPV in year 7, meningococcal ACWY in year 10, the adolescent state
+  meningococcal B doses) within 90 days of the age they are due (a judgement), never in the summer
+  holidays, and reaching the practice's record for half (a knob).
+- **Another provider** gives the practice-setting doses of some children: 1 minus the share of vaccinations of children under 7 given in general
+  practice in their state in 2021, from 6.3% in Tasmania to 80.1% in the NT (NCIRS, 2021).
+- **Influenza** from 6 months to under 5 years, in seasons from 2019, at 27.6% a season (2024
+  coverage, NCIRS), given with schedule doses where one falls within 28 days.
+- **Brands** follow the eras; where a schedule names two, each is drawn at even odds, and a course
+  keeps its first brand (judgements: no shares were found).
+
+A dose the practice gave during the history has a batch number (two letters and four digits,
+never a real one), a site (anterolateral thigh under 12 months, deltoid from 12 months, sides
+alternating), the nurse and the visit. A dose given elsewhere has less, as a register import would.
+
+## The practice nurse's visits and notes
+
+Each day of the history on which the practice gave a child doses is one visit with a nurse of the
+practice, and one note: the child's age; each dose with what it protects against, its brand,
+dose number, batch and site; any measurements with their centiles; "Observed for 15 minutes. No
+immediate reaction." (the Handbook's 15 minutes); a catch-up line where a dose was given more than
+30 days late; the doses still outstanding; and when the next dose is due.
+
+A child is weighed and measured at 85% of visits under 24 months and 50% after (judgements:
+85.2% of child and family health nurses regularly measured infants, Laws et al. 2015, as cited in
+a scoping review). Nearly every child under 5 has some notes; children aged 10 to 17 have none
+within a three-year history, because their remaining doses are given at school.
+
+## Acute illnesses
+
+A child brings acute illnesses to the GP at the rate of their age: MBS GP services per resident
+child in 2025 (5.3 a year at 0–4, 2.9 at 5–9, 2.8 at 10–14, 3.5 at 15–17), of which a judged 0.60
+are for an acute illness or its review. A girl of 15–17 comes 1.3 times as often as a boy (a
+judgement).
+
+**Twelve presentations**, weighted by age band on BEACH's rates per 100 encounters with children
+(a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and Henschke 2014):
+upper respiratory infection, acute otitis media, viral illness, bronchiolitis (under 2), acute
+bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6 months to 6 years),
+viral exanthem, impetigo and laceration. Respiratory presentations weigh 1.18 times as much in
+winter and 0.77 in summer (Biezen 2015).
+
+Each illness is a GP visit (with the child's own GP three times in four) and a note: history,
+examination with a temperature and, under 5 or where a dose is calculated, a weight; assessment;
+and a plan. No infant under 3 months is drawn febrile, as a GP would send one to hospital.
+
+- **Short courses.** The share treated and the dose come from BEACH, RCH Melbourne's clinical
+  practice guidelines and Therapeutic Guidelines as quoted: for example otitis media 0.75
+  amoxicillin 30 mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8
+  prednisolone 1 mg/kg once. A liquid dose is rounded to half a millilitre and never exceeds the
+  maximum; from 12 years an oral antibiotic is given as capsules. The course carries its PBS item.
+- **Safety net and review.** A safety net in 0.75 of notes; a review asked for in a share set by
+  presentation; the child comes back for 0.8 of reviews; 0.2 are not settling (judgements). A
+  review not attended, or due after the cohort's date, is left open.
+- **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
+  immunises them (issue 55).
+
+## Long-term conditions
+
+A child may have **asthma, atopic eczema, a food allergy** (egg, peanut, tree nuts, cow's milk)
+**or allergic rhinitis**. Each has a course: an age at diagnosis, drawn from a curve of the share
+diagnosed by each age, and (all but rhinitis) an age at remission. The onset curves are
+**derived**: fitted by non-negative least squares so that the share with the condition current
+meets the cited figures, and a test holds them within 15%:
+
+- asthma: ABS National Health Survey 2022 and AIHW (boys 13.1% at 5–9);
+- eczema and food allergy: HealthNuts and SchoolNuts (Melbourne);
+- allergic rhinitis: ABS 2022 and HealthNuts.
+
+The remission curves are judgements from the research (eczema half remitted by 6, egg allergy
+89% resolved by 6, peanut 29%). A food allergy is drawn mostly in a child whose eczema began
+before 2 (SchoolNuts' adjusted odds ratio 14.1, taken as a risk ratio) and in boys (1.3 times
+girls); a child born from 2016 has peanut allergy 0.7 times as often (a news report of MCRI's
+study; low confidence).
+
+- **The record.** A condition is a row from its diagnosis; one that resolves keeps its row, with
+  the day it resolved (database format 9). The GP's diagnosis, review and resolution visits have
+  notes; review rates are judgements from BEACH and the research.
+- **Asthma medicines follow the Australian Asthma Handbook by age**: under 12, salbutamol by
+  spacer for all and a preventer for half; from 12, budesonide with formoterol as needed (0.6),
+  as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). A written asthma action
+  plan is recorded at 0.7 of asthma visits. While asthma is current a child has flares at 0.5 a
+  year among the acute illnesses.
+- **Eczema** is given a topical steroid at diagnosis (judgements on which).
+- **Food allergy** brings an adrenaline device for 0.8 of peanut or tree nut allergies and 0.2 of
+  egg or milk (150 micrograms, 300 from 5 years or once weighed at 20 kg or more), and goes on the
+  allergy list, with anaphylaxis recorded for 0.3 of peanut and tree nut entries and 0.1 of egg and
+  milk. Whether a recorded anaphylaxis should always bring a device is an open question (issue 59).
+
+### ADHD, anxiety and depression
+
+- **ADHD** is diagnosed from 4 years: boys 10% and girls 3.7% by 10–14. These are the research's
+  shares on a stimulant from PBS dispensing in 2021 (Wood et al., *Med J Aust* 2023), divided by
+  the 0.75 of diagnosed children judged to take a medicine: the maintainer chose on 2026-12-03 to
+  follow what Australian records hold. At diagnosis 0.75 start methylphenidate,
+  lisdexamfetamine, dexamfetamine or atomoxetine in the 2021 dispensing shares by age. A
+  paediatrician starts it; the GP continues the scripts for 0.5 of children (0.8 in Queensland)
+  and reviews 6-monthly. Medicines stop at Bruno et al.'s persistence (64%, 69% and 19% still
+  taking them 5 years after starting at 0–5, 6–12 and 13–17).
+- **Anxiety and depression** are diagnosed from 15 only (the maintainer's choice of 2026-12-03):
+  the research's 15–17 figures from Young Minds Matter, times the 41.6% of adolescents with a
+  disorder who saw a GP for it (also the maintainer's choice of 2026-12-03). That gives about 2.5%
+  of boys and 3.3% of girls with anxiety on record, and 2.1% and 3.3% with depression. 0.4 start
+  fluoxetine, sertraline or escitalopram (0.5, 0.3, 0.2; Wood et al.); the GP prepares a mental
+  health treatment plan, refers to a psychologist, and reviews 2.5 times a year. None remits before
+  18 (a judgement).
+
+**An inconsistency awaiting a decision.** ADHD's three figures cannot all hold: the share
+diagnosed, the 0.75 treated and Bruno's stopping leave boys 5.0% and girls 2.0% on a medicine at
+12, against dispensing's 7.5% and 2.8%. And because the onset curve puts most diagnoses at 4 and
+5, most medicines start then, against the age gradient of Wood's dispensing (issue 63). Which to
+give up is the maintainer's decision.
+
+## Coding of children's conditions
+
+Asthma, depression and anxiety use the adults' ICD-11 entities. The entities of eczema, allergic
+rhinitis, food hypersensitivity (4A85.2, one row per food) and ADHD (6A05) were read from Wikidata
+and are still to be confirmed against WHO's API.

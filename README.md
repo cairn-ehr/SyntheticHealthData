@@ -119,8 +119,10 @@ What is modelled:
 - **Marked synthetic.** Every HL7 message is marked three ways, and `cohort.sqlite` carries
   a marker that a reader can check before accepting the file.
 
-The modelling, its sources and its known gaps are described in
-[docs/cohort.md](docs/cohort.md).
+How the data is generated, what each part rests on (sources, derived figures, judgements)
+and every decision the maintainer has made are explained for users and reviewers in the
+[generation guide](docs/user/generation/README.md). The full technical reference, with its
+known gaps, is [docs/cohort.md](docs/cohort.md).
 
 ## Licensed reference data
 
@@ -144,7 +146,7 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 | `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` for adults, `children.toml` and the immunisation schedule `immunisation.toml` for children; and the growth charts, the suburbs and the name lists, as CSV. |
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
-| `docs/` | The [runbook](docs/user/manual/runbook.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
+| `docs/` | The [runbook](docs/user/manual/runbook.md), the [generation guide](docs/user/generation/README.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
 | `research_notes/Open issues, November 2026/`, `research_notes/Children, November 2026/` | The research behind the parameters added in November 2026, for adults and for children, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
 | `seed_data/` | The ICPC-2, specialty and hospital lists that the calibration and `synthetichealthdata.medical` read, from the repository root. A cohort needs none of it: the names it draws from are in `synthetichealthdata/data/` (`given_names.csv`, `surnames.csv`), built by `cohort/namelist.py` from published counts of names. |

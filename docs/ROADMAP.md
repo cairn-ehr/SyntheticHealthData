@@ -61,6 +61,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       over 0.75), anxiety and depression from 15 (Young Minds Matter × 0.416 seen by a GP), stimulants
       and SSRIs with their GP visits and notes; stimulants stop at Bruno's persistence.
 
+- [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
+      conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
+      limitations.
+
 ## Decisions owed
 
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
@@ -88,6 +92,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       WHO's concern was with reproductions in print (#20).
 
 ## Housekeeping
+
+- [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
+      in particular, add children's type 1 diabetes, severe asthma, pathology and letters as they land.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (649),
       `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/identity.py` (539).

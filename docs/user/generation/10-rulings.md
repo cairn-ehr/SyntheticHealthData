@@ -1,0 +1,105 @@
+# 10. Rulings and open decisions
+
+[Back to the guide](README.md)
+
+Clinical judgements, and decisions about licences and the shape of the data, are the
+maintainer's. This chapter lists every decision recorded in the repository, in date order, with
+the issue it settled where there is one. Each is also recorded beside the parameter or code it
+governs; the chapter it belongs to is linked.
+
+A ruling is not a source: where a ruling sets a figure, the figure is the maintainer's
+judgement, informed by the evidence given. Several rulings confirm judgements "as they stand",
+which means the values in the file on that day; a later change to such a value needs the
+maintainer again.
+
+## Rulings
+
+### 2026-11-27
+
+| Ruling | Where it applies |
+|---|---|
+| **LOINC content is not distributed** (names, descriptions, tables) until LOINC's licence is clarified. LOINC **codes** may be used in synthetic records; the test names are the project's own. | [Ch. 5](05-pathology.md#reference-intervals-and-flags); [refdata.md](../../refdata.md#loinc) |
+| **PBS permission is assumed** for the PBS Schedule and Date of Supply data, on the maintainer's instruction, pending written confirmation. The maintainer held written permission to reuse PBS data for an earlier product (EasyGP). Until it arrives, every cohort's manifest carries a caution. | [Ch. 4](04-medicines.md#which-drug-of-a-class); `refdata/permissions.toml` |
+| **Australian, not US, clinical norms**: well-controlled diabetics below 42 mmol/mol are plausible in Australia, and an HbA1c floor at 42 was removed. HbA1c is shown in both % and mmol/mol. | [Ch. 5](05-pathology.md#diabetes) |
+
+### 2026-11-28
+
+| Ruling | Where it applies |
+|---|---|
+| **The cohort represents calendar year 2025** (issue 24): "We aim at representing 2025 and extrapolate til then." Older Australian figures are carried forward to 2025 by PBS supply. | [Ch. 4](04-medicines.md#whether-a-patient-takes-a-class-treatment-in-2025) |
+| **Anticoagulation in atrial fibrillation is 60%**, extrapolated from 52.0% in 2018. | [Ch. 4](04-medicines.md#the-shares) |
+| **Metformin at 68% stays** "for now until we have more precise statistics". The maintainer's observation: metformin use in general practice is falling slightly as semaglutide prescribing rises, often outside the PBS indication. | [Ch. 4](04-medicines.md#the-shares) |
+| **Drug choice within a class follows the PBS financial year 2025–26**, which overlaps calendar 2025 by half. | [Ch. 4](04-medicines.md#which-drug-of-a-class) |
+| **SGLT2 inhibitors are sometimes prescribed below their eGFR limit** in CKD (the maintainer's observation in the emergency department; how often is not known). Built as a knob of 25%, which is not the maintainer's figure. | [Ch. 4](04-medicines.md#rules-that-shape-treatment) |
+| **CKD monitoring intervals** within Kidney Health Australia's ranges: 135 days for the orange plan and 60 days for the red. | [Ch. 5](05-pathology.md#which-tests-are-done-when-monitoring) |
+| **INR on warfarin** prints no reference interval and is flagged only when critical (8.0 or more): laboratories often do not know the indication, so cannot give a therapeutic range. | [Ch. 5](05-pathology.md#how-results-behave) |
+| **Critical limits for sodium and potassium** follow the RCPA-AACB alert thresholds (draft, August 2025). | [Ch. 5](05-pathology.md#reference-intervals-and-flags) |
+| **The LDL gap in diabetes stays open**: the maintainer has no data that explains it either. | [Ch. 5](05-pathology.md#diabetes) |
+
+### 2026-12-01
+
+| Ruling | Where it applies |
+|---|---|
+| **`--hl7-profile strict` is the default** (issue 25, closed), and the compatible profile stays available. | [Ch. 8](08-identity-and-messages.md#hl7-messages) |
+| **A synthetic cohort carrying the two SNOMED CT-AU document type codes may be shared**, provided it is synthetic and holds no real patient data. | [Ch. 8](08-identity-and-messages.md#how-the-standard-was-read) |
+| **Potassium below 5.0 mmol/L** is the level below which the GP starts an ACE inhibitor or ARB on a nephrologist's advice. | [Ch. 6](06-documents.md#specialist-letters-and-a-gp-who-acts-on-them) |
+| **An ACE inhibitor or ARB comes before an SGLT2 inhibitor** where a nephrologist advises both, as Kidney Health Australia puts it. | [Ch. 6](06-documents.md#specialist-letters-and-a-gp-who-acts-on-them) |
+| **Stage 5 kidney disease** is on record for every patient at G5 at entry, and goes on record during the history once an eGFR below 15 has lasted 90 days (issue 41). | [Ch. 3](03-conditions.md#chronic-kidney-disease-and-stage-5) |
+| **The name lists are replaced** by lists built from published counts of names, and `address_book.db` is removed (issue 42). | [Ch. 2](02-population-and-practices.md#names) |
+| **The WHO growth standard tables may be distributed** with the repository: the maintainer clarified this use with WHO for an earlier project (GNUmed), and WHO's concern was with reproductions in print. | [Ch. 7](07-children.md#growth) |
+| **The legacy note-generator scripts are retired** and removed (issue 28); `synthetichealthdata/pbs.py` and the `random_*` functions of `synthetichealthdata/medical.py` are kept for later use. | [refdata.md](../../refdata.md#pbs-codes-in-text-a-model-wrote) |
+
+### 2026-12-02
+
+| Ruling | Where it applies |
+|---|---|
+| **`address_book.db` stays in the git history**: `main` is not rewritten (issue 42). | [Ch. 2](02-population-and-practices.md#names) |
+| **The two name sources, and leaving out mostly-Hispanic surnames** (`HISPANIC_BELOW`), are confirmed (issue 42). | [Ch. 2](02-population-and-practices.md#names) |
+| **Stage 5 goes on record the working day after the confirming result**, and the results of an acute admission and the 60 days after it do not count (issue 41). | [Ch. 3](03-conditions.md#chronic-kidney-disease-and-stage-5) |
+| **Nobody starts dialysis during the history**, confirmed as a judgement. | [Ch. 3](03-conditions.md#chronic-kidney-disease-and-stage-5) |
+| **A person with only one name can be a parent**, and the one name is then the child's family name (issue 47). Where a parent has more names and the practice knows only one, the stand-in would be "son of" or "daughter of" that name (not needed yet). | [Ch. 7](07-children.md#a-childs-household) |
+| **The identity-noise knobs are confirmed** as they stand. | [Ch. 8](08-identity-and-messages.md#identity-noise) |
+| **The judgements for children in `children.toml` and in the immunisation model are confirmed** as they stand: nurses per GP, the share of girls, how often a child is measured, `parent_tries`, the spread of school doses and the holidays they avoid, the blend of the two growth charts, the ceiling of the weight z-score, and the hexavalent dose that stays outstanding. | [Ch. 7](07-children.md) |
+
+### 2026-12-03
+
+| Ruling | Where it applies |
+|---|---|
+| **No eGFR is reported before 18**, by the recorded date of birth (issue 57). | [Ch. 5](05-pathology.md#how-results-behave) |
+| **Children's ADHD diagnosis follows what Australian records hold**: the share diagnosed is the share dispensed a stimulant in 2021 divided by the 0.75 judged treated. | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
+| **Anxiety and depression in children are diagnosed from 15 only**, at the research's 15–17 figures times the 41.6% of adolescents with a disorder who saw a GP for it. | [Ch. 7](07-children.md#adhd-anxiety-and-depression) |
+| **The second half of children's part 2b is split in two**: ADHD, anxiety and depression first; type 1 diabetes, severe asthma and influenza doses for at-risk children after. | [Ch. 7](07-children.md) |
+
+## Standing rules of the project
+
+These are not dated rulings but the maintainer's standing rules for the generator, from the
+project's working instructions:
+
+- Everything generated is synthetic. No real patient data enters the repository or a cohort.
+- Licensed reference data (PBS Schedule, SNOMED CT-AU and AMT, RCPA SPIA, full LOINC) is never
+  committed or redistributed, and a generator refuses what the terms do not allow.
+- Structured first, then rendered: every fact a document states comes from the record; no model
+  writes facts, and codes never pass through a model.
+- No priority bands: the expected band is a clinician's judgement, never written by the generator.
+- Every clinical parameter cites its source or is marked a judgement or knob; none is changed to
+  make a test pass, and none is invented unasked.
+- The same seed gives the same cohort.
+
+## Decisions owed
+
+These wait on the maintainer. Each is marked where it is used, and listed in
+[docs/ROADMAP.md](../../ROADMAP.md#decisions-owed).
+
+| Decision | Detail |
+|---|---|
+| **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare; and the dose questions of issue 54 (ondansetron's pack, an adolescent's cefalexin, a review not settling on treatment). |
+| **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
+| **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
+| **ADHD's three figures** (issue 63) | The share diagnosed, the 0.75 treated and Bruno's stopping cannot all hold; and most medicines start at 4 or 5, against the age gradient of dispensing. Which to give up. Also the 0.4 of teenagers treated for anxiety or depression, the GP's share of ADHD scripts, forms, doses and review rates. |
+| **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
+| **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity and ADHD: to be confirmed against WHO's API. |
+
+Two more things are awaited from outside the project: **written PBS permission** (until it
+arrives, PBS use is assumed: [refdata.md](../../refdata.md#permissions-beyond-the-licence)), and
+**better data** for the treatment shares flagged as weakest and for the other calibration gaps
+listed in [chapter 11](11-limitations.md#calibration-gaps).
