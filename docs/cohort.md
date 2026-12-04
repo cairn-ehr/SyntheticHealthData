@@ -1512,15 +1512,16 @@ Its onset is fitted so that the share on a medicine at 0 to 6, 7 to 12 and 13 to
 stimulant dispensing in 2021 (Wood et al., *Med J Aust* 2023: boys 7.3, 72.6 and 57.2 per 1000,
 girls 2.15, 25.9 and 26.5), with the 0.75 starting a medicine and the stopping below held (the
 maintainer's choice of 2026-12-05, issue 63). So about 14% of boys and 6% of girls are diagnosed by
-13, held to 17, most boys at 5 to 9 and girls later; Young Minds Matter found ADHD in 9.8% of boys
-and 2.7% of girls aged 12 to 17 (2013-14). Anxiety and depression are diagnosed from 15 only (the
-maintainer's choice): the research's 15 to 17 figures (anxiety boys 6%, girls 8%; depression boys
-5%, girls 8%), from Young Minds Matter's 12 to 17 (anxiety 6.3% and 7.7%, major depressive disorder
-4.3% and 5.8%; for girls' depression the parent report rises with age), times the 41.6% of
-adolescents with a disorder who saw a GP for it, so about 2.5% of boys and 3.3% of girls have
-anxiety on record, and 2.1% and 3.3% depression. The two are drawn apart, and none remits before 18
-(a judgement). Their concept keys and ICD-11 entities are the adults' (`depression`, `anxiety`);
-ADHD's (6A05, 821852937) was read from Wikidata.
+13, held to 17, most boys at 5 to 9 and none after 12 (the fit meets boys' 13 to 18 by earlier
+diagnoses, though Bruno et al. report adolescent starters), girls later; Young Minds Matter found
+ADHD in 9.8% of boys and 2.7% of girls aged 12 to 17 (2013-14). Anxiety and depression are diagnosed
+from 15 only (the maintainer's choice): the research's 15 to 17 figures (anxiety boys 6%, girls 8%;
+depression boys 5%, girls 8%), from Young Minds Matter's 12 to 17 (anxiety 6.3% and 7.7%, major
+depressive disorder 4.3% and 5.8%; for girls' depression the parent report rises with age), times
+the 41.6% of adolescents with a disorder who saw a GP for it, so about 2.5% of boys and 3.3% of
+girls have anxiety on record, and 2.1% and 3.3% depression. The two are drawn apart, and none remits
+before 18 (a judgement). Their concept keys and ICD-11 entities are the adults' (`depression`,
+`anxiety`); ADHD's (6A05, 821852937) was read from Wikidata.
 
 At diagnosis 0.75 of children with ADHD start a medicine: methylphenidate, lisdexamfetamine,
 dexamfetamine or atomoxetine in the shares of 2021's dispensing, by age at starting (7 to 12 from 6,
@@ -1529,14 +1530,14 @@ diagnosis at 6) and the TGA registers (methylphenidate from 6) at that age. A pa
 it. The GP continues the scripts for 0.5 of children (0.8 in Queensland) and reviews the ADHD every
 6 months while doing so. Medicines stop at Bruno et al.'s persistence (64%, 69% and 19% still taking
 them 5 years after starting at 0 to 5, 6 to 12 and 13 to 17), and after 5 years at the same rate
-(41% and 48% still taking them at 10 years, a judgement), on the day drawn, with no visit and
-`reason_stopped` `no longer taken`. GP reviews end then too. In 6,000 children (seed 3), per 1000 on
-a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 72.5 and 54.9, girls 3.3, 23.0 and 24.5 (4 to
-22 girls in each band). Of teenagers with anxiety or depression, 0.4 start fluoxetine, sertraline or
-escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both conditions, with the adults'
-concept `ssri_snri`. The GP prepares a mental health treatment plan and refers to a psychologist,
-and reviews each condition 2.5 times a year. The medicines' forms, strengths and directions are
-judgements.
+(41% and 48% still taking them at 10 years, none stopping later: a judgement), on the day drawn,
+with no visit and `reason_stopped` `no longer taken`. GP reviews end then too. In 6,000 children
+(seed 3), per 1000 on a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 72.5 and 54.9, girls
+3.3, 23.0 and 24.5 (4 to 22 girls in each band). Of teenagers with anxiety or depression, 0.4 start
+fluoxetine, sertraline or escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both
+conditions, with the adults' concept `ssri_snri`. The GP prepares a mental health treatment plan and
+refers to a psychologist, and reviews each condition 2.5 times a year. The medicines' forms,
+strengths and directions are judgements.
 
 The facts sidecar states the condition, the visit (`diagnosis`, `review` or `resolved`), the
 weight and height, each medicine started, stopped or continued as the plan words it, the
@@ -1695,16 +1696,18 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
   `docs/superpowers/specs/`):
   - of the childhood conditions, asthma, eczema, food allergy, allergic rhinitis, ADHD and a
     teenager's anxiety and depression are drawn (pull request 2b); type 1 diabetes, severe
-    asthma and the influenza doses of medically at-risk children come in its last part. As built
-    for ADHD and mood: no guanfacine or second ADHD medicine, no dose titration, no
-    paediatrician's or psychologist's letter, no weight or blood pressure at an ADHD review, a
-    medicine stopped without a visit, no anxiety or depression before 15, and no remission. As
-    built for the others: no medicine for allergic rhinitis (not researched); no sesame or other
-    food allergy; no penicillin allergy label; eczema's steroid is not changed with age, nor its
-    strength with severity; asthma treatment levels 3 and above are not drawn, nor an
-    allergist's challenge, an ED visit for anaphylaxis or a specialist's letter; a child's food
-    allergies are reviewed each on its own, and asthma flares add to a child's acute illnesses
-    rather than replacing some;
+    asthma and the influenza doses of medically at-risk children come in its last part. As
+    built for ADHD and mood: no guanfacine or second ADHD medicine, no dose titration, no
+    paediatrician's or psychologist's letter, no weight or blood pressure at an ADHD review,
+    a medicine stopped without a visit, no boy diagnosed with ADHD after 12, dexamfetamine 5
+    mg twice a day at any age (its product information starts a child of 3 to 5 at 2.5 mg a
+    day: the maintainer's to decide), no anxiety or depression before 15, and no remission.
+    As built for the others: no medicine for allergic rhinitis (not researched); no sesame
+    or other food allergy; no penicillin allergy label; eczema's steroid is not changed with
+    age, nor its strength with severity; asthma treatment levels 3 and above are not drawn,
+    nor an allergist's challenge, an ED visit for anaphylaxis or a specialist's letter; a
+    child's food allergies are reviewed each on its own, and asthma flares add to a child's
+    acute illnesses rather than replacing some;
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to

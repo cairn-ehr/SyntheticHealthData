@@ -74,7 +74,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       read from Wikidata, not WHO's API: to be confirmed against WHO's.
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms and doses
-      (dexamfetamine 5 mg twice a day at any age), review rates, note wording.
+      (dexamfetamine 5 mg twice a day at any age; its product information starts a child of 3 to 5 at 2.5 mg a
+      day), review rates, note wording; no boy diagnosed after 12 (the fit's output).
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
