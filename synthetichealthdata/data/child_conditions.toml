@@ -154,20 +154,21 @@ label = "Attention deficit hyperactivity disorder"
 # 6A05 Attention deficit hyperactivity disorder, read from Wikidata (property P7807, with
 # P7329 6A05) on 2026-12-04, as eczema's; to be read from WHO's API.
 icd11_entity = "821852937"
-# The research's "diagnosed, treated ADHD record" is the share on a stimulant, judged from
-# PBS dispensing in 2021 (Wood et al., Med J Aust 2023, by 0-6, 7-12 and 13-18): boys 5-9
-# 6%, 10-14 7.5%, girls 2% and 2.8% (section 1). Divided by the 0.75 on a medicine
-# ([treatment.adhd]) it is the share diagnosed: the maintainer's reading of 2026-12-03, who
-# chose to follow what Australian records hold. A diagnosis stays on record, so 15-17 holds
-# 10-14's share. Not met: with the stopping of [treatment.adhd], about 5.0% of boys and 2.0%
-# of girls are on a medicine at 12 (dispensing 7.5% and 2.8%), 4.9% and 1.9% at 16 (5.5% and
-# 2.7%). The three figures (the share treated, the 0.75 and the stopping) cannot all be met:
-# the maintainer's decision.
-prevalence = { male = [[5, 10, 0.08], [10, 15, 0.10], [15, 18, 0.10]], female = [[5, 10, 0.0267], [10, 15, 0.0373], [15, 18, 0.0373]] }
-# None diagnosed before 4, most boys at 5-9, girls later: a judgement (section 1, "Age at
-# ADHD diagnosis", not found). Derived to meet `prevalence`. No remission in childhood, a
+# Calibrated to stimulant dispensing in 2021, per 1000 on a stimulant (Wood et al., Med J
+# Aust 2023, Box 1 and 2; section 1): boys 0-6 7.3, 7-12 72.6, 13-18 57.2; girls 2.15, 25.9,
+# 26.5 (the maintainer's choice of 2026-12-05, issue 63). With the 0.75 starting a medicine
+# at diagnosis and the stopping of [treatment.adhd] held, `onset` is fitted to those six
+# figures (non-negative least squares on yearly increments, smoothed; all within 1.1%); a
+# test holds the share on a medicine to them (`treated_at`). The share diagnosed is the
+# fit's output, derived: about 14% of boys and 6% of girls by 13, held to 17 (a diagnosis
+# stays on record), beside the 9.8% of boys and 2.7% of girls aged 12-17 with ADHD in Young
+# Minds Matter (2013-14, current symptoms; section 1). The fit diagnoses no boy after 12:
+# boys' 13-18 is met by earlier diagnoses, though Bruno et al. report adolescent starters.
+# None diagnosed before 4, a judgement; the fit gives most boys at 5-9 and girls later, as
+# the research suggests ("Age at ADHD diagnosis", not found). No remission in childhood, a
 # judgement.
-onset = { male = [[4, 0.0], [6, 0.074], [10, 0.10]], female = [[4, 0.0], [6, 0.02], [8, 0.032], [11, 0.037], [14, 0.0385]] }
+prevalence = { male = [[5, 10, 0.0748], [10, 15, 0.141], [15, 18, 0.142]], female = [[5, 10, 0.023], [10, 15, 0.0563], [15, 18, 0.0608]] }
+onset = { male = [[4, 0.0], [5, 0.0105], [6, 0.0318], [7, 0.0608], [8, 0.0917], [9, 0.1174], [10, 0.134], [11, 0.1411], [12, 0.1422]], female = [[4, 0.0], [5, 0.0032], [6, 0.0093], [7, 0.0177], [8, 0.0272], [9, 0.0368], [10, 0.0452], [11, 0.052], [12, 0.0566], [13, 0.0593], [14, 0.0605], [15, 0.0608]] }
 treatment = "adhd"
 
 # Anxiety and depression are diagnosed from 15 (the maintainer's choice of 2026-12-03, the
@@ -208,13 +209,18 @@ treatment = "mood"
 share = 0.75
 # Of stimulant dispensing in 2021 (Wood et al.), ages 7-12: methylphenidate 0.68,
 # lisdexamfetamine 0.22, dexamfetamine 0.07, atomoxetine 0.03; 13-18: 0.57, 0.32, 0.07, 0.04
-# (section 2; rounded to sum to 1). Before 7, 7-12's, a judgement. Guanfacine (0.05 of those
-# treated, always after a stimulant) and a second medicine are not drawn.
-medicines = { "0" = { methylphenidate = 0.68, lisdexamfetamine = 0.22, dexamfetamine = 0.07, atomoxetine = 0.03 }, "13" = { methylphenidate = 0.57, lisdexamfetamine = 0.32, dexamfetamine = 0.07, atomoxetine = 0.04 } }
+# (section 2; rounded to sum to 1), the 7-12 shares from a diagnosis at 6. Before 6
+# dexamfetamine alone: the only one of the four the PBS subsidises (lisdexamfetamine,
+# atomoxetine and modified-release methylphenidate from a diagnosis at 6) and the TGA
+# registers (methylphenidate from 6) before 6 (research note, ADHD, "Age limits"). Guanfacine
+# (0.05 of those treated, always after a stimulant) and a second medicine are not drawn.
+medicines = { "0" = { dexamfetamine = 1.0 }, "6" = { methylphenidate = 0.68, lisdexamfetamine = 0.22, dexamfetamine = 0.07, atomoxetine = 0.03 }, "13" = { methylphenidate = 0.57, lisdexamfetamine = 0.32, dexamfetamine = 0.07, atomoxetine = 0.04 } }
 # Stimulant persistence at 5 years: 64% started at 0-5, 69% at 6-12, 19% at 13-17 (Bruno et
-# al. 2023, section 1). Linear over the 5 years and none stopping later: a judgement of
-# shape.
-stops = { "0" = [[0, 0.0], [5, 0.36]], "6" = [[0, 0.0], [5, 0.31]], "13" = [[0, 0.0], [5, 0.81]] }
+# al. 2023, section 1). After 5 years stopping goes on at the same rate, so persistence at
+# 10 years is that at 5 squared (41% and 48%), linear between the points: a judgement of
+# shape, with which the onset meets dispensing by age (issue 63); none stopping after 10
+# years, a judgement. Starts at 13-17 are adults 5 years on.
+stops = { "0" = [[0, 0.0], [5, 0.36], [10, 0.5904]], "6" = [[0, 0.0], [5, 0.31], [10, 0.5239]], "13" = [[0, 0.0], [5, 0.81]] }
 # A paediatrician starts the medicine; in 2025 the GP continues the scripts for 0.5 of
 # children, 0.8 in Queensland, where GPs have prescribed stimulants for children since 2017
 # (section 2, from state rules read as search summaries). Taken for the whole history, a
@@ -418,8 +424,11 @@ directions = "inject into the outer thigh for anaphylaxis, as the action plan sa
 
 # ADHD (section 2). One form of each, a judgement: the PBS lists several (methylphenidate
 # immediate release 10 mg 8839F, modified release capsules and tablets; lisdexamfetamine
-# 20-70 mg; atomoxetine 10-100 mg). Stimulants are Authority Required for ADHD; restrictions
-# not read. The starting strengths and directions are judgements.
+# 20-70 mg; atomoxetine 10-100 mg). Stimulants are Authority Required for ADHD; their age
+# limits are in the research note (ADHD, "Age limits"). The strengths and directions are
+# judgements: dexamfetamine's product information starts a child over 3 at 2.5 mg a day and
+# one of 6 to 12 at 5 mg (Aspen Dexamfetamine), below the 10 mg a day written here at any
+# age, the maintainer's to decide.
 [medicines.methylphenidate]
 drug = "methylphenidate"
 drug_class = "psychostimulant"

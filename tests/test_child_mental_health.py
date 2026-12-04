@@ -19,6 +19,7 @@ from synthetichealthdata.cohort.child_conditions import (
     draw_treatment,
     prevalence_at,
     sex_factor,
+    treated_at,
 )
 from synthetichealthdata.cohort.condition_visits import NO_LONGER_TAKEN
 from synthetichealthdata.cohort.model import PatientRecord
@@ -50,6 +51,32 @@ def test_by_age_takes_the_band_a_child_is_in() -> None:
     ]  # fmt: skip
 
 
+def test_treated_at_follows_onset_share_and_stopping() -> None:
+    """Diagnosed between 4 and 5, half started, half of those stopped within 5 years."""
+    c = {"onset": [[4, 0.0], [5, 0.1]]}
+    t = {"share": 0.5, "stops": {"0": [[0, 0.0], [5, 0.5]]}}
+    assert treated_at(c, t, "male", 3.9) == 0
+    assert treated_at(c, t, "male", 5.0) == pytest.approx(0.1 * 0.5 * (1 - 0.05), rel=0.02)
+    assert treated_at(c, t, "male", 10.0) == pytest.approx(0.1 * 0.5 * 0.5, rel=0.01)
+
+
+WOOD = {  # per child on a stimulant, 2021 (Wood et al., Med J Aust 2023, Box 1 and 2)
+    "male": [(0, 7, 0.0073), (7, 13, 0.0726), (13, 19, 0.0572)],
+    "female": [(0, 7, 0.00215), (7, 13, 0.0259), (13, 19, 0.0265)],
+}
+
+
+@pytest.mark.parametrize("sex", ["male", "female"])
+def test_adhd_medicine_meets_dispensing_by_age(sex: str) -> None:
+    """Issue 63: the share on an ADHD medicine at 0-6, 7-12 and 13-18 is dispensing's, within
+    the 15% of the other derived curves."""
+    c, t = CFG["conditions"]["adhd"], CFG["treatment"]["adhd"]
+    for low, high, rate in WOOD[sex]:
+        ages = [low + (high - low) * (i + 0.5) / 60 for i in range(60)]
+        mean = sum(treated_at(c, t, sex, a) for a in ages) / len(ages)
+        assert mean == pytest.approx(rate, rel=0.15), (low, high)
+
+
 def test_a_condition_without_treatment_takes_no_draw() -> None:
     rng = random.Random(1)
     before = rng.getstate()
@@ -68,9 +95,9 @@ def test_adhd_treatment_follows_its_table() -> None:
         assert not any(d.reviewed for d in draws if not d.medicine)
         assert sum(d.reviewed for d in treated) / len(treated) == pytest.approx(gp, abs=0.02)
         shares = Counter(d.medicine for d in treated)
-        for key, share in t["medicines"]["0"].items():
+        for key, share in t["medicines"]["6"].items():
             assert shares[key] / len(treated) == pytest.approx(share, abs=0.015), key
-        # Started at 8: 0.31 stopped within 5 years, none later (Bruno et al.).
+        # Started at 8: 0.31 stopped within 5 years (Bruno et al.), more after.
         onset = date(2010, 1, 1) + timedelta(days=round(8 * 365.25) + 10)
         within = sum(d.stops is not None and d.stops <= onset + timedelta(days=1827)
                      for d in treated)  # fmt: skip
@@ -79,6 +106,17 @@ def test_adhd_treatment_follows_its_table() -> None:
     # Started at 14 most stop (19% persist at 5 years).
     teens = [d for d in _draws("adhd", 14, "VIC") if d.medicine]
     assert sum(d.stops is not None for d in teens) / len(teens) == pytest.approx(0.81, abs=0.015)
+
+
+def test_no_adhd_medicine_is_started_below_its_age() -> None:
+    """Before 6 only dexamfetamine is both subsidised and registered; lisdexamfetamine,
+    atomoxetine and modified-release methylphenidate are subsidised from a diagnosis at 6
+    (research note, ADHD, "Age limits")."""
+    started = {d.medicine for d in _draws("adhd", 4, "NSW") if d.medicine}
+    assert started == {"dexamfetamine"}
+    assert {d.medicine for d in _draws("adhd", 6, "NSW") if d.medicine} == set(
+        CFG["treatment"]["adhd"]["medicines"]["6"]
+    )
 
 
 def test_a_teenagers_mood_medicine_follows_its_table() -> None:

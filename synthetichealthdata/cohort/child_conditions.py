@@ -80,6 +80,20 @@ def prevalence_at(c: dict[str, Any], sex: str, years: float, factor: float = 1.0
     return total
 
 
+def treated_at(c: dict[str, Any], t: dict[str, Any], sex: str, years: float) -> float:
+    """The share of children of `years` on the medicine of treatment `t` ([treatment]): what
+    `draw_treatment` gives over many children diagnosed on condition `c`'s onset curve, a
+    share `t["share"]` starting at diagnosis and stopping on `t["stops"]` by age at starting."""
+    onset, step = onset_curve(c, sex), 0.01
+    total, x = 0.0, 0.0
+    while x < years:
+        started = min(x + step / 2, years)
+        new = at(onset, min(x + step, years)) - at(onset, x)
+        total += new * t["share"] * (1 - at(by_age(t["stops"], started), years - started))
+        x += step
+    return total
+
+
 def sex_factor(c: dict[str, Any], sex: str) -> float:
     """`boys` is how many times a girl's risk a boy's is; the factors keep the curve's mean."""
     boys = float(c.get("boys", 1.0))
