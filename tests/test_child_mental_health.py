@@ -95,7 +95,7 @@ def test_adhd_treatment_follows_its_table() -> None:
         assert not any(d.reviewed for d in draws if not d.medicine)
         assert sum(d.reviewed for d in treated) / len(treated) == pytest.approx(gp, abs=0.02)
         shares = Counter(d.medicine for d in treated)
-        for key, share in t["medicines"]["0"].items():
+        for key, share in t["medicines"]["6"].items():
             assert shares[key] / len(treated) == pytest.approx(share, abs=0.015), key
         # Started at 8: 0.31 stopped within 5 years (Bruno et al.), more after.
         onset = date(2010, 1, 1) + timedelta(days=round(8 * 365.25) + 10)
@@ -106,6 +106,17 @@ def test_adhd_treatment_follows_its_table() -> None:
     # Started at 14 most stop (19% persist at 5 years).
     teens = [d for d in _draws("adhd", 14, "VIC") if d.medicine]
     assert sum(d.stops is not None for d in teens) / len(teens) == pytest.approx(0.81, abs=0.015)
+
+
+def test_no_adhd_medicine_is_started_below_its_age() -> None:
+    """Before 6 only dexamfetamine is both subsidised and registered; lisdexamfetamine,
+    atomoxetine and modified-release methylphenidate are subsidised from a diagnosis at 6
+    (research note, ADHD, "Age limits")."""
+    started = {d.medicine for d in _draws("adhd", 4, "NSW") if d.medicine}
+    assert started == {"dexamfetamine"}
+    assert {d.medicine for d in _draws("adhd", 6, "NSW") if d.medicine} == set(
+        CFG["treatment"]["adhd"]["medicines"]["6"]
+    )
 
 
 def test_a_teenagers_mood_medicine_follows_its_table() -> None:

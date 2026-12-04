@@ -207,9 +207,12 @@ treatment = "mood"
 share = 0.75
 # Of stimulant dispensing in 2021 (Wood et al.), ages 7-12: methylphenidate 0.68,
 # lisdexamfetamine 0.22, dexamfetamine 0.07, atomoxetine 0.03; 13-18: 0.57, 0.32, 0.07, 0.04
-# (section 2; rounded to sum to 1). Before 7, 7-12's, a judgement. Guanfacine (0.05 of those
-# treated, always after a stimulant) and a second medicine are not drawn.
-medicines = { "0" = { methylphenidate = 0.68, lisdexamfetamine = 0.22, dexamfetamine = 0.07, atomoxetine = 0.03 }, "13" = { methylphenidate = 0.57, lisdexamfetamine = 0.32, dexamfetamine = 0.07, atomoxetine = 0.04 } }
+# (section 2; rounded to sum to 1), the 7-12 shares from a diagnosis at 6. Before 6
+# dexamfetamine alone: the only one of the four the PBS subsidises (lisdexamfetamine,
+# atomoxetine and modified-release methylphenidate from a diagnosis at 6) and the TGA
+# registers (methylphenidate from 6) before 6 (research note, ADHD, "Age limits"). Guanfacine
+# (0.05 of those treated, always after a stimulant) and a second medicine are not drawn.
+medicines = { "0" = { dexamfetamine = 1.0 }, "6" = { methylphenidate = 0.68, lisdexamfetamine = 0.22, dexamfetamine = 0.07, atomoxetine = 0.03 }, "13" = { methylphenidate = 0.57, lisdexamfetamine = 0.32, dexamfetamine = 0.07, atomoxetine = 0.04 } }
 # Stimulant persistence at 5 years: 64% started at 0-5, 69% at 6-12, 19% at 13-17 (Bruno et
 # al. 2023, section 1). After 5 years stopping goes on at the same rate, so persistence at 10
 # years is that at 5 squared (41% and 48%), linear between the points: a judgement of shape,
