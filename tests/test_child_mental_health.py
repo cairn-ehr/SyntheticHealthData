@@ -19,6 +19,7 @@ from synthetichealthdata.cohort.child_conditions import (
     draw_treatment,
     prevalence_at,
     sex_factor,
+    treated_at,
 )
 from synthetichealthdata.cohort.condition_visits import NO_LONGER_TAKEN
 from synthetichealthdata.cohort.model import PatientRecord
@@ -48,6 +49,15 @@ def test_by_age_takes_the_band_a_child_is_in() -> None:
     assert [by_age(table, y) for y in (0, 5.9, 6, 12.99, 13, 17)] == [
         "young", "young", "middle", "middle", "teen", "teen"
     ]  # fmt: skip
+
+
+def test_treated_at_follows_onset_share_and_stopping() -> None:
+    """Diagnosed between 4 and 5, half started, half of those stopped within 5 years."""
+    c = {"onset": [[4, 0.0], [5, 0.1]]}
+    t = {"share": 0.5, "stops": {"0": [[0, 0.0], [5, 0.5]]}}
+    assert treated_at(c, t, "male", 3.9) == 0
+    assert treated_at(c, t, "male", 5.0) == pytest.approx(0.1 * 0.5 * (1 - 0.05), rel=0.02)
+    assert treated_at(c, t, "male", 10.0) == pytest.approx(0.1 * 0.5 * 0.5, rel=0.01)
 
 
 def test_a_condition_without_treatment_takes_no_draw() -> None:
