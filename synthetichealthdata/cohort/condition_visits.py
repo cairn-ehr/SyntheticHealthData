@@ -5,12 +5,15 @@ Each course of child_conditions.py is a condition entry. A diagnosis during the 
 visit with a note on the day; a resolution, a visit that records it; and while the condition is
 current the child is reviewed at the rates of child_conditions.toml. An asthma regimen changes
 at a review drawn within `band_change_days` after the birthday that changes the Asthma
-Handbook's band, and an inhaled steroid or montelukast started is reviewed in 4 to 6 weeks, or
-left open where the child does not come back. A food allergy is on the allergy list while it
+Handbook's band (and after the second birthday of a child with severe asthma, who is then
+given montelukast), and an inhaled steroid or montelukast started (for a child with severe
+asthma, a combination inhaler too) is reviewed in 4 to 6 weeks, or left open where the child
+does not come back. A food allergy is on the allergy list while it
 lasts. A child given an adrenaline device is given the larger one from 5 years; one on the
 smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. ADHD,
-anxiety and depression bring the medicine of their `Treatment` at diagnosis (one antidepressant
-serves both), stopped on its day without a visit; ADHD is reviewed only while the GP writes
+anxiety, depression and type 1 diabetes bring the medicine of their `Treatment` at diagnosis
+(one antidepressant serves anxiety and depression; insulin glargine comes with insulin
+aspart), stopped on its day without a visit; ADHD is reviewed only while the GP writes
 its scripts, and not after the medicine stops. Every medicine, weight and height a note states
 is in the record and in its `facts`.
 """
@@ -73,8 +76,9 @@ class Visit:
     kind: str
     """diagnosis, review or resolved."""
     reason: str = ""
-    """For a review: band (a new asthma band), preventer (4-6 weeks after starting one),
-    device (a food allergy review near the fifth birthday), or empty for a routine one."""
+    """For a review: band (a new asthma band), step (severe asthma after the second birthday),
+    preventer (4-6 weeks after starting one), device (a food allergy review near the fifth
+    birthday), or empty for a routine one."""
     review_due: date | None = None
     lines: list[str] = field(default_factory=list)
 
@@ -112,7 +116,7 @@ def _medicine(key: str, started: date, coded: bool, cfg: dict[str, Any]) -> Medi
         drugref=moiety_of(m["drug"]) if coded else None,
         pbs_code=m["pbs"],
         form=m["form"],
-        strength=m["strength"],
+        strength=m.get("strength"),  # none for insulin, whose dose is the child's own
         directions=m["directions"],
     )
 
@@ -191,6 +195,9 @@ def condition_visits(
         forced: list[tuple[int, str]] = []
         if c.condition == "asthma":
             forced = [(6, "band"), (12, "band")]
+            if c.severe:
+                # Montelukast is not given before 2 (`from_years`): it is added then.
+                forced.insert(0, (2, "step"))
         elif c.adrenaline and not device_review:
             forced, device_review = [(5, "device")], True
         for years, reason in forced:
@@ -218,9 +225,11 @@ def condition_visits(
         current[key] = _medicine(key, day, kept(), cfg)
         return current[key]
 
+    severe = any(c.severe for c in courses if c.condition == "asthma")
+
     def regimen(day: date, years: int) -> list[str]:
         """Put the asthma regimen of a child of `years` in place on `day`; its plan lines."""
-        keys = asthma_medicines(rng, years, cfg)
+        keys = asthma_medicines(rng, years, cfg, severe)
         lines = []
         for key in [k for k in current if k in _asthma_keys(cfg) and k not in keys]:
             lines.append(f"Stop {stop(key, day, CHANGED).line}.")
@@ -274,7 +283,8 @@ def condition_visits(
                      NO_LONGER_TAKEN)  # fmt: skip
             elif plan := plans.get(item.condition):
                 if plan.medicine and not any(_for(item, m, cfg) for m in current.values()):
-                    begin(plan.medicine, day)
+                    for key in (plan.medicine, *cfg["medicines"][plan.medicine].get("with", ())):
+                        begin(key, day)
                     if plan.stops and plan.stops < as_of:
                         heapq.heappush(events, (plan.stops, tie, "stop", item))
                         tie += 1
@@ -284,7 +294,7 @@ def condition_visits(
         visit, c = item, item.course
         group = _group(c)
         if what == "silent":
-            if visit.reason == "band":
+            if visit.reason in ("band", "step"):
                 regimen(day, years)
             else:
                 larger_device(day)
@@ -299,15 +309,17 @@ def condition_visits(
                      if m.started == day and _for(c, m, cfg)]  # fmt: skip
         elif visit.kind == "resolved":
             lines = _resolve(c, day, current, stop, entry_of, devices, cfg)
-        elif visit.reason == "band" and asthma_band(years, cfg) != asthma_band(years - 1, cfg):
+        elif visit.reason == "step" or (
+            visit.reason == "band" and asthma_band(years, cfg) != asthma_band(years - 1, cfg)
+        ):
             lines = regimen(day, years)
         if group == "food_allergy" and visit.kind == "review" and measured:
             large = cfg["food_allergy"]["devices"][1]
             if adrenaline_device(measured["weight"], cfg) == large:
                 lines += larger_device(day)
-        preventer = any(
-            m.started == day and m.drug_class in ("ics", "ltra") for m in current.values()
-        )
+        # A severe child's combination inhaler is a preventer started, like a steroid alone.
+        classes = ("ics", "ltra", "ics_laba") if severe else ("ics", "ltra")
+        preventer = any(m.started == day and m.drug_class in classes for m in current.values())
         if group == "asthma" and preventer and visit.kind != "resolved":
             back = days.take(day + timedelta(days=rng.randint(*v["preventer_review_days"])))
             visit.review_due = back

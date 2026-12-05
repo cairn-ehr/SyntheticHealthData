@@ -198,6 +198,12 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - AIHW and ABS NHS 2022: childhood asthma and allergic rhinitis.
 - Wood et al., *Med J Aust* 2023: ADHD medicines and antidepressants dispensed to children, 2021.
 - Bruno et al.: persistence of ADHD medicines.
+- AIHW, *Diabetes: Australian facts* (National Diabetes Register, 2021), and the Register's
+  incidence in 2000–11: type 1 diabetes in children. Australasian Diabetes Data Network (Sandy et
+  al., *Diabetes Care* 2024) and Zimmermann et al., *Lancet Diabetes Endocrinol* 2025
+  (abstracts): insulin pump use. ISPAD 2022 (search summary): diabetes clinic visits.
+- Australian Immunisation Handbook, "Influenza" (30 September 2026): the conditions for which
+  influenza vaccine is funded, and two doses in a first season under 9 years.
 - Young Minds Matter (the second Australian Child and Adolescent Survey of Mental Health and
   Wellbeing): anxiety and depression at 12–17; the share who saw a GP.
 
@@ -206,7 +212,7 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 | Source | Used for | Access |
 |---|---|---|
 | WHO ICD-11 API (Foundation) | Every adult condition's entity, read 2026-11-28 and 29 | WHO's public API |
-| Wikidata | ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD | To be confirmed against WHO's API |
+| Wikidata | ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes | To be confirmed against WHO's API |
 | FDA Global Substance Registration System (GSRS) | Each medicine's UNII, read 2026-11-28 and 29 | Public API |
 | drugref | How a moiety is derived from a UNII, and which substances it admits | Its derivation, reproduced and tested against ReportTriage's seed |
 | LOINC | Result codes only, no text | Release 2.83 checked locally |

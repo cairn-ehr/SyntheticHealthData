@@ -63,6 +63,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] ADHD calibrated to stimulant dispensing by age (#63): the onset of each sex fitted to Wood et al.'s 2021
       shares on a medicine at 0-6, 7-12 and 13-18, stopping continued after 5 years, dexamfetamine alone
       before 6 (PBS and TGA age limits).
+- [x] Children, pull request 2b, last part (#20): type 1 diabetes at its true prevalence, on a pump or on
+      glargine with aspart, with GP reviews; severe asthma (a fifth, with the medicines of their
+      age); influenza offered every season, at any age, to a child with either. Format 9 still.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -74,8 +77,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
       figures with the judged remission leave about 13% current against the ABS survey's 3%.
-- [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were
-      read from Wikidata, not WHO's API: to be confirmed against WHO's.
+- [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1
+      diabetes were read from Wikidata, not WHO's API: to be confirmed against WHO's.
+- [ ] **(decision)** Type 1 diabetes, severe asthma and influenza for children at risk, judgements in
+      `child_conditions.toml` and `immunisation.toml`: the prevalence by age band and the onset from 6
+      months, the pump share from 5, the GP's 0.5 reviews a year, a pump filled from cartridges (no vial
+      item was read), the 0.2 of asthma that is severe, the influenza uptake of 0.4 and 0.6 a season and
+      the brands at 5 to 17, the directions and the note wording; whether montelukast added to an
+      inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer; the day and
+      wording of the GP's first note for type 1 diabetes (#67); and insulin glargine under 2 years (#68).
+- [ ] A band or step review of asthma weeks after a diagnosis made just past the birthday draws the
+      regimen again, or changes nothing (#69).
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms and doses
       (dexamfetamine 5 mg twice a day at any age; its product information starts a child of 3 to 5 at 2.5 mg a
@@ -96,7 +108,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Housekeeping
 
 - [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
-      in particular, add children's type 1 diabetes, severe asthma, pathology and letters as they land.
+      in particular, add children's pathology and letters as they land.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (649),
       `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/identity.py` (539).
@@ -111,16 +123,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Children (#20)
 
-The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1 and 2a are
-done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a and 2b
+are done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
 
-- [ ] Pull request 2b, last part: type 1 diabetes with its medicines and GP visits, severe asthma
-      (treatment levels 3 and above), and the influenza doses of medically at-risk children (severe
-      asthma, type 1 diabetes) in `immunisation.py`. Research done:
-      `research_notes/Children, November 2026/childhood_conditions.md`, sections 1, 2, 4 and 5.
 - [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
       intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and
-      sprains among the acute illnesses (`acute_episodes.md` has their rates and tests).
+      sprains among the acute illnesses (`acute_episodes.md` has their rates and tests), and the HbA1c of
+      a child with type 1 diabetes (how often, and who orders it, is not researched yet).
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
       GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
 
@@ -137,7 +146,8 @@ done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the condit
 - [ ] Names drawn by how common they are and matched in origin (the census table has shares by origin;
       an Australian surname list was not found); DVA cards (file number format unverified).
 - [ ] Indigenous status in PID-10; a late result after a death.
-- [ ] Type 1 diabetes and basal-bolus insulin; weight and hypoglycaemia that respond to medicines.
+- [ ] Type 1 diabetes in adults and their basal-bolus insulin; weight and hypoglycaemia that respond to
+      medicines.
 
 ## Calibration gaps (need data, not code)
 

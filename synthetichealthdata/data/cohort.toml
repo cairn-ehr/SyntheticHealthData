@@ -669,7 +669,8 @@ drugs = { semaglutide = 0.9, dulaglutide = 0.1 }
 
 [medicines.insulin]
 # Long-acting and premixed insulins, as type 2 diabetes is treated; rapid-acting insulin
-# alone (A10AB) is the basal-bolus regimen of type 1 diabetes, which is not modelled.
+# alone (A10AB) is the basal-bolus regimen of type 1 diabetes, which is not modelled in
+# adults (a child's is in child_conditions.toml).
 atc = ["A10AE", "A10AD"]
 drugs = { "insulin glargine" = 1.0 }
 

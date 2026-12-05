@@ -1,12 +1,13 @@
-"""A child's long-term conditions: asthma, eczema, food allergy, allergic rhinitis, ADHD,
-and a teenager's anxiety and depression.
+"""A child's long-term conditions: asthma (severe in some), eczema, food allergy, allergic
+rhinitis, ADHD, a teenager's anxiety and depression, and type 1 diabetes.
 
 Pure functions over child_conditions.toml (`cfg`, the whole file) and a stream. Each condition
 has a course: the day it was diagnosed and, for some, the day it resolved. Its onset follows a
 curve of the cumulative share diagnosed by each age, and its remission a curve of the share in
 remission by the years since diagnosis; `prevalence_at` gives the share with it current at an
-age, which a test holds to the figures the research cites. ADHD, anxiety and depression have a
-`Treatment`: the medicine started at diagnosis, when it stops, and whether the GP reviews them.
+age, which a test holds to the figures the research cites. ADHD, anxiety, depression and type 1
+diabetes have a `Treatment`: the medicine started at diagnosis, when it stops, and whether the
+GP reviews them.
 What a course puts in the record (the GP's visits, the medicines, the allergy list) is drawn in
 condition_visits.py. The research is in
 "research_notes/Children, November 2026/childhood_conditions.md".
@@ -15,11 +16,13 @@ condition_visits.py. The research is in
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from collections.abc import Sequence
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from itertools import pairwise
 from typing import Any
 
+from synthetichealthdata.cohort.immunisation import Risk
 from synthetichealthdata.cohort.spec import weighted
 
 YEAR_DAYS = 365.25
@@ -39,6 +42,9 @@ class Course:
     """For a food allergy: whether the child is given an adrenaline device for it."""
     reaction: str | None = None
     """For a food allergy: the reaction the allergy list records."""
+    severe: bool = False
+    """For asthma: whether it is severe, for as long as the asthma lasts. A severe child takes
+    the regimens marked `severe` and is medically at risk for influenza."""
 
 
 def at(curve: Curve, x: float) -> float:
@@ -122,7 +128,9 @@ def draw_course(
     after = inverse(c.get("remission", []), v)
     resolved = None if after is None else onset + timedelta(days=max(1, round(after * YEAR_DAYS)))
     reaction = "anaphylaxis" if r < c.get("anaphylaxis", 0.0) else other
-    return Course(key, onset, resolved, w < c.get("adrenaline", 0.0), reaction)
+    # `w` decides the one yes-or-no a condition has: a food allergy's device, asthma's severity.
+    adrenaline, severe = w < c.get("adrenaline", 0.0), w < c.get("severe", 0.0)
+    return Course(key, onset, resolved, adrenaline, reaction, severe)
 
 
 def draw_courses(
@@ -147,8 +155,21 @@ def draw_courses(
         if course is None or course.onset >= end:
             continue
         if course.resolved is not None and course.resolved >= end:
-            course = Course(key, course.onset, None, course.adrenaline, course.reaction)
+            course = replace(course, resolved=None)
         out.append(course)
+    return out
+
+
+def influenza_risks(courses: Sequence[Course], cfg: dict[str, Any]) -> list[Risk]:
+    """The periods in which a child's conditions put them medically at risk for influenza, each
+    with the share given the vaccine in a season ([conditions] `influenza_uptake`): type 1
+    diabetes from diagnosis, and asthma while it lasts where it is severe (a condition with a
+    `severe` share is a risk only for the children who have it severe)."""
+    out: list[Risk] = []
+    for c in courses:
+        cc = cfg["conditions"][c.condition]
+        if "influenza_uptake" in cc and (c.severe or "severe" not in cc):
+            out.append((c.onset, c.resolved, cc["influenza_uptake"]))
     return out
 
 
@@ -159,15 +180,16 @@ def asthma_band(years: int, cfg: dict[str, Any]) -> str:
     return str(next((b for b in bands if years >= int(b.split("-")[0])), bands[-1]))
 
 
-def asthma_medicines(rng: random.Random, years: int, cfg: dict[str, Any]) -> list[str]:
-    """The medicines (keys of [medicines]) of the regimen a child of `years` is put on. A
-    regimen with a medicine not yet given at this age takes the band's first instead."""
+def asthma_medicines(
+    rng: random.Random, years: int, cfg: dict[str, Any], severe: bool = False
+) -> list[str]:
+    """The medicines (keys of [medicines]) of the regimen a child of `years` is put on, drawn
+    among the regimens of the child's age band and severity. A medicine not yet given at this
+    age (`from_years`) is left out: montelukast before 2."""
     band = cfg["asthma"]["regimens"][asthma_band(years, cfg)]
-    name = weighted(rng, {k: r["share"] for k, r in band.items()})
-    keys: list[str] = band[name]["medicines"]
-    if any(years < cfg["medicines"][k].get("from_years", 0) for k in keys):
-        keys = next(iter(band.values()))["medicines"]
-    return keys
+    shares = {k: r["share"] for k, r in band.items() if r.get("severe", False) == severe}
+    keys: list[str] = band[weighted(rng, shares)]["medicines"]
+    return [k for k in keys if years >= cfg["medicines"][k].get("from_years", 0)]
 
 
 def eczema_steroid(rng: random.Random, years: int, cfg: dict[str, Any]) -> str:

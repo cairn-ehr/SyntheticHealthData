@@ -64,8 +64,8 @@ a test pass.
 
 ## Which version this guide describes
 
-This guide was written on 2026-12-04 against `main` at database format 9 (children's
-conditions, including ADHD and a teenager's anxiety and depression). Figures measured on a
+This guide was written on 2026-12-04 and brought in step on 2026-12-05, at database format 9
+(children's conditions, including type 1 diabetes and severe asthma). Figures measured on a
 generated cohort name the seed and size they were measured on, as in `docs/cohort.md`. Where this
 guide and the parameter files disagree, the parameter files are what the generator uses; please
 report the difference as an issue.

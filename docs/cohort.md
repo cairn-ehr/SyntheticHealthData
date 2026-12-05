@@ -672,8 +672,9 @@ other patients since the name lists were replaced (see Names below).
   sodium, so those eight antidepressants carry that key beside `antidepressant`
   (`[drug_concepts]`). ReportTriage has keys the cohort never sends, among them
   `potassium_supplement`, `trimethoprim`, `carbamazepine`, `amiodarone`, `methotrexate`,
-  `clozapine`, `type_1_diabetes`, `cirrhosis` and its haematological conditions: no cohort
-  exercises the rules that read them.
+  `clozapine`, `cirrhosis` and its haematological conditions: no cohort exercises the rules
+  that read them. Nor those that read `type_1_diabetes`, which the cohort sends for a child
+  only, and a child has no results yet.
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -1331,7 +1332,10 @@ dose names it (a judgement: a practice keeps to the vaccine it stocks).
   schedule doses in their own setting is given that day instead
   (`influenza_with_schedule_days`, a knob), so that the nurse gives what is due at one
   visit; it can then fall up to four weeks outside April to June. A second dose is moved
-  only to a day at least 28 days after the first.
+  only to a day at least 28 days after the first. A child medically at risk (severe asthma
+  while it lasts, type 1 diabetes from its diagnosis: see "Type 1 diabetes, severe asthma
+  and influenza for children at risk") on the day their season opens is offered the dose at
+  any age from 6 months, to the season's end.
 - **The birth dose** of hepatitis B is given in hospital to 91.9% (timely in NSW in 2023;
   Doherty Institute, read as a search summary; no national figure was found).
 - **School doses** (dTpa and HPV in year 7, meningococcal ACWY in year 10, and the
@@ -1407,10 +1411,11 @@ The facts sidecar states each of these but the observation line as data. `--narr
 reword a note, as a practice nurse; the rewrite must keep each dose's brand, dose number,
 batch and site together, every centile and every vaccine named as outstanding (see "Optional
 rewriting by a local model"). A child's other visits are the GP's, for acute illness (below).
-In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 336 of the
-992 children, 1,109 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
-(108 of 250), and none aged 10 to 17 (0 of 458): within a three-year history their remaining
-doses are school doses, given at school.
+In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 346 of the
+992 children, 1,129 notes. Nearly every child under 5 has some (228 of 284), fewer at 5 to 9
+(109 of 250), and few aged 10 to 17 (9 of 458, each medically at risk and given influenza):
+within a three-year history the remaining doses of the others are school doses, given at
+school.
 
 **Acute illness (pull request 2a).** A child brings acute illnesses to the GP at the rate of
 their age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9,
@@ -1487,25 +1492,26 @@ eczema once a year under 5 and every two years later, a food allergy every two y
 from BEACH and the research), and an asthma or food allergy visit other than a resolution weighs
 and measures the child (observations `weight` and `height`).
 
-The medicines follow the Australian Asthma Handbook by age: under 12, salbutamol by spacer for
-all, and a preventer for half (under 6 fluticasone 50 micrograms, or montelukast 4 mg from 2; 6 to
-11 budesonide 200 micrograms, or montelukast 5 mg); from 12, budesonide with formoterol as needed
-(0.6), as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). The regimen is
-redrawn at a review within 90 days after the sixth and twelfth birthdays (before the history, on
-the day drawn, with no visit), the old medicines stopped with `reason_stopped`
-`changed at asthma review`. An inhaled steroid or montelukast started is reviewed in 4 to 6 weeks,
-or left open (`review_due`) where the child does not come back. A note records a written asthma
-action plan at 0.7 of asthma visits. Eczema is given a topical steroid at diagnosis (under 2
-hydrocortisone 1% or methylprednisolone aceponate; later mostly methylprednisolone aceponate,
-judgements). A peanut or tree nut allergy brings an adrenaline device for 0.8, egg or milk for
-0.2, whatever the reaction: 150 micrograms (300 from 5 years), then 300 micrograms once the child
-is weighed at 20 kg or more at a food allergy review (one is drawn within 90 days after the fifth
-birthday; before the history the change is made that day). A resolved condition stops its
-medicines (`asthma in remission`, `eczema resolved`, `food allergy resolved`). Each medicine
-carries its PBS item and, where coded, its drugref moiety. A current food allergy is on the
-allergy list (category `food`, reaction anaphylaxis for 0.3 of peanut and tree nut entries and 0.1
-of egg and milk, severity `severe` then; `documented` where the child has a device), and goes from
-it when the allergy resolves; a child with no entry has `allergy_status` `none_known`, or
+The medicines follow the Australian Asthma Handbook by age: under 12, salbutamol by spacer for all,
+and a preventer for half (under 6 fluticasone 50 micrograms, or montelukast 4 mg from 2; 6 to 11
+budesonide 200 micrograms, or montelukast 5 mg); from 12, budesonide with formoterol as needed
+(0.6), as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). Those shares are of
+all children with asthma: a fifth have it severe and take the regimen of severe asthma (below), and
+the others' shares are rescaled to keep them. The regimen is redrawn at a review within 90 days
+after the sixth and twelfth birthdays (before the history, on the day drawn, with no visit), the old
+medicines stopped with `reason_stopped` `changed at asthma review`. An inhaled steroid or
+montelukast started is reviewed in 4 to 6 weeks, or left open (`review_due`) where the child does
+not come back. A note records a written asthma action plan at 0.7 of asthma visits. Eczema is given
+a topical steroid at diagnosis (under 2 hydrocortisone 1% or methylprednisolone aceponate; later
+mostly methylprednisolone aceponate, judgements). A peanut or tree nut allergy brings an adrenaline
+device for 0.8, egg or milk for 0.2, whatever the reaction: 150 micrograms (300 from 5 years), then
+300 micrograms once the child is weighed at 20 kg or more at a food allergy review (one is drawn
+within 90 days after the fifth birthday; before the history the change is made that day). A resolved
+condition stops its medicines (`asthma in remission`, `eczema resolved`, `food allergy resolved`).
+Each medicine carries its PBS item and, where coded, its drugref moiety. A current food allergy is
+on the allergy list (category `food`, reaction anaphylaxis for 0.3 of peanut and tree nut entries
+and 0.1 of egg and milk, severity `severe` then; `documented` where the child has a device), and
+goes from it when the allergy resolves; a child with no entry has `allergy_status` `none_known`, or
 `not_asked` at cohort.toml's 0.05 (never one whose food allergy is on record as resolved). While
 asthma is current a child has flares at 0.5 a year among the acute illnesses (presentation
 `asthma_flare`: prednisolone 1 mg/kg for 3 days for half, a review in about a week for half).
@@ -1535,12 +1541,56 @@ it. The GP continues the scripts for 0.5 of children (0.8 in Queensland) and rev
 them 5 years after starting at 0 to 5, 6 to 12 and 13 to 17), and after 5 years at the same rate
 (41% and 48% still taking them at 10 years, none stopping later: a judgement), on the day drawn,
 with no visit and `reason_stopped` `no longer taken`. GP reviews end then too. In 6,000 children
-(seed 3), per 1000 on a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 72.5 and 54.9, girls
-3.3, 23.0 and 24.5 (4 to 22 girls in each band). Of teenagers with anxiety or depression, 0.4 start
+(seed 3), per 1000 on a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 73.6 and 56.2, girls
+3.3, 23.0 and 23.3 (4 to 22 girls in each band). Of teenagers with anxiety or depression, 0.4 start
 fluoxetine, sertraline or escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both
 conditions, with the adults' concept `ssri_snri`. The GP prepares a mental health treatment plan and
 refers to a psychologist, and reviews each condition 2.5 times a year. The medicines' forms,
 strengths and directions are judgements.
+
+**Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
+part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
+2021 (AIHW: 27 per 100,000 at 0 to 4, 416 per 100,000 at 15 to 19; by the cohort's bands 0.03%,
+0.12%, 0.28% and 0.40%, a judgement between the published bands), boys 1.05 times girls. The
+onset curve is derived to meet it, from 6 months (a judgement of shape), and gives about 13, 21
+and 43 new diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside the Register's 12,
+20 and 38 in 2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the
+true prevalence, so about one child in a cohort of 3,000 patients has it, and no knob raises it
+(the maintainer's choice of 2026-12-05).
+Its entity (5A10, 1651053999) was read from Wikidata. The regimen is drawn at diagnosis by age and
+kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (0.4 of those
+diagnosed before 5, the Australasian Diabetes Data Network's 39.2% under 6; 0.5 from 5, a
+judgement below nine registries' 60.2%), or pens of insulin glargine and insulin aspart. The
+entries have the adults' class `insulin`, a PBS item (glargine 11815W, aspart 12254Y; a pump's
+aspart 8435Y, cartridges, as no vial item was read) and directions that leave the dose to the
+diabetes team: no strength and no dose is written, as for an adult's insulin. The diagnosis is
+made in hospital and the GP's note records it; the GP then reviews the diabetes 0.5 times a year
+(a judgement), each note continuing the insulin. The hospital's diabetes clinic, its HbA1c and
+its letters are not in the record yet.
+
+A fifth of children with asthma have it **severe** for as long as it lasts (`severe = 0.2`, the
+research's judgement: asthma on an inhaled steroid with a long-acting beta agonist, a
+medium-dose inhaled steroid or maintenance and reliever treatment), drawn with the course. They
+take the regimen of severe asthma for their age (the maintainer's choice of 2026-12-05): at 1
+to 5 salbutamol, fluticasone 50 micrograms and montelukast 4 mg (the steroid alone before 2, and
+montelukast added at a review within 90 days after the second birthday); at 6 to 11 salbutamol and
+fluticasone propionate with salmeterol 50/25 micrograms, 2 puffs twice daily via spacer (PBS
+8517G); from 12 budesonide with formoterol as maintenance and reliever, which only they take
+(the Handbook's level 3 under 12, its level 2 from 12). A preventer a severe child starts, the
+combination inhaler included, is reviewed in 4 to 6 weeks like any other. Montelukast 4 mg
+keeps its PBS item (8627C) though the item's restriction is to montelukast as the single
+preventer: whether an add-on script carries it is the maintainer's to decide.
+
+A child with severe asthma (while it lasts) or type 1 diabetes (from its diagnosis) is medically
+at risk for influenza, and the NIP funds the vaccine every year from 6 months (Australian
+Immunisation Handbook, September 2026). One at risk on the day their season opens is offered a
+dose that season at any age: 0.4 take it with severe asthma and 0.6 with type 1 diabetes
+(`influenza_uptake` in `child_conditions.toml`; judgements, no figure was found), or the routine
+27.6% under 5 if higher; two doses in a first season under 9 years, which stays the rule for a
+risk condition in 2026. A condition diagnosed after the season opened waits for the next, and a
+dose is not brought forward to a schedule visit before the child was at risk. The seasons are
+drawn from 2019 and with the routine doses' brands (those of the program for ages 5 to 17 were
+not researched: a judgement). The nurse's visit and note follow as for any dose.
 
 The facts sidecar states the condition, the visit (`diagnosis`, `review` or `resolved`), the
 weight and height, each medicine started, stopped or continued as the plan words it, the
@@ -1548,10 +1598,14 @@ action plan and a preventer's review date. In 300 patients (seed 1) 42 of the 71
 have a condition on record and 85 notes for them (14 diagnoses, 62 reviews, 9 resolutions);
 current are eczema 15, allergic rhinitis 9, asthma 6, ADHD 3 and food allergy 3, with 29
 resolved (eczema 16, egg 7, asthma 2, milk 2, peanut 1, tree nuts 1). In 5,000 (seed 1), 517
-of 992 children have one, with 997 notes; current are eczema 175 (17.6%), allergic rhinitis
+of 992 children have one, with 1,011 notes; current are eczema 175 (17.6%), allergic rhinitis
 145 (14.6%), asthma 70 (7.1%), ADHD 49 (4.9%), egg 24, peanut 20, tree nuts 19, milk 8,
-anxiety 5 and depression 5. 24 take an ADHD medicine and 5 an antidepressant; 68 children
-have a food allergy on their allergy list (886 none known, 38 not asked).
+anxiety 5, depression 5 and type 1 diabetes 2 (both on glargine and aspart). 24 take an ADHD
+medicine and 5 an antidepressant; 6 take fluticasone with salmeterol and 8 budesonide with
+formoterol as maintenance and reliever; 68 children have a food allergy on their allergy list
+(884 none known, 40 not asked). 16 children have 42 influenza doses given past the routine
+ages (more than four weeks after the fifth birthday, the reach of a schedule visit), of 887
+influenza doses in all.
 
 ## Checked against ReportTriage
 
@@ -1697,20 +1751,26 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
-  - of the childhood conditions, asthma, eczema, food allergy, allergic rhinitis, ADHD and a
-    teenager's anxiety and depression are drawn (pull request 2b); type 1 diabetes, severe
-    asthma and the influenza doses of medically at-risk children come in its last part. As
-    built for ADHD and mood: no guanfacine or second ADHD medicine, no dose titration, no
-    paediatrician's or psychologist's letter, no weight or blood pressure at an ADHD review,
-    a medicine stopped without a visit, no boy diagnosed with ADHD after 12, dexamfetamine 5
-    mg twice a day at any age (its product information starts a child of 3 to 5 at 2.5 mg a
-    day: the maintainer's to decide), no anxiety or depression before 15, and no remission.
-    As built for the others: no medicine for allergic rhinitis (not researched); no sesame
-    or other food allergy; no penicillin allergy label; eczema's steroid is not changed with
-    age, nor its strength with severity; asthma treatment levels 3 and above are not drawn,
-    nor an allergist's challenge, an ED visit for anaphylaxis or a specialist's letter; a
-    child's food allergies are reviewed each on its own, and asthma flares add to a child's
-    acute illnesses rather than replacing some;
+  - the childhood conditions are drawn (pull request 2b): asthma, severe in some, eczema,
+    food allergy, allergic rhinitis, ADHD, a teenager's anxiety and depression, type 1
+    diabetes, and the influenza doses of children medically at risk. As built for type 1
+    diabetes: no HbA1c or other result and no letter from the diabetes clinic (pull requests
+    3 and 4), no insulin dose, no change from pens to a pump, no pump consumables, and the
+    insulin is on the GP's list whoever writes the script. As built for severe asthma:
+    treatment levels 4 and 5 are not drawn, a severe child has no more flares than another,
+    and severity never changes. As built for the children at risk: no unfunded pneumococcal
+    dose, no influenza season before 2019, the routine doses' brands at every age, and a
+    child diagnosed during a season waits for the next. As built for ADHD and mood: no
+    guanfacine or second ADHD medicine, no dose titration, no paediatrician's or
+    psychologist's letter, no weight or blood pressure at an ADHD review, a medicine stopped
+    without a visit, no boy diagnosed with ADHD after 12, dexamfetamine 5 mg twice a day at
+    any age (its product information starts a child of 3 to 5 at 2.5 mg a day: the
+    maintainer's to decide), no anxiety or depression before 15, and no remission. As built
+    for the others: no medicine for allergic rhinitis (not researched); no sesame or other
+    food allergy; no penicillin allergy label; eczema's steroid is not changed with age, nor
+    its strength with severity; there is no allergist's challenge, an ED visit for
+    anaphylaxis or a specialist's letter; a child's food allergies are reviewed each on its
+    own, and asthma flares add to a child's acute illnesses rather than replacing some;
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
@@ -1748,7 +1808,7 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
     of 18 is drawn as an adult even for the years before their 18th birthday, and one of
     17 as a child;
   - children aged about 10 to 17 have few or no nurse's notes: within a three-year history their
-    remaining doses are school doses;
+    remaining doses are school doses, but for the influenza doses of those medically at risk;
   - the schedule before 2008 is that of 2008, and influenza seasons before 2019 are not
     drawn (the brands of the earlier state programs were not found);
   - catch-up schedules are not modelled: a partly immunised child keeps the schedule's
@@ -1866,4 +1926,5 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
   at 65 and over (NHMS 2022-24, all Australians: 26% of men and 42% of women at 65-74, 13% and
   26% at 75 and over), and does not differ by sex as it does in the survey.
 - **Treatment shares are estimates for 2025, not measurements** (see Treatment in 2025). The weakest are untreated hypertension, statins in high cholesterol, beta blockers in hypertension, SGLT2 inhibitors in CKD, every class in ischaemic heart disease, the inhaler mix in COPD, and antidepressants in anxiety. Effect sizes and monitoring intervals are not calibrated. AF prevalence comes from a modelled, not a measured, Australian estimate.
-- **Type 1 diabetes is not modelled**, nor is basal-bolus insulin. Weight and hypoglycaemia do not respond to the medicines taken.
+- **Type 1 diabetes is not modelled in adults** (a child's is: see Children), nor is their
+  basal-bolus insulin. Weight and hypoglycaemia do not respond to the medicines taken.

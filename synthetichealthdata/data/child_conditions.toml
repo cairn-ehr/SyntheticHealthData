@@ -1,15 +1,14 @@
-# A child's long-term conditions: asthma, eczema, food allergy and allergic rhinitis, with their
-# medicines, allergy entries and GP visits (pull request 2b of the paediatric records, its first
-# half). Every value cites its source or is marked a judgement or a knob. The research is in
+# A child's long-term conditions: asthma (severe in some), eczema, food allergy, allergic
+# rhinitis, ADHD, a teenager's anxiety and depression, and type 1 diabetes, with their medicines
+# ([treatment], [medicines]), allergy entries and GP visits, and the influenza uptake of the
+# conditions that put a child medically at risk (pull request 2b of the paediatric records).
+# Every value cites its source or is marked a judgement or a knob. The research is in
 # "research_notes/Children, November 2026/childhood_conditions.md" (cited as
 # "childhood_conditions.md", with its section); the sources themselves are named there. Values
 # marked "Suggested, judgement" in it are judgements here, for the maintainer to confirm.
 #
-# The second half of pull request 2b adds ADHD and adolescent anxiety and depression, with
-# their medicines ([treatment]) and visits. Left for its last part: type 1 diabetes, and the
-# influenza doses of medically at-risk children (severe asthma). Not drawn: the medicines of
-# allergic rhinitis (not researched), sesame and other food allergies, a change of eczema
-# steroid with age, and asthma treatment levels 3 and above.
+# Not drawn: the medicines of allergic rhinitis (not researched), sesame and other food
+# allergies, a change of eczema steroid with age, and asthma treatment levels 4 and 5.
 #
 # How a condition's course is drawn (cohort/child_conditions.py):
 # - `onset`: the cumulative share of children diagnosed by each age in years, [[age, share]],
@@ -24,6 +23,9 @@
 # - `boys`: how many times a girl's risk a boy's is, keeping the curve's mean.
 # - `treatment`: a key of [treatment], the medicine started at diagnosis and how long it is
 #   taken (cohort/child_conditions.py, `draw_treatment`).
+# - `severe`: for asthma, the share of children whose asthma is severe.
+# - `influenza_uptake`: for a condition that puts a child medically at risk for influenza, the
+#   share given the vaccine in a season (cohort/child_conditions.py, `influenza_risks`).
 # - `icd11_entity`: the ICD-11 Foundation entity. Asthma's is cohort.toml's, read from WHO's
 #   ICD-11 API. Eczema's, allergic rhinitis's and food hypersensitivity's were read from
 #   Wikidata (properties P7807 and P7329) on 2026-12-03, which gives asthma the entity WHO's API
@@ -44,6 +46,17 @@ onset = { male = [[1, 0.0], [3, 0.0826], [6, 0.1461]], female = [[1, 0.0], [3, 0
 # Of children diagnosed before 10, 0.3 in remission by 17: a judgement from two Australian
 # cohorts (section 1, "Remission"), taken as 0.3 by 10 years after diagnosis.
 remission = [[0, 0.0], [10, 0.3]]
+# Share whose asthma is severe, for as long as it lasts: the research counts as severe asthma
+# on an inhaled steroid with a long-acting beta agonist, a medium-dose inhaled steroid, or
+# maintenance and reliever treatment (the Handbook's level 3 or above under 12), about 0.2 of
+# children with asthma, a judgement (section 4, not found). Such a child takes the regimens
+# marked `severe` in [asthma] and is medically at risk for influenza.
+severe = 0.2
+# Severe asthma is a condition for which the NIP funds influenza vaccine every year from 6
+# months (Australian Immunisation Handbook, September 2026; section 4). Share of children with
+# it vaccinated in a season: not found, 0.4 a judgement (section 4). Read only where the
+# asthma is severe (cohort/child_conditions.py, `influenza_risks`).
+influenza_uptake = 0.4
 
 [conditions.eczema]
 label = "Atopic eczema"
@@ -196,6 +209,32 @@ prevalence = { male = [[15, 18, 0.0208]], female = [[15, 18, 0.0333]] }
 onset = { male = [[15, 0.0], [18, 0.0416]], female = [[15, 0.0], [18, 0.0666]] }
 treatment = "mood"
 
+[conditions.type_1_diabetes]
+label = "Type 1 diabetes"
+# 5A10 Type 1 diabetes mellitus, read from Wikidata (property P7807, with P7329 5A10) on
+# 2026-12-05, as eczema's; to be read from WHO's API.
+icd11_entity = "1651053999"
+# Living with type 1 diabetes in 2021: 27 per 100,000 at 0-4 and 416 per 100,000 at 15-19, 211
+# per 100,000 at 0-19, 81% of them aged 10-19 (AIHW, National Diabetes Register; section 1). By
+# the cohort's bands 0.0003, 0.0012, 0.0028 and 0.0040: a judgement between the published
+# bands. About one child in a cohort of 3,000 patients: the true prevalence, with no knob to
+# raise it (the maintainer's choice of 2026-12-05).
+prevalence = [[0, 5, 0.0003], [5, 10, 0.0012], [10, 15, 0.0028], [15, 18, 0.0040]]
+# Derived to meet `prevalence`, from 6 months (a judgement of the shape: no source gives the
+# youngest age). The curve's new diagnoses a year, per 100,000: 13 at 0-4, 21 at 5-9, 43 at
+# 10-14, beside the register's incidence of about 12, 20 and 38 in 2000-11 and 36 (boys) and
+# 31 (girls) at 10-14 in 2021 (section 1); and 9 at 15-17, which no source checks: the judged
+# prevalence at 15-17 leaves room for no more. It does not remit.
+onset = [[0.5, 0.0], [5, 0.000667], [10, 0.001733], [15, 0.003867], [18, 0.004133]]
+# Incidence at 0-14 was 4.9% higher in boys (National Diabetes Register 2000-11; section 1).
+boys = 1.05
+treatment = "type_1_diabetes"
+# Type 1 diabetes is a condition for which the NIP funds influenza vaccine every year from 6
+# months (Australian Immunisation Handbook, September 2026; section 4). Share vaccinated in a
+# season: not found, 0.6 a judgement (section 4). The unfunded pneumococcal dose recommended
+# for diabetes and severe asthma is not drawn.
+influenza_uptake = 0.6
+
 # The medicine a condition is treated with (cohort/child_conditions.py, `draw_treatment`).
 # `share`: of children diagnosed, those started on a medicine at diagnosis. `medicines`: the
 # shares of each (keys of [medicines]) by the age at starting, keyed by the first year of
@@ -235,6 +274,19 @@ reviewed_while_scripted = true
 share = 0.4
 medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 
+[treatment.type_1_diabetes]
+# Every child is on insulin from diagnosis. The regimen is drawn then, by age, and kept (the
+# maintainer's choice of 2026-12-05): an insulin pump, or injections of a basal insulin with
+# a rapid-acting one at meals (`insulin_glargine`, which is taken with `insulin_aspart`). Pump
+# use under 6 years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a
+# diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
+# so 0.5 from 5: a judgement below the pooled figure (section 2). Not drawn: a change from
+# injections to a pump, pump consumables (taken to come through the NDSS, not the PBS: not
+# checked), and who writes the script (the research suggests the hospital team for 0.7, a
+# judgement): the insulin is on the GP's medicine list either way.
+share = 1.0
+medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
+
 # The GP's visits for a child's conditions (cohort/condition_visits.py). A condition diagnosed
 # during the history brings a visit with a note on the day; one that resolves, a visit that
 # records it; and while it is current, reviews at `reviews` a year, by age band.
@@ -246,8 +298,10 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 # ADHD: one script visit every 6 months (a stimulant script, 30 with 5 repeats, lasts 6
 # months; section 5), while the GP writes them. Anxiety and depression at 15-17: 2-3 GP visits
 # a year (YMM Table 7-13, section 5), taken as 2.5 each, so a teenager with both is seen
-# about 5 times a year: a judgement.
-reviews = { asthma = { "0-4" = 1.0, "5-9" = 1.0, "10-14" = 1.0, "15-17" = 1.0 }, eczema = { "0-4" = 1.0, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, food_allergy = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, adhd = { "0-4" = 2.0, "5-9" = 2.0, "10-14" = 2.0, "15-17" = 2.0 }, anxiety = { "15-17" = 2.5 }, depression = { "15-17" = 2.5 } }
+# about 5 times a year: a judgement. Type 1 diabetes: the hospital's diabetes team sees the
+# child every 3 months (ISPAD 2022, read as a search summary); GP visits for the diabetes
+# itself 0.5 a year, a judgement (section 5).
+reviews = { asthma = { "0-4" = 1.0, "5-9" = 1.0, "10-14" = 1.0, "15-17" = 1.0 }, eczema = { "0-4" = 1.0, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, food_allergy = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 }, adhd = { "0-4" = 2.0, "5-9" = 2.0, "10-14" = 2.0, "15-17" = 2.0 }, anxiety = { "15-17" = 2.5 }, depression = { "15-17" = 2.5 }, type_1_diabetes = { "0-4" = 0.5, "5-9" = 0.5, "10-14" = 0.5, "15-17" = 0.5 } }
 # Asthma flares a year while asthma is current: the 1.5 contacts less the review (section 5).
 # They are acute illnesses, written as acute.toml's asthma_flare.
 flares_per_year = 0.5
@@ -266,40 +320,70 @@ band_change_days = [1, 90]
 bands = ["12-17", "6-11", "1-5"]
 
 # What a child is put on, by band: the share of each regimen and its medicines (keys of
-# [medicines]). Over 50% of children with asthma had been supplied a preventer (PBS
+# [medicines]). A regimen marked `severe` is for a child whose asthma is severe
+# ([conditions.asthma] `severe`), the others for the rest; a share is among the children of
+# the one severity, so each severity's shares sum to 1.
+#
+# Over all children with asthma (section 2): over 50% had been supplied a preventer (PBS
 # post-market review, 2007-08), taken as 0.5 under 12. Under 6: inhaled steroid 0.8,
-# montelukast 0.2 (Handbook children 1-5; montelukast from 2 years, so a younger child is
-# given the first regimen). 6-11: low-dose inhaled steroid, montelukast the alternative,
-# shares a judgement. 12 and over: budesonide-formoterol as needed 0.6, maintenance and
-# reliever 0.2, inhaled steroid with salbutamol 0.2 (Handbook adults and adolescents). All
-# section 2. Treatment levels 3 and above are not drawn.
+# montelukast 0.2 of those on one preventer (Handbook children 1-5; montelukast from 2
+# years, so a younger child is given the reliever alone). 6-11: low-dose inhaled steroid,
+# montelukast the alternative, shares a judgement. 12 and over: budesonide-formoterol as
+# needed 0.6, maintenance and reliever 0.2, inhaled steroid with salbutamol 0.2 (Handbook
+# adults and adolescents).
+#
+# With 0.2 severe, the shares below are those figures among the 0.8 who are not, derived:
+# under 12 reliever alone 0.5 / 0.8 = 0.625, and of the 0.375 on a preventer the inhaled
+# steroid 0.8 and montelukast 0.2; at 12-17 as needed 0.6 / 0.8 and inhaled steroid 0.2 / 0.8,
+# maintenance and reliever being the 0.2 who are severe.
+#
+# The medicines of severe asthma are the maintainer's choice of 2026-12-05: at 1-5 the
+# low-dose inhaled steroid with montelukast (the steroid alone before 2, montelukast added at
+# a review after the second birthday); at 6-11 a low-dose inhaled steroid with a long-acting
+# beta agonist (both the Handbook's level 3 for their ages); from 12 low-dose
+# budesonide-formoterol as maintenance and reliever (the Handbook's level 2 from 12, which
+# the research counts as severe). Treatment levels 4 and 5 are not drawn.
+#
+# To decide: montelukast 4 mg's PBS item (8627C, [medicines.montelukast_4]) is restricted to
+# a child of 2 to 5 on it as the single preventer (section 2); with an inhaled steroid it is
+# written here with the same item, a judgement. Whether such a script carries the item, or
+# none, is the maintainer's.
 [asthma.regimens."1-5".reliever_only]
-share = 0.5
+share = 0.625
 medicines = ["salbutamol"]
 [asthma.regimens."1-5".fluticasone]
-share = 0.4
+share = 0.3
 medicines = ["salbutamol", "fluticasone_50"]
 [asthma.regimens."1-5".montelukast]
-share = 0.1
+share = 0.075
 medicines = ["salbutamol", "montelukast_4"]
+[asthma.regimens."1-5".fluticasone_and_montelukast]
+severe = true
+share = 1.0
+medicines = ["salbutamol", "fluticasone_50", "montelukast_4"]
 [asthma.regimens."6-11".reliever_only]
-share = 0.5
+share = 0.625
 medicines = ["salbutamol"]
 [asthma.regimens."6-11".budesonide]
-share = 0.4
+share = 0.3
 medicines = ["salbutamol", "budesonide_200"]
 [asthma.regimens."6-11".montelukast]
-share = 0.1
+share = 0.075
 medicines = ["salbutamol", "montelukast_5"]
+[asthma.regimens."6-11".fluticasone_salmeterol]
+severe = true
+share = 1.0
+medicines = ["salbutamol", "fluticasone_salmeterol"]
 [asthma.regimens."12-17".as_needed]
-share = 0.6
+share = 0.75
 medicines = ["budesonide_formoterol_as_needed"]
-[asthma.regimens."12-17".maintenance_and_reliever]
-share = 0.2
-medicines = ["budesonide_formoterol_maintenance"]
 [asthma.regimens."12-17".inhaled_steroid]
-share = 0.2
+share = 0.25
 medicines = ["salbutamol", "budesonide_200"]
+[asthma.regimens."12-17".maintenance_and_reliever]
+severe = true
+share = 1.0
+medicines = ["budesonide_formoterol_maintenance"]
 
 [eczema]
 # The topical steroid written at diagnosis, by age: under 2 hydrocortisone 1% 0.7,
@@ -319,8 +403,9 @@ larger_from_kg = 20
 # The medicines, as written. `drug` names the substance (its UNII is in cohort.toml's [unii]),
 # `drug_class` the class. PBS items read on pbs.gov.au on 2026-12-03, the December 2026
 # schedule (section 2); where a form has several items the first general-schedule one is
-# used, its restrictions not read. `from_years`: not given younger. Forms and strengths are
-# worded after the PBS items; directions are judgements unless they cite a source.
+# used, its restrictions not read. `from_years`: not given younger. `with`: the medicines
+# always taken with this one, started beside it. Forms and strengths are worded after the PBS
+# items; directions are judgements unless they cite a source.
 [medicines.salbutamol]
 drug = "salbutamol"
 drug_class = "saba"
@@ -364,6 +449,17 @@ strength = "5 mg"
 # Streamlined 6674, aged 6 to 14 years.
 pbs = "8628D"
 directions = "1 tablet at night"
+
+[medicines.fluticasone_salmeterol]
+drug = "fluticasone propionate + salmeterol"
+drug_class = "ics_laba"
+# "fluticasone propionate 50 microgram/actuation + salmeterol 25 microgram/actuation
+# inhalation, 120 actuations", restricted to asthma with no age limit (pbs.gov.au, read
+# 2026-12-05). The directions are the maintainer's choice of 2026-12-05.
+form = "Pressurised inhalation 50 micrograms-25 micrograms per dose, 120 doses"
+strength = "50/25 micrograms/dose"
+pbs = "8517G"
+directions = "2 puffs via spacer twice daily"
 
 [medicines.budesonide_formoterol_as_needed]
 drug = "budesonide + formoterol"
@@ -489,6 +585,34 @@ strength = "10 mg"
 pbs = "8700X"
 directions = "1 tablet daily"
 
+# Insulin for type 1 diabetes (section 2): glargine or degludec with aspart for injections,
+# aspart alone in a pump; glargine is the one drawn (the maintainer's choice of 2026-12-05).
+# The items' wording was read on pbs.gov.au on 2026-12-05. No strength and no dose is written,
+# as for an adult's insulin (cohort.toml, `no_strength`): the dose is the child's own, set by
+# the diabetes team. The class is the adults'. A pump is filled here from cartridges: no vial
+# item was read. Directions are judgements.
+[medicines.insulin_glargine]
+drug = "insulin glargine"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL pen devices"
+pbs = "11815W"
+directions = "subcutaneously once daily, dose as directed by the diabetes team"
+with = ["insulin_aspart"]
+
+[medicines.insulin_aspart]
+drug = "insulin aspart"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL pen devices"
+pbs = "12254Y"
+directions = "subcutaneously with meals, dose as directed by the diabetes team"
+
+[medicines.insulin_pump]
+drug = "insulin aspart"
+drug_class = "insulin"
+form = "Injection 100 units per mL, 5 x 3 mL cartridges"
+pbs = "8435Y"
+directions = "by insulin pump, as directed by the diabetes team"
+
 # What a note says, by condition (a food allergy's is [notes.food_allergy]) and visit:
 # diagnosis, review or resolved. One of each list's alternatives is chosen; "{allergen}" is
 # the food, "{label}" the condition, "{reaction}" the reaction recorded. The medicines
@@ -558,3 +682,11 @@ plan = ["Depression. GP mental health treatment plan prepared; referred to a psy
 history = ["Depression review. Mood a little brighter, seeing the psychologist.", "Depression review. Still low at times, sleeping better."]
 findings = ["Brighter, no thoughts of self-harm."]
 plan = ["Continue psychology sessions; review the treatment plan."]
+[notes.type_1_diabetes.diagnosis]
+history = ["Seen after discharge from hospital: admitted after weeks of thirst, passing urine often and weight loss; type 1 diabetes diagnosed there and insulin started.", "Seen after discharge from hospital: sent there with thirst, tiredness and weight loss; type 1 diabetes diagnosed and insulin started there."]
+findings = ["Well today.", "Well, no abnormality on examination."]
+plan = ["Type 1 diabetes, under the hospital's diabetes team; their plan recorded."]
+[notes.type_1_diabetes.review]
+history = ["Type 1 diabetes review. Attending the hospital's diabetes clinic.", "Type 1 diabetes review. Seen by the diabetes team since the last visit here."]
+findings = ["Well.", "Well, no concerns on examination."]
+plan = ["Insulin and its doses stay with the diabetes team."]

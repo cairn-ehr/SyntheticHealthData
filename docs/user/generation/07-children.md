@@ -12,14 +12,15 @@ and the design in
 [`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`](../../superpowers/specs/2026-11-30-paediatric-records-design.md).
 
 The work comes in four parts. Done: households, growth, immunisations and the nurse's visits
-(part 1); acute illnesses (part 2a); asthma, eczema, food allergy, allergic rhinitis, ADHD and a
-teenager's anxiety and depression (part 2b, most of it). Still to come: type 1 diabetes, severe
-asthma and influenza doses for at-risk children (the rest of 2b); paediatric pathology and imaging
-(part 3); paediatricians' letters and emergency department summaries (part 4).
+(part 1); acute illnesses (part 2a); asthma (severe in some), eczema, food allergy, allergic
+rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
+children medically at risk (part 2b). Still to come: paediatric pathology and imaging (part 3);
+paediatricians' letters and emergency department summaries (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
-`child_conditions.toml` are still owed ([chapter 10](10-rulings.md#decisions-owed)).
+`child_conditions.toml`, and the influenza brands given at 5 to 17 to a child at risk
+(`immunisation.toml`), are still owed ([chapter 10](10-rulings.md#decisions-owed)).
 
 ## Who is a child, and how many
 
@@ -137,7 +138,11 @@ together to the Australian Immunisation Register:
 - **Another provider** gives the practice-setting doses of some children: 1 minus the share of vaccinations of children under 7 given in general
   practice in their state in 2021, from 6.3% in Tasmania to 80.1% in the NT (NCIRS, 2021).
 - **Influenza** from 6 months to under 5 years, in seasons from 2019, at 27.6% a season (2024
-  coverage, NCIRS), given with schedule doses where one falls within 28 days.
+  coverage, NCIRS), given with schedule doses where one falls within 28 days. A child with severe
+  asthma or type 1 diabetes, conditions for which the program funds the vaccine every year, is
+  offered it at any age from 6 months, at 0.4 and 0.6 a season (judgements: no figure was found),
+  with two doses in a first season under 9 years (Australian Immunisation Handbook, 2026), and
+  never at a schedule visit before the child was at risk.
 - **Brands** follow the eras; where a schedule names two, each is drawn at even odds, and a course
   keeps its first brand (judgements: no shares were found).
 
@@ -156,7 +161,8 @@ immediate reaction." (the Handbook's 15 minutes); a catch-up line where a dose w
 A child is weighed and measured at 85% of visits under 24 months and 50% after (judgements:
 85.2% of child and family health nurses regularly measured infants, Laws et al. 2015, as cited in
 a scoping review). Nearly every child under 5 has some notes; children aged 10 to 17 have none
-within a three-year history, because their remaining doses are given at school.
+within a three-year history, because their remaining doses are given at school, but for the few
+medically at risk, who come for influenza.
 
 ## Acute illnesses
 
@@ -213,6 +219,12 @@ study; low confidence).
   as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). A written asthma action
   plan is recorded at 0.7 of asthma visits. While asthma is current a child has flares at 0.5 a
   year among the acute illnesses.
+- **Severe asthma.** A fifth of children with asthma have it severe for as long as it lasts (the
+  share a judgement). Their medicines are the maintainer's choice of 2026-12-05, the Handbook's
+  treatment level 3 under 12 and its level 2 from 12: at 1–5 the inhaled steroid with
+  montelukast (the steroid alone before 2); at 6–11 fluticasone propionate with salmeterol; from
+  12 budesonide with formoterol as maintenance and reliever, which only they take. The other
+  children's shares are rescaled so that the figures above hold over all children with asthma.
 - **Eczema** is given a topical steroid at diagnosis (judgements on which).
 - **Food allergy** brings an adrenaline device for 0.8 of peanut or tree nut allergies and 0.2 of
   egg or milk (150 micrograms, 300 from 5 years or once weighed at 20 kg or more), and goes on the
@@ -221,14 +233,17 @@ study; low confidence).
 
 ### ADHD, anxiety and depression
 
-- **ADHD** is diagnosed from 4 years: boys 10% and girls 3.7% by 10–14. These are the research's
-  shares on a stimulant from PBS dispensing in 2021 (Wood et al., *Med J Aust* 2023), divided by
-  the 0.75 of diagnosed children judged to take a medicine: the maintainer chose on 2026-12-03 to
-  follow what Australian records hold. At diagnosis 0.75 start methylphenidate,
-  lisdexamfetamine, dexamfetamine or atomoxetine in the 2021 dispensing shares by age. A
-  paediatrician starts it; the GP continues the scripts for 0.5 of children (0.8 in Queensland)
-  and reviews 6-monthly. Medicines stop at Bruno et al.'s persistence (64%, 69% and 19% still
-  taking them 5 years after starting at 0–5, 6–12 and 13–17).
+- **ADHD** is diagnosed from 4 years. Its onset is fitted so that the share on a medicine at 0–6,
+  7–12 and 13–18 is that of PBS stimulant dispensing in 2021 (Wood et al., *Med J Aust* 2023:
+  boys 7.3, 72.6 and 57.2 per 1000, girls 2.15, 25.9 and 26.5), with the 0.75 judged to start a
+  medicine and the stopping below held: the maintainer's choice of 2026-12-05 (issue 63). So
+  about 14% of boys and 6% of girls are diagnosed by 13, most boys at 5–9 and none after 12,
+  girls later. At diagnosis 0.75 start methylphenidate, lisdexamfetamine, dexamfetamine or
+  atomoxetine in the 2021 dispensing shares by age; before 6 dexamfetamine alone, the only one
+  subsidised and registered at that age. A paediatrician starts it; the GP continues the scripts
+  for 0.5 of children (0.8 in Queensland) and reviews 6-monthly. Medicines stop at Bruno et al.'s
+  persistence (64%, 69% and 19% still taking them 5 years after starting at 0–5, 6–12 and 13–17),
+  and after 5 years at the same rate (a judgement).
 - **Anxiety and depression** are diagnosed from 15 only (the maintainer's choice of 2026-12-03):
   the research's 15–17 figures from Young Minds Matter, times the 41.6% of adolescents with a
   disorder who saw a GP for it (also the maintainer's choice of 2026-12-03). That gives about 2.5%
@@ -237,14 +252,27 @@ study; low confidence).
   health treatment plan, refers to a psychologist, and reviews 2.5 times a year. None remits before
   18 (a judgement).
 
-**An inconsistency awaiting a decision.** ADHD's three figures cannot all hold: the share
-diagnosed, the 0.75 treated and Bruno's stopping leave boys 5.0% and girls 2.0% on a medicine at
-12, against dispensing's 7.5% and 2.8%. And because the onset curve puts most diagnoses at 4 and
-5, most medicines start then, against the age gradient of Wood's dispensing (issue 63). Which to
-give up is the maintainer's decision.
+### Type 1 diabetes
+
+A child may have type 1 diabetes at the prevalence of the National Diabetes Register in 2021
+(AIHW: 27 per 100,000 at 0–4 and 416 per 100,000 at 15–19; by the cohort's bands 0.03%, 0.12%,
+0.28% and 0.40%, a judgement between the published bands). The onset curve is derived to meet
+it, from 6 months; it does not remit. This is the **true prevalence**, so a cohort of 3,000
+patients has about one such child (the maintainer's choice of 2026-12-05; a larger cohort has
+more).
+
+- **Insulin**, drawn at diagnosis by age and kept (the maintainer's choice of 2026-12-05): an
+  insulin pump with insulin aspart (0.4 of those diagnosed before 5, 0.5 from 5: Australasian
+  and international registry figures, the second a judgement), or pens of insulin glargine and
+  insulin aspart. No dose is written, as for an adult's insulin: it is the child's own, set by
+  the diabetes team.
+- **Visits.** The diagnosis is made in hospital; the GP's note records it. The hospital's
+  diabetes team sees the child every 3 months (not in the record); the GP reviews the diabetes
+  0.5 times a year (a judgement).
+- **Not yet:** HbA1c and other results (part 3), the diabetes clinic's letters (part 4).
 
 ## Coding of children's conditions
 
 Asthma, depression and anxiety use the adults' ICD-11 entities. The entities of eczema, allergic
-rhinitis, food hypersensitivity (4A85.2, one row per food) and ADHD (6A05) were read from Wikidata
-and are still to be confirmed against WHO's API.
+rhinitis, food hypersensitivity (4A85.2, one row per food), ADHD (6A05) and type 1 diabetes (5A10)
+were read from Wikidata and are still to be confirmed against WHO's API.

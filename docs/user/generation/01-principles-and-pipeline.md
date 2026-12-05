@@ -163,12 +163,15 @@ digest. A child is put together in this order ([chapter 7](07-children.md)):
 2. practice, usual GP and home (a linked child takes the parent's);
 3. the person: name, date of birth, Medicare reference number, next of kin;
 4. growth: the child's place on the WHO and CDC charts and how it changes;
-5. every immunisation since birth, under the schedule in force on the day each fell due;
-6. the practice nurse's visits at which the practice gave doses during the history, with
+5. the courses of the long-term conditions (asthma, severe in some; eczema, food allergy,
+   allergic rhinitis, ADHD, a teenager's anxiety or depression, type 1 diabetes), drawn before
+   the immunisations because severe asthma and type 1 diabetes bring influenza doses;
+6. every immunisation since birth, under the schedule in force on the day each fell due;
+7. the practice nurse's visits at which the practice gave doses during the history, with
    measurements and notes;
-7. long-term conditions (asthma, eczema, food allergy, allergic rhinitis, ADHD, a teenager's
-   anxiety or depression), with the GP's diagnosis, review and resolution visits;
-8. asthma flares, then acute illnesses at the rate of the child's age, each with the GP's note,
+8. the GP's diagnosis, review and resolution visits for the conditions, with their medicines
+   and the allergy list;
+9. asthma flares, then acute illnesses at the rate of the child's age, each with the GP's note,
    a short course where one is given, and a review.
 
 ## Writing the cohort

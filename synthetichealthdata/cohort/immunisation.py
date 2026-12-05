@@ -5,10 +5,11 @@ doses due in [from, until). A child is one kind for life: on time, late, partial
 given) or none. The doses of one schedule point are given together, on a working day after a
 log-normal delay; a school dose within `school_spread_days` of the day it is due, whatever the
 child's lateness, and one falling in the summer holidays in the first term after them. A course
-keeps its first brand where the schedule allows it. Influenza is drawn in its season and given at a
-schedule visit within four weeks of that day if there is one. A practice dose given within the
-history carries a batch and a site; one given before it is a register entry with less detail. The
-knobs are [immunisation] in children.toml; the research is in
+keeps its first brand where the schedule allows it. Influenza is drawn in its season, from 6
+months to under 5 years for every child and at any age for one medically at risk (`Risk`: severe
+asthma, type 1 diabetes), and given at a schedule visit within four weeks of that day if there is
+one. A practice dose given within the history carries a batch and a site; one given before it is a
+register entry with less detail. The knobs are [immunisation] in children.toml; the research is in
 "research_notes/Children, November 2026/immunisation.md".
 
 Every random number a dose needs is drawn whether or not it is used, so that the history's start
@@ -29,6 +30,10 @@ from synthetichealthdata.cohort.model import Immunisation
 from synthetichealthdata.cohort.workdays import working_day
 
 KINDS = ("on_time", "late", "partial", "none")
+Risk = tuple[date, date | None, float]
+"""A period in which a child is medically at risk for influenza: its first day, the day it ends
+(None while it lasts), and the share given the vaccine in a season
+(`child_conditions.influenza_risks`)."""
 _SITES = ("anterolateral thigh", "deltoid")
 
 
@@ -102,8 +107,10 @@ def draw_immunisations(
     end: date,
     cfg: dict[str, Any],
     rows: Sequence[dict[str, Any]],
+    risks: Sequence[Risk] = (),
 ) -> tuple[tuple[Immunisation, ...], str]:
-    """The child's doses given by `end`, oldest first, and the status of their record."""
+    """The child's doses given by `end`, oldest first, and the status of their record. `risks`
+    are the periods in which the child is medically at risk for influenza."""
     kind = _pick(rng.random(), cfg["kinds"])
     declined = rng.random() < cfg["declined_of_none"]
     elsewhere = rng.random() < cfg["elsewhere"][state]
@@ -182,7 +189,7 @@ def draw_immunisations(
         add(r, given, practice if setting == "practice" else setting, brand, batch, left)
 
     own = sorted({i.given for i in entries if i.setting == practice})
-    _draw_influenza(rng, birth, end, cfg, kind != "none", practice, add, own)
+    _draw_influenza(rng, birth, end, cfg, kind != "none", practice, add, own, risks)
     entries.sort(key=lambda i: (i.given, i.vaccine, i.dose))
     if kind == "none":
         return (), "declined" if declined else "none_recorded"
@@ -198,11 +205,18 @@ def _draw_influenza(
     setting: str,
     add: Callable[..., None],
     visits: Sequence[date],
+    risks: Sequence[Risk],
 ) -> None:
     """Yearly influenza from 6 months to under 5 years: two doses in a child's first season while
     young enough, then one. A dose falling within `influenza_with_schedule_days` of one of
     `visits` (the days of the child's schedule doses in its own setting) is given at the nearest,
-    as a nurse gives what is due at the one visit."""
+    as a nurse gives what is due at the one visit.
+
+    A child medically at risk (`risks`) on the day their season opens is offered the dose at any
+    age, to the season's end: at the higher of the routine uptake (under 5) and the risk's, and
+    twice in a first season under the age of `two_doses_under_days_at_risk`. A risk that begins
+    after the season opened waits for the next season, and the dose is not brought forward to a
+    schedule visit before the child was at risk."""
     flu = influenza()
     first, last = flu["months"]
     youngest, oldest = flu["ages_days"]
@@ -220,23 +234,33 @@ def _draw_influenza(
 
     for year in range(flu["from"].year, end.year + 1):
         opens = max(date(year, first, 1), birth + timedelta(days=youngest))
-        closes = min(
-            date(year, last + 1, 1) - timedelta(days=1), birth + timedelta(days=oldest - 1)
-        )
+        season_end = date(year, last + 1, 1) - timedelta(days=1)
+        closes = min(season_end, birth + timedelta(days=oldest - 1))
+        uptake = cfg["influenza_uptake"] if opens <= closes else 0.0
+        # The first day and the uptake of each risk the child is under when their season opens.
+        at_risk = [
+            (start, share)
+            for start, until, share in risks
+            if start <= opens and (until is None or until > opens)
+        ]
+        since = min((start for start, _ in at_risk), default=date.min)
+        if at_risk and opens <= season_end:
+            closes, uptake = season_end, max(uptake, *(share for _, share in at_risk))
         if opens > closes:
             continue
         u, offset_u, brand_u = rng.random(), rng.random(), rng.random()
         batches, sides = (_batch(rng), _batch(rng)), (rng.random() < 0.5, rng.random() < 0.5)
-        if not takes or u >= cfg["influenza_uptake"]:
+        if not takes or u >= uptake:
             continue
         given = working_day(opens + timedelta(days=round(offset_u * (closes - opens).days)))
-        given = with_schedule(given, date.min)
+        given = with_schedule(given, since)
         if given > end:
             continue
         row = {"vaccine": "influenza", "label": "Influenza", "point": f"influenza {year}"}
         brand = _pick(brand_u, _in_force(flu["brands"], year))
         add({**row, "dose": 1}, given, setting, brand, batches[0], sides[0])
-        two = (given - birth).days < _in_force(flu["two_doses_under_days"], year)
+        rule = "two_doses_under_days_at_risk" if at_risk else "two_doses_under_days"
+        two = (given - birth).days < _in_force(flu[rule], year)
         second = with_schedule(working_day(given + timedelta(days=28)), given + timedelta(days=28))
         if not vaccinated_before and two and second <= end:
             add({**row, "dose": 2}, second, setting, brand, batches[1], sides[1])

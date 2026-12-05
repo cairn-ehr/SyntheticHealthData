@@ -13,7 +13,7 @@ from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_visits import acute_visits
-from synthetichealthdata.cohort.child_conditions import draw_courses
+from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
 from synthetichealthdata.cohort.condition_visits import condition_visits
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
@@ -167,9 +167,10 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
 
 def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     """The record of child `index`: who they are, their household and their usual GP, their
-    growth, their immunisations since birth, the nurse's visits at which the practice gave
-    them during the history, their long-term conditions with the GP's visits for them, and
-    the GP's visits for their acute illnesses, asthma flares among them."""
+    growth, their immunisations since birth (influenza offered every season to a child
+    medically at risk), the nurse's visits at which the practice gave them during the history,
+    their long-term conditions with the GP's visits for them, and the GP's visits for their
+    acute illnesses, asthma flares among them."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -177,6 +178,15 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     growth = draw_growth(stream(spec.seed, "child", index, "growth"), cfg["growth"])
     history = timedelta(days=round(spec.history_years * 365.25))
     history_start = max(spec.as_of - history, person.birth_date)
+    acute, conditions = childdata.acute(), childdata.conditions()
+    # The conditions come first: severe asthma and type 1 diabetes bring influenza doses.
+    courses = draw_courses(
+        stream(spec.seed, "child", index, "conditions"),
+        person.birth_date,
+        person.sex,
+        spec.as_of,
+        conditions,
+    )
     immunisations, status = draw_immunisations(
         stream(spec.seed, "child", index, "immunisation"),
         person.birth_date,
@@ -186,6 +196,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         spec.as_of,
         cfg["immunisation"],
         rows,
+        influenza_risks(courses, conditions),
     )
     record = PatientRecord(
         person=person,
@@ -208,14 +219,6 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         spec.as_of,
         cfg,
         rows,
-    )
-    acute, conditions = childdata.acute(), childdata.conditions()
-    courses = draw_courses(
-        stream(spec.seed, "child", index, "conditions"),
-        person.birth_date,
-        person.sex,
-        spec.as_of,
-        conditions,
     )
     record, asthma = condition_visits(
         stream(spec.seed, "child", index, "condition visits"),

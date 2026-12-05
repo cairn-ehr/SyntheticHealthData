@@ -14,8 +14,14 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import children as child
 from synthetichealthdata.cohort import condition_visits as visits
-from synthetichealthdata.cohort.child_conditions import Course, Treatment
+from synthetichealthdata.cohort.child_conditions import (
+    Course,
+    Treatment,
+    draw_courses,
+    influenza_risks,
+)
 from synthetichealthdata.cohort.condition_visits import (
     CHANGED,
     LARGER_DEVICE,
@@ -26,7 +32,7 @@ from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
-from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.conditions()
@@ -304,3 +310,127 @@ def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, mon
     )
     reviews = [d.written.date() for d in record.documents if d.facts.get("visit") == "review"]
     assert reviews and all(d < stops for d in reviews)
+
+
+def test_type_1_diabetes_brings_insulin_by_regimen_and_reviews(children) -> None:  # type: ignore[no-untyped-def]
+    """A child with type 1 diabetes takes insulin aspart by pump, or insulin glargine with
+    insulin aspart, from the day of diagnosis, with no dose written; the GP reviews it about
+    once in two years, each note continuing the insulin."""
+    r = next(c for c in children if 10 <= c.person.age_on(SPEC.as_of) < 11)
+    onset = _at(r, 6.0)
+    pumps, reviews = 0, 0
+    for seed in range(40):
+        course = Course("type_1_diabetes", onset, None)
+        record = _visits(r, [course], onset - timedelta(days=30), SPEC.as_of, seed=seed)
+        (entry,) = record.conditions
+        insulin = record.taking(SPEC.as_of)
+        assert {m.drug for m in insulin} in (
+            {"insulin aspart"},
+            {"insulin glargine", "insulin aspart"},
+        )
+        pump = len(insulin) == 1
+        pumps += pump
+        assert pump == any("pump" in m.directions for m in insulin)
+        for m in insulin:
+            assert m.started == entry.onset and m.strength is None, m
+            assert m.drug_class == "insulin" and m.pbs_code and "diabetes team" in m.directions
+        first, *later = _notes(record)
+        assert first.facts["visit"] == "diagnosis" and first.written.date() == entry.onset
+        assert sorted(first.facts["plan_medicines"]) == sorted(f"Start {m.line}." for m in insulin)
+        for note in later:
+            assert note.facts["visit"] == "review"
+            assert sorted(note.facts["plan_medicines"]) == sorted(
+                f"Continue {m.line}." for m in insulin
+            )
+        reviews += len(later)
+    # Both regimens at 0.5 each from 5 years; 0.5 reviews a year over 40 records of 4 years.
+    # (The child is 10: 4 to 5 years of reviews, so 80 to 100 expected; half the rate fails.)
+    assert 8 <= pumps <= 32 and 60 <= reviews <= 125
+
+
+def test_a_severe_child_is_stepped_up_to_montelukast_after_two(children) -> None:  # type: ignore[no-untyped-def]
+    """Severe asthma diagnosed before 2 starts on the inhaled steroid alone; montelukast is
+    added at a review after the second birthday, or on the day with no visit where that is
+    before the history, and not at all once the asthma has resolved or where it is not severe."""
+    r = _child_born_by(children, SPEC.as_of - timedelta(days=6 * 365))
+    end = _at(r, 5.0)
+    severe = Course("asthma", _at(r, 1.2), None, severe=True)
+
+    def montelukast(record: PatientRecord) -> list:  # type: ignore[type-arg]
+        return [m for m in record.medications if m.drug == "montelukast"]
+
+    record = _visits(r, [severe], _at(r, 1.0), end)
+    first = [m.drug for m in record.medications if m.started == record.conditions[0].onset]
+    assert sorted(first) == ["fluticasone propionate", "salbutamol"]
+    (m,) = montelukast(record)
+    assert _at(r, 2.0) < m.started < _at(r, 2.0) + timedelta(days=100) and m.strength == "4 mg"
+    (note,) = [d for d in _notes(record) if d.written.date() == m.started]
+    assert note.facts["visit"] == "review" and note.facts["plan_medicines"] == [f"Start {m.line}."]
+
+    record = _visits(r, [severe], _at(r, 4.0), end)
+    (m,) = montelukast(record)
+    assert _at(r, 2.0) < m.started < _at(r, 2.0) + timedelta(days=100)
+    assert all(d.written.date() >= _at(r, 4.0) for d in _notes(record))
+
+    gone = replace(severe, resolved=_at(r, 1.8))
+    assert montelukast(_visits(r, [gone], _at(r, 1.0), end)) == []
+    assert montelukast(_visits(r, [gone], _at(r, 4.0), end)) == []  # nor before the history
+    for seed in range(20):
+        mild = replace(severe, severe=False)
+        assert montelukast(_visits(r, [mild], _at(r, 1.0), end, seed=seed)) == []
+
+
+def test_only_children_at_risk_have_influenza_past_five(children) -> None:  # type: ignore[no-untyped-def]
+    """An influenza dose past the routine ages is of a season that opened while the child was
+    at risk (severe asthma, not asthma of any kind: the risks of the child's own courses), and
+    the nurse's visit for it is in the record like any other."""
+    late, month = 0, childdata.influenza()["months"][0]
+    for index, r in enumerate(children, 1):
+        birth = r.person.birth_date
+        start = max(SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25)), birth)
+        rng = stream(SPEC.seed, "child", index, "conditions")
+        risks = influenza_risks(draw_courses(rng, birth, r.person.sex, SPEC.as_of, CFG), CFG)
+        for i in r.immunisations:
+            if i.vaccine != "influenza" or (i.given - birth).days < 1826 + 28:
+                continue
+            late += 1
+            opens = date(int(i.point.split()[1]), month, 1)
+            assert any(a <= opens and (b is None or b > opens) for a, b, _ in risks), (index, i)
+            if i.setting == "practice" and i.given >= start:
+                assert i.encounter_id and i.given_by, (r.person.id, i)
+    assert late > 5
+
+
+def test_type_1_diabetes_brings_influenza_past_five(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """No child of this cohort has type 1 diabetes, so twelve of the older ones are drawn again
+    with it from 5 years: most have had a dose in a season since."""
+    older = [i for i, r in enumerate(children, 1) if r.person.age_on(SPEC.as_of) >= 10][:12]
+    monkeypatch.setattr(
+        child,
+        "draw_courses",
+        lambda rng, birth, *rest: [Course("type_1_diabetes", birth + timedelta(days=1830), None)],
+    )
+    dosed = 0
+    for index in older:
+        r = child.draw_child(SPEC, index)
+        assert [c.concept for c in r.conditions] == ["type_1_diabetes"]
+        dosed += any(
+            i.vaccine == "influenza" and (i.given - r.person.birth_date).days >= 1826 + 28
+            for i in r.immunisations
+        )
+    assert len(older) == 12 and dosed >= 8
+
+
+def test_a_severe_childs_combination_inhaler_is_reviewed_like_any_preventer(children) -> None:  # type: ignore[no-untyped-def]
+    """Fluticasone with salmeterol started at 6 to 11 is reviewed in 4 to 6 weeks, as an inhaled
+    steroid alone is: the sickest children are not the only ones without a follow-up."""
+    r = next(c for c in children if 9 <= c.person.age_on(SPEC.as_of) < 10)
+    onset = _at(r, 7.0)
+    for seed in range(40):
+        # Eczema first, as the file's order has it: the severity read is the asthma's.
+        courses = [Course("eczema", _at(r, 1.0), None), Course("asthma", onset, None, severe=True)]
+        record = _visits(r, courses, onset - timedelta(days=30), _at(r, 8.5), seed=seed)
+        first = next(d for d in _notes(record) if d.facts["condition"] == "asthma")
+        assert first.facts["visit"] == "diagnosis" and first.facts["review_due"], seed
+        gap = date.fromisoformat(first.facts["review_due"]) - first.written.date()
+        assert 28 <= gap.days <= 50, (seed, gap)
