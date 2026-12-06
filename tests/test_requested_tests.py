@@ -12,7 +12,8 @@ import pytest
 
 from synthetichealthdata.cohort.analytes import ANALYTES, PANELS, REQUESTED
 from synthetichealthdata.cohort.extras import draw_extras, measure_extras
-from synthetichealthdata.cohort.hl7 import LOINC, encode_episode
+from synthetichealthdata.cohort.hl7 import encode_episode
+from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.model import PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, albuminuria
 from synthetichealthdata.cohort.note_plans import result_plans

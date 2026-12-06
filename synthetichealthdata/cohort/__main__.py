@@ -7,7 +7,7 @@ from datetime import date
 from pathlib import Path
 
 from synthetichealthdata.cohort.export import write_cohort
-from synthetichealthdata.cohort.hl7 import PROFILES
+from synthetichealthdata.cohort.hl7_codes import PROFILES
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 

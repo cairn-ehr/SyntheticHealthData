@@ -50,6 +50,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       attended or left open, temperatures; database format 8 (ReportTriage's pull request 119 first).
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
+- [x] `cohort/hl7.py` (604 lines) split: the codes and fixed values in `hl7_codes`, the letters' REF^I12
+      messages in `hl7_letters`; `hl7.py` (397 lines) writes the result messages. Byte-identical files.
 - [x] A child's GP visits keep to separate days (#55).
 - [x] No eGFR is reported before 18, by the recorded date of birth: the creatinine is sent alone (#57).
 - [x] Children, pull request 2b, first half (#20): asthma, eczema, food allergy (egg, peanut, tree nuts,
@@ -110,8 +112,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
       in particular, add children's pathology and letters as they land.
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (649),
-      `cohort/calibrate.py` (634), `cohort/hl7.py` (604), `cohort/identity.py` (539).
+- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
+      `cohort/calibrate.py` (634), `cohort/identity.py` (539).
 
 ## The record (#20)
 

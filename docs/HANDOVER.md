@@ -128,10 +128,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
    wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
    review of asthma weeks after a diagnosis made just past a band's birthday is #69.
-4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `hl7.py` and
-   `identity.py` are the ones children's pull requests are likely to touch). A verbatim move by exact line
-   ranges, test count unchanged, and the same seed must give byte-identical files before and after (pull
-   requests 40, 49, 51 and 52).
+4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
+   one children's pull requests are likely to touch; `hl7.py` was split in pull request 71). A verbatim move
+   by exact line ranges, test count unchanged, and the same seed must give byte-identical files before and
+   after (pull requests 40, 49, 51, 52 and 71).
 
 ## Things to know
 

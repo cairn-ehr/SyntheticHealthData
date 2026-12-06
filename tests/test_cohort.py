@@ -11,14 +11,8 @@ import pytest
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
-from synthetichealthdata.cohort.hl7 import (
-    LOINC,
-    NARRATIVE_KINDS,
-    SYNTHETIC_NOTE,
-    encode_episode,
-    encode_feed,
-    escape,
-)
+from synthetichealthdata.cohort.hl7 import encode_episode, encode_feed, escape
+from synthetichealthdata.cohort.hl7_codes import LOINC, NARRATIVE_KINDS, SYNTHETIC_NOTE
 from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
 from synthetichealthdata.cohort.people import _draw_self, _relative
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
@@ -124,7 +118,7 @@ def test_hl7_messages_carry_loinc_utc_offsets_and_synthetic_markers(cohort) -> N
     assert any(s.startswith("PID|1||" + record.person.id + "^^^SHDSYN^MR~") for s in segments)
     assert f"{record.person.medicare}^^^AUSHIC^MC" in message
     obx = [s.split("|") for s in segments if s.startswith("OBX|")]
-    from synthetichealthdata.cohort.hl7 import LOCAL_CODES
+    from synthetichealthdata.cohort.hl7_codes import LOCAL_CODES
 
     def coded(field: str) -> bool:
         code, *_, system = field.split("^")
@@ -225,7 +219,7 @@ def test_statins_lower_ldl() -> None:
 
 def test_every_result_is_coded() -> None:
     from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
-    from synthetichealthdata.cohort.hl7 import LOCAL_CODES
+    from synthetichealthdata.cohort.hl7_codes import LOCAL_CODES
 
     in_panels = {a for _, _, analytes in PANELS.values() for a in analytes}
     assert in_panels <= set(ANALYTES)

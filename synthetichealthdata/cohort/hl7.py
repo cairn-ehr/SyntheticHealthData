@@ -5,7 +5,8 @@ MSH-21, national identifiers in PID-3 by assigning authority, clinicians with Me
 provider numbers typed UPIN, organisations by HPI-O, LOINC with UCUM units in OBX, and ASCII
 throughout. The text of the ADRM is not reproduced; docs/cohort.md lists each decision with
 the section or conformance point it rests on. Specialist letters and discharge summaries are
-sent as REF^I12 (see encode_letter), in a separate stream from the laboratory feed.
+sent as REF^I12 (hl7_letters.py), in a separate stream from the laboratory feed. The codes
+and fixed values are in hl7_codes.py.
 
 Two profiles. "strict", the default that `write_cohort` and the command line take, follows the
 standard: no NTE (HL7au:000023), a display segment in every result group (HL7au:000008), and
@@ -18,11 +19,7 @@ shape when it is not passed.
 Every message is marked synthetic: processing ID T (training) in MSH-11, a sending
 application of SHD^SYNTHETIC, and the words SYNTHETIC DATA in every report.
 
-LOINC codes: this material contains content from LOINC (http://loinc.org). LOINC is copyright
-Regenstrief Institute, Inc. and the LOINC Committee and is available at no cost under the
-license at http://loinc.org/license. Only codes are used, beside the synthetic laboratory's own
-test names; no LOINC name or description is reproduced
-(project policy: see synthetichealthdata/refdata/sources/loinc.py).
+LOINC codes are used under the LOINC licence: the notice is in hl7_codes.py.
 """
 
 from __future__ import annotations
@@ -32,6 +29,21 @@ from datetime import date, datetime
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.analytes import ANALYTES
+from synthetichealthdata.cohort.hl7_codes import (
+    COMMENT_LOINC,
+    DISPLAY_TEXT,
+    HPIO_OID,
+    IMAGING_SERVICES,
+    LOCAL_CODES,
+    LOINC,
+    MSH_TAIL,
+    MSH_VERSION,
+    NARRATIVE_KINDS,
+    PATIENT_AUTHORITY,
+    SENDING_APPLICATION,
+    SPECIMENS,
+    SYNTHETIC_NOTE,
+)
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -42,116 +54,6 @@ from synthetichealthdata.cohort.model import (
     Result,
 )
 from synthetichealthdata.cohort.translit import to_ascii
-
-PROFILES = ("compatible", "strict")
-"""The message profiles write_cohort accepts (see the module docstring)."""
-
-LOINC = {
-    # The codes ReportTriage's report-triage-loinc package lists first for each analyte.
-    "potassium": "2823-3",
-    "sodium": "2951-2",
-    "creatinine": "14682-9",
-    "haemoglobin": "718-7",
-    "inr": "6301-6",
-    "neutrophils": "751-8",
-    "platelets": "777-3",
-    "white_cell_count": "6690-2",
-    "lymphocytes": "731-0",
-    # eGFR by the CKD-EPI (2009) creatinine equation, which Australian laboratories report
-    # (see equations.egfr_ckd_epi). 98979-8 is the 2021 refit, not used in Australia. Both
-    # are in the RCPA SPIA chemical pathology reference set.
-    "egfr": "62238-1",
-    # Checked against LOINC's long common names through the NLM Clinical Tables service.
-    "urea": "22664-7",
-    "bilirubin": "14631-6",
-    "alp": "6768-6",
-    "ggt": "2324-2",
-    "alt": "1742-6",
-    "ast": "1920-8",
-    "albumin": "1751-7",
-    "cholesterol": "14647-2",
-    "triglycerides": "14927-8",
-    "hdl": "14646-4",
-    "ldl": "39469-2",
-    "hba1c_ngsp": "4548-4",
-    # HbA1c in mmol/mol. LOINC now names 59261-8 for CDT standardisation, but it is the
-    # active term in mmol/mol and the one in the RCPA SPIA chemical pathology reference set
-    # (checked 2026-11-28 on CSIRO's Ontoserver, LOINC 2.83). 106634-9 is deprecated.
-    "hba1c_ifcc": "59261-8",
-    # The albumin/creatinine ratio term whose unit is mg/mmol, and the only one of LOINC's
-    # five in the RCPA SPIA chemical pathology reference set (checked 2026-11-28 on CSIRO's
-    # Ontoserver, LOINC 2.83).
-    "uacr": "32294-1",
-    # The tests a GP adds to a routine collection (issue 27). Each is the term for the
-    # analyte in the RCPA SPIA chemical pathology reference set, and active (checked
-    # 2026-11-29 on CSIRO's Ontoserver, LOINC 2.83). The set has no term for total
-    # 25-hydroxyvitamin D: it has D3 and D2 apart, and D3 is what is sent.
-    "tsh": "3016-3",
-    "ft4": "14920-3",
-    "ferritin": "2276-4",
-    "iron": "14798-3",
-    "transferrin": "3034-6",
-    "transferrin_saturation": "14801-5",
-    "vitamin_d": "14635-7",
-    "b12": "14685-2",
-    "crp": "1988-5",
-    "psa": "2857-1",
-}
-LOCAL_CODES: dict[str, str] = {}
-"""Analytes sent under the synthetic laboratory's own code, as a laboratory does where no
-LOINC term fits. None today: HbA1c in mmol/mol was one until 59261-8 was confirmed."""
-REF_CODES = {
-    "specialist_letter": ("11488-4", "Specialist letter"),
-    "discharge_summary": ("18842-5", "Discharge summary"),
-}
-"""OBR-4 of each document sent as REF^I12 in the compatible profile: a LOINC code (checked
-through NLM Clinical Tables) beside the sender's own name for it."""
-REF_SNOMED = {
-    "specialist_letter": ("183561008", "Referral to general practitioner"),
-    "discharge_summary": ("1135761000168101", "Hospital discharge summary to GP"),
-}
-"""OBR-4 in the strict profile: the SNOMED CT-AU document type the ADRM asks for (section
-4.4.1.4.1), a descendant of 3457005 Patient referral or of 373942005 Discharge summary. Codes
-and preferred terms were read from SNOMED CT-AU 20261130 on CSIRO's Ontoserver (2026-11-28).
-SNOMED CT-AU has no letter or consultation-report concept under either parent, so a
-specialist's letter to the GP takes the code the standard's own specialist-to-GP examples
-carry."""
-REFERRAL_TYPES = {
-    "specialist_letter": "GRF^General Referral^HL70281",
-    "discharge_summary": "DRF^Discharge Referral^HL70281",
-}
-"""RF1-3, from the ADRM's table 0281 (GRF, DRF, NOT). The standard does not say which is for
-which document: DRF is its only value for a discharge, and GRF is what each of its example
-messages, all from a specialist to a GP, carries."""
-LETTER_LOINC = REF_CODES["specialist_letter"][0]
-COMMENT_LOINC = "8251-1"
-"""OBX-3 of a report comment, the ADRM's replacement for NTE (section 4.6.1)."""
-PRD_ROLES = {
-    "AP": "AP^Authoring Provider^HL70286",
-    "IR": "IR^Intended Recipient^HL70286",
-}
-"""PRD-1, coded from table 0286 as the ADRM's own REF examples code it."""
-MSH_VERSION = "2.4^AUS&Australia&ISO3166_1^HL7AU-OO-201701&&L"
-"""MSH-12 of an ORU^R01, as ADRM conformance point HL7au:000040.3 words it and as the
-standard's two current ORU examples carry it. Its table 01043 lists HL7AU-OO-ORU-201701
-instead, which no example uses: the standard disagrees with itself."""
-REF_VERSION = "2.4^AUS&Australia&ISO3166_1^HL7AU-OO-REF-SIMPLIFIED-201706&&L"
-"""MSH-12 of a REF^I12 in the ADRM's simplified REF profile, level 2 (a text display)."""
-CONFORMANCE = "HL7AUSD-STD-OO-ADRM-2021.1"
-"""MSH-21, the version of the standard a message follows (table 0449): "the sender should
-specify" it (section 2.1.9.21)."""
-MSH_TAIL = ("", "", "AL", "AL", "AUS", "", "en^English^ISO639", "", CONFORMANCE)
-"""MSH-13 to MSH-21: both acknowledgement types AL, country and language, and the standard's
-id. MSH-18 is empty, which means ASCII (HL7au:00048.1)."""
-DISPLAY_TEXT = "TXT^Display format in text^AUSPDI"
-"""OBX-3 of the display segment that carries a document's text (ADRM, table AUSPDI)."""
-SENDING_APPLICATION = "SHD^SYNTHETIC"
-SYNTHETIC_NOTE = "SYNTHETIC DATA generated by SyntheticHealthData. It describes no real person."
-PATIENT_AUTHORITY = "SHDSYN"
-SPECIMENS = {"Blood": "BLD&Blood&HL70070", "Urine": "UR&Urine&HL70070"}
-"""OBR-15 specimen source (HL7 v2.4 SPS), component 1 a CE from table 0070."""
-HPIO_OID = "1.2.36.1.2001.1003.0."
-"""The OID an HPI-O is written under when it identifies an organisation (HL7au:000043.1)."""
 
 
 def organisation(name: str) -> str:
@@ -401,22 +303,6 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     return "\r".join(segments)
 
 
-IMAGING_SERVICES = {
-    "USKIDNEY": "Ultrasound kidneys and bladder",
-    "ECHO": "Transthoracic echocardiogram",
-    "CXR": "Chest X-ray",
-    "XRKNEE": "X-ray knee",
-    "CTLSPINE": "CT lumbar spine",
-    "HISTO": "Histopathology",
-    "URINEMCS": "Urine microscopy and culture",
-}
-"""The sender's own names for what was requested, sent with coding system L. The last two
-are narrative pathology: a histology or culture report is text, as an imaging report is."""
-NARRATIVE_KINDS = ("imaging_report", "pathology_report")
-"""The documents sent in the feed as ORU^R01 with their text: imaging reports, and narrative
-pathology (histology and microbiology), whose OBR-24 is SP or MB."""
-
-
 def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -> str:
     """An imaging or narrative pathology report as ORU^R01: OBR-24 names the diagnostic
     service section (HL7 table 0074: RUS, CUS, RAD and CT for imaging, SP for histology, MB
@@ -487,99 +373,6 @@ def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -
         )
     segments.append(f"NTE|1|L|{escape(SYNTHETIC_NOTE)}")
     return "\r".join(segments)
-
-
-def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) -> str:
-    """A specialist's letter or a discharge summary to the GP as REF^I12, in the ADRM's
-    simplified REF profile (appendix 8), level 2.
-
-    MSH, RF1, one PRD for the author (AP) and one for the intended recipient (IR), PID, one
-    OBR group whose only OBX is the display segment, and PV1. There is no NTE: the words
-    SYNTHETIC DATA are the first line of the display text. PID is the clinic's or the
-    hospital's registration of the patient, where it holds one (identity noise).
-
-    RF1-6 and OBR-3 are the document's identifier, qualified by the author's organisation.
-    Each PRD-7 gives the Medicare provider number (UPIN) and, to route on, the HPI-I at the
-    HPI-O (NPIO). OBR-4 is a LOINC code in the compatible profile and the SNOMED CT-AU
-    document type in the strict one.
-    """
-    author, gp = doc.author, record.gp
-    if doc.recipient is not None and doc.recipient != gp:
-        raise ValueError(f"{doc.id}: a letter is sent to the patient's GP")
-    filler = entity(doc.id, author.practice)
-    code, name = (REF_SNOMED if strict else REF_CODES)[doc.kind]
-    document_type = f"{code}^{name}^{'SCT' if strict else 'LN'}"
-
-    def prd(role: str, c: Clinician) -> str:
-        name = f"{escape(c.family)}^{escape(c.given)}^^^Dr^^L"
-        identifiers = "~".join(
-            [
-                f"{c.provider_number}^AUSHICPR^UPIN",
-                f"{c.hpii}@{ids.hpio_for(c.practice)}^AUSHIC^NPIO",
-            ]
-        )
-        return "|".join(["PRD", PRD_ROLES[role], name, "", "", "", "", identifiers])
-
-    segments = [
-        _msh(author.practice, gp.practice, doc.written, "REF^I12^REF_I12", doc.id, REF_VERSION),
-        "|".join(
-            [
-                "RF1",
-                "P^Pending^HL70283",
-                "R^Routine^HL70280",
-                REFERRAL_TYPES[doc.kind],
-                "",
-                "",
-                filler,
-                ts(doc.written),
-            ]
-        ),
-        prd("AP", author),
-        prd("IR", gp),
-        _pid(record, doc.registration),
-        "|".join(
-            [
-                "OBR",
-                "1",
-                "",
-                filler,
-                document_type,
-                "",
-                "",
-                ts(doc.written),
-                *[""] * 8,
-                _clinician(gp),
-                *[""] * 5,
-                ts(doc.written),
-                "",
-                "PHY",
-                "F",
-            ]
-        ),
-        _display(1, doc.text.split("\n")),
-        _pv1(record),
-    ]
-    return "\r".join(segments)
-
-
-def letter_messages(
-    records: Iterable[PatientRecord], strict: bool = False
-) -> list[tuple[datetime, str, str]]:
-    """(sent, document id, message) for every letter and discharge summary, in order sent."""
-    return sorted(
-        (
-            (d.written, d.id, encode_letter(r, d, strict))
-            for r in records
-            for d in r.documents
-            if d.kind in REF_CODES
-        ),
-        key=lambda m: (m[0], m[1]),
-    )
-
-
-def encode_letters(records: Iterable[PatientRecord], strict: bool = False) -> str:
-    """Every letter and discharge summary as REF^I12, oldest first, each ending in a CR."""
-    return "".join(m + "\r" for _, _, m in letter_messages(records, strict))
 
 
 def encode_feed(records: Iterable[PatientRecord], strict: bool = False) -> str:
