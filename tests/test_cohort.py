@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
@@ -341,6 +342,7 @@ def test_every_drug_that_can_be_drawn_has_a_substance_or_is_a_named_combination(
     drawable |= {d for cls in calibration_medicines().values() for d in cls["drugs"]}
     for conditions in p["prescribing"].get("added", {}).values():
         drawable |= {d for cls in conditions.values() for d in cls}
+    drawable |= set(childdata.acute()["medicines"])  # a child's short courses
     combinations = set(p["coding"]["uncoded_combinations"])
     assert combinations <= drawable
     for drug in sorted(drawable):
