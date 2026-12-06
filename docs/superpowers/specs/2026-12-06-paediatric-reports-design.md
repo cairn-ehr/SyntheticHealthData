@@ -152,9 +152,10 @@ answered most of the time, whether or not a review was planned:
   infection left untreated grows one; when a film shows a fracture; or when it shows consolidation
   in a child given no antibiotic.
 - Such a report brings a **result contact** on the next working day the child has no other visit,
-  for 0.93 of them (under "Decided"): a short note that states the finding and acts. The antibiotic is stopped and one the organism is susceptible to written; a buckle
-  fracture is splinted; another fracture is referred to the fracture clinic (words only, until
-  pull request 4). The other 0.07 are left unanswered in the record: the open item a reader, or
+  for 0.93 of them (under "Decided"): a short note that states the finding and acts. The
+  antibiotic is stopped and one the organism is susceptible to written; a buckle fracture is
+  splinted; another fracture is referred to the fracture clinic (words only, until pull request
+  4). The other 0.07 are left unanswered in the record: the open item a reader, or
   ReportTriage, must find. The contact and its share are drawn with the tests, so no illness or
   planned review moves; these few visits come on top of the calibrated visit rate.
 - A report that calls for nothing brings no contact. A planned review on or after the day it was
