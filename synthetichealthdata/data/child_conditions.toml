@@ -287,6 +287,30 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 share = 1.0
 medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
 
+# The HbA1c of a child with type 1 diabetes, where a laboratory reports it to the GP
+# (cohort/child_monitoring.py). The research is in
+# "research_notes/Children, November 2026/paediatric_reports.md", section 3.
+[hba1c]
+# HbA1c measurements a year: children's centres recorded a mean of 3.4 visits a year, each with
+# an HbA1c (Holmes-Walker et al., Intern Med J 2023;53:61-67, ADDN 2019), below the four that
+# ISPAD 2022 asks for.
+per_year = 3.4
+# Share of them a laboratory reports to the GP. A judgement: no source was found. The clinic
+# measures most at the point of care, and those reach the GP only in the clinic's letter;
+# rural families have blood taken at a local collection centre before the clinic.
+to_gp = 0.2
+# Mean HbA1c in mmol/mol by age: (from this age in years, mean). Judgements for 2025: ADDN's
+# 2019 means (60 under 10, rising through adolescence) moved down by about 3 mmol/mol, half
+# the fall of the pooled registries between 2019 and 2022 (Zimmermann et al. 2025).
+mean_by_age = [[0, 58], [10, 62], [15, 66]]
+# The spread about the mean: a child's own distance from the mean of their age, drawn once,
+# and each measurement's about the child's level, as standard deviations in mmol/mol. A
+# judgement that splits the research's suggested 14 (ADDN: 15 in 2015, 17 in 2019 with adults):
+# together 13.9. No level is drawn below `floor` (a judgement).
+between_sd = 12.5
+within_sd = 6
+floor = 38
+
 # The GP's visits for a child's conditions (cohort/condition_visits.py). A condition diagnosed
 # during the history brings a visit with a note on the day; one that resolves, a visit that
 # records it; and while it is current, reviews at `reviews` a year, by age band.

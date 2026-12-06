@@ -206,7 +206,8 @@ def _notes(r: PatientRecord) -> dict[str, Document]:
 
 def _reports(r: PatientRecord) -> dict[str, Document | Episode]:
     narrative = {d.id: d for d in r.documents if d.kind in ("imaging_report", "pathology_report")}
-    return {**narrative, **{e.id: e for e in r.episodes}}
+    # A child with type 1 diabetes also has HbA1c collections, which no acute visit sends.
+    return {**narrative, **{e.id: e for e in r.episodes if e.reasons == ("acute illness",)}}
 
 
 def _issued(report: Document | Episode) -> datetime:
@@ -405,7 +406,10 @@ def test_a_childs_blood_results_carry_the_interval_and_the_flag_of_the_age(child
         person = r.person
         for e in r.episodes:
             episodes += 1
-            assert [p.code for p in e.panels] == ["FBC", "CRP"] and e.reasons == ("acute illness",)
+            if e.reasons != ("acute illness",):  # the HbA1c of type 1 diabetes
+                assert [p.code for p in e.panels] == ["HBA1C"]
+            else:
+                assert [p.code for p in e.panels] == ["FBC", "CRP"]
             assert e.collected < e.issued and e.registration is None
             age = years_old(person.birth_date, e.collected.date())
             for result in (x for p in e.panels for x in p.results):

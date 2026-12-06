@@ -5,6 +5,7 @@ patient with a lower number where one fits, and otherwise without a parent in th
 
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import date, timedelta
 from functools import cache
 from zoneinfo import ZoneInfo
@@ -15,6 +16,7 @@ from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
+from synthetichealthdata.cohort.child_monitoring import hba1c_episodes
 from synthetichealthdata.cohort.condition_visits import condition_visits
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
@@ -172,7 +174,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
     acute illnesses, asthma flares among them, with the tests those visits send and their
-    reports."""
+    reports, and the HbA1c a laboratory reports of a child with type 1 diabetes."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -263,7 +265,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     sent = tests_for(
         stream(spec.seed, "child", index, "tests"), record, ill, zone, spec.as_of, acute
     )
-    return acute_visits(
+    record = acute_visits(
         stream(spec.seed, "child", index, "acute"),
         record,
         ill,
@@ -277,3 +279,17 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["coding"]["uncoded_medicines"],
         sent,
     )
+    diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
+    if diabetes is None:
+        return record
+    hba1c = hba1c_episodes(
+        stream(spec.seed, "child", index, "hba1c"),
+        person,
+        diabetes.onset,
+        history_start,
+        spec.as_of,
+        zone,
+        conditions["hba1c"],
+    )
+    episodes = sorted((*record.episodes, *hba1c), key=lambda e: e.collected)
+    return replace(record, episodes=tuple(episodes))
