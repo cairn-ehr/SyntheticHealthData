@@ -291,7 +291,8 @@ def acute_visits(
                 busy.add(day)
                 contact = (s, action, day)
         treated = False  # whether a visit for a result has written the antibiotic held back
-        mine = (n, ill, doc, course, kg, years)
+        first_note = doc  # `doc` is the review's note further down
+        mine = (n, ill, first_note, course, kg, years)
         if contact and (back is None or contact[2] < back.date()):
             treated = results_visit(*mine, *contact)
             contact = None
@@ -357,7 +358,12 @@ def acute_visits(
         )
         seen(back, clinician, "review", doc, again)
         if contact:
-            results_visit(*mine, *contact)
+            # The review may have started the antibiotic: the result then asks for no more.
+            s, _, day = contact
+            now = later or course
+            action = needs(s, now.drug if now else None, cfg)
+            if action:
+                results_visit(n, ill, first_note, now, kg, years, s, action, day)
     # The reports of the tests sent: narrative ones are documents, blood results an episode.
     reports = [s.report for group in sent for s in group if s.report is not None]
     documents.extend(r for r in reports if isinstance(r, Document))

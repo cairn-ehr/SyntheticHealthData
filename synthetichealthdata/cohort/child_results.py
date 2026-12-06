@@ -17,7 +17,7 @@ import math
 import random
 from datetime import date
 
-from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
+from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH, PANELS
 from synthetichealthdata.cohort.model import Panel, Result
 
 OTHER_CELLS = 0.9
@@ -27,11 +27,25 @@ Z_95 = 1.959964
 """Standard deviations from the middle to the 2.5th and 97.5th centiles of a normal curve."""
 Z_QUARTILE = 0.674490
 """Standard deviations from the middle to a quartile."""
+MONTH_BANDS_FROM = 8
+"""Months: the youngest age at which an interval changes on a month of age (analytes.py). Every
+band younger than that begins at a number of days or weeks, every band from then on a whole
+month: a test holds analytes.py to it."""
+NUDGE = 1e-9
+"""Years (a thirtieth of a second), added to an age so that the day a band begins is never
+below the band's limit by the last digit of a floating-point product (`26 * WEEK`)."""
 
 
 def years_old(birth: date, day: date) -> float:
-    """Age on `day` in years, as a fraction: an infant's interval changes by the week."""
-    return (day - birth).days / 365.25
+    """Age on `day` in years, counted as a laboratory counts it to choose an interval: by the
+    day until 8 months, where an infant's intervals change at so many days or weeks, and in
+    whole calendar months from then. A band that begins at 13 months or at 6 years so begins
+    on that day of the month or on the birthday, and not up to three days late, as the days
+    divided by 365.25 would have it."""
+    months = (day.year - birth.year) * 12 + day.month - birth.month - (day.day < birth.day)
+    if months < MONTH_BANDS_FROM:
+        return min((day - birth).days * DAY, MONTH_BANDS_FROM * MONTH - 2 * NUDGE) + NUDGE
+    return months / 12 + NUDGE
 
 
 def healthy(rng: random.Random, key: str, sex: str, age: float) -> float:

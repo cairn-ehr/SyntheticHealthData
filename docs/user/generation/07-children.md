@@ -214,11 +214,12 @@ A first visit may send a test, and its report reaches the feed as an adult's doe
 | Wrist X-ray | 0.57 of wrist injuries | A buckle fracture 0.21, another fracture 0.14 | Henschke 2014; Slaar 2012 and 2016, Snelling 2021 and 2024, a judgement below emergency departments' |
 | Full blood count and CRP | 0.10 of pneumonias, 0.03 of viral illnesses | Neutrophils and CRP by the illness: a viral illness 4.5 and 7 mg/L (medians), pneumonia without consolidation 7 and 20, with consolidation 8.5 and 50 | Biezen 2015; Verbakel 2016, Ramgopal 2023; the 0.03 and the draws are judgements |
 
-- **Reports.** A culture is reported two or three working days after the visit, an X-ray one or
-  two, blood the day after it is collected (the next working morning: a simplification). Each is
-  in `feed.hl7`, `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the
-  child. No incidental finding is planted in a child's film. A report due on or after the cohort's
-  date is not in the record.
+- **Reports.** A culture is reported two or three days after the visit (on the next working day
+  where that day is none), an X-ray one or two working days after it, blood 4 to 30 hours after it
+  is collected (on the next working morning: a simplification). Each is in `feed.hl7`,
+  `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the child. No
+  incidental finding is planted in a child's film. A report due on or after the cohort's date is
+  not in the record.
 - **The notes follow the results.** The first note names the test. A review states the result of a
   report that is in, and says one is awaited otherwise. A result needs action where the organism
   is resistant to the antibiotic given (the antibiotic is changed), where a film shows

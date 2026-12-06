@@ -103,7 +103,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   IMMEDIATE on the value alone: the survey reads no record). Its worker was not run on this version: owed.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 637 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 640 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -125,15 +125,16 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    from it), and the diabetes clinic's letters, which carry most of a child's HbA1c results. It needs a design
    of its own first. `condition_visits.py` is 475 lines and `reports.py` 468: put new code in a module of its
    own. Then the remaining gaps of #27 and #20 in ROADMAP order.
-2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
-   were on 2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and
-   attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since
-   pull request 3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results
-   missed, limb injuries from 24 months, a history told by the child from 36 months, the wording of the reports.
-   Each is marked there. The dose questions of #54 are theirs too, and what pull request 3 left open (ROADMAP,
+2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
+   2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
+   shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since pull request
+   3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results missed, limb
+   injuries from 24 months, a history told by the child from 36 months, the wording of the reports. Each is
+   marked there. The dose questions of #54 are theirs too, and what pull request 3 left open (ROADMAP,
    "Decisions owed"): a blood result at an alert limit is stated at the review but not acted on, a buckle
    fracture is as likely at 16 as at 6, a consolidation starts an antibiotic even at a review that finds the
-   child better, and every result is answered in person.
+   child better, every result is answered in person, and a report names the usual GP as requester whoever sent
+   the test (#73).
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be

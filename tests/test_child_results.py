@@ -6,11 +6,11 @@ from __future__ import annotations
 import math
 import random
 import statistics
-from datetime import date
+from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
+from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH, PANELS, WEEK
 from synthetichealthdata.cohort.child_results import (
     OTHER_CELLS,
     blood_count,
@@ -32,6 +32,35 @@ def _tolerance(p: float, n: int = N) -> float:
 def test_years_old_is_a_fraction_for_an_infant() -> None:
     assert years_old(date(2025, 1, 1), date(2025, 7, 2)) == pytest.approx(0.5, abs=0.002)
     assert years_old(date(2015, 3, 1), date(2025, 3, 1)) == pytest.approx(10, abs=0.01)
+
+
+def test_an_age_reaches_a_band_on_its_calendar_day() -> None:
+    """A laboratory counts an age by the calendar: a band that begins at 6 years begins on the
+    sixth birthday, one at 8 months on that day of the month, one at 28 days on the 28th day,
+    and none begins a day early."""
+    for birth, day, band in (
+        (date(2020, 6, 1), date(2026, 6, 1), 6),
+        (date(2025, 2, 1), date(2026, 2, 1), 1),
+        (date(2024, 3, 15), date(2026, 3, 15), 2),
+        (date(2025, 1, 1), date(2025, 9, 1), 8 * MONTH),
+        (date(2025, 3, 1), date(2025, 11, 1), 8 * MONTH),  # 245 days: more than 8/12 of a year
+        (date(2025, 2, 1), date(2026, 3, 1), 13 * MONTH),
+        (date(2025, 3, 1), date(2025, 3, 6), 5 * DAY),
+        (date(2025, 2, 1), date(2025, 3, 1), 28 * DAY),
+        (date(2025, 2, 1), date(2025, 3, 3), 30 * DAY),
+        (date(2025, 3, 1), date(2025, 8, 30), 26 * WEEK),
+    ):
+        assert years_old(birth, day) >= band, (birth, day, band)
+        assert years_old(birth, day - timedelta(days=1)) < band, (birth, day, band)
+
+
+def test_from_eight_months_every_band_begins_on_a_whole_month() -> None:
+    """`years_old` counts days until 8 months and whole months from then: so no interval or
+    alert limit may change at a number of days or weeks from 8 months on."""
+    for analyte in ANALYTES.values():
+        for limit, *_ in (*analyte.by_age, *analyte.critical_by_age):
+            if limit > 26 * WEEK:
+                assert limit * 12 == pytest.approx(round(limit * 12), abs=1e-6), analyte.key
 
 
 @pytest.mark.parametrize("key", ["haemoglobin", "neutrophils", "lymphocytes", "platelets"])

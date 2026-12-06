@@ -1488,16 +1488,16 @@ keep clear of every earlier one's (issue 55).
 
 - **Urine for microscopy and culture** at 0.95 of urinary infections (a judgement on RCH's
   "collect before antibiotics"). A single organism in 0.50, no significant growth in 0.35, mixed
-  growth in 0.15 (a judgement: only 19% of GP-suspected infections under 5 were confirmed,
-  Butler 2015); mixed growth is 0.25 under 3 years, where the specimen is a clean catch
-  (contaminated in 26%, Tosif 2012), and 0.08 from 5 (midstream, 5%, Boon 2021). Of the
-  organisms 0.85 are *Escherichia coli*, 0.08 *Proteus mirabilis* and 0.07 *Klebsiella
-  pneumoniae* (a judgement on 69 to 90% in three Australian children's studies; *Enterococcus*
-  is left out, its treatment not researched). *E. coli* is resistant to amoxicillin in 42%,
-  trimethoprim 22%, amoxicillin with clavulanic acid 12% and cefalexin 8%, the national figures
-  for urinary *E. coli* in 2021 (AURA 2023), in five patterns nested so that one of the two
-  antibiotics written is always left (a judgement). The report is the adult's
-  (`reports.urine_culture`), two or three working days after the visit.
+  growth in 0.15 (a judgement: only 19% of GP-suspected infections under 5 were confirmed, Butler
+  2015); mixed growth is 0.25 under 3 years, where the specimen is a clean catch (contaminated in
+  26%, Tosif 2012), and 0.08 from 5 (midstream, 5%, Boon 2021). Of the organisms 0.85 are
+  *Escherichia coli*, 0.08 *Proteus mirabilis* and 0.07 *Klebsiella pneumoniae* (a judgement on 69
+  to 90% in three Australian children's studies; *Enterococcus* is left out, its treatment not
+  researched). *E. coli* is resistant to amoxicillin in 42%, trimethoprim 22%, amoxicillin with
+  clavulanic acid 12% and cefalexin 8%, the national figures for urinary *E. coli* in 2021 (AURA
+  2023), in five patterns nested so that one of the two antibiotics written is always left (a
+  judgement). The report is the adult's (`reports.urine_culture`), two or three days after the
+  visit, or on the next working day.
 
 - **A chest X-ray** at 0.02 of pneumonias: the maintainer's figure of 2026-12-06 ("perhaps one
   in 50 of uncomplicated pneumonia cases or less": a film is for respiratory distress of unknown
@@ -1574,21 +1574,23 @@ action and all 29 are answered, each at a visit of its own: 15 fractures referre
 answered: `tests/test_acute_tests.py`). In 300 patients (seed 1) 14 tests are sent, and the feed
 holds 14 messages about children among its 1,013.
 
-**Reference intervals and alert limits by age (pull request 3).** A laboratory prints the
-interval of the patient's age, so `cohort/analytes.py` holds each analyte's intervals and alert
-limits as bands by age (`Analyte.by_age` and `critical_by_age`), read by the age in years, days
-or weeks at the collection. The maintainer chose the sources on 2026-12-06: for the full blood
-count (haemoglobin, white cells, neutrophils, lymphocytes, platelets) and urea, SA Pathology's
-adult and paediatric reference intervals (PUB-0816 v5, 30 July 2026), with its haematology alert
-limits under 18; for sodium, potassium (the serum set) and creatinine, the Australasian
-harmonised paediatric intervals (Tate et al., *Clin Biochem Rev* 2014, Table 2; creatinine's
-bands run to 19); for the chemistry alert limits, the RCPA-AACB draft of 28 August 2025
-(potassium under 6 months: below 3.0, or above the upper reference limit). Each value was read
-again from its source before it was written, and each band is tested on its first day and the
-day before (`tests/test_paediatric_intervals.py`). HbA1c has no interval under 18 (SA Pathology
-prints "no result limits"), and CRP is below 5 mg/L at every age. An infant's normal lymphocyte
-count (to 17.0 in the first weeks) is above the adult's alert limit of 10, so there is no
-lymphocyte alert under 18. The other analytes keep the adult's interval at every age: none is
+**Reference intervals and alert limits by age (pull request 3).** A laboratory prints the interval
+of the patient's age, so `cohort/analytes.py` holds each analyte's intervals and alert limits as
+bands by age (`Analyte.by_age` and `critical_by_age`), read by the age at the collection as a
+laboratory counts it (`child_results.years_old`): by the day until 8 months, and in whole calendar
+months from then, so that a band which begins at 6 years begins on the sixth birthday. The
+maintainer chose the sources on 2026-12-06: for the full blood count (haemoglobin, white cells,
+neutrophils, lymphocytes, platelets) and urea, SA Pathology's adult and paediatric reference
+intervals (PUB-0816 v5, 30 July 2026), with its haematology alert limits under 18; for sodium,
+potassium (the serum set) and creatinine, the Australasian harmonised paediatric intervals (Tate
+et al., *Clin Biochem Rev* 2014, Table 2; creatinine's bands run to 19); for the chemistry alert
+limits, the RCPA-AACB draft of 28 August 2025 (potassium under 6 months: below 3.0, or above the
+upper reference limit). Each value was read again from its source before it was written, and each
+band is tested on its first day and the day before (`tests/test_paediatric_intervals.py`), and the
+count of an age from two dates in `tests/test_child_results.py`. HbA1c has no interval under 18
+(SA Pathology prints "no result limits"), and CRP is below 5 mg/L at every age. An infant's normal
+lymphocyte count (to 17.0 in the first weeks) is above the adult's alert limit of 10, so there is
+no lymphocyte alert under 18. The other analytes keep the adult's interval at every age: none is
 measured in a child (issue 72 for the day one is).
 
 A healthy child's value is drawn log-normally from the printed interval, its limits taken as the
@@ -1949,17 +1951,19 @@ creatinine is measured. Not run: its worker, and the record through its pipeline
     has no letter from it);
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood
     glucose, and no blood test for another reason (iron deficiency, coeliac or thyroid
-    screening), so no child's creatinine is measured; only the analytes of a full blood count,
-    sodium, potassium, urea and creatinine have intervals by age, the others keep the adult's
-    (issue 72); the mix of urinary infections and limb injuries is the same for boys and girls;
-    blood is collected the next working morning, never on the day of the visit; a result is
-    answered in person, never by telephone, and a missed result is never found later; no
-    *Enterococcus*, and no nitrofurantoin, trimethoprim alone or amoxicillin with clavulanic
-    acid is written; trimethoprim with sulfamethoxazole is the liquid at every age;
-    consolidation in a child given no antibiotic starts one even where the review finds the
-    illness settling; a CRP below 5 is printed as its number, not as "<5"; no report carries a
-    comment line (the target on an HbA1c); no finding is planted in a child's film; type 2
-    diabetes in very obese children from 10 years is not drawn;
+    screening), so no child's creatinine is measured; only the analytes of a full blood
+    count, sodium, potassium, urea and creatinine have intervals by age, the others keep the
+    adult's (issue 72); the mix of urinary infections and limb injuries is the same for boys
+    and girls; blood is collected the next working morning, never on the day of the visit; a
+    result is answered in person, never by telephone, and a missed result is never found
+    later; no *Enterococcus*, and no nitrofurantoin, trimethoprim alone or amoxicillin with
+    clavulanic acid is written; trimethoprim with sulfamethoxazole is the liquid at every
+    age; consolidation in a child given no antibiotic starts one even where the review finds
+    the illness settling; a CRP below 5 is printed as its number, not as "<5"; no report
+    carries a comment line (the target on an HbA1c); no finding is planted in a child's
+    film; a report names the child's usual GP as its requester, even where another GP of the
+    practice sent the test (issue 73, the maintainer's to decide); type 2 diabetes in very
+    obese children from 10 years is not drawn;
   - **decisions owed** on a child's tests (the maintainer's): a blood result is stated at a
     review but none is acted on, even at an alert limit (a white cell count above 25 is flagged
     HH under 13 months: about 1 in 25 of an infant's counts in a viral illness and 1 in 7 in

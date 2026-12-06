@@ -88,7 +88,8 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   mix of urinary infections and limb injuries for boys and girls; blood collected the next working
   morning; a result answered in person, never by telephone, and a missed result never found later;
   a blood result at an alert limit stated but not acted on; no *Enterococcus*; no planted finding
-  in a child's film; no comment line on a report; no type 2 diabetes in children.
+  in a child's film; no comment line on a report; the usual GP named as requester whoever sent the
+  test (issue 73); no type 2 diabetes in children.
 - **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
   referrals that bring them.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.

@@ -105,12 +105,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack,
       an adolescent's cefalexin, a review not settling on treatment).
 - [ ] **(decision)** A child's tests (pull request 3), judgements in `data/acute.toml` and `[hba1c]` of
-      `data/child_conditions.toml`, each marked there: the share of each presentation tested, the findings
-      and their shares by age, the 0.07 of results missed, limb injuries from 24 months, a history told by
-      the child from 36 months, the 0.2 of HbA1c reported to the GP and its levels, the wording of reports
-      and notes. And what the build left open: a blood result at an alert limit is stated at the review
-      and not acted on; a buckle fracture is as likely at 16 as at 6; a consolidation starts an antibiotic
-      even at a review that finds the child better; every result is answered in person.
+      `data/child_conditions.toml`, each marked there: the share of each presentation tested, the findings and
+      their shares by age, the 0.07 of results missed, limb injuries from 24 months, a history told by the child
+      from 36 months, the 0.2 of HbA1c reported to the GP and its levels, the wording of reports and notes. And
+      what the build left open: a blood result at an alert limit is stated at the review and not acted on; a
+      buckle fracture is as likely at 16 as at 6; a consolidation starts an antibiotic even at a review that
+      finds the child better; every result is answered in person; a report names the usual GP as requester even
+      where another GP of the practice sent the test (#73).
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:

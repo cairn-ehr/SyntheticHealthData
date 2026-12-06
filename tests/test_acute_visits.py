@@ -3,14 +3,26 @@ the record holds, reviews pick up their illness, and some planned reviews are le
 
 from __future__ import annotations
 
+import random
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.acute_visits import COURSE_DONE, RESISTANT, _weight_based
+from synthetichealthdata.cohort import child_reports, childdata
+from synthetichealthdata.cohort.acute import Illness
+from synthetichealthdata.cohort.acute_tests import Sent
+from synthetichealthdata.cohort.acute_visits import (
+    COURSE_DONE,
+    RESISTANT,
+    _weight_based,
+    acute_visits,
+)
+from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
@@ -167,3 +179,60 @@ def test_narration_refuses_a_note_that_drops_its_medicine(children) -> None:  # 
 def test_the_same_seed_gives_the_same_illnesses() -> None:
     spec = CohortSpec(seed=3, patients=40, child_share=1.0, as_of=date(2025, 6, 1))
     assert draw_cohort(spec) == draw_cohort(spec)
+
+
+def _pneumonia_with_a_late_film(settling: bool) -> PatientRecord:
+    """A child of 5 seen on a Tuesday with pneumonia and sent home without an antibiotic,
+    reviewed on the Wednesday, whose chest X-ray, reported on the Thursday, shows a
+    consolidation: the record after the visits are written."""
+    zone = ZoneInfo("Australia/Sydney")
+    record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)
+    record = replace(
+        record, encounters=(), medications=(), documents=(), episodes=(), observations=()
+    )
+    growth_cfg = childdata.parameters()["growth"]
+    day = record.person.birth_date + timedelta(days=5 * 365)
+    while day.weekday() != 1:
+        day += timedelta(days=1)
+    ill = Illness(
+        day=day,
+        presentation="pneumonia",
+        days_ill=2,
+        febrile=True,
+        treatment=None,
+        review=day + timedelta(days=1),
+        reviewed=True,
+        settling=settling,
+    )
+    test = CFG["tests"]["chest_xray"]
+    finding = next(f for f in test["findings"] if f.get("action") == "treat")
+    film = child_reports.chest_xray(
+        record, random.Random(2), zone, day + timedelta(days=2), 1, test, finding
+    )
+    return acute_visits(
+        random.Random(3),
+        record,
+        [ill],
+        draw_growth(random.Random(1), growth_cfg),
+        (record.gp,),
+        zone,
+        day + timedelta(days=60),
+        CFG,
+        growth_cfg,
+        1.0,
+        0.0,
+        [(Sent("chest_xray", finding, film.written, film, True),)],
+    )
+
+
+def test_a_film_reported_after_the_review_starts_no_second_antibiotic() -> None:
+    """A consolidation calls for an antibiotic in a child who has none. Where the review found
+    the child no better and started one before the film was reported, the film asks for no
+    more: one course, and no visit for the result. Where the review found the child settling,
+    the visit for the result starts the only course."""
+    for settling, wrote in ((False, "R"), (True, "C")):
+        record = _pneumonia_with_a_late_film(settling)
+        notes = {d.id.rsplit("-", 1)[1]: d for d in record.documents if d.kind == "progress_note"}
+        assert len(record.medications) == 1, settling
+        assert set(notes) == {"1", "1R"} | {f"1{wrote}"}, settling
+        assert notes[f"1{wrote}"].facts["medications"] == [record.medications[0].line]
