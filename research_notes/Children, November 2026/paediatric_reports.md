@@ -325,6 +325,13 @@ The bases are the rows above; the numbers are not a source.
 For a child under 2, a lymphocyte-predominant differential is normal (section 1.3), so a "viral" count of 9.5 with
 neutrophils 3 is unremarkable; compare each draw with the age band before flagging it.
 
+## 7. Results that need action and are not followed up (added 2026-12-06, while designing)
+
+| Finding | Where and when | Source (authors, title, journal, DOI or URL) | How read | Suggested use | Confidence |
+|---|---|---|---|---|---|
+| "The rate of apparent failures to inform or to document informing the patient was 7.1% (135 failures divided by 1889 abnormal results), with a range of 0% to 26.2%" across practices | USA, 19 community and 4 academic primary care practices, 5434 patients aged 50 to 69 | Casalino LP, Dunham D, Chin MH, Bielang R, Kistner EO, Karrison TG, Ong MK, Sarkar U, McLaughlin MA, Meltzer DO. "Frequency of failure to inform patients of clinically significant outpatient test results". Arch Intern Med 2009;169(12):1123-9. doi:10.1001/archinternmed.2009.130. PMID 19546413 | abstract (PubMed) | The share of a child's results needing action that nobody answers: 0.07, a knob. The maintainer (2026-12-06): a GP should answer every one; some are missed regardless; the share is unknown to them | Low for children in Australia: adults, United States, 2009 |
+| The share of chest X-rays among a GP's uncomplicated pneumonia in children | - | No study found (section 5) | **Not found**. The maintainer's figure, 2026-12-06, from their own experience: "perhaps one in 50 ... or less"; a film is for respiratory distress of unknown cause or an illness not responding to treatment | 0.02 | The maintainer's judgement |
+
 ## Not found
 
 - The RCPA Manual's Table 6 page (HTTP 403); its content was confirmed only through Tate 2014.

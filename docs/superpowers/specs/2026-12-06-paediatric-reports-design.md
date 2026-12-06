@@ -1,6 +1,6 @@
 # Children, pull request 3: paediatric reports
 
-Status: draft for the maintainer's approval, 2026-12-06.
+Status: approved by the maintainer 2026-12-06, with the three rulings recorded under "Decided".
 
 ## Intent
 
@@ -74,6 +74,22 @@ How a child's numeric value is drawn:
 paediatric intervals (Tate et al. 2014; the research, 1.2). Chemistry alert limits stay with the
 RCPA-AACB draft position statement the adults use.
 
+**Chest X-ray in pneumonia.** "We generally avoid radiation exposure in children for pneumonia":
+a film is for acute respiratory distress of unknown cause, an illness not responding to
+treatment, and similar special cases; "perhaps one in 50 of uncomplicated pneumonia cases or
+less (rough ballpark from own experience)". So 0.02 of a GP's pneumonia visits order one.
+
+**Results needing action.** "A GP should answer all results needing action - no exception.
+Reality however is that some get missed regardless. Percentage unknown to me." So every such
+result is meant to be answered, and the share missed is a knob: 0.07, the failures to inform a
+patient of an abnormal result among 1,889 such results in 23 United States primary care
+practices (Casalino et al., Arch Intern Med 2009;169:1123-9, doi:10.1001/archinternmed.2009.130,
+read as an abstract; adults aged 50 to 69, not children, not Australia).
+
+**A child's HbA1c is rare**, and stays so. The exception the maintainer sees, type 2 diabetes
+in morbidly obese children from about 10, more of them Aboriginal, is a special case and is not
+drawn here (ROADMAP, as a candidate).
+
 ## Design
 
 **Intervals by age** (`analytes.py`). An interval's age becomes a number of years that may be a
@@ -104,7 +120,7 @@ a stream of its own, what was sent for each illness and what it found. Shares: u
 of urinary infections (judgement on RCH's "collect before antibiotics"); wrist X-ray 0.57 and
 ankle X-ray 0.40 (BEACH, Henschke et al. 2014); full blood count with CRP 0.10 of pneumonia (BEACH,
 Biezen et al. 2015: pathology for 9.9 of 100) and 0.03 of viral illness (judgement); chest X-ray
-for a share of pneumonia that is **the maintainer's to give** (no figure was found).
+0.02 of pneumonia (the maintainer's figure, under "Decided").
 What they find, each a judgement built on the research and marked so:
 
 - Urine culture (the research, section 4): a single organism 0.50, no significant growth 0.35,
@@ -136,10 +152,9 @@ answered most of the time, whether or not a review was planned:
   infection left untreated grows one; when a film shows a fracture; or when it shows consolidation
   in a child given no antibiotic.
 - Such a report brings a **result contact** on the next working day the child has no other visit,
-  for 0.9 of them (a judgement, the maintainer's to confirm): a short note that states the finding
-  and acts. The antibiotic is stopped and one the organism is susceptible to written; a buckle
+  for 0.93 of them (under "Decided"): a short note that states the finding and acts. The antibiotic is stopped and one the organism is susceptible to written; a buckle
   fracture is splinted; another fracture is referred to the fracture clinic (words only, until
-  pull request 4). The other 0.1 are left unanswered in the record: the open item a reader, or
+  pull request 4). The other 0.07 are left unanswered in the record: the open item a reader, or
   ReportTriage, must find. The contact and its share are drawn with the tests, so no illness or
   planned review moves; these few visits come on top of the calibrated visit rate.
 - A report that calls for nothing brings no contact. A planned review on or after the day it was
@@ -173,7 +188,7 @@ from the sample's size); the white cell count agrees with its differential; test
 finding shares within tolerance; a child's result never carries an adult's interval; the review
 states exactly the report's finding and changes the antibiotic only when the organism resists it;
 a review before the report does not state it; a report that calls for action brings a contact
-within tolerance of 0.9 and a normal one none; HbA1c only for a child with type 1 diabetes, from
+within tolerance of 0.93 and a normal one none; HbA1c only for a child with type 1 diabetes, from
 diagnosis, with no interval; no urinary infection or pneumonia under 3 months; a patient of 19 or
 over at the start of their history is unchanged for a seed.
 
