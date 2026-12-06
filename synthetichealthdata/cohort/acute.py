@@ -77,10 +77,15 @@ def _season(day: date) -> str | None:
     )
 
 
-def histories(p: dict[str, Any], months: float) -> list[str]:
+def histories(p: dict[str, Any], months: float, tells_from: float) -> list[str]:
     """The histories a presentation's note may give a child of `months`: none that states a
-    fever under 3 months, as a GP sends a febrile infant to hospital ([visits] in acute.toml)."""
-    return [h for h in p["history"] if months >= 3 or "fever" not in h]
+    fever under 3 months, as a GP sends a febrile infant to hospital ([visits] in acute.toml).
+    `tells_from` is the age in months from which a child can say what hurts: a younger child's
+    come from `history_young`, what the parent has seen, where the presentation has one."""
+    young = months < tells_from and "history_young" in p
+    return [
+        h for h in p["history_young" if young else "history"] if months >= 3 or "fever" not in h
+    ]
 
 
 def _illness(
@@ -100,7 +105,7 @@ def _illness(
     for name, p in cfg["presentations"].items():
         low, high = p.get("months", [0, 216])
         weight = float(p["weights"].get(band, 0.0))
-        if low <= months < high and weight > 0 and histories(p, months):
+        if low <= months < high and weight > 0 and histories(p, months, v["tells_from_months"]):
             options[name] = weight * (v["season"][season] if season and p.get("respiratory") else 1)
     key = key or weighted(rng, options)
     p = cfg["presentations"][key]

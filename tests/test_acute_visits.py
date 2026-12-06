@@ -10,13 +10,16 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.acute_visits import COURSE_DONE, _weight_based
+from synthetichealthdata.cohort.acute_visits import COURSE_DONE, RESISTANT, _weight_based
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.acute()
+VISITS = ("acute illness", "review", "results review")
+"""The reasons of the GP's visits for an acute illness: the first, its review, and a visit that
+answers a result."""
 LONG_TERM = {m["drug_class"] for m in childdata.conditions()["medicines"].values()}
 """The classes of a child's long-term medicines (child_conditions.toml): not acute courses."""
 
@@ -36,7 +39,7 @@ def test_children_have_acute_visits_with_notes(children) -> None:  # type: ignor
     for r in children:
         notes_by_id = {d.id: d for d in r.documents}
         for e in r.encounters:
-            if e.reason in ("acute illness", "review"):
+            if e.reason in VISITS:
                 note = notes_by_id[e.document_id]
                 assert note.written == e.when and note.author == e.clinician
                 assert e.clinician.role == "doctor" and e.clinician.practice == r.gp.practice
@@ -56,7 +59,11 @@ def test_every_course_is_in_one_note_and_every_note_course_in_the_record(childre
             if m.stopped is None:  # still running at the as-of date
                 assert m.reason_stopped is None and m.started > SPEC.as_of - timedelta(days=10)
                 continue
-            assert m.reason_stopped == COURSE_DONE and m.stopped <= SPEC.as_of
+            assert m.stopped <= SPEC.as_of
+            if m.reason_stopped == RESISTANT:  # changed after a urine culture, before its end
+                assert (m.stopped - m.started).days < 5
+                continue
+            assert m.reason_stopped == COURSE_DONE
             assert (m.stopped - m.started).days in (1, 2, 3, 5, 10)  # 3: an asthma flare
     assert courses > 200
 
@@ -84,7 +91,8 @@ def test_a_dose_by_weight_is_written_with_the_weight_in_the_note(children) -> No
 def test_a_note_says_no_fever_it_did_not_measure(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         for d in _acute(r):
-            examination = next(x for x in d.text.split("\n") if x.startswith("Examination:"))
+            # A visit for a result examines nothing unless it writes a dose.
+            examination = next((x for x in d.text.split("\n") if x[:12] == "Examination:"), "")
             if "febrile" in examination:
                 assert d.facts["temperature_c"] >= 38.0, d.text
 
@@ -126,14 +134,14 @@ def test_a_review_picks_up_its_illness_on_the_day_asked(children) -> None:  # ty
 def test_no_acute_visit_falls_on_an_immunisation_day(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         nurse = {e.when.date() for e in r.encounters if e.reason == "immunisation"}
-        gp = {e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")}
+        gp = {e.when.date() for e in r.encounters if e.reason in VISITS}
         assert not nurse & gp
 
 
 def test_no_two_gp_visits_of_a_child_fall_on_one_day(children) -> None:  # type: ignore[no-untyped-def]
     """Issue 55: a practice sees a child once a day and writes one note."""
     for r in children:
-        days = [e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")]
+        days = [e.when.date() for e in r.encounters if e.reason in VISITS]
         assert len(days) == len(set(days)), r.person.id
 
 

@@ -327,11 +327,14 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert all(not r.registrations for r in records if r.person.age_on(spec.as_of) < 18)
     manifest = write_cohort(records, spec, tmp_path, letters_hl7=True, hl7_profile="strict")
     assert manifest["children"]["total"] > 0
-    # No message is about a child: none has a result or a letter yet.
-    messages = (tmp_path / "feed.hl7").read_text() + (tmp_path / "letters.hl7").read_text()
+    # A child's reports are in the feed, under the practice's own number for the child (a child
+    # is registered nowhere else). No letter is about a child yet.
+    feed, letters = ((tmp_path / f).read_text() for f in ("feed.hl7", "letters.hl7"))
     adults = [r.person.id for r in records if r.person.age_on(spec.as_of) >= 18]
-    assert any(i in messages for i in adults)
-    assert not any(r.person.id in messages for r in records if r.person.age_on(spec.as_of) < 18)
+    children = [r.person.id for r in records if r.person.age_on(spec.as_of) < 18]
+    assert any(i in feed for i in adults) and any(i in letters for i in adults)
+    assert any(i in feed for i in children)
+    assert not any(i in letters for i in children)
 
 
 def test_identity_noise_gives_no_child_another_parent() -> None:

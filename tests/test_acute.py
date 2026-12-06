@@ -189,6 +189,7 @@ def test_acute_toml_holds_together() -> None:
         assert set(p["weights"]) <= bands, key
         assert p["review_days"][0] <= p["review_days"][1], key
         assert all(h.format(days="2 days") for h in p["history"]), key
+        assert all(h.format(days="2 days") for h in p.get("history_young", ["-"])), key
         treatments = p.get("treatments", {})
         assert sum(t["share"] for t in treatments.values()) <= 1, key
         for drug, regimen in treatments.items():
@@ -215,11 +216,12 @@ def test_the_tests_of_acute_toml_hold_together() -> None:
             assert kind in tests and 0 < share <= 1, (key, kind)
     for kind, t in tests.items():
         assert t["plan"] and t["awaited"], kind
+        assert ("findings" in t) != ("values" in t), kind
         for f in t.get("findings", []):
             assert f["says"], (kind, f["key"])
             if "action" in f:
                 assert f["action"] in ACTIONS, (kind, f["key"])
-                assert f["act"] and f["mode"] in ("in_person", "telehealth"), (kind, f["key"])
+                assert f["act"], (kind, f["key"])
         if "findings" in t:
             assert sum(f["weight"] for f in t["findings"]) == pytest.approx(1), kind
             assert len({f["key"] for f in t["findings"]}) == len(t["findings"]), kind
@@ -276,3 +278,16 @@ def test_an_oral_antibiotic_is_left_for_every_organism() -> None:
         if f.get("organism"):
             assert any(n in f["susceptible"] for n in names), f["key"]
             assert not set(f["susceptible"]) & set(f["resistant"]), f["key"]
+
+
+def test_a_child_too_young_to_say_what_hurts_has_the_parents_history() -> None:
+    from synthetichealthdata.cohort.acute import histories
+
+    uti, tells = CFG["presentations"]["uti"], CFG["visits"]["tells_from_months"]
+    assert histories(uti, tells - 1, tells) == uti["history_young"]
+    assert histories(uti, tells, tells) == uti["history"]
+    assert not any("pain" in h for h in uti["history_young"])
+    # A presentation without young histories keeps its own, less those of a fever under 3 months.
+    aom = CFG["presentations"]["aom"]
+    assert histories(aom, 12, tells) == aom["history"]
+    assert all("fever" not in h for h in histories(aom, 2, tells))

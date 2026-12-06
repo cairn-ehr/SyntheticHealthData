@@ -12,6 +12,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
+from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
 from synthetichealthdata.cohort.condition_visits import condition_visits
@@ -170,7 +171,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     growth, their immunisations since birth (influenza offered every season to a child
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
-    acute illnesses, asthma flares among them."""
+    acute illnesses, asthma flares among them, with the tests those visits send and their
+    reports."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -256,10 +258,15 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         busy,
         acute,
     )
+    ill = sorted([*flares, *illnesses], key=lambda i: i.day)
+    # The tests have a stream of their own: sending one moves no other draw of the child.
+    sent = tests_for(
+        stream(spec.seed, "child", index, "tests"), record, ill, zone, spec.as_of, acute
+    )
     return acute_visits(
         stream(spec.seed, "child", index, "acute"),
         record,
-        sorted([*flares, *illnesses], key=lambda i: i.day),
+        ill,
         growth,
         practice.gps,
         zone,
@@ -268,4 +275,5 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         cfg["growth"],
         parameters()["encounters"]["usual_gp"],
         parameters()["coding"]["uncoded_medicines"],
+        sent,
     )
