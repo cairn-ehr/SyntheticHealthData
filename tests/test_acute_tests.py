@@ -189,7 +189,7 @@ def test_what_a_report_calls_for(child: PatientRecord) -> None:
 # checked above.
 
 
-def tested_children(spec: CohortSpec = SPEC) -> list[PatientRecord]:
+def children_tested(spec: CohortSpec = SPEC) -> list[PatientRecord]:
     """The cohort of `spec` with every test sent and the illnesses that send one made eight
     times as common: other test modules draw it too."""
     cfg = copy.deepcopy(CFG)
@@ -204,7 +204,7 @@ def tested_children(spec: CohortSpec = SPEC) -> list[PatientRecord]:
 
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
-    return tested_children()
+    return children_tested()
 
 
 def _notes(r: PatientRecord) -> dict[str, Document]:

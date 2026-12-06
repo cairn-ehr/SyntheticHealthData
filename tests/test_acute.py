@@ -13,6 +13,7 @@ from synthetichealthdata.cohort.acute import (
     band_of,
     draw_illnesses,
     first_visits_per_year,
+    not_settling,
     prescription,
 )
 from synthetichealthdata.cohort.acute_tests import weight_at
@@ -188,6 +189,32 @@ def test_tablets_from_50_kg_at_any_age_and_the_combinations_tablet() -> None:
     # Under 40 kg the dose is less than a tablet, which is not cut: the liquid, at any age.
     assert prescription(drug, uti, 39.9, 13, False, CFG)[3] == "3103H"
     assert prescription(drug, uti, 40.0, 11, False, CFG)[3] == "3103H"
+
+
+def test_a_review_not_settling_goes_by_its_timing_and_an_infant_to_hospital() -> None:
+    """The maintainer, 2026-12-06: within 2 days the current approach continues and the child
+    is reviewed again; later the diagnosis is reviewed; an infant under 12 months whose
+    pneumonia is not settling on the antibiotic is sent to hospital."""
+    words, pneumonia = CFG["unsettled"], CFG["presentations"]["pneumonia"]
+    urti = CFG["presentations"]["urti"]
+    assert not_settling(pneumonia, "amoxicillin", 2, 11, CFG) == (
+        words["hospital"].format(care="amoxicillin"),
+        "hospital",
+    )
+    # From 12 months, and an infant on no antibiotic, by the timing like any other illness.
+    early = words["early"].format(care="amoxicillin")
+    assert not_settling(pneumonia, "amoxicillin", 2, 12, CFG) == (early, "early")
+    assert not_settling(pneumonia, None, 1, 5, CFG)[1] == "early"
+    assert not_settling(urti, None, 2, 30, CFG) == (
+        words["early"].format(care="supportive care"),
+        "early",
+    )
+    assert not_settling(urti, None, 3, 30, CFG) == (
+        words["late"].format(care="supportive care", days=3),
+        "late",
+    )
+    assert "emergency department" in words["hospital"] and "eview again" in words["early"]
+    assert "iagnosis reviewed" in words["late"]
 
 
 def test_ondansetron_at_the_edges_of_its_weights() -> None:

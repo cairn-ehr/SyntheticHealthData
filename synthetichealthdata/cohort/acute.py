@@ -193,6 +193,22 @@ def draw_illnesses(
     return sorted(out, key=lambda i: i.day)
 
 
+def not_settling(
+    p: dict[str, Any], care: str | None, days: int, months: float, cfg: dict[str, Any]
+) -> tuple[str, str]:
+    """The plan line of a review that finds the illness not settling and starts nothing new,
+    and which of [unsettled] in acute.toml it is. `p` is the presentation, `care` the medicine
+    the child is on (None: supportive care), `days` the days since the first visit, `months`
+    the child's age. A child on a medicine and younger than the presentation's
+    `hospital_under_months` is sent to hospital; otherwise the line goes by the timing."""
+    words = cfg["unsettled"]
+    if care and months < p.get("hospital_under_months", 0):
+        key = "hospital"
+    else:
+        key = "early" if days <= words["early_days"] else "late"
+    return words[key].format(care=care or "supportive care", days=days), key
+
+
 def _count(n: int, unit: str) -> str:
     return f"{n} {unit}" + ("" if n == 1 else "s")
 

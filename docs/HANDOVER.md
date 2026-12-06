@@ -105,7 +105,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 654 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 653 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -131,13 +131,14 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since pull request
    3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results missed, the
-   wording of the reports. Each is marked there. The dose questions of #54 are theirs too. **On a child's tests
-   the maintainer answered seven questions on 2026-12-06** (guide, chapter 10), all built; for the shares and
-   the wording they asked for examples, which `out/review/child_tests_examples.md` held that day (`out/` is not
-   committed: they are the notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and
-   `-PATH-n` of any cohort's `documents/`); their verdict is owed. Still owed from that work (ROADMAP,
-   "Decisions owed"): the weights by age of a wrist film's fracture, and the 0.07 applied to results told by
-   telephone.
+   wording of the reports. Each is marked there. The dose questions of #54 are theirs too (its third, a review
+   not settling, was answered on 2026-12-06 and built as wording: which second medicine an illness is changed to
+   after 2 days is still to research). **On a child's tests the maintainer answered seven questions on
+   2026-12-06** (guide, chapter 10), all built; for the shares and the wording they asked for examples, which
+   `out/review/child_tests_examples.md` held that day (`out/` is not committed: they are the notes `-ACU-n`,
+   `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`);
+   their verdict is owed. Still owed from that work (ROADMAP, "Decisions owed"): the weights by age of a wrist
+   film's fracture, and the 0.07 applied to results told by telephone.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be

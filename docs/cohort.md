@@ -1477,8 +1477,18 @@ in 0.75 of notes, and asks for a review in a share set by presentation (otitis m
 comes back for 0.8 of reviews: the review is a second visit (reason `review`) with the same GP and
 a note of its own, naming the first in its facts (`review_of`), finding the illness settling or
 not (0.2 not, a judgement); one not settling and not yet treated is given the presentation's first
-medicine, the note giving the weight its dose is calculated from. A review not attended, or due
-after `--as-of`, is left open: the first note's `review_due` with no review note.
+medicine, the note giving the weight its dose is calculated from. A review that finds the illness
+not settling and starts nothing new goes by its timing (the maintainer, 2026-12-06: "Not settling
+within 2 days - continue current approach and review in 1-2 days unless worsening (then stat
+review or ED). If > 2 days and not improving, review diagnosis and consider changing management
+(eg different antibiotic)"): up to 2 days after the first visit the medicine or supportive care
+continues and the child is to be reviewed again in 1 to 2 days; later the note says the diagnosis
+was reviewed, and what continues. An infant under 12 months whose pneumonia is not settling on its
+antibiotic is referred to the emergency department (`hospital_under_months`, the maintainer the
+same day; RCH: consult the paediatric team when "outpatient therapy fails"). The wording is in
+`[unsettled]`, and the review's facts say which line it wrote (`not_settling`: `early`, `late` or
+`hospital`). A review not attended, or due after `--as-of`, is left open: the first note's
+`review_due` with no review note.
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
@@ -2031,12 +2041,13 @@ child's own: that path is held by the generator's own tests (`tests/test_child_r
     answer them, which is for clinical review like every table;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
-  - as built for acute illness: no otitis externa (its drops were not researched); no
-    delayed script; no Aboriginal and Torres Strait Islander otitis media regimen
-    (amoxicillin 50 mg/kg a day for 7 days, Leach 2021); no ondansetron under 15 kg; the
-    season moves the mix of presentations, not their rate; a review is always with the GP of
-    the first visit, and one not settling is not reviewed again; no prescription is checked
-    against an allergy, as a child has no drug allergy yet.
+  - as built for acute illness: no otitis externa (its drops were not researched); no delayed
+    script; no Aboriginal and Torres Strait Islander otitis media regimen (amoxicillin 50 mg/kg a
+    day for 7 days, Leach 2021); no ondansetron under 15 kg; the season moves the mix of
+    presentations, not their rate; a review is always with the GP of the first visit; the second
+    review a note asks for is never drawn, no review changes a medicine that is not working (the
+    second choices are not researched: issue 54), and an infant sent to hospital has no letter
+    from it; no prescription is checked against an allergy, as a child has no drug allergy yet.
 
   And as built, by decision:
   - no child dies, and no child is linked to a parent who died during the history:

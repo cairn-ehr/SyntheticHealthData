@@ -199,7 +199,11 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   antibiotic is given as capsules or tablets. The course carries its PBS item.
 - **Safety net and review.** A safety net in 0.75 of notes; a review asked for in a share set by
   presentation; the child comes back for 0.8 of reviews; 0.2 are not settling (judgements). A
-  review not attended, or due after the cohort's date, is left open.
+  review not settling that starts nothing new goes by its timing (the maintainer, 2026-12-06):
+  within 2 days the current approach continues, with a further review in 1 to 2 days; later the
+  diagnosis is reviewed. An infant under 12 months whose pneumonia is not settling on its
+  antibiotic is sent to the emergency department. A review not attended, or due after the cohort's
+  date, is left open.
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
 

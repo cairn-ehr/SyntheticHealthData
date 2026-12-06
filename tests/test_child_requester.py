@@ -15,14 +15,14 @@ from synthetichealthdata.cohort.hl7 import encode_episode, encode_imaging
 from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
-from tests.test_acute_tests import _sent, tested_children
+from tests.test_acute_tests import _sent, children_tested
 
 
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
     """With adults: a practice has as many GPs as its adult patients need, so a cohort of
     children alone has one GP to a practice and no child ever sees another."""
-    return tested_children(CohortSpec(seed=13, patients=1500))
+    return children_tested(CohortSpec(seed=13, patients=1500))
 
 
 def _requester(report: Document | Episode) -> Clinician | None:

@@ -97,6 +97,8 @@ maintainer again.
 | **The wording of the telephone note is realistic.** | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **A negative culture does not stop the antibiotic**: "if the patient was symptomatic suggestive of UTI at the time of prescribing, we would not routinely stop the antibiotic based on a negative culture". As built. | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **Tablets are preferred to a liquid from 50 kg**: "as a rule, at least from a body weight of 50 kg onwards". A liquid for a 12-year-old who will not swallow tablets "can happen", as "a rarer exception". Built: capsules or tablets from 12 years or from 50 kg, and a tablet of trimethoprim with sulfamethoxazole. | [Ch. 7](07-children.md#acute-illnesses) |
+| **A review that finds an illness not settling goes by its timing** (issue 54): "Not settling within 2 days - continue current approach and review in 1-2 days unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and consider changing management (eg different antibiotic)". Built as the note's wording; a second review is not drawn and no antibiotic is changed yet. | [Ch. 7](07-children.md#acute-illnesses) |
+| **An infant under 12 months whose pneumonia is not settling on its antibiotic is sent to hospital**; an older child continues it. | [Ch. 7](07-children.md#acute-illnesses) |
 
 ## Standing rules of the project
 
@@ -120,7 +122,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
-| **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare; and the dose questions of issue 54 (ondansetron's pack, an adolescent's cefalexin, a review not settling on treatment). |
+| **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare; and the dose questions of issue 54 (ondansetron's pack, an adolescent's cefalexin; for a review not settling after 2 days, which second medicine each illness is changed to). |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, doses (dexamfetamine 5 mg twice a day at any age), review rates, note wording; no boy diagnosed after 12 (the fit's output). |

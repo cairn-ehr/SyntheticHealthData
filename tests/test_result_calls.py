@@ -20,7 +20,7 @@ from tests.test_acute_tests import (
     _notes,
     _sent,
     _words,
-    tested_children,
+    children_tested,
 )
 
 TOLD = CFG["results"]["told"]
@@ -28,7 +28,7 @@ TOLD = CFG["results"]["told"]
 
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
-    return tested_children()
+    return children_tested()
 
 
 def _calls(r: PatientRecord) -> dict[str, Document]:
@@ -88,3 +88,39 @@ def test_a_call_is_by_telehealth_states_its_results_and_changes_nothing(
                 assert note.author == first.author
                 assert _words(kind, report) in note.text
     assert calls > 300 and several > 5
+
+
+def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # type: ignore[no-untyped-def]
+    """The maintainer, 2026-12-06: within 2 days the current approach continues and the child is
+    reviewed again; later the diagnosis is reviewed; and an infant under 12 months whose
+    pneumonia is not settling on its antibiotic is sent to hospital."""
+    words, seen = CFG["unsettled"], {"early": 0, "late": 0, "hospital": 0}
+    for r in children:
+        notes = _notes(r)
+        for d in notes.values():
+            if not d.id.endswith("R"):
+                continue
+            key = d.facts["not_settling"]
+            starts_something = d.facts["medications"] or d.facts["action"]
+            assert (key is not None) == (not d.facts["settling"] and not starts_something), d.id
+            if key is None:
+                continue
+            seen[key] += 1
+            first = notes[d.facts["review_of"]]
+            days = (d.written.date() - first.written.date()).days
+            months = (d.written.date() - r.person.birth_date).days / 30.4375
+            on = [m.drug for m in r.medications if m.started == first.written.date()]
+            if key == "hospital":
+                assert d.facts["presentation"] == "pneumonia" and months < 12 and on, d.id
+                assert (
+                    f" - Not settling on {on[0]}: referred to the emergency department." in d.text
+                )
+            else:
+                assert key == ("early" if days <= words["early_days"] else "late"), d.id
+                infant = d.facts["presentation"] == "pneumonia" and months < 12
+                assert not (infant and first.facts["medications"]), d.id
+            # A child still on a course is not said to have supportive care only.
+            running = [m.drug for m in r.medications if m.started == first.written.date()
+                       and (m.stopped is None or m.stopped > d.written.date())]  # fmt: skip
+            assert ("supportive care" in d.text) == (not running), d.id
+    assert min(seen.values()) > 0, seen

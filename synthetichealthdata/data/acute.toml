@@ -435,6 +435,9 @@ days = 5
 # cause or an illness not responding to treatment), in line with RCH ("not recommended
 # routinely"). Blood for 0.10: pathology was ordered for 9.9 of 100 pneumonia problems under
 # 5 (Biezen et al. 2015, Box 3).
+# `hospital_under_months`: an infant whose pneumonia is not settling on the antibiotic at the
+# review is sent to hospital; an older child continues it (the maintainer, 2026-12-06: under 12
+# months). RCH: consult the local paediatric team when "outpatient therapy fails".
 [presentations.pneumonia]
 label = "Pneumonia"
 weights = { "0-4" = 0.6, "5-9" = 0.4, "10-14" = 0.3, "15-17" = 0.3 }
@@ -443,6 +446,7 @@ respiratory = true
 febrile = 0.9
 review = 0.7
 review_days = [1, 2]
+hospital_under_months = 12
 tests = { chest_xray = 0.02, fbc_crp = 0.10 }
 history = [
   "{days} of fever and cough, breathing faster than usual.",
@@ -508,6 +512,20 @@ plan = ["Rest and a sling for comfort; paracetamol or ibuprofen for pain."]
 advice = "Return if the pain is not easing in a week, or if the fingers become numb or pale."
 settled = "Using the hand normally, no tenderness."
 unsettled = "Still sore on lifting. No swelling or deformity."
+
+# A review that finds the illness not settling and starts nothing new. The maintainer,
+# 2026-12-06: "Not settling within 2 days - continue current approach and review in 1-2 days
+# unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and
+# consider changing management (eg different antibiotic)". `{care}` is the medicine of the
+# illness the child is still on, or "supportive care"; `{days}` the days since the first visit.
+# The wording is a judgement. Two limits: the second review is asked for and not drawn, and no
+# review changes an antibiotic, as the second choices are not researched (issue 54). `hospital`
+# is for a child on a medicine and younger than the presentation's `hospital_under_months`.
+[unsettled]
+early_days = 2
+early = "Not settling yet: {care} continues. Review again in 1 to 2 days; sooner, or to the emergency department, if worse."
+late = "Not improving after {days} days: diagnosis reviewed; {care} continues."
+hospital = "Not settling on {care}: referred to the emergency department."
 
 # Results that need action. A GP should answer every one, without exception; some are missed
 # regardless, and the share is not known (the maintainer, 2026-12-06). `missed` is a knob:

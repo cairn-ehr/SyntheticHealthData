@@ -27,6 +27,7 @@ from synthetichealthdata.cohort.acute import (
     _count,
     _years,
     histories,
+    not_settling,
     prescription,
 )
 from synthetichealthdata.cohort.acute_tests import (
@@ -377,9 +378,22 @@ def acute_visits(
             if later:
                 medications.append(later)
                 plan.append(f"Not settling: {later.line}.")
+        unsettled = None  # which line of [unsettled] the review writes, if it starts nothing
         if later is None and not ill.settling:
-            plan.append("Not settling: supportive care continues.")
-            plan.append(p["advice"])
+            day = back.date()
+            # What the child is still on for this illness: the first course, or a later one.
+            on = [
+                m.drug
+                for m in medications
+                if ill.day <= m.started <= day and (m.stopped is None or m.stopped > day)
+                if m.drug in p.get("treatments", {})
+            ]
+            months = (day - person.birth_date).days / MONTH_DAYS
+            care = " and ".join(on) or None
+            line, unsettled = not_settling(p, care, (day - ill.day).days, months, cfg)
+            plan.append(line)
+            if unsettled != "hospital":
+                plan.append(p["advice"])
         if later and _weight_based(later.drug, cfg):  # the dose is the weight's: the note gives it
             again["weight"] = kg
         examination = f"Temperature {reading:.1f} C. " if taken else ""
@@ -407,6 +421,7 @@ def acute_visits(
                 "results": stated,
                 "awaited": awaited,
                 "action": at_review[1] if at_review else None,
+                "not_settling": unsettled,
             },
         )
         seen(back, clinician, "review", doc, again)
