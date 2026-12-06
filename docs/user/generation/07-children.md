@@ -195,7 +195,8 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   practice guidelines and Therapeutic Guidelines as quoted: for example otitis media 0.75
   amoxicillin 30 mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8
   prednisolone 1 mg/kg once. A liquid dose is rounded to half a millilitre and never exceeds the
-  maximum; from 12 years an oral antibiotic is given as capsules. The course carries its PBS item.
+  maximum; from 12 years, or from 50 kg at any age (the maintainer, 2026-12-06), an oral
+  antibiotic is given as capsules or tablets. The course carries its PBS item.
 - **Safety net and review.** A safety net in 0.75 of notes; a review asked for in a share set by
   presentation; the child comes back for 0.8 of reviews; 0.2 are not settling (judgements). A
   review not attended, or due after the cohort's date, is left open.
@@ -240,7 +241,9 @@ the research in `paediatric_reports.md`).
   fracture, a blood result. The GP who sent the test telephones on the working day after the
   report, or the next one the child has no other visit (an encounter by `telehealth`, reason
   `results review`, and a note titled "Telephone:" that writes no medicine), unless a review has
-  stated the result by then. The same 0.07 are never told (a judgement).
+  stated the result by then. The same 0.07 are never told (a judgement). The note's wording is
+  confirmed as realistic, and a culture with no growth does not stop the antibiotic of a child who
+  had symptoms (the maintainer, 2026-12-06).
 - **Treatment.** A urinary infection is always treated: cefalexin for 0.9, trimethoprim with
   sulfamethoxazole for 0.1, for 5 days (RCH; the shares a judgement). Pneumonia is given
   amoxicillin three times daily for 5 days in 0.7 and reviewed in one or two days in 0.7.

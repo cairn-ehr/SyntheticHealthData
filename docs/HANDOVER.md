@@ -105,7 +105,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 653 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 654 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -136,9 +136,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the wording they asked for examples, which `out/review/child_tests_examples.md` held that day (`out/` is not
    committed: they are the notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and
    `-PATH-n` of any cohort's `documents/`); their verdict is owed. Still owed from that work (ROADMAP,
-   "Decisions owed"): the weights by age of a wrist film's fracture, the 0.07 applied to results told by
-   telephone, whether a culture with no growth should stop the antibiotic, and the wording of the telephone
-   note.
+   "Decisions owed"): the weights by age of a wrist film's fracture, and the 0.07 applied to results told by
+   telephone.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be

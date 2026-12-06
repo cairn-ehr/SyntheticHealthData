@@ -37,10 +37,14 @@ safety_net = 0.75
 # Share of reviews at which the illness is not settling. A judgement: TARGET found 4% reconsulted
 # for worsening within 30 days (acute_episodes.md, section 5); a planned review sees more of them.
 not_settling = 0.2
-# Age from which a child is given capsules, not an oral liquid. A judgement: an older child's
-# dose may need more liquid than one pack holds (Mostaghim et al. 2020, acute_episodes.md,
-# section 4).
+# Age from which a child is given capsules or tablets, not an oral liquid. A judgement: an
+# older child's dose may need more liquid than one pack holds (Mostaghim et al. 2020,
+# acute_episodes.md, section 4). And the weight from which one is given them at any age: "as a
+# rule, at least from a body weight of 50 kg onwards, tablets preferred over liquid"; a liquid
+# for a 12-year-old who will not swallow tablets "can happen", as "a rarer exception", and is
+# not drawn (the maintainer, 2026-12-06).
 capsules_from_years = 12
+capsules_from_kg = 50
 # Age below which a child is weighed at every first visit; older children are weighed when a
 # dose is calculated from their weight. A judgement.
 weighed_under_years = 5
@@ -517,7 +521,10 @@ unsettled = "Still sore on lifting. No swelling or deformity."
 # 2026-12-06): the GP who sent the test telephones on the next working day the child has no
 # other visit, once the illness's last such result is in, unless a review states it by then.
 # The same `missed` share is never told (a judgement: no figure for normal results was read).
-# `told` is the plan line of the telephone note: its wording is a judgement.
+# `told` is the plan line of the telephone note: its wording is "realistic" (the maintainer,
+# 2026-12-06). A culture with no growth does not stop the antibiotic: "if the patient was
+# symptomatic suggestive of UTI at the time of prescribing, we would not routinely stop the
+# antibiotic based on a negative culture" (the maintainer, the same day).
 [results]
 missed = 0.07
 told = "Result explained by telephone. No change to treatment; to come back if not improving."
@@ -835,7 +842,9 @@ crp = [50, 20, 115]
 
 # Medicines: how each is written. `liquids`: each oral liquid's milligrams per 5 mL, PBS item,
 # form and strength as the item words them; a dose is given in the first whose volume is 10 mL
-# or less, else in the last. `capsule`: milligrams and PBS item, from `capsules_from_years`.
+# or less, else in the last. `capsule`: milligrams and PBS item, from `capsules_from_years` or
+# `capsules_from_kg`. `tablet`: the same for a tablet, which is not cut: it is written where
+# the dose is at least one, and the liquid below that.
 # `directions`: a medicine of fixed dose. PBS items read on pbs.gov.au (acute_episodes.md,
 # section 4); the capsules read as a search summary of pbs.gov.au on 2026-12-03 (the same
 # file, section 7). `susceptibility`: the name a urine culture reports the medicine under.
@@ -899,13 +908,16 @@ strength = "2%"
 directions = "apply thinly three times daily for 5 days"
 
 # Trimethoprim 40 mg with sulfamethoxazole 200 mg per 5 mL, 100 mL (PBS 3103H, read on
-# pbs.gov.au; acute_episodes.md, section 4). The dose is given as its trimethoprim. No tablet
-# is written for an older child: its item was not read. A laboratory tests trimethoprim, and
-# an organism resistant to it is taken as resistant to the combination: a judgement. A
-# combination of two substances carries no drugref code ([coding] in cohort.toml).
+# pbs.gov.au; acute_episodes.md, section 4). The dose is given as its trimethoprim. The tablet is
+# trimethoprim 160 mg with sulfamethoxazole 800 mg, 10 (PBS 2951H, unrestricted, read on
+# pbs.gov.au on 2026-12-06; its `form` is worded after the liquid's): one tablet is the dose from
+# 40 kg. A laboratory tests trimethoprim, and an organism resistant to it is taken as resistant
+# to the combination: a judgement. A combination of two substances carries no drugref code
+# ([coding] in cohort.toml).
 [medicines."trimethoprim + sulfamethoxazole"]
 drug_class = "antibiotic"
 susceptibility = "trimethoprim"
 liquids = [
   { per_5_ml = 40, pbs = "3103H", form = "Oral liquid 40 mg-200 mg per 5 mL, 100 mL", strength = "40 mg + 200 mg/5 mL" },
 ]
+tablet = { mg = 160, pbs = "2951H", form = "Tablet 160 mg-800 mg", strength = "160 mg + 800 mg" }

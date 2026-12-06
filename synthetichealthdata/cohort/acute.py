@@ -226,7 +226,9 @@ def prescription(
     mg = min(regimen["mg_per_kg"] * kg, most)
     once = regimen["times"] == 1 and days == 1
     how = "once" if once else f"{TIMES[regimen['times']]} for {days} days"
-    if years >= cfg["visits"]["capsules_from_years"] and "capsule" in med:
+    v = cfg["visits"]
+    solid = years >= v["capsules_from_years"] or kg >= v["capsules_from_kg"]
+    if solid and "capsule" in med:
         unit, item = med["capsule"]
         n = max(1, min(round(mg / unit), most // unit))
         return (
@@ -235,6 +237,11 @@ def prescription(
             f"{_count(n, 'capsule')} ({n * unit} mg) {how}",
             item,
         )
+    tablet = med.get("tablet")
+    if solid and tablet and mg >= tablet["mg"]:  # a tablet is not cut: the liquid below one
+        n = int(mg // tablet["mg"])
+        directions = f"{_count(n, 'tablet')} ({n * tablet['mg']} mg) {how}"
+        return tablet["form"], tablet["strength"], directions, tablet["pbs"]
     for liquid in med["liquids"]:
         per_ml = liquid["per_5_ml"] / 5
         # To the nearest half millilitre, never above the maximum.

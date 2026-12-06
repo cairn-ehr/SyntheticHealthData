@@ -1453,29 +1453,32 @@ review falls on a day the nurse immunises the child. The parameters are in
 `research_notes/Children, November 2026/acute_episodes.md`. The draws are in `cohort/acute.py`,
 the visits and notes in `cohort/acute_visits.py`.
 
-Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own
-GP three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of
-kind `progress_note`, titled by the presentation): the child's age, the history, the
-examination with a temperature (an observation `temperature`, none for a laceration or
-impetigo; no infant under 3 months is drawn febrile, nor with a history of fever, as a GP
-would send one to hospital) and, under 5 or where a dose is calculated, a weight (an
-observation `weight`), the assessment, and the plan. The plan may write a short course: the
-share treated and the dose are from BEACH, RCH Melbourne's guidelines and Therapeutic
-Guidelines as quoted (otitis media 0.75 amoxicillin 30 mg/kg twice daily for 5 days;
-tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1 mg/kg once; and so on). A
-liquid dose is rounded to half a millilitre, moving to the stronger liquid above 10 mL and
-never above the maximum; from 12 years an oral antibiotic is given as capsules. The course is
-a `medication` row from the visit to the end of its days, `reason_stopped` `course completed`
-(one still running at `--as-of` is left open, with no end and no reason), with its PBS item
-(none for mupirocin, nor for chloramphenicol drops but for an Aboriginal or Torres Strait
-Islander child: a private script). The plan gives a safety net in 0.75 of notes, and asks for
-a review in a share set by presentation (otitis media 0.25 in 2 to 3 days, bronchiolitis 0.3
-the next day, laceration 0.5 in 5 to 10 days; judgements). The child comes back for 0.8 of
-reviews: the review is a second visit (reason `review`) with the same GP and a note of its
-own, naming the first in its facts (`review_of`), finding the illness settling or not (0.2
-not, a judgement); one not settling and not yet treated is given the presentation's first
-medicine, the note giving the weight its dose is calculated from. A review not attended, or
-due after `--as-of`, is left open: the first note's `review_due` with no review note.
+Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own GP
+three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of kind
+`progress_note`, titled by the presentation): the child's age, the history, the examination with a
+temperature (an observation `temperature`, none for a laceration or impetigo; no infant under 3
+months is drawn febrile, nor with a history of fever, as a GP would send one to hospital) and,
+under 5 or where a dose is calculated, a weight (an observation `weight`), the assessment, and the
+plan. The plan may write a short course: the share treated and the dose are from BEACH, RCH
+Melbourne's guidelines and Therapeutic Guidelines as quoted (otitis media 0.75 amoxicillin 30
+mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1
+mg/kg once; and so on). A liquid dose is rounded to half a millilitre, moving to the stronger
+liquid above 10 mL and never above the maximum; from 12 years, or from 50 kg at any age, an oral
+antibiotic is given as capsules or tablets (the weight is the maintainer's rule of 2026-12-06: "at
+least from a body weight of 50 kg onwards, tablets preferred over liquid"; a liquid for an older
+child who will not swallow tablets is "a rarer exception", and is not drawn). A tablet is not cut:
+trimethoprim with sulfamethoxazole is its 160 mg with 800 mg tablet from 40 kg, where one tablet
+is the dose, and the liquid below. The course is a `medication` row from the visit to the end of
+its days, `reason_stopped` `course completed` (one still running at `--as-of` is left open, with
+no end and no reason), with its PBS item (none for mupirocin, nor for chloramphenicol drops but
+for an Aboriginal or Torres Strait Islander child: a private script). The plan gives a safety net
+in 0.75 of notes, and asks for a review in a share set by presentation (otitis media 0.25 in 2 to
+3 days, bronchiolitis 0.3 the next day, laceration 0.5 in 5 to 10 days; judgements). The child
+comes back for 0.8 of reviews: the review is a second visit (reason `review`) with the same GP and
+a note of its own, naming the first in its facts (`review_of`), finding the illness settling or
+not (0.2 not, a judgement); one not settling and not yet treated is given the presentation's first
+medicine, the note giving the weight its dose is calculated from. A review not attended, or due
+after `--as-of`, is left open: the first note's `review_due` with no review note.
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
@@ -1589,10 +1592,14 @@ day). The GP who sent the test telephones on the working day after the illness's
 or the next one on which the child has no other visit: an `encounter` with the mode `telehealth`
 and the reason `results review`, and a note `-ACU-nT`, titled "Telephone:" and the presentation,
 whose facts list the reports told (`results`) and the first visit; it writes no medicine and
-records no temperature or weight, and its plan line is `[results].told` (the wording a judgement).
-A result a review has stated by that day is not telephoned as well. 0.07 are never told, the same
-`[results].missed` (a judgement: no figure for results that need no action was read). A call that
-would fall on or after `--as-of` is not made yet.
+records no temperature or weight, and its plan line is `[results].told` (the wording is
+"realistic": the maintainer, 2026-12-06). A culture with no growth does not stop the antibiotic
+(the maintainer, the same day: "If the patient was symptomatic suggestive of UTI at the time of
+prescribing, we would not routinely stop the antibiotic based on a negative culture"; every
+urinary infection of the cohort is symptomatic). A result a review has stated by that day is not
+telephoned as well. 0.07 are never told, the same `[results].missed` (a judgement: no figure for
+results that need no action was read). A call that would fall on or after `--as-of` is not made
+yet.
 
 A urinary infection is always treated: cefalexin 20 mg/kg three times daily for 0.9, and
 trimethoprim with sulfamethoxazole 4 mg/kg of trimethoprim twice daily for 0.1, both for 5 days
@@ -2005,22 +2012,20 @@ child's own: that path is held by the generator's own tests (`tests/test_child_r
     urinary infections and limb injuries is the same for boys and girls; blood is collected the
     next working morning, never on the day of the visit; a result that needs action is answered in
     person, never by telephone, and a call is not joined to such a visit of the same illness; a
-    culture with no growth is told by telephone and the antibiotic is not stopped; a missed result
-    is never found later; no *Enterococcus*, and no nitrofurantoin, trimethoprim alone or
-    amoxicillin with clavulanic acid is written; trimethoprim with sulfamethoxazole is the liquid
-    at every age; consolidation in a child given no antibiotic starts one even where the review
-    finds the illness settling (common practice: the maintainer, 2026-12-06); a blood result is
-    stated and none is acted on, even at an alert limit (accepted the same day: a white cell count
-    above 25 is flagged HH under 13 months, about 1 in 25 of an infant's counts in a viral illness
-    and 1 in 7 in pneumonia); a CRP below 5 is printed as its number, not as "<5"; no report
-    carries a comment line (the target on an HbA1c); no finding is planted in a child's film; the
-    HbA1c of a child with type 1 diabetes names the usual GP as its requester, not the hospital
-    clinic; only the urinary infection has a history in the carer's words; type 2 diabetes in very
-    obese children from 10 years is not drawn;
+    missed result is never found later; no *Enterococcus*, and no nitrofurantoin, trimethoprim
+    alone or amoxicillin with clavulanic acid is written; no older child is given a liquid because
+    they will not swallow tablets; consolidation in a child given no antibiotic starts one even
+    where the review finds the illness settling (common practice: the maintainer, 2026-12-06); a
+    blood result is stated and none is acted on, even at an alert limit (accepted the same day: a
+    white cell count above 25 is flagged HH under 13 months, about 1 in 25 of an infant's counts
+    in a viral illness and 1 in 7 in pneumonia); a CRP below 5 is printed as its number, not as
+    "<5"; no report carries a comment line (the target on an HbA1c); no finding is planted in a
+    child's film; the HbA1c of a child with type 1 diabetes names the usual GP as its requester,
+    not the hospital clinic; only the urinary infection has a history in the carer's words; type 2
+    diabetes in very obese children from 10 years is not drawn;
   - **decisions owed** on a child's tests (the maintainer's): the weights by age of a wrist film's
     fracture, drawn from Shah 2023's mean ages (above); the 0.07 of results needing no action that
-    are never told; whether a culture with no growth should stop the antibiotic; the wording of
-    the telephone note; the shares themselves, for which the maintainer asked for examples
+    are never told; the shares themselves, for which the maintainer asked for examples
     (2026-12-06); a log-normal fitted to the quartiles gives a neutrophil count above 30 to about
     1 in 25 children with consolidation; and the wording of the reports and of the notes that
     answer them, which is for clinical review like every table;

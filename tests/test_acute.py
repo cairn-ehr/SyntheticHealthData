@@ -174,6 +174,22 @@ def test_capsules_from_12_years_and_a_maximum_off_the_half_millilitre() -> None:
     assert directions == "9.5 mL (950 mg) twice daily for 5 days"
 
 
+def test_tablets_from_50_kg_at_any_age_and_the_combinations_tablet() -> None:
+    """The maintainer, 2026-12-06: "As a rule, at least from a body weight of 50 kg onwards,
+    tablets preferred over liquid"."""
+    assert prescription("amoxicillin", AOM, 49.9, 11, False, CFG)[1] == "500 mg/5 mL"
+    assert prescription("amoxicillin", AOM, 50.0, 11, False, CFG)[1] == "500 mg"
+    drug = "trimethoprim + sulfamethoxazole"
+    uti = CFG["presentations"]["uti"]["treatments"][drug]
+    form, strength, directions, pbs = prescription(drug, uti, 43.1, 12, False, CFG)
+    assert (form, strength, pbs) == ("Tablet 160 mg-800 mg", "160 mg + 800 mg", "2951H")
+    assert directions == "1 tablet (160 mg) twice daily for 5 days"
+    assert prescription(drug, uti, 55.0, 10, False, CFG)[3] == "2951H"
+    # Under 40 kg the dose is less than a tablet, which is not cut: the liquid, at any age.
+    assert prescription(drug, uti, 39.9, 13, False, CFG)[3] == "3103H"
+    assert prescription(drug, uti, 40.0, 11, False, CFG)[3] == "3103H"
+
+
 def test_ondansetron_at_the_edges_of_its_weights() -> None:
     gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
     for kg, years, dose in ((15.0, 4, "1 tablet (4 mg)"), (30.0, 9, "2 tablets (8 mg)")):

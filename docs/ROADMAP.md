@@ -111,13 +111,14 @@ do yet". Items marked **(decision)** wait on the maintainer.
       into `out/review/child_tests_examples.md` (not committed: they are the notes `-ACU-n`, `-ACU-nR`,
       `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`); their
       verdict is owed. Since the rulings of that day also: the weights by age of a wrist film's fracture (a
-      judgement on Shah 2023's mean ages); the 0.07 applied to results told by telephone; whether a culture with
-      no growth should stop the antibiotic; the wording of the telephone note.
+      judgement on Shah 2023's mean ages); the 0.07 applied to results told by telephone.
 - [x] **(decided 2026-12-06)** A child's tests, the maintainer's seven answers, built: a blood result at an
       alert limit is stated and not acted on, and a consolidation starts an antibiotic even at a review that
       finds the child better (both as built); a buckle fracture follows the age; a result that changes no
       management is told by telephone; limb injuries from 2 years, and the carer's account until 5; the
-      requester of a test is the GP who sent it (#73, database format 10).
+      requester of a test is the GP who sent it (#73, database format 10). On the examples, the same day: the
+      telephone note's wording is realistic; a negative culture does not stop the antibiotic; tablets are
+      preferred to a liquid from 50 kg (built, with the combination's tablet).
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:

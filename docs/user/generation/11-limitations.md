@@ -87,11 +87,10 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   age only for the full blood count, sodium, potassium, urea and creatinine (issue 72); the same
   mix of urinary infections and limb injuries for boys and girls; blood collected the next working
   morning; a result that needs action answered in person, never by telephone, and a missed result
-  never found later; a culture with no growth told by telephone without the antibiotic being
-  stopped; a blood result at an alert limit stated but not acted on (accepted by the maintainer,
-  2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment line on a
-  report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c; a history
-  in the carer's words only for a urinary infection; no type 2 diabetes in children.
+  never found later; a blood result at an alert limit stated but not acted on (accepted by the
+  maintainer, 2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment
+  line on a report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c;
+  a history in the carer's words only for a urinary infection; no type 2 diabetes in children.
 - **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
   referrals that bring them.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
