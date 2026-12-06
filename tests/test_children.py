@@ -46,10 +46,14 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # 2026-12-03: a condition gained the field `resolved` (None for every adult); with it left
     # out, the digest is the one pinned before. And on 2026-12-04 (issue 57): no eGFR before
     # 18, which removes it from 4 renal panels; with every eGFR left out, all 120 patients
-    # are what they were.
+    # are what they were. And on 2026-12-06 (children's pull request 3): a result collected
+    # under 19 carries the interval and alert limits of that age, and a usual urea is drawn
+    # within the interval of the age. 5 patients differ, each with a collection under 19;
+    # with the interval and flag of every result collected under 19 left out, and urea's
+    # value with them, all 120 are what they were (and so are 1,500 of seed 7).
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "2a28d7e0f59a73ea9f19379eac8796eb3b06aaedbb69c7c9b1634bcae9548cb5"
+        _adult_digest(records) == "fd34dea03216d01c9b093827645589a6638e1df6d38fae04d72fe1a8a8619938"
     )
 
 

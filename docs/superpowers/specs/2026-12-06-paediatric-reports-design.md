@@ -105,7 +105,8 @@ for which Tate recommends it; SA Pathology itself prints the plasma set); CRP ke
 interval of below 5 mg/L at every age (SA prints 0-8, Monash 0-5, neither by age); HbA1c prints
 no interval under 18 (SA Pathology prints none). Consequence, intended: an adolescent monitored
 as an adult (history begun at 13 to 17) and an adult of 18 get these intervals and limits where
-they had the adult's. Their values do not change.
+they had the adult's. Their values do not change, but for urea: a patient's usual urea is drawn
+within the interval of their age, so one whose history begins under 18 has a child's.
 
 **New presentations** (`acute.toml`). `uti`, `pneumonia`, `ankle_sprain`, `wrist_injury`, with the
 weights of `acute_episodes.md`'s table (the sprain's row split between ankle and wrist: a
@@ -179,7 +180,7 @@ choice of 2026-12-05) a default cohort carries almost no such report.
 this merges; its check is run on a fresh cohort (`finalcheck`). The same seed gives a child other
 illnesses than before, since four presentations join the mix. An adult of 19 or over is
 byte-identical; a patient under 19 on the adult path has other intervals and flags on the same
-values.
+values (and another urea).
 
 ## Tests (first)
 

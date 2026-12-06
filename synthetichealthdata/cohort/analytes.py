@@ -7,6 +7,22 @@ Australasian harmonised ones where there are any (AACB; Koerbin et al., Clin Che
 Critical limits for sodium and potassium are the RCPA-AACB alert thresholds. ReportTriage
 decides on a result's value with limits of its own, so the two need not agree, and a
 laboratory whose critical flag differs from its limits is the case it has to handle.
+
+Under 18 the intervals and alert limits are those of the child's age (the maintainer's choice
+of 2026-12-06; "research_notes/Children, November 2026/paediatric_reports.md", sections 1
+and 2, each value read again from its document on 2026-12-06):
+
+- Sodium, potassium and creatinine: the Australasian Harmonised Reference Intervals for
+  Paediatrics (Tate et al., Clin Biochem Rev 2014;35:213-35, Table 2). Potassium is the serum
+  set, which the paper recommends where the tube is serum, as a GP's is. Creatinine's bands
+  run to under 19 years, as the paper and the laboratories print them.
+- The full blood count and urea: SA Pathology, "Reference Intervals, Core Labs", PUB-0816 v5,
+  30 July 2026. There is no harmonised haematology interval, and none for a child's urea.
+- Alert limits: for the full blood count SA Pathology's, from the same document (no national
+  list has haematology); for potassium under 6 months the RCPA-AACB draft's "below 3.0, or
+  above the upper reference limit", 6 months taken as the 26 weeks at which the interval
+  changes; sodium's are the same at every age.
+- From 18 years (19 for creatinine) the interval and limits are the adult's, as before.
 """
 
 from __future__ import annotations
@@ -15,6 +31,12 @@ from dataclasses import dataclass
 
 Interval = tuple[float | None, float | None]
 """A reference interval as (low, high); None where the laboratory prints no limit."""
+DAY = 1 / 365.25
+WEEK = 7 * DAY
+MONTH = 1 / 12
+"""A day, a week and a month in years: an age band may begin at 5 days or at 8 months."""
+ADULT = 19.0
+"""The age taken where none is given: old enough for every adult interval."""
 
 
 @dataclass(frozen=True)
@@ -30,23 +52,39 @@ class Analyte:
     critical_high: float | None = None
     """At or above this the laboratory flags the result HH."""
     decimals: int = 0
-    by_age: tuple[tuple[int, Interval, Interval], ...] = ()
-    """Where the interval changes with age: (from this age, female, male), youngest first.
-    `female` and `male` are then the interval below the first age given."""
+    by_age: tuple[tuple[float, Interval, Interval], ...] = ()
+    """Where the interval changes with age: (from this age in years, female, male), youngest
+    first. `female` and `male` are then the interval below the first age given."""
+    critical_by_age: tuple[tuple[float, float | None, float | None], ...] = ()
+    """Where the alert limits change with age: (from this age in years, critical low, critical
+    high), youngest first. `critical_low` and `critical_high` are then those below the first
+    age given."""
 
-    def interval(self, sex: str, age: int | None = None) -> Interval:
-        """The reference interval for a patient; without an age, that of the youngest."""
+    def interval(self, sex: str, age: float | None = None) -> Interval:
+        """The reference interval for a patient of `age` years (a fraction for an infant);
+        without an age, an adult's."""
+        age = ADULT if age is None else age
         female, male = self.female, self.male
         for from_age, f, m in self.by_age:
-            if age is not None and age >= from_age:
+            if age >= from_age:
                 female, male = f, m
         return female if sex == "female" else male
 
-    def flag(self, value: float, sex: str, age: int | None = None) -> str:
+    def critical(self, age: float | None = None) -> tuple[float | None, float | None]:
+        """The alert limits (low, high) at `age` years; without an age, an adult's."""
+        age = ADULT if age is None else age
+        limits = (self.critical_low, self.critical_high)
+        for from_age, low, high in self.critical_by_age:
+            if age >= from_age:
+                limits = (low, high)
+        return limits
+
+    def flag(self, value: float, sex: str, age: float | None = None) -> str:
         low, high = self.interval(sex, age)
-        if self.critical_high is not None and value >= self.critical_high:
+        critical_low, critical_high = self.critical(age)
+        if critical_high is not None and value >= critical_high:
             return "HH"
-        if self.critical_low is not None and value <= self.critical_low:
+        if critical_low is not None and value <= critical_low:
             return "LL"
         if high is not None and value > high:
             return "H"
@@ -55,38 +93,187 @@ class Analyte:
         return "N"
 
 
+def _bands(*bands: tuple[float, float, float]) -> tuple[tuple[float, Interval, Interval], ...]:
+    """`by_age` for bands that are the same for both sexes: (from this age, low, high) each."""
+    return tuple((age, (low, high), (low, high)) for age, low, high in bands)
+
+
 ANALYTES: dict[str, Analyte] = {
     a.key: a
     for a in (
-        # Critical below 120 and above 155 (sodium), below 2.8 and above 6.2 (potassium):
-        # the alert thresholds of the RCPA-AACB High-Risk Results Working Party (draft
-        # position statement, 28 August 2025), written here as the nearest reported value.
-        Analyte("sodium", "Sodium", "mmol/L", (135, 145), (135, 145), 119, 156),
-        Analyte("potassium", "Potassium", "mmol/L", (3.5, 5.2), (3.5, 5.2), 2.7, 6.3, 1),
-        Analyte("creatinine", "Creatinine", "umol/L", (45, 90), (60, 110)),
-        Analyte("egfr", "eGFR", "mL/min/{1.73_m2}", (60, None), (60, None)),
-        Analyte("haemoglobin", "Haemoglobin", "g/L", (115, 165), (130, 180), critical_low=70),
+        # Each analyte with bands for children is written youngest first: the interval and
+        # alert limits given outright are the newborn's, and the last band is the adult's.
+        #
+        # Critical below 120 and above 155 (sodium, at every age), below 2.8 and above 6.2
+        # (potassium, from 6 months): the alert thresholds of the RCPA-AACB High-Risk Results
+        # Working Party (draft position statement, 28 August 2025), written here as the
+        # nearest reported value. Potassium under 6 months: below 3.0, or above the upper
+        # reference limit of the age.
         Analyte(
-            "white_cell_count", "White cell count", "10*9/L", (4.0, 11.0), (4.0, 11.0), 1.0, 50, 1
+            "sodium",
+            "Sodium",
+            "mmol/L",
+            (132, 147),
+            (132, 147),
+            119,
+            156,
+            by_age=_bands((WEEK, 133, 144), (18, 135, 145)),
         ),
-        Analyte("neutrophils", "Neutrophils", "10*9/L", (2.0, 7.5), (2.0, 7.5), 0.5, None, 1),
-        Analyte("lymphocytes", "Lymphocytes", "10*9/L", (1.0, 4.0), (1.0, 4.0), 0.5, 10, 1),
-        Analyte("platelets", "Platelets", "10*9/L", (150, 400), (150, 400), 20),
+        Analyte(
+            "potassium",
+            "Potassium",
+            "mmol/L",
+            (3.8, 6.5),
+            (3.8, 6.5),
+            2.9,
+            6.6,
+            1,
+            by_age=_bands((WEEK, 4.2, 6.7), (26 * WEEK, 3.9, 5.6), (2, 3.6, 5.3), (18, 3.5, 5.2)),
+            critical_by_age=((WEEK, 2.9, 6.8), (26 * WEEK, 2.7, 6.3)),
+        ),
+        Analyte(
+            "creatinine",
+            "Creatinine",
+            "umol/L",
+            (22, 93),
+            (22, 93),
+            by_age=(
+                *_bands((WEEK, 17, 50), (4 * WEEK, 11, 36), (2, 20, 44), (6, 27, 58)),
+                (12, (35, 74), (35, 83)),
+                (15, (38, 82), (50, 100)),
+                (19, (45, 90), (60, 110)),
+            ),
+        ),
+        Analyte("egfr", "eGFR", "mL/min/{1.73_m2}", (60, None), (60, None)),
+        # The full blood count under 18 is SA Pathology's, with its alert limits: haemoglobin
+        # at or below 140 (under 9 days), 120 (to 16 days), 90 (to 8 months) and 80, and at or
+        # above 190 (from 9 weeks) and 200 (from 8 months); white cells at or above 25 (under
+        # 13 months) and 50; neutrophils at or below 1.0 (under 8 months) and 0.5; platelets
+        # at or below 50, and at or above 800 (under 4 years) and 1000. It gives none for a
+        # low white cell count nor for lymphocytes, so a child has none.
+        Analyte(
+            "haemoglobin",
+            "Haemoglobin",
+            "g/L",
+            (145, 225),
+            (145, 225),
+            critical_low=140,
+            by_age=(
+                *_bands(
+                    (5 * DAY, 135, 215),
+                    (9 * DAY, 125, 205),
+                    (16 * DAY, 100, 180),
+                    (9 * WEEK, 90, 140),
+                    (15 * WEEK, 95, 135),
+                    (8 * MONTH, 105, 135),
+                    (4, 115, 135),
+                    (8, 115, 155),
+                ),
+                (15, (115, 155), (135, 175)),
+                (18, (115, 165), (130, 180)),
+            ),
+            critical_by_age=(
+                (9 * DAY, 120, None),
+                (16 * DAY, 90, None),
+                (9 * WEEK, 90, 190),
+                (8 * MONTH, 80, 200),
+                (18, 70, None),
+            ),
+        ),
+        Analyte(
+            "white_cell_count",
+            "White cell count",
+            "10*9/L",
+            (9.0, 34.0),
+            (9.0, 34.0),
+            None,
+            25,
+            1,
+            by_age=_bands(
+                (3 * DAY, 5.0, 21.0),
+                (9 * DAY, 5.0, 20.0),
+                (16 * DAY, 5.0, 19.5),
+                (28 * DAY, 6.0, 17.5),
+                (13 * MONTH, 6.0, 17.0),
+                (4, 5.5, 15.5),
+                (6, 4.5, 13.0),
+                (13, 4.0, 11.0),
+            ),
+            critical_by_age=((13 * MONTH, None, 50), (18, 1.0, 50)),
+        ),
+        Analyte(
+            "neutrophils",
+            "Neutrophils",
+            "10*9/L",
+            (5.0, 21.0),
+            (5.0, 21.0),
+            1.0,
+            None,
+            1,
+            by_age=_bands(
+                (3 * DAY, 1.5, 10.0),
+                (9 * DAY, 1.0, 9.5),
+                (16 * DAY, 1.0, 9.0),
+                (28 * DAY, 1.8, 8.5),
+                (8 * MONTH, 1.5, 8.5),
+                (6, 2.0, 8.0),
+                (13, 1.8, 7.5),
+                (18, 2.0, 7.5),
+            ),
+            critical_by_age=((8 * MONTH, 0.5, None),),
+        ),
+        Analyte(
+            "lymphocytes",
+            "Lymphocytes",
+            "10*9/L",
+            (2.0, 11.0),
+            (2.0, 11.0),
+            decimals=1,
+            by_age=_bands(
+                (3 * DAY, 2.0, 17.0),
+                (16 * DAY, 2.5, 16.5),
+                (28 * DAY, 4.0, 13.5),
+                (8 * MONTH, 4.0, 10.5),
+                (13 * MONTH, 3.0, 9.5),
+                (4, 2.0, 8.0),
+                (6, 1.5, 5.0),
+                (13, 1.1, 3.5),
+                (18, 1.0, 4.0),
+            ),
+            critical_by_age=((18, 0.5, 10),),
+        ),
+        Analyte(
+            "platelets",
+            "Platelets",
+            "10*9/L",
+            (150, 550),
+            (150, 550),
+            50,
+            800,
+            by_age=_bands((4, 150, 500), (15, 150, 450), (18, 150, 400)),
+            critical_by_age=((4, 50, 1000), (18, 20, None)),
+        ),
         Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
         # Added for chronic disease monitoring. ALP, ALT, AST and GGT follow the Australasian
         # harmonised reference intervals for adults (AACB; Koerbin et al., Clin Chem Lab Med
         # 2019), ALT and AST as measured without pyridoxal phosphate. Urea follows the AACB's
         # recommended intervals by age and sex (same paper), which NSW Health Pathology
-        # among others has adopted. Bilirubin and albumin are typical Australian adult
-        # values: the AACB has proposed no interval for albumin.
+        # among others has adopted; under 18, SA Pathology's bands (its "1 month" taken as 30
+        # days, where its first band ends). Bilirubin and albumin are typical Australian
+        # adult values: the AACB has proposed no interval for albumin.
         Analyte(
             "urea",
             "Urea",
             "mmol/L",
-            (3.0, 7.0),
-            (3.5, 8.0),
+            (1.0, 6.0),
+            (1.0, 6.0),
             decimals=1,
-            by_age=((50, (3.5, 8.0), (4.0, 9.0)), (70, (4.0, 9.0), (4.5, 10.0))),
+            by_age=(
+                *_bands((30 * DAY, 0.7, 5.0), (1, 1.1, 5.7), (10, 1.8, 7.1)),
+                (18, (3.0, 7.0), (3.5, 8.0)),
+                (50, (3.5, 8.0), (4.0, 9.0)),
+                (70, (4.0, 9.0), (4.5, 10.0)),
+            ),
         ),
         Analyte("bilirubin", "Bilirubin", "umol/L", (None, 20), (None, 20)),
         Analyte("alp", "Alkaline phosphatase", "U/L", (30, 110), (30, 110)),
@@ -100,8 +287,24 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("triglycerides", "Triglycerides", "mmol/L", (None, 2.0), (None, 2.0), decimals=1),
         Analyte("hdl", "HDL cholesterol", "mmol/L", (1.2, None), (1.0, None), decimals=1),
         Analyte("ldl", "LDL cholesterol (calc)", "mmol/L", (None, 3.0), (None, 3.0), decimals=1),
-        Analyte("hba1c_ifcc", "HbA1c (IFCC)", "mmol/mol", (20, 41), (20, 41)),
-        Analyte("hba1c_ngsp", "HbA1c (NGSP)", "%", (4.0, 5.9), (4.0, 5.9), decimals=1),
+        # No interval under 18: SA Pathology prints "no result limits" for a child's HbA1c.
+        Analyte(
+            "hba1c_ifcc",
+            "HbA1c (IFCC)",
+            "mmol/mol",
+            (None, None),
+            (None, None),
+            by_age=_bands((18, 20, 41)),
+        ),
+        Analyte(
+            "hba1c_ngsp",
+            "HbA1c (NGSP)",
+            "%",
+            (None, None),
+            (None, None),
+            decimals=1,
+            by_age=_bands((18, 4.0, 5.9)),
+        ),
         # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women.
         Analyte(
             "uacr",
