@@ -6,8 +6,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Done (summary)
 
-- [x] Cohort generator: structured record first, every document rendered from it; HL7 v2.4 ORU^R01 and
-      REF^I12, JSON Lines, `cohort.sqlite` (format 9); content digest; same seed, same cohort.
+- [x] Cohort generator: structured record first, every document rendered from it; HL7 v2.4 ORU^R01 and REF^I12,
+      JSON Lines, `cohort.sqlite` (format 10); content digest; same seed, same cohort.
 - [x] Calibrated to ABS NHS 2022, NHMS 2022–24 and PBS Date of Supply; treatment set to 2025 (#24).
 - [x] Laboratory conventions settled: LOINC, UCUM, harmonised intervals, critical limits (#26).
 - [x] Medicines and conditions coded: UNII, drugref moiety, PBS item, ICD-11, with a realistic uncoded share
@@ -51,7 +51,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] `cohort/database.py` (563 lines) split: the tables and views, and the digest's order of them, in
       `database_schema`; `database.py` (242 lines) writes the rows and keeps `FORMAT`. Byte-identical files.
 - [x] `cohort/hl7.py` (604 lines) split: the codes and fixed values in `hl7_codes`, the letters' REF^I12
-      messages in `hl7_letters`; `hl7.py` (397 lines) writes the result messages. Byte-identical files.
+      messages in `hl7_letters`; `hl7.py` (398 lines) writes the result messages. Byte-identical files.
 - [x] A child's GP visits keep to separate days (#55).
 - [x] No eGFR is reported before 18, by the recorded date of birth: the creatinine is sent alone (#57).
 - [x] Children, pull request 2b, first half (#20): asthma, eczema, food allergy (egg, peanut, tree nuts,
@@ -101,17 +101,23 @@ do yet". Items marked **(decision)** wait on the maintainer.
       day), review rates, note wording; no boy diagnosed after 12 (the fit's output).
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
-      the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
-      the age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack,
-      an adolescent's cefalexin, a review not settling on treatment).
-- [ ] **(decision)** A child's tests (pull request 3), judgements in `data/acute.toml` and `[hba1c]` of
-      `data/child_conditions.toml`, each marked there: the share of each presentation tested, the findings and
-      their shares by age, the 0.07 of results missed, limb injuries from 24 months, a history told by the child
-      from 36 months, the 0.2 of HbA1c reported to the GP and its levels, the wording of reports and notes. And
-      what the build left open: a blood result at an alert limit is stated at the review and not acted on; a
-      buckle fracture is as likely at 16 as at 6; a consolidation starts an antibiotic even at a review that
-      finds the child better; every result is answered in person; a report names the usual GP as requester even
-      where another GP of the practice sent the test (#73).
+      the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
+      age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack, an
+      adolescent's cefalexin; and, for a review not settling after 2 days, which second medicine each illness is
+      changed to: the maintainer's rule of 2026-12-06 is built as wording only).
+- [x] **(decided 2026-12-06)** A child's tests, the maintainer's seven answers, built: a blood result at an
+      alert limit is stated and not acted on, and a consolidation starts an antibiotic even at a review that
+      finds the child better (both as built); a buckle fracture follows the age; a result that changes no
+      management is told by telephone; limb injuries from 2 years, and the carer's account until 5; the
+      requester of a test is the GP who sent it (#73, database format 10). On the examples, the same day: the
+      telephone note's wording is realistic; a negative culture does not stop the antibiotic; tablets are
+      preferred to a liquid from 50 kg (built, with the combination's tablet); a review not settling goes by its
+      timing, and an infant under 12 months whose pneumonia is not settling on its antibiotic is sent to
+      hospital (built); the wrist weights by age are confirmed; most results that change nothing are never told,
+      about 1 in 20 by telephone (built). And the shares of a child's tests and the wording of its notes and
+      reports are confirmed as they stand ("no change"; "resemble well what I often see in real life"): shown as
+      tables and as examples drawn into `out/review/` (not committed). Not shown, so still owed: a neutrophil
+      count above 30 in about 1 in 25 children with consolidation.
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:
@@ -142,11 +148,13 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 3 are done (3's own design is `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`).
 
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
-      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup,
-      a fracture referred to the fracture clinic), and the diabetes clinic's letters with their HbA1c.
-- [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason
-      (iron deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a
-      result answered by telephone; a missed result found later.
+      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup, a
+      fracture referred to the fracture clinic, an infant whose pneumonia is not settling), and the diabetes
+      clinic's letters with their HbA1c.
+- [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason (iron
+      deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a missed result
+      found later; the second review a not-settling review asks for; a history in the carer's words for more
+      than the urinary infection; the hospital clinic as requester of a child's HbA1c.
 - [ ] Type 2 diabetes in very obese children from 10, more among Aboriginal and Torres Strait Islander
       children, with its HbA1c (the maintainer, 2026-12-06: rare, and increasing; not researched).
 

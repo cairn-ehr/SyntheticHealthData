@@ -82,12 +82,13 @@ What is modelled:
   Children bring acute illnesses to the GP at the rate of their age, each with a note, a
   short course where one is given, and a review the note may ask for. A few visits send a
   test (a urine culture, an X-ray of an ankle or wrist, rarely a chest X-ray or a blood
-  count): its report is in the feed with the reference interval of the child's age, and the
-  notes follow the result. Some have asthma (severe in a fifth), eczema, a food allergy,
-  allergic rhinitis, ADHD, anxiety or depression in their teens, or type 1 diabetes, with
-  their medicines, allergy list and the GP's visits for them; asthma brings flares, and a
-  child with severe asthma or type 1 diabetes is offered influenza vaccine every season.
-  Letters for children are still to come.
+  count): its report is in the feed with the reference interval of the child's age, the
+  notes follow the result, and a result that changes nothing is seldom told, and then by
+  telephone. Some have asthma (severe in a fifth), eczema, a food allergy, allergic
+  rhinitis, ADHD, anxiety or depression in their teens, or type 1 diabetes, with their
+  medicines, allergy list and the GP's visits for them; asthma brings flares, and a child
+  with severe asthma or type 1 diabetes is offered influenza vaccine every season. Letters
+  for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins

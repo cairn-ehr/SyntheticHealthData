@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 883 collections, 3082 reports, 454 documents -> out/cohort1`.
+`300 patients, 888 collections, 3082 reports, 991 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -143,6 +143,7 @@ failure, which are monitored most often.)
 | Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
 | A child's urine culture, X-ray (ankle, wrist, chest) or full blood count with CRP | a child seen for a urinary infection or an injured ankle or wrist; a few with pneumonia or a viral illness | from the day after the visit that sent it |
 | A child's HbA1c | type 1 diabetes, the 1 in 5 a laboratory reports to the GP | through the history |
+| A GP's telephone note ("Telephone: ...") | about 1 in 20 children whose test result asks for no change in management (most such results are never told) | the working day after the report, or the next free one |
 
 A **discharge summary** follows each hospital admission: acute decompensated heart failure,
 acute kidney injury or pneumonia. The admission changes the record: heart failure starts a
@@ -226,10 +227,10 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
-**A cohort is database format 9** (a condition's `resolved`, from 2026-12-03). ReportTriage
-reads it from its pull request 120; an older ReportTriage refuses `cohort.sqlite` (with
-`--cohort`, and in its own tests), so update it first. The survey and `--record` read the
-text files and are not affected.
+**A cohort is database format 10** (who requested each collection, from 2026-12-06).
+ReportTriage reads it from its pull request 129; an older ReportTriage refuses
+`cohort.sqlite` (with `--cohort`, and in its own tests), so update it first. The survey and
+`--record` read the text files and are not affected.
 
 ### 4.1 Survey: no database needed
 

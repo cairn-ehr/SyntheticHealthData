@@ -155,9 +155,10 @@ def _pid(record: PatientRecord, sent_under: int | None = None) -> str:
     )
 
 
-def _pv1(record: PatientRecord) -> str:
-    """PV1, mandatory in the ADRM: an outpatient, and in PV1-9 the doctor the message is for."""
-    return "|".join(["PV1", "1", "O", *[""] * 6, _clinician(record.gp)])
+def _pv1(gp: Clinician) -> str:
+    """PV1, mandatory in the ADRM: an outpatient, and in PV1-9 the doctor the message is for:
+    for a result, the GP who requested the test."""
+    return "|".join(["PV1", "1", "O", *[""] * 6, _clinician(gp)])
 
 
 def _obx(n: int, r: Result, collected: datetime) -> str:
@@ -247,11 +248,11 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     The compatible profile ends each panel with the synthetic marker in an NTE. The strict
     one ends it with a report comment and a display segment, as the standard requires.
     """
-    lab, gp = record.laboratory, record.gp
+    lab, gp = record.laboratory, episode.requested_by or record.gp
     segments = [
         _msh(lab, gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
         _pid(record, episode.registration),
-        _pv1(record),
+        _pv1(gp),
     ]
     for i, panel in enumerate(episode.panels, start=1):
         filler = entity(f"{episode.id}-{panel.code}", lab)
@@ -334,11 +335,11 @@ def encode_imaging(record: PatientRecord, doc: Document, strict: bool = False) -
             "AUSHICPR",
         ]
     )
-    gp = record.gp
+    gp = doc.recipient or record.gp  # the GP who requested it: a child's may be another's
     segments = [
         _msh(sender, gp.practice, doc.written, "ORU^R01^ORU_R01", doc.id, MSH_VERSION),
         _pid(record, doc.registration),
-        _pv1(record),
+        _pv1(gp),
         "|".join(
             ["ORC", "RE", "", filler, "", "CM", "", "", "", ts(doc.written), "", "", _clinician(gp)]
         ),

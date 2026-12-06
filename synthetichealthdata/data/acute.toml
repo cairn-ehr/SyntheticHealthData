@@ -37,10 +37,14 @@ safety_net = 0.75
 # Share of reviews at which the illness is not settling. A judgement: TARGET found 4% reconsulted
 # for worsening within 30 days (acute_episodes.md, section 5); a planned review sees more of them.
 not_settling = 0.2
-# Age from which a child is given capsules, not an oral liquid. A judgement: an older child's
-# dose may need more liquid than one pack holds (Mostaghim et al. 2020, acute_episodes.md,
-# section 4).
+# Age from which a child is given capsules or tablets, not an oral liquid. A judgement: an
+# older child's dose may need more liquid than one pack holds (Mostaghim et al. 2020,
+# acute_episodes.md, section 4). And the weight from which one is given them at any age: "as a
+# rule, at least from a body weight of 50 kg onwards, tablets preferred over liquid"; a liquid
+# for a 12-year-old who will not swallow tablets "can happen", as "a rarer exception", and is
+# not drawn (the maintainer, 2026-12-06).
 capsules_from_years = 12
+capsules_from_kg = 50
 # Age below which a child is weighed at every first visit; older children are weighed when a
 # dose is calculated from their weight. A judgement.
 weighed_under_years = 5
@@ -53,10 +57,11 @@ afebrile = [36.4, 37.4]
 # How many days a child has been ill at the first visit, drawn evenly between the two. A
 # judgement. A history gives it where its wording has "{days}" ("2 days").
 days_ill = [1, 4]
-# Age in months from which a child can say what hurts: a younger child's note takes its
-# history from the presentation's `history_young`, what the parent has seen, where it has one.
-# A judgement; the same age as a midstream urine ([tests.urine_culture]).
-tells_from_months = 36
+# Age in months from which the history is the child's own account: a younger child's note
+# takes its history from the presentation's `history_young`, what the carer has seen, where it
+# has one. 60: "in under 5 year old children we rely mostly on the carer's account", and at 36
+# months "it will be very limited what a child can tell" (the maintainer, 2026-12-06).
+tells_from_months = 60
 
 # Presentations. `weights` are per 100 encounters with children of each age band: a judgement
 # built on BEACH (acute_episodes.md, section 2, its table), normalised within the band.
@@ -430,6 +435,9 @@ days = 5
 # cause or an illness not responding to treatment), in line with RCH ("not recommended
 # routinely"). Blood for 0.10: pathology was ordered for 9.9 of 100 pneumonia problems under
 # 5 (Biezen et al. 2015, Box 3).
+# `hospital_under_months`: an infant whose pneumonia is not settling on the antibiotic at the
+# review is sent to hospital; an older child continues it (the maintainer, 2026-12-06: under 12
+# months). RCH: consult the local paediatric team when "outpatient therapy fails".
 [presentations.pneumonia]
 label = "Pneumonia"
 weights = { "0-4" = 0.6, "5-9" = 0.4, "10-14" = 0.3, "15-17" = 0.3 }
@@ -438,6 +446,7 @@ respiratory = true
 febrile = 0.9
 review = 0.7
 review_days = [1, 2]
+hospital_under_months = 12
 tests = { chest_xray = 0.02, fbc_crp = 0.10 }
 history = [
   "{days} of fever and cough, breathing faster than usual.",
@@ -467,7 +476,7 @@ days = 5
 # twice the girls' rate. No medicine is written. Review for 0.2 (section 5); its days a
 # judgement. X-rays: imaging for 40 of 100 lower limb and 57 of 100 upper limb problems under
 # 18 (BEACH 2006-11, Henschke et al. 2014, Tables 3 and 4). From 24 months: a judgement, as
-# these are the injuries of a child who runs.
+# these are the injuries of a child who runs (accepted by the maintainer, 2026-12-06).
 [presentations.ankle_sprain]
 label = "Ankle sprain"
 weights = { "0-4" = 0.15, "5-9" = 0.5, "10-14" = 1.5, "15-17" = 1.5 }
@@ -504,6 +513,22 @@ advice = "Return if the pain is not easing in a week, or if the fingers become n
 settled = "Using the hand normally, no tenderness."
 unsettled = "Still sore on lifting. No swelling or deformity."
 
+# A review that finds the illness not settling and starts nothing new. The maintainer,
+# 2026-12-06: "Not settling within 2 days - continue current approach and review in 1-2 days
+# unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and
+# consider changing management (eg different antibiotic)". `{care}` is the medicine of the
+# illness the child is still on, or "supportive care"; `{days}` the days since the first visit.
+# The wording is "OK" (the maintainer, 2026-12-06). Two limits: the second review is asked for
+# and not drawn, and no review changes a medicine that is not working, as the second choices
+# are not researched (issue 54); a culture that finds a resistant organism does change it.
+# `hospital` is for a child on a medicine and younger than the presentation's
+# `hospital_under_months`.
+[unsettled]
+early_days = 2
+early = "Not settling yet: {care} continues. Review again in 1 to 2 days; sooner, or to the emergency department, if worse."
+late = "Not improving after {days} days: diagnosis reviewed; {care} continues."
+hospital = "Not settling on {care}: referred to the emergency department."
+
 # Results that need action. A GP should answer every one, without exception; some are missed
 # regardless, and the share is not known (the maintainer, 2026-12-06). `missed` is a knob:
 # 0.07 is the share of abnormal results a patient was not told of in 23 United States primary
@@ -511,9 +536,29 @@ unsettled = "Still sore on lifting. No swelling or deformity."
 # as an abstract; paediatric_reports.md, section 7). A missed result stays unanswered in the
 # record. The others are answered at a review that falls on or after the report's day, or
 # else at a contact on the next working day the child has no other visit.
+#
+# A result that asks for no change in management "can be answered by phone", and "most normal
+# results are never told, unless they change management or patient anxious about them (eg
+# histology of a punch biopsy of a possible malignancy turning out harmless)" (the maintainer,
+# 2026-12-06). `told_share`: about 1 in 20 is told, for an anxious carer (the maintainer's
+# figure, the same day), and an abnormal result that changes nothing (a susceptible organism,
+# mixed growth, viral changes on a film, a flagged blood count) is treated like a normal one.
+# The GP who sent the test telephones on the next working day the child has no other visit,
+# once the illness's last such result is in, unless a review states it by then.
+# `told` is the plan line of the telephone note: its wording is "realistic" (the maintainer,
+# 2026-12-06). A culture with no growth does not stop the antibiotic: "if the patient was
+# symptomatic suggestive of UTI at the time of prescribing, we would not routinely stop the
+# antibiotic based on a negative culture" (the maintainer, the same day).
 [results]
 missed = 0.07
+told_share = 0.05
+told = "Result explained by telephone. No change to treatment; to come back if not improving."
 
+# The shares and the wording of [tests], of the four presentations that send them and of
+# [results] were shown to the maintainer on 2026-12-06 and confirmed: "no change", and "the
+# notes and reports resemble well what I often see in real life". Where a line below says
+# "a judgement", it is one the maintainer has seen and kept.
+#
 # Tests: what a visit sends and what comes back. `plan` is the first note's line, `awaited`
 # what a review says before the report, `reported_days` the working days from the visit to
 # an X-ray's report, drawn evenly (a judgement; a culture takes the 2 or 3 days of an
@@ -521,7 +566,9 @@ missed = 0.07
 # A finding with an `action` calls for one:
 #   switch  the organism resists the antibiotic given: it is stopped, and the first of the
 #           presentation's antibiotics the organism is susceptible to is written;
-#   treat   the child was given no antibiotic: the presentation's first is written;
+#   treat   the child was given no antibiotic: the presentation's first is written, even
+#           where the review finds the child better ("common practice": the maintainer,
+#           2026-12-06);
 #   splint, refer  what `act` says is done.
 # `act` is the plan line of the note that answers it. The child is seen in person for it: a
 # judgement (a telephone call is as likely for some), so that a dose is written for a weight
@@ -742,12 +789,24 @@ says = "Ankle X-ray: undisplaced fracture of the distal fibula."
 action = "refer"
 act = "Below-knee backslab applied, crutches, no weight bearing. Referred to the fracture clinic."
 
-# Wrist X-ray: a fracture on 0.35 of a GP's films, 0.6 of them buckle fractures: a judgement
-# below emergency departments' 45 to 69% (Slaar et al. 2012 and 2016; Snelling et al. 2021
-# and 2024, where buckle fractures were 39% and other fractures 30%). A buckle fracture has a
-# "removable wrist splint for 3 weeks" and "no follow-up x-ray is needed"; a complete fracture
-# "should be reviewed in fracture clinic within 7 days" (RCH, Distal radius and or ulna
-# metaphyseal fractures, read 2026-12-06).
+# Wrist X-ray: a fracture on 0.35 of a GP's films: a judgement below emergency departments'
+# 45 to 69% (Slaar et al. 2012 and 2016; Snelling et al. 2021 and 2024, where buckle
+# fractures were 39% and other fractures 30%). A buckle fracture has a "removable wrist splint
+# for 3 weeks" and "no follow-up x-ray is needed"; a complete fracture "should be reviewed in
+# fracture clinic within 7 days" (RCH, Distal radius and or ulna metaphyseal fractures, read
+# 2026-12-06).
+#
+# Which fracture follows the age (`by_age`, as for a urine culture): a buckle (torus) fracture
+# is a younger child's, "pre-school or at the most primary school age", and 16 "a bit old" for
+# one (the maintainer, 2026-12-06). In 1,951 distal radius fractures at 4 to 18 years the mean
+# age was 9.4 (SD 3.1) with a torus fracture, 9.6 (3.1) with a bicortical and 11.6 (2.9) with
+# a physeal one (Shah et al., J Pediatr Orthop 2023;43:e1-e8, read as an abstract): by normal
+# curves 32% of torus fractures fall under 8, 55% at 8 to 12, 11% at 13 to 15 and 1.4% from 16
+# (paediatric_reports.md, section 8). The weights below are a judgement set so that the
+# cohort's buckle fractures fall near those ages (22%, 58%, 18% and 2%: it sends few wrist
+# films under 8), with a fracture on 0.35 of films at every age. Over all ages a buckle
+# fracture is then on 0.165 of films and another fracture on 0.185. The maintainer confirmed
+# the weights on 2026-12-06.
 [tests.wrist_xray]
 plan = "Wrist X-ray requested."
 awaited = "Wrist X-ray report awaited."
@@ -763,7 +822,8 @@ says = "Wrist X-ray: no fracture."
 
 [[tests.wrist_xray.findings]]
 key = "buckle_fracture"
-weight = 0.21
+weight = 0.25
+by_age = [[0, 0.27], [8, 0.25], [13, 0.08], [16, 0.03]]
 bones = "Buckle (torus) fracture of the distal radial metaphysis. No angulation or displacement."
 conclusion = "Buckle fracture of the distal radius."
 finding = "buckle fracture of the distal radius"
@@ -774,7 +834,8 @@ act = "Removable wrist splint for 3 weeks; no further X-ray needed."
 
 [[tests.wrist_xray.findings]]
 key = "distal_radius_fracture"
-weight = 0.14
+weight = 0.10
+by_age = [[0, 0.08], [8, 0.10], [13, 0.27], [16, 0.32]]
 bones = "Undisplaced complete fracture of the distal radial metaphysis. No significant angulation."
 conclusion = "Undisplaced fracture of the distal radius."
 finding = "undisplaced fracture of the distal radius"
@@ -791,7 +852,8 @@ act = "Below-elbow backslab applied. Referred to the fracture clinic, to be seen
 # general practice, and Ramgopal et al. 2023 for children with and without pneumonia on the film).
 # The lower quartile of a viral illness's CRP is set so that about 40% fall below 5 mg/L, as
 # Verbakel found. The other counts are a healthy child's (child_results.py). No finding of these
-# is acted on here.
+# is acted on here, even at an alert limit: it is stated at the review or told by telephone
+# (accepted by the maintainer, 2026-12-06).
 [tests.fbc_crp]
 plan = "Blood test requested: full blood count and CRP."
 awaited = "Blood results awaited."
@@ -811,7 +873,9 @@ crp = [50, 20, 115]
 
 # Medicines: how each is written. `liquids`: each oral liquid's milligrams per 5 mL, PBS item,
 # form and strength as the item words them; a dose is given in the first whose volume is 10 mL
-# or less, else in the last. `capsule`: milligrams and PBS item, from `capsules_from_years`.
+# or less, else in the last. `capsule`: milligrams and PBS item, from `capsules_from_years` or
+# `capsules_from_kg`. `tablet`: the same for a tablet, which is not cut: it is written where
+# the dose is at least one, and the liquid below that.
 # `directions`: a medicine of fixed dose. PBS items read on pbs.gov.au (acute_episodes.md,
 # section 4); the capsules read as a search summary of pbs.gov.au on 2026-12-03 (the same
 # file, section 7). `susceptibility`: the name a urine culture reports the medicine under.
@@ -875,13 +939,16 @@ strength = "2%"
 directions = "apply thinly three times daily for 5 days"
 
 # Trimethoprim 40 mg with sulfamethoxazole 200 mg per 5 mL, 100 mL (PBS 3103H, read on
-# pbs.gov.au; acute_episodes.md, section 4). The dose is given as its trimethoprim. No tablet
-# is written for an older child: its item was not read. A laboratory tests trimethoprim, and
-# an organism resistant to it is taken as resistant to the combination: a judgement. A
-# combination of two substances carries no drugref code ([coding] in cohort.toml).
+# pbs.gov.au; acute_episodes.md, section 4). The dose is given as its trimethoprim. The tablet is
+# trimethoprim 160 mg with sulfamethoxazole 800 mg, 10 (PBS 2951H, unrestricted, read on
+# pbs.gov.au on 2026-12-06; its `form` is worded after the liquid's): one tablet is the dose from
+# 40 kg. A laboratory tests trimethoprim, and an organism resistant to it is taken as resistant
+# to the combination: a judgement. A combination of two substances carries no drugref code
+# ([coding] in cohort.toml).
 [medicines."trimethoprim + sulfamethoxazole"]
 drug_class = "antibiotic"
 susceptibility = "trimethoprim"
 liquids = [
   { per_5_ml = 40, pbs = "3103H", form = "Oral liquid 40 mg-200 mg per 5 mL, 100 mL", strength = "40 mg + 200 mg/5 mL" },
 ]
+tablet = { mg = 160, pbs = "2951H", form = "Tablet 160 mg-800 mg", strength = "160 mg + 800 mg" }

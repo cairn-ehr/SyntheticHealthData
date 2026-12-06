@@ -63,6 +63,7 @@ def test_findings_are_drawn_by_their_weights_at_the_age() -> None:
         ("chest_xray", 5.0),
         ("ankle_xray", 12.0),
         ("wrist_xray", 8.0),
+        ("wrist_xray", 16.0),
     ):
         seen = Counter(draw_finding(rng, TESTS[kind], age)["key"] for _ in range(n))
         for f in TESTS[kind]["findings"]:
@@ -121,6 +122,21 @@ def test_a_report_due_on_or_after_the_as_of_date_is_not_in_the_record(child: Pat
     assert 10 < sum(s.report is None for (s,) in sent) < 30
 
 
+def test_a_urine_is_clean_catch_under_3_and_midstream_from_3(child: PatientRecord) -> None:
+    birth = child.person.birth_date
+    ill = _illnesses(child, "uti", 900)
+    sent = acute_tests.tests_for(random.Random(3), child, ill, ZONE, date(2100, 1, 1), CFG)
+    seen = set()
+    for group, i in zip(sent, ill, strict=True):
+        for s in group:
+            assert isinstance(s.report, Document)
+            midstream = years_old(birth, i.day) >= TESTS["urine_culture"]["midstream_from_years"]
+            specimen = "Midstream urine" if midstream else "Clean catch urine"
+            assert f"Specimen: {specimen}." in s.report.text
+            seen.add(midstream)
+    assert seen == {True, False}
+
+
 def test_blood_results_follow_what_the_chest_film_would_show(child: PatientRecord) -> None:
     """Every pneumonia has a film state, whether or not a film is taken: with consolidation
     the CRP and the neutrophils run higher, as [tests.fbc_crp.values] gives them."""
@@ -167,6 +183,11 @@ def test_what_a_report_calls_for(child: PatientRecord) -> None:
     for key in ("escherichia_coli", "no_growth", "mixed_growth", "proteus_mirabilis"):
         assert needs(sent("urine_culture", key), "cefalexin", CFG) is None
         assert needs(sent("urine_culture", key), other, CFG) is None
+    # An organism with no antibiotic named to test it against is an error, not a quiet result.
+    with pytest.raises(KeyError):
+        needs(resists_cefalexin, None, CFG)
+    with pytest.raises(KeyError):
+        needs(resists_cefalexin, "amoxicillin", CFG)
     # Consolidation calls for an antibiotic only where none was given.
     pneumonia = CFG["presentations"]["pneumonia"]["treatments"]
     consolidation = sent("chest_xray", "consolidation_left")
@@ -188,8 +209,9 @@ def test_what_a_report_calls_for(child: PatientRecord) -> None:
 # checked above.
 
 
-@pytest.fixture(scope="module")
-def children() -> list[PatientRecord]:
+def children_tested(spec: CohortSpec = SPEC) -> list[PatientRecord]:
+    """The cohort of `spec` with every test sent and the illnesses that send one made eight
+    times as common: other test modules draw it too."""
     cfg = copy.deepcopy(CFG)
     for p in cfg["presentations"].values():
         if "tests" in p:
@@ -197,7 +219,12 @@ def children() -> list[PatientRecord]:
             p["weights"] = {band: 8 * w for band, w in p["weights"].items()}
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(childdata, "acute", lambda: cfg)
-        return draw_cohort(SPEC)
+        return draw_cohort(spec)
+
+
+@pytest.fixture(scope="module")
+def children() -> list[PatientRecord]:
+    return children_tested()
 
 
 def _notes(r: PatientRecord) -> dict[str, Document]:
@@ -293,7 +320,7 @@ def test_a_review_states_a_result_that_is_in_and_says_one_is_awaited_that_is_not
             review = notes.get(d.id + "R")
             if review is None:
                 continue
-            if report is None or _issued(report) > review.written:
+            if report is None or _issued(report) >= review.written:
                 awaited += 1
                 assert kind in review.facts["awaited"] and rid not in review.facts["results"]
                 assert TESTS[kind]["awaited"] in review.text
@@ -352,10 +379,10 @@ def test_a_visit_for_a_result_is_on_a_working_day_of_its_own(children) -> None: 
     for r in children:
         days = Counter(e.when.date() for e in r.encounters)
         for e in r.encounters:
-            if e.reason == "results review":
+            if e.reason == "results review" and e.mode == "in_person":
                 visits += 1
                 assert days[e.when.date()] == 1 and e.when.date() < SPEC.as_of
-                assert is_working_day(e.when.date()) and e.mode == "in_person"
+                assert is_working_day(e.when.date())
                 assert "result_of" in _notes(r)[e.document_id or ""].facts
     assert visits > 50
 

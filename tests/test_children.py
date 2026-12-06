@@ -50,10 +50,13 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # under 19 carries the interval and alert limits of that age, and a usual urea is drawn
     # within the interval of the age. 5 patients differ, each with a collection under 19;
     # with the interval and flag of every result collected under 19 left out, and urea's
-    # value with them, all 120 are what they were (and so are 1,500 of seed 7).
+    # value with them, all 120 are what they were (and so are 1,500 of seed 7). And the same
+    # day (issue 73): a collection gained the field `requested_by`, None for every adult; with
+    # it left out, the digest is the one pinned before, and the files of 300 and of 1,500
+    # adults (seed 2) differ only by the new column and the new field of context.jsonl.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "fd34dea03216d01c9b093827645589a6638e1df6d38fae04d72fe1a8a8619938"
+        _adult_digest(records) == "2fded7feb29e24ae87c55d7e7775ae2efee26a103b104cd9dd1222d81b837aee"
     )
 
 
