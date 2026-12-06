@@ -87,7 +87,7 @@ def test_a_call_is_by_telehealth_states_its_results_and_changes_nothing(
                 assert report is not None and note.written > _issued(report)
                 assert note.author == first.author
                 assert _words(kind, report) in note.text
-    assert calls > 20 and several >= 0
+    assert calls > 20 and several > 0
 
 
 def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # type: ignore[no-untyped-def]
@@ -115,6 +115,9 @@ def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # 
                 assert (
                     f" - Not settling on {on[0]}: referred to the emergency department." in d.text
                 )
+                # Sent to hospital, the child is not given the advice for watching at home.
+                advice = CFG["presentations"][d.facts["presentation"]]["advice"]
+                assert advice not in d.text, d.id
             else:
                 assert key == ("early" if days <= words["early_days"] else "late"), d.id
                 infant = d.facts["presentation"] == "pneumonia" and months < 12

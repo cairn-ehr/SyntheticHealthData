@@ -156,8 +156,8 @@ def _pid(record: PatientRecord, sent_under: int | None = None) -> str:
 
 
 def _pv1(gp: Clinician) -> str:
-    """PV1, mandatory in the ADRM: an outpatient, and in PV1-9 the doctor the message is for,
-    the GP who requested the test."""
+    """PV1, mandatory in the ADRM: an outpatient, and in PV1-9 the doctor the message is for:
+    for a result, the GP who requested the test."""
     return "|".join(["PV1", "1", "O", *[""] * 6, _clinician(gp)])
 
 

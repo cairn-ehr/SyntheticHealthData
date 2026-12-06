@@ -170,6 +170,8 @@ def acute_visits(
             stopped = replace(first, stopped=day, reason_stopped=RESISTANT)
             medications[medications.index(first)] = stopped
             lines.append(f"{first.drug} ceased.")
+        # Its `act` says a medicine is started: test_acute.py checks there is one to write.
+        assert new or action not in ("treat", "switch"), (s.kind, action)
         if new:
             medications.append(new)
             lines.append(f"{new.line}.")
@@ -329,7 +331,8 @@ def acute_visits(
             )
         # A result that needs action and is not missed is answered at the review, if that
         # falls after the report and no later than a visit for the result would; else at a
-        # visit of its own, unless that would fall on or after the as-of date.
+        # visit of its own, unless that would fall on or after the as-of date. Only one test of
+        # an illness can need action (test_acute.py), so one slot of each is enough.
         first_drug = course.drug if course else None
         at_review = contact = None
         for s in tests:
@@ -351,8 +354,6 @@ def acute_visits(
             treated = results_visit(*mine, *contact)
             contact = None
         if back is None:
-            if contact:
-                results_visit(*mine, *contact)
             telephone(ill, first_note, tests, None, first_drug)
             continue
         hot = ill.febrile and not ill.settling

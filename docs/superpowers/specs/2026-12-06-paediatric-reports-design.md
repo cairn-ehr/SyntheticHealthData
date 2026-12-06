@@ -212,6 +212,7 @@ Where the build differs from the design above:
   asks for no change in management is told by telephone (below).
 - A test's finding is drawn with its issue time (`Sent.issued`, a date and time), and a review states
   a result only if it was issued before the review began.
+- What a visit sends and finds is drawn by `acute_tests.tests_for`, not `draw_tests`.
 - A finding's weights by age are `by_age`, not `weights_by_age`; a report's renderer takes the
   test's table as well as the finding.
 - Blood is collected on the next working morning, not on the day of the visit: the visit's time of

@@ -187,7 +187,8 @@ def needs(sent: Sent, drug: str | None, cfg: dict[str, Any]) -> str | None:
         return None
     action: str = finding["action"]
     if action == "switch":
-        name = cfg["medicines"].get(drug, {}).get("susceptibility")
+        # A KeyError for no drug, or one a culture does not report: test_acute.py rules both out.
+        name = cfg["medicines"][drug]["susceptibility"]
         return action if name in finding["resistant"] else None
     if action == "treat":
         return action if drug is None else None

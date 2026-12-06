@@ -122,6 +122,21 @@ def test_a_report_due_on_or_after_the_as_of_date_is_not_in_the_record(child: Pat
     assert 10 < sum(s.report is None for (s,) in sent) < 30
 
 
+def test_a_urine_is_clean_catch_under_3_and_midstream_from_3(child: PatientRecord) -> None:
+    birth = child.person.birth_date
+    ill = _illnesses(child, "uti", 900)
+    sent = acute_tests.tests_for(random.Random(3), child, ill, ZONE, date(2100, 1, 1), CFG)
+    seen = set()
+    for group, i in zip(sent, ill, strict=True):
+        for s in group:
+            assert isinstance(s.report, Document)
+            midstream = years_old(birth, i.day) >= TESTS["urine_culture"]["midstream_from_years"]
+            specimen = "Midstream urine" if midstream else "Clean catch urine"
+            assert f"Specimen: {specimen}." in s.report.text
+            seen.add(midstream)
+    assert seen == {True, False}
+
+
 def test_blood_results_follow_what_the_chest_film_would_show(child: PatientRecord) -> None:
     """Every pneumonia has a film state, whether or not a film is taken: with consolidation
     the CRP and the neutrophils run higher, as [tests.fbc_crp.values] gives them."""
@@ -168,6 +183,11 @@ def test_what_a_report_calls_for(child: PatientRecord) -> None:
     for key in ("escherichia_coli", "no_growth", "mixed_growth", "proteus_mirabilis"):
         assert needs(sent("urine_culture", key), "cefalexin", CFG) is None
         assert needs(sent("urine_culture", key), other, CFG) is None
+    # An organism with no antibiotic named to test it against is an error, not a quiet result.
+    with pytest.raises(KeyError):
+        needs(resists_cefalexin, None, CFG)
+    with pytest.raises(KeyError):
+        needs(resists_cefalexin, "amoxicillin", CFG)
     # Consolidation calls for an antibiotic only where none was given.
     pneumonia = CFG["presentations"]["pneumonia"]["treatments"]
     consolidation = sent("chest_xray", "consolidation_left")

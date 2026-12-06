@@ -251,6 +251,31 @@ def test_acute_toml_holds_together() -> None:
 ACTIONS = {"switch", "treat", "splint", "refer"}
 
 
+def test_a_result_that_calls_for_an_antibiotic_can_be_given_one() -> None:
+    """A presentation whose test can call for a switch treats every child, with medicines a
+    culture reports against, and an organism resisting one is susceptible to another; one whose
+    test can call for treatment has a course to start. At most one test a presentation sends
+    can call for action: acute_visits answers one result per illness."""
+    meds = CFG["medicines"]
+    for key, p in CFG["presentations"].items():
+        treatments = p.get("treatments", {})
+        by_kind = [
+            [f for f in CFG["tests"][kind].get("findings", []) if "action" in f]
+            for kind in p.get("tests", {})
+        ]
+        assert sum(bool(fs) for fs in by_kind) <= 1, key
+        acting = [f for fs in by_kind for f in fs]
+        if any(f["action"] == "treat" for f in acting):
+            assert treatments and "by_weight" not in meds[next(iter(treatments))], key
+        switches = [f for f in acting if f["action"] == "switch"]
+        if switches:
+            assert sum(t["share"] for t in treatments.values()) == pytest.approx(1), key
+            names = [meds[d]["susceptibility"] for d in treatments]
+            for f in switches:
+                if any(n in f["resistant"] for n in names):
+                    assert any(n in f["susceptible"] for n in names), (key, f["key"])
+
+
 def test_the_tests_of_acute_toml_hold_together() -> None:
     """Every test a presentation sends is described, its findings' weights make 1, and a
     finding that calls for action says which, in what words and how the child is seen."""

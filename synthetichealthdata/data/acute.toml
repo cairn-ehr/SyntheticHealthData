@@ -518,9 +518,11 @@ unsettled = "Still sore on lifting. No swelling or deformity."
 # unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and
 # consider changing management (eg different antibiotic)". `{care}` is the medicine of the
 # illness the child is still on, or "supportive care"; `{days}` the days since the first visit.
-# The wording is "OK" (the maintainer, 2026-12-06). Two limits: the second review is asked for and not drawn, and no
-# review changes an antibiotic, as the second choices are not researched (issue 54). `hospital`
-# is for a child on a medicine and younger than the presentation's `hospital_under_months`.
+# The wording is "OK" (the maintainer, 2026-12-06). Two limits: the second review is asked for
+# and not drawn, and no review changes a medicine that is not working, as the second choices
+# are not researched (issue 54); a culture that finds a resistant organism does change it.
+# `hospital` is for a child on a medicine and younger than the presentation's
+# `hospital_under_months`.
 [unsettled]
 early_days = 2
 early = "Not settling yet: {care} continues. Review again in 1 to 2 days; sooner, or to the emergency department, if worse."

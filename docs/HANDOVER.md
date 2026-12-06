@@ -105,7 +105,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 653 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 655 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -150,9 +150,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
    diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
-   one children's pull requests are likely to touch; `hl7.py` was split in pull request 71). A verbatim move
-   by exact line ranges, test count unchanged, and the same seed must give byte-identical files before and
-   after (pull requests 40, 49, 51, 52 and 71).
+   one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
+   first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
+   byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
 
 ## Things to know
 
