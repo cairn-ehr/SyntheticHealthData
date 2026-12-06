@@ -1975,13 +1975,13 @@ creatinine is measured. Not run: its worker, and the record through its pipeline
 
 **On 2026-12-06, in database format 10** (who requested a collection, and a child's results told
 by telephone; 300 patients, seed 1), against ReportTriage's branch `cohort-format-10` (its pull
-request 129, which adds 10 to the formats it knows; until that is merged its `main` refuses the
-file): `tests/test_cohort_database.py` passed its 9 tests on a cohort in each of the strict
-profile, the compatible profile and `--identity-noise 1`, and the survey read all 1,013 messages
-of each, none rejected, with the counts of the format 9 run above (3,207 reports for 242 patients,
-290 with noise). At this size each practice has one GP, so no message names another GP than the
-child's own: that path is held by the generator's own tests (`tests/test_child_requester.py`, on
-1,500 patients) and was not read by ReportTriage. Not run: its worker (owed, as above).
+request 129, which adds 10 to the formats it knows, merged the same day):
+`tests/test_cohort_database.py` passed its 9 tests on a cohort in each of the strict profile, the
+compatible profile and `--identity-noise 1`, and the survey read all 1,013 messages of each, none
+rejected, with the counts of the format 9 run above (3,207 reports for 242 patients, 290 with
+noise). At this size each practice has one GP, so no message names another GP than the child's
+own: that path is held by the generator's own tests (`tests/test_child_requester.py`, on 1,500
+patients) and was not read by ReportTriage. Not run: its worker (owed, as above).
 
 ## What it does not do yet
 

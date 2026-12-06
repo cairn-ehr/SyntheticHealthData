@@ -101,8 +101,8 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   rejected, in both profiles and with noise; its rules for a child's haemoglobin and HbA1c are now reached (the
   three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
   record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
-  needs its pull request 129, a draft until this repository's change is merged: its `main` refuses a format 10
-  file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
+  is read by its `main` since its pull request 129 (merged 2026-12-06). On that branch the same tests and survey
+  passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
 - **Gates:** 655 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
