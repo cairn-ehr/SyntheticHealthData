@@ -167,7 +167,8 @@ CREATE TABLE collection (
     collected TEXT NOT NULL,
     issued TEXT NOT NULL,
     reasons TEXT NOT NULL,
-    content_digest TEXT NOT NULL
+    content_digest TEXT NOT NULL,
+    requested_by_id INTEGER NOT NULL REFERENCES clinician (id)
 ) STRICT;
 CREATE TABLE panel (
     collection_id TEXT NOT NULL REFERENCES collection (id),

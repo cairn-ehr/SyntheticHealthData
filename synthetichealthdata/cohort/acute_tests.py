@@ -13,7 +13,7 @@ tests move no other draw of the child. The research is in
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -27,7 +27,7 @@ from synthetichealthdata.cohort.child_results import (
     result,
     years_old,
 )
-from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
+from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord
 from synthetichealthdata.cohort.workdays import working_day
 
 BLOODS = "fbc_crp"
@@ -168,6 +168,16 @@ def tests_for(
     return out
 
 
+def requested_by(sent: Sent, gp: Clinician) -> Sent:
+    """`sent` with its report addressed to `gp`, the GP who saw the child and sent the test:
+    the tests are drawn before the visits, which is when the record learns who that was."""
+    if isinstance(sent.report, Document):
+        return replace(sent, report=replace(sent.report, recipient=gp))
+    if isinstance(sent.report, Episode):
+        return replace(sent, report=replace(sent.report, requested_by=gp))
+    return sent
+
+
 def needs(sent: Sent, drug: str | None, cfg: dict[str, Any]) -> str | None:
     """The action a report calls for (`switch`, `treat`, `splint` or `refer`, as [tests] in
     acute.toml explains them), or None: `drug` is the antibiotic written at the first visit,
@@ -177,7 +187,8 @@ def needs(sent: Sent, drug: str | None, cfg: dict[str, Any]) -> str | None:
         return None
     action: str = finding["action"]
     if action == "switch":
-        name = cfg["medicines"].get(drug, {}).get("susceptibility")
+        # A KeyError for no drug, or one a culture does not report: test_acute.py rules both out.
+        name = cfg["medicines"][drug]["susceptibility"]
         return action if name in finding["resistant"] else None
     if action == "treat":
         return action if drug is None else None

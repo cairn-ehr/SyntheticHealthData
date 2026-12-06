@@ -195,6 +195,7 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
                 "collected": e.collected.isoformat(),
                 "panels": [x.code for x in e.panels],
                 "reasons": list(e.reasons),
+                "requested_by": (e.requested_by or record.gp).titled,
             }
             for e in record.episodes
         ],

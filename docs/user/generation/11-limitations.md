@@ -86,10 +86,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   no blood test for another reason (iron deficiency, coeliac or thyroid screening); intervals by
   age only for the full blood count, sodium, potassium, urea and creatinine (issue 72); the same
   mix of urinary infections and limb injuries for boys and girls; blood collected the next working
-  morning; a result answered in person, never by telephone, and a missed result never found later;
-  a blood result at an alert limit stated but not acted on; no *Enterococcus*; no planted finding
-  in a child's film; no comment line on a report; the usual GP named as requester whoever sent the
-  test (issue 73); no type 2 diabetes in children.
+  morning; a result that needs action answered in person, never by telephone, and a missed result
+  never found later; a blood result at an alert limit stated but not acted on (accepted by the
+  maintainer, 2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment
+  line on a report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c;
+  a history in the carer's words only for a urinary infection; no type 2 diabetes in children.
 - **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
   referrals that bring them.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
@@ -99,7 +100,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   allergy, no penicillin allergy label, no allergist's challenge or ED visit for anaphylaxis.
 - **As built for acute illness**: no otitis externa, no delayed script, no Aboriginal and Torres
   Strait Islander otitis media regimen, no ondansetron under 15 kg; the season changes the mix of
-  presentations, not their rate.
+  presentations, not their rate; the second review a note asks for is never drawn, no review
+  changes a medicine that is not working (issue 54), and an infant sent to hospital has no letter
+  from it.
 - **Immunisation**: no catch-up schedules (a partly immunised child keeps the schedule's dose
   numbers), no birth-cohort catch-up programs, no infant RSV immunisation (nirsevimab, a state
   program), the 2008 schedule for anyone born earlier, no influenza seasons before 2019.

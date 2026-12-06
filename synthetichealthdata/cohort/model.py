@@ -302,6 +302,10 @@ class Episode:
     registration: int | None = None
     """Which of the patient's registrations the laboratory sent this under (its place in
     PatientRecord.registrations), or None for the practice's own record."""
+    requested_by: Clinician | None = None
+    """The GP who requested the tests, where the record says who: the GP a child saw that
+    day, who may be another GP of the practice. None for the patient's usual GP
+    (PatientRecord.gp), who requests every adult's."""
 
 
 @dataclass(frozen=True)

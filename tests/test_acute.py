@@ -13,8 +13,10 @@ from synthetichealthdata.cohort.acute import (
     band_of,
     draw_illnesses,
     first_visits_per_year,
+    not_settling,
     prescription,
 )
+from synthetichealthdata.cohort.acute_tests import weight_at
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import is_working_day
 
@@ -173,6 +175,48 @@ def test_capsules_from_12_years_and_a_maximum_off_the_half_millilitre() -> None:
     assert directions == "9.5 mL (950 mg) twice daily for 5 days"
 
 
+def test_tablets_from_50_kg_at_any_age_and_the_combinations_tablet() -> None:
+    """The maintainer, 2026-12-06: "As a rule, at least from a body weight of 50 kg onwards,
+    tablets preferred over liquid"."""
+    assert prescription("amoxicillin", AOM, 49.9, 11, False, CFG)[1] == "500 mg/5 mL"
+    assert prescription("amoxicillin", AOM, 50.0, 11, False, CFG)[1] == "500 mg"
+    drug = "trimethoprim + sulfamethoxazole"
+    uti = CFG["presentations"]["uti"]["treatments"][drug]
+    form, strength, directions, pbs = prescription(drug, uti, 43.1, 12, False, CFG)
+    assert (form, strength, pbs) == ("Tablet 160 mg-800 mg", "160 mg + 800 mg", "2951H")
+    assert directions == "1 tablet (160 mg) twice daily for 5 days"
+    assert prescription(drug, uti, 55.0, 10, False, CFG)[3] == "2951H"
+    # Under 40 kg the dose is less than a tablet, which is not cut: the liquid, at any age.
+    assert prescription(drug, uti, 39.9, 13, False, CFG)[3] == "3103H"
+    assert prescription(drug, uti, 40.0, 11, False, CFG)[3] == "3103H"
+
+
+def test_a_review_not_settling_goes_by_its_timing_and_an_infant_to_hospital() -> None:
+    """The maintainer, 2026-12-06: within 2 days the current approach continues and the child
+    is reviewed again; later the diagnosis is reviewed; an infant under 12 months whose
+    pneumonia is not settling on the antibiotic is sent to hospital."""
+    words, pneumonia = CFG["unsettled"], CFG["presentations"]["pneumonia"]
+    urti = CFG["presentations"]["urti"]
+    assert not_settling(pneumonia, "amoxicillin", 2, 11, CFG) == (
+        words["hospital"].format(care="amoxicillin"),
+        "hospital",
+    )
+    # From 12 months, and an infant on no antibiotic, by the timing like any other illness.
+    early = words["early"].format(care="amoxicillin")
+    assert not_settling(pneumonia, "amoxicillin", 2, 12, CFG) == (early, "early")
+    assert not_settling(pneumonia, None, 1, 5, CFG)[1] == "early"
+    assert not_settling(urti, None, 2, 30, CFG) == (
+        words["early"].format(care="supportive care"),
+        "early",
+    )
+    assert not_settling(urti, None, 3, 30, CFG) == (
+        words["late"].format(care="supportive care", days=3),
+        "late",
+    )
+    assert "emergency department" in words["hospital"] and "eview again" in words["early"]
+    assert "iagnosis reviewed" in words["late"]
+
+
 def test_ondansetron_at_the_edges_of_its_weights() -> None:
     gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
     for kg, years, dose in ((15.0, 4, "1 tablet (4 mg)"), (30.0, 9, "2 tablets (8 mg)")):
@@ -207,6 +251,31 @@ def test_acute_toml_holds_together() -> None:
 ACTIONS = {"switch", "treat", "splint", "refer"}
 
 
+def test_a_result_that_calls_for_an_antibiotic_can_be_given_one() -> None:
+    """A presentation whose test can call for a switch treats every child, with medicines a
+    culture reports against, and an organism resisting one is susceptible to another; one whose
+    test can call for treatment has a course to start. At most one test a presentation sends
+    can call for action: acute_visits answers one result per illness."""
+    meds = CFG["medicines"]
+    for key, p in CFG["presentations"].items():
+        treatments = p.get("treatments", {})
+        by_kind = [
+            [f for f in CFG["tests"][kind].get("findings", []) if "action" in f]
+            for kind in p.get("tests", {})
+        ]
+        assert sum(bool(fs) for fs in by_kind) <= 1, key
+        acting = [f for fs in by_kind for f in fs]
+        if any(f["action"] == "treat" for f in acting):
+            assert treatments and "by_weight" not in meds[next(iter(treatments))], key
+        switches = [f for f in acting if f["action"] == "switch"]
+        if switches:
+            assert sum(t["share"] for t in treatments.values()) == pytest.approx(1), key
+            names = [meds[d]["susceptibility"] for d in treatments]
+            for f in switches:
+                if any(n in f["resistant"] for n in names):
+                    assert any(n in f["susceptible"] for n in names), (key, f["key"])
+
+
 def test_the_tests_of_acute_toml_hold_together() -> None:
     """Every test a presentation sends is described, its findings' weights make 1, and a
     finding that calls for action says which, in what words and how the child is seen."""
@@ -233,6 +302,20 @@ def test_the_tests_of_acute_toml_hold_together() -> None:
         v[k] for v in tests["fbc_crp"]["values"].values() for k in ("neutrophils", "crp")
     ):
         assert low < median < high
+
+
+def test_a_wrist_films_fracture_follows_the_age() -> None:
+    """A buckle fracture is a younger child's (the maintainer, 2026-12-06): its weight never
+    rises with age, and a fracture of either kind is on 0.35 of films at every age."""
+    rows = {f["key"]: f for f in CFG["tests"]["wrist_xray"]["findings"]}
+    at = [
+        {k: weight_at(f, age) for k, f in rows.items()} for age in (2, 7.9, 8, 12.9, 13, 16, 17.9)
+    ]
+    for w in at:
+        assert sum(w.values()) == pytest.approx(1)
+        assert w["buckle_fracture"] + w["distal_radius_fracture"] == pytest.approx(0.35)
+    buckle = [w["buckle_fracture"] for w in at]
+    assert buckle == sorted(buckle, reverse=True) and buckle[0] > 5 * buckle[-1]
 
 
 def test_a_urine_cultures_weights_by_age_make_one_at_every_age() -> None:

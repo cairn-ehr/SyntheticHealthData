@@ -289,7 +289,8 @@ medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insu
 
 # The HbA1c of a child with type 1 diabetes, where a laboratory reports it to the GP
 # (cohort/child_monitoring.py). The research is in
-# "research_notes/Children, November 2026/paediatric_reports.md", section 3.
+# "research_notes/Children, November 2026/paediatric_reports.md", section 3. The maintainer was
+# shown `per_year`, `to_gp` and `mean_by_age` on 2026-12-06: "no change".
 [hba1c]
 # HbA1c measurements a year: children's centres recorded a mean of 3.4 visits a year, each with
 # an HbA1c (Holmes-Walker et al., Intern Med J 2023;53:61-67, ADDN 2019), below the four that

@@ -23,7 +23,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 9
+FORMAT = 10
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 
@@ -184,10 +184,10 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
         for e in r.episodes:
             before = _collection_digest(r, e, message_of[e.id], before)
             db.execute(
-                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?, ?)",
+                "INSERT INTO collection VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                 (e.id, p.id, None if e.registration is None else e.registration + 1,
                  e.collected.isoformat(), e.issued.isoformat(), _json(list(e.reasons)),
-                 before),
+                 before, clinician(e.requested_by or r.gp)),
             )  # fmt: skip
             for n, panel in enumerate(e.panels, 1):
                 db.execute(

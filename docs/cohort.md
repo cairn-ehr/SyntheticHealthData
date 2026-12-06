@@ -45,7 +45,9 @@ but does not reproduce:
   (MSH-6), each as its name and HPI-O: `Name^1.2.36.1.2001.1003.0.<HPI-O>^ISO`.
 - PV1 marks an outpatient and names the GP the message is for (PV1-9).
 - PID-3 holds the MRN, IHI and an 11-digit Medicare number (with the IRN).
-- The ordering GP appears in ORC-12 and OBR-16, with a provider number typed `UPIN`.
+- The ordering GP appears in ORC-12 and OBR-16, with a provider number typed `UPIN`. It is
+  the patient's usual GP, but for a test sent from a child's visit, where it is the GP the
+  child saw that day (and so is PV1-9).
 - Each filler number names the organisation that issued it.
 - Each OBX carries a LOINC code, a unit coded `UCUM`, a reference range and a flag.
 - Every date-time carries its UTC offset.
@@ -115,7 +117,7 @@ against ReportTriage.
 Each line records what the health record knows about a patient, in addition to the results:
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
 - medicines, with concept keys, drugref moieties and PBS items;
-- the reason for each collection;
+- the reason for each collection, and who requested it (`requested_by`, the GP's titled name);
 - `immunisation_status` (`recorded`, `none_recorded`, `declined`, or `not_applicable` for an adult) and
   `immunisations`, oldest first: `given`, `vaccine`, `label`, `dose`, `point`, `brand`, `setting`,
   `batch`, `site`, `given_by` (the nurse's titled name, or null) and `encounter_id`; empty for an adult.
@@ -238,11 +240,14 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `9`. Children's reports (pull request 3)
-  changed no column and so no format: they added a child's collections and narrative reports, a
-  child's encounters with the reason `results review`, and the `reason_stopped`
-  `resistant organism on culture`. Format 9 added a condition's `resolved` (a child's eczema,
-  asthma or food allergy that remitted). Format 8 added a child's GP visits for
+- `PRAGMA user_version` is the database format, now `10`. Format 10 added who requested each
+  collection (`collection.requested_by_id`: the patient's usual GP, or for a test sent from a
+  child's visit the GP the child saw that day), and came with a child's telephone contacts (an
+  `encounter` with the mode `telehealth` and the reason `results review`, and its note).
+  Children's reports (pull request 3) changed no column and so no format: they added a child's
+  collections and narrative reports, a child's encounters with the reason `results review`, and
+  the `reason_stopped` `resistant organism on culture`. Format 9 added a condition's `resolved` (a
+  child's eczema, asthma or food allergy that remitted). Format 8 added a child's GP visits for
   acute illness (the encounter reasons `acute illness` and `review`), their notes, short courses
   of medicine (`reason_stopped` `course completed`) and the observation kind `temperature`. Format
   7 added children: the `immunisation` table and `immunisation_history` view, a patient's
@@ -280,11 +285,11 @@ codes only. There are no priority bands.
 | `medication` | a medicine | `patient_id`, `n`, `drug`, `drug_class`, `drugref`, `pbs_item`, `form` (as the PBS item words it), `strength`, `directions`, `started`, `stopped`, `reason_stopped` |
 | `allergy` | a line of the allergy and adverse reaction list | `patient_id`, `n`, `substance`, `category`, `substance_group`, `kind`, `reaction`, `severity`, `source`, `recorded`, `drugref` |
 | `medication_concept` | a concept key of a medicine | `patient_id`, `medication_n`, `n`, `concept` |
-| `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest` |
+| `collection` | a collection | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record), `collected`, `issued`, `reasons` (JSON list), `content_digest`, `requested_by_id` (the clinician who requested it: the usual GP, or for a test sent from a child's visit the GP seen that day) |
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
-| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review` (also a child's visit that answers a result), `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
+| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review` (also a child's visit or telephone call that answers a result), `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height`, `head_circumference` and `temperature` (unit `Cel`), and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice). The file refuses a dose listed twice (`vaccine`, `dose` and `point` are unique within a patient), a `dose` below 1, a `batch` without its nurse and visit or for a dose given elsewhere, and a `site` without a `batch` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
@@ -1427,49 +1432,63 @@ In 300 patients (seed 1) 25 of the 71 children have notes, 97 in all; in 5,000, 
 within a three-year history the remaining doses of the others are school doses, given at
 school.
 
-**Acute illness (pull request 2a).** A child brings acute illnesses to the GP at the rate of
-their age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9,
-2.8 at 10 to 14, 3.5 at 15 to 17), of which a judged 0.60 are for an acute illness, a first
-visit or its review; a girl of 15 to 17 comes 1.3 times as often as a boy (a judgement). The
-presentations are sixteen, weighted by age band on BEACH's rates per 100 encounters with
-children (a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and
-Henschke 2014): upper respiratory infection, acute otitis media, viral illness, bronchiolitis
-(under 2), acute bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6
-months to 6 years), viral exanthem, impetigo and laceration, and since pull request 3 the four
-that send a test: urinary tract infection and pneumonia (both from 3 months: a younger infant is
-sent to hospital), ankle sprain and wrist injury (from 2 years, a judgement; the two share
-Henschke's rate of limb injuries equally, and the mix is the same for boys and girls). A child
-under 3 years cannot say what hurts: the history of a urinary infection is then what the parent
-has seen (`tells_from_months`, a judgement). Respiratory presentations weigh 1.18 times as much
-in winter and 0.77 in summer (Biezen 2015). No illness or review falls on a day the nurse
-immunises the child. The parameters are in
+**Acute illness (pull request 2a).** A child brings acute illnesses to the GP at the rate of their
+age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9, 2.8 at 10 to
+14, 3.5 at 15 to 17), of which a judged 0.60 are for an acute illness, a first visit or its
+review; a girl of 15 to 17 comes 1.3 times as often as a boy (a judgement). The presentations are
+sixteen, weighted by age band on BEACH's rates per 100 encounters with children (a judgement built
+on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and Henschke 2014): upper respiratory
+infection, acute otitis media, viral illness, bronchiolitis (under 2), acute bronchitis (from 2),
+tonsillitis, gastroenteritis, conjunctivitis, croup (6 months to 6 years), viral exanthem,
+impetigo and laceration, and since pull request 3 the four that send a test: urinary tract
+infection and pneumonia (both from 3 months: a younger infant is sent to hospital), ankle sprain
+and wrist injury (from 2 years, a judgement the maintainer accepted on 2026-12-06; the two share
+Henschke's rate of limb injuries equally, and the mix is the same for boys and girls). Under 5
+years a GP relies mostly on the carer's account, and at 3 a child can tell very little (the
+maintainer, 2026-12-06): until 60 months (`tells_from_months`) the history of a urinary infection
+is what the parent has seen. Only the urinary infection has such a second wording. Respiratory
+presentations weigh 1.18 times as much in winter and 0.77 in summer (Biezen 2015). No illness or
+review falls on a day the nurse immunises the child. The parameters are in
 `synthetichealthdata/data/acute.toml`, with each presentation's wording; the research in
-`research_notes/Children, November 2026/acute_episodes.md`. The draws are in
-`cohort/acute.py`, the visits and notes in `cohort/acute_visits.py`.
+`research_notes/Children, November 2026/acute_episodes.md`. The draws are in `cohort/acute.py`,
+the visits and notes in `cohort/acute_visits.py`.
 
-Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own
-GP three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of
-kind `progress_note`, titled by the presentation): the child's age, the history, the
-examination with a temperature (an observation `temperature`, none for a laceration or
-impetigo; no infant under 3 months is drawn febrile, nor with a history of fever, as a GP
-would send one to hospital) and, under 5 or where a dose is calculated, a weight (an
-observation `weight`), the assessment, and the plan. The plan may write a short course: the
-share treated and the dose are from BEACH, RCH Melbourne's guidelines and Therapeutic
-Guidelines as quoted (otitis media 0.75 amoxicillin 30 mg/kg twice daily for 5 days;
-tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1 mg/kg once; and so on). A
-liquid dose is rounded to half a millilitre, moving to the stronger liquid above 10 mL and
-never above the maximum; from 12 years an oral antibiotic is given as capsules. The course is
-a `medication` row from the visit to the end of its days, `reason_stopped` `course completed`
-(one still running at `--as-of` is left open, with no end and no reason), with its PBS item
-(none for mupirocin, nor for chloramphenicol drops but for an Aboriginal or Torres Strait
-Islander child: a private script). The plan gives a safety net in 0.75 of notes, and asks for
-a review in a share set by presentation (otitis media 0.25 in 2 to 3 days, bronchiolitis 0.3
-the next day, laceration 0.5 in 5 to 10 days; judgements). The child comes back for 0.8 of
-reviews: the review is a second visit (reason `review`) with the same GP and a note of its
-own, naming the first in its facts (`review_of`), finding the illness settling or not (0.2
-not, a judgement); one not settling and not yet treated is given the presentation's first
-medicine, the note giving the weight its dose is calculated from. A review not attended, or
-due after `--as-of`, is left open: the first note's `review_due` with no review note.
+Each illness is a visit in person (`encounter`, reason `acute illness`), with the child's own GP
+three times in four (`[encounters].usual_gp` in cohort.toml), and a note (`document` of kind
+`progress_note`, titled by the presentation): the child's age, the history, the examination with a
+temperature (an observation `temperature`, none for a laceration or impetigo; no infant under 3
+months is drawn febrile, nor with a history of fever, as a GP would send one to hospital) and,
+under 5 or where a dose is calculated, a weight (an observation `weight`), the assessment, and the
+plan. The plan may write a short course: the share treated and the dose are from BEACH, RCH
+Melbourne's guidelines and Therapeutic Guidelines as quoted (otitis media 0.75 amoxicillin 30
+mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8 prednisolone 1
+mg/kg once; and so on). A liquid dose is rounded to half a millilitre, moving to the stronger
+liquid above 10 mL and never above the maximum; from 12 years, or from 50 kg at any age, an oral
+antibiotic is given as capsules or tablets (the weight is the maintainer's rule of 2026-12-06: "at
+least from a body weight of 50 kg onwards, tablets preferred over liquid"; a liquid for an older
+child who will not swallow tablets is "a rarer exception", and is not drawn). A tablet is not cut:
+trimethoprim with sulfamethoxazole is its 160 mg with 800 mg tablet from 40 kg, where one tablet
+is the dose, and the liquid below. The course is a `medication` row from the visit to the end of
+its days, `reason_stopped` `course completed` (one still running at `--as-of` is left open, with
+no end and no reason), with its PBS item (none for mupirocin, nor for chloramphenicol drops but
+for an Aboriginal or Torres Strait Islander child: a private script). The plan gives a safety net
+in 0.75 of notes, and asks for a review in a share set by presentation (otitis media 0.25 in 2 to
+3 days, bronchiolitis 0.3 the next day, laceration 0.5 in 5 to 10 days; judgements). The child
+comes back for 0.8 of reviews: the review is a second visit (reason `review`) with the same GP and
+a note of its own, naming the first in its facts (`review_of`), finding the illness settling or
+not (0.2 not, a judgement); one not settling and not yet treated is given the presentation's first
+medicine, the note giving the weight its dose is calculated from. A review that finds the illness
+not settling and starts nothing new goes by its timing (the maintainer, 2026-12-06: "Not settling
+within 2 days - continue current approach and review in 1-2 days unless worsening (then stat
+review or ED). If > 2 days and not improving, review diagnosis and consider changing management
+(eg different antibiotic)"): up to 2 days after the first visit the medicine or supportive care
+continues and the child is to be reviewed again in 1 to 2 days; later the note says the diagnosis
+was reviewed, and what continues. An infant under 12 months whose pneumonia is not settling on its
+antibiotic is referred to the emergency department (`hospital_under_months`, the maintainer the
+same day; RCH: consult the paediatric team when "outpatient therapy fails"). The wording is in
+`[unsettled]`, and the review's facts say which line it wrote (`not_settling`: `early`, `late` or
+`hospital`). A review not attended, or due after `--as-of`, is left open: the first note's
+`review_due` with no review note.
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
@@ -1509,12 +1528,22 @@ keep clear of every earlier one's (issue 55).
 
 - **An ankle X-ray** at 0.40 of ankle sprains and **a wrist X-ray** at 0.57 of wrist injuries
   (imaging for 40 and 57 of 100 lower and upper limb problems under 18, BEACH 2006-11, Henschke
-  2014). A fracture on 0.12 of ankle films (a judgement below emergency departments' 21%,
-  Dowling 2009); on a wrist film a buckle fracture of the distal radius on 0.21 and another
-  fracture on 0.14 (a judgement below emergency departments' 45 to 69%, Slaar 2012 and 2016,
-  Snelling 2021 and 2024). The film is of the left or the right side in equal shares; the notes
-  state no side. An X-ray is reported one or two working days after the visit (a judgement),
-  from the imaging practice of the child's state, with no planted finding
+  2014). A fracture on 0.12 of ankle films (a judgement below emergency departments' 21%, Dowling
+  2009); on a wrist film a fracture on 0.35 at every age (a judgement below emergency departments'
+  45 to 69%, Slaar 2012 and 2016, Snelling 2021 and 2024). Which fracture follows the age: a
+  buckle (torus) fracture of the distal radius on 0.27 of films under 8 years, 0.25 at 8 to 12,
+  0.08 at 13 to 15 and 0.03 from 16, and another fracture on the rest (0.08, 0.10, 0.27 and 0.32).
+  The maintainer asked for it on 2026-12-06 ("most children I treat with buckle fractures are
+  pre-school or at the most primary school age"); the weights are a judgement, which the
+  maintainer confirmed that day, on the mean ages of 1,951 distal radius fractures at 4 to 18
+  years (torus 9.4, SD 3.1; physeal 11.6, SD 2.9: Shah 2023, read as an abstract), which by a
+  normal curve put 32% of torus fractures under 8, 55% at 8 to 12, 11% at 13 to 15 and 1.4% from
+  16. The cohort's fall at 22%, 58%, 18% and 2%, because it sends few wrist films under 8; over
+  all ages a buckle fracture is on 0.165 of films and another on 0.185. A buckle fracture here is
+  the torus fracture, a compression of the cortex with no break through it, not a greenstick
+  fracture (section 8 of the research note). The film is of the left or the right side in equal
+  shares; the notes state no side. An X-ray is reported one or two working days after the visit (a
+  judgement), from the imaging practice of the child's state, with no planted finding
   (`cohort/child_reports.py`).
 
 - **A full blood count and CRP** at 0.10 of pneumonias (pathology for 9.9 of 100 pneumonia
@@ -1528,34 +1557,62 @@ keep clear of every earlier one's (issue 55).
   neutrophils and lymphocytes over 0.9 (a judgement for the other cells).
 
 The reports join the record as an adult's do: an X-ray is an `imaging_report` (procedure `CXR`,
-`XRANKLE` or `XRWRIST`, section `RAD`), a culture a `pathology_report` (`URINEMCS`, `MB`), blood
-a collection with the panels FBC and CRP and the reason `acute illness`; all are in `feed.hl7`,
+`XRANKLE` or `XRWRIST`, section `RAD`), a culture a `pathology_report` (`URINEMCS`, `MB`), blood a
+collection with the panels FBC and CRP and the reason `acute illness`; all are in `feed.hl7`,
 `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the child (identity
 noise does not reach a child). The n-th illness's reports are numbered `-IMG-n`, `-PATH-n` and
 `-B00n`. A fracture, a consolidation and a significant organism are the report's actionable
-finding (`incidental` in the facts, as for an adult's culture); the facts also give the
-`outcome`, the key of the finding in `acute.toml`. A report that would be issued on or after
-`--as-of` is not in the record: the note that sent it stands alone.
+finding (`incidental` in the facts, as for an adult's culture); the facts also give the `outcome`,
+the key of the finding in `acute.toml`. A report that would be issued on or after `--as-of` is not
+in the record: the note that sent it stands alone.
 
-**The notes follow the results** (`cohort/acute_visits.py`). The first note's plan names each
-test sent (its facts: `tests`). A review states the result of a report issued before it, and
-says a result is awaited otherwise (facts `results`, the reports' ids, and `awaited`). A result
-needs action where the organism is resistant to the antibiotic given (it is ceased,
-`reason_stopped` `resistant organism on culture`, and the first of the two antibiotics the
-organism is susceptible to is written: `switch`); where a film shows consolidation in a child
-given no antibiotic (amoxicillin is written: `treat`); and for a fracture (a buckle fracture a
-removable wrist splint for 3 weeks with no further X-ray, `splint`; another fracture a backslab
-and the fracture clinic, `refer`: RCH's guideline for distal radius fractures, read 2026-12-06).
-**A GP should answer every result that needs action, and some are missed regardless** (the
-maintainer, 2026-12-06): 0.07 are missed, a knob (`[results].missed`; the share of abnormal
-results a patient was not told of in 23 United States primary care practices, Casalino 2009,
-read as an abstract), and stay in the record unanswered, for a reader to find; a review after a
-missed result says nothing of it. The others are answered on the next working day the child has
-no other visit: at the review, if that falls after the report and no later, or at a visit of its
-own (an `encounter` in person with the reason `results review`, with the GP who sent the test,
-and a note `-ACU-nC` whose facts name the report, `result_of`, the first visit, `first_visit`,
-and the `action`). A dose is written for a weight measured that day. A result that would be
-answered on or after `--as-of` is not answered yet.
+**The requester is the GP who sent the test** (the maintainer, 2026-12-06; issue 73): the GP the
+child saw that day, who is another GP of the practice at one visit in four. That GP is the
+recipient of an X-ray's or a culture's report, the `requested_by` of a blood collection
+(`collection.requested_by_id`, database format 10; `requested_by` in `context.jsonl`), and the
+doctor of PV1-9, ORC-12 and OBR-16 in the message. Every other collection is requested by the
+usual GP as before: an adult's, and the HbA1c of a child with type 1 diabetes (a simplification:
+that request is the hospital clinic's). A practice has the GPs its adults need, so in a small
+cohort, where each practice has one, every test is the child's own GP's.
+
+**The notes follow the results** (`cohort/acute_visits.py`). The first note's plan names each test
+sent (its facts: `tests`). A review states the result of a report issued before it, and says a
+result is awaited otherwise (facts `results`, the reports' ids, and `awaited`). A result needs
+action where the organism is resistant to the antibiotic given (it is ceased, `reason_stopped`
+`resistant organism on culture`, and the first of the two antibiotics the organism is susceptible
+to is written: `switch`); where a film shows consolidation in a child given no antibiotic
+(amoxicillin is written, `treat`, even where the review finds the child better: common practice,
+the maintainer, 2026-12-06); and for a fracture (a buckle fracture a removable wrist splint for 3
+weeks with no further X-ray, `splint`; another fracture a backslab and the fracture clinic,
+`refer`: RCH's guideline for distal radius fractures, read 2026-12-06). **A GP should answer every
+result that needs action, and some are missed regardless** (the maintainer, 2026-12-06): 0.07 are
+missed, a knob (`[results].missed`; the share of abnormal results a patient was not told of in 23
+United States primary care practices, Casalino 2009, read as an abstract), and stay in the record
+unanswered, for a reader to find; a review after a missed result says nothing of it. The others
+are answered on the next working day the child has no other visit: at the review, if that falls
+after the report and no later, or at a visit of its own (an `encounter` in person with the reason
+`results review`, with the GP who sent the test, and a note `-ACU-nC` whose facts name the report,
+`result_of`, the first visit, `first_visit`, and the `action`). A dose is written for a weight
+measured that day. A result that would be answered on or after `--as-of` is not answered yet.
+
+**A result that asks for no change in management is seldom told at all** (the maintainer,
+2026-12-06: such results "can be answered by phone", and "most normal results are never told,
+unless they change management or patient anxious about them"): a culture with no growth, mixed
+growth or an organism susceptible to the antibiotic given, a film with no fracture, and every
+blood result, which is stated and never acted on, even at an alert limit (accepted by the
+maintainer the same day). For about 1 in 20 illnesses with such a result (`[results].told_share`,
+0.05, the maintainer's figure: the anxious carer; an abnormal result that changes nothing is
+treated like a normal one) the GP who sent the test telephones on the working day after the
+illness's last such report, or the next one on which the child has no other visit: an `encounter`
+with the mode `telehealth` and the reason `results review`, and a note `-ACU-nT`, titled
+"Telephone:" and the presentation, whose facts list the reports told (`results`) and the first
+visit; it writes no medicine and records no temperature or weight, and its plan line is
+`[results].told` (the wording is "realistic": the maintainer, 2026-12-06). A culture with no
+growth does not stop the antibiotic (the maintainer, the same day: "If the patient was symptomatic
+suggestive of UTI at the time of prescribing, we would not routinely stop the antibiotic based on
+a negative culture"; every urinary infection of the cohort is symptomatic). A result a review has
+stated by that day is not telephoned as well; a review that happens anyway states every such
+result that is in. A call that would fall on or after `--as-of` is not made yet.
 
 A urinary infection is always treated: cefalexin 20 mg/kg three times daily for 0.9, and
 trimethoprim with sulfamethoxazole 4 mg/kg of trimethoprim twice daily for 0.1, both for 5 days
@@ -1569,10 +1626,12 @@ combination has no single substance, so it is never given a drugref code
 In 5,000 patients (seed 1) the 992 children's visits send 230 tests: 100 urine cultures (of 106
 urinary infections; 48 grow an organism, 42 of them *E. coli*), 65 wrist and 41 ankle X-rays (19
 and 8 fractures), 3 chest X-rays (of 70 pneumonias) and 21 blood collections. 29 results need
-action and all 29 are answered, each at a visit of its own: 15 fractures referred, 12 splinted,
-2 antibiotics changed (with 1,500 children whose every illness sends its test, 0.93 are
-answered: `tests/test_acute_tests.py`). In 300 patients (seed 1) 14 tests are sent, and the feed
-holds 14 messages about children among its 1,013.
+action and all 29 are answered, each at a visit of its own: 19 fractures referred, 8 splinted, 2
+antibiotics changed (with 1,500 children whose every illness sends its test, 0.93 are answered:
+`tests/test_acute_tests.py`). Of the results that need no action 6 are told by telephone and 46
+are stated at a review; the others are never told. 62 of the 230 tests were sent by another GP of
+the practice than the child's own. In 300 patients (seed 1) 14 tests are sent, 1 result is told by
+telephone, and the feed holds 14 messages about children among its 1,013.
 
 **Reference intervals and alert limits by age (pull request 3).** A laboratory prints the interval
 of the patient's age, so `cohort/analytes.py` holds each analyte's intervals and alert limits as
@@ -1914,6 +1973,16 @@ record, so it does not know the diabetes is on it. So ReportTriage's rules for a
 haemoglobin and HbA1c are now reached; its rule for a child's creatinine is not, as no child's
 creatinine is measured. Not run: its worker, and the record through its pipeline (owed).
 
+**On 2026-12-06, in database format 10** (who requested a collection, and a child's results told
+by telephone; 300 patients, seed 1), against ReportTriage's branch `cohort-format-10` (its pull
+request 129, which adds 10 to the formats it knows; until that is merged its `main` refuses the
+file): `tests/test_cohort_database.py` passed its 9 tests on a cohort in each of the strict
+profile, the compatible profile and `--identity-noise 1`, and the survey read all 1,013 messages
+of each, none rejected, with the counts of the format 9 run above (3,207 reports for 242 patients,
+290 with noise). At this size each practice has one GP, so no message names another GP than the
+child's own: that path is held by the generator's own tests (`tests/test_child_requester.py`, on
+1,500 patients) and was not read by ReportTriage. Not run: its worker (owed, as above).
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -1949,37 +2018,40 @@ creatinine is measured. Not run: its worker, and the record through its pipeline
   - no letters until pull request 4: paediatricians' letters and emergency department discharge
     summaries, and with them the referrals a GP makes (a child referred to the fracture clinic
     has no letter from it);
-  - as built for a child's tests (pull request 3): no throat swab, stool culture or blood
-    glucose, and no blood test for another reason (iron deficiency, coeliac or thyroid
-    screening), so no child's creatinine is measured; only the analytes of a full blood
-    count, sodium, potassium, urea and creatinine have intervals by age, the others keep the
-    adult's (issue 72); the mix of urinary infections and limb injuries is the same for boys
-    and girls; blood is collected the next working morning, never on the day of the visit; a
-    result is answered in person, never by telephone, and a missed result is never found
-    later; no *Enterococcus*, and no nitrofurantoin, trimethoprim alone or amoxicillin with
-    clavulanic acid is written; trimethoprim with sulfamethoxazole is the liquid at every
-    age; consolidation in a child given no antibiotic starts one even where the review finds
-    the illness settling; a CRP below 5 is printed as its number, not as "<5"; no report
-    carries a comment line (the target on an HbA1c); no finding is planted in a child's
-    film; a report names the child's usual GP as its requester, even where another GP of the
-    practice sent the test (issue 73, the maintainer's to decide); type 2 diabetes in very
-    obese children from 10 years is not drawn;
-  - **decisions owed** on a child's tests (the maintainer's): a blood result is stated at a
-    review but none is acted on, even at an alert limit (a white cell count above 25 is flagged
-    HH under 13 months: about 1 in 25 of an infant's counts in a viral illness and 1 in 7 in
-    pneumonia; rare in a default cohort, which takes blood from few infants); a wrist X-ray
-    shows a buckle fracture as often at 16 as at 6; a log-normal fitted to the quartiles gives a
-    neutrophil count above 30 to about 1 in 25 children with consolidation; and the wording of
-    the reports and of the notes that answer them, which is for clinical review like every
-    table;
+  - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
+    and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
+    child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,
+    urea and creatinine have intervals by age, the others keep the adult's (issue 72); the mix of
+    urinary infections and limb injuries is the same for boys and girls; blood is collected the
+    next working morning, never on the day of the visit; a result that needs action is answered in
+    person, never by telephone, and a call is not joined to such a visit of the same illness; a
+    missed result is never found later; no *Enterococcus*, and no nitrofurantoin, trimethoprim
+    alone or amoxicillin with clavulanic acid is written; no older child is given a liquid because
+    they will not swallow tablets; consolidation in a child given no antibiotic starts one even
+    where the review finds the illness settling (common practice: the maintainer, 2026-12-06); a
+    blood result is stated and none is acted on, even at an alert limit (accepted the same day: a
+    white cell count above 25 is flagged HH under 13 months, about 1 in 25 of an infant's counts
+    in a viral illness and 1 in 7 in pneumonia); a CRP below 5 is printed as its number, not as
+    "<5"; no report carries a comment line (the target on an HbA1c); no finding is planted in a
+    child's film; the HbA1c of a child with type 1 diabetes names the usual GP as its requester,
+    not the hospital clinic; only the urinary infection has a history in the carer's words; type 2
+    diabetes in very obese children from 10 years is not drawn;
+  - **confirmed** on a child's tests by the maintainer, who was shown them on 2026-12-06: the
+    shares ("no change": how often each presentation is tested, what a urine culture and each
+    X-ray find, the blood values by illness, the antibiotic shares of a urinary infection and of
+    pneumonia, the 0.07 of results missed, the HbA1c's frequency, share and means, and the days to
+    a report) and the wording ("the notes and reports resemble well what I often see in real
+    life"). **Still owed**: a log-normal fitted to the quartiles gives a neutrophil count above 30
+    to about 1 in 25 children with consolidation, which was not shown;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
-  - as built for acute illness: no otitis externa (its drops were not researched); no
-    delayed script; no Aboriginal and Torres Strait Islander otitis media regimen
-    (amoxicillin 50 mg/kg a day for 7 days, Leach 2021); no ondansetron under 15 kg; the
-    season moves the mix of presentations, not their rate; a review is always with the GP of
-    the first visit, and one not settling is not reviewed again; no prescription is checked
-    against an allergy, as a child has no drug allergy yet.
+  - as built for acute illness: no otitis externa (its drops were not researched); no delayed
+    script; no Aboriginal and Torres Strait Islander otitis media regimen (amoxicillin 50 mg/kg a
+    day for 7 days, Leach 2021); no ondansetron under 15 kg; the season moves the mix of
+    presentations, not their rate; a review is always with the GP of the first visit; the second
+    review a note asks for is never drawn, no review changes a medicine that is not working (the
+    second choices are not researched: issue 54), and an infant sent to hospital has no letter
+    from it; no prescription is checked against an allergy, as a child has no drug allergy yet.
 
   And as built, by decision:
   - no child dies, and no child is linked to a parent who died during the history:

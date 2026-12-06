@@ -208,17 +208,36 @@ over at the start of their history is unchanged for a seed.
 
 Where the build differs from the design above:
 
-- A result is always answered in person: there is no `mode` and no telephone contact.
+- A result was always answered in person. Since the maintainer's rulings of 2026-12-06 a result that
+  asks for no change in management is told by telephone (below).
 - A test's finding is drawn with its issue time (`Sent.issued`, a date and time), and a review states
   a result only if it was issued before the review began.
+- What a visit sends and finds is drawn by `acute_tests.tests_for`, not `draw_tests`.
 - A finding's weights by age are `by_age`, not `weights_by_age`; a report's renderer takes the
   test's table as well as the finding.
 - Blood is collected on the next working morning, not on the day of the visit: the visit's time of
   day is not known when the collection is drawn.
 - The key of trimethoprim with sulfamethoxazole is `"trimethoprim + sulfamethoxazole"`, the
   spelling of an uncoded combination in `cohort.toml`.
-- Limb injuries are drawn from 24 months, and a child tells their own symptoms from 36 months
-  (`tells_from_months`; a younger child's history is `history_young`): both judgements, added
-  after reading sample notes of a 10-month-old with a scooter injury and a 4-month-old with pain
-  on passing urine.
+- Limb injuries are drawn from 24 months, and a child tells their own symptoms from 36 months, 60
+  since the rulings (`tells_from_months`; a younger child's history is `history_young`): both
+  judgements, added after reading sample notes of a 10-month-old with a scooter injury and a
+  4-month-old with pain on passing urine.
 - `hba1c_episodes` takes the practice's time zone.
+
+## After the maintainer's answers of 2026-12-06
+
+The maintainer answered the seven questions pull request 70 asked (the guide's chapter 10 records
+each). Built on them:
+
+- A wrist film's fracture follows the age (`by_age` on both findings): a buckle (torus) fracture is
+  the younger child's. Research note, section 8.
+- A result that asks for no change in management is seldom told (about 1 in 20), and then by
+  telephone: an encounter by `telehealth` with the GP who sent the test, and a note `-ACU-nT`
+  (`[results].told`).
+- The requester of a test is the GP the child saw: the recipient of a narrative report,
+  `Episode.requested_by` for blood, and `collection.requested_by_id` in database format 10 (issue
+  73). ReportTriage's `DATABASE_FORMATS` gains 10 in its pull request 129.
+- The carer's account runs to 60 months (`tells_from_months`).
+- A blood result at an alert limit stated and not acted on, and an antibiotic started for a
+  consolidation even where the review finds the child better, stay as built.

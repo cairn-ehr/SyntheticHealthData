@@ -182,9 +182,10 @@ upper respiratory infection, acute otitis media, viral illness, bronchiolitis (u
 bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6 months to 6 years),
 viral exanthem, impetigo and laceration; and the four that send a test (below): urinary tract
 infection and pneumonia (from 3 months: a younger infant is sent to hospital), ankle sprain and
-wrist injury (from 2 years, a judgement). Respiratory presentations weigh 1.18 times as much in
-winter and 0.77 in summer (Biezen 2015). A child under 3 cannot say what hurts, so the history of
-a urinary infection is then what the parent has seen (a judgement).
+wrist injury (from 2 years, a judgement the maintainer accepted on 2026-12-06). Respiratory
+presentations weigh 1.18 times as much in winter and 0.77 in summer (Biezen 2015). Under 5 a GP
+relies mostly on the carer's account (the maintainer, 2026-12-06), so until then the history of a
+urinary infection is what the parent has seen.
 
 Each illness is a GP visit (with the child's own GP three times in four) and a note: history,
 examination with a temperature and, under 5 or where a dose is calculated, a weight; assessment;
@@ -194,42 +195,60 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   practice guidelines and Therapeutic Guidelines as quoted: for example otitis media 0.75
   amoxicillin 30 mg/kg twice daily for 5 days; tonsillitis 0.85 phenoxymethylpenicillin; croup 0.8
   prednisolone 1 mg/kg once. A liquid dose is rounded to half a millilitre and never exceeds the
-  maximum; from 12 years an oral antibiotic is given as capsules. The course carries its PBS item.
+  maximum; from 12 years, or from 50 kg at any age (the maintainer, 2026-12-06), an oral
+  antibiotic is given as capsules or tablets. The course carries its PBS item.
 - **Safety net and review.** A safety net in 0.75 of notes; a review asked for in a share set by
   presentation; the child comes back for 0.8 of reviews; 0.2 are not settling (judgements). A
-  review not attended, or due after the cohort's date, is left open.
+  review not settling that starts nothing new goes by its timing (the maintainer, 2026-12-06):
+  within 2 days the current approach continues, with a further review in 1 to 2 days; later the
+  diagnosis is reviewed. An infant under 12 months whose pneumonia is not settling on its
+  antibiotic is sent to the emergency department. A review not attended, or due after the cohort's
+  date, is left open.
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
 
 ## Tests and their reports
 
-A first visit may send a test, and its report reaches the feed as an adult's does (part 3;
-`cohort/acute_tests.py`, `[tests]` in `data/acute.toml`; the research in `paediatric_reports.md`).
+A first visit may send a test, and its report reaches the feed as an adult's does (part 3, and the
+maintainer's rulings on it of 2026-12-06; `cohort/acute_tests.py`, `[tests]` in `data/acute.toml`;
+the research in `paediatric_reports.md`).
 
 | Test | Sent at | What it finds | Basis |
 |---|---|---|---|
 | Urine microscopy and culture | 0.95 of urinary tract infections | An organism 0.50 (*E. coli* 0.85 of them, *Proteus* 0.08, *Klebsiella* 0.07), no growth 0.35, mixed growth 0.15 (0.25 under 3 years, a clean catch; 0.08 from 5). *E. coli* resistant to amoxicillin 42%, trimethoprim 22%, amoxicillin with clavulanic acid 12%, cefalexin 8% | RCH; Butler 2015; Tosif 2012; Boon 2021; AURA 2023; the shares are judgements |
 | Chest X-ray | 0.02 of pneumonias | Consolidation 0.20, viral changes 0.25, normal 0.55 | The maintainer's figure (2026-12-06) and RCH for the 0.02; Williams 2013, Ramgopal 2022 |
 | Ankle X-ray | 0.40 of ankle sprains | A fracture 0.12 | Henschke 2014; Dowling 2009, a judgement below emergency departments' 21% |
-| Wrist X-ray | 0.57 of wrist injuries | A buckle fracture 0.21, another fracture 0.14 | Henschke 2014; Slaar 2012 and 2016, Snelling 2021 and 2024, a judgement below emergency departments' |
+| Wrist X-ray | 0.57 of wrist injuries | A fracture 0.35 at every age: a buckle (torus) fracture on 0.27 of films under 8 years, 0.25 at 8 to 12, 0.08 at 13 to 15, 0.03 from 16, another fracture on the rest | Henschke 2014; Slaar 2012 and 2016, Snelling 2021 and 2024, a judgement below emergency departments'; by age a judgement on Shah 2023's mean ages, asked for and confirmed by the maintainer (2026-12-06) |
 | Full blood count and CRP | 0.10 of pneumonias, 0.03 of viral illnesses | Neutrophils and CRP by the illness: a viral illness 4.5 and 7 mg/L (medians), pneumonia without consolidation 7 and 20, with consolidation 8.5 and 50 | Biezen 2015; Verbakel 2016, Ramgopal 2023; the 0.03 and the draws are judgements |
 
 - **Reports.** A culture is reported two or three days after the visit (on the next working day
   where that day is none), an X-ray one or two working days after it, blood 4 to 30 hours after it
   is collected (on the next working morning: a simplification). Each is in `feed.hl7`,
-  `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the child. No
-  incidental finding is planted in a child's film. A report due on or after the cohort's date is
-  not in the record.
+  `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the child. Its
+  requester is the GP the child saw that day, who is another GP of the practice at one visit in
+  four (the maintainer, 2026-12-06; issue 73). No incidental finding is planted in a child's film.
+  A report due on or after the cohort's date is not in the record.
 - **The notes follow the results.** The first note names the test. A review states the result of a
   report that is in, and says one is awaited otherwise. A result needs action where the organism
   is resistant to the antibiotic given (the antibiotic is changed), where a film shows
-  consolidation in a child given no antibiotic (amoxicillin is started), and for a fracture (a
+  consolidation in a child given no antibiotic (amoxicillin is started, even where the review
+  finds the child better: common practice, the maintainer, 2026-12-06), and for a fracture (a
   buckle fracture is splinted, another is referred to the fracture clinic: RCH). It is answered on
   the next working day the child has no other visit, at the review if that falls then or at a
-  visit of its own (reason `results review`).
+  visit of its own (reason `results review`). A blood result is stated and never acted on, even at
+  an alert limit (accepted by the maintainer, 2026-12-06).
 - **Missed results.** A GP should answer every result that needs action, and some are missed
   regardless (the maintainer, 2026-12-06): 0.07 are missed, a knob (Casalino 2009, adults in
   United States primary care), and stay unanswered in the record for a reader to find.
+- **Seldom told.** A result that asks for no change in management "can be answered by phone", and
+  "most normal results are never told, unless they change management or patient anxious about
+  them" (the maintainer, 2026-12-06): a culture with no growth or a susceptible organism, a film
+  with no fracture, a blood result. For about 1 in 20 (the maintainer's figure) the GP who sent
+  the test telephones on the working day after the report, or the next one the child has no other
+  visit (an encounter by `telehealth`, reason `results review`, and a note titled "Telephone:"
+  that writes no medicine), unless a review has stated the result by then. A review that happens
+  anyway states the result. The note's wording is confirmed as realistic, and a culture with no
+  growth does not stop the antibiotic of a child who had symptoms (the maintainer, 2026-12-06).
 - **Treatment.** A urinary infection is always treated: cefalexin for 0.9, trimethoprim with
   sulfamethoxazole for 0.1, for 5 days (RCH; the shares a judgement). Pneumonia is given
   amoxicillin three times daily for 5 days in 0.7 and reviewed in one or two days in 0.7.
@@ -239,8 +258,9 @@ A first visit may send a test, and its report reaches the feed as an adult's doe
   97.5th centiles, so about one in twenty is flagged.
 
 In 5,000 patients (seed 1) the 992 children's visits send 230 tests: 100 urine cultures, 65 wrist
-and 41 ankle X-rays, 3 chest X-rays and 21 blood collections. 29 results need action, and each
-is answered at a visit of its own.
+and 41 ankle X-rays, 3 chest X-rays and 21 blood collections. 29 results need action, and each is
+answered at a visit of its own; of those that need none 6 are told by telephone and 46 stated at a
+review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 ## Long-term conditions
 
@@ -261,8 +281,8 @@ girls); a child born from 2016 has peanut allergy 0.7 times as often (a news rep
 study; low confidence).
 
 - **The record.** A condition is a row from its diagnosis; one that resolves keeps its row, with
-  the day it resolved (database format 9). The GP's diagnosis, review and resolution visits have
-  notes; review rates are judgements from BEACH and the research.
+  the day it resolved (since database format 9). The GP's diagnosis, review and resolution visits
+  have notes; review rates are judgements from BEACH and the research.
 - **Asthma medicines follow the Australian Asthma Handbook by age**: under 12, salbutamol by
   spacer for all and a preventer for half; from 12, budesonide with formoterol as needed (0.6),
   as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). A written asthma action

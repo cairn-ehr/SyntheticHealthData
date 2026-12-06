@@ -13,7 +13,7 @@ test names; no LOINC name or description is reproduced
 from __future__ import annotations
 
 PROFILES = ("compatible", "strict")
-"""The message profiles write_cohort accepts (see the module docstring)."""
+"""The message profiles write_cohort accepts (see the docstring of hl7.py)."""
 
 LOINC = {
     # The codes ReportTriage's report-triage-loinc package lists first for each analyte.
