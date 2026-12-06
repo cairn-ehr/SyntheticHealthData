@@ -231,8 +231,9 @@ each). Built on them:
 
 - A wrist film's fracture follows the age (`by_age` on both findings): a buckle (torus) fracture is
   the younger child's. Research note, section 8.
-- A result that asks for no change in management is told by telephone: an encounter by `telehealth`
-  with the GP who sent the test, and a note `-ACU-nT` (`[results].told`).
+- A result that asks for no change in management is seldom told (about 1 in 20), and then by
+  telephone: an encounter by `telehealth` with the GP who sent the test, and a note `-ACU-nT`
+  (`[results].told`).
 - The requester of a test is the GP the child saw: the recipient of a narrative report,
   `Episode.requested_by` for blood, and `collection.requested_by_id` in database format 10 (issue
   73). ReportTriage's `DATABASE_FORMATS` gains 10 in its pull request 129.

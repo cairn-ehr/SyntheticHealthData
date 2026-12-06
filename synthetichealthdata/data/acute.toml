@@ -518,7 +518,7 @@ unsettled = "Still sore on lifting. No swelling or deformity."
 # unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and
 # consider changing management (eg different antibiotic)". `{care}` is the medicine of the
 # illness the child is still on, or "supportive care"; `{days}` the days since the first visit.
-# The wording is a judgement. Two limits: the second review is asked for and not drawn, and no
+# The wording is "OK" (the maintainer, 2026-12-06). Two limits: the second review is asked for and not drawn, and no
 # review changes an antibiotic, as the second choices are not researched (issue 54). `hospital`
 # is for a child on a medicine and younger than the presentation's `hospital_under_months`.
 [unsettled]
@@ -535,16 +535,21 @@ hospital = "Not settling on {care}: referred to the emergency department."
 # record. The others are answered at a review that falls on or after the report's day, or
 # else at a contact on the next working day the child has no other visit.
 #
-# A result that asks for no change in management "can be answered by phone" (the maintainer,
-# 2026-12-06): the GP who sent the test telephones on the next working day the child has no
-# other visit, once the illness's last such result is in, unless a review states it by then.
-# The same `missed` share is never told (a judgement: no figure for normal results was read).
+# A result that asks for no change in management "can be answered by phone", and "most normal
+# results are never told, unless they change management or patient anxious about them (eg
+# histology of a punch biopsy of a possible malignancy turning out harmless)" (the maintainer,
+# 2026-12-06). `told_share`: about 1 in 20 is told, for an anxious carer (the maintainer's
+# figure, the same day), and an abnormal result that changes nothing (a susceptible organism,
+# mixed growth, viral changes on a film, a flagged blood count) is treated like a normal one.
+# The GP who sent the test telephones on the next working day the child has no other visit,
+# once the illness's last such result is in, unless a review states it by then.
 # `told` is the plan line of the telephone note: its wording is "realistic" (the maintainer,
 # 2026-12-06). A culture with no growth does not stop the antibiotic: "if the patient was
 # symptomatic suggestive of UTI at the time of prescribing, we would not routinely stop the
 # antibiotic based on a negative culture" (the maintainer, the same day).
 [results]
 missed = 0.07
+told_share = 0.05
 told = "Result explained by telephone. No change to treatment; to come back if not improving."
 
 # Tests: what a visit sends and what comes back. `plan` is the first note's line, `awaited`
@@ -793,7 +798,8 @@ act = "Below-knee backslab applied, crutches, no weight bearing. Referred to the
 # (paediatric_reports.md, section 8). The weights below are a judgement set so that the
 # cohort's buckle fractures fall near those ages (22%, 58%, 18% and 2%: it sends few wrist
 # films under 8), with a fracture on 0.35 of films at every age. Over all ages a buckle
-# fracture is then on 0.165 of films and another fracture on 0.185.
+# fracture is then on 0.165 of films and another fracture on 0.185. The maintainer confirmed
+# the weights on 2026-12-06.
 [tests.wrist_xray]
 plan = "Wrist X-ray requested."
 awaited = "Wrist X-ray report awaited."

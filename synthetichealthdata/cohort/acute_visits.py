@@ -215,17 +215,18 @@ def acute_visits(
                   back: datetime | None, drug: str | None) -> None:  # fmt: skip
         """The telephone call that tells the results of `tests` that ask for no change in
         management, by the GP who sent them (`first` is that visit's note): on the next
-        working day the child has no other visit, once the last of them is in. A result that
-        the review at `back` states by that day is left to it. `drug` is the antibiotic the
-        child is on, by which a result needs action or not."""
-        quiet = [s for s in tests if s.report and s.answered and needs(s, drug, cfg) is None]
+        working day the child has no other visit, once the last of them is in. Most are never
+        told: a call is made for [results].told_share of illnesses. A result that the review
+        at `back` states by that day is left to it. `drug` is the antibiotic the child is on,
+        by which a result needs action or not."""
+        quiet = [s for s in tests if s.report and needs(s, drug, cfg) is None]
         if not quiet:
             return
         day = working_day(max(s.issued for s in quiet).date() + timedelta(days=1))
         while day in busy:
             day = working_day(day + timedelta(days=1))
         told = [s for s in quiet if not (back and s.issued < back and back.date() <= day)]
-        if not told or day >= as_of:
+        if not told or day >= as_of or rng.random() >= cfg["results"]["told_share"]:
             return
         busy.add(day)
         p = cfg["presentations"][ill.presentation]

@@ -1534,16 +1534,17 @@ keep clear of every earlier one's (issue 55).
   buckle (torus) fracture of the distal radius on 0.27 of films under 8 years, 0.25 at 8 to 12,
   0.08 at 13 to 15 and 0.03 from 16, and another fracture on the rest (0.08, 0.10, 0.27 and 0.32).
   The maintainer asked for it on 2026-12-06 ("most children I treat with buckle fractures are
-  pre-school or at the most primary school age"); the weights are a judgement, to be confirmed, on
-  the mean ages of 1,951 distal radius fractures at 4 to 18 years (torus 9.4, SD 3.1; physeal
-  11.6, SD 2.9: Shah 2023, read as an abstract), which by a normal curve put 32% of torus
-  fractures under 8, 55% at 8 to 12, 11% at 13 to 15 and 1.4% from 16. The cohort's fall at 22%,
-  58%, 18% and 2%, because it sends few wrist films under 8; over all ages a buckle fracture is on
-  0.165 of films and another on 0.185. A buckle fracture here is the torus fracture, a compression
-  of the cortex with no break through it, not a greenstick fracture (section 8 of the research
-  note). The film is of the left or the right side in equal shares; the notes state no side. An
-  X-ray is reported one or two working days after the visit (a judgement), from the imaging
-  practice of the child's state, with no planted finding (`cohort/child_reports.py`).
+  pre-school or at the most primary school age"); the weights are a judgement, which the
+  maintainer confirmed that day, on the mean ages of 1,951 distal radius fractures at 4 to 18
+  years (torus 9.4, SD 3.1; physeal 11.6, SD 2.9: Shah 2023, read as an abstract), which by a
+  normal curve put 32% of torus fractures under 8, 55% at 8 to 12, 11% at 13 to 15 and 1.4% from
+  16. The cohort's fall at 22%, 58%, 18% and 2%, because it sends few wrist films under 8; over
+  all ages a buckle fracture is on 0.165 of films and another on 0.185. A buckle fracture here is
+  the torus fracture, a compression of the cortex with no break through it, not a greenstick
+  fracture (section 8 of the research note). The film is of the left or the right side in equal
+  shares; the notes state no side. An X-ray is reported one or two working days after the visit (a
+  judgement), from the imaging practice of the child's state, with no planted finding
+  (`cohort/child_reports.py`).
 
 - **A full blood count and CRP** at 0.10 of pneumonias (pathology for 9.9 of 100 pneumonia
   problems under 5, Biezen 2015) and 0.03 of viral illnesses (a judgement). The blood is
@@ -1594,22 +1595,24 @@ after the report and no later, or at a visit of its own (an `encounter` in perso
 `result_of`, the first visit, `first_visit`, and the `action`). A dose is written for a weight
 measured that day. A result that would be answered on or after `--as-of` is not answered yet.
 
-**A result that asks for no change in management is told by telephone** (the maintainer,
-2026-12-06: such results "can be answered by phone"): a culture with no growth, mixed growth or an
-organism susceptible to the antibiotic given, a film with no fracture, and every blood result,
-which is stated and never acted on, even at an alert limit (accepted by the maintainer the same
-day). The GP who sent the test telephones on the working day after the illness's last such report,
-or the next one on which the child has no other visit: an `encounter` with the mode `telehealth`
-and the reason `results review`, and a note `-ACU-nT`, titled "Telephone:" and the presentation,
-whose facts list the reports told (`results`) and the first visit; it writes no medicine and
-records no temperature or weight, and its plan line is `[results].told` (the wording is
-"realistic": the maintainer, 2026-12-06). A culture with no growth does not stop the antibiotic
-(the maintainer, the same day: "If the patient was symptomatic suggestive of UTI at the time of
-prescribing, we would not routinely stop the antibiotic based on a negative culture"; every
-urinary infection of the cohort is symptomatic). A result a review has stated by that day is not
-telephoned as well. 0.07 are never told, the same `[results].missed` (a judgement: no figure for
-results that need no action was read). A call that would fall on or after `--as-of` is not made
-yet.
+**A result that asks for no change in management is seldom told at all** (the maintainer,
+2026-12-06: such results "can be answered by phone", and "most normal results are never told,
+unless they change management or patient anxious about them"): a culture with no growth, mixed
+growth or an organism susceptible to the antibiotic given, a film with no fracture, and every
+blood result, which is stated and never acted on, even at an alert limit (accepted by the
+maintainer the same day). For about 1 in 20 illnesses with such a result (`[results].told_share`,
+0.05, the maintainer's figure: the anxious carer; an abnormal result that changes nothing is
+treated like a normal one) the GP who sent the test telephones on the working day after the
+illness's last such report, or the next one on which the child has no other visit: an `encounter`
+with the mode `telehealth` and the reason `results review`, and a note `-ACU-nT`, titled
+"Telephone:" and the presentation, whose facts list the reports told (`results`) and the first
+visit; it writes no medicine and records no temperature or weight, and its plan line is
+`[results].told` (the wording is "realistic": the maintainer, 2026-12-06). A culture with no
+growth does not stop the antibiotic (the maintainer, the same day: "If the patient was symptomatic
+suggestive of UTI at the time of prescribing, we would not routinely stop the antibiotic based on
+a negative culture"; every urinary infection of the cohort is symptomatic). A result a review has
+stated by that day is not telephoned as well; a review that happens anyway states every such
+result that is in. A call that would fall on or after `--as-of` is not made yet.
 
 A urinary infection is always treated: cefalexin 20 mg/kg three times daily for 0.9, and
 trimethoprim with sulfamethoxazole 4 mg/kg of trimethoprim twice daily for 0.1, both for 5 days
@@ -1625,10 +1628,10 @@ urinary infections; 48 grow an organism, 42 of them *E. coli*), 65 wrist and 41 
 and 8 fractures), 3 chest X-rays (of 70 pneumonias) and 21 blood collections. 29 results need
 action and all 29 are answered, each at a visit of its own: 19 fractures referred, 8 splinted, 2
 antibiotics changed (with 1,500 children whose every illness sends its test, 0.93 are answered:
-`tests/test_acute_tests.py`). 168 results that need no action are told in 168 telephone calls, and
-46 reviews state a result. 62 of the 230 tests were sent by another GP of the practice than the
-child's own. In 300 patients (seed 1) 14 tests are sent, 6 results are told by telephone, and the
-feed holds 14 messages about children among its 1,013.
+`tests/test_acute_tests.py`). Of the results that need no action 6 are told by telephone and 46
+are stated at a review; the others are never told. 62 of the 230 tests were sent by another GP of
+the practice than the child's own. In 300 patients (seed 1) 14 tests are sent, 1 result is told by
+telephone, and the feed holds 14 messages about children among its 1,013.
 
 **Reference intervals and alert limits by age (pull request 3).** A laboratory prints the interval
 of the patient's age, so `cohort/analytes.py` holds each analyte's intervals and alert limits as
@@ -2033,12 +2036,10 @@ child's own: that path is held by the generator's own tests (`tests/test_child_r
     child's film; the HbA1c of a child with type 1 diabetes names the usual GP as its requester,
     not the hospital clinic; only the urinary infection has a history in the carer's words; type 2
     diabetes in very obese children from 10 years is not drawn;
-  - **decisions owed** on a child's tests (the maintainer's): the weights by age of a wrist film's
-    fracture, drawn from Shah 2023's mean ages (above); the 0.07 of results needing no action that
-    are never told; the shares themselves, for which the maintainer asked for examples
-    (2026-12-06); a log-normal fitted to the quartiles gives a neutrophil count above 30 to about
-    1 in 25 children with consolidation; and the wording of the reports and of the notes that
-    answer them, which is for clinical review like every table;
+  - **decisions owed** on a child's tests (the maintainer's): the shares themselves, which the
+    maintainer asked to see (2026-12-06); a log-normal fitted to the quartiles gives a neutrophil
+    count above 30 to about 1 in 25 children with consolidation; and the wording of the reports
+    and of the notes that answer them, which is for clinical review like every table;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no delayed

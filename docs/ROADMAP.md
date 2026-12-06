@@ -110,9 +110,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       their shares by age, the 0.07 of results missed, the 0.2 of HbA1c reported to the GP and its levels, the
       wording of reports and notes: the maintainer asked for examples (2026-12-06), and 18 were drawn that day
       into `out/review/child_tests_examples.md` (not committed: they are the notes `-ACU-n`, `-ACU-nR`,
-      `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`); their
-      verdict is owed. Since the rulings of that day also: the weights by age of a wrist film's fracture (a
-      judgement on Shah 2023's mean ages); the 0.07 applied to results told by telephone.
+      `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`); the wording
+      was judged from them, and the shares were then shown to the maintainer: their verdict is owed.
 - [x] **(decided 2026-12-06)** A child's tests, the maintainer's seven answers, built: a blood result at an
       alert limit is stated and not acted on, and a consolidation starts an antibiotic even at a review that
       finds the child better (both as built); a buckle fracture follows the age; a result that changes no
@@ -121,7 +120,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       telephone note's wording is realistic; a negative culture does not stop the antibiotic; tablets are
       preferred to a liquid from 50 kg (built, with the combination's tablet); a review not settling goes by its
       timing, and an infant under 12 months whose pneumonia is not settling on its antibiotic is sent to
-      hospital (built).
+      hospital (built); the wrist weights by age are confirmed; most results that change nothing are never told,
+      about 1 in 20 by telephone (built).
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:

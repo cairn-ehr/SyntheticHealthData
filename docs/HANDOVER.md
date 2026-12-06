@@ -136,9 +136,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    after 2 days is still to research). **On a child's tests the maintainer answered seven questions on
    2026-12-06** (guide, chapter 10), all built; for the shares and the wording they asked for examples, which
    `out/review/child_tests_examples.md` held that day (`out/` is not committed: they are the notes `-ACU-n`,
-   `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`);
-   their verdict is owed. Still owed from that work (ROADMAP, "Decisions owed"): the weights by age of a wrist
-   film's fracture, and the 0.07 applied to results told by telephone.
+   `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`); the
+   wording is settled, and the shares were then shown to them: that verdict is the one thing still owed from
+   this work.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
