@@ -11,9 +11,11 @@ the maintainer's rulings, in date order), written for users and reviewers, see t
 - medicines with start dates;
 - every blood test the monitoring schedule calls for.
 
-A child's holds their household and their immunisations since birth, and for the doses the
-practice gave during the history the practice nurse's notes and the measurements taken at
-those visits.
+A child's holds their household and their immunisations since birth; for the doses the practice
+gave during the history, the practice nurse's notes and the measurements taken at those visits;
+the GP's visits for acute illnesses and long-term conditions, with their notes and medicines;
+and the reports of the tests those visits send, with the reference intervals of the child's age
+(see Children).
 
 The record is the single source of truth. Reports are rendered from it, so they can never
 disagree with each other or with the patient's conditions and medicines. This is the
@@ -236,8 +238,11 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `9`. Format 9 added a condition's `resolved`
-  (a child's eczema, asthma or food allergy that remitted). Format 8 added a child's GP visits for
+- `PRAGMA user_version` is the database format, now `9`. Children's reports (pull request 3)
+  changed no column and so no format: they added a child's collections and narrative reports, a
+  child's encounters with the reason `results review`, and the `reason_stopped`
+  `resistant organism on culture`. Format 9 added a condition's `resolved` (a child's eczema,
+  asthma or food allergy that remitted). Format 8 added a child's GP visits for
   acute illness (the encounter reasons `acute illness` and `review`), their notes, short courses
   of medicine (`reason_stopped` `course completed`) and the observation kind `temperature`. Format
   7 added children: the `immunisation` table and `immunisation_history` view, a patient's
@@ -279,7 +284,7 @@ codes only. There are no priority bands.
 | `panel` | a panel of a collection | `collection_id`, `n`, `code`, `title`, `section`, `specimen` |
 | `result` | a result | `collection_id`, `panel_n`, `n`, `analyte`, `code`, `code_system` (`LN` LOINC, `L` the laboratory's own), `value`, `unit`, `reference_low`, `reference_high`, `flag`, `comparator` |
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
-| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review`, `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
+| `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review` (also a child's visit that answers a result), `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height`, `head_circumference` and `temperature` (unit `Cel`), and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
 | `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice). The file refuses a dose listed twice (`vaccine`, `dose` and `point` are unique within a patient), a `dose` below 1, a `batch` without its nurse and visit or for a dose given elsewhere, and a `site` without a `batch` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
@@ -346,6 +351,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | CT lumbar spine | Once in the history for a quarter of patients with chronic back pain | Alignment, discs, canal, bones, retroperitoneum. May carry a planted finding. |
 | Skin histology | A few days after an excision: 1% of patients a year at 18–44, rising to 8% at 75 and over | Specimen, clinical notes, macroscopic and microscopic description, diagnosis. The usual report is a basal or squamous cell carcinoma completely excised, a naevus or a seborrhoeic keratosis. May carry a planted finding. |
 | Urine microscopy and culture | Two or three days after collection: 12–18% of women and 3–10% of men a year | Microscopy, culture, and for an organism what it is susceptible and resistant to. |
+| A child's urine culture, chest X-ray, ankle or wrist X-ray | After a GP's visit for a urinary tract infection, a pneumonia or a limb injury that sends one (see Children, "Tests and their reports") | As the adult's culture, with the specimen (clean catch under 3 years); an X-ray's findings and conclusion. No finding is planted: the finding is the answer to the question asked. |
 | Practice nurse's immunisation note | At each visit at which the practice gives a child doses (see Children) | The child's age, each dose with its brand, dose number, batch and site, any measurements with their centiles, the 15 minutes' observation, a catch-up line, any doses outstanding, and the next dose due. A `progress_note` written by the nurse. |
 
 The last five were added for issue 27 (`cohort/reports.py`, `[reports]` in `cohort.toml`).
@@ -674,7 +680,8 @@ other patients since the name lists were replaced (see Names below).
   `potassium_supplement`, `trimethoprim`, `carbamazepine`, `amiodarone`, `methotrexate`,
   `clozapine`, `cirrhosis` and its haematological conditions: no cohort exercises the rules
   that read them. Nor those that read `type_1_diabetes`, which the cohort sends for a child
-  only, and a child has no results yet.
+  only: such a child's results are an HbA1c now and then and the blood tests of an acute
+  illness (see Children).
 - **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
   2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
   DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
@@ -1176,13 +1183,16 @@ with `--child-share 0` a cohort is its adults alone, and a test pins their diges
 (`tests/test_children.py`). The work comes in four pull requests, the second in two parts
 (`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): a child has a household,
 growth, immunisations since birth, the practice nurse's visits, and the GP's visits for
-acute illness with their notes and short courses (pull request 2a), and for asthma, eczema,
-food allergy and allergic rhinitis with their medicines and allergy list (pull request 2b,
-its first half), and for ADHD and a teenager's anxiety and depression (its second half, in
-part), and nothing else yet (see What it does not do yet). The parameters are in
-`synthetichealthdata/data/children.toml`, `immunisation.toml`, `acute.toml` and
-`child_conditions.toml`, each value with its source or marked a judgement or a knob; the
-research, with how each figure was read, is in `research_notes/Children, November 2026/`.
+acute illness with their notes and short courses (pull request 2a), and for asthma, eczema, food
+allergy and allergic rhinitis with their medicines and allergy list (pull request 2b, its first
+half), and for ADHD and a teenager's anxiety and depression (its second half, in part), and the
+tests those visits send, with their reports in the feed and the reference intervals and alert
+limits of the child's age (pull request 3,
+`docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`), and nothing else yet (see
+What it does not do yet). The parameters are in `synthetichealthdata/data/children.toml`,
+`immunisation.toml`, `acute.toml` and `child_conditions.toml`, each value with its source or
+marked a judgement or a knob; the research, with how each figure was read, is in
+`research_notes/Children, November 2026/`.
 The maintainer confirmed the judgements of this section as they stand on 2026-12-02: nurses
 per GP, the share of girls, how often a child is measured, `parent_tries`, the spread of
 school doses and the summer holidays they avoid, the blend of the two growth charts, the
@@ -1421,13 +1431,18 @@ school.
 their age: MBS GP services per resident child in 2025 (5.3 a year at 0 to 4, 2.9 at 5 to 9,
 2.8 at 10 to 14, 3.5 at 15 to 17), of which a judged 0.60 are for an acute illness, a first
 visit or its review; a girl of 15 to 17 comes 1.3 times as often as a boy (a judgement). The
-presentations are twelve, weighted by age band on BEACH's rates per 100 encounters with
+presentations are sixteen, weighted by age band on BEACH's rates per 100 encounters with
 children (a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and
 Henschke 2014): upper respiratory infection, acute otitis media, viral illness, bronchiolitis
 (under 2), acute bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6
-months to 6 years), viral exanthem, impetigo and laceration. Respiratory presentations weigh
-1.18 times as much in winter and 0.77 in summer (Biezen 2015). No illness or review falls on
-a day the nurse immunises the child. The parameters are in
+months to 6 years), viral exanthem, impetigo and laceration, and since pull request 3 the four
+that send a test: urinary tract infection and pneumonia (both from 3 months: a younger infant is
+sent to hospital), ankle sprain and wrist injury (from 2 years, a judgement; the two share
+Henschke's rate of limb injuries equally, and the mix is the same for boys and girls). A child
+under 3 years cannot say what hurts: the history of a urinary infection is then what the parent
+has seen (`tells_from_months`, a judgement). Respiratory presentations weigh 1.18 times as much
+in winter and 0.77 in summer (Biezen 2015). No illness or review falls on a day the nurse
+immunises the child. The parameters are in
 `synthetichealthdata/data/acute.toml`, with each presentation's wording; the research in
 `research_notes/Children, November 2026/acute_episodes.md`. The draws are in
 `cohort/acute.py`, the visits and notes in `cohort/acute_visits.py`.
@@ -1458,13 +1473,146 @@ due after `--as-of`, is left open: the first note's `review_due` with no review 
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
-note; the rewrite must keep every number, the problem and each medicine. In 300 patients
-(seed 1) 70 of the 71 children have acute notes: 395 first visits (7 of them asthma flares),
-38 reviews, 10 reviews left open, 151 courses (1 still running); in 5,000, 962 of 992
-children, 5,480 first visits (80 flares), 666 reviews, 192 left open and 1,967 courses. A
-visit's rate per child-year meets its target: 3.17 against 3.18 at 0 to 4 (3,000 children,
-seed 21). No two of a child's GP visits fall on one day: an illness and its review keep clear
-of every earlier one's (issue 55).
+note; the rewrite must keep every number, the problem and each medicine. In 300 patients (seed
+1) 70 of the 71 children have acute notes: 396 first visits (7 of them asthma flares), 46
+reviews, 11 reviews left open, 160 courses (1 still running); in 5,000, 961 of 992 children,
+5,432 first visits (80 flares), 720 reviews, 200 left open and 1,993 courses. A visit's rate per
+child-year meets its target: 3.19 first visits and reviews against 3.18 at 0 to 4 (3,000
+children, seed 21). No two of a child's GP visits fall on one day: an illness and its review
+keep clear of every earlier one's (issue 55).
+
+**Tests and their reports (pull request 3).** A first visit may send a test
+(`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
+`[tests]` and each presentation's `tests` in `acute.toml`; the research in
+`research_notes/Children, November 2026/paediatric_reports.md`):
+
+- **Urine for microscopy and culture** at 0.95 of urinary infections (a judgement on RCH's
+  "collect before antibiotics"). A single organism in 0.50, no significant growth in 0.35, mixed
+  growth in 0.15 (a judgement: only 19% of GP-suspected infections under 5 were confirmed, Butler
+  2015); mixed growth is 0.25 under 3 years, where the specimen is a clean catch (contaminated in
+  26%, Tosif 2012), and 0.08 from 5 (midstream, 5%, Boon 2021). Of the organisms 0.85 are
+  *Escherichia coli*, 0.08 *Proteus mirabilis* and 0.07 *Klebsiella pneumoniae* (a judgement on 69
+  to 90% in three Australian children's studies; *Enterococcus* is left out, its treatment not
+  researched). *E. coli* is resistant to amoxicillin in 42%, trimethoprim 22%, amoxicillin with
+  clavulanic acid 12% and cefalexin 8%, the national figures for urinary *E. coli* in 2021 (AURA
+  2023), in five patterns nested so that one of the two antibiotics written is always left (a
+  judgement). The report is the adult's (`reports.urine_culture`), two or three days after the
+  visit, or on the next working day.
+
+- **A chest X-ray** at 0.02 of pneumonias: the maintainer's figure of 2026-12-06 ("perhaps one
+  in 50 of uncomplicated pneumonia cases or less": a film is for respiratory distress of unknown
+  cause or an illness not responding to treatment), in line with RCH ("not recommended
+  routinely"). Consolidation on 0.20, the changes of a viral infection on 0.25, normal 0.55 (a
+  judgement on 15% and 22% of films in two emergency departments, Williams 2013 and Ramgopal
+  2022). What a film would show is drawn for every pneumonia, taken or not, because the blood
+  results follow it.
+
+- **An ankle X-ray** at 0.40 of ankle sprains and **a wrist X-ray** at 0.57 of wrist injuries
+  (imaging for 40 and 57 of 100 lower and upper limb problems under 18, BEACH 2006-11, Henschke
+  2014). A fracture on 0.12 of ankle films (a judgement below emergency departments' 21%,
+  Dowling 2009); on a wrist film a buckle fracture of the distal radius on 0.21 and another
+  fracture on 0.14 (a judgement below emergency departments' 45 to 69%, Slaar 2012 and 2016,
+  Snelling 2021 and 2024). The film is of the left or the right side in equal shares; the notes
+  state no side. An X-ray is reported one or two working days after the visit (a judgement),
+  from the imaging practice of the child's state, with no planted finding
+  (`cohort/child_reports.py`).
+
+- **A full blood count and CRP** at 0.10 of pneumonias (pathology for 9.9 of 100 pneumonia
+  problems under 5, Biezen 2015) and 0.03 of viral illnesses (a judgement). The blood is
+  collected the next working morning and reported 4 to 30 hours later, as an adult's (a
+  simplification: many are collected on the day). Neutrophils and CRP are drawn log-normally
+  from a median and quartiles by what the illness is (a viral illness: neutrophils 4.5 (3 to
+  7.5), CRP 7 (3 to 23); pneumonia without consolidation 7 (4.5 to 11) and 20 (8 to 45); with
+  consolidation 8.5 (5 to 13) and 50 (20 to 115): judgements built on Verbakel 2016 and Ramgopal
+  2023); the other counts are a healthy child's (below), and the white cell count is the
+  neutrophils and lymphocytes over 0.9 (a judgement for the other cells).
+
+The reports join the record as an adult's do: an X-ray is an `imaging_report` (procedure `CXR`,
+`XRANKLE` or `XRWRIST`, section `RAD`), a culture a `pathology_report` (`URINEMCS`, `MB`), blood
+a collection with the panels FBC and CRP and the reason `acute illness`; all are in `feed.hl7`,
+`documents.jsonl` and `cohort.sqlite`, under the practice's own number for the child (identity
+noise does not reach a child). The n-th illness's reports are numbered `-IMG-n`, `-PATH-n` and
+`-B00n`. A fracture, a consolidation and a significant organism are the report's actionable
+finding (`incidental` in the facts, as for an adult's culture); the facts also give the
+`outcome`, the key of the finding in `acute.toml`. A report that would be issued on or after
+`--as-of` is not in the record: the note that sent it stands alone.
+
+**The notes follow the results** (`cohort/acute_visits.py`). The first note's plan names each
+test sent (its facts: `tests`). A review states the result of a report issued before it, and
+says a result is awaited otherwise (facts `results`, the reports' ids, and `awaited`). A result
+needs action where the organism is resistant to the antibiotic given (it is ceased,
+`reason_stopped` `resistant organism on culture`, and the first of the two antibiotics the
+organism is susceptible to is written: `switch`); where a film shows consolidation in a child
+given no antibiotic (amoxicillin is written: `treat`); and for a fracture (a buckle fracture a
+removable wrist splint for 3 weeks with no further X-ray, `splint`; another fracture a backslab
+and the fracture clinic, `refer`: RCH's guideline for distal radius fractures, read 2026-12-06).
+**A GP should answer every result that needs action, and some are missed regardless** (the
+maintainer, 2026-12-06): 0.07 are missed, a knob (`[results].missed`; the share of abnormal
+results a patient was not told of in 23 United States primary care practices, Casalino 2009,
+read as an abstract), and stay in the record unanswered, for a reader to find; a review after a
+missed result says nothing of it. The others are answered on the next working day the child has
+no other visit: at the review, if that falls after the report and no later, or at a visit of its
+own (an `encounter` in person with the reason `results review`, with the GP who sent the test,
+and a note `-ACU-nC` whose facts name the report, `result_of`, the first visit, `first_visit`,
+and the `action`). A dose is written for a weight measured that day. A result that would be
+answered on or after `--as-of` is not answered yet.
+
+A urinary infection is always treated: cefalexin 20 mg/kg three times daily for 0.9, and
+trimethoprim with sulfamethoxazole 4 mg/kg of trimethoprim twice daily for 0.1, both for 5 days
+(RCH; the shares a judgement that gives cefalexin the shares of trimethoprim alone, which has no
+oral liquid on the PBS, and of amoxicillin with clavulanic acid, whose item was not read). The
+combination has no single substance, so it is never given a drugref code
+(`[coding].uncoded_combinations`). Pneumonia is given amoxicillin 30 mg/kg three times daily for
+5 days in 0.7 (65.6 of 100 under 5, Biezen 2015), and reviewed in one or two days in 0.7 (RCH:
+"medical review in 24-48 hrs"; the share a judgement).
+
+In 5,000 patients (seed 1) the 992 children's visits send 230 tests: 100 urine cultures (of 106
+urinary infections; 48 grow an organism, 42 of them *E. coli*), 65 wrist and 41 ankle X-rays (19
+and 8 fractures), 3 chest X-rays (of 70 pneumonias) and 21 blood collections. 29 results need
+action and all 29 are answered, each at a visit of its own: 15 fractures referred, 12 splinted,
+2 antibiotics changed (with 1,500 children whose every illness sends its test, 0.93 are
+answered: `tests/test_acute_tests.py`). In 300 patients (seed 1) 14 tests are sent, and the feed
+holds 14 messages about children among its 1,013.
+
+**Reference intervals and alert limits by age (pull request 3).** A laboratory prints the interval
+of the patient's age, so `cohort/analytes.py` holds each analyte's intervals and alert limits as
+bands by age (`Analyte.by_age` and `critical_by_age`), read by the age at the collection as a
+laboratory counts it (`child_results.years_old`): by the day until 8 months, and in whole calendar
+months from then, so that a band which begins at 6 years begins on the sixth birthday. The
+maintainer chose the sources on 2026-12-06: for the full blood count (haemoglobin, white cells,
+neutrophils, lymphocytes, platelets) and urea, SA Pathology's adult and paediatric reference
+intervals (PUB-0816 v5, 30 July 2026), with its haematology alert limits under 18; for sodium,
+potassium (the serum set) and creatinine, the Australasian harmonised paediatric intervals (Tate
+et al., *Clin Biochem Rev* 2014, Table 2; creatinine's bands run to 19); for the chemistry alert
+limits, the RCPA-AACB draft of 28 August 2025 (potassium under 6 months: below 3.0, or above the
+upper reference limit). Each value was read again from its source before it was written, and each
+band is tested on its first day and the day before (`tests/test_paediatric_intervals.py`), and the
+count of an age from two dates in `tests/test_child_results.py`. HbA1c has no interval under 18
+(SA Pathology prints "no result limits"), and CRP is below 5 mg/L at every age. An infant's normal
+lymphocyte count (to 17.0 in the first weeks) is above the adult's alert limit of 10, so there is
+no lymphocyte alert under 18. The other analytes keep the adult's interval at every age: none is
+measured in a child (issue 72 for the day one is).
+
+A healthy child's value is drawn log-normally from the printed interval, its limits taken as the
+2.5th and 97.5th centiles (`cohort/child_results.py`), so about one in twenty falls outside and
+is flagged, as in life. An adult's values are unchanged: a test pins the digest of a cohort
+without children, and it moved only by the intervals and flags of results collected under 19,
+and the urea of a patient under 18 when their history begins, whose usual level is drawn within
+the interval of the age (proved on 120 and 1,500 patients before the digest was pinned again).
+
+**HbA1c in type 1 diabetes (pull request 3).** The hospital's diabetes team measures a child's
+HbA1c at each clinic visit, 3.4 times a year (Holmes-Walker 2023, ADDN 2019), mostly at the
+point of care. A laboratory reports 0.2 of them to the GP (a judgement: no source was found),
+and those are in the record and the feed (`cohort/child_monitoring.py`, `[hba1c]` in
+`child_conditions.toml`): a collection with the panel HBA1C and the reason `diabetes review`,
+numbered `-H00n`, in both units as an adult's, with no interval and so no flag. The level is the
+mean of the child's age (58 mmol/mol under 10, 62 at 10 to 14, 66 at 15 to 17: judgements that
+move ADDN's 2019 means down by 3) plus the child's own distance from it (SD 12.5) plus each
+measurement's (SD 6), never below 38 (judgements: together the research's SD of 14). A child's
+HbA1c is rare and stays so (the maintainer, 2026-12-06): with type 1 diabetes at its true
+prevalence, the 5,000 patients of seed 1 hold two such children and 3 HbA1c reports. The
+exception the maintainer sees, type 2 diabetes in very obese children from 10 years, is not
+drawn (a candidate in `docs/ROADMAP.md`).
 
 **Long-term conditions (pull request 2b, its first half).** A child may have asthma, atopic
 eczema, a food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis. Each has a
@@ -1565,8 +1713,9 @@ entries have the adults' class `insulin`, a PBS item (glargine 11815W, aspart 12
 aspart 8435Y, cartridges, as no vial item was read) and directions that leave the dose to the
 diabetes team: no strength and no dose is written, as for an adult's insulin. The diagnosis is
 made in hospital and the GP's note records it; the GP then reviews the diabetes 0.5 times a year
-(a judgement), each note continuing the insulin. The hospital's diabetes clinic, its HbA1c and
-its letters are not in the record yet.
+(a judgement), each note continuing the insulin. The hospital's diabetes clinic and its letters
+are not in the record yet; an HbA1c is, where a laboratory reports it to the GP (see "HbA1c in
+type 1 diabetes" above).
 
 A fifth of children with asthma have it **severe** for as long as it lasts (`severe = 0.2`, the
 research's judgement: asthma on an inhaled steroid with a long-acting beta agonist, a
@@ -1744,6 +1893,27 @@ report for children (issue 57; since fixed: no eGFR is sent before 18). After th
 request 56's final review, ReportTriage's `main` (commit 54a4d2d, with pull requests 120 and 121)
 passed its 9 tests and read all 999 messages, none rejected, in each of the three cohorts.
 
+**On 2026-12-06, with a child's tests** (database format 9 still; 300 patients, seed 1), against
+ReportTriage's `main` (commit 12ad080, its pull request 127): `tests/test_cohort_database.py`
+passed its 9 tests on a cohort in each of the strict profile, the compatible profile and
+`--identity-noise 1`, and the survey read all 1,013 messages of each, none rejected, giving 3,207
+reports for 242 patients (290 with noise): the 999 messages and 229 adults of 2026-12-03, and 14
+messages about 13 children (7 urine cultures, 6 X-rays, and one full blood count with CRP). Beside
+a cohort drawn from `main` the same day, the survey differs by those 14 messages and by 210
+results of 14 adults collected before the age of 19, which now carry the interval of that age (5
+flags changed, no value): from those come one more ROUTINE finding each for haemoglobin and
+lymphocytes. The one child's blood count (at 21 months) raised one finding, SOON, for a white cell
+count of 25.1 against the 6.0 to 17.0 of the age; the haemoglobin of 122 g/L raised none.
+
+Read alone, the 142 messages about children of a 3,000-patient cohort (seed 1) were all read, none
+rejected: 154 reports for 124 children. Of 12 blood counts no haemoglobin, neutrophil or
+lymphocyte count raised a finding; the white cell count raised 4 (2 SOON) and platelets 2 (1
+SOON). The three HbA1c reports of the one child with type 1 diabetes were each IMMEDIATE on the
+value alone, and one IMMEDIATE and two SOON once the earlier ones are read: the survey reads no
+record, so it does not know the diabetes is on it. So ReportTriage's rules for a child's
+haemoglobin and HbA1c are now reached; its rule for a child's creatinine is not, as no child's
+creatinine is measured. Not run: its worker, and the record through its pipeline (owed).
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -1754,9 +1924,10 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
   - the childhood conditions are drawn (pull request 2b): asthma, severe in some, eczema,
     food allergy, allergic rhinitis, ADHD, a teenager's anxiety and depression, type 1
     diabetes, and the influenza doses of children medically at risk. As built for type 1
-    diabetes: no HbA1c or other result and no letter from the diabetes clinic (pull requests
-    3 and 4), no insulin dose, no change from pens to a pump, no pump consumables, and the
-    insulin is on the GP's list whoever writes the script. As built for severe asthma:
+    diabetes: an HbA1c only where a laboratory reports it to the GP (0.2 of them), no other
+    result and no letter from the diabetes clinic (pull request 4), no insulin dose, no
+    change from pens to a pump, no pump consumables, and the insulin is on the GP's list
+    whoever writes the script. As built for severe asthma:
     treatment levels 4 and 5 are not drawn, a severe child has no more flares than another,
     and severity never changes. As built for the children at risk: no unfunded pneumococcal
     dose, no influenza season before 2019, the routine doses' brands at every age, and a
@@ -1775,12 +1946,32 @@ passed its 9 tests and read all 999 messages, none rejected, in each of the thre
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
     follow is the maintainer's;
-  - no results or letters until pull requests 3 and 4: paediatric reports with their
-    reference intervals, and with them the presentations that need a test or imaging
-    (urinary tract infection, pneumonia, sprains); paediatricians' letters and emergency
-    department discharge summaries, and with them the referrals a GP makes. ReportTriage's
-    rules for a child's creatinine, haemoglobin and HbA1c are reached only by adults monitored
-    before 18, with unremarkable values and no eGFR (issue 57);
+  - no letters until pull request 4: paediatricians' letters and emergency department discharge
+    summaries, and with them the referrals a GP makes (a child referred to the fracture clinic
+    has no letter from it);
+  - as built for a child's tests (pull request 3): no throat swab, stool culture or blood
+    glucose, and no blood test for another reason (iron deficiency, coeliac or thyroid
+    screening), so no child's creatinine is measured; only the analytes of a full blood
+    count, sodium, potassium, urea and creatinine have intervals by age, the others keep the
+    adult's (issue 72); the mix of urinary infections and limb injuries is the same for boys
+    and girls; blood is collected the next working morning, never on the day of the visit; a
+    result is answered in person, never by telephone, and a missed result is never found
+    later; no *Enterococcus*, and no nitrofurantoin, trimethoprim alone or amoxicillin with
+    clavulanic acid is written; trimethoprim with sulfamethoxazole is the liquid at every
+    age; consolidation in a child given no antibiotic starts one even where the review finds
+    the illness settling; a CRP below 5 is printed as its number, not as "<5"; no report
+    carries a comment line (the target on an HbA1c); no finding is planted in a child's
+    film; a report names the child's usual GP as its requester, even where another GP of the
+    practice sent the test (issue 73, the maintainer's to decide); type 2 diabetes in very
+    obese children from 10 years is not drawn;
+  - **decisions owed** on a child's tests (the maintainer's): a blood result is stated at a
+    review but none is acted on, even at an alert limit (a white cell count above 25 is flagged
+    HH under 13 months: about 1 in 25 of an infant's counts in a viral illness and 1 in 7 in
+    pneumonia; rare in a default cohort, which takes blood from few infants); a wrist X-ray
+    shows a buckle fracture as often at 16 as at 6; a log-normal fitted to the quartiles gives a
+    neutrophil count above 30 to about 1 in 25 children with consolidation; and the wording of
+    the reports and of the notes that answer them, which is for clinical review like every
+    table;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no

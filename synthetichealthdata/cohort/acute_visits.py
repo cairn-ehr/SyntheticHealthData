@@ -5,6 +5,12 @@ medicine, give a safety net and ask for a review. A review the child came back f
 visit with a note of its own that names the first; one not attended is left open in the record.
 Every fact a note states is in the record (the medicine, the temperature, the weight) and in its
 `facts`. The research is in "research_notes/Children, November 2026/acute_episodes.md".
+
+A first visit may send a test (acute_tests.py). Its note names the test; a review states the
+result if the report is in by then, and says it is awaited if not. A result that needs action
+is answered on the next working day the child has no other visit, at a visit of its own (a
+"results review") or at the review if that falls no later; one that is missed is answered
+nowhere, and stays in the record for a reader to find.
 """
 
 from __future__ import annotations
@@ -23,20 +29,25 @@ from synthetichealthdata.cohort.acute import (
     histories,
     prescription,
 )
+from synthetichealthdata.cohort.acute_tests import Sent, medicine_for, needs, report_id, says
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
     Encounter,
+    Episode,
     MedicationEntry,
     Observation,
     PatientRecord,
 )
 from synthetichealthdata.cohort.nurse_visits import age_in_words
+from synthetichealthdata.cohort.workdays import working_day
 
 COURSE_DONE = "course completed"
 """The reason_stopped of a short course that ran its days."""
+RESISTANT = "resistant organism on culture"
+"""The reason_stopped of an antibiotic changed after a urine culture."""
 TEMPERATURE_UNIT = "Cel"
 
 
@@ -95,17 +106,23 @@ def acute_visits(
     growth_cfg: dict[str, Any],
     usual_gp: float,
     uncoded: float,
+    sent: list[tuple[Sent, ...]],
 ) -> PatientRecord:
     """The record with a visit and a note for each illness and each review attended, and the
     courses written at them; a course still running at `as_of` is left open. `cfg` is the whole
     of acute.toml; `usual_gp` the share of visits with the child's own GP, `uncoded` the share
-    of medicines left without a drugref code ([encounters] and [coding] in cohort.toml)."""
+    of medicines left without a drugref code ([encounters] and [coding] in cohort.toml).
+    `sent` is the tests each illness sent (acute_tests.tests_for), one tuple for each of
+    `illnesses`: their reports join the record, and the notes follow them."""
     person = record.person
     indigenous = person.indigenous_status in ("1", "2", "3")
     others = [g for g in gps if g != record.gp]
     encounters, observations, documents = [], [], []
     medications: list[MedicationEntry] = []
     visit = 0
+    # The days the child is seen anyway: a result is not answered at a visit of its own on one.
+    busy = {e.when.date() for e in record.encounters}
+    busy |= {d for i in illnesses for d in (i.day, i.review) if d is not None}
 
     def seen(when: datetime, clinician: Clinician, reason: str, doc: Document,
              measured: dict[str, float]) -> None:  # fmt: skip
@@ -120,6 +137,70 @@ def acute_visits(
         }.items():
             if value is not None:
                 observations.append(Observation(when, kind, value, unit, None, visit_id, doc.id))
+
+    def answer(
+        s: Sent,
+        action: str,
+        p: dict[str, Any],
+        first: MedicationEntry | None,
+        day: date,
+        kg: float,
+        years: int,
+    ) -> tuple[list[str], MedicationEntry | None]:
+        """The plan lines that act on the result of `s` on `day`, and the course written if
+        the action writes one. A switch stops `first`, the course of the first visit, unless
+        it has run its days by then."""
+        assert s.finding is not None
+        lines = [s.finding["act"]]
+        drug = medicine_for(s, action, p.get("treatments", {}), cfg)
+        new = None
+        if drug:
+            regimen = p["treatments"][drug]
+            new = _course(rng, drug, regimen, kg, years, day, indigenous, cfg, uncoded)
+        if action == "switch" and first and first.stopped and first.stopped > day:
+            stopped = replace(first, stopped=day, reason_stopped=RESISTANT)
+            medications[medications.index(first)] = stopped
+            lines.append(f"{first.drug} ceased.")
+        if new:
+            medications.append(new)
+            lines.append(f"{new.line}.")
+        return lines, new
+
+    def results_visit(n: int, ill: Illness, first: Document, course: MedicationEntry | None,
+                      kg: float, years: int, s: Sent, action: str, day: date) -> bool:  # fmt: skip
+        """The visit that answers the result of `s` on `day`, with the GP who sent the test at
+        the `n`-th illness (`first` is that visit's note, `course` what it wrote, `kg` and
+        `years` the child's then), and its note; whether it wrote a medicine."""
+        p, clinician = cfg["presentations"][ill.presentation], first.author
+        at = datetime.combine(day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
+        acts, new = answer(s, action, p, course, day, kg, years)
+        # The dose is the weight's: the child is weighed, and the note gives it.
+        weighed = {"weight": kg} if new and _weight_based(new.drug, cfg) else {}
+        lines = [f"Recalled for a result: {p['label'].lower()}, seen {ill.day.day} "
+                 f"{ill.day:%B %Y}.",
+                 f"Results: {says(s, cfg)}",
+                 *([f"Examination: Weight {kg:g} kg."] if weighed else []),
+                 "Plan:", *[f" - {x}" for x in acts]]  # fmt: skip
+        note = Document(
+            id=f"{person.id}-ACU-{n}C",
+            kind="progress_note",
+            written=at,
+            author=clinician,
+            title=f"Results: {p['label']}",
+            text="\n".join(lines),
+            facts={
+                "first_visit": first.id,
+                "result_of": report_id(s),
+                "presentation": ill.presentation,
+                "problems": [p["label"]],
+                "action": action,
+                "temperature_c": None,
+                "weight_kg": weighed.get("weight"),
+                "medications": [new.line] if new else [],
+            },
+        )
+        seen(at, clinician, "results review", note, weighed)
+        return new is not None
 
     for n, ill in enumerate(illnesses, 1):
         p = cfg["presentations"][ill.presentation]
@@ -139,7 +220,8 @@ def acute_visits(
         measured = {"temperature": reading} if taken else {}
         if weighed:
             measured["weight"] = kg
-        history = rng.choice(histories(p, months)).format(days=_count(ill.days_ill, "day"))
+        told = histories(p, months, cfg["visits"]["tells_from_months"])
+        history = rng.choice(told).format(days=_count(ill.days_ill, "day"))
         findings, plan_line = rng.choice(p["findings"]), rng.choice(p["plan"])
         netted = rng.random() < cfg["visits"]["safety_net"]
         course = None
@@ -155,6 +237,8 @@ def acute_visits(
         if course:
             medications.append(course)
             plan.append(f"{course.line}.")
+        tests = sent[n - 1]
+        plan.extend(cfg["tests"][s.kind]["plan"] for s in tests)
         if netted:
             plan.append(p["advice"])
         if ill.review:
@@ -177,39 +261,79 @@ def acute_visits(
                 "temperature_c": measured.get("temperature"),
                 "weight_kg": measured.get("weight"),
                 "medications": [course.line] if course else [],
+                "tests": [s.kind for s in tests],
                 "safety_net": netted,
                 "review_due": ill.review.isoformat() if ill.review else None,
             },
         )
         seen(when, clinician, "acute illness", doc, measured)
-        if not (ill.review and ill.reviewed):
+        # The review, with the GP who asked for it: when it is, if the child comes back.
+        back = None
+        if ill.review and ill.reviewed:
+            back = datetime.combine(
+                ill.review, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone
+            )
+        # A result that needs action and is not missed is answered at the review, if that
+        # falls after the report and no later than a visit for the result would; else at a
+        # visit of its own, unless that would fall on or after the as-of date.
+        first_drug = course.drug if course else None
+        at_review = contact = None
+        for s in tests:
+            action = needs(s, first_drug, cfg)
+            if action is None or not s.answered:
+                continue
+            day = working_day(s.issued.date() + timedelta(days=1))
+            while day in busy:
+                day = working_day(day + timedelta(days=1))
+            if back is not None and s.issued <= back and back.date() <= day:
+                at_review = (s, action)
+            elif day < as_of:
+                busy.add(day)
+                contact = (s, action, day)
+        treated = False  # whether a visit for a result has written the antibiotic held back
+        first_note = doc  # `doc` is the review's note further down
+        mine = (n, ill, first_note, course, kg, years)
+        if contact and (back is None or contact[2] < back.date()):
+            treated = results_visit(*mine, *contact)
+            contact = None
+        if back is None:
+            if contact:
+                results_visit(*mine, *contact)
             continue
-        # The review, with the GP who asked for it.
-        back = datetime.combine(
-            ill.review, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone
-        )
         hot = ill.febrile and not ill.settling
         reading = _temperature(rng, hot, cfg)
         again = {"temperature": reading} if taken else {}
-        plan = []
-        later = None
-        if ill.settling:
+        # What the review says of each test: its result, or that it is awaited. It says nothing
+        # of a result that needed action and was missed.
+        results, stated, awaited = [], [], []
+        for s in tests:
+            if s.report is None or s.issued > back:
+                results.append(cfg["tests"][s.kind]["awaited"])
+                awaited.append(s.kind)
+            elif s.answered or needs(s, first_drug, cfg) is None:
+                results.append(says(s, cfg))
+                stated.append(report_id(s))
+        plan, later = [], None
+        if at_review:
+            plan, later = answer(*at_review, p, course, back.date(), kg, years)
+        elif ill.settling:
             plan.append("Settling as expected; no further review needed.")
-        elif ill.treatment is None and p.get("treatments"):
+        elif ill.treatment is None and p.get("treatments") and not treated:
             drug, regimen = next(iter(p["treatments"].items()))
-            later = _course(rng, drug, regimen, kg, years, ill.review, indigenous, cfg, uncoded)
-        if later:
-            medications.append(later)
-            plan.append(f"Not settling: {later.line}.")
-            if _weight_based(later.drug, cfg):  # the dose is the weight's: the note gives it
-                again["weight"] = kg
-        elif not ill.settling:
+            later = _course(rng, drug, regimen, kg, years, back.date(), indigenous, cfg, uncoded)
+            if later:
+                medications.append(later)
+                plan.append(f"Not settling: {later.line}.")
+        if later is None and not ill.settling:
             plan.append("Not settling: supportive care continues.")
             plan.append(p["advice"])
+        if later and _weight_based(later.drug, cfg):  # the dose is the weight's: the note gives it
+            again["weight"] = kg
         examination = f"Temperature {reading:.1f} C. " if taken else ""
         if "weight" in again:
             examination += f"Weight {kg:g} kg. "
         lines = [f"Review of {p['label'].lower()}, seen {ill.day.day} {ill.day:%B %Y}.",
+                 *([f"Results: {' '.join(results)}"] if results else []),
                  f"Examination: {examination}{p['settled' if ill.settling else 'unsettled']}",
                  "Plan:", *[f" - {x}" for x in plan]]  # fmt: skip
         doc = Document(
@@ -227,9 +351,23 @@ def acute_visits(
                 "temperature_c": again.get("temperature"),
                 "weight_kg": again.get("weight"),
                 "medications": [later.line] if later else [],
+                "results": stated,
+                "awaited": awaited,
+                "action": at_review[1] if at_review else None,
             },
         )
         seen(back, clinician, "review", doc, again)
+        if contact:
+            # The review may have started the antibiotic: the result then asks for no more.
+            s, _, day = contact
+            now = later or course
+            action = needs(s, now.drug if now else None, cfg)
+            if action:
+                results_visit(n, ill, first_note, now, kg, years, s, action, day)
+    # The reports of the tests sent: narrative ones are documents, blood results an episode.
+    reports = [s.report for group in sent for s in group if s.report is not None]
+    documents.extend(r for r in reports if isinstance(r, Document))
+    episodes = [r for r in reports if isinstance(r, Episode)]
     # A course still running at the as-of date is current: its end is not yet in the record.
     medications = [
         m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
@@ -239,6 +377,7 @@ def acute_visits(
         record,
         medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),
         encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
+        episodes=tuple(sorted((*record.episodes, *episodes), key=lambda e: e.collected)),
         observations=tuple(
             sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
         ),

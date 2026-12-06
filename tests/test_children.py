@@ -46,10 +46,14 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # 2026-12-03: a condition gained the field `resolved` (None for every adult); with it left
     # out, the digest is the one pinned before. And on 2026-12-04 (issue 57): no eGFR before
     # 18, which removes it from 4 renal panels; with every eGFR left out, all 120 patients
-    # are what they were.
+    # are what they were. And on 2026-12-06 (children's pull request 3): a result collected
+    # under 19 carries the interval and alert limits of that age, and a usual urea is drawn
+    # within the interval of the age. 5 patients differ, each with a collection under 19;
+    # with the interval and flag of every result collected under 19 left out, and urea's
+    # value with them, all 120 are what they were (and so are 1,500 of seed 7).
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "2a28d7e0f59a73ea9f19379eac8796eb3b06aaedbb69c7c9b1634bcae9548cb5"
+        _adult_digest(records) == "fd34dea03216d01c9b093827645589a6638e1df6d38fae04d72fe1a8a8619938"
     )
 
 
@@ -323,11 +327,14 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert all(not r.registrations for r in records if r.person.age_on(spec.as_of) < 18)
     manifest = write_cohort(records, spec, tmp_path, letters_hl7=True, hl7_profile="strict")
     assert manifest["children"]["total"] > 0
-    # No message is about a child: none has a result or a letter yet.
-    messages = (tmp_path / "feed.hl7").read_text() + (tmp_path / "letters.hl7").read_text()
+    # A child's reports are in the feed, under the practice's own number for the child (a child
+    # is registered nowhere else). No letter is about a child yet.
+    feed, letters = ((tmp_path / f).read_text() for f in ("feed.hl7", "letters.hl7"))
     adults = [r.person.id for r in records if r.person.age_on(spec.as_of) >= 18]
-    assert any(i in messages for i in adults)
-    assert not any(r.person.id in messages for r in records if r.person.age_on(spec.as_of) < 18)
+    children = [r.person.id for r in records if r.person.age_on(spec.as_of) < 18]
+    assert any(i in feed for i in adults) and any(i in letters for i in adults)
+    assert any(i in feed for i in children)
+    assert not any(i in letters for i in children)
 
 
 def test_identity_noise_gives_no_child_another_parent() -> None:

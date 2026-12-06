@@ -79,6 +79,15 @@ maintainer again.
 | **A child's type 1 diabetes is treated with an insulin pump (insulin aspart) or with insulin glargine and insulin aspart**, drawn at diagnosis by age and kept; no dose is written. | [Ch. 7](07-children.md#type-1-diabetes) |
 | **Type 1 diabetes keeps its true prevalence** (about one child in 3,000 patients); no knob raises it. | [Ch. 7](07-children.md#type-1-diabetes) |
 
+### 2026-12-06
+
+| Ruling | Where it applies |
+|---|---|
+| **A child's reference intervals**: SA Pathology's for the full blood count and urea, with its haematology alert limits; the Australasian harmonised paediatric intervals for sodium, potassium and creatinine. | [Ch. 5](05-pathology.md#reference-intervals-and-flags) |
+| **A chest X-ray for pneumonia is rare**: radiation is avoided in children, and a film is for respiratory distress of unknown cause or an illness not responding to treatment; "perhaps one in 50 of uncomplicated pneumonia cases or less". | [Ch. 7](07-children.md#tests-and-their-reports) |
+| **A GP should answer every result that needs action, without exception; some are missed regardless.** The share is not known to the maintainer: 0.07 is a knob. | [Ch. 7](07-children.md#tests-and-their-reports) |
+| **A child's HbA1c is rare**, and stays so. The exception, type 2 diabetes in very obese children from 10 years, increasingly seen and especially among Aboriginal children, is a special case and is not drawn. | [Ch. 7](07-children.md#type-1-diabetes) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -106,6 +115,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, doses (dexamfetamine 5 mg twice a day at any age), review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
+| **A child's tests** (part 3) | The judgements of `[tests]` and of the four new presentations in `data/acute.toml`: their weights and ages, the shares of findings, the two antibiotics of a urinary infection and their shares, the review of pneumonia, the days to a report, the split of an HbA1c's spread, and the wording of the reports and notes. A blood result is stated at a review but none is acted on, even at an alert limit (a white cell count above 25 under 13 months is flagged HH: 1 in 25 of an infant's counts in a viral illness, 1 in 7 in pneumonia). A wrist X-ray shows a buckle fracture as often at 16 as at 6. A result is answered in person, not by telephone. |
 | **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 

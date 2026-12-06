@@ -3,20 +3,35 @@ the record holds, reviews pick up their illness, and some planned reviews are le
 
 from __future__ import annotations
 
+import random
 import re
 from collections import Counter
+from dataclasses import replace
 from datetime import date, timedelta
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.acute_visits import COURSE_DONE, _weight_based
+from synthetichealthdata.cohort import child_reports, childdata
+from synthetichealthdata.cohort.acute import Illness
+from synthetichealthdata.cohort.acute_tests import Sent
+from synthetichealthdata.cohort.acute_visits import (
+    COURSE_DONE,
+    RESISTANT,
+    _weight_based,
+    acute_visits,
+)
+from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.acute()
+VISITS = ("acute illness", "review", "results review")
+"""The reasons of the GP's visits for an acute illness: the first, its review, and a visit that
+answers a result."""
 LONG_TERM = {m["drug_class"] for m in childdata.conditions()["medicines"].values()}
 """The classes of a child's long-term medicines (child_conditions.toml): not acute courses."""
 
@@ -36,7 +51,7 @@ def test_children_have_acute_visits_with_notes(children) -> None:  # type: ignor
     for r in children:
         notes_by_id = {d.id: d for d in r.documents}
         for e in r.encounters:
-            if e.reason in ("acute illness", "review"):
+            if e.reason in VISITS:
                 note = notes_by_id[e.document_id]
                 assert note.written == e.when and note.author == e.clinician
                 assert e.clinician.role == "doctor" and e.clinician.practice == r.gp.practice
@@ -56,7 +71,11 @@ def test_every_course_is_in_one_note_and_every_note_course_in_the_record(childre
             if m.stopped is None:  # still running at the as-of date
                 assert m.reason_stopped is None and m.started > SPEC.as_of - timedelta(days=10)
                 continue
-            assert m.reason_stopped == COURSE_DONE and m.stopped <= SPEC.as_of
+            assert m.stopped <= SPEC.as_of
+            if m.reason_stopped == RESISTANT:  # changed after a urine culture, before its end
+                assert (m.stopped - m.started).days < 5
+                continue
+            assert m.reason_stopped == COURSE_DONE
             assert (m.stopped - m.started).days in (1, 2, 3, 5, 10)  # 3: an asthma flare
     assert courses > 200
 
@@ -84,7 +103,8 @@ def test_a_dose_by_weight_is_written_with_the_weight_in_the_note(children) -> No
 def test_a_note_says_no_fever_it_did_not_measure(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         for d in _acute(r):
-            examination = next(x for x in d.text.split("\n") if x.startswith("Examination:"))
+            # A visit for a result examines nothing unless it writes a dose.
+            examination = next((x for x in d.text.split("\n") if x[:12] == "Examination:"), "")
             if "febrile" in examination:
                 assert d.facts["temperature_c"] >= 38.0, d.text
 
@@ -126,14 +146,14 @@ def test_a_review_picks_up_its_illness_on_the_day_asked(children) -> None:  # ty
 def test_no_acute_visit_falls_on_an_immunisation_day(children) -> None:  # type: ignore[no-untyped-def]
     for r in children:
         nurse = {e.when.date() for e in r.encounters if e.reason == "immunisation"}
-        gp = {e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")}
+        gp = {e.when.date() for e in r.encounters if e.reason in VISITS}
         assert not nurse & gp
 
 
 def test_no_two_gp_visits_of_a_child_fall_on_one_day(children) -> None:  # type: ignore[no-untyped-def]
     """Issue 55: a practice sees a child once a day and writes one note."""
     for r in children:
-        days = [e.when.date() for e in r.encounters if e.reason in ("acute illness", "review")]
+        days = [e.when.date() for e in r.encounters if e.reason in VISITS]
         assert len(days) == len(set(days)), r.person.id
 
 
@@ -159,3 +179,60 @@ def test_narration_refuses_a_note_that_drops_its_medicine(children) -> None:  # 
 def test_the_same_seed_gives_the_same_illnesses() -> None:
     spec = CohortSpec(seed=3, patients=40, child_share=1.0, as_of=date(2025, 6, 1))
     assert draw_cohort(spec) == draw_cohort(spec)
+
+
+def _pneumonia_with_a_late_film(settling: bool) -> PatientRecord:
+    """A child of 5 seen on a Tuesday with pneumonia and sent home without an antibiotic,
+    reviewed on the Wednesday, whose chest X-ray, reported on the Thursday, shows a
+    consolidation: the record after the visits are written."""
+    zone = ZoneInfo("Australia/Sydney")
+    record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)
+    record = replace(
+        record, encounters=(), medications=(), documents=(), episodes=(), observations=()
+    )
+    growth_cfg = childdata.parameters()["growth"]
+    day = record.person.birth_date + timedelta(days=5 * 365)
+    while day.weekday() != 1:
+        day += timedelta(days=1)
+    ill = Illness(
+        day=day,
+        presentation="pneumonia",
+        days_ill=2,
+        febrile=True,
+        treatment=None,
+        review=day + timedelta(days=1),
+        reviewed=True,
+        settling=settling,
+    )
+    test = CFG["tests"]["chest_xray"]
+    finding = next(f for f in test["findings"] if f.get("action") == "treat")
+    film = child_reports.chest_xray(
+        record, random.Random(2), zone, day + timedelta(days=2), 1, test, finding
+    )
+    return acute_visits(
+        random.Random(3),
+        record,
+        [ill],
+        draw_growth(random.Random(1), growth_cfg),
+        (record.gp,),
+        zone,
+        day + timedelta(days=60),
+        CFG,
+        growth_cfg,
+        1.0,
+        0.0,
+        [(Sent("chest_xray", finding, film.written, film, True),)],
+    )
+
+
+def test_a_film_reported_after_the_review_starts_no_second_antibiotic() -> None:
+    """A consolidation calls for an antibiotic in a child who has none. Where the review found
+    the child no better and started one before the film was reported, the film asks for no
+    more: one course, and no visit for the result. Where the review found the child settling,
+    the visit for the result starts the only course."""
+    for settling, wrote in ((False, "R"), (True, "C")):
+        record = _pneumonia_with_a_late_film(settling)
+        notes = {d.id.rsplit("-", 1)[1]: d for d in record.documents if d.kind == "progress_note"}
+        assert len(record.medications) == 1, settling
+        assert set(notes) == {"1", "1R"} | {f"1{wrote}"}, settling
+        assert notes[f"1{wrote}"].facts["medications"] == [record.medications[0].line]

@@ -9,17 +9,16 @@ from pathlib import Path
 from typing import Any
 
 from synthetichealthdata.cohort.database import write_database
-from synthetichealthdata.cohort.hl7 import (
+from synthetichealthdata.cohort.hl7 import authority, encode_feed
+from synthetichealthdata.cohort.hl7_codes import (
     COMMENT_LOINC,
     LOINC,
     PATIENT_AUTHORITY,
     PROFILES,
     REF_CODES,
     REF_SNOMED,
-    authority,
-    encode_feed,
-    encode_letters,
 )
+from synthetichealthdata.cohort.hl7_letters import encode_letters
 from synthetichealthdata.cohort.identity import KINDS
 from synthetichealthdata.cohort.medicines import calibration_medicines
 from synthetichealthdata.cohort.model import Document, PatientRecord

@@ -171,8 +171,11 @@ digest. A child is put together in this order ([chapter 7](07-children.md)):
    measurements and notes;
 8. the GP's diagnosis, review and resolution visits for the conditions, with their medicines
    and the allergy list;
-9. asthma flares, then acute illnesses at the rate of the child's age, each with the GP's note,
-   a short course where one is given, and a review.
+9. asthma flares, then acute illnesses at the rate of the child's age;
+10. the tests those illnesses send, what each finds and its report, on a stream of their own;
+11. the GP's note of each illness, with a short course where one is given, a review, and the
+    visit that answers a result needing action;
+12. for a child with type 1 diabetes, the HbA1c a laboratory reports to the GP.
 
 ## Writing the cohort
 

@@ -16,7 +16,9 @@ from typing import Any
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.database_schema import KEYS, SCHEMA
-from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, feed_messages, letter_messages
+from synthetichealthdata.cohort.hl7 import feed_messages
+from synthetichealthdata.cohort.hl7_codes import LOCAL_CODES, LOINC
+from synthetichealthdata.cohort.hl7_letters import letter_messages
 from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443

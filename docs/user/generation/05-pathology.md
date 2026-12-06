@@ -150,6 +150,18 @@ white cells, platelets and INR are the laboratory's own: no national ones were f
 ReportTriage's own limits differ (potassium 2.5 and 6.5), so a laboratory's critical flag and a
 reader's band need not agree; that is a case a reader has to handle.
 
+**By age.** A laboratory prints the interval of the patient's age, and so does this one, for the
+analytes a child's tests measure (the maintainer's choice of sources, 2026-12-06): the full blood
+count and urea by SA Pathology's adult and paediatric reference intervals (PUB-0816 v5, 30 July
+2026), with its haematology alert limits under 18; sodium, potassium (the serum set) and
+creatinine by the Australasian harmonised paediatric intervals (Tate et al., *Clin Biochem Rev*
+2014), creatinine's to 19; potassium's alert limits under 6 months by the RCPA-AACB draft. HbA1c
+has no interval under 18, and CRP is below 5 mg/L at every age. The other analytes keep the
+adult's interval at every age, as none is measured in a child (issue 72). For an adult monitored
+before 19 this changed the interval and the flag printed, not the value, but for urea under 18,
+whose usual level is drawn within the interval of the age. A child's own values are in
+[chapter 7](07-children.md#tests-and-their-reports).
+
 **LOINC licence.** By the maintainer's ruling of 2026-11-27, the project uses LOINC **codes** but
 distributes no LOINC content (names, descriptions, tables) until LOINC's licence is clarified.
 Where a LOINC release is present locally, a test checks every code the cohort sends against it;

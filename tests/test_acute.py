@@ -15,6 +15,7 @@ from synthetichealthdata.cohort.acute import (
     first_visits_per_year,
     prescription,
 )
+from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import is_working_day
 
 CFG = childdata.acute()
@@ -70,6 +71,13 @@ def test_presentations_keep_to_their_ages() -> None:
             low, high = CFG["presentations"][i.presentation].get("months", [0, 216])
             assert low <= months < high, (i.presentation, months)
     assert seen["bronchiolitis"] and seen["croup"] and seen["acute_bronchitis"]
+    assert seen["uti"] and seen["pneumonia"] and seen["ankle_sprain"] and seen["wrist_injury"]
+
+
+def test_no_urinary_infection_or_pneumonia_under_3_months() -> None:
+    """A younger infant with either is sent to hospital, not treated at the practice."""
+    for key in ("uti", "pneumonia"):
+        assert CFG["presentations"][key]["months"][0] == 3
 
 
 def test_the_number_of_illnesses_meets_the_rate() -> None:
@@ -181,6 +189,7 @@ def test_acute_toml_holds_together() -> None:
         assert set(p["weights"]) <= bands, key
         assert p["review_days"][0] <= p["review_days"][1], key
         assert all(h.format(days="2 days") for h in p["history"]), key
+        assert all(h.format(days="2 days") for h in p.get("history_young", ["-"])), key
         treatments = p.get("treatments", {})
         assert sum(t["share"] for t in treatments.values()) <= 1, key
         for drug, regimen in treatments.items():
@@ -190,5 +199,95 @@ def test_acute_toml_holds_together() -> None:
                 assert regimen["times"] in TIMES and regimen["max_mg"] > 0, drug
     for band in bands:
         assert any(p["weights"].get(band, 0) > 0 for p in CFG["presentations"].values()), band
+    combinations = parameters()["coding"]["uncoded_combinations"]
     for drug in CFG["medicines"]:
-        assert moiety_of(drug)
+        assert moiety_of(drug) or drug in combinations
+
+
+ACTIONS = {"switch", "treat", "splint", "refer"}
+
+
+def test_the_tests_of_acute_toml_hold_together() -> None:
+    """Every test a presentation sends is described, its findings' weights make 1, and a
+    finding that calls for action says which, in what words and how the child is seen."""
+    tests = CFG["tests"]
+    for key, p in CFG["presentations"].items():
+        for kind, share in p.get("tests", {}).items():
+            assert kind in tests and 0 < share <= 1, (key, kind)
+    for kind, t in tests.items():
+        assert t["plan"] and t["awaited"], kind
+        assert ("findings" in t) != ("values" in t), kind
+        for f in t.get("findings", []):
+            assert f["says"], (kind, f["key"])
+            if "action" in f:
+                assert f["action"] in ACTIONS, (kind, f["key"])
+                assert f["act"], (kind, f["key"])
+        if "findings" in t:
+            assert sum(f["weight"] for f in t["findings"]) == pytest.approx(1), kind
+            assert len({f["key"] for f in t["findings"]}) == len(t["findings"]), kind
+    assert 0 <= CFG["results"]["missed"] < 1
+    # A chest film's finding names the blood values that go with it.
+    for f in tests["chest_xray"]["findings"]:
+        assert f["bloods"] in tests["fbc_crp"]["values"], f["key"]
+    for median, low, high in (
+        v[k] for v in tests["fbc_crp"]["values"].values() for k in ("neutrophils", "crp")
+    ):
+        assert low < median < high
+
+
+def test_a_urine_cultures_weights_by_age_make_one_at_every_age() -> None:
+    findings = CFG["tests"]["urine_culture"]["findings"]
+    ages = {age for f in findings for age, _ in f.get("by_age", [])}
+    assert ages == {0, 3, 5}
+    for age in ages:
+        total = sum(
+            next((w for a, w in reversed(f["by_age"]) if age >= a), f["weight"])
+            if "by_age" in f
+            else f["weight"]
+            for f in findings
+        )
+        assert total == pytest.approx(1), age
+
+
+def test_escherichia_coli_is_resistant_as_often_as_the_national_figures() -> None:
+    """AURA 2023: urinary E. coli resistant to amoxicillin 42%, trimethoprim 22%, amoxicillin
+    with clavulanic acid 12%, cefalexin 8%. And 0.85 of the single organisms are E. coli."""
+    rows = [f for f in CFG["tests"]["urine_culture"]["findings"] if f.get("organism")]
+    coli = [f for f in rows if f["organism"] == "Escherichia coli"]
+    whole = sum(f["weight"] for f in coli)
+    assert whole / sum(f["weight"] for f in rows) == pytest.approx(0.85)
+    for drug, share in (
+        ("amoxicillin", 0.42),
+        ("trimethoprim", 0.22),
+        ("amoxicillin with clavulanic acid", 0.12),
+        ("cefalexin", 0.08),
+    ):
+        resistant = sum(f["weight"] for f in coli if drug in f["resistant"])
+        assert resistant / whole == pytest.approx(share), drug
+
+
+def test_an_oral_antibiotic_is_left_for_every_organism() -> None:
+    """Each antibiotic written for a urinary infection names what a culture reports it as, and
+    no organism resists them all: a resistant infection can always be changed to another."""
+    names = [
+        CFG["medicines"][drug]["susceptibility"]
+        for drug in CFG["presentations"]["uti"]["treatments"]
+    ]
+    assert len(names) == len(set(names)) > 1
+    for f in CFG["tests"]["urine_culture"]["findings"]:
+        if f.get("organism"):
+            assert any(n in f["susceptible"] for n in names), f["key"]
+            assert not set(f["susceptible"]) & set(f["resistant"]), f["key"]
+
+
+def test_a_child_too_young_to_say_what_hurts_has_the_parents_history() -> None:
+    from synthetichealthdata.cohort.acute import histories
+
+    uti, tells = CFG["presentations"]["uti"], CFG["visits"]["tells_from_months"]
+    assert histories(uti, tells - 1, tells) == uti["history_young"]
+    assert histories(uti, tells, tells) == uti["history"]
+    assert not any("pain" in h for h in uti["history_young"])
+    # A presentation without young histories keeps its own, less those of a fever under 3 months.
+    aom = CFG["presentations"]["aom"]
+    assert histories(aom, 12, tells) == aom["history"]
+    assert all("fever" not in h for h in histories(aom, 2, tells))

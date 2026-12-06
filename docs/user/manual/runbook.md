@@ -74,14 +74,14 @@ It prints a one-line summary, for example
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
 | `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
-Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages, 3,100
-pathology reports, 40 imaging reports, 75 histology and urine culture reports, 20 letters and
-discharge summaries, 220 GP progress notes for adults and 510 for children (430 for acute illness,
-80 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few seconds. (Fewer messages
-than before children were added, because the same number of patients holds fewer adults and no
-message is about a child yet; and fewer than before the further conditions of issue 27, because
-fewer of the patients have kidney disease, diabetes or heart failure, which are monitored most
-often.)
+Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages (14 of
+them about children), 3,100 pathology reports, 45 imaging reports, 80 histology and urine culture
+reports, 20 letters and discharge summaries, 220 GP progress notes for adults and 530 for children
+(445 for acute illness, 85 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few
+seconds. (Fewer messages than before children were added, because the same number of patients
+holds fewer adults and few messages are about a child; and fewer than before the further
+conditions of issue 27, because fewer of the patients have kidney disease, diabetes or heart
+failure, which are monitored most often.)
 
 ### Choosing parameters
 
@@ -141,6 +141,8 @@ often.)
 | Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result |
 | Discharge summary | about 1 patient in 10: heart failure, acute kidney injury or pneumonia | on the day of discharge |
 | Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
+| A child's urine culture, X-ray (ankle, wrist, chest) or full blood count with CRP | a child seen for a urinary infection or an injured ankle or wrist; a few with pneumonia or a viral illness | from the day after the visit that sent it |
+| A child's HbA1c | type 1 diabetes, the 1 in 5 a laboratory reports to the GP | through the history |
 
 A **discharge summary** follows each hospital admission: acute decompensated heart failure,
 acute kidney injury or pneumonia. The admission changes the record: heart failure starts a
@@ -244,8 +246,8 @@ uv run python -m report_triage.survey ../SyntheticHealthData/out/cohort1 --timez
 
 What to expect from a 300-patient cohort:
 - every message is read and none is rejected;
-- the adults among the 300 patients (229 at seed 1) are told apart: no message is about a
-  child yet;
+- the patients with a message are told apart: at seed 1 the 229 adults, and the 13 children
+  who had a test (14 messages);
 - about 98% of results carry a LOINC code;
 - the analytes ReportTriage has no rules for yet are listed under "codes without a rule":
   urea, eGFR, LFTs, lipids, HbA1c and uACR.
@@ -338,7 +340,8 @@ states and territories gives up to eight queues. To look at the screen without a
   `documents.jsonl` and `documents/` only.
 - **A child's record.** Immunisations, growth, the nurse's notes and the link to a parent
   are in `context.jsonl`, `documents.jsonl` and `cohort.sqlite`; ReportTriage reads none of
-  them. A child has no results yet.
+  them. A child's few results (a urine culture, an X-ray, a blood count, the HbA1c of type 1
+  diabetes) are in the feed as an adult's are, with the reference interval of the child's age.
 - **HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the term in the RCPA SPIA
   reference set, beside the per cent result (4548-4). ReportTriage reads both from its pull
   request 84 on, and judges the pair as one result; an older one reads the per cent result

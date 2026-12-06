@@ -77,13 +77,19 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Children
 
-- **Of type 1 diabetes**: results (HbA1c comes with part 3), the diabetes clinic's letters, insulin
-  doses, a change from injections to a pump, pump consumables. **Of severe asthma**: treatment
-  levels 4 and 5, more flares than other asthma, a severity that changes. **Of immunisation for
-  children at risk**: the unfunded pneumococcal dose, influenza seasons before 2019, and the
-  program's own brands for ages 5 to 17.
-- **Pathology and imaging for children** (part 3), with paediatric reference intervals, and the
-  presentations that need them (urinary tract infection, pneumonia, sprains).
+- **Of type 1 diabetes**: results other than an HbA1c a laboratory reports, the diabetes clinic's
+  letters, insulin doses, a change from injections to a pump, pump consumables. **Of severe
+  asthma**: treatment levels 4 and 5, more flares than other asthma, a severity that changes. **Of
+  immunisation for children at risk**: the unfunded pneumococcal dose, influenza seasons before
+  2019, and the program's own brands for ages 5 to 17.
+- **As built for a child's tests** (part 3): no throat swab, stool culture or blood glucose, and
+  no blood test for another reason (iron deficiency, coeliac or thyroid screening); intervals by
+  age only for the full blood count, sodium, potassium, urea and creatinine (issue 72); the same
+  mix of urinary infections and limb injuries for boys and girls; blood collected the next working
+  morning; a result answered in person, never by telephone, and a missed result never found later;
+  a blood result at an alert limit stated but not acted on; no *Enterococcus*; no planted finding
+  in a child's film; no comment line on a report; the usual GP named as requester whoever sent the
+  test (issue 73); no type 2 diabetes in children.
 - **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
   referrals that bring them.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
@@ -109,7 +115,8 @@ Given the above, be cautious about using a cohort to estimate:
 - medicine persistence or switching, beyond the stated shares;
 - the distribution of names or of Aboriginal and Torres Strait Islander status;
 - anything about lipid control outside diabetes;
-- anything about children's pathology, letters or hospital care.
+- how often children are tested or what their tests find (the shares are judgements built on
+  hospital studies), or anything about children's letters or hospital care.
 
 The cohort is built to test software that reads general-practice records and incoming reports:
 that the software reads every message, links it to the right person, weighs the record, and

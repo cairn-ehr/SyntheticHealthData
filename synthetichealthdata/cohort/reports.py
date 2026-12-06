@@ -305,11 +305,13 @@ def urine_culture(
     collected: date,
     number: int,
     cfg: dict[str, Any],
+    specimen: str = "Midstream urine",
+    notes: str = "Dysuria and frequency.",
 ) -> Document:
     """Urine microscopy and culture, reported two or three days after collection. The outcome
     is one of [[reports.urine_culture.results]]: no growth, a contaminated specimen, or an
     organism with its susceptibilities. A culture with a significant organism is the
-    report's actionable finding."""
+    report's actionable finding. `specimen` and `notes` are a child's (acute_tests.py)."""
     outcomes = {o["key"]: o for o in cfg["results"]}
     outcome = outcomes[_pick(rng, {k: float(o["weight"]) for k, o in outcomes.items()})]
     organism = outcome.get("organism")
@@ -351,8 +353,8 @@ def urine_culture(
     text = "\n".join(
         [
             "URINE MICROSCOPY AND CULTURE",
-            f"Specimen: Midstream urine. Collected {_day(collected)}.",
-            "Clinical notes: Dysuria and frequency.",
+            f"Specimen: {specimen}. Collected {_day(collected)}.",
+            f"Clinical notes: {notes}",
             *lines,
             f"Reported by Dr {microbiologist.given} {microbiologist.family}, microbiologist.",
         ]

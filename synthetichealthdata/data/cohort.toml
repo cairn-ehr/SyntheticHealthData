@@ -965,6 +965,7 @@ uncoded_combinations = [
     "budesonide + glycopyrronium + formoterol",
     "paracetamol + codeine",
     "oxycodone + naloxone",
+    "trimethoprim + sulfamethoxazole",  # a child's (acute.toml)
 ]
 # Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
 # prescribing software picks a medicine from its drug database, so a medicine is uncoded only

@@ -5,7 +5,8 @@
 This chapter covers who a patient is to the systems that hold them, how the cohort's messages are
 shaped, how its contents are coded, and how every file says it is synthetic. The parameters are in
 `[identity]` and `[coding]` of `cohort.toml`; the code is `cohort/identity.py`,
-`cohort/identifiers.py`, `cohort/hl7.py` and `cohort/database.py`.
+`cohort/identifiers.py`, `cohort/hl7.py` (with its codes in `hl7_codes.py` and the letters in
+`hl7_letters.py`) and `cohort/database.py`.
 
 ## Synthetic identifiers
 

@@ -3,9 +3,13 @@
 # "research_notes/Children, November 2026/acute_episodes.md" (cited below as "acute_episodes.md",
 # with its section); the sources themselves are named there.
 #
-# Left out until their tests and imaging can be sent (pull request 3): urinary tract infection,
-# pneumonia, sprains. Asthma flares come only to a child with asthma (child_conditions.toml).
-# Otitis externa is left out: its ear drops were not researched.
+# Asthma flares come only to a child with asthma (child_conditions.toml). Otitis externa is
+# left out: its ear drops were not researched.
+#
+# Since children's pull request 3 a visit may send a test: what each presentation sends is its
+# `tests`, and what a test finds is in [tests] below. That research is in
+# "research_notes/Children, November 2026/paediatric_reports.md" (cited as
+# "paediatric_reports.md", with its section).
 
 [visits]
 # GP services per resident child per year, 2025, by age band: MBS GP services (the Department's
@@ -49,6 +53,10 @@ afebrile = [36.4, 37.4]
 # How many days a child has been ill at the first visit, drawn evenly between the two. A
 # judgement. A history gives it where its wording has "{days}" ("2 days").
 days_ill = [1, 4]
+# Age in months from which a child can say what hurts: a younger child's note takes its
+# history from the presentation's `history_young`, what the parent has seen, where it has one.
+# A judgement; the same age as a midstream urine ([tests.urine_culture]).
+tells_from_months = 36
 
 # Presentations. `weights` are per 100 encounters with children of each age band: a judgement
 # built on BEACH (acute_episodes.md, section 2, its table), normalised within the band.
@@ -127,6 +135,8 @@ weights = { "0-4" = 5, "5-9" = 3.5, "10-14" = 2.5, "15-17" = 2 }
 febrile = 0.8
 review = 0.1
 review_days = [1, 2]
+# Blood for 0.03: a judgement (GPs rarely take blood from such children; see [tests]).
+tests = { fbc_crp = 0.03 }
 history = [
   "{days} of fever, off food, drinking well.",
   "{days} of fever and tiredness, no other symptoms.",
@@ -355,12 +365,456 @@ max_mg = 50
 times = 1
 days = 3
 
+# A urinary tract infection, from 3 months: a younger infant is sent to hospital (RCH,
+# Urinary tract infection, October 2025). Weights a judgement (acute_episodes.md, section 2:
+# no children's rate was found); the same for boys and girls, though most after infancy are
+# girls: sex is not drawn into the mix. Febrile share a judgement. Review for 0.3, to see the
+# culture's result (acute_episodes.md, section 5).
+# `tests`: the share of first visits that send each test of [tests]. Urine for culture before
+# antibiotics, for 0.95: a judgement on RCH's "collect before antibiotics".
+[presentations.uti]
+label = "Urinary tract infection"
+weights = { "0-4" = 0.8, "5-9" = 0.8, "10-14" = 0.6, "15-17" = 1.0 }
+months = [3, 216]
+febrile = 0.4
+review = 0.3
+review_days = [2, 3]
+tests = { urine_culture = 0.95 }
+history = [
+  "{days} of pain on passing urine, and passing it often.",
+  "{days} of fever and lower tummy pain; the urine smells strong.",
+]
+# A child under [visits].tells_from_months cannot say what hurts: what the parent has seen.
+history_young = [
+  "{days} of fever and irritability, feeding poorly.",
+  "{days} of fever and vomiting; the urine smells strong.",
+]
+findings = [
+  "Abdomen soft, mild suprapubic tenderness, no loin tenderness. Urine dipstick: leucocytes and nitrites positive.",
+  "Looks well. Abdomen soft, no loin tenderness. Urine dipstick: leucocytes positive.",
+]
+plan = ["Fluids; paracetamol for pain."]
+advice = "Return if the fever lasts beyond 48 hours, the medicine is vomited, there is back pain, or drowsy."
+settled = "Symptoms gone, drinking well. Abdomen soft."
+unsettled = "Still some pain on passing urine. Abdomen soft, no loin tenderness."
+# Every urinary infection is treated (RCH lists no option without an antibiotic). Cefalexin
+# 20 mg/kg (max 750 mg) three times daily, or trimethoprim with sulfamethoxazole 4 mg/kg of
+# trimethoprim (0.5 mL/kg of the liquid, max 20 mL) twice daily (RCH, Antimicrobial
+# guidelines); 5 days. The shares are a judgement (acute_episodes.md, section 3: cefalexin
+# 0.65, trimethoprim 0.15, trimethoprim with sulfamethoxazole 0.10, amoxicillin with
+# clavulanic acid 0.10). Trimethoprim alone has no oral liquid on the PBS, and no item of
+# amoxicillin with clavulanic acid was read: their shares are given to cefalexin here.
+# The first listed that an organism is susceptible to is what a resistant infection is
+# changed to.
+[presentations.uti.treatments.cefalexin]
+share = 0.9
+mg_per_kg = 20
+max_mg = 750
+times = 3
+days = 5
+[presentations.uti.treatments."trimethoprim + sulfamethoxazole"]
+share = 0.1
+mg_per_kg = 4
+max_mg = 160
+times = 2
+days = 5
+
+# Pneumonia, from 3 months (a younger infant with fever is sent to hospital). Weights:
+# 0.6 per 100 encounters under 5 (Biezen et al. 2015), less with age (acute_episodes.md,
+# section 2). "The presence of fever, cough and tachypnoea at rest" defines it (RCH, Community
+# acquired pneumonia, October 2023): febrile 0.9 is a judgement. "Children managed as
+# outpatients should have medical review in 24-48 hrs" (the same guideline): 0.7 is a
+# judgement of how many are asked back.
+# Tests. A chest X-ray for 0.02: the maintainer's figure of 2026-12-06 ("perhaps one in 50
+# of uncomplicated pneumonia cases or less"; a film is for respiratory distress of unknown
+# cause or an illness not responding to treatment), in line with RCH ("not recommended
+# routinely"). Blood for 0.10: pathology was ordered for 9.9 of 100 pneumonia problems under
+# 5 (Biezen et al. 2015, Box 3).
+[presentations.pneumonia]
+label = "Pneumonia"
+weights = { "0-4" = 0.6, "5-9" = 0.4, "10-14" = 0.3, "15-17" = 0.3 }
+months = [3, 216]
+respiratory = true
+febrile = 0.9
+review = 0.7
+review_days = [1, 2]
+tests = { chest_xray = 0.02, fbc_crp = 0.10 }
+history = [
+  "{days} of fever and cough, breathing faster than usual.",
+  "{days} of cough and fever, now tired and off food.",
+]
+findings = [
+  "Breathing fast, no recession. Crackles at one lung base. Oxygen saturation 97% in room air.",
+  "Mild tachypnoea, no recession. Crackles and bronchial breathing at one base. Well hydrated.",
+]
+plan = ["Fluids; paracetamol for fever."]
+advice = "Go to the emergency department if breathing is hard or fast, the lips look blue, not drinking, or drowsy."
+settled = "Fever gone, breathing easily, eating again. Chest clearing."
+unsettled = "Still febrile and coughing. Breathing rate normal, no recession."
+# An antibiotic for 65.6 of 100 pneumonia problems under 5 (Biezen et al. 2015); guidelines
+# give one to every child: 0.7 is a judgement (acute_episodes.md, section 3). Amoxicillin
+# 30 mg/kg (max 1 g) three times daily for 3-5 days (RCH, Antimicrobial guidelines): 5 days.
+[presentations.pneumonia.treatments.amoxicillin]
+share = 0.7
+mg_per_kg = 30
+max_mg = 1000
+times = 3
+days = 5
+
+# Sprains and limb injuries: 0.3, 1, 3 and 3 per 100 encounters by age band (a third of
+# Henschke et al.'s limb rates taken as acute; acute_episodes.md, section 2), halved here
+# between the ankle and the wrist: a judgement, as is leaving out that boys of 15 to 17 have
+# twice the girls' rate. No medicine is written. Review for 0.2 (section 5); its days a
+# judgement. X-rays: imaging for 40 of 100 lower limb and 57 of 100 upper limb problems under
+# 18 (BEACH 2006-11, Henschke et al. 2014, Tables 3 and 4). From 24 months: a judgement, as
+# these are the injuries of a child who runs.
+[presentations.ankle_sprain]
+label = "Ankle sprain"
+weights = { "0-4" = 0.15, "5-9" = 0.5, "10-14" = 1.5, "15-17" = 1.5 }
+months = [24, 216]
+febrile = 0.0
+review = 0.2
+review_days = [5, 10]
+tests = { ankle_xray = 0.4 }
+history = [
+  "Rolled the ankle while running yesterday; walking with a limp.",
+  "Twisted the ankle on a step {days} ago; swollen since.",
+]
+findings = ["Swelling and tenderness around the lateral malleolus. Walks with a limp. Foot pulses and sensation normal."]
+plan = ["Rest, ice, compression and elevation; paracetamol or ibuprofen for pain."]
+advice = "Return if unable to bear weight after 3 days, or if the pain or swelling is worse."
+settled = "Walking normally, swelling nearly gone."
+unsettled = "Still limping, swelling less."
+
+[presentations.wrist_injury]
+label = "Wrist injury"
+weights = { "0-4" = 0.15, "5-9" = 0.5, "10-14" = 1.5, "15-17" = 1.5 }
+months = [24, 216]
+febrile = 0.0
+review = 0.2
+review_days = [5, 10]
+tests = { wrist_xray = 0.57 }
+history = [
+  "Fell on an outstretched hand yesterday; the wrist is sore.",
+  "Fell off a scooter onto the hand {days} ago; the wrist has been painful since.",
+]
+findings = ["Mild swelling over the distal forearm, tender on pressing. No deformity. Fingers move; sensation and circulation normal."]
+plan = ["Rest and a sling for comfort; paracetamol or ibuprofen for pain."]
+advice = "Return if the pain is not easing in a week, or if the fingers become numb or pale."
+settled = "Using the hand normally, no tenderness."
+unsettled = "Still sore on lifting. No swelling or deformity."
+
+# Results that need action. A GP should answer every one, without exception; some are missed
+# regardless, and the share is not known (the maintainer, 2026-12-06). `missed` is a knob:
+# 0.07 is the share of abnormal results a patient was not told of in 23 United States primary
+# care practices (Casalino et al., Arch Intern Med 2009;169:1123-9: adults of 50 to 69; read
+# as an abstract; paediatric_reports.md, section 7). A missed result stays unanswered in the
+# record. The others are answered at a review that falls on or after the report's day, or
+# else at a contact on the next working day the child has no other visit.
+[results]
+missed = 0.07
+
+# Tests: what a visit sends and what comes back. `plan` is the first note's line, `awaited`
+# what a review says before the report, `reported_days` the working days from the visit to
+# an X-ray's report, drawn evenly (a judgement; a culture takes the 2 or 3 days of an
+# adult's). `findings`: one is drawn by `weight`. `says` is what a review or contact states.
+# A finding with an `action` calls for one:
+#   switch  the organism resists the antibiotic given: it is stopped, and the first of the
+#           presentation's antibiotics the organism is susceptible to is written;
+#   treat   the child was given no antibiotic: the presentation's first is written;
+#   splint, refer  what `act` says is done.
+# `act` is the plan line of the note that answers it. The child is seen in person for it: a
+# judgement (a telephone call is as likely for some), so that a dose is written for a weight
+# measured that day. The wording is a judgement throughout, and for clinical review.
+
+# Urine microscopy and culture (paediatric_reports.md, section 4). Of the cultures of a
+# GP-diagnosed infection, a single organism in 0.50, no significant growth 0.35, mixed
+# growth 0.15: a judgement (only 19% of GP-suspected infections under 5 were confirmed, Butler
+# et al. 2015; a diagnosis after a positive dipstick is more often right). `by_age`: (from
+# this age in years, weight). Mixed growth is 0.25 under 3 years (clean catch contaminated in
+# 26%, Tosif et al. 2012) and 0.08 from 5 (midstream urine, 5%, Boon et al. 2021), no growth
+# taking the difference: a judgement. A child is taken as toilet trained, and the specimen as
+# midstream, from `midstream_from_years` (a judgement; RCH: midstream if toilet trained,
+# clean catch if not).
+# Organisms: Escherichia coli 0.85 of positives, Proteus mirabilis 0.08, Klebsiella 0.07: a
+# judgement on E. coli at 69-90% in three Australian children's studies (Rakhra et al. 2019,
+# Craig et al. 1998, Mehr et al. 2004). Enterococcus is left out: its treatment was not
+# researched. A single organism is reported at more than 10^8 CFU/L (RCH).
+# E. coli's susceptibilities meet the national figures for urinary E. coli of all ages in
+# 2021 (AURA 2023, Tables S4.1 and S4.10): resistant to amoxicillin 0.42, trimethoprim 0.22,
+# amoxicillin with clavulanic acid 0.12, cefalexin 0.08. The five patterns nest them so that
+# one oral antibiotic of the two written here is always left: a judgement (0.58 susceptible to
+# all; 0.08 amoxicillin; 0.22 amoxicillin and trimethoprim; 0.04 amoxicillin and amoxicillin
+# with clavulanic acid; 0.08 those and cefalexin). Each weight is 0.50 x the organism's share
+# x the pattern's. Proteus's and Klebsiella's patterns are their usual ones: illustrative.
+[tests.urine_culture]
+plan = "Urine sent for microscopy and culture."
+awaited = "Urine culture result awaited."
+midstream_from_years = 3
+notes = "Urinary symptoms, positive dipstick."
+
+[[tests.urine_culture.findings]]
+key = "no_growth"
+weight = 0.35
+by_age = [[0, 0.25], [3, 0.35], [5, 0.42]]
+culture = "No significant growth."
+says = "Urine culture: no significant growth."
+
+[[tests.urine_culture.findings]]
+key = "mixed_growth"
+weight = 0.15
+by_age = [[0, 0.25], [3, 0.15], [5, 0.08]]
+contaminated = true
+finding = "mixed growth, probable contamination"
+term = "contamination"
+culture = "Mixed growth of three organisms, 10^6 to 10^7 CFU/L."
+comment = "Mixed growth suggests contamination of the specimen. Please repeat if clinically indicated."
+says = "Urine culture: mixed growth, probably contaminated."
+
+[[tests.urine_culture.findings]]
+key = "escherichia_coli"
+weight = 0.2465
+organism = "Escherichia coli"
+finding = "Escherichia coli urinary tract infection"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin", "trimethoprim"]
+resistant = []
+says = "Urine culture: Escherichia coli."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "escherichia_coli_amoxicillin"
+weight = 0.034
+organism = "Escherichia coli"
+finding = "Escherichia coli urinary tract infection"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin", "trimethoprim"]
+resistant = ["amoxicillin"]
+says = "Urine culture: Escherichia coli."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "escherichia_coli_trimethoprim"
+weight = 0.0935
+organism = "Escherichia coli"
+finding = "Escherichia coli resistant to trimethoprim"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "nitrofurantoin"]
+resistant = ["amoxicillin", "trimethoprim"]
+says = "Urine culture: Escherichia coli, resistant to trimethoprim."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "escherichia_coli_amoxicillin_clavulanate"
+weight = 0.017
+organism = "Escherichia coli"
+finding = "Escherichia coli urinary tract infection"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["cefalexin", "nitrofurantoin", "trimethoprim"]
+resistant = ["amoxicillin", "amoxicillin with clavulanic acid"]
+says = "Urine culture: Escherichia coli."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "escherichia_coli_cefalexin"
+weight = 0.034
+organism = "Escherichia coli"
+finding = "Escherichia coli resistant to cefalexin"
+term = "escherichia coli"
+culture = "Escherichia coli, greater than 10^8 CFU/L."
+susceptible = ["nitrofurantoin", "trimethoprim"]
+resistant = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin"]
+says = "Urine culture: Escherichia coli, resistant to cefalexin."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "proteus_mirabilis"
+weight = 0.04
+organism = "Proteus mirabilis"
+finding = "Proteus mirabilis urinary tract infection"
+term = "proteus"
+culture = "Proteus mirabilis, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin", "amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+resistant = ["nitrofurantoin"]
+says = "Urine culture: Proteus mirabilis."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+[[tests.urine_culture.findings]]
+key = "klebsiella_pneumoniae"
+weight = 0.035
+organism = "Klebsiella pneumoniae"
+finding = "Klebsiella pneumoniae urinary tract infection"
+term = "klebsiella"
+culture = "Klebsiella pneumoniae, greater than 10^8 CFU/L."
+susceptible = ["amoxicillin with clavulanic acid", "cefalexin", "trimethoprim"]
+resistant = ["amoxicillin", "nitrofurantoin"]
+says = "Urine culture: Klebsiella pneumoniae."
+action = "switch"
+act = "Culture shows resistance to the antibiotic given."
+
+# Chest X-ray (paediatric_reports.md, section 5). Consolidation on 0.20 of films, the changes
+# of a viral infection on 0.25, normal 0.55: a judgement on 15% of films of febrile children
+# under 5 at a Sydney emergency department (Williams et al. 2013) and 22% of films for
+# suspected pneumonia at a United States one (Ramgopal et al. 2022); the split of the rest is
+# a judgement, as is left and right in equal shares. Every pneumonia has one of these whether
+# or not a film is taken: `bloods` names the row of [tests.fbc_crp.values] its blood results
+# follow. Consolidation in a child given no antibiotic calls for one.
+[tests.chest_xray]
+plan = "Chest X-ray requested."
+awaited = "Chest X-ray report awaited."
+reported_days = [1, 2]
+history = "Fever and cough. Clinical pneumonia."
+
+[[tests.chest_xray.findings]]
+key = "normal"
+weight = 0.55
+bloods = "no_consolidation"
+lungs = "The lungs are clear. No focal consolidation."
+conclusion = "No focal consolidation."
+says = "Chest X-ray: no consolidation."
+
+[[tests.chest_xray.findings]]
+key = "viral_changes"
+weight = 0.25
+bloods = "no_consolidation"
+lungs = "Bilateral perihilar peribronchial thickening. No focal consolidation."
+conclusion = "Peribronchial thickening, in keeping with a viral lower respiratory tract infection. No focal consolidation."
+says = "Chest X-ray: peribronchial thickening, no consolidation."
+
+[[tests.chest_xray.findings]]
+key = "consolidation_right"
+weight = 0.10
+bloods = "consolidation"
+lungs = "Consolidation in the right lower zone."
+conclusion = "Right lower lobe consolidation, in keeping with pneumonia."
+finding = "right lower lobe consolidation"
+term = "consolidation"
+says = "Chest X-ray: right lower lobe consolidation."
+action = "treat"
+act = "Chest X-ray shows pneumonia; antibiotic started."
+
+[[tests.chest_xray.findings]]
+key = "consolidation_left"
+weight = 0.10
+bloods = "consolidation"
+lungs = "Consolidation in the left lower zone."
+conclusion = "Left lower lobe consolidation, in keeping with pneumonia."
+finding = "left lower lobe consolidation"
+term = "consolidation"
+says = "Chest X-ray: left lower lobe consolidation."
+action = "treat"
+act = "Chest X-ray shows pneumonia; antibiotic started."
+
+# Ankle X-ray: a fracture on 0.12 of a GP's films, a judgement below the 21% of emergency
+# departments' (Dowling et al. 2009, a meta-analysis of the Ottawa ankle rules in children):
+# a GP sees milder injuries (paediatric_reports.md, section 5). Which fracture is a judgement.
+[tests.ankle_xray]
+plan = "Ankle X-ray requested."
+awaited = "Ankle X-ray report awaited."
+reported_days = [1, 2]
+history = "Inversion injury. Lateral ankle pain and swelling."
+
+[[tests.ankle_xray.findings]]
+key = "no_fracture"
+weight = 0.88
+bones = "No fracture or dislocation. The ankle mortise is intact. Soft tissue swelling over the lateral malleolus."
+conclusion = "No fracture."
+says = "Ankle X-ray: no fracture."
+
+[[tests.ankle_xray.findings]]
+key = "distal_fibula_fracture"
+weight = 0.12
+bones = "Undisplaced fracture of the distal fibula. The ankle mortise is intact. Soft tissue swelling over the lateral malleolus."
+conclusion = "Undisplaced fracture of the distal fibula."
+finding = "undisplaced fracture of the distal fibula"
+term = "fracture"
+says = "Ankle X-ray: undisplaced fracture of the distal fibula."
+action = "refer"
+act = "Below-knee backslab applied, crutches, no weight bearing. Referred to the fracture clinic."
+
+# Wrist X-ray: a fracture on 0.35 of a GP's films, 0.6 of them buckle fractures: a judgement
+# below emergency departments' 45 to 69% (Slaar et al. 2012 and 2016; Snelling et al. 2021
+# and 2024, where buckle fractures were 39% and other fractures 30%). A buckle fracture has a
+# "removable wrist splint for 3 weeks" and "no follow-up x-ray is needed"; a complete fracture
+# "should be reviewed in fracture clinic within 7 days" (RCH, Distal radius and or ulna
+# metaphyseal fractures, read 2026-12-06).
+[tests.wrist_xray]
+plan = "Wrist X-ray requested."
+awaited = "Wrist X-ray report awaited."
+reported_days = [1, 2]
+history = "Fall on an outstretched hand. Distal forearm tenderness."
+
+[[tests.wrist_xray.findings]]
+key = "no_fracture"
+weight = 0.65
+bones = "No fracture or dislocation. Normal alignment."
+conclusion = "No fracture."
+says = "Wrist X-ray: no fracture."
+
+[[tests.wrist_xray.findings]]
+key = "buckle_fracture"
+weight = 0.21
+bones = "Buckle (torus) fracture of the distal radial metaphysis. No angulation or displacement."
+conclusion = "Buckle fracture of the distal radius."
+finding = "buckle fracture of the distal radius"
+term = "fracture"
+says = "Wrist X-ray: buckle fracture of the distal radius."
+action = "splint"
+act = "Removable wrist splint for 3 weeks; no further X-ray needed."
+
+[[tests.wrist_xray.findings]]
+key = "distal_radius_fracture"
+weight = 0.14
+bones = "Undisplaced complete fracture of the distal radial metaphysis. No significant angulation."
+conclusion = "Undisplaced fracture of the distal radius."
+finding = "undisplaced fracture of the distal radius"
+term = "fracture"
+says = "Wrist X-ray: undisplaced fracture of the distal radius."
+action = "refer"
+act = "Below-elbow backslab applied. Referred to the fracture clinic, to be seen within 7 days."
+
+# A full blood count and CRP. The blood is collected on the next working morning and reported 4 to
+# 30 hours later, as an adult's is (a simplification: many are collected on the day of the visit).
+# `says` takes the results by their analyte's key. The neutrophils and the CRP follow the illness:
+# median and quartiles (median, lower, upper), drawn log-normally (paediatric_reports.md, section
+# 6, its table of suggested draws: judgements built on Verbakel et al. 2016 for a viral illness in
+# general practice, and Ramgopal et al. 2023 for children with and without pneumonia on the film).
+# The lower quartile of a viral illness's CRP is set so that about 40% fall below 5 mg/L, as
+# Verbakel found. The other counts are a healthy child's (child_results.py). No finding of these
+# is acted on here.
+[tests.fbc_crp]
+plan = "Blood test requested: full blood count and CRP."
+awaited = "Blood results awaited."
+says = "Blood results: white cell count {white_cell_count:g}, neutrophils {neutrophils:g} x10^9/L; CRP {crp:g} mg/L."
+
+[tests.fbc_crp.values.viral]
+neutrophils = [4.5, 3.0, 7.5]
+crp = [7, 3, 23]
+
+[tests.fbc_crp.values.no_consolidation]
+neutrophils = [7.0, 4.5, 11.0]
+crp = [20, 8, 45]
+
+[tests.fbc_crp.values.consolidation]
+neutrophils = [8.5, 5.0, 13.0]
+crp = [50, 20, 115]
+
 # Medicines: how each is written. `liquids`: each oral liquid's milligrams per 5 mL, PBS item,
 # form and strength as the item words them; a dose is given in the first whose volume is 10 mL
 # or less, else in the last. `capsule`: milligrams and PBS item, from `capsules_from_years`.
 # `directions`: a medicine of fixed dose. PBS items read on pbs.gov.au (acute_episodes.md,
 # section 4); the capsules read as a search summary of pbs.gov.au on 2026-12-03 (the same
-# file, section 7).
+# file, section 7). `susceptibility`: the name a urine culture reports the medicine under.
 [medicines.amoxicillin]
 drug_class = "antibiotic"
 liquids = [
@@ -378,6 +832,7 @@ capsule = [500, "2965C"]
 
 [medicines.cefalexin]
 drug_class = "antibiotic"
+susceptibility = "cefalexin"
 liquids = [
   { per_5_ml = 250, pbs = "3095X", form = "Powder for oral liquid 250 mg per 5 mL", strength = "250 mg/5 mL" },
 ]
@@ -418,3 +873,15 @@ form = "Ointment 20 mg per g (2%), 15 g"
 strength = "2%"
 # Three times daily for 5 days (RCH, Antimicrobial guidelines).
 directions = "apply thinly three times daily for 5 days"
+
+# Trimethoprim 40 mg with sulfamethoxazole 200 mg per 5 mL, 100 mL (PBS 3103H, read on
+# pbs.gov.au; acute_episodes.md, section 4). The dose is given as its trimethoprim. No tablet
+# is written for an older child: its item was not read. A laboratory tests trimethoprim, and
+# an organism resistant to it is taken as resistant to the combination: a judgement. A
+# combination of two substances carries no drugref code ([coding] in cohort.toml).
+[medicines."trimethoprim + sulfamethoxazole"]
+drug_class = "antibiotic"
+susceptibility = "trimethoprim"
+liquids = [
+  { per_5_ml = 40, pbs = "3103H", form = "Oral liquid 40 mg-200 mg per 5 mL, 100 mL", strength = "40 mg + 200 mg/5 mL" },
+]

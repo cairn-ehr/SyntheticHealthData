@@ -8,8 +8,9 @@ in particular [ReportTriage](https://github.com/cairn-ehr/ReportTriage).
 A cohort is a set of patients, adults and children. Each adult has chronic conditions,
 medicines, several years of pathology results, and the documents a GP receives or writes:
 imaging reports, specialist letters, discharge summaries and progress notes. Each child has
-a household, nearly always with a parent, and immunisations since birth; a child given doses
-at the practice during the history also has the practice nurse's notes and the measurements
+a household, nearly always with a parent, immunisations since birth, the GP's notes for
+their illnesses, and the reports of the few tests those visits send; a child given doses at
+the practice during the history also has the practice nurse's notes and the measurements
 taken at those visits. The cohort is written as HL7 v2.4 messages in the HL7 Australia
 profile, as JSON Lines, and as one SQLite file.
 
@@ -79,11 +80,14 @@ What is modelled:
   the practice during the history (about a third, nearly all under 5) has the practice
   nurse's visits and notes, with growth along the WHO and CDC charts measured at them.
   Children bring acute illnesses to the GP at the rate of their age, each with a note, a
-  short course where one is given, and a review the note may ask for. Some have asthma
-  (severe in a fifth), eczema, a food allergy, allergic rhinitis, ADHD, anxiety or depression
-  in their teens, or type 1 diabetes, with their medicines, allergy list and the GP's visits
-  for them; asthma brings flares, and a child with severe asthma or type 1 diabetes is
-  offered influenza vaccine every season. Results and letters for children are still to come.
+  short course where one is given, and a review the note may ask for. A few visits send a
+  test (a urine culture, an X-ray of an ankle or wrist, rarely a chest X-ray or a blood
+  count): its report is in the feed with the reference interval of the child's age, and the
+  notes follow the result. Some have asthma (severe in a fifth), eczema, a food allergy,
+  allergic rhinitis, ADHD, anxiety or depression in their teens, or type 1 diabetes, with
+  their medicines, allergy list and the GP's visits for them; asthma brings flares, and a
+  child with severe asthma or type 1 diabetes is offered influenza vaccine every season.
+  Letters for children are still to come.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins

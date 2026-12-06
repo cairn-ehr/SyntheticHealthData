@@ -16,12 +16,8 @@ import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.export import write_cohort
-from synthetichealthdata.cohort.hl7 import (
-    authority,
-    encode_episode,
-    encode_imaging,
-    encode_letter,
-)
+from synthetichealthdata.cohort.hl7 import authority, encode_episode, encode_imaging
+from synthetichealthdata.cohort.hl7_letters import encode_letter
 from synthetichealthdata.cohort.identity import (
     KINDS,
     SENDER_KINDS,
