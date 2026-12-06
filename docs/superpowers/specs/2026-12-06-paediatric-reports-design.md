@@ -29,8 +29,9 @@ and 5.
   child's kidney function is still measured only in an adolescent monitored as an adult, and
   ReportTriage's child creatinine limits stay nearly untested. A candidate for a later pull request.
 - Paediatric intervals for the analytes no child's visit orders here (liver enzymes, lipids,
-  thyroid, iron studies). An adolescent monitored as an adult keeps the adult's interval for those; alkaline
-  phosphatase is then flagged high wrongly, as today (to be lodged as an issue).
+  thyroid, iron studies). An adolescent monitored as an adult keeps an adult's values and
+  intervals for those, as today; alkaline phosphatase, higher in a growing child, is the clearest
+  case (#72).
 - Referral letters and what a hospital sends back (pull request 4). Identity noise for children.
 - Incidental findings planted in a child's report. A comment line on a result ("target HbA1c").
 - CRP reported as "<5".
