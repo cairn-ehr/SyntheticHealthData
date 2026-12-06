@@ -9,18 +9,23 @@ in `data/children.toml`, `data/immunisation.toml`, `data/acute.toml` and
 research, with how each figure was read, is in
 [`research_notes/Children, November 2026/`](../../../research_notes/Children%2C%20November%202026/),
 and the design in
-[`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`](../../superpowers/specs/2026-11-30-paediatric-records-design.md).
+[`docs/superpowers/specs/2026-11-30-paediatric-records-design.md`](../../superpowers/specs/2026-11-30-paediatric-records-design.md)
+(part 3's in
+[`2026-12-06-paediatric-reports-design.md`](../../superpowers/specs/2026-12-06-paediatric-reports-design.md)).
 
 The work comes in four parts. Done: households, growth, immunisations and the nurse's visits
 (part 1); acute illnesses (part 2a); asthma (severe in some), eczema, food allergy, allergic
 rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
-children medically at risk (part 2b). Still to come: paediatric pathology and imaging (part 3);
-paediatricians' letters and emergency department summaries (part 4).
+children medically at risk (part 2b); the tests a child's visits send, their reports and the
+reference intervals of the child's age (part 3). Still to come: paediatricians' letters and
+emergency department summaries (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
 `child_conditions.toml`, and the influenza brands given at 5 to 17 to a child at risk
-(`immunisation.toml`), are still owed ([chapter 10](10-rulings.md#decisions-owed)).
+(`immunisation.toml`), are still owed ([chapter 10](10-rulings.md#decisions-owed)). For part 3 the
+maintainer chose the source of the intervals and ruled on chest X-rays, on results that need
+action and on a child's HbA1c (2026-12-06); the other judgements of a child's tests are owed.
 
 ## Who is a child, and how many
 
@@ -171,12 +176,15 @@ child in 2025 (5.3 a year at 0–4, 2.9 at 5–9, 2.8 at 10–14, 3.5 at 15–17
 are for an acute illness or its review. A girl of 15–17 comes 1.3 times as often as a boy (a
 judgement).
 
-**Twelve presentations**, weighted by age band on BEACH's rates per 100 encounters with children
+**Sixteen presentations**, weighted by age band on BEACH's rates per 100 encounters with children
 (a judgement built on Bayram 2015, Biezen 2015, Charles 2004, Harrison 2011 and Henschke 2014):
 upper respiratory infection, acute otitis media, viral illness, bronchiolitis (under 2), acute
 bronchitis (from 2), tonsillitis, gastroenteritis, conjunctivitis, croup (6 months to 6 years),
-viral exanthem, impetigo and laceration. Respiratory presentations weigh 1.18 times as much in
-winter and 0.77 in summer (Biezen 2015).
+viral exanthem, impetigo and laceration; and the four that send a test (below): urinary tract
+infection and pneumonia (from 3 months: a younger infant is sent to hospital), ankle sprain and
+wrist injury (from 2 years, a judgement). Respiratory presentations weigh 1.18 times as much in
+winter and 0.77 in summer (Biezen 2015). A child under 3 cannot say what hurts, so the history of
+a urinary infection is then what the parent has seen (a judgement).
 
 Each illness is a GP visit (with the child's own GP three times in four) and a note: history,
 examination with a temperature and, under 5 or where a dose is calculated, a weight; assessment;
@@ -192,6 +200,46 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   review not attended, or due after the cohort's date, is left open.
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
+
+## Tests and their reports
+
+A first visit may send a test, and its report reaches the feed as an adult's does (part 3;
+`cohort/acute_tests.py`, `[tests]` in `data/acute.toml`; the research in `paediatric_reports.md`).
+
+| Test | Sent at | What it finds | Basis |
+|---|---|---|---|
+| Urine microscopy and culture | 0.95 of urinary tract infections | An organism 0.50 (*E. coli* 0.85 of them, *Proteus* 0.08, *Klebsiella* 0.07), no growth 0.35, mixed growth 0.15 (0.25 under 3 years, a clean catch; 0.08 from 5). *E. coli* resistant to amoxicillin 42%, trimethoprim 22%, amoxicillin with clavulanic acid 12%, cefalexin 8% | RCH; Butler 2015; Tosif 2012; Boon 2021; AURA 2023; the shares are judgements |
+| Chest X-ray | 0.02 of pneumonias | Consolidation 0.20, viral changes 0.25, normal 0.55 | The maintainer's figure (2026-12-06) and RCH for the 0.02; Williams 2013, Ramgopal 2022 |
+| Ankle X-ray | 0.40 of ankle sprains | A fracture 0.12 | Henschke 2014; Dowling 2009, a judgement below emergency departments' 21% |
+| Wrist X-ray | 0.57 of wrist injuries | A buckle fracture 0.21, another fracture 0.14 | Henschke 2014; Slaar 2012 and 2016, Snelling 2021 and 2024, a judgement below emergency departments' |
+| Full blood count and CRP | 0.10 of pneumonias, 0.03 of viral illnesses | Neutrophils and CRP by the illness: a viral illness 4.5 and 7 mg/L (medians), pneumonia without consolidation 7 and 20, with consolidation 8.5 and 50 | Biezen 2015; Verbakel 2016, Ramgopal 2023; the 0.03 and the draws are judgements |
+
+- **Reports.** A culture is reported two or three working days after the visit, an X-ray one or
+  two, blood the day after it is collected (the next working morning: a simplification). Each is
+  in `feed.hl7`, `documents.jsonl` and `cohort.sqlite`, under the practice's own number for the
+  child. No incidental finding is planted in a child's film. A report due on or after the cohort's
+  date is not in the record.
+- **The notes follow the results.** The first note names the test. A review states the result of a
+  report that is in, and says one is awaited otherwise. A result needs action where the organism
+  is resistant to the antibiotic given (the antibiotic is changed), where a film shows
+  consolidation in a child given no antibiotic (amoxicillin is started), and for a fracture (a
+  buckle fracture is splinted, another is referred to the fracture clinic: RCH). It is answered on
+  the next working day the child has no other visit, at the review if that falls then or at a
+  visit of its own (reason `results review`).
+- **Missed results.** A GP should answer every result that needs action, and some are missed
+  regardless (the maintainer, 2026-12-06): 0.07 are missed, a knob (Casalino 2009, adults in
+  United States primary care), and stay unanswered in the record for a reader to find.
+- **Treatment.** A urinary infection is always treated: cefalexin for 0.9, trimethoprim with
+  sulfamethoxazole for 0.1, for 5 days (RCH; the shares a judgement). Pneumonia is given
+  amoxicillin three times daily for 5 days in 0.7 and reviewed in one or two days in 0.7.
+- **Intervals of the child's age.** Every result carries the reference interval and alert limits
+  of the child's age ([chapter 5](05-pathology.md#reference-intervals-and-flags)). A healthy
+  child's value is drawn log-normally from the printed interval, its limits taken as the 2.5th and
+  97.5th centiles, so about one in twenty is flagged.
+
+In 5,000 patients (seed 1) the 992 children's visits send 230 tests: 100 urine cultures, 65 wrist
+and 41 ankle X-rays, 3 chest X-rays and 21 blood collections. 29 results need action, and each
+is answered at a visit of its own.
 
 ## Long-term conditions
 
@@ -269,7 +317,14 @@ more).
 - **Visits.** The diagnosis is made in hospital; the GP's note records it. The hospital's
   diabetes team sees the child every 3 months (not in the record); the GP reviews the diabetes
   0.5 times a year (a judgement).
-- **Not yet:** HbA1c and other results (part 3), the diabetes clinic's letters (part 4).
+- **HbA1c.** The diabetes team measures it 3.4 times a year (ADDN 2019), mostly at the point of
+  care; a laboratory reports 0.2 of them to the GP (a judgement), and those are in the record and
+  the feed, in both units and with no interval, as a laboratory prints a child's. The level
+  follows the child's age (58, 62 and 66 mmol/mol under 10, at 10 to 14 and at 15 to 17) and their
+  own distance from it (judgements built on ADDN). A child's HbA1c is rare and stays so (the
+  maintainer, 2026-12-06): a default cohort carries almost none.
+- **Not yet:** the diabetes clinic's letters (part 4); type 2 diabetes in very obese children
+  from 10 years, which the maintainer sees increasingly (a candidate in the roadmap).
 
 ## Coding of children's conditions
 

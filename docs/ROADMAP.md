@@ -68,6 +68,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Children, pull request 2b, last part (#20): type 1 diabetes at its true prevalence, on a pump or on
       glargine with aspart, with GP reviews; severe asthma (a fifth, with the medicines of their
       age); influenza offered every season, at any age, to a child with either. Format 9 still.
+- [x] Children, pull request 3 (#20): a child's tests through the feed (urine culture, ankle, wrist and
+      chest X-rays, full blood count with CRP), with the reference intervals and alert limits of the age;
+      urinary infection, pneumonia and limb injuries among sixteen presentations; the notes follow the
+      results, and a result needing action is answered at the review or a visit of its own, but for the
+      0.07 missed; the HbA1c of type 1 diabetes where a laboratory reports it. Format 9 still.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -99,6 +104,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net,
       the age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack,
       an adolescent's cefalexin, a review not settling on treatment).
+- [ ] **(decision)** A child's tests (pull request 3), judgements in `data/acute.toml` and `[hba1c]` of
+      `data/child_conditions.toml`, each marked there: the share of each presentation tested, the findings
+      and their shares by age, the 0.07 of results missed, limb injuries from 24 months, a history told by
+      the child from 36 months, the 0.2 of HbA1c reported to the GP and its levels, the wording of reports
+      and notes. And what the build left open: a blood result at an alert limit is stated at the review
+      and not acted on; a buckle fracture is as likely at 16 as at 6; a consolidation starts an antibiotic
+      even at a review that finds the child better; every result is answered in person.
 - [x] **(decided 2026-12-02)** A person with only one name can be a parent, and the one name is then the
       child's family name; built, so a child has the same parent with and without identity noise (#47).
       Where only one of a parent's names is known, the stand-in is "son of" or "daughter of" that name:
@@ -110,7 +122,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Housekeeping
 
 - [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
-      in particular, add children's pathology and letters as they land.
+      in particular, add children's letters as they land.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
       `cohort/calibrate.py` (634), `cohort/identity.py` (539).
@@ -125,15 +137,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Children (#20)
 
-The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a and 2b
-are done. Pull request 2 was delivered in two: 2a the acute illnesses, 2b the conditions.
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b and
+3 are done (3's own design is `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`).
 
-- [ ] Pull request 3, paediatric reports: the tests and imaging the episodes order, with paediatric reference
-      intervals and critical limits, through the feed; with them urinary tract infection, pneumonia and
-      sprains among the acute illnesses (`acute_episodes.md` has their rates and tests), and the HbA1c of
-      a child with type 1 diabetes (how often, and who orders it, is not researched yet).
 - [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
-      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup).
+      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup,
+      a fracture referred to the fracture clinic), and the diabetes clinic's letters with their HbA1c.
+- [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason
+      (iron deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a
+      result answered by telephone; a missed result found later.
+- [ ] Type 2 diabetes in very obese children from 10, more among Aboriginal and Torres Strait Islander
+      children, with its HbA1c (the maintainer, 2026-12-06: rare, and increasing; not researched).
 
 ## Representativeness and course of illness (#27)
 

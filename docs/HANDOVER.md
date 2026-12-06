@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-05)
+## State (2026-12-06)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -20,7 +20,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
   `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
   `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
-- **Children** (#20, pull requests 1, 2a and 2b, the last part being pull request 66, of
+- **Children** (#20, pull requests 1, 2a, 2b (its last part pull request 66) and 3 (pull request 70), of
   `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
   (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
   charts, immunisations since birth under the schedule of the day (`data/immunisation.toml`), and the practice
@@ -46,9 +46,20 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   regimens marked `severe`; and a child with severe asthma or type 1 diabetes is offered influenza every
   season at any age (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the
   immunisations). The true prevalence, the insulin regimens and severe asthma's medicines are the
-  maintainer's choices of 2026-12-05; the rest are judgements still owed (below). No results or letters yet.
-  Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`; research in
-  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  maintainer's choices of 2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its
+  design is `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`) a child's visits send tests
+  (`[tests]` in `data/acute.toml`; `cohort/acute_tests.py` draws them, `cohort/child_reports.py` and
+  `reports.py` write the reports): a urine culture for a urinary infection, an X-ray for an injured ankle or
+  wrist, a chest X-ray for 1 pneumonia in 50 and a full blood count with CRP for a few, with urinary infection,
+  pneumonia and limb injuries among sixteen presentations. The reports are in the feed, with the reference
+  interval and alert limits of the age at the collection (`analytes.py`, from the sources the maintainer chose
+  on 2026-12-06; a child's values are drawn in `child_results.py`), and an adult's result collected before 19
+  carries the interval of that age too. The review states the result, and a result needing action is answered at
+  the review or at a visit of its own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the
+  maintainer's ruling of 2026-12-06: every such result answered, some missed; the share is a judgement). A
+  laboratory reports 0.2 of the HbA1c of a child with type 1 diabetes to the GP (`cohort/child_monitoring.py`).
+  No letters yet. Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`;
+  research in `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -85,15 +96,19 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the check. Found there:
   adults whose history began before 18 are monitored as adults while still under 18 and were sent an
   eGFR; since #57 no eGFR is reported before 18 (by the recorded date of birth; the age confirmed by the
-  maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise.
+  maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise. On
+  2026-12-06 its `main` (its pull request 127) passed its 9 database tests and its survey read all 1,013
+  messages of a cohort with a child's tests, none rejected, in both profiles and with noise; its rules for a
+  child's haemoglobin and HbA1c are now reached (the three HbA1c reports of a child with type 1 diabetes were
+  IMMEDIATE on the value alone: the survey reads no record). Its worker was not run on this version: owed.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 463 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 637 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
   them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 - **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to pull request
-  66, ADHD's calibration included): eleven chapters explaining the pipeline, each domain's method and
+  70, a child's tests): eleven chapters explaining the pipeline, each domain's method and
   sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the decisions
   owed (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and
   links to them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter, and a
@@ -104,18 +119,21 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull request 3, paediatric reports** (ROADMAP, "Children"): the tests and imaging a child's
-   episodes order, with paediatric reference intervals and critical limits (in `analytes.py`), through the
-   feed; urinary tract infection, pneumonia and sprains among the acute illnesses
-   (`research_notes/Children, November 2026/acute_episodes.md` has their rates and tests); and the HbA1c of
-   a child with type 1 diabetes, which ReportTriage's child rules need: how often it reaches the GP is not
-   researched (the hospital clinic takes it every 3 months). It needs a design of its own first: whose
-   reference intervals is the maintainer's to settle. `condition_visits.py` is 474 lines: put new code in a
-   module of its own. Then pull request 4 (letters), then the remaining gaps of #27 and #20 in ROADMAP order.
+1. **Children's pull request 4, letters** (ROADMAP, "Children"): paediatricians' letters and emergency
+   department discharge summaries, and the referrals a GP makes that bring them (a febrile infant under 3
+   months, bronchiolitis, croup; since pull request 3 a child referred to the fracture clinic, who has no letter
+   from it), and the diabetes clinic's letters, which carry most of a child's HbA1c results. It needs a design
+   of its own first. `condition_visits.py` is 475 lines and `reports.py` 468: put new code in a module of its
+   own. Then the remaining gaps of #27 and #20 in ROADMAP order.
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml`
    were on 2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and
-   attendance shares, the safety net, the age for capsules, the infant fever rule, and now the asthma
-   flare. Each is marked there. The dose questions of #54 are theirs too.
+   attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since
+   pull request 3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results
+   missed, limb injuries from 24 months, a history told by the child from 36 months, the wording of the reports.
+   Each is marked there. The dose questions of #54 are theirs too, and what pull request 3 left open (ROADMAP,
+   "Decisions owed"): a blood result at an alert limit is stated at the review but not acted on, a buckle
+   fracture is as likely at 16 as at 6, a consolidation starts an antibiotic even at a review that finds the
+   child better, and every result is answered in person.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
@@ -127,7 +145,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
    whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
    wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
-   review of asthma weeks after a diagnosis made just past a band's birthday is #69.
+   review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
+   diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
 4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
    one children's pull requests are likely to touch; `hl7.py` was split in pull request 71). A verbatim move
    by exact line ranges, test count unchanged, and the same seed must give byte-identical files before and

@@ -126,6 +126,10 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - AACB guideline for harmonised lipid reporting, 2018: decision limits.
 - RCPA-AACB High-Risk Results Working Party, draft position statement, 28 August 2025: critical
   limits for sodium and potassium.
+- SA Pathology, *Adult and Paediatric Reference Intervals* (PUB-0816 v5, 30 July 2026): the full
+  blood count and urea by age, the haematology alert limits under 18, and no interval for a
+  child's HbA1c. Tate et al., *Clin Biochem Rev* 2014;35:213-35, Table 2: the Australasian
+  harmonised paediatric intervals for sodium, potassium and creatinine.
 - Australasian Creatinine Consensus Working Group, Johnson et al., *Med J Aust* 2012;197:224–5:
   no eGFR in children.
 - Kidney Health Australia, *CKD Management in Primary Care*, 5th edition, 2024: monitoring by
@@ -192,6 +196,14 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - RCH Melbourne clinical practice guidelines and Therapeutic Guidelines (as quoted in the
   research): doses of short courses.
 - Leach 2021: otitis media in Aboriginal and Torres Strait Islander children (not yet used).
+- A child's tests (part 3; each as read in `paediatric_reports.md`): RCH Melbourne's guidelines
+  for urinary tract infection, community acquired pneumonia and distal radius fractures; Butler
+  2015, Tosif 2012 and Boon 2021 (urine cultures and their contamination); Rakhra 2019, Craig 1998
+  and Mehr 2004 (organisms); AURA 2023 (resistance of urinary *E. coli*); Williams 2013 and
+  Ramgopal 2022 (chest films); Dowling 2009 (ankle films); Slaar 2012 and 2016, Snelling 2021 and
+  2024 (wrist films); Verbakel 2016 and Ramgopal 2023 (white cells and CRP); Casalino et al.,
+  *Arch Intern Med* 2009 (results not followed up; abstract); Holmes-Walker et al., *Intern Med J*
+  2023 (ADDN: HbA1c measurements a year and levels by age).
 - Australian Asthma Handbook: asthma medicines by age.
 - HealthNuts and SchoolNuts (Melbourne): eczema and food allergy; MCRI's peanut study (news report,
   low confidence).

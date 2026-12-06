@@ -203,3 +203,22 @@ over at the start of their history is unchanged for a seed.
 - Every value is checked against its source again before it becomes a parameter: the research's
   tables were not proofed cell by cell.
 - `docs/cohort.md`, the user guide (chapters 5, 7, 10 and 11), the runbook, ROADMAP and HANDOVER.
+
+## As built (pull request 70)
+
+Where the build differs from the design above:
+
+- A result is always answered in person: there is no `mode` and no telephone contact.
+- A test's finding is drawn with its issue time (`Sent.issued`, a date and time), and a review states
+  a result only if it was issued before the review began.
+- A finding's weights by age are `by_age`, not `weights_by_age`; a report's renderer takes the
+  test's table as well as the finding.
+- Blood is collected on the next working morning, not on the day of the visit: the visit's time of
+  day is not known when the collection is drawn.
+- The key of trimethoprim with sulfamethoxazole is `"trimethoprim + sulfamethoxazole"`, the
+  spelling of an uncoded combination in `cohort.toml`.
+- Limb injuries are drawn from 24 months, and a child tells their own symptoms from 36 months
+  (`tells_from_months`; a younger child's history is `history_young`): both judgements, added
+  after reading sample notes of a 10-month-old with a scooter injury and a 4-month-old with pain
+  on passing urine.
+- `hba1c_episodes` takes the practice's time zone.

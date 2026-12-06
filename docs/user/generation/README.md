@@ -42,7 +42,7 @@ written beside it:
 | `cohort_calibration.toml` | Condition prevalence by sex and age, generated from ABS data by the calibration tool |
 | `children.toml` | Children: who they are, households, growth, the practice nurse |
 | `immunisation.toml` | The National Immunisation Program schedule as dated eras, 2008 to 2026 |
-| `acute.toml` | Children's acute illnesses: rates, presentations, treatment, reviews |
+| `acute.toml` | Children's acute illnesses: rates, presentations, treatment, reviews, the tests they send and what those find |
 | `child_conditions.toml` | Children's long-term conditions: onset, remission, medicines, visits |
 | `imaging_findings.toml` | The findings planted in imaging and histology reports |
 
@@ -64,8 +64,8 @@ a test pass.
 
 ## Which version this guide describes
 
-This guide was written on 2026-12-04 and brought in step on 2026-12-05, at database format 9
-(children's conditions, including type 1 diabetes and severe asthma). Figures measured on a
-generated cohort name the seed and size they were measured on, as in `docs/cohort.md`. Where this
-guide and the parameter files disagree, the parameter files are what the generator uses; please
-report the difference as an issue.
+This guide was written on 2026-12-04 and brought in step on 2026-12-06, at database format 9
+(children's conditions, and the tests a child's visits send with their reports). Figures measured
+on a generated cohort name the seed and size they were measured on, as in `docs/cohort.md`. Where
+this guide and the parameter files disagree, the parameter files are what the generator uses;
+please report the difference as an issue.
