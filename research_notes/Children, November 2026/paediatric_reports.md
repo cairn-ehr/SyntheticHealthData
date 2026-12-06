@@ -332,6 +332,31 @@ neutrophils 3 is unremarkable; compare each draw with the age band before flaggi
 | "The rate of apparent failures to inform or to document informing the patient was 7.1% (135 failures divided by 1889 abnormal results), with a range of 0% to 26.2%" across practices | USA, 19 community and 4 academic primary care practices, 5434 patients aged 50 to 69 | Casalino LP, Dunham D, Chin MH, Bielang R, Kistner EO, Karrison TG, Ong MK, Sarkar U, McLaughlin MA, Meltzer DO. "Frequency of failure to inform patients of clinically significant outpatient test results". Arch Intern Med 2009;169(12):1123-9. doi:10.1001/archinternmed.2009.130. PMID 19546413 | abstract (PubMed) | The share of a child's results needing action that nobody answers: 0.07, a knob. The maintainer (2026-12-06): a GP should answer every one; some are missed regardless; the share is unknown to them | Low for children in Australia: adults, United States, 2009 |
 | The share of chest X-rays among a GP's uncomplicated pneumonia in children | - | No study found (section 5) | **Not found**. The maintainer's figure, 2026-12-06, from their own experience: "perhaps one in 50 ... or less"; a film is for respiratory distress of unknown cause or an illness not responding to treatment | 0.02 | The maintainer's judgement |
 
+## 8. The age of a buckle (torus) fracture of the distal radius (added 2026-12-06, at the maintainer's request)
+
+The maintainer, 2026-12-06: "16 seems a bit old. Likelihood higher at younger ages"; "most children I treat with
+buckle fractures are pre-school or at the most primary school age". A buckle (torus) fracture is a compression
+of the cortex with no break on the tension side; a greenstick fracture breaks the cortex on the tension side
+(Randsborg 2009, below). The cohort's finding is the torus fracture.
+
+| Finding | Where and when | Source (authors, title, journal, DOI or URL) | How read | Suggested use | Confidence |
+|---|---|---|---|---|---|
+| Of 1,951 distal radius fractures at 4 to 18 years, torus 44.0%, bicortical 31.3%, physeal 21.0%. "The mean age at injury was higher for patients with physeal fractures (11.6±2.9 y) than patients with torus or bicortical fractures (9.4±3.1 and 9.6±3.1 y, respectively; P<0.001)" | USA, 4 tertiary paediatric centres, June 2018 to December 2019, a prospective registry | Shah AS, Guzek RH, Miller ML, Willey MC, Mahan ST, Bae DS, Pediatric Distal Radius Fracture Study Group. Descriptive Epidemiology of Isolated Distal Radius Fractures in Children: Results From a Prospective Multicenter Registry. *J Pediatr Orthop* 2023;43(1):e1-e8. https://doi.org/10.1097/BPO.0000000000002288 | Abstract (PubMed) | The age of each kind of fracture. By normal curves with those means and SDs (computed here, not in the paper): 32% of torus fractures fall under 8 years, 55% at 8 to 12, 11% at 13 to 15 and 1.4% from 16; the torus share of the three kinds is 0.55 under 8, 0.45 at 8 to 12, 0.34 at 13 to 15 and 0.28 at 16 to 17 | Medium: tertiary centres, no child under 4, and the normal curve is an assumption (its tail decides the figure from 16) |
+| Of 21,463 distal forearm fractures under 16 years, torus 55.2% (and 2.1% torus with avulsion of the styloid process), complete 25.2%, Salter-Harris II 7.6%, Salter-Harris I 1.9%; mean age 9.9 (SD 3.5). No table of the kind of fracture by age | Sweden, the Swedish Fracture Register, 2015 to 2019 | Hailer YD, Elvefors Wallin M, Wolf O. Epidemiology and treatment of forearm fractures in Swedish children and adolescents. *Eur J Trauma Emerg Surg* 2025;51:342. https://doi.org/10.1007/s00068-025-02986-5 | Full text (PMC12644224) | The mix of kinds over all ages | Medium to high (the register held about half of the fractures of 2019) |
+| Of 305 distal radius fractures under 16 years, buckle 208 (68%), greenstick 44, complete 17, physeal 32 (10%). "The patients with a fracture involving the physis ... were older than the rest of the study population (12.1 (6.3-16) vs. 9.9 (1.3-16) years, p < 0.001)". A fracture was "buckle (torus) if there was a compression failure of bone without disruption of the cortex on the tension side of the bone, greenstick if the cortex was disrupted on the tension side" | Norway, Akershus University Hospital, 2006 | Randsborg PH, Sivertsen EA. Distal radius fractures in children: substantial difference in stability between buckle and greenstick fractures. *Acta Orthop* 2009;80(5):585-9. https://doi.org/10.3109/17453670903316850 | Full text (PMC2823323) | The definition; the mix in one hospital's whole catchment | High for the definition |
+| In 83 children physeal fractures were in older and more mature children than metaphyseal ones. "No significant association was found between age and fracture type"; "greenstick and buckle fractures can occur even in older children with advanced skeletal maturity" | Japan, one hospital | Wako M, Hagino T, Hagino T, Ichikawa J, Haro H. Correlation between fracture pattern and chronological age and skeletal maturity in distal radial fractures in children. *J Orthop Sci* 2026;31(4):799-803. https://doi.org/10.1016/j.jos.2026.01.006 | Abstract (PubMed) | A caution: a buckle fracture is not impossible in an adolescent | Low (83 children) |
+| A trial of the treatment of torus fractures of the distal radius enrolled 965 children "aged 4-15 years" | United Kingdom, 23 hospitals, 2019 to 2020 | Perry DC, Achten J, Knight R, et al. Immobilisation of torus fractures of the wrist in children (FORCE): a randomised controlled equivalence trial in the UK. *Lancet* 2022;400:39-47. https://doi.org/10.1016/S0140-6736(22)01015-7 | Abstract (PubMed) | The ages at which a torus fracture is expected | Medium |
+
+**What the cohort did, and does now.** With one weight at every age (buckle 0.21 of wrist films), 40,000
+synthetic children (seed 31) had 13% of their buckle fractures under 8, 42% at 8 to 12, 33% at 13 to 15 and 12%
+at 16 to 17, against the registry's 32%, 55%, 11% and 1.4%: the cohort sends nearly half of its wrist films at
+13 to 17. The weights by age now in `acute.toml` (buckle 0.27, 0.25, 0.08 and 0.03 of films; another fracture
+0.08, 0.10, 0.27 and 0.32) are a judgement that keeps a fracture on 0.35 of films at every age and puts 22%,
+58%, 18% and 2% of buckle fractures in the four bands. Fewer fall under 8 than in the registry because the
+cohort sends few wrist films there (13.5%); raising that share is a matter of the presentation's weights or of
+the films' yield by age, for neither of which a source was read. Over all ages a buckle fracture is then 47% of
+the fractures (it was 60%; Shah 46%, Hailer 57%, Randsborg 68%, Snelling 57%).
+
 ## Not found
 
 - The RCPA Manual's Table 6 page (HTTP 403); its content was confirmed only through Tate 2014.
@@ -350,6 +375,7 @@ neutrophils 3 is unremarkable; compare each draw with the age band before flaggi
 - The share of cultures negative or contaminated for GP-diagnosed child UTI in Australia; organism shares other
   than E. coli, Proteus and Klebsiella.
 - The share of GP-ordered chest films showing consolidation; the number with infiltrates in Lynch 2004.
+- The kind of distal radius fracture by single year of age, and any figure under 4 years (section 8).
 - Fracture shares for GP-ordered limb X-rays; an Australian study of the Ottawa ankle rules in children; the
   Salter-Harris share of children's fractures.
 - White cell and neutrophil counts for viral illness in children in general practice.

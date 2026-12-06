@@ -130,6 +130,6 @@ agreement.
   collection also has a digest of what a clinician's label on it depends on, so a label kept
   elsewhere is known to be stale when the generator changes the case.
 
-A change to the columns of `cohort.sqlite` raises the database format (now 9), and ReportTriage
-refuses the file until it is told the new format. The [technical reference](../../cohort.md#cohortsqlite)
-lists every table and column.
+A change to the columns of `cohort.sqlite` raises the database format (now 10: who requested each
+collection), and ReportTriage refuses the file until it is told the new format. The
+[technical reference](../../cohort.md#cohortsqlite) lists every table and column.

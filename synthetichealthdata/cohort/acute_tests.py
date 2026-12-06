@@ -13,7 +13,7 @@ tests move no other draw of the child. The research is in
 from __future__ import annotations
 
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -27,7 +27,7 @@ from synthetichealthdata.cohort.child_results import (
     result,
     years_old,
 )
-from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
+from synthetichealthdata.cohort.model import Clinician, Document, Episode, PatientRecord
 from synthetichealthdata.cohort.workdays import working_day
 
 BLOODS = "fbc_crp"
@@ -166,6 +166,16 @@ def tests_for(
             sent.append(Sent(kind, finding, issued, report if in_record else None, answered))
         out.append(tuple(sent))
     return out
+
+
+def requested_by(sent: Sent, gp: Clinician) -> Sent:
+    """`sent` with its report addressed to `gp`, the GP who saw the child and sent the test:
+    the tests are drawn before the visits, which is when the record learns who that was."""
+    if isinstance(sent.report, Document):
+        return replace(sent, report=replace(sent.report, recipient=gp))
+    if isinstance(sent.report, Episode):
+        return replace(sent, report=replace(sent.report, requested_by=gp))
+    return sent
 
 
 def needs(sent: Sent, drug: str | None, cfg: dict[str, Any]) -> str | None:

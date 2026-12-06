@@ -15,6 +15,7 @@ from synthetichealthdata.cohort.acute import (
     first_visits_per_year,
     prescription,
 )
+from synthetichealthdata.cohort.acute_tests import weight_at
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import is_working_day
 
@@ -233,6 +234,20 @@ def test_the_tests_of_acute_toml_hold_together() -> None:
         v[k] for v in tests["fbc_crp"]["values"].values() for k in ("neutrophils", "crp")
     ):
         assert low < median < high
+
+
+def test_a_wrist_films_fracture_follows_the_age() -> None:
+    """A buckle fracture is a younger child's (the maintainer, 2026-12-06): its weight never
+    rises with age, and a fracture of either kind is on 0.35 of films at every age."""
+    rows = {f["key"]: f for f in CFG["tests"]["wrist_xray"]["findings"]}
+    at = [
+        {k: weight_at(f, age) for k, f in rows.items()} for age in (2, 7.9, 8, 12.9, 13, 16, 17.9)
+    ]
+    for w in at:
+        assert sum(w.values()) == pytest.approx(1)
+        assert w["buckle_fracture"] + w["distal_radius_fracture"] == pytest.approx(0.35)
+    buckle = [w["buckle_fracture"] for w in at]
+    assert buckle == sorted(buckle, reverse=True) and buckle[0] > 5 * buckle[-1]
 
 
 def test_a_urine_cultures_weights_by_age_make_one_at_every_age() -> None:

@@ -96,7 +96,7 @@ def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) ->
             ]
         ),
         _display(1, doc.text.split("\n")),
-        _pv1(record),
+        _pv1(record.gp),
     ]
     return "\r".join(segments)
 

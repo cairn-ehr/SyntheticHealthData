@@ -64,8 +64,8 @@ a test pass.
 
 ## Which version this guide describes
 
-This guide was written on 2026-12-04 and brought in step on 2026-12-06, at database format 9
-(children's conditions, and the tests a child's visits send with their reports). Figures measured
-on a generated cohort name the seed and size they were measured on, as in `docs/cohort.md`. Where
-this guide and the parameter files disagree, the parameter files are what the generator uses;
-please report the difference as an issue.
+This guide was written on 2026-12-04 and brought in step on 2026-12-06, at database format 10
+(children's conditions, the tests a child's visits send with their reports, and the maintainer's
+rulings on them of that day). Figures measured on a generated cohort name the seed and size they
+were measured on, as in `docs/cohort.md`. Where this guide and the parameter files disagree, the
+parameter files are what the generator uses; please report the difference as an issue.

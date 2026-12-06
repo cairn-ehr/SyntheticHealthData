@@ -29,7 +29,14 @@ from synthetichealthdata.cohort.acute import (
     histories,
     prescription,
 )
-from synthetichealthdata.cohort.acute_tests import Sent, medicine_for, needs, report_id, says
+from synthetichealthdata.cohort.acute_tests import (
+    Sent,
+    medicine_for,
+    needs,
+    report_id,
+    requested_by,
+    says,
+)
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
@@ -118,6 +125,7 @@ def acute_visits(
     indigenous = person.indigenous_status in ("1", "2", "3")
     others = [g for g in gps if g != record.gp]
     encounters, observations, documents = [], [], []
+    reports: list[Document | Episode] = []  # of the tests sent, addressed to the GP who sent them
     medications: list[MedicationEntry] = []
     visit = 0
     # The days the child is seen anyway: a result is not answered at a visit of its own on one.
@@ -125,11 +133,11 @@ def acute_visits(
     busy |= {d for i in illnesses for d in (i.day, i.review) if d is not None}
 
     def seen(when: datetime, clinician: Clinician, reason: str, doc: Document,
-             measured: dict[str, float]) -> None:  # fmt: skip
+             measured: dict[str, float], mode: str = "in_person") -> None:  # fmt: skip
         nonlocal visit
         visit += 1
         visit_id = f"{person.id}-A{visit:03d}"
-        encounters.append(Encounter(visit_id, when, clinician, "in_person", reason, doc.id))
+        encounters.append(Encounter(visit_id, when, clinician, mode, reason, doc.id))
         documents.append(doc)
         for kind, (value, unit) in {
             "temperature": (measured.get("temperature"), TEMPERATURE_UNIT),
@@ -202,6 +210,49 @@ def acute_visits(
         seen(at, clinician, "results review", note, weighed)
         return new is not None
 
+    def telephone(ill: Illness, first: Document, tests: tuple[Sent, ...],
+                  back: datetime | None, drug: str | None) -> None:  # fmt: skip
+        """The telephone call that tells the results of `tests` that ask for no change in
+        management, by the GP who sent them (`first` is that visit's note): on the next
+        working day the child has no other visit, once the last of them is in. A result that
+        the review at `back` states by that day is left to it. `drug` is the antibiotic the
+        child is on, by which a result needs action or not."""
+        quiet = [s for s in tests if s.report and s.answered and needs(s, drug, cfg) is None]
+        if not quiet:
+            return
+        day = working_day(max(s.issued for s in quiet).date() + timedelta(days=1))
+        while day in busy:
+            day = working_day(day + timedelta(days=1))
+        told = [s for s in quiet if not (back and s.issued < back and back.date() <= day)]
+        if not told or day >= as_of:
+            return
+        busy.add(day)
+        p = cfg["presentations"][ill.presentation]
+        at = datetime.combine(day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
+        lines = [f"Telephone call with a result: {p['label'].lower()}, seen {ill.day.day} "
+                 f"{ill.day:%B %Y}.",
+                 f"Results: {' '.join(says(s, cfg) for s in told)}",
+                 "Plan:", f" - {cfg['results']['told']}"]  # fmt: skip
+        note = Document(
+            id=f"{first.id}T",
+            kind="progress_note",
+            written=at,
+            author=first.author,
+            title=f"Telephone: {p['label']}",
+            text="\n".join(lines),
+            facts={
+                "first_visit": first.id,
+                "results": [report_id(s) for s in told],
+                "presentation": ill.presentation,
+                "problems": [p["label"]],
+                "action": None,
+                "temperature_c": None,
+                "weight_kg": None,
+                "medications": [],
+            },
+        )
+        seen(at, first.author, "results review", note, {}, "telehealth")
+
     for n, ill in enumerate(illnesses, 1):
         p = cfg["presentations"][ill.presentation]
         months = (ill.day - person.birth_date).days / MONTH_DAYS
@@ -237,7 +288,8 @@ def acute_visits(
         if course:
             medications.append(course)
             plan.append(f"{course.line}.")
-        tests = sent[n - 1]
+        tests = tuple(requested_by(s, clinician) for s in sent[n - 1])
+        reports.extend(s.report for s in tests if s.report is not None)
         plan.extend(cfg["tests"][s.kind]["plan"] for s in tests)
         if netted:
             plan.append(p["advice"])
@@ -285,7 +337,7 @@ def acute_visits(
             day = working_day(s.issued.date() + timedelta(days=1))
             while day in busy:
                 day = working_day(day + timedelta(days=1))
-            if back is not None and s.issued <= back and back.date() <= day:
+            if back is not None and s.issued < back and back.date() <= day:
                 at_review = (s, action)
             elif day < as_of:
                 busy.add(day)
@@ -299,6 +351,7 @@ def acute_visits(
         if back is None:
             if contact:
                 results_visit(*mine, *contact)
+            telephone(ill, first_note, tests, None, first_drug)
             continue
         hot = ill.febrile and not ill.settling
         reading = _temperature(rng, hot, cfg)
@@ -307,7 +360,7 @@ def acute_visits(
         # of a result that needed action and was missed.
         results, stated, awaited = [], [], []
         for s in tests:
-            if s.report is None or s.issued > back:
+            if s.report is None or s.issued >= back:
                 results.append(cfg["tests"][s.kind]["awaited"])
                 awaited.append(s.kind)
             elif s.answered or needs(s, first_drug, cfg) is None:
@@ -364,8 +417,8 @@ def acute_visits(
             action = needs(s, now.drug if now else None, cfg)
             if action:
                 results_visit(n, ill, first_note, now, kg, years, s, action, day)
+        telephone(ill, first_note, tests, back, later.drug if later else first_drug)
     # The reports of the tests sent: narrative ones are documents, blood results an episode.
-    reports = [s.report for group in sent for s in group if s.report is not None]
     documents.extend(r for r in reports if isinstance(r, Document))
     episodes = [r for r in reports if isinstance(r, Episode)]
     # A course still running at the as-of date is current: its end is not yet in the record.

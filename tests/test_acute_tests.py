@@ -63,6 +63,7 @@ def test_findings_are_drawn_by_their_weights_at_the_age() -> None:
         ("chest_xray", 5.0),
         ("ankle_xray", 12.0),
         ("wrist_xray", 8.0),
+        ("wrist_xray", 16.0),
     ):
         seen = Counter(draw_finding(rng, TESTS[kind], age)["key"] for _ in range(n))
         for f in TESTS[kind]["findings"]:
@@ -188,8 +189,9 @@ def test_what_a_report_calls_for(child: PatientRecord) -> None:
 # checked above.
 
 
-@pytest.fixture(scope="module")
-def children() -> list[PatientRecord]:
+def tested_children(spec: CohortSpec = SPEC) -> list[PatientRecord]:
+    """The cohort of `spec` with every test sent and the illnesses that send one made eight
+    times as common: other test modules draw it too."""
     cfg = copy.deepcopy(CFG)
     for p in cfg["presentations"].values():
         if "tests" in p:
@@ -197,7 +199,12 @@ def children() -> list[PatientRecord]:
             p["weights"] = {band: 8 * w for band, w in p["weights"].items()}
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(childdata, "acute", lambda: cfg)
-        return draw_cohort(SPEC)
+        return draw_cohort(spec)
+
+
+@pytest.fixture(scope="module")
+def children() -> list[PatientRecord]:
+    return tested_children()
 
 
 def _notes(r: PatientRecord) -> dict[str, Document]:
@@ -293,7 +300,7 @@ def test_a_review_states_a_result_that_is_in_and_says_one_is_awaited_that_is_not
             review = notes.get(d.id + "R")
             if review is None:
                 continue
-            if report is None or _issued(report) > review.written:
+            if report is None or _issued(report) >= review.written:
                 awaited += 1
                 assert kind in review.facts["awaited"] and rid not in review.facts["results"]
                 assert TESTS[kind]["awaited"] in review.text
@@ -352,10 +359,10 @@ def test_a_visit_for_a_result_is_on_a_working_day_of_its_own(children) -> None: 
     for r in children:
         days = Counter(e.when.date() for e in r.encounters)
         for e in r.encounters:
-            if e.reason == "results review":
+            if e.reason == "results review" and e.mode == "in_person":
                 visits += 1
                 assert days[e.when.date()] == 1 and e.when.date() < SPEC.as_of
-                assert is_working_day(e.when.date()) and e.mode == "in_person"
+                assert is_working_day(e.when.date())
                 assert "result_of" in _notes(r)[e.document_id or ""].facts
     assert visits > 50
 

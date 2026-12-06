@@ -10,16 +10,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
   urine cultures, specialist letters and discharge summaries. It writes HL7 v2.4 (`feed.hl7`, optional
-  `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 9**). `simulate.py` holds `draw_patient`
+  `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 10**). `simulate.py` holds `draw_patient`
   and `draw_cohort` only; the steps they call are in `spec.py` (the cohort's specification, parameters and
-  random streams), `prevalence.py`, `people.py`, `medicines.py`, `admissions.py`, `monitoring.py`,
-  `advice.py` and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record
-  calls for, and when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and
-  `discharge.py`, what they share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's
-  note in `note_plans.py`. `physiology.py` holds each patient's usual values and `measure`; the analytes,
-  their intervals and the panels are in `analytes.py`, the eGFR, CKD stage and LDL equations in
-  `equations.py`, and the tests a GP adds to a routine collection in `extras.py`. `database.py` writes
-  `cohort.sqlite` and holds `FORMAT`; its tables and views are in `database_schema.py`.
+  random streams), `prevalence.py`, `people.py`, `medicines.py`, `admissions.py`, `monitoring.py`, `advice.py`
+  and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record calls for, and
+  when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and `discharge.py`, what they
+  share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's note in `note_plans.py`.
+  `physiology.py` holds each patient's usual values and `measure`; the analytes, their intervals and the panels
+  are in `analytes.py`, the eGFR, CKD stage and LDL equations in `equations.py`, and the tests a GP adds to a
+  routine collection in `extras.py`. `database.py` writes `cohort.sqlite` and holds `FORMAT`; its tables and
+  views are in `database_schema.py`.
 - **Children** (#20, pull requests 1, 2a, 2b (its last part pull request 66) and 3 (pull request 70), of
   `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
   (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
@@ -88,31 +88,33 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
   legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
   `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads format 8 since its PR 119 and format 9 since its PR 120 (both merged 2026-12-03,
-  before pull request 56). PR 120 also reads a condition's `resolved`: a resolved condition is current only
-  before that day. Its database tests pass and its survey reads all 999 messages, none rejected, on a format
-  9 cohort in both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against
-  ReportTriage"). Its worker, run on 3,000 patients (seed 3) in formats 8 and 9, triages 34,445 reports to
-  the same bands as format 7 (its PR 121, after 120). The `finalcheck` skill runs the check. Found there:
-  adults whose history began before 18 are monitored as adults while still under 18 and were sent an
-  eGFR; since #57 no eGFR is reported before 18 (by the recorded date of birth; the age confirmed by the
-  maintainer on 2026-12-03). The cohort models no pregnancy, so the issue's eGFR in pregnancy does not arise. On
-  2026-12-06 its `main` (its pull request 127) passed its 9 database tests and its survey read all 1,013
-  messages of a cohort with a child's tests, none rejected, in both profiles and with noise; its rules for a
-  child's haemoglobin and HbA1c are now reached (the three HbA1c reports of a child with type 1 diabetes were
-  IMMEDIATE on the value alone: the survey reads no record). Its worker was not run on this version: owed.
+- **ReportTriage** reads format 8 since its PR 119 and format 9 since its PR 120 (both merged 2026-12-03, before
+  pull request 56). PR 120 also reads a condition's `resolved`: a resolved condition is current only before that
+  day. Its database tests pass and its survey reads all 999 messages, none rejected, on a format 9 cohort in
+  both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against ReportTriage"). Its worker,
+  run on 3,000 patients (seed 3) in formats 8 and 9, triages 34,445 reports to the same bands as format 7 (its
+  PR 121, after 120). The `finalcheck` skill runs the check. Found there: adults whose history began before 18
+  are monitored as adults while still under 18 and were sent an eGFR; since #57 no eGFR is reported before 18
+  (by the recorded date of birth; the age confirmed by the maintainer on 2026-12-03). The cohort models no
+  pregnancy, so the issue's eGFR in pregnancy does not arise. On 2026-12-06 its `main` (its pull request 127)
+  passed its 9 database tests and its survey read all 1,013 messages of a cohort with a child's tests, none
+  rejected, in both profiles and with noise; its rules for a child's haemoglobin and HbA1c are now reached (the
+  three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
+  record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
+  needs its pull request 129, a draft until this repository's change is merged: its `main` refuses a format 10
+  file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 640 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
-  `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs
-  them on Python 3.11 and 3.13; the three checks are required on `main`.
+- **Gates:** 653 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+  `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
+  on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
-- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to pull request
-  70, a child's tests): eleven chapters explaining the pipeline, each domain's method and
-  sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the decisions
-  owed (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and
-  links to them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter, and a
-  change to what a cohort contains updates the chapter it belongs to.
+- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the
+  maintainer's rulings on a child's tests of 2026-12-06): eleven chapters explaining the pipeline, each domain's
+  method and sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the
+  decisions owed (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter
+  files and links to them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter,
+  and a change to what a cohort contains updates the chapter it belongs to.
 
 ## Next
 
@@ -128,13 +130,15 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since pull request
-   3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results missed, limb
-   injuries from 24 months, a history told by the child from 36 months, the wording of the reports. Each is
-   marked there. The dose questions of #54 are theirs too, and what pull request 3 left open (ROADMAP,
-   "Decisions owed"): a blood result at an alert limit is stated at the review but not acted on, a buckle
-   fracture is as likely at 16 as at 6, a consolidation starts an antibiotic even at a review that finds the
-   child better, every result is answered in person, and a report names the usual GP as requester whoever sent
-   the test (#73).
+   3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results missed, the
+   wording of the reports. Each is marked there. The dose questions of #54 are theirs too. **On a child's tests
+   the maintainer answered seven questions on 2026-12-06** (guide, chapter 10), all built; for the shares and
+   the wording they asked for examples, which `out/review/child_tests_examples.md` held that day (`out/` is not
+   committed: they are the notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and
+   `-PATH-n` of any cohort's `documents/`); their verdict is owed. Still owed from that work (ROADMAP,
+   "Decisions owed"): the weights by age of a wrist film's fracture, the 0.07 applied to results told by
+   telephone, whether a culture with no growth should stop the antibiotic, and the wording of the telephone
+   note.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be

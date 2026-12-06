@@ -1,0 +1,90 @@
+"""A result that asks for no change in management is told by telephone (the maintainer's ruling
+of 2026-12-06: "results that do not require active management or a change in management can
+be answered by phone"), unless a review states it first; a result that needs action still
+brings the child in (test_acute_tests.py)."""
+
+from __future__ import annotations
+
+from datetime import timedelta
+from math import sqrt
+
+import pytest
+
+from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.workdays import is_working_day
+from tests.test_acute_tests import (
+    CFG,
+    SPEC,
+    _calls_for_action,
+    _issued,
+    _notes,
+    _sent,
+    _words,
+    tested_children,
+)
+
+TOLD = CFG["results"]["told"]
+
+
+@pytest.fixture(scope="module")
+def children() -> list[PatientRecord]:
+    return tested_children()
+
+
+def _calls(r: PatientRecord) -> dict[str, Document]:
+    """The telephone note that states each report, by the report's id."""
+    return {rid: d for d in _notes(r).values() if d.id.endswith("T") for rid in d.facts["results"]}
+
+
+def test_a_result_that_asks_for_nothing_is_told_by_telephone_or_at_the_review(children) -> None:  # type: ignore[no-untyped-def]
+    owed = told = at_review = 0
+    for r in children:
+        notes, calls = _notes(r), _calls(r)
+        for first, kind, rid, report in _sent(r):
+            if report is None or _calls_for_action(first, kind, report):
+                assert rid not in calls  # not yet in, or it brings the child in
+                continue
+            call, review = calls.get(rid), notes.get(first.id + "R")
+            stated = review is not None and rid in review.facts["results"]
+            if stated and call is None:
+                at_review += 1
+            # A review that states a result on or before the day a call would be made spares
+            # the call: so a call that is made comes before any review that states it too.
+            assert call is None or not stated or call.written < review.written
+            # A report of the last days may not have been told yet.
+            if not stated and _issued(report).date() < SPEC.as_of - timedelta(days=10):
+                owed += 1
+                told += call is not None
+    assert owed > 300 and at_review > 50
+    missed = CFG["results"]["missed"]
+    assert told / owed == pytest.approx(1 - missed, abs=4 * sqrt(missed * (1 - missed) / owed))
+    assert told < owed  # some are missed
+
+
+def test_a_call_is_by_telehealth_states_its_results_and_changes_nothing(
+    children,
+) -> None:  # type: ignore[no-untyped-def]
+    calls = several = 0
+    for r in children:
+        reports = {rid: (first, kind, report) for first, kind, rid, report in _sent(r)}
+        days = [e.when.date() for e in r.encounters]
+        visits = {e.document_id: e for e in r.encounters}
+        for note in _notes(r).values():
+            if not note.id.endswith("T"):
+                continue
+            calls += 1
+            several += len(note.facts["results"]) > 1
+            visit = visits[note.id]
+            assert visit.mode == "telehealth" and visit.reason == "results review"
+            day = visit.when.date()
+            assert is_working_day(day) and days.count(day) == 1 and day < SPEC.as_of
+            assert note.id == note.facts["first_visit"] + "T"
+            assert note.facts["action"] is None and note.facts["medications"] == []
+            assert f" - {TOLD}" in note.text
+            assert not any(m.started == day for m in r.medications)
+            for rid in note.facts["results"]:
+                first, kind, report = reports[rid]
+                assert report is not None and note.written > _issued(report)
+                assert note.author == first.author
+                assert _words(kind, report) in note.text
+    assert calls > 300 and several > 5

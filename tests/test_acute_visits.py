@@ -228,11 +228,12 @@ def _pneumonia_with_a_late_film(settling: bool) -> PatientRecord:
 def test_a_film_reported_after_the_review_starts_no_second_antibiotic() -> None:
     """A consolidation calls for an antibiotic in a child who has none. Where the review found
     the child no better and started one before the film was reported, the film asks for no
-    more: one course, and no visit for the result. Where the review found the child settling,
-    the visit for the result starts the only course."""
-    for settling, wrote in ((False, "R"), (True, "C")):
+    more: one course, and the result is told by telephone. Where the review found the child
+    settling, the visit for the result starts the only course."""
+    for settling, wrote, after in ((False, "R", "T"), (True, "C", "C")):
         record = _pneumonia_with_a_late_film(settling)
         notes = {d.id.rsplit("-", 1)[1]: d for d in record.documents if d.kind == "progress_note"}
         assert len(record.medications) == 1, settling
-        assert set(notes) == {"1", "1R"} | {f"1{wrote}"}, settling
+        assert set(notes) == {"1", "1R", f"1{after}"}, settling
         assert notes[f"1{wrote}"].facts["medications"] == [record.medications[0].line]
+        assert "lower lobe consolidation" in notes[f"1{after}"].text

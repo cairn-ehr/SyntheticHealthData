@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 883 collections, 3082 reports, 454 documents -> out/cohort1`.
+`300 patients, 888 collections, 3082 reports, 996 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -76,8 +76,8 @@ It prints a one-line summary, for example
 
 Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages (14 of
 them about children), 3,100 pathology reports, 45 imaging reports, 80 histology and urine culture
-reports, 20 letters and discharge summaries, 220 GP progress notes for adults and 530 for children
-(445 for acute illness, 85 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few
+reports, 20 letters and discharge summaries, 220 GP progress notes for adults and 535 for children
+(450 for acute illness, 85 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few
 seconds. (Fewer messages than before children were added, because the same number of patients
 holds fewer adults and few messages are about a child; and fewer than before the further
 conditions of issue 27, because fewer of the patients have kidney disease, diabetes or heart
@@ -143,6 +143,7 @@ failure, which are monitored most often.)
 | Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
 | A child's urine culture, X-ray (ankle, wrist, chest) or full blood count with CRP | a child seen for a urinary infection or an injured ankle or wrist; a few with pneumonia or a viral illness | from the day after the visit that sent it |
 | A child's HbA1c | type 1 diabetes, the 1 in 5 a laboratory reports to the GP | through the history |
+| A GP's telephone note ("Telephone: ...") | a child whose test result asks for no change in management | the working day after the report, or the next free one |
 
 A **discharge summary** follows each hospital admission: acute decompensated heart failure,
 acute kidney injury or pneumonia. The admission changes the record: heart failure starts a
@@ -226,10 +227,10 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
-**A cohort is database format 9** (a condition's `resolved`, from 2026-12-03). ReportTriage
-reads it from its pull request 120; an older ReportTriage refuses `cohort.sqlite` (with
-`--cohort`, and in its own tests), so update it first. The survey and `--record` read the
-text files and are not affected.
+**A cohort is database format 10** (who requested each collection, from 2026-12-06).
+ReportTriage reads it from its pull request 129; an older ReportTriage refuses
+`cohort.sqlite` (with `--cohort`, and in its own tests), so update it first. The survey and
+`--record` read the text files and are not affected.
 
 ### 4.1 Survey: no database needed
 
