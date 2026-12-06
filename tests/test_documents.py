@@ -13,15 +13,9 @@ import pytest
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.findings import catalogue, parse, plant
-from synthetichealthdata.cohort.hl7 import (
-    REF_CODES,
-    SYNTHETIC_NOTE,
-    encode_imaging,
-    encode_letter,
-    entity,
-    letter_messages,
-    organisation,
-)
+from synthetichealthdata.cohort.hl7 import encode_imaging, entity, organisation
+from synthetichealthdata.cohort.hl7_codes import REF_CODES, SYNTHETIC_NOTE
+from synthetichealthdata.cohort.hl7_letters import encode_letter, letter_messages
 from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord, Result
 from synthetichealthdata.cohort.narrate import NUMBER, local_rewriter, missing_facts, narrate
 from synthetichealthdata.cohort.note_plans import condition_plans, result_plans

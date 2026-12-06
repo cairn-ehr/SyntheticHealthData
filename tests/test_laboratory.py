@@ -11,7 +11,8 @@ import pytest
 from synthetichealthdata.cohort import monitoring
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.equations import LDL_MAX_TRIGLYCERIDES, ldl_friedewald, ldl_sampson
-from synthetichealthdata.cohort.hl7 import LOCAL_CODES, LOINC, encode_episode
+from synthetichealthdata.cohort.hl7 import encode_episode
+from synthetichealthdata.cohort.hl7_codes import LOCAL_CODES, LOINC
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import measure
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient

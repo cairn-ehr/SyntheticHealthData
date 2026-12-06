@@ -7,7 +7,8 @@ from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.hl7 import IMAGING_SERVICES, NARRATIVE_KINDS, encode_imaging
+from synthetichealthdata.cohort.hl7 import encode_imaging
+from synthetichealthdata.cohort.hl7_codes import IMAGING_SERVICES, NARRATIVE_KINDS
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.simulate import draw_cohort

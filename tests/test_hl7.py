@@ -11,19 +11,20 @@ import pytest
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import (
+    encode_episode,
+    encode_feed,
+    encode_imaging,
+    entity,
+    organisation,
+)
+from synthetichealthdata.cohort.hl7_codes import (
     COMMENT_LOINC,
     CONFORMANCE,
     DISPLAY_TEXT,
     REF_SNOMED,
     SYNTHETIC_NOTE,
-    encode_episode,
-    encode_feed,
-    encode_imaging,
-    encode_letter,
-    encode_letters,
-    entity,
-    organisation,
 )
+from synthetichealthdata.cohort.hl7_letters import encode_letter, encode_letters
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, name_pool
 from synthetichealthdata.cohort.translit import to_ascii
