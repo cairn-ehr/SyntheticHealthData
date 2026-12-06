@@ -129,16 +129,13 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    own. Then the remaining gaps of #27 and #20 in ROADMAP order.
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
-   shares, the safety net, the age for capsules, the infant fever rule, the asthma flare, and since pull request
-   3 the tests: the share of each presentation tested, the findings by age, the 0.07 of results missed, the
-   wording of the reports. Each is marked there. The dose questions of #54 are theirs too (its third, a review
-   not settling, was answered on 2026-12-06 and built as wording: which second medicine an illness is changed to
-   after 2 days is still to research). **On a child's tests the maintainer answered seven questions on
-   2026-12-06** (guide, chapter 10), all built; for the shares and the wording they asked for examples, which
-   `out/review/child_tests_examples.md` held that day (`out/` is not committed: they are the notes `-ACU-n`,
-   `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of any cohort's `documents/`); the
-   wording is settled, and the shares were then shown to them: that verdict is the one thing still owed from
-   this work.
+   shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
+   there. The dose questions of #54 are theirs too (its third, a review not settling, was answered on 2026-12-06
+   and built as wording: which second medicine an illness is changed to after 2 days is still to research). **A
+   child's tests are settled**: on 2026-12-06 the maintainer answered every question on them (guide, chapter
+   10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
+   notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
+   `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
 3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be

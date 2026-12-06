@@ -93,7 +93,7 @@ maintainer again.
 | **A result that asks for no active management or change in management can be answered by phone.** Built: the GP who sent the test telephones, at first for nearly every such result; see the ruling on normal results below. | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **Limb injuries from 2 years: accepted. Under 5 a GP relies mostly on the carer's account**, and at 3 years a child can tell very little: the carer's history now runs to 5 years (it was 3). | [Ch. 7](07-children.md#acute-illnesses) |
 | **The requester of a test is the one who requested it** (issue 73): the GP the child saw that day. The database format change (to 10) is approved. | [Ch. 7](07-children.md#tests-and-their-reports) |
-| **The shares and the wording of a child's tests need examples** before they can be judged. Examples were drawn for the maintainer; the decision stays owed. | [Ch. 7](07-children.md#tests-and-their-reports) |
+| **The shares and the wording of a child's tests need examples** before they can be judged. Examples were drawn for the maintainer, and then the shares shown (see the last ruling of this day). | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **The wording of the telephone note is realistic.** | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **A negative culture does not stop the antibiotic**: "if the patient was symptomatic suggestive of UTI at the time of prescribing, we would not routinely stop the antibiotic based on a negative culture". As built. | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **Tablets are preferred to a liquid from 50 kg**: "as a rule, at least from a body weight of 50 kg onwards". A liquid for a 12-year-old who will not swallow tablets "can happen", as "a rarer exception". Built: capsules or tablets from 12 years or from 50 kg, and a tablet of trimethoprim with sulfamethoxazole. | [Ch. 7](07-children.md#acute-illnesses) |
@@ -101,6 +101,7 @@ maintainer again.
 | **An infant under 12 months whose pneumonia is not settling on its antibiotic is sent to hospital**; an older child continues it. | [Ch. 7](07-children.md#acute-illnesses) |
 | **Most normal results are never told**, "unless they change management or patient anxious about them (eg histology of a punch biopsy of a possible malignancy turning out harmless)". About 1 in 20 is told by telephone, and an abnormal result that changes nothing is treated like a normal one. | [Ch. 7](07-children.md#tests-and-their-reports) |
 | **The wording of the notes of a review that is not settling is OK.** | [Ch. 7](07-children.md#acute-illnesses) |
+| **The shares of a child's tests are confirmed: "no change"** (how often each presentation is tested, what a urine culture and each X-ray find, the blood values by illness, the antibiotic shares of a urinary infection and of pneumonia, the 0.07 of results missed, the HbA1c's frequency, share and means, and the days to a report). **The wording too**: "the notes and reports resemble well what I often see in real life". | [Ch. 7](07-children.md#tests-and-their-reports) |
 
 ## Standing rules of the project
 
@@ -129,7 +130,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, doses (dexamfetamine 5 mg twice a day at any age), review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
-| **A child's tests** (part 3) | The judgements of `[tests]` and of the four new presentations in `data/acute.toml`: their weights and ages, the shares of findings, the two antibiotics of a urinary infection and their shares, the review of pneumonia, the days to a report, the split of an HbA1c's spread, and the wording of the reports and notes. The maintainer asked for examples, and then to see the shares (2026-12-06). |
+| **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
 | **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 

@@ -2036,10 +2036,13 @@ child's own: that path is held by the generator's own tests (`tests/test_child_r
     child's film; the HbA1c of a child with type 1 diabetes names the usual GP as its requester,
     not the hospital clinic; only the urinary infection has a history in the carer's words; type 2
     diabetes in very obese children from 10 years is not drawn;
-  - **decisions owed** on a child's tests (the maintainer's): the shares themselves, which the
-    maintainer asked to see (2026-12-06); a log-normal fitted to the quartiles gives a neutrophil
-    count above 30 to about 1 in 25 children with consolidation; and the wording of the reports
-    and of the notes that answer them, which is for clinical review like every table;
+  - **confirmed** on a child's tests by the maintainer, who was shown them on 2026-12-06: the
+    shares ("no change": how often each presentation is tested, what a urine culture and each
+    X-ray find, the blood values by illness, the antibiotic shares of a urinary infection and of
+    pneumonia, the 0.07 of results missed, the HbA1c's frequency, share and means, and the days to
+    a report) and the wording ("the notes and reports resemble well what I often see in real
+    life"). **Still owed**: a log-normal fitted to the quartiles gives a neutrophil count above 30
+    to about 1 in 25 children with consolidation, which was not shown;
   - a child sees the GP only for an acute illness: no check-ups, contraception, mental
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no delayed
