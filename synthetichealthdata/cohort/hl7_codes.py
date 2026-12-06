@@ -127,6 +127,8 @@ IMAGING_SERVICES = {
     "ECHO": "Transthoracic echocardiogram",
     "CXR": "Chest X-ray",
     "XRKNEE": "X-ray knee",
+    "XRANKLE": "X-ray ankle",
+    "XRWRIST": "X-ray wrist",
     "CTLSPINE": "CT lumbar spine",
     "HISTO": "Histopathology",
     "URINEMCS": "Urine microscopy and culture",
