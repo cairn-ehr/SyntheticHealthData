@@ -13,7 +13,8 @@
 #
 # The schedules are the Royal Children's Hospital Melbourne's clinical practice guidelines
 # (read 2026-12-07), quoted with each fracture below. A visit's day is drawn evenly in `days`
-# after the referral (the day the GP applied the backslab), and falls Monday to Friday.
+# after the referral (the day the GP applied the backslab), then moved on to the next day that
+# is Monday to Friday and not a fixed national holiday (cohort/workdays.py).
 #
 # The wording: `first` opens the letter of the first visit, `later` that of any other.
 # `{called}` is the name the clinic calls the child by, `{label}` the fracture's label,

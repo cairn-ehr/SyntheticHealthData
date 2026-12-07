@@ -196,3 +196,14 @@ def test_a_letter_names_its_recipient_when_another_gp_referred(cohort, strict: b
     for field in (prd[2] + prd[7], obr[16], pv1[9]):
         assert other.provider_number in field
         assert record.gp.provider_number not in field
+
+
+def test_a_letter_to_a_gp_of_another_practice_is_refused(cohort) -> None:  # type: ignore[no-untyped-def]
+    """The GP who referred is of the patient's practice: a letter addressed elsewhere is a bug of
+    whoever wrote it, not a message to send."""
+    record, letter = next(
+        (r, d) for r in cohort for d in r.documents if d.kind == "specialist_letter"
+    )
+    other = replace(record.gp, practice="Another Practice", provider_number="2222222A")
+    with pytest.raises(ValueError, match="practice"):
+        encode_letter(record, replace(letter, recipient=other))

@@ -152,7 +152,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Children (#20)
 
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3
-and 4a are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
+and 4a are done (3's and 4a's own designs: `2026-12-06-paediatric-reports-design.md`,
 `2026-12-07-fracture-clinic-letters-design.md`).
 
 - [ ] Pull request 4, the other letters, one pull request each, in any order (the maintainer, 2026-12-07):

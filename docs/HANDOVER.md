@@ -63,8 +63,9 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   who referred a fracture, after each visit on RCH's schedule, until it has healed (`cohort/child_letters.py`,
   `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit, discharge after healing);
   a letter's REF^I12 names its recipient, who may be another GP of the practice. No other letter about a child
-  yet. Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`; research in
-  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  yet. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml` and
+  `data/child_letters.toml`; research in `research_notes/Children, November 2026/`; the reference is
+  [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -110,7 +111,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 667 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 677 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.

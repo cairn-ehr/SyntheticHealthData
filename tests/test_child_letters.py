@@ -8,6 +8,7 @@ from __future__ import annotations
 import sqlite3
 from dataclasses import replace
 from datetime import date, timedelta
+from itertools import pairwise
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -122,7 +123,9 @@ def test_a_letter_states_the_record(referred) -> None:  # type: ignore[no-untype
             if last:
                 assert f["next_visit"] is None
             else:
-                assert _day(date.fromisoformat(f["next_visit"])) in d.text
+                following = date.fromisoformat(f["next_visit"])
+                assert following > d.written.date()
+                assert _day(following) in d.text
 
 
 def test_a_visit_on_or_after_the_as_of_date_is_not_written(referred) -> None:  # type: ignore[no-untyped-def]
@@ -133,6 +136,39 @@ def test_a_visit_on_or_after_the_as_of_date_is_not_written(referred) -> None:  #
     cut = _of(_letters(r, as_of), x, r)
     assert [d.id for d in cut] == [full[0].id]
     assert cut[0].facts["next_visit"] == full[0].facts["next_visit"]
+
+
+def test_moving_the_as_of_date_changes_only_which_letters_are_written(referred) -> None:  # type: ignore[no-untyped-def]
+    """Every draw is made whatever the as-of date: an earlier one keeps a prefix of the same
+    letters, whole, and leaves the stream where the later one does."""
+    checked = 0
+    for r in {r.person.id: r for r, _ in referred}.values():
+        full = _letters(r)
+        if not full:  # the first visit falls on or after the as-of date
+            continue
+        checked += 1
+        as_of = full[0].written.date() + timedelta(days=1)
+        a, b = stream(SPEC.seed, "test", r.person.id), stream(SPEC.seed, "test", r.person.id)
+        cut = fracture_letters(a, r, ZONE, as_of, CFG)
+        assert fracture_letters(b, r, ZONE, SPEC.as_of, CFG) == full
+        assert cut == full[: len(cut)] and cut
+        assert a.getstate() == b.getstate()
+    assert checked > 20
+
+
+@pytest.mark.parametrize(
+    ("day", "clinic"),
+    [
+        (date(2026, 3, 4), date(2026, 3, 4)),  # a Wednesday
+        (date(2026, 3, 7), date(2026, 3, 9)),  # a Saturday: the Monday
+        (date(2026, 3, 8), date(2026, 3, 9)),  # a Sunday: the Monday
+        (date(2025, 12, 25), date(2025, 12, 29)),  # Christmas, Boxing Day, then the weekend
+        (date(2026, 4, 25), date(2026, 4, 27)),  # Anzac Day on a Saturday
+        (date(2027, 1, 1), date(2027, 1, 4)),  # New Year's Day on a Friday
+    ],
+)
+def test_a_clinic_runs_on_a_weekday_that_is_not_a_holiday(day: date, clinic: date) -> None:
+    assert clinic_day(day) == clinic
 
 
 # The cohort: the letters in a child's record, and in the files.
@@ -198,3 +234,32 @@ def test_every_key_of_a_visit_is_read() -> None:
         for row in CLINIC[fracture]["visits"]:
             assert set(row) <= read, set(row) - read
         assert "next" not in CLINIC[fracture]["visits"][-1]
+
+
+def test_a_schedule_names_each_next_visit_and_keeps_its_order() -> None:
+    """Every visit but the last says why the child comes back, and its window ends a week before
+    the next one opens: a clinic day moves a drawn day on by at most four days (Christmas)."""
+    for fracture in FRACTURES:
+        visits = CLINIC[fracture]["visits"]
+        assert visits
+        for row, following in pairwise(visits):
+            assert row["next"]
+            assert row["days"][1] + 7 <= following["days"][0]
+        for row in visits:
+            assert row["days"][0] <= row["days"][1]
+
+
+def _refer_keys(node: object) -> set[str]:
+    """The keys of every finding of acute.toml that the GP refers (`action = "refer"`)."""
+    if isinstance(node, dict):
+        own = {node["key"]} if node.get("action") == "refer" else set()
+        return own.union(*(_refer_keys(v) for v in node.values()))
+    if isinstance(node, list):
+        return set().union(*(_refer_keys(v) for v in node))
+    return set()
+
+
+def test_every_finding_the_gp_refers_has_its_clinic() -> None:
+    """A finding referred to the fracture clinic without its table would have no letter, and
+    nothing else would say so."""
+    assert _refer_keys(childdata.acute()) == FRACTURES
