@@ -5,19 +5,22 @@ discharges them. The design is docs/superpowers/specs/2026-12-07-fracture-clinic
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import replace
 from datetime import date, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import childdata, children
 from synthetichealthdata.cohort.child_letters import (
     Referral,
     clinic_day,
     fracture_letters,
     referrals,
 )
+from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.rendering import _day
 from synthetichealthdata.cohort.spec import CohortSpec, stream
@@ -130,3 +133,58 @@ def test_a_visit_on_or_after_the_as_of_date_is_not_written(referred) -> None:  #
     cut = _of(_letters(r, as_of), x, r)
     assert [d.id for d in cut] == [full[0].id]
     assert cut[0].facts["next_visit"] == full[0].facts["next_visit"]
+
+
+# The cohort: the letters in a child's record, and in the files.
+
+
+@pytest.fixture(scope="module")
+def cohort() -> list[PatientRecord]:
+    return children_tested(SPEC)
+
+
+def _frx(r: PatientRecord) -> list[Document]:
+    return [d for d in r.documents if "-FRX-" in d.id]
+
+
+def test_the_cohort_carries_the_letters(cohort) -> None:  # type: ignore[no-untyped-def]
+    held = 0
+    for r in cohort:
+        expected = fracture_letters(
+            stream(SPEC.seed, "child", int(r.person.id[3:]), "letters"),
+            r,
+            ZONE,
+            SPEC.as_of,
+            CFG,
+        )
+        assert [d.id for d in _frx(r)] == [d.id for d in expected]
+        assert list(r.documents) == sorted(r.documents, key=lambda d: d.written)
+        held += len(expected)
+        if not referrals(r, FRACTURES):  # a buckle fracture, none, or a missed one
+            assert not _frx(r)
+    assert held > 30
+
+
+def test_letters_move_no_other_draw(cohort) -> None:  # type: ignore[no-untyped-def]
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(children, "fracture_letters", lambda *_: ())
+        without = children_tested(SPEC)
+    assert any(_frx(r) for r in cohort)
+    for r, w in zip(cohort, without, strict=True):
+        assert replace(r, documents=tuple(d for d in r.documents if "-FRX-" not in d.id)) == w
+
+
+def test_the_letters_are_in_the_feed(cohort, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    some = [r for r in cohort if _frx(r)][:5]
+    assert some
+    parents = {r.person.relative_of for r in some}  # a child's record names its parent's
+    write_cohort([r for r in cohort if r in some or r.person.id in parents], SPEC, tmp_path, True)
+    letters = (tmp_path / "letters.hl7").read_bytes().decode("ascii")
+    with sqlite3.connect(tmp_path / "cohort.sqlite") as db:
+        stored = {i for (i,) in db.execute("SELECT document_id FROM letter_message")}
+    for r in some:
+        for d in _frx(r):
+            assert d.id in stored and d.id in letters
+            message = next(m for m in letters.split("MSH|")[1:] if d.id in m)
+            prd = next(s for s in message.split("\r") if s.startswith("PRD|IR^"))
+            assert d.recipient is not None and d.recipient.provider_number in prd

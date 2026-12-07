@@ -16,6 +16,7 @@ from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
+from synthetichealthdata.cohort.child_letters import fracture_letters
 from synthetichealthdata.cohort.child_monitoring import hba1c_episodes
 from synthetichealthdata.cohort.condition_visits import condition_visits
 from synthetichealthdata.cohort.growth import draw_growth
@@ -279,6 +280,12 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["coding"]["uncoded_medicines"],
         sent,
     )
+    # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
+    letters = fracture_letters(
+        stream(spec.seed, "child", index, "letters"), record, zone, spec.as_of, childdata.letters()
+    )
+    documents = sorted((*record.documents, *letters), key=lambda d: d.written)
+    record = replace(record, documents=tuple(documents))
     diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
     if diabetes is None:
         return record
