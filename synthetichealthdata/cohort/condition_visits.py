@@ -50,9 +50,8 @@ from synthetichealthdata.cohort.child_conditions import (
     draw_treatment,
     eczema_steroid,
 )
-from synthetichealthdata.cohort.condition_notes import _for, _group, _write
+from synthetichealthdata.cohort.condition_notes import _for, _group, _medicine, _write
 from synthetichealthdata.cohort.growth import Growth, measure
-from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
     AllergyEntry,
     Clinician,
@@ -63,7 +62,6 @@ from synthetichealthdata.cohort.model import (
     Observation,
     PatientRecord,
 )
-from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.visits import _poisson
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -75,8 +73,6 @@ STOPPED_ON_RESOLUTION = {
     "food_allergy": "food allergy resolved",
 }
 LARGER_DEVICE = "changed to the larger device for weight"
-NO_LONGER_TAKEN = "no longer taken"
-"""The reason_stopped of an ADHD medicine stopped at the persistence rates of [treatment]."""
 
 
 @dataclass
@@ -111,25 +107,6 @@ class _Days:
             day = working_day(day + timedelta(days=1))
         self.taken.add(day)
         return day
-
-
-def _medicine(
-    key: str, started: date, coded: bool, cfg: dict[str, Any], step: int = 0
-) -> MedicationEntry:
-    """The entry for medicine `key`, at dose `step` of its `steps` (lowest first) if it has any."""
-    m = cfg["medicines"][key]
-    m = {**m, **m["steps"][step]} if "steps" in m else m
-    return MedicationEntry(
-        drug=m["drug"],
-        drug_class=m["drug_class"],
-        concepts=tuple(parameters()["drug_concepts"].get(m["drug"], [m["drug_class"]])),
-        started=started,
-        drugref=moiety_of(m["drug"]) if coded else None,
-        pbs_code=m["pbs"],
-        form=m["form"],
-        strength=m.get("strength"),  # none for insulin, whose dose is the child's own
-        directions=m["directions"],
-    )
 
 
 def condition_visits(
@@ -320,19 +297,12 @@ def condition_visits(
                 regimen(day, years)
             elif item.condition == "eczema":
                 begin(eczema_steroid(rng, years, cfg), day)
-            elif what == "stop":
-                stop(next(k for k, m in current.items() if _for(item, m, cfg)), day,
-                     NO_LONGER_TAKEN)  # fmt: skip
             elif plan := plans.get(item.condition):
                 if plan.medicine and not any(_for(item, m, cfg) for m in current.values()):
                     # ADHD's starts at the dose its assessment's letter advised.
                     step = course.visits[0].step if course and item.condition == "adhd" else 0
                     for key in (plan.medicine, *cfg["medicines"][plan.medicine].get("with", ())):
                         begin(key, day, step or 0)
-                    # ADHD's medicine is stopped by the paediatrician's letter instead.
-                    if plan.stops and plan.stops < as_of and item.condition != "adhd":
-                        heapq.heappush(events, (plan.stops, tie, "stop", item))
-                        tie += 1
             elif item.adrenaline and not any(_for(item, m, cfg) for m in current.values()):
                 begin(cfg["food_allergy"]["devices"][1 if years >= 5 else 0], day)
             continue
@@ -379,7 +349,10 @@ def condition_visits(
                encounters, observations, documents)  # fmt: skip
 
     medications.extend(current.values())
-    documents += [d for d in letters.values() if d.written.date() >= start]
+    # A letter the GP filed in the history is in the record, even one written just before its
+    # start; one written before `as_of` and not yet filed is mail awaiting action.
+    if course:
+        documents += [letters[v.n] for v in course.visits if v.n in letters and v.filed >= start]
     entries_now = [
         AllergyEntry(
             substance=cfg["conditions"][c.condition]["allergen"],

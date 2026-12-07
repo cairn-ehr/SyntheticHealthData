@@ -20,6 +20,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.adhd_course import AdhdCourse, PaedVisit
+from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.model import Clinician, Document, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import _day, patient_named
 
@@ -43,9 +44,6 @@ def paediatrician_letter(
 ) -> Document:
     """The letter after `visit` of `course` to the child's GP. `cfg` is [paediatrician] of
     child_letters.toml, `conditions` the whole of child_conditions.toml."""
-    # condition_visits imports this module, so its entry builder is imported when called.
-    from synthetichealthdata.cohort.condition_visits import _medicine
-
     gp, doctor = record.gp, course.paediatrician
     written = datetime.combine(visit.day, time(visit.hour, visit.minute), zone)
     clinic = cfg["clinic"].format(state=record.person.state)

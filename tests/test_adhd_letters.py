@@ -148,10 +148,13 @@ def test_a_dosed_start_names_the_letter_in_the_diagnosis_note(children, monkeypa
 
 def test_a_diagnosis_before_the_history_puts_no_letter_before_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """Review Focus 2: the changes before the history are silent, and the entry in place at its
-    start carries that day's dose."""
+    start carries that day's dose. A letter written before the start is in the record only where
+    the GP filed it in the history."""
     for r in children:
-        for d in [*_letters(r), *_filing(r)]:
+        for d in _filing(r):
             assert START <= d.written.date() < SPEC.as_of, d.id
+        for d in _letters(r):
+            assert START - timedelta(days=LATEST_FILING) <= d.written.date() < SPEC.as_of, d.id
     r = _child(children)
     onset, start = _at(r, 6.5), _at(r, 8.0)
     monkeypatch.setattr(
@@ -160,10 +163,10 @@ def test_a_diagnosis_before_the_history_puts_no_letter_before_it(children, monke
     record = _visits(r, [Course("adhd", onset, None)], start, _at(r, 9.5))
     entries = _adhd(record)
     assert entries[0].started == onset and len(entries) > 1  # titrated before the start
-    assert all(d.written.date() >= start for d in record.documents)
+    assert all(d.written.date() >= start for d in record.documents if "-PAED-" not in d.id)
     (at_start,) = [m for m in entries if m.active_on(start)]
-    before = [d for d in _letters(record) if d.written.date() < start]
-    assert before == []
+    early = timedelta(days=LATEST_FILING)
+    assert all(d.written.date() >= start - early for d in _letters(record))
     # The first letter after the start names the dose in place then, or raises it.
     letter = _letters(record)[0]
     if letter.facts["change"] is None:
@@ -230,3 +233,58 @@ def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> N
     assert review.facts["plan_medicines"] == [f"Continue {now.line}."]
     (note,) = [d for d in _filing(record) if d.written.date() == day]
     assert now.line in note.text
+
+
+def test_every_letter_a_note_names_is_in_the_record(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """The diagnosis note's start and each filing note name a letter the GP has filed, even one
+    written just before the history's start."""
+    child = _child(children)
+    onset = _at(child, 7.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+    # The history starts on the diagnosis day: the assessment came a few days before it.
+    near = _visits(child, [Course("adhd", onset, None)], onset, _at(child, 9.5))
+    named = 0
+    for r in [*children, near]:
+        letters = {d.id: d for d in _letters(r)}
+        for d in _filing(r):
+            assert d.facts["letter"] in letters, d.id
+            named += 1
+        for d in r.documents:
+            if d.facts.get("condition") == "adhd" and d.facts.get("visit") == "diagnosis":
+                for line in d.facts["plan_medicines"]:
+                    assert any(
+                        f"Dr {x.author.given} {x.author.family}'s letter of {_day(x.written)}"
+                        in line
+                        for x in letters.values()
+                        if x.facts["visit"] == "assessment"
+                    ), d.id
+                    named += 1
+    assert named > 10
+
+
+def test_a_letter_not_yet_filed_is_in_the_record_unapplied(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A letter written before the as-of date and filed after it is mail awaiting action: in
+    the record, with its change not yet made."""
+    r = _child(children)
+    onset, as_of = _at(r, 7.5), _at(r, 8.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+
+    def unfiled(course: AdhdCourse) -> AdhdCourse:
+        a = course.visits[0]
+        day = as_of - timedelta(days=2)
+        raised = replace(a, n=2, day=day, filed=as_of + timedelta(days=5), kind="titration",
+                         step=1, change="increase", next_day=None)  # fmt: skip
+        return AdhdCourse(course.paediatrician, (replace(a, next_day=day), raised), None)
+
+    _with_course(monkeypatch, unfiled)
+    record = _visits(r, [Course("adhd", onset, None)], onset - timedelta(days=60), as_of)
+    (letter,) = [d for d in _letters(record) if d.id.endswith("-PAED-2")]
+    assert letter.facts["change"] == "increase"
+    (entry,) = _adhd(record)
+    steps = CFG["medicines"]["methylphenidate"]["steps"]
+    assert entry.stopped is None and entry.strength == steps[0]["strength"]
+    assert _filing(record) == []

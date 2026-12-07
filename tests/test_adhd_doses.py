@@ -10,7 +10,7 @@ from itertools import pairwise
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.condition_visits import _medicine
+from synthetichealthdata.cohort.condition_notes import _medicine
 
 CFG = childdata.conditions()
 ADHD = ("methylphenidate", "lisdexamfetamine", "dexamfetamine", "atomoxetine")

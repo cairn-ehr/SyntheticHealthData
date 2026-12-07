@@ -4,17 +4,19 @@ A visit of child_conditions.py's courses (diagnosis, review or resolution) is wr
 encounter, the weight and height measured that day, and a progress note: the age, a history and
 findings drawn from the condition's `[notes]` texts in child_conditions.toml, an assessment, and
 a plan of the visit's medicines. `_group` and `_for` are the two small questions the note asks of
-a course: which `[notes]` table it reads, and which current medicines belong to it.
+a course: which `[notes]` table it reads, and which current medicines belong to it. `_medicine`
+writes a medicine's entry, here so that the notes and the paediatrician's letters share it.
 """
 
 from __future__ import annotations
 
 import random
-from datetime import datetime, time
+from datetime import date, datetime, time
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.child_conditions import Course
+from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -24,6 +26,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.nurse_visits import age_in_words
+from synthetichealthdata.cohort.spec import parameters
 
 if TYPE_CHECKING:  # Visit lives in condition_visits, which imports this module
     from synthetichealthdata.cohort.condition_visits import Visit
@@ -45,6 +48,25 @@ def _for(c: Course, m: MedicationEntry, cfg: dict[str, Any]) -> bool:
     if group == "eczema":
         return m.drug_class == "topical_corticosteroid"
     return group == "food_allergy" and m.drug_class == "adrenaline_autoinjector" and c.adrenaline
+
+
+def _medicine(
+    key: str, started: date, coded: bool, cfg: dict[str, Any], step: int = 0
+) -> MedicationEntry:
+    """The entry for medicine `key`, at dose `step` of its `steps` (lowest first) if it has any."""
+    m = cfg["medicines"][key]
+    m = {**m, **m["steps"][step]} if "steps" in m else m
+    return MedicationEntry(
+        drug=m["drug"],
+        drug_class=m["drug_class"],
+        concepts=tuple(parameters()["drug_concepts"].get(m["drug"], [m["drug_class"]])),
+        started=started,
+        drugref=moiety_of(m["drug"]) if coded else None,
+        pbs_code=m["pbs"],
+        form=m["form"],
+        strength=m.get("strength"),  # none for insulin, whose dose is the child's own
+        directions=m["directions"],
+    )
 
 
 def _write(
