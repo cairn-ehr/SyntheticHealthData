@@ -43,7 +43,11 @@ def paediatrician_letter(
     conditions: dict[str, Any],
 ) -> Document:
     """The letter after `visit` of `course` to the child's GP. `cfg` is [paediatrician] of
-    child_letters.toml, `conditions` the whole of child_conditions.toml."""
+    child_letters.toml, `conditions` the whole of child_conditions.toml.
+
+    The facts' `dose` is the line the letter states, None where it states none. `step` is the
+    step the GP files, so a letter naming a medicine without its dose has `dose` None and the
+    `step` of the lowest recommended starting dose (the maintainer's rule, 2026-12-07)."""
     gp, doctor = record.gp, course.paediatrician
     written = datetime.combine(visit.day, time(visit.hour, visit.minute), zone)
     clinic = cfg["clinic"].format(state=record.person.state)

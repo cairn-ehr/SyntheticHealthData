@@ -4,8 +4,10 @@ with a note, and the letters join the record."""
 
 from __future__ import annotations
 
+import sqlite3
 from dataclasses import replace
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -15,6 +17,7 @@ from synthetichealthdata.cohort import condition_visits as visits
 from synthetichealthdata.cohort.adhd_course import AdhdCourse, adhd_course, atomoxetine_step
 from synthetichealthdata.cohort.adhd_letters import CHANGED_ON_ADVICE, STOPPED_ON_ADVICE
 from synthetichealthdata.cohort.child_conditions import Course, Treatment
+from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.rendering import _day
 from synthetichealthdata.cohort.simulate import draw_cohort
@@ -131,6 +134,7 @@ def test_an_undosed_start_is_filed_at_the_first_step(children, monkeypatch, medi
     step = 0  # the lowest recommended start: the first step, or atomoxetine's 0.5 mg/kg
     if medicine == "atomoxetine":
         step = atomoxetine_step(letter.facts["weight_kg"], 0, CFG["medicines"][medicine])
+    assert letter.facts["step"] == step  # the step the GP files, though the letter names none
     want = steps[step]
     assert (first.strength, first.directions) == (want["strength"], want["directions"])
     (note,) = [d for d in record.documents if d.facts.get("visit") == "diagnosis"]
@@ -198,6 +202,15 @@ def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped
                 assert CFG["medicines"][f["medicine"]]["drug"] in d.text
             if f["dose"]:
                 assert f["dose"] in d.text
+            # The plan's first line says what `change` says: start, increase, stop or none.
+            plan = d.text.split("Plan:\n - ", 1)[1].split("\n", 1)[0]
+            verb = {"start": "Start ", "increase": "Increase to ", "stop": "Stop "}
+            if f["medicine"] is None:
+                assert f["change"] is None and plan.startswith("No medicine for now"), d.id
+            else:
+                assert plan.startswith(verb.get(f["change"], "Continue ")), d.id
+            if f["change"] == "start" and f["dose"] is None:  # undosed: the drug, no strength
+                assert plan == f"Start {CFG['medicines'][f['medicine']]['drug']}.", d.id
             if f["next_visit"]:
                 assert _day(date.fromisoformat(f["next_visit"])) in d.text
             treated = f["medicine"] is not None
@@ -346,3 +359,34 @@ def test_no_gp_review_comes_before_the_hand_over(children, monkeypatch, weeks) -
         assert all(handover is not None and day > handover for day in days), seed
         reviews += len(days)
     assert (reviews > 20) if weeks > 100 else (reviews == 0)
+
+
+def test_the_letters_are_in_the_feed_and_the_database(children, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    """The letters reach letters.hl7 and cohort.sqlite as the fracture clinic's do, and the
+    filing notes cohort.sqlite and documents/, with nothing told about the new kind of letter."""
+    some = [r for r in children if _filing(r)][:5]
+    assert some
+    parents = {r.person.relative_of for r in some}  # a child's record names its parent's
+    write_cohort([r for r in children if r in some or r.person.id in parents], SPEC, tmp_path, True)
+    letters = (tmp_path / "letters.hl7").read_bytes().decode("ascii")
+    with sqlite3.connect(tmp_path / "cohort.sqlite") as db:
+        sent = {i for (i,) in db.execute("SELECT document_id FROM letter_message")}
+        stored = dict(db.execute("SELECT id, kind || '|' || coalesce(specialty, '') FROM document"))
+    for r in some:
+        for d in _letters(r):
+            assert d.id in sent and d.id in letters
+            assert stored[d.id] == "specialist_letter|Paediatrics"
+            message = next(m for m in letters.split("MSH|")[1:] if d.id in m)
+            prd = next(s for s in message.split("\r") if s.startswith("PRD|IR^"))
+            assert r.gp.provider_number in prd
+        for d in _filing(r):
+            assert stored[d.id] == "progress_note|" and d.id not in sent
+            assert (tmp_path / "documents" / f"{d.id}.txt").read_text().endswith(d.text + "\n")
+
+
+def test_a_wording_names_the_child_once() -> None:
+    """A variant that says the child's name twice in a row reads badly ("Jack was seen today.
+    Jack has been ...")."""
+    for kind, variants in childdata.letters()["paediatrician"]["wording"].items():
+        for text in variants:
+            assert text.count("{called}") == 1, (kind, text)
