@@ -1,0 +1,235 @@
+"""The paediatrician's course of a child with ADHD (cohort/adhd_course.py): the visits, the
+treatment after each, and the days the GP files the letters."""
+
+from __future__ import annotations
+
+import random
+from datetime import date, timedelta
+from itertools import pairwise
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.acute import MONTH_DAYS
+from synthetichealthdata.cohort.adhd_course import (
+    AdhdCourse,
+    adhd_course,
+    atomoxetine_step,
+    clinic_day_before,
+)
+from synthetichealthdata.cohort.child_conditions import Treatment
+from synthetichealthdata.cohort.growth import Growth
+from synthetichealthdata.cohort.model import Person
+from synthetichealthdata.cohort.workdays import FIXED_HOLIDAYS
+
+CFG = childdata.letters()["paediatrician"]
+CONDITIONS = childdata.conditions()
+GROWTH_CFG = childdata.parameters()["growth"]
+STIMULANTS = ("methylphenidate", "lisdexamfetamine", "dexamfetamine")
+BIRTH = date(2015, 5, 2)
+ONSET = date(2023, 3, 6)
+AS_OF = date(2026, 12, 7)
+PERSON = Person(
+    id="SHD000001",
+    family="Nguyen",
+    given="Mia",
+    sex="female",
+    birth_date=BIRTH,
+    ihi=None,
+    medicare=None,
+    street="1 High Street",
+    suburb="Newtown",
+    state="NSW",
+    postcode="2042",
+)
+STEADY = Growth(0.0, 0.0, 0.0, "steady", 0.0, 0.0)
+SEEDS = range(60)
+# The most a clinic day moves a planned day: a Saturday and Sunday, then Christmas and Boxing Day.
+SHIFT = 4
+
+
+def _course(
+    seed: int,
+    medicine: str | None = "methylphenidate",
+    stops: date | None = None,
+    reviewed: bool = True,
+    as_of: date = AS_OF,
+    growth: Growth = STEADY,
+    gps: int = 3,
+) -> AdhdCourse:
+    plan = Treatment(medicine, stops, reviewed)
+    return adhd_course(
+        random.Random(seed), ONSET, plan, PERSON, growth, gps, 0.8, as_of, CFG, CONDITIONS,
+        GROWTH_CFG,
+    )  # fmt: skip
+
+
+def _is_clinic_day(day: date) -> bool:
+    return day.weekday() < 5 and (day.month, day.day) not in FIXED_HOLIDAYS
+
+
+def test_the_last_clinic_day_on_or_before_steps_back_over_weekends_and_holidays() -> None:
+    assert clinic_day_before(date(2026, 12, 9)) == date(2026, 12, 9)  # a Wednesday
+    assert clinic_day_before(date(2026, 12, 6)) == date(2026, 12, 4)  # Sunday to Friday
+    assert clinic_day_before(date(2026, 12, 27)) == date(
+        2026, 12, 24
+    )  # Sunday, Boxing Day, Christmas
+
+
+def test_the_assessment_is_filed_on_the_diagnosis_day() -> None:
+    low, high = CFG["filed_days"]
+    for seed in SEEDS:
+        first = _course(seed).visits[0]
+        assert first.n == 1 and first.kind == "assessment" and first.filed == ONSET
+        assert _is_clinic_day(first.day)
+        assert low <= (ONSET - first.day).days <= high + SHIFT
+        assert (first.medicine, first.step, first.change) == ("methylphenidate", 0, "start")
+        assert first.scripts_by == "paediatrician"
+
+
+def test_titration_raises_one_step_a_visit_to_the_settled_step() -> None:
+    settled = {}
+    for medicine in STIMULANTS:
+        top = len(CONDITIONS["medicines"][medicine]["steps"]) - 1
+        for seed in SEEDS:
+            visits = _course(seed, medicine).visits
+            titration = [v for v in visits if v.kind == "titration"]
+            # Each titration visit but the last raises the dose one step; the last confirms it.
+            steps = [visits[0].step] + [v.step for v in titration]
+            assert all(b == a + 1 for a, b in pairwise(steps[:-1]))
+            assert steps[-1] == steps[-2] and titration[-1].change is None
+            assert all(v.change == "increase" for v in titration[:-1])
+            assert visits[1 + len(titration)].kind == "review"
+            low, high = CFG["titration_days"]
+            for a, b in pairwise([visits[0], *titration]):
+                assert low <= (b.day - a.day).days <= high + SHIFT
+            assert steps[-1] <= top
+            settled.setdefault(medicine, set()).add(steps[-1])
+    # The settled step is drawn: over 60 children it is not always the same.
+    assert all(len(s) > 1 for s in settled.values())
+
+
+def test_the_gp_takes_the_scripts_at_the_visit_after_the_settled_dose() -> None:
+    for seed in SEEDS:
+        course = _course(seed, reviewed=True)
+        confirm = next(v for v in course.visits if v.kind == "titration" and v.change is None)
+        assert course.handover == confirm.filed
+        assert all(v.scripts_by == "paediatrician" for v in course.visits[: confirm.n - 1])
+        assert all(v.scripts_by == "gp" for v in course.visits[confirm.n - 1 :])
+        kept = _course(seed, reviewed=False)
+        assert kept.handover is None
+        assert all(v.scripts_by == "paediatrician" for v in kept.visits)
+
+
+@pytest.mark.parametrize("reviewed", [True, False])
+def test_reviews_follow_who_writes_the_scripts(reviewed: bool) -> None:
+    months = CFG["review_months"]
+    for seed in SEEDS:
+        visits = _course(seed, reviewed=reviewed).visits
+        reviews = [(a, b) for a, b in pairwise(visits) if b.kind == "review"]
+        assert reviews
+        for a, b in reviews:
+            planned = round(months[a.scripts_by] * MONTH_DAYS)
+            assert planned <= (b.day - a.day).days <= planned + SHIFT
+            assert a.next_day == b.day
+
+
+def test_the_stop_is_filed_on_the_treatments_stop_day_and_ends_the_visits() -> None:
+    stops = ONSET + timedelta(days=800)
+    for seed in SEEDS:
+        visits = _course(seed, stops=stops).visits
+        last = visits[-1]
+        assert last.kind == "stop" and last.filed == stops and last.next_day is None
+        assert (last.medicine, last.step, last.change) == (None, None, "stop")
+        assert visits[-2].next_day == last.day
+        assert all(v.day < last.day and v.kind != "stop" for v in visits[:-1])
+
+
+def test_a_stop_during_titration_keeps_the_visits_in_order() -> None:
+    for seed in SEEDS:
+        stops = ONSET + timedelta(days=1 + seed % 40)
+        visits = _course(seed, stops=stops).visits
+        assert visits[-1].kind == "stop" and visits[-1].filed == stops
+        assert all(a.day < b.day for a, b in pairwise(visits))
+        assert [v.n for v in visits] == list(range(1, len(visits) + 1))
+
+
+def test_an_untreated_child_is_reviewed_yearly_without_a_medicine() -> None:
+    planned = round(CFG["untreated_review_months"] * MONTH_DAYS)
+    for seed in SEEDS:
+        course = _course(seed, medicine=None, reviewed=False)
+        assert course.handover is None
+        assert [v.kind for v in course.visits[1:]] == ["review"] * (len(course.visits) - 1)
+        assert all((v.medicine, v.step, v.change) == (None, None, None) for v in course.visits)
+        for a, b in pairwise(course.visits):
+            assert planned <= (b.day - a.day).days <= planned + SHIFT
+
+
+def test_atomoxetine_is_dosed_by_weight_to_the_nearest_capsule() -> None:
+    med = CONDITIONS["medicines"]["atomoxetine"]
+    assert atomoxetine_step(20.0, 0, med) == 0  # 10 mg
+    assert atomoxetine_step(20.0, 1, med) == 2  # 24 mg: 25 mg
+    assert atomoxetine_step(80.0, 0, med) == 3  # over 70 kg: 40 mg
+    assert atomoxetine_step(80.0, 1, med) == 5  # over 70 kg: 80 mg
+    assert atomoxetine_step(5.0, 0, med) == 0  # no capsule is under 1.4 mg/kg: the smallest
+
+
+def test_atomoxetine_changes_only_when_its_capsule_changes() -> None:
+    med = CONDITIONS["medicines"]["atomoxetine"]
+    gaining = Growth(0.0, 0.5, 0.0, "gaining", 96.0, 0.3)
+    changed = 0
+    for seed in SEEDS:
+        visits = _course(seed, "atomoxetine", growth=gaining).visits
+        first, titration = visits[0], visits[1]
+        if first.dose_stated:
+            assert first.step == atomoxetine_step(first.weight, 0, med)
+        assert titration.step == max(first.step, atomoxetine_step(titration.weight, 1, med))
+        for a, b in pairwise(visits):
+            if b.kind != "review":
+                continue
+            by_weight = atomoxetine_step(b.weight, 1, med)
+            assert b.step == max(a.step, by_weight)
+            assert (b.change == "increase") == (b.step != a.step)
+            changed += b.step != a.step
+    assert changed > 0
+
+
+def test_an_undosed_start_is_filed_at_the_first_step() -> None:
+    starts = [_course(seed, medicine).visits[0] for seed in range(400) for medicine in STIMULANTS]
+    undosed = [v for v in starts if not v.dose_stated]
+    assert 0 < len(undosed) < 0.15 * len(starts)
+    assert all(v.step == 0 and v.change == "start" for v in undosed)
+
+
+def test_moving_as_of_changes_no_visit() -> None:
+    for seed in SEEDS:
+        early = _course(seed, as_of=ONSET + timedelta(days=200))
+        late = _course(seed, as_of=ONSET + timedelta(days=2000))
+        assert early.paediatrician == late.paediatrician
+        assert early.visits == late.visits[: len(early.visits)]
+        assert len(late.visits) > len(early.visits)
+        # One visit past the as-of date is drawn, for the last letter's next visit.
+        assert [v.day >= ONSET + timedelta(days=200) for v in early.visits].count(True) == 1
+
+
+def test_no_visit_is_drawn_from_the_eighteenth_birthday() -> None:
+    adult = date(BIRTH.year + 18, BIRTH.month, BIRTH.day)
+    course = _course(1, as_of=date(2040, 1, 1))
+    assert course.visits[-1].day < adult and course.visits[-1].next_day is None
+
+
+def test_the_filer_is_one_of_the_practices_gps() -> None:
+    filers = [v.filer for seed in SEEDS for v in _course(seed, gps=3).visits]
+    assert set(filers) == {0, 1, 2} and filers.count(0) > len(filers) / 2
+    assert {v.filer for seed in SEEDS for v in _course(seed, gps=1).visits} == {0}
+
+
+def test_the_same_rng_gives_the_same_course() -> None:
+    stops = ONSET + timedelta(days=900)
+    assert _course(7, stops=stops) == _course(7, stops=stops)
+
+
+@pytest.mark.parametrize("medicine", STIMULANTS)
+def test_every_settled_share_list_matches_its_ladder(medicine: str) -> None:
+    assert len(CFG["settled"][medicine]) == len(CONDITIONS["medicines"][medicine]["steps"])
+    assert "atomoxetine" not in CFG["settled"]

@@ -87,3 +87,49 @@ days = [28, 28]
 xray = "X-ray out of plaster: the fracture has healed."
 management = "Cast removed. Weight bearing as tolerated."
 advice = "Gradual return to sport over the next 2 weeks."
+
+# The paediatrician who sees a child with ADHD (cohort/adhd_course.py). The design is
+# docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md, "The course"; the
+# sources are in the research note "Children, November 2026/adhd_doses.md" (read 2026-12-07).
+# One paediatrician in private practice sees the child from the assessment that diagnoses ADHD.
+[paediatrician]
+clinic = "Synthetic Paediatrics, {state}"
+signed = "Consultant Paediatrician"
+# Days from the visit to the day the GP files its letter, drawn evenly, then moved on to a
+# working day: a judgement (the letter typed, sent and filed). The assessment and the stop are
+# filed on the record's own days, and their visits placed this many days before.
+filed_days = [3, 10]
+# Days between titration visits, drawn evenly: a judgement within "small increments may be made
+# at weekly, biweekly or monthly intervals" (AADPA, Australian Evidence-Based Clinical Practice
+# Guideline for ADHD, 2022, January 2026 update,
+# https://aadpa.com.au/wp-content/uploads/2026/01/Australian-Clinical-Practice-Guideline-For-ADHD-Updated-January-2026.pdf,
+# read 2026-12-07).
+titration_days = [14, 28]
+# Months between reviews once the dose is settled, by who writes the scripts. While the
+# paediatrician does: monitoring "more regular in the early stages of treatment, then at least
+# every six months" (RCH Kids Health Info, ADHD fact sheet, reviewed April 2026,
+# https://www.rch.org.au/kidsinfo/fact_sheets/Attention_deficit_hyperactivity_disorder_ADHD/,
+# read 2026-12-07). Once the GP does: medication "reviewed ... at least once a year" (AADPA, the
+# guideline above, Rec 5.9.1), and the research notes' "paediatrician review once a year" where
+# the GP continues the scripts.
+review_months = { paediatrician = 6, gp = 12 }
+# Months between the reviews of a child not given a medicine: a judgement.
+untreated_review_months = 12
+# The chance a year that a review raises a stimulant one step as the child grows (scaled by the
+# months since the last visit): a judgement. Atomoxetine is re-dosed by weight instead.
+growth_step = 0.3
+# The share of letters starting a medicine that name it without a dose, filed at the first step:
+# a judgement ("uncommon, but does happen", the maintainer, 2026-12-07).
+undosed = 0.05
+
+# Shares of the step a child's dose settles on, by medicine, one for each step of its ladder in
+# child_conditions.toml. Methylphenidate and lisdexamfetamine: their share of the scripts by
+# strength, PBS Date of Supply, July 2025 to June 2026, section 85 including under co-payment,
+# all ages (https://www.pbs.gov.au/statistics/dos-and-dop/files/dos-jul-2025-to-jun-2026-phrmcy-type.csv,
+# read 2026-12-07). It has no split by age, and methylphenidate's is skewed by the 2025-26
+# shortage (imported stock included). Dexamfetamine: a judgement, as its one PBS strength gives no
+# split by dose. Atomoxetine has none: it is dosed by weight.
+[paediatrician.settled]
+methylphenidate = [0.118, 0.227, 0.368, 0.287]
+lisdexamfetamine = [0.129, 0.216, 0.235, 0.201, 0.109, 0.110]
+dexamfetamine = [0.05, 0.20, 0.20, 0.25, 0.10, 0.10, 0.05, 0.05]
