@@ -71,7 +71,8 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   writes the letters and the GP's filing notes, and `condition_visits.py` changes the medicine list on each
   filing day. The dose ladders are the `steps` of the ADHD medicines in `data/child_conditions.toml`; the
   schedule, shares and wording are `[paediatrician]` of `data/child_letters.toml`, all judgements or readings
-  owed to the maintainer on the examples. Diagnosis, treatment, medicine and stop days are as before. No letter
+  owed to the maintainer on the examples. Diagnosis, treatment and medicine are as before; a stop is filed on the
+  next working day on or after the drawn stop day (`Treatment.stops`). No letter
   yet from the emergency department or the diabetes clinic. Parameters in `data/children.toml`,
   `data/acute.toml`, `data/child_conditions.toml` and `data/child_letters.toml`; research in
   `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
@@ -120,7 +121,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 727 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 733 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -149,7 +150,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
    reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, dexamfetamine's 20 mg cap,
    lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure and pulse in words, and
-   the wording. A changed value is a toml edit.
+   the wording. A changed value is a toml edit. Also owed: **a per-kg or age ceiling on the stimulants' settled
+   dose**. None is applied: the settled shares are PBS dispensing for all ages, so a light 6-year-old can settle
+   on the top step (the examples' "The dose by weight" table and the young, light child's story). A ceiling is a
+   clinical value that needs a source (for example AMH or the product information) and the maintainer's ruling.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
@@ -190,8 +194,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later
-  medicine draws for that child can differ from `main`; conditions, `Treatment`, the diagnosis and stop days
-  hold, and every other child and an adults-only cohort are unchanged.
+  medicine draws for that child can differ from `main`; conditions, `Treatment` and the diagnosis day hold, the
+  stop is filed on the next working day on or after the drawn stop day (a day or two later for about one stop in
+  six; the calibration is in years, so it holds), and every other child and an adults-only cohort are
+  unchanged.
 - **Tests that count rare things break when the cohort changes.** A new name list broke eight tests. Give a
   tolerance from the sample's size (as `test_buried_actions_are_only_in_the_clinical_course` does), not a
   round number that the seed of the day happens to meet, and count enough for it to mean something. For a

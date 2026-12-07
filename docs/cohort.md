@@ -1812,13 +1812,15 @@ the paediatrician's advice`), the new one starts, and a note (`-CON-n`, "Corresp
 paediatrician", no encounter) says so. The assessment's start is filed by the GP's diagnosis note,
 whose plan names the letter; for 0.05 of starts (`undosed`) the letter names no dose and the note
 says the lowest recommended starting dose was started. The assessment and stop visits are placed
-before the record's own diagnosis and stop days, so the calibration by age holds. A change before
+before the record's own diagnosis and stop days, so the calibration by age holds; a stop is filed
+on the next working day on or after the drawn stop day (a day or two later for about one stop in
+six, which a calibration in years does not see). A change before
 the history is silent; a letter is in the record where it was filed in the history (a letter not
 yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start after the
 hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before and
 those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239 given a
 medicine) the settled doses meet their shares within sampling, a child has 2.8 (methylphenidate)
-to 4.3 (dexamfetamine) titration visits, 0.059 of starts are undosed, and filing comes 3 to 11
+to 4.3 (dexamfetamine) titration visits, 0.059 of starts are undosed, and filing comes 3 to 12
 days after the visit. Every judgement above waits on the maintainer, on the examples in
 `out/review/adhd_letters_examples.md`.
 

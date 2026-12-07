@@ -313,7 +313,8 @@ The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desi
   paediatrician" says it was changed as advised. The start is recorded in the GP's diagnosis note,
   which names the letter, and an undosed start at the lowest recommended starting dose. The GP's
   own ADHD reviews begin once the paediatrician hands the scripts over at the settled dose. Who is
-  diagnosed, when, the medicine and its stop day are as before.
+  diagnosed, when, and the medicine are as before; the stop is filed on the next working day on or
+  after the drawn stop day (the calibration is in years, so a day or two does not move it).
 - **Owed.** Every value above is a judgement or a reading the maintainer is to confirm on drawn
   examples (chapter 10). Not yet: a switch of medicine, a dose lowered, blood pressure and pulse as
   numbers, the GP's referral letter.

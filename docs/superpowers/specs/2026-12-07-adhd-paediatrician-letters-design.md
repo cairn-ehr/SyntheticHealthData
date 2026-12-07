@@ -249,9 +249,10 @@ notes are. It is marked a judgement. Weight and height are measured from the chi
 ## Tests (first)
 
 - The course: the medicine and its start and stop days are `Treatment`'s. For the same seed, each
-  child's conditions, treatment and stop day are as on `main`. Titration rises one step
-  a visit to the settled step and no further. Reviews follow the schedule of who writes the
-  scripts. An untreated child has no medicine. The same rng gives the same course.
+  child's conditions and treatment are as on `main`, and the stop is filed on the next working
+  day on or after the drawn stop day (As built). Titration rises one step a visit to the settled
+  step and no further. Reviews follow the schedule of who writes the scripts. An untreated child
+  has no medicine. The same rng gives the same course.
 - The record: each change in the history is one entry stopped and one started on the filing day,
   with a filing note that names the letter. A letter that changes nothing brings no note. The GP's
   "Continue" lines name the entry current on their day.
@@ -315,12 +316,18 @@ ruled by the controller and recorded in the plan's ledger:
   its `Treatment`. The cost: a dropped review writes no note, so within an ADHD child's own
   condition-visit stream the draws its note would have taken go to later visits. Other conditions'
   note wording and later medicine draws for that child may differ from `main`. Conditions,
-  `Treatment`, the diagnosis and the stop day hold.
-- **A stop keeps the letters in order.** The stop's letter is filed on `Treatment.stops`. Every
-  visit but the assessment whose day is on or after the stop visit's day, or whose filing day is on
-  or after the stop's, is dropped. A stop visit that would not come after the visit before it is
-  moved to the next clinic day after it, and filed on the later of `Treatment.stops` and that day.
-  Visit days and filing days both strictly increase, and every filing is on or after its visit.
+  `Treatment` and the diagnosis day hold; the stop is filed on the next working day on or after
+  the drawn stop day (below).
+- **A stop keeps the letters in order.** The stop's letter is filed on the next working day on or
+  after `Treatment.stops` (the final review: a stop drawn on a Sunday or a fixed holiday was filed
+  on it). So the record's stop day is no longer the drawn day for about one stop in six (16 of 81
+  in 30,000 patients, seed 3, each 1 or 2 days later); the calibration is in years, so it holds,
+  and the design's "stop day as on `main`" above reads "on the next working day on or after it".
+  Every visit but the assessment whose day is on or after the stop visit's day, or whose filing
+  day is on or after `Treatment.stops`, is dropped. A stop visit that would not come after the
+  visit before it is moved to the next clinic day after it, and filed on the next working day on
+  or after the later of `Treatment.stops` and that day. Visit days and filing days both strictly
+  increase, and every filing is on or after its visit.
 - **An undosed start** is filed at the lowest recommended starting dose: step 0, or for atomoxetine
   the 0.5 mg/kg capsule, as a dosed start would be. The letter's facts have `dose` None and keep
   `step`, the step the GP files. The diagnosis note's start line says no dose was stated. There is
@@ -349,8 +356,21 @@ ruled by the controller and recorded in the plan's ledger:
   matches once their rows are left out and clinician ids are read as provider numbers; the
   paediatricians add clinicians and an organisation, and the clinician numbering moves.
 
+- **The filing note's time** (the final review). The note is written at 08:00 on its filing day
+  (`FILED_EARLY` in `adhd_letters.py`), the start of the GP's day, so it comes before any GP visit
+  of that day, as the change it records does; a stop's letter filed on the day it is written is
+  filed at 17:00 (`FILED_SAME_DAY`), after the paediatrician's letters. Neither is drawn, so the
+  course's stream is unchanged. Before, the note took the letter's hour and minute.
+- **Only ADHD stops a medicine** (the final review). `condition_visits.py` still ends a
+  condition's GP reviews at `Treatment.stops`, but only the paediatrician's stop letter ends a
+  medicine entry, so a test holds `stops` to `[treatment.adhd]` alone.
+- **No ceiling by weight or age** (the final review). The settled dose takes no account of the
+  child's weight: in 30,000 patients, 98 of 1,184 methylphenidate states and 26 of 392
+  lisdexamfetamine states are over 2 mg/kg, most at 6 to 8 years. No cap is added: a per-kg or age
+  ceiling is a clinical value that needs a source and the maintainer's ruling (ROADMAP, "Decisions
+  owed"; the examples' mg/kg table).
+
 Deferred, not built: `condition_visits.py` recomputes the diagnosis lines for the start line, and
-an `or ""` there hides a case that cannot happen; a letter and its filing note share the hour and
-minute.
+an `or ""` there hides a case that cannot happen.
 The non-goals above stay non-goals. Every judgement waits on the maintainer, on the examples in
 `out/review/adhd_letters_examples.md`.

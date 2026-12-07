@@ -112,6 +112,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       2025-26 shortage; dexamfetamine's a judgement); dexamfetamine capped at 20 mg a day and lisdexamfetamine
       started at 20 mg (`steps` in `child_conditions.toml`); the hand-over at the settled dose; blood pressure
       and pulse in words; the wording.
+- [ ] **(decision)** A per-kg or age ceiling on the ADHD stimulants' settled dose (4b). None is applied: the
+      settled shares are PBS dispensing for all ages, so a light 6-year-old can settle on the top step (the
+      mg/kg table by age in `out/review/adhd_letters_examples.md`). A ceiling needs a source to read (for
+      example AMH or the product information) and the maintainer's ruling.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
