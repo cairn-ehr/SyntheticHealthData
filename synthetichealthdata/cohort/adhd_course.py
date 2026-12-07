@@ -7,8 +7,10 @@ weeks, each raising the dose one step until the child's settled step is reached;
 confirms the dose and, where the GP writes the scripts (`Treatment.reviewed`), hands them to the
 GP. Reviews follow, every 6 months while the paediatrician writes the scripts and every 12 once
 the GP does, and a review may raise the dose as the child grows. The letter of a stop visit is
-filed on `Treatment.stops`, and no visit follows it. A child given no medicine is assessed, then
-reviewed yearly. No visit is drawn from the child's 18th birthday.
+filed on `Treatment.stops` (or on the visit's day, where it must come later to follow the visit
+before), and no visit follows it: a visit on or after the stop's, or filed on or after its
+filing day, is dropped. A child given no medicine is assessed, then reviewed yearly. No visit is
+drawn from the child's 18th birthday.
 
 Pure: `adhd_course` reads [paediatrician] of child_letters.toml and the dose ladders (`steps`) of
 child_conditions.toml, and draws from a stream of its own. Every draw is taken in a fixed order
@@ -53,7 +55,8 @@ class PaedVisit:
     """What the letter changes: "start", "increase", "stop", or None for no change."""
     dose_stated: bool
     """False only for a letter that starts a medicine without naming its dose. The course still
-    records step 0, the lowest recommended starting dose, which the GP files it at."""
+    records the lowest recommended starting dose, which the GP files it at: step 0, or for
+    atomoxetine the capsule nearest 0.5 mg/kg."""
     scripts_by: str
     """Who writes the scripts after the visit: "paediatrician" or "gp". After a stop it keeps
     the value it had, though no scripts are written."""
@@ -159,15 +162,21 @@ def adhd_course(
             last = drawn[-1].day
             wait = gap if titrating else round(months * MONTH_DAYS)
             day = clinic_day(last + timedelta(days=wait))
-            if stop_day is not None and plan.stops is not None and day >= stop_day:
-                # The stop takes this visit's place; it keeps the visits in order.
-                kind, filed = "stop", plan.stops
+            kind, filed = (
+                ("titration" if titrating else "review"),
+                working_day(day + timedelta(days=delay)),
+            )
+            if (
+                stop_day is not None
+                and plan.stops is not None
+                and (day >= stop_day or filed >= plan.stops)
+            ):
+                # The stop takes the place of a visit on or after it, or whose letter would be
+                # filed on or after the stop's, so that visits and filing days stay in order.
+                # Only the assessment comes before the stop without both being before it.
+                kind = "stop"
                 day = stop_day if stop_day > last else clinic_day(last + timedelta(days=1))
-            else:
-                kind, filed = (
-                    ("titration" if titrating else "review"),
-                    working_day(day + timedelta(days=delay)),
-                )
+                filed = max(plan.stops, day)
             if person.age_on(day) >= 18:
                 break
         size = measure(growth, person.sex, (day - person.born).days / MONTH_DAYS, rng, growth_cfg)
@@ -177,7 +186,8 @@ def adhd_course(
         change: str | None = None
         if kind == "assessment" and medicine:
             change = "start"
-            step = atomoxetine_step(size["weight"], 0, med) if by_weight and dose_stated else 0
+            # The lowest recommended starting dose, whether or not the letter states it.
+            step = atomoxetine_step(size["weight"], 0, med) if by_weight else 0
         elif kind == "titration":
             if settled is None:  # atomoxetine's first titration visit: the target dose
                 settled = max(step or 0, atomoxetine_step(size["weight"], 1, med))

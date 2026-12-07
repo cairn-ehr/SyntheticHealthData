@@ -149,9 +149,27 @@ def test_a_stop_during_titration_keeps_the_visits_in_order() -> None:
     for seed in SEEDS:
         stops = ONSET + timedelta(days=1 + seed % 40)
         visits = _course(seed, stops=stops).visits
-        assert visits[-1].kind == "stop" and visits[-1].filed == stops
+        last = visits[-1]
+        assert last.kind == "stop" and last.filed == max(stops, last.day)
         assert all(a.day < b.day for a, b in pairwise(visits))
         assert [v.n for v in visits] == list(range(1, len(visits) + 1))
+
+
+@pytest.mark.parametrize("medicine", [*STIMULANTS, "atomoxetine"])
+def test_the_letters_stay_in_order_around_a_stop(medicine: str) -> None:
+    """Visit days and filing days strictly increase, and no letter is filed before its visit,
+    for stops a few days after the onset, during titration and later; the stop is filed on the
+    treatment's stop day unless its visit had to come after it."""
+    for seed in range(40):
+        for after in (None, 1, 2, 3, 5, 8, 13, 20, 30, 45, 60, 100, 400):
+            stops = None if after is None else ONSET + timedelta(days=after)
+            visits = _course(seed, medicine, stops=stops).visits
+            assert all(a.day < b.day and a.filed < b.filed for a, b in pairwise(visits))
+            assert all(v.filed >= v.day for v in visits)
+            if stops is not None:
+                last = visits[-1]
+                assert last.kind == "stop" and last.filed == max(stops, last.day)
+                assert all(v.filed < stops for v in visits[:-1])
 
 
 def test_an_untreated_child_is_reviewed_yearly_without_a_medicine() -> None:
@@ -181,8 +199,7 @@ def test_atomoxetine_changes_only_when_its_capsule_changes() -> None:
     for seed in SEEDS:
         visits = _course(seed, "atomoxetine", growth=gaining).visits
         first, titration = visits[0], visits[1]
-        if first.dose_stated:
-            assert first.step == atomoxetine_step(first.weight, 0, med)
+        assert first.step == atomoxetine_step(first.weight, 0, med)
         assert titration.step == max(first.step, atomoxetine_step(titration.weight, 1, med))
         for a, b in pairwise(visits):
             if b.kind != "review":
@@ -192,6 +209,18 @@ def test_atomoxetine_changes_only_when_its_capsule_changes() -> None:
             assert (b.change == "increase") == (b.step != a.step)
             changed += b.step != a.step
     assert changed > 0
+
+
+def test_an_undosed_atomoxetine_start_is_dosed_by_weight() -> None:
+    """The lowest recommended starting dose of atomoxetine is 0.5 mg/kg: an undosed start is
+    filed at that capsule, as a dosed one is."""
+    med = CONDITIONS["medicines"]["atomoxetine"]
+    heavy = Growth(0.0, 2.5, 0.0, "steady", 0.0, 0.0)  # about 40 kg at 8: a start of 18 mg
+    starts = [_course(seed, "atomoxetine", growth=heavy).visits[0] for seed in range(400)]
+    undosed = [v for v in starts if not v.dose_stated]
+    assert undosed
+    assert all(v.step == atomoxetine_step(v.weight, 0, med) for v in starts)
+    assert any(v.step != 0 for v in undosed)
 
 
 def test_an_undosed_start_is_filed_at_the_first_step() -> None:
