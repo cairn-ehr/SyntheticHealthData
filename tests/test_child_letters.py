@@ -188,3 +188,13 @@ def test_the_letters_are_in_the_feed(cohort, tmp_path: Path) -> None:  # type: i
             message = next(m for m in letters.split("MSH|")[1:] if d.id in m)
             prd = next(s for s in message.split("\r") if s.startswith("PRD|IR^"))
             assert d.recipient is not None and d.recipient.provider_number in prd
+
+
+def test_every_key_of_a_visit_is_read() -> None:
+    """A key of child_letters.toml that the code does not read would mislead whoever edits it:
+    the last visit discharges the child, so no row says so."""
+    read = {"days", "xray", "management", "advice", "next"}
+    for fracture in FRACTURES:
+        for row in CLINIC[fracture]["visits"]:
+            assert set(row) <= read, set(row) - read
+        assert "next" not in CLINIC[fracture]["visits"][-1]

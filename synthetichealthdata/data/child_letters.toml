@@ -18,7 +18,9 @@
 # The wording: `first` opens the letter of the first visit, `later` that of any other.
 # `{called}` is the name the clinic calls the child by, `{label}` the fracture's label,
 # `{cast}` what the GP applied, `{first_seen}` the day the GP first saw the child, and
-# `{referred}` the day of the referral. All wording is a judgement built on the guidelines.
+# `{referred}` the day of the referral. All wording is a judgement built on the guidelines. A
+# visit names the reason for the next in `next`; the last visit has none, and discharges the
+# child.
 [fracture_clinic]
 clinic = "Fracture Clinic, Synthetic Children's Hospital {state}"
 signed = "Orthopaedic registrar, Fracture Clinic"
@@ -50,7 +52,6 @@ days = [42, 42]
 xray = "X-ray out of plaster: the fracture has healed."
 management = "Cast removed. Full range of movement, no tenderness."
 advice = "Gradual return to sport 4 to 6 weeks after removal of the cast."
-discharged = true
 
 # An undisplaced fracture of the distal fibula (the ankle film's `distal_fibula_fracture`): in
 # a child, a physeal fracture, as "Salter-Harris type I distal fibula fractures are the most
@@ -84,4 +85,3 @@ days = [28, 28]
 xray = "X-ray out of plaster: the fracture has healed."
 management = "Cast removed. Weight bearing as tolerated."
 advice = "Gradual return to sport over the next 2 weeks."
-discharged = true
