@@ -103,6 +103,13 @@ maintainer again.
 | **The wording of the notes of a review that is not settling is OK.** | [Ch. 7](07-children.md#acute-illnesses) |
 | **The shares of a child's tests are confirmed: "no change"** (how often each presentation is tested, what a urine culture and each X-ray find, the blood values by illness, the antibiotic shares of a urinary infection and of pneumonia, the 0.07 of results missed, the HbA1c's frequency, share and means, and the days to a report). **The wording too**: "the notes and reports resemble well what I often see in real life". | [Ch. 7](07-children.md#tests-and-their-reports) |
 
+### 2026-12-07
+
+| Ruling | Where it applies |
+|---|---|
+| **A child's letters, in any order**: every stream matters to some use of the data; "pick one and get started". The fracture clinic's came first. | [Ch. 7](07-children.md#letters) |
+| **The fracture clinic writes after each visit** ("most do"), **and discharges after healing** ("at least QLD health and WACHS have it as policy, varies in NSW"); "Ankle usually discharged after healing in children". Built: the ankle discharged at 4 weeks, healed, and a return to sport over 2 weeks; both to be confirmed from the examples. | [Ch. 7](07-children.md#letters) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -131,6 +138,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, doses (dexamfetamine 5 mg twice a day at any age), review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
+| **The fracture clinic's letters** (part 4a) | The ankle's discharge at 4 weeks and its return to sport over 2 weeks; the wording of the letters (examples in `out/review/fracture_clinic_letters_examples.md`). |
 | **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 

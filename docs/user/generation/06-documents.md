@@ -23,6 +23,7 @@ are in `[reports]`, `[admissions]` and `[advice]` of `cohort.toml`, and in
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, recommendations |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations that depend on the record (continue or consider an ACE inhibitor or ARB; suggest an SGLT2 inhibitor if not on one) |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring |
+| Fracture clinic letter (a child) | After each clinic visit, until the fracture has healed (see [chapter 7](07-children.md#letters)) | The fracture, the clinic's X-ray, the cast, advice, the next visit or the discharge; to the GP who referred |
 | Discharge summary | On the day of discharge after an admission | Diagnoses, presenting complaint, clinical course, investigations, medicines with what changed, follow-up and GP actions |
 | Chest X-ray | Six weeks after pneumonia (80%); once for half of patients with COPD | Lungs, pleura, heart size, bones; after pneumonia, resolution or not |
 | Knee X-ray | Once for 40% of patients with osteoarthritis | Joint space, osteophytes, effusion, bones |

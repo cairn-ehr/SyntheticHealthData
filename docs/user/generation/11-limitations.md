@@ -91,8 +91,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   maintainer, 2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment
   line on a report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c;
   a history in the carer's words only for a urinary infection; no type 2 diabetes in children.
-- **Paediatricians' letters and emergency department discharge summaries** (part 4), and the
-  referrals that bring them.
+- **Paediatricians' letters, emergency department discharge summaries and the diabetes clinic's
+  letters** (part 4), and the referrals that bring them. The fracture clinic writes (4a), but no
+  GP's note reads its letters, every referred child attends, and no fracture loses its position.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
 - **As built for ADHD and mood**: no second ADHD medicine or dose titration, no paediatrician's or
   psychologist's letter, no anxiety or depression before 15, no remission.

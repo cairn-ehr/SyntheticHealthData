@@ -220,3 +220,17 @@ Orthopaedic registrar, Fracture Clinic
   allows after moving to a working day.
 - How the module finds a referral's report (a pure helper over the record's documents).
 - Whether the parameter file is read through `spec.parameters()` like the others.
+
+## As built (pull request 77)
+
+As designed, with these calls:
+
+- A clinic visit falls Monday to Friday (`clinic_day`): `working_day` allows a Saturday, which suits a
+  GP's visit but not a hospital clinic.
+- The hospital's name lives only in `child_letters.toml` (`clinic`), not in a constant.
+- The cohort refers only at a result contact (`-ACU-nC`): an injury's review is 5 to 10 days on and its
+  film is answered the next working day. The review path (`-ACU-nR`) is kept and tested on a rewritten
+  note.
+- A letter's facts also hold the `advice` it states. The first visit of the wrist is 2 to 7 days after
+  the referral (a judgement within RCH's "within 7 days"); the cast advice is RCH's for a leg cast,
+  and a judgement for the wrist.

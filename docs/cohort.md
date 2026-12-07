@@ -465,17 +465,18 @@ only, while the follow-up section asks for no more than a GP review. The facts g
 admission, the medicine changes, the hospital results and each GP action with its
 `placement` (`follow_up` or `course_only`). No band is generated.
 
-Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them
-through secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
+Specialist letters and discharge summaries are also sent as REF^I12, as a GP receives them through
+secure messaging. They are in the `letter_message` table of `cohort.sqlite`, and in `letters.hl7`
 with `--letters-hl7`. Each has RF1 with the letter's identifier, a PRD for the author (`AP`) and
-one for the GP (`IR`), each with a Medicare provider number and an HPI-I at an HPI-O, PID, an
-OBR group (section `PHY`) with the whole document as one FT display segment
-(`TXT^Display format in text^AUSPDI`), and PV1. The display text begins with the words
-SYNTHETIC DATA and a blank line, then the document in ASCII. They are never in `feed.hl7` or the `message`
-table, because ReportTriage's laboratory reader takes ORU^R01 only and would count each
-letter as a rejected message. For the same reason `letters.hl7` is not written by default:
-the survey and the worker read every file in the directory they are given. Progress notes
-stay in `documents.jsonl` and `documents/`: they are written in the practice, not received.
+one for the GP it is to (`IR`; for a child's fracture clinic letter, the GP who referred), each
+with a Medicare provider number and an HPI-I at an HPI-O, PID, an OBR group (section `PHY`) with
+the whole document as one FT display segment (`TXT^Display format in text^AUSPDI`), and PV1. The
+display text begins with the words SYNTHETIC DATA and a blank line, then the document in ASCII.
+They are never in `feed.hl7` or the `message` table, because ReportTriage's laboratory reader
+takes ORU^R01 only and would count each letter as a rejected message. For the same reason
+`letters.hl7` is not written by default: the survey and the worker read every file in the
+directory they are given. Progress notes stay in `documents.jsonl` and `documents/`: they are
+written in the practice, not received.
 
 The letter follows the ADRM's simplified REF profile (appendix 8), level 2. What was decided
 on each point, and why, is in the table under `feed.hl7` above.
@@ -1595,6 +1596,26 @@ after the report and no later, or at a visit of its own (an `encounter` in perso
 `result_of`, the first visit, `first_visit`, and the `action`). A dose is written for a weight
 measured that day. A result that would be answered on or after `--as-of` is not answered yet.
 
+**The fracture clinic writes back** (`cohort/child_letters.py`, `data/child_letters.toml`; the
+design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`). A fracture the
+GP refers (a note whose facts have the `action` `refer`) is seen at the fracture clinic of the
+Synthetic Children's Hospital of the child's state, which writes to the GP who referred after each
+visit (a `specialist_letter`, specialty Orthopaedics, id `-FRX-n-v`: n the film's illness, v the
+visit) and discharges the child once the fracture has healed (the maintainer, 2026-12-07: "Clinic
+writes after each visit (most do)"; "Discharges always after healing"). The schedule is RCH's
+(read 2026-12-07): an undisplaced distal radius fracture is seen 2 to 7 days after the backslab
+(an X-ray in plaster, a below-elbow cast for 6 weeks) and at 6 weeks (the cast off, healed,
+discharged, a gradual return to sport 4 to 6 weeks later); an undisplaced distal fibula fracture
+at 7 to 10 days (a below-knee cast, non-weight bearing) and at 4 weeks (the cast off, healed,
+weight bearing as tolerated, discharged, a return to sport over the next 2 weeks: a judgement on
+Lurie Children's Hospital's "4-6 weeks"). A visit falls Monday to Friday. Every referred child
+attends and every fracture keeps its position (judgements). A letter states the day the GP first
+saw the child, the day of the referral and backslab, the clinic's X-ray, the management, the
+advice, and the next visit's date or the discharge; its facts hold each. A visit on or after
+`--as-of` has no letter yet. A missed fracture has no referral, so no letter. The letters are
+drawn from a stream of their own, so nothing else in a record moves. The GP's notes do not mention
+them, and the clinic's films are not in the feed (they are reported to the clinic).
+
 **A result that asks for no change in management is seldom told at all** (the maintainer,
 2026-12-06: such results "can be answered by phone", and "most normal results are never told,
 unless they change management or patient anxious about them"): a culture with no growth, mixed
@@ -2015,9 +2036,10 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
     follow is the maintainer's;
-  - no letters until pull request 4: paediatricians' letters and emergency department discharge
-    summaries, and with them the referrals a GP makes (a child referred to the fracture clinic
-    has no letter from it);
+  - of a child's letters (pull request 4), only the fracture clinic's (4a): no paediatrician's
+    letter, emergency department discharge summary or diabetes clinic letter, nor the
+    referrals that would bring them; no GP's note reads a fracture clinic letter, every
+    referred child attends, and no fracture loses its position;
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
     child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,
