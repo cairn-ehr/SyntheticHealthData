@@ -20,7 +20,7 @@ from synthetichealthdata.cohort.adhd_course import (
 from synthetichealthdata.cohort.child_conditions import Treatment
 from synthetichealthdata.cohort.growth import Growth
 from synthetichealthdata.cohort.model import Person
-from synthetichealthdata.cohort.workdays import FIXED_HOLIDAYS
+from synthetichealthdata.cohort.workdays import FIXED_HOLIDAYS, is_working_day, working_day
 
 CFG = childdata.letters()["paediatrician"]
 CONDITIONS = childdata.conditions()
@@ -135,7 +135,10 @@ def test_reviews_follow_who_writes_the_scripts(reviewed: bool) -> None:
 
 
 def test_the_stop_is_filed_on_the_treatments_stop_day_and_ends_the_visits() -> None:
+    """The stop is filed on the next working day on or after `Treatment.stops` (a Wednesday
+    here, so on the day itself)."""
     stops = ONSET + timedelta(days=800)
+    assert is_working_day(stops)
     for seed in SEEDS:
         visits = _course(seed, stops=stops).visits
         last = visits[-1]
@@ -150,7 +153,7 @@ def test_a_stop_during_titration_keeps_the_visits_in_order() -> None:
         stops = ONSET + timedelta(days=1 + seed % 40)
         visits = _course(seed, stops=stops).visits
         last = visits[-1]
-        assert last.kind == "stop" and last.filed == max(stops, last.day)
+        assert last.kind == "stop" and last.filed == working_day(max(stops, last.day))
         assert all(a.day < b.day for a, b in pairwise(visits))
         assert [v.n for v in visits] == list(range(1, len(visits) + 1))
 
@@ -159,7 +162,8 @@ def test_a_stop_during_titration_keeps_the_visits_in_order() -> None:
 def test_the_letters_stay_in_order_around_a_stop(medicine: str) -> None:
     """Visit days and filing days strictly increase, and no letter is filed before its visit,
     for stops a few days after the onset, during titration and later; the stop is filed on the
-    treatment's stop day unless its visit had to come after it."""
+    next working day on or after the treatment's stop day, or of its visit where that had to
+    come later."""
     for seed in range(40):
         for after in (None, 1, 2, 3, 5, 8, 13, 20, 30, 45, 60, 100, 400):
             stops = None if after is None else ONSET + timedelta(days=after)
@@ -168,8 +172,21 @@ def test_the_letters_stay_in_order_around_a_stop(medicine: str) -> None:
             assert all(v.filed >= v.day for v in visits)
             if stops is not None:
                 last = visits[-1]
-                assert last.kind == "stop" and last.filed == max(stops, last.day)
+                assert last.kind == "stop" and last.filed == working_day(max(stops, last.day))
                 assert all(v.filed < stops for v in visits[:-1])
+
+
+@pytest.mark.parametrize("medicine", [*STIMULANTS, "atomoxetine"])
+def test_every_letter_is_filed_on_a_working_day(medicine: str) -> None:
+    """No letter is filed on a Sunday or a fixed holiday, a stop's included: one drawn on such a
+    day is filed on the next working day. The stops run over a Christmas and a New Year."""
+    christmas = date(2024, 12, 20)
+    for seed in range(20):
+        for after in range(16):
+            stops = christmas + timedelta(days=after)
+            visits = _course(seed, medicine, stops=stops).visits
+            assert all(is_working_day(v.filed) for v in visits), (seed, stops)
+            assert visits[-1].filed == working_day(max(stops, visits[-1].day))
 
 
 def test_an_untreated_child_is_reviewed_yearly_without_a_medicine() -> None:

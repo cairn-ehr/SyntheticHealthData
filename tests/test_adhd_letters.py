@@ -21,13 +21,15 @@ from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.rendering import _day
 from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.workdays import is_working_day
 from tests.test_child_mental_health import ADHD, SPEC
 from tests.test_condition_visits import _at, _visits
 
 CFG = childdata.conditions()
 START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
-# The most days from a visit to its filing: `filed_days`, then a weekend and two holidays.
-LATEST_FILING = childdata.letters()["paediatrician"]["filed_days"][1] + 4
+# The most days from a visit to its filing: `filed_days`, then, for a stop, its visit stepped
+# back over a weekend and two holidays (4) and its filing forward over a Sunday and two (3).
+LATEST_FILING = childdata.letters()["paediatrician"]["filed_days"][1] + 7
 
 
 COURSES: dict[str, AdhdCourse] = {}
@@ -79,6 +81,21 @@ def test_every_change_filed_in_the_history_is_one_entry_stopped_and_one_started(
     assert notes > 10
 
 
+def test_no_change_is_filed_on_a_sunday_or_a_holiday(children) -> None:  # type: ignore[no-untyped-def]
+    """A filing note, and the day an entry changes on the paediatrician's advice, fall on a
+    working day, a stop's included."""
+    days, stops = 0, 0
+    for r in children:
+        for d in _filing(r):
+            assert is_working_day(d.written.date()), d.id
+            days += 1
+        for m in _adhd(r):
+            if m.reason_stopped in (CHANGED_ON_ADVICE, STOPPED_ON_ADVICE):
+                assert m.stopped is not None and is_working_day(m.stopped), r.person.id
+                stops += m.reason_stopped == STOPPED_ON_ADVICE
+    assert days > 10 and stops > 5
+
+
 def test_every_change_has_a_filing_note_naming_its_letter(children) -> None:  # type: ignore[no-untyped-def]
     named = 0
     for r in children:
@@ -92,7 +109,9 @@ def test_every_change_has_a_filing_note_naming_its_letter(children) -> None:  # 
                 assert note is not None, letter.id
             if note is not None:
                 assert note.facts["change"] == change and note.facts["condition"] == "adhd"
-                assert note.written.date() >= letter.written.date()
+                # Written at its own time, after the letter, even on the letter's day.
+                assert note.written > letter.written, note.id
+                assert note.written.time() != letter.written.time(), note.id
                 author = letter.author
                 assert f"letter from Dr {author.given} {author.family}, paediatrician" in note.text
                 assert _day(letter.written) in note.text
@@ -225,7 +244,7 @@ def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped
 
 def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
     """Review Focus 3: a letter filed on the day of a GP's script review changes the list
-    before the review, which continues the new dose."""
+    before the review, which continues the new dose, and its filing note comes first."""
     r = _child(children)
     onset = _at(r, 7.5)
     monkeypatch.setattr(
@@ -239,8 +258,8 @@ def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> N
 
         def change(course: AdhdCourse) -> AdhdCourse:
             a = course.visits[0]
-            rows = [a, *(replace(a, n=i + 2, day=d, filed=d, kind="review", step=i + 1,
-                                 change="increase", scripts_by="gp", next_day=None)
+            rows = [a, *(replace(a, n=i + 2, day=d - timedelta(days=7), filed=d, kind="review",
+                                 step=i + 1, change="increase", scripts_by="gp", next_day=None)
                          for i, d in enumerate(on))]  # fmt: skip
             return AdhdCourse(course.paediatrician, tuple(rows), a.filed)
 
@@ -258,7 +277,7 @@ def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> N
     assert now.strength == CFG["medicines"]["methylphenidate"]["steps"][1]["strength"]
     assert review.facts["plan_medicines"] == [f"Continue {now.line}."]
     (note,) = [d for d in _filing(record) if d.written.date() == day]
-    assert now.line in note.text
+    assert now.line in note.text and note.written <= review.written
 
 
 def test_every_letter_a_note_names_is_in_the_record(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]

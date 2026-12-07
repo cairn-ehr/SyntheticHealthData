@@ -7,10 +7,10 @@ weeks, each raising the dose one step until the child's settled step is reached;
 confirms the dose and, where the GP writes the scripts (`Treatment.reviewed`), hands them to the
 GP. Reviews follow, every 6 months while the paediatrician writes the scripts and every 12 once
 the GP does, and a review may raise the dose as the child grows. The letter of a stop visit is
-filed on `Treatment.stops` (or on the visit's day, where it must come later to follow the visit
-before), and no visit follows it: a visit on or after the stop's, or filed on or after its
-filing day, is dropped. A child given no medicine is assessed, then reviewed yearly. No visit is
-drawn from the child's 18th birthday.
+filed on the next working day on or after `Treatment.stops` (or the visit's day, where that must
+come later to follow the visit before), and no visit follows it: a visit on or after the stop's,
+or filed on or after the stop's day, is dropped. A child given no medicine is assessed, then
+reviewed yearly. No visit is drawn from the child's 18th birthday.
 
 Pure: `adhd_course` reads [paediatrician] of child_letters.toml and the dose ladders (`steps`) of
 child_conditions.toml, and draws from a stream of its own. Every draw is taken in a fixed order
@@ -70,9 +70,10 @@ class PaedVisit:
     filer: int
     """Who files the letter: an index into (the child's own GP, *the practice's other GPs)."""
     hour: int
-    """The hour the GP files the letter and writes the note."""
+    """The hour the paediatrician writes the letter. The GP's filing note has a time of its own
+    (`FILED_EARLY` in adhd_letters.py)."""
     minute: int
-    """The minute the GP files the letter and writes the note."""
+    """The minute the paediatrician writes the letter."""
 
 
 @dataclass(frozen=True)
@@ -178,7 +179,8 @@ def adhd_course(
                 # Only the assessment comes before the stop without both being before it.
                 kind = "stop"
                 day = stop_day if stop_day > last else clinic_day(last + timedelta(days=1))
-                filed = max(plan.stops, day)
+                # A stop drawn on a Sunday or a holiday is filed on the next working day.
+                filed = working_day(max(plan.stops, day))
             if person.age_on(day) >= 18:
                 break
         size = measure(growth, person.sex, (day - person.born).days / MONTH_DAYS, rng, growth_cfg)

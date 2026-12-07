@@ -223,6 +223,14 @@ def test_the_condition_parameters_are_whole() -> None:
     assert set(CFG["notes"]["allergic_rhinitis"]) == {"diagnosis"}
 
 
+def test_only_adhd_stops_its_medicine() -> None:
+    """Only ADHD's medicine stops: the paediatrician's stop letter (adhd_course.py) is what ends
+    the medicine entry. condition_visits.py still ends the GP's reviews at `Treatment.stops` for
+    any condition, so a `stops` given to another treatment would end its reviews and leave its
+    medicine open: that needs a stop of its own first."""
+    assert [k for k, t in CFG["treatment"].items() if "stops" in t] == ["adhd"]
+
+
 def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
     """Every child is started on insulin at diagnosis and keeps it: by pump for 0.4 of those
     diagnosed before 5 and 0.5 from 5 (child_conditions.toml, [treatment.type_1_diabetes])."""

@@ -28,6 +28,13 @@ CHANGED_ON_ADVICE = "changed on the paediatrician's advice"
 """The reason_stopped of an ADHD medicine entry replaced by a new dose that a letter advised."""
 STOPPED_ON_ADVICE = "stopped on the paediatrician's advice"
 """The reason_stopped of an ADHD medicine a letter stopped."""
+FILED_EARLY = time(8, 0)
+"""When the GP writes a filing note: at the start of the GP's day, whose visits are from 8:00, so
+that the note comes before any visit of its day, as the change it records does. Fixed, not drawn,
+so that the course's stream is unchanged."""
+FILED_SAME_DAY = time(17, 0)
+"""When the GP writes the filing note of a letter filed on the day it is written (only a stop's
+can be): after the paediatrician's letters, written from 9:00 to 16:45."""
 
 
 def _doctor(letter: Document) -> str:
@@ -142,8 +149,10 @@ def filing_note(
     zone: ZoneInfo,
 ) -> Document:
     """The GP's note filing `letter`, whose `visit` changed the medicine from `before` to
-    `after` (either None for a start or a stop), as the `n`-th condition note of the child."""
+    `after` (either None for a start or a stop), as the `n`-th condition note of the child,
+    written on the filing day at `FILED_EARLY`, or `FILED_SAME_DAY` on the letter's own day."""
     patient = letter.id.rsplit("-PAED-", 1)[0]
+    when = FILED_SAME_DAY if visit.filed == visit.day else FILED_EARLY
     entry = after or before
     if entry is None:
         raise ValueError(f"{letter.id} changes nothing")
@@ -161,7 +170,7 @@ def filing_note(
     return Document(
         id=f"{patient}-CON-{n}",
         kind="progress_note",
-        written=datetime.combine(visit.filed, time(visit.hour, visit.minute), zone),
+        written=datetime.combine(visit.filed, when, zone),
         author=author,
         title="Correspondence: paediatrician",
         text="\n".join(lines),

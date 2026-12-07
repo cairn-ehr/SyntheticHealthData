@@ -33,6 +33,7 @@ from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
+from synthetichealthdata.cohort.workdays import working_day
 
 SPEC = CohortSpec(seed=11, patients=600, child_share=1.0)
 CFG = childdata.conditions()
@@ -295,8 +296,8 @@ def test_one_antidepressant_serves_anxiety_and_depression(children, monkeypatch)
 
 
 def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """The medicine stops on the day the treatment drew, on the paediatrician's advice, and the
-    GP's reviews end before it."""
+    """The medicine stops on the next working day on or after the day the treatment drew, on
+    the paediatrician's advice, and the GP's reviews end before the day drawn."""
     r = next(c for c in children if 9 <= c.person.age_on(date(2025, 1, 1)) < 10)
     onset = _at(r, 6.5)
     stops = onset + timedelta(days=700)
@@ -309,7 +310,7 @@ def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, mon
     meds = sorted((m for m in record.medications if m.drug == "methylphenidate"),
                   key=lambda m: m.started)  # fmt: skip
     assert meds[0].started == record.conditions[0].onset
-    assert (meds[-1].stopped, meds[-1].reason_stopped) == (stops, STOPPED_ON_ADVICE)
+    assert (meds[-1].stopped, meds[-1].reason_stopped) == (working_day(stops), STOPPED_ON_ADVICE)
     reviews = [d.written.date() for d in record.documents
                if "-CON-" in d.id and d.facts["visit"] == "review"]  # fmt: skip
     assert reviews and all(d < stops for d in reviews)

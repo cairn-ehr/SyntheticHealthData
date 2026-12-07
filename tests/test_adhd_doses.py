@@ -14,23 +14,24 @@ from synthetichealthdata.cohort.condition_notes import _medicine
 
 CFG = childdata.conditions()
 ADHD = ("methylphenidate", "lisdexamfetamine", "dexamfetamine", "atomoxetine")
-# The daily dose at step 1 and the highest the ladder may go, each from the product information
-# (research_notes/Children, November 2026/adhd_doses.md); dexamfetamine's top is a judgement
-# below the PI's 40 mg, atomoxetine's step 1 is its smallest capsule.
+# The daily dose at step 1 and at the top of the ladder, each from the product information
+# (research_notes/Children, November 2026/adhd_doses.md), except dexamfetamine's top: 20 mg, the
+# cap child_conditions.toml marks a judgement below the PI's 40 mg. Atomoxetine's step 1 is its
+# smallest capsule.
 START_MAX = {
     "methylphenidate": (18, 54),
     "lisdexamfetamine": (20, 70),
-    "dexamfetamine": (2.5, 40),
+    "dexamfetamine": (2.5, 20),
     "atomoxetine": (10, 100),
 }
 
 
 @pytest.mark.parametrize("key", ADHD)
 def test_every_adhd_medicine_has_a_ladder_rising_from_its_starting_dose(key: str) -> None:
-    """`mg` strictly increases, from the product information's start to no more than its maximum."""
+    """`mg` strictly increases, from the product information's start to its top."""
     doses = [s["mg"] for s in CFG["medicines"][key]["steps"]]
     start, top = START_MAX[key]
-    assert doses[0] == start and doses[-1] <= top
+    assert (doses[0], doses[-1]) == (start, top)
     assert all(a < b for a, b in pairwise(doses))
 
 
