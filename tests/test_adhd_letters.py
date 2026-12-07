@@ -27,10 +27,23 @@ START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
 LATEST_FILING = childdata.letters()["paediatrician"]["filed_days"][1] + 4
 
 
+COURSES: dict[str, AdhdCourse] = {}
+"""The paediatrician's course of each child of the `children` cohort with ADHD, by patient."""
+
+
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
-    """test_child_mental_health.py's cohort: enough children with ADHD."""
-    return draw_cohort(SPEC)
+    """test_child_mental_health.py's cohort: enough children with ADHD. Each child's course is
+    kept in COURSES, for what the record alone does not hold (a hand-over before the start)."""
+
+    def kept(*args, **kwargs) -> AdhdCourse:  # type: ignore[no-untyped-def]
+        course = adhd_course(*args, **kwargs)
+        COURSES[args[3].id] = course  # args[3] is the person
+        return course
+
+    with pytest.MonkeyPatch.context() as m:
+        m.setattr(visits, "adhd_course", kept)
+        return draw_cohort(SPEC)
 
 
 def _letters(r: PatientRecord) -> list[Document]:
@@ -288,3 +301,48 @@ def test_a_letter_not_yet_filed_is_in_the_record_unapplied(children, monkeypatch
     steps = CFG["medicines"]["methylphenidate"]["steps"]
     assert entry.stopped is None and entry.strength == steps[0]["strength"]
     assert _filing(record) == []
+
+
+def test_the_gp_reviews_adhd_only_after_the_hand_over(children) -> None:  # type: ignore[no-untyped-def]
+    """The GP's ADHD reviews come after the letter handing the scripts to the GP is filed
+    (so after it is written), even where that letter is before the history; a child the GP
+    never takes the scripts of has none."""
+    reviewed = handed_over_before_start = 0
+    for r in children:
+        reviews = [d.written.date() for d in _gp_reviews(r) if d.facts["condition"] == "adhd"]
+        course = COURSES.get(r.person.id)
+        handover = course.handover if course else None
+        if handover is None:
+            assert reviews == [], r.person.id
+            continue
+        assert course is not None
+        visit = next(v for v in course.visits if v.scripts_by == "gp")
+        assert visit.filed == handover and visit.day <= handover
+        assert all(day > handover for day in reviews), r.person.id
+        reviewed += bool(reviews)
+        handed_over_before_start += bool(reviews) and handover < START
+    assert reviewed > 10 and handed_over_before_start > 0
+
+
+@pytest.mark.parametrize("weeks", [6, 150])
+def test_no_gp_review_comes_before_the_hand_over(children, monkeypatch, weeks) -> None:  # type: ignore[no-untyped-def]
+    """Over many children diagnosed in the history (the cohort holds too few to catch it), a GP
+    review comes only after the hand-over; where the as-of date comes `weeks` after the
+    diagnosis, before any hand-over, there is none."""
+    r = _child(children)
+    onset = _at(r, 7.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+    drawn: list[AdhdCourse] = []
+    _with_course(monkeypatch, lambda course: drawn.append(course) or course)
+    reviews = 0
+    for seed in range(40):
+        record = _visits(r, [Course("adhd", onset, None)], onset - timedelta(days=60),
+                         onset + timedelta(weeks=weeks), seed=seed)  # fmt: skip
+        days = [d.written.date() for d in _gp_reviews(record)]
+        handover = drawn[-1].handover
+        assert handover is not None or days == [], seed
+        assert all(handover is not None and day > handover for day in days), seed
+        reviews += len(days)
+    assert (reviews > 20) if weeks > 100 else (reviews == 0)
