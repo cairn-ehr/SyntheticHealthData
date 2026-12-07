@@ -179,3 +179,20 @@ def test_the_command_line_writes_the_strict_profile_unless_told_otherwise(tmp_pa
     assert json.loads((tmp_path / "a" / "manifest.json").read_text())["hl7_profile"] == "strict"
     assert main([str(tmp_path / "b"), "--patients", "5", "--hl7-profile", "compatible"]) == 0
     assert json.loads((tmp_path / "b" / "manifest.json").read_text())["hl7_profile"] == "compatible"
+
+
+@pytest.mark.parametrize("strict", [False, True])
+def test_a_letter_names_its_recipient_when_another_gp_referred(cohort, strict: bool) -> None:  # type: ignore[no-untyped-def]
+    """A clinic answers the doctor who referred, who may be another GP of the practice than
+    the patient's own: the message is for that GP (PRD IR, OBR-16, PV1-9)."""
+    record, letter = next(
+        (r, d) for r in cohort for d in r.documents if d.kind == "specialist_letter"
+    )
+    other = replace(record.gp, given="Other", family="Doctor", provider_number="2222222A")
+    segments = _segments(encode_letter(record, replace(letter, recipient=other), strict))
+    prd = next(s for s in segments if s[0] == "PRD" and s[1].startswith("IR^"))
+    obr = next(s for s in segments if s[0] == "OBR")
+    pv1 = next(s for s in segments if s[0] == "PV1")
+    for field in (prd[2] + prd[7], obr[16], pv1[9]):
+        assert other.provider_number in field
+        assert record.gp.provider_number not in field
