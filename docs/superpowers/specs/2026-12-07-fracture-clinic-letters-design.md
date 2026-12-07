@@ -1,6 +1,6 @@
 # Children, pull request 4a: the fracture clinic's letters
 
-Status: draft, for the maintainer's approval.
+Status: approved by the maintainer 2026-12-07, with the answers under "Decided".
 
 ## Intent
 
@@ -71,6 +71,22 @@ their wording, and a children's hospital as a sender.
    format change makes ReportTriage refuse the file until it learns the number, and nothing reads
    the rows yet. Left for when a reader needs them.
 
+## Decided by the maintainer, 2026-12-07
+
+"Design looks realistic." And:
+
+- "Clinic writes after each visit (most do)": one letter per visit.
+- "Discharges always after healing (at least QLD health and WACHS have it as policy, varies in
+  NSW)". "Ankle usually discharged after healing in children, in adults once it looks stable with
+  acceptable alignment and progress of union on imaging in adults." Read as: the ankle's second
+  visit, at 4 weeks, finds it healed on the film out of cast and discharges the child (RCH removes
+  the cast then and starts weight bearing); no growth X-ray at 6-9 months. To be shown as a letter
+  for confirmation.
+- Return to sport after the ankle (not answered; RCH gives none): "gradual return to sport over the
+  next 2 weeks", a judgement built on "Healing usually takes about 4-6 weeks, at which time it will
+  be safe for your child to return to sports and activities" (Lurie Children's Hospital, Chicago,
+  Salter-Harris I fracture of the distal fibula, read 2026-12-07). To be shown as a letter.
+
 ## Design
 
 ### Which children
@@ -119,11 +135,8 @@ visit is that many days after the referral, moved to a working day. Every referr
 the later one healing (a judgement: these are undisplaced fractures; RCH's one in ten that lose
 position is of complete fractures generally, and loss of position is a non-goal).
 
-**For the maintainer** (each a judgement, to be shown as letters before confirming): whether the
-clinic writes after each visit or only at discharge; whether the ankle is discharged at 4 weeks or
-followed to healing and normal activity ("usually by 10-12 weeks") with an X-ray at 6-9 months for
-growth arrest, which RCH's general guidance asks of physeal fractures; return to sport after the
-ankle (RCH gives none for it).
+The maintainer's answers to the three questions this section asked (letters after each visit,
+the ankle's discharge, its return to sport) are under "Decided".
 
 ### The letter
 
