@@ -34,6 +34,7 @@ from synthetichealthdata.cohort.child_conditions import (
     Treatment,
     adrenaline_device,
     asthma_band,
+    asthma_keys,
     asthma_medicines,
     draw_treatment,
     eczema_steroid,
@@ -106,8 +107,12 @@ class _Days:
         return day
 
 
-def _medicine(key: str, started: date, coded: bool, cfg: dict[str, Any]) -> MedicationEntry:
+def _medicine(
+    key: str, started: date, coded: bool, cfg: dict[str, Any], step: int = 0
+) -> MedicationEntry:
+    """The entry for medicine `key`, at dose `step` of its `steps` (lowest first) if it has any."""
     m = cfg["medicines"][key]
+    m = {**m, **m["steps"][step]} if "steps" in m else m
     return MedicationEntry(
         drug=m["drug"],
         drug_class=m["drug_class"],
@@ -231,7 +236,7 @@ def condition_visits(
         """Put the asthma regimen of a child of `years` in place on `day`; its plan lines."""
         keys = asthma_medicines(rng, years, cfg, severe)
         lines = []
-        for key in [k for k in current if k in _asthma_keys(cfg) and k not in keys]:
+        for key in [k for k in current if k in asthma_keys(cfg) and k not in keys]:
             lines.append(f"Stop {stop(key, day, CHANGED).line}.")
         for key in keys:
             if key not in current:
@@ -360,13 +365,6 @@ def condition_visits(
         documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
     )
     return record, periods
-
-
-def _asthma_keys(cfg: dict[str, Any]) -> set[str]:
-    return {
-        k for band in cfg["asthma"]["regimens"].values() for r in band.values()
-        for k in r["medicines"]
-    }  # fmt: skip
 
 
 def _for(c: Course, m: MedicationEntry, cfg: dict[str, Any]) -> bool:

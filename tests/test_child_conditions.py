@@ -188,9 +188,10 @@ def test_the_condition_parameters_are_whole() -> None:
     for key, m in CFG["medicines"].items():
         assert set(m) <= {
             "drug", "drug_class", "form", "strength", "pbs", "directions", "from_years", "with",
+            "steps", "mg_per_kg", "max_mg_per_kg", "max_mg", "adult_kg", "adult_mg",
         }, key  # fmt: skip
         # Only insulin, as an adult's, has no strength: a misspelt key would drop any other's.
-        assert ("strength" in m) == (m["drug_class"] not in no_strength), key
+        assert ("strength" in m or "steps" in m) == (m["drug_class"] not in no_strength), key
         # A medicine always taken with another names medicines of the file.
         assert set(m.get("with", ())) <= medicines, key
     treatments = CFG["treatment"]
