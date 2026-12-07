@@ -30,7 +30,9 @@ from synthetichealthdata.cohort.model import Clinician, Document, PatientRecord
 
 def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) -> str:
     """A specialist's letter or a discharge summary to the GP as REF^I12, in the ADRM's
-    simplified REF profile (appendix 8), level 2.
+    simplified REF profile (appendix 8), level 2. The GP is the letter's recipient: the
+    patient's GP, or for a child's fracture clinic letter the GP who referred, who may be
+    another GP of the practice. A recipient of another practice raises ValueError.
 
     MSH, RF1, one PRD for the author (AP) and one for the intended recipient (IR), PID, one
     OBR group whose only OBX is the display segment, and PV1. There is no NTE: the words
@@ -42,9 +44,10 @@ def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) ->
     HPI-O (NPIO). OBR-4 is a LOINC code in the compatible profile and the SNOMED CT-AU
     document type in the strict one.
     """
-    author, gp = doc.author, record.gp
-    if doc.recipient is not None and doc.recipient != gp:
-        raise ValueError(f"{doc.id}: a letter is sent to the patient's GP")
+    author = doc.author
+    gp = doc.recipient or record.gp  # a child's GP who referred may be another of the practice
+    if gp.practice != record.gp.practice:
+        raise ValueError(f"{doc.id}: a letter is sent to a GP of the patient's practice")
     filler = entity(doc.id, author.practice)
     code, name = (REF_SNOMED if strict else REF_CODES)[doc.kind]
     document_type = f"{code}^{name}^{'SCT' if strict else 'LN'}"
@@ -96,7 +99,7 @@ def encode_letter(record: PatientRecord, doc: Document, strict: bool = False) ->
             ]
         ),
         _display(1, doc.text.split("\n")),
-        _pv1(record.gp),
+        _pv1(gp),
     ]
     return "\r".join(segments)
 

@@ -73,6 +73,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       urinary infection, pneumonia and limb injuries among sixteen presentations; the notes follow the
       results, and a result needing action is answered at the review or a visit of its own, but for the
       0.07 missed; the HbA1c of type 1 diabetes where a laboratory reports it. Format 9 still.
+- [x] Children, pull request 4a (#20): the fracture clinic writes to the GP who referred after each visit, on
+      RCH's schedule, until the fracture has healed (`child_letters.py`, `data/child_letters.toml`); a
+      letter's REF^I12 names its recipient. Format 10 still.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -105,6 +108,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack, an
       adolescent's cefalexin; and, for a review not settling after 2 days, which second medicine each illness is
       changed to: the maintainer's rule of 2026-12-06 is built as wording only).
+- [x] **(decided 2026-12-07)** The fracture clinic's letters (4a): a letter after each visit, discharge after
+      healing; the streams of letters may come in any order. On the examples, the same day: "Very good -
+      matches my own experience" (the ankle discharged at 4 weeks, its return to sport over 2 weeks, the
+      wording).
 - [x] **(decided 2026-12-06)** A child's tests, the maintainer's seven answers, built: a blood result at an
       alert limit is stated and not acted on, and a consolidation starts an antibiotic even at a review that
       finds the child better (both as built); a buckle fracture follows the age; a result that changes no
@@ -144,13 +151,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Children (#20)
 
-The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b and
-3 are done (3's own design is `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`).
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3
+and 4a are done (3's and 4a's own designs: `2026-12-06-paediatric-reports-design.md`,
+`2026-12-07-fracture-clinic-letters-design.md`).
 
-- [ ] Pull request 4, letters: paediatricians' letters and emergency department discharge summaries, and the
-      GP's referrals that bring them (a febrile infant under 3 months, a child with bronchiolitis or croup, a
-      fracture referred to the fracture clinic, an infant whose pneumonia is not settling), and the diabetes
-      clinic's letters with their HbA1c.
+- [ ] Pull request 4, the other letters, one pull request each, in any order (the maintainer, 2026-12-07):
+      emergency department discharge summaries and the GP's referrals that bring them (a febrile infant under
+      3 months, a child with bronchiolitis or croup, an infant whose pneumonia is not settling);
+      paediatricians' letters (ADHD); the diabetes clinic's letters with their HbA1c. The fracture clinic's
+      (4a) is done: its letters are never read by a GP's note, every child attends, no fracture loses position.
 - [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason (iron
       deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a missed result
       found later; the second review a not-settling review asks for; a history in the carer's words for more

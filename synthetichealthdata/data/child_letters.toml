@@ -1,0 +1,89 @@
+# The letters a hospital or specialist writes back to a child's GP (cohort/child_letters.py).
+# The design is docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md.
+#
+# Every value cites its source or is marked a judgement. The wording is illustrative, for test
+# data, and for clinical review like everything else in the cohort.
+
+# The fracture clinic. A GP refers a fracture there when a child's film shows one that the GP
+# does not manage alone ([tests.*.findings] with `action = "refer"` in acute.toml). The clinic
+# writes to the GP who referred after each visit ("Clinic writes after each visit (most do)",
+# the maintainer, 2026-12-07) and discharges the child once the fracture has healed
+# ("Discharges always after healing", the maintainer, 2026-12-07). Every referred child
+# attends, and every fracture keeps its position: judgements (these fractures are undisplaced).
+#
+# The schedules are the Royal Children's Hospital Melbourne's clinical practice guidelines
+# (read 2026-12-07), quoted with each fracture below. A visit's day is drawn evenly in `days`
+# after the referral (the day the GP applied the backslab), then moved on to the next day that
+# is Monday to Friday and not a fixed national holiday (cohort/workdays.py).
+#
+# The wording: `first` opens the letter of the first visit, `later` that of any other.
+# `{called}` is the name the clinic calls the child by, `{label}` the fracture's label,
+# `{cast}` what the GP applied, `{first_seen}` the day the GP first saw the child, and
+# `{referred}` the day of the referral. All wording is a judgement built on the guidelines. A
+# visit names the reason for the next in `next`; the last visit has none, and discharges the
+# child.
+[fracture_clinic]
+clinic = "Fracture Clinic, Synthetic Children's Hospital {state}"
+signed = "Orthopaedic registrar, Fracture Clinic"
+first = "Thank you for referring {called}, whom we saw today with {label}. You saw {called} on {first_seen} and applied a {cast} on {referred}."
+later = "We reviewed {called} today for {label}, referred by you on {referred}."
+
+# An undisplaced complete fracture of the distal radius (the wrist film's
+# `distal_radius_fracture`). RCH, "Distal radius and or ulna metaphyseal fractures - Emergency
+# Department": "Below-elbow cast for 6 weeks"; "All complete fractures should be reviewed in
+# fracture clinic within 7 days with an x-ray in cast at first appointment". The same,
+# "Fracture clinics", Table 1, undisplaced or minimally displaced: first appointment "Within 7
+# days post-immobilisation with x-ray"; then "At 6 weeks post-immobilisation. Removal of cast
+# and x-ray out of cast"; "If x-ray findings satisfactory and clinical exam normal, discharge";
+# "Gradual return to sports 4-6 weeks post-removal of cast". The first visit's 2 to 7 days is a
+# judgement within "within 7 days".
+[fracture_clinic.distal_radius_fracture]
+label = "an undisplaced fracture of the distal radius"
+cast = "below-elbow backslab"
+
+[[fracture_clinic.distal_radius_fracture.visits]]
+days = [2, 7]
+xray = "X-ray in plaster: position maintained."
+management = "Backslab completed to a below-elbow cast, to stay on for 6 weeks from {referred}."
+advice = "Keep the cast dry. Return to the emergency department if pain increases despite pain relief, or the fingers become numb, pale or swollen."
+next = "removal of the cast and an X-ray"
+
+[[fracture_clinic.distal_radius_fracture.visits]]
+days = [42, 42]
+xray = "X-ray out of plaster: the fracture has healed."
+management = "Cast removed. Full range of movement, no tenderness."
+advice = "Gradual return to sport 4 to 6 weeks after removal of the cast."
+
+# An undisplaced fracture of the distal fibula (the ankle film's `distal_fibula_fracture`): in
+# a child, a physeal fracture, as "Salter-Harris type I distal fibula fractures are the most
+# common ankle fractures" (RCH, "Distal tibia and-or fibula physeal fractures - Emergency
+# Department"). The same, isolated undisplaced distal fibula physeal fracture (Salter-Harris I
+# and II): "Below-knee cast, non-weight bearing"; "Fracture clinic within 7-10 days with
+# x-ray". The same, "Outpatient clinics": first appointment 7-10 days; then "4 weeks for
+# clinical and x-ray review", "Remove cast and commence weight bearing as tolerated". RCH gives
+# no return to sport for it: "gradual return to sport over the next 2 weeks" is a judgement
+# built on "Healing usually takes about 4-6 weeks, at which time it will be safe for your child
+# to return to sports and activities" (Lurie Children's Hospital, Chicago, "Salter-Harris I
+# Fracture of the Distal Fibula", read 2026-12-07). Discharged at 4 weeks, healed: a reading
+# of "Ankle usually discharged after healing in children" (the maintainer, 2026-12-07). Both,
+# and the letters' wording, confirmed by the maintainer on the examples the same day: "Very
+# good - matches my own experience". The cast advice: parents are "told to return to the ED
+# urgently for increasing pain despite analgesia, toe colour or perfusion changes, or increased
+# swelling" (RCH, the emergency department's guideline above); the wrist's is a judgement on
+# the same.
+[fracture_clinic.distal_fibula_fracture]
+label = "an undisplaced fracture of the distal fibula"
+cast = "below-knee backslab"
+
+[[fracture_clinic.distal_fibula_fracture.visits]]
+days = [7, 10]
+xray = "X-ray: position maintained."
+management = "Below-knee cast applied, to stay on for 4 weeks from {referred}. Non-weight bearing with crutches."
+advice = "Keep the cast dry. Return to the emergency department if pain increases despite pain relief, or the toes become numb, pale or swollen."
+next = "removal of the cast and an X-ray"
+
+[[fracture_clinic.distal_fibula_fracture.visits]]
+days = [28, 28]
+xray = "X-ray out of plaster: the fracture has healed."
+management = "Cast removed. Weight bearing as tolerated."
+advice = "Gradual return to sport over the next 2 weeks."

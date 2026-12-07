@@ -103,6 +103,14 @@ maintainer again.
 | **The wording of the notes of a review that is not settling is OK.** | [Ch. 7](07-children.md#acute-illnesses) |
 | **The shares of a child's tests are confirmed: "no change"** (how often each presentation is tested, what a urine culture and each X-ray find, the blood values by illness, the antibiotic shares of a urinary infection and of pneumonia, the 0.07 of results missed, the HbA1c's frequency, share and means, and the days to a report). **The wording too**: "the notes and reports resemble well what I often see in real life". | [Ch. 7](07-children.md#tests-and-their-reports) |
 
+### 2026-12-07
+
+| Ruling | Where it applies |
+|---|---|
+| **A child's letters, in any order**: every stream matters to some use of the data; "pick one and get started". The fracture clinic's came first. | [Ch. 7](07-children.md#letters) |
+| **The fracture clinic writes after each visit** ("most do"), **and discharges after healing** ("at least QLD health and WACHS have it as policy, varies in NSW"); "Ankle usually discharged after healing in children". Built: the ankle discharged at 4 weeks, healed, and a return to sport over 2 weeks. | [Ch. 7](07-children.md#letters) |
+| **The fracture clinic's letters are confirmed**, on the examples: "Very good - matches my own experience" (the ankle's discharge at 4 weeks, its return to sport over 2 weeks, and the wording). | [Ch. 7](07-children.md#letters) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

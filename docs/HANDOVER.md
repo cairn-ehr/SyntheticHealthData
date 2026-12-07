@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-06)
+## State (2026-12-07)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -39,27 +39,33 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   request 61) a child may have ADHD (from 4) and a teenager anxiety or depression (from 15), with the medicine
   of `[treatment]` (`draw_treatment`): stimulants started by a paediatrician, continued by the GP for half
   (Qld 0.8) with 6-monthly reviews, the onset and stopping calibrated to dispensing by age (#63, pull request
-  65); one SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part
-  a child may have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump
+  65); one SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part a
+  child may have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump
   (aspart) or on glargine with aspart, a medicine's `with` naming what is taken beside it, reviewed by the GP
   0.5 times a year; a fifth of asthma is severe (`Course.severe`, drawn with the course) and takes the
   regimens marked `severe`; and a child with severe asthma or type 1 diabetes is offered influenza every
   season at any age (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the
-  immunisations). The true prevalence, the insulin regimens and severe asthma's medicines are the
-  maintainer's choices of 2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its
-  design is `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`) a child's visits send tests
-  (`[tests]` in `data/acute.toml`; `cohort/acute_tests.py` draws them, `cohort/child_reports.py` and
-  `reports.py` write the reports): a urine culture for a urinary infection, an X-ray for an injured ankle or
-  wrist, a chest X-ray for 1 pneumonia in 50 and a full blood count with CRP for a few, with urinary infection,
-  pneumonia and limb injuries among sixteen presentations. The reports are in the feed, with the reference
-  interval and alert limits of the age at the collection (`analytes.py`, from the sources the maintainer chose
-  on 2026-12-06; a child's values are drawn in `child_results.py`), and an adult's result collected before 19
-  carries the interval of that age too. The review states the result, and a result needing action is answered at
-  the review or at a visit of its own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the
+  immunisations). The true prevalence, the insulin regimens and severe asthma's medicines are the maintainer's
+  choices of 2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its design is
+  `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`) a child's visits send tests (`[tests]` in
+  `data/acute.toml`; `cohort/acute_tests.py` draws them, `cohort/child_reports.py` and `reports.py` write the
+  reports): a urine culture for a urinary infection, an X-ray for an injured ankle or wrist, a chest X-ray for
+  1 pneumonia in 50 and a full blood count with CRP for a few, with urinary infection, pneumonia and limb
+  injuries among sixteen presentations. The reports are in the feed, with the reference interval and alert
+  limits of the age at the collection (`analytes.py`, from the sources the maintainer chose on 2026-12-06; a
+  child's values are drawn in `child_results.py`), and an adult's result collected before 19 carries the
+  interval of that age too. The review states the result, and a result needing action is answered at the
+  review or at a visit of its own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the
   maintainer's ruling of 2026-12-06: every such result answered, some missed; the share is a judgement). A
-  laboratory reports 0.2 of the HbA1c of a child with type 1 diabetes to the GP (`cohort/child_monitoring.py`).
-  No letters yet. Parameters in `data/children.toml`, `data/acute.toml` and `data/child_conditions.toml`;
-  research in `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  laboratory reports 0.2 of the HbA1c of a child with type 1 diabetes to the GP
+  (`cohort/child_monitoring.py`). Since pull request 4a (pull request 77; its design is
+  `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`) the fracture clinic writes to the GP
+  who referred a fracture, after each visit on RCH's schedule, until it has healed (`cohort/child_letters.py`,
+  `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit, discharge after healing);
+  a letter's REF^I12 names its recipient, who may be another GP of the practice. No other letter about a child
+  yet. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml` and
+  `data/child_letters.toml`; research in `research_notes/Children, November 2026/`; the reference is
+  [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -101,11 +107,11 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   rejected, in both profiles and with noise; its rules for a child's haemoglobin and HbA1c are now reached (the
   three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
   record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
-  needs its pull request 129, a draft until this repository's change is merged: its `main` refuses a format 10
-  file. On that branch the same tests and survey pass on a format 10 cohort, in both profiles and with noise.
+  is read by its `main` since its pull request 129 (merged 2026-12-06). On that branch the same tests and survey
+  passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 655 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 677 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -121,12 +127,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull request 4, letters** (ROADMAP, "Children"): paediatricians' letters and emergency
-   department discharge summaries, and the referrals a GP makes that bring them (a febrile infant under 3
-   months, bronchiolitis, croup; since pull request 3 a child referred to the fracture clinic, who has no letter
-   from it), and the diabetes clinic's letters, which carry most of a child's HbA1c results. It needs a design
-   of its own first. `condition_visits.py` is 475 lines and `reports.py` 468: put new code in a module of its
-   own. Then the remaining gaps of #27 and #20 in ROADMAP order.
+1. **Children's pull request 4, the other letters** (ROADMAP, "Children"), one pull request each, in any order
+   (the maintainer, 2026-12-07: every stream matters to some use; "pick one and get started"): emergency
+   department discharge summaries and the referrals that bring them (a febrile infant under 3 months,
+   bronchiolitis, croup, an infant whose pneumonia is not settling); paediatricians' letters (ADHD); the
+   diabetes clinic's letters, which carry most of a child's HbA1c results. Each needs a short design first.
+   Reuse `child_letters.py` and `data/child_letters.toml` (4a); `condition_visits.py` is 475 lines and
+   `reports.py` 468. Then the remaining gaps of #27 and #20 in ROADMAP order. 4a's examples were confirmed
+   by the maintainer on 2026-12-07 ("Very good - matches my own experience").
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
@@ -160,9 +168,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   refuse the file until its `DATABASE_FORMATS` lists the number; its PR is then a merge-order dependency. The
   `finalcheck` skill says how to run ReportTriage's check on a fresh cohort.
 - **Clinical parameters are the maintainer's.** Every value in `data/cohort.toml`, `data/children.toml`,
-  `data/immunisation.toml`, `data/acute.toml` and `data/child_conditions.toml` cites a source or is marked a
-  judgement or knob. Never tune one to pass a test. A curve marked "derived" in `child_conditions.toml` is
-  fitted to cited figures (non-negative least squares on the onset increments); a test holds it to them.
+  `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml` and `data/child_letters.toml`
+  cites a source or is marked a judgement or knob. Never tune one to pass a test. A curve marked "derived" in
+  `child_conditions.toml` is fitted to cited figures (non-negative least squares on the onset increments); a
+  test holds it to them.
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Tests that count rare things break when the cohort changes.** A new name list broke eight tests. Give a
   tolerance from the sample's size (as `test_buried_actions_are_only_in_the_clinical_course` does), not a

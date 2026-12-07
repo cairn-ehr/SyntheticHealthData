@@ -262,6 +262,29 @@ and 41 ankle X-rays, 3 chest X-rays and 21 blood collections. 29 results need ac
 answered at a visit of its own; of those that need none 6 are told by telephone and 46 stated at a
 review, and 62 of the 230 tests were sent by another GP than the child's own.
 
+## Letters
+
+A child's letters come from the hospital or specialist a GP referred them to. So far only the
+fracture clinic writes (pull request 4a; the design is
+`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`).
+
+- **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
+  fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
+  no letter.
+- **When.** On RCH's schedule (read 2026-12-07): the wrist 2 to 7 days after the backslab and at 6
+  weeks; the ankle at 7 to 10 days and at 4 weeks. Visits fall Monday to Friday, and not on a fixed
+  national holiday: a day that does not is moved to the next that does. Every referred child
+  attends, and every fracture keeps its position (judgements).
+- **What.** The clinic writes to the GP who referred after each visit (the maintainer, 2026-12-07:
+  "Clinic writes after each visit (most do)"), and discharges the child once the fracture has healed
+  ("Discharges always after healing"): the first letter gives the clinic's X-ray, the cast and its
+  care, and the next visit's date; the second the cast off, the film healed, the return to sport and
+  the discharge. The ankle's return to sport over 2 weeks is a judgement on Lurie Children's
+  Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`. The maintainer confirmed the
+  letters on the examples: "Very good - matches my own experience" (2026-12-07).
+- **Not yet.** Paediatricians' letters, emergency department discharge summaries and the diabetes
+  clinic's letters, and the referrals that bring them; no GP's note reads a letter.
+
 ## Long-term conditions
 
 A child may have **asthma, atopic eczema, a food allergy** (egg, peanut, tree nuts, cow's milk)
