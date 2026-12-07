@@ -1,0 +1,132 @@
+"""The fracture clinic's letters (cohort/child_letters.py): a child whose fracture the GP refers
+has a letter from the clinic after each visit, to the GP who referred, until the clinic
+discharges them. The design is docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import date, timedelta
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.child_letters import (
+    Referral,
+    clinic_day,
+    fracture_letters,
+    referrals,
+)
+from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.rendering import _day
+from synthetichealthdata.cohort.spec import CohortSpec, stream
+from tests.test_acute_tests import children_tested
+
+# With adults, so that a practice has several GPs and a quarter of a child's visits are with
+# another GP than their own (as tests/test_child_requester.py draws it).
+SPEC = CohortSpec(seed=13, patients=1500)
+CFG = childdata.letters()
+CLINIC = CFG["fracture_clinic"]
+FRACTURES = {k for k, v in CLINIC.items() if isinstance(v, dict)}  # the tables of fractures
+ZONE = ZoneInfo("Australia/Sydney")
+
+
+@pytest.fixture(scope="module")
+def referred() -> list[tuple[PatientRecord, Referral]]:
+    """Every referral of the cohort, with the child's record."""
+    return [(r, x) for r in children_tested(SPEC) for x in referrals(r, FRACTURES)]
+
+
+def _letters(r: PatientRecord, as_of: date = SPEC.as_of) -> tuple[Document, ...]:
+    return fracture_letters(stream(SPEC.seed, "test", r.person.id), r, ZONE, as_of, CFG)
+
+
+def _of(letters: tuple[Document, ...], x: Referral, r: PatientRecord) -> list[Document]:
+    return [d for d in letters if d.id.startswith(f"{r.person.id}-FRX-{x.n}-")]
+
+
+def test_referrals_of_both_fractures_are_found(referred) -> None:  # type: ignore[no-untyped-def]
+    assert {x.outcome for _, x in referred} == FRACTURES
+    for _, x in referred:
+        assert x.first_seen <= x.referred
+
+
+def test_a_referral_made_at_the_review_is_found(referred) -> None:  # type: ignore[no-untyped-def]
+    """An injury's review is 5 to 10 days on and its film is answered the next working day,
+    so the cohort refers at a result contact (-ACU-nC). A review that answers the result
+    (-ACU-nR) names the report among its `results` instead: the same referral is found."""
+    r, x = referred[0]
+    note = next(d for d in r.documents if d.id == x.note)
+    report = note.facts["result_of"]
+    facts = {k: v for k, v in note.facts.items() if k not in ("result_of", "first_visit")}
+    review = replace(
+        note,
+        id=x.note[:-1] + "R",
+        facts={**facts, "review_of": note.facts["first_visit"], "results": [report]},
+    )
+    docs = tuple(review if d.id == x.note else d for d in r.documents)
+    (found,) = [y for y in referrals(replace(r, documents=docs), FRACTURES) if y.n == x.n]
+    assert found == replace(x, note=review.id)
+
+
+def test_each_referral_brings_a_letter_per_visit(referred) -> None:  # type: ignore[no-untyped-def]
+    for r, x in referred:
+        mine = _of(_letters(r), x, r)
+        visits = CLINIC[x.outcome]["visits"]
+        assert [d.id for d in mine] == [
+            f"{r.person.id}-FRX-{x.n}-{v}" for v in range(1, len(mine) + 1)
+        ]
+        for d, visit in zip(mine, visits, strict=False):
+            low, high = visit["days"]
+            day = d.written.date()
+            assert clinic_day(x.referred + timedelta(low)) <= day
+            assert day <= clinic_day(x.referred + timedelta(high))
+            assert day.weekday() < 5  # a clinic sees no one at the weekend
+            assert day < SPEC.as_of
+        if not mine:  # the first visit falls on or after the as-of date
+            assert clinic_day(x.referred + timedelta(visits[0]["days"][1])) >= SPEC.as_of
+        elif len(mine) < len(visits):  # the next visit falls on or after it
+            assert date.fromisoformat(mine[-1].facts["next_visit"]) >= SPEC.as_of
+
+
+def test_a_letter_goes_to_the_gp_who_referred(referred) -> None:  # type: ignore[no-untyped-def]
+    other = 0
+    for r, x in referred:
+        for d in _of(_letters(r), x, r):
+            assert d.recipient == x.referrer
+            assert d.kind == "specialist_letter"
+        other += x.referrer != r.gp
+    assert other > 0
+
+
+def test_a_letter_states_the_record(referred) -> None:  # type: ignore[no-untyped-def]
+    for r, x in referred:
+        mine = _of(_letters(r), x, r)
+        visits = CLINIC[x.outcome]["visits"]
+        for v, d in enumerate(mine, 1):
+            f, last = d.facts, v == len(visits)
+            assert f["fracture"] == x.outcome and f["visit"] == v
+            assert f["referred"] == x.referred.isoformat()
+            assert f["first_seen"] == x.first_seen.isoformat()
+            assert CLINIC[x.outcome]["label"] in d.text
+            assert _day(x.referred) in d.text
+            if v == 1:
+                assert _day(x.first_seen) in d.text
+            for line in (f["xray"], f["management"], *f["plan"]):
+                assert line in d.text
+            assert f["discharged"] is last
+            if last:
+                assert f["next_visit"] is None
+            else:
+                assert _day(date.fromisoformat(f["next_visit"])) in d.text
+
+
+def test_a_visit_on_or_after_the_as_of_date_is_not_written(referred) -> None:  # type: ignore[no-untyped-def]
+    r, x = referred[0]
+    full = _of(_letters(r), x, r)
+    assert len(full) >= 2
+    as_of = full[0].written.date() + timedelta(days=1)
+    cut = _of(_letters(r, as_of), x, r)
+    assert [d.id for d in cut] == [full[0].id]
+    assert cut[0].facts["next_visit"] == full[0].facts["next_visit"]
