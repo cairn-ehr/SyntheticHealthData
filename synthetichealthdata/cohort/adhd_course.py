@@ -85,7 +85,8 @@ class AdhdCourse:
     """Every visit from the assessment up to and including the first on or after the as-of date
     (whose letter is not written, but whose day the letter before names)."""
     handover: date | None
-    """The filing day from which the GP writes the scripts; None where the GP never does."""
+    """The filing day from which the GP writes the scripts; None where the GP does not write the
+    scripts by the last visit returned."""
 
 
 def clinic_day_before(day: date) -> date:
@@ -135,7 +136,8 @@ def adhd_course(
     medicine = plan.medicine
     med = conditions["medicines"][medicine] if medicine else {}
     by_weight = "mg_per_kg" in med  # atomoxetine: dosed by weight, with no settled shares
-    shares = cfg["settled"].get(medicine, []) if medicine and not by_weight else []
+    # A stimulant without its shares is a KeyError here, not a silent settle on the first step.
+    shares = cfg["settled"][medicine] if medicine and not by_weight else []
     # The step the dose settles on; atomoxetine's is set by weight at its first titration visit.
     settled: int | None = rng.choices(range(len(shares)), weights=shares)[0] if shares else None
     dose_stated = rng.random() >= cfg["undosed"]

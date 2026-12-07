@@ -118,8 +118,8 @@ untreated_review_months = 12
 # The chance a year that a review raises a stimulant one step as the child grows (scaled by the
 # months since the last visit): a judgement. Atomoxetine is re-dosed by weight instead.
 growth_step = 0.3
-# The share of letters starting a medicine that name it without a dose, filed at the first step:
-# a judgement ("uncommon, but does happen", the maintainer, 2026-12-07).
+# The share of letters starting a medicine that name it without a dose, filed at the lowest
+# recommended start (step 0, or atomoxetine's 0.5 mg/kg capsule): a judgement ("uncommon, but does happen", the maintainer, 2026-12-07).
 undosed = 0.05
 
 # Shares of the step a child's dose settles on, by medicine, one for each step of its ladder in
@@ -133,3 +133,31 @@ undosed = 0.05
 methylphenidate = [0.118, 0.227, 0.368, 0.287]
 lisdexamfetamine = [0.129, 0.216, 0.235, 0.201, 0.109, 0.110]
 dexamfetamine = [0.05, 0.20, 0.20, 0.25, 0.10, 0.10, 0.05, 0.05]
+
+# How the paediatrician's letter tells how the child is doing, by kind of visit: a few variants
+# each, chosen by the visit's day so that no draw is taken. The wording is a judgement. {called}
+# is the name the letter calls the child, {drug} the medicine taken. `untreated` is a review of a
+# child not given a medicine; `assessment` the visit that diagnoses, treated or not.
+[paediatrician.wording]
+assessment = [
+  "I assessed {called} today after a referral for inattention, restlessness and impulsivity at home and at school. The history and the school reports meet the criteria for attention deficit hyperactivity disorder.",
+  "I saw {called} today about long-standing difficulties with attention and behaviour in class. The history and the teachers' rating scales are consistent with attention deficit hyperactivity disorder.",
+  "Thank you for asking me to see {called}, whom I assessed today for poor concentration and restlessness. The history, the school reports and the questionnaires support a diagnosis of attention deficit hyperactivity disorder.",
+]
+titration = [
+  "I reviewed {called} today, a few weeks into treatment with {drug} for attention deficit hyperactivity disorder. The teachers report better attention in class; appetite is a little reduced at lunch and sleep is unchanged.",
+  "{called} came for review today on {drug}. The family notice better focus with homework, and school some settling in class. Mild loss of appetite at lunch, no other side effects.",
+]
+review = [
+  "I reviewed {called} today on {drug}. Things are going well at school and at home, with good focus in class. Appetite and sleep are satisfactory.",
+  "{called} was seen today for a routine review on {drug}. School reports remain positive and there are no side effects of concern.",
+  "I saw {called} today for review of attention deficit hyperactivity disorder, treated with {drug}. Progress at school is steady and the family are happy with the treatment.",
+]
+stop = [
+  "I reviewed {called} today. {called} and the family feel that {drug} is no longer needed, and we have agreed to stop it.",
+  "{called} was seen today. {called} has been coping well at school on days without {drug}, so we have agreed to stop it.",
+]
+untreated = [
+  "I reviewed {called} today. Without medicine, {called} is managing with support at school and strategies at home, and the family do not wish to start one.",
+  "{called} was seen today for review of attention deficit hyperactivity disorder. Attention remains a challenge at times, but the supports at school are helping and the family prefer to continue without medicine.",
+]

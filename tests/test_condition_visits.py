@@ -16,6 +16,7 @@ import pytest
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import children as child
 from synthetichealthdata.cohort import condition_visits as visits
+from synthetichealthdata.cohort.adhd_letters import STOPPED_ON_ADVICE
 from synthetichealthdata.cohort.child_conditions import (
     Course,
     Treatment,
@@ -25,7 +26,6 @@ from synthetichealthdata.cohort.child_conditions import (
 from synthetichealthdata.cohort.condition_visits import (
     CHANGED,
     LARGER_DEVICE,
-    NO_LONGER_TAKEN,
     condition_visits,
 )
 from synthetichealthdata.cohort.export import write_cohort
@@ -44,7 +44,8 @@ def children() -> list[PatientRecord]:
 
 
 def _notes(r: PatientRecord) -> list:  # type: ignore[type-arg]
-    return [d for d in r.documents if "-CON-" in d.id]
+    """The notes of the GP's condition visits (not the notes filing a letter)."""
+    return [d for d in r.documents if "-CON-" in d.id and d.facts["visit"] != "correspondence"]
 
 
 def _years(r: PatientRecord, day: date) -> int:
@@ -110,7 +111,8 @@ def test_every_medicine_a_note_names_is_in_the_record_that_day(children) -> None
             stopped = {m.line for m in r.medications if m.stopped == day}
             for line in d.facts["plan_medicines"]:
                 verb, what = line.split(" ", 1)
-                what = what.rstrip(".")
+                # An ADHD start goes on to name the paediatrician's letter.
+                what = what.rstrip(".").split(", as advised")[0].split(": Dr ")[0]
                 assert what in (stopped if verb == "Stop" else taking), (d.id, line)
                 assert line in d.text
                 checked += 1
@@ -210,6 +212,7 @@ def _visits(r: PatientRecord, courses: list[Course], start: date, as_of: date,
         random.Random(seed), bare, courses, growth, ZoneInfo("Australia/Brisbane"), set(busy),
         start, as_of, CFG, childdata.acute(), paediatric["growth"],
         parameters()["encounters"]["usual_gp"], (r.gp,), parameters()["coding"], not_asked,
+        random.Random(seed),
     )  # fmt: skip
     return record
 
@@ -292,7 +295,8 @@ def test_one_antidepressant_serves_anxiety_and_depression(children, monkeypatch)
 
 
 def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
-    """The medicine stops on the day the treatment drew, and the GP's reviews end before it."""
+    """The medicine stops on the day the treatment drew, on the paediatrician's advice, and the
+    GP's reviews end before it."""
     r = next(c for c in children if 9 <= c.person.age_on(date(2025, 1, 1)) < 10)
     onset = _at(r, 6.5)
     stops = onset + timedelta(days=700)
@@ -302,12 +306,10 @@ def test_an_adhd_medicine_stops_on_its_day_and_its_reviews_with_it(children, mon
     record = _visits(
         r, [Course("adhd", onset, None)], onset - timedelta(days=30), onset + timedelta(days=1500)
     )
-    (m,) = [m for m in record.medications if m.drug == "methylphenidate"]
-    assert (m.started, m.stopped, m.reason_stopped) == (
-        record.conditions[0].onset,
-        stops,
-        NO_LONGER_TAKEN,
-    )
+    meds = sorted((m for m in record.medications if m.drug == "methylphenidate"),
+                  key=lambda m: m.started)  # fmt: skip
+    assert meds[0].started == record.conditions[0].onset
+    assert (meds[-1].stopped, meds[-1].reason_stopped) == (stops, STOPPED_ON_ADVICE)
     reviews = [d.written.date() for d in record.documents if d.facts.get("visit") == "review"]
     assert reviews and all(d < stops for d in reviews)
 

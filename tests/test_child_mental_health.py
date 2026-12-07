@@ -8,10 +8,12 @@ import math
 import random
 from collections import Counter
 from datetime import date, timedelta
+from itertools import pairwise
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.adhd_letters import CHANGED_ON_ADVICE, STOPPED_ON_ADVICE
 from synthetichealthdata.cohort.child_conditions import (
     Course,
     by_age,
@@ -21,7 +23,6 @@ from synthetichealthdata.cohort.child_conditions import (
     sex_factor,
     treated_at,
 )
-from synthetichealthdata.cohort.condition_visits import NO_LONGER_TAKEN
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
@@ -151,17 +152,25 @@ def test_adhd_is_diagnosed_and_treated_at_the_curves_rates(children) -> None:  #
         assert (len(treated) > n * share - margin) if below else (len(treated) < n * share + margin)
 
 
-def test_an_adhd_medicine_starts_at_diagnosis_and_stops_without_a_visit(children) -> None:  # type: ignore[no-untyped-def]
+def test_an_adhd_medicine_starts_at_diagnosis_and_stops_on_its_day(children) -> None:  # type: ignore[no-untyped-def]
+    """The first entry starts on the diagnosis day; each later one starts the day the one before
+    it was changed on the paediatrician's advice, and the last stops on the treatment's stop
+    day (test_condition_visits.py pins the day) on the paediatrician's advice."""
     stopped = 0
     for r in children:
         adhd = next((c for c in r.conditions if c.concept == "adhd"), None)
-        meds = [m for m in r.medications if m.drug_class in ADHD]
-        assert len(meds) <= 1 and (adhd is not None or not meds), r.person.id
-        for m in meds:
-            assert adhd is not None and m.started == adhd.onset
-            if m.stopped is not None:
-                stopped += 1
-                assert m.reason_stopped == NO_LONGER_TAKEN and m.stopped > m.started
+        meds = sorted((m for m in r.medications if m.drug_class in ADHD), key=lambda m: m.started)
+        assert adhd is not None or not meds, r.person.id
+        if not meds:
+            continue
+        assert adhd is not None and meds[0].started == adhd.onset
+        assert len({m.drug for m in meds}) == 1, r.person.id
+        for a, b in pairwise(meds):
+            assert (a.stopped, a.reason_stopped) == (b.started, CHANGED_ON_ADVICE), r.person.id
+        last = meds[-1]
+        if last.stopped is not None:
+            stopped += 1
+            assert last.reason_stopped == STOPPED_ON_ADVICE and last.stopped > last.started
     assert stopped > 5
 
 

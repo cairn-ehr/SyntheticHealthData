@@ -1,0 +1,232 @@
+"""The paediatrician's ADHD letters in a child's record (cohort/adhd_letters.py and the ADHD
+branch of condition_visits.py): the medicine list follows the letters, the GP files each change
+with a note, and the letters join the record."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from datetime import date, timedelta
+from typing import Any
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import condition_visits as visits
+from synthetichealthdata.cohort.adhd_course import AdhdCourse, adhd_course, atomoxetine_step
+from synthetichealthdata.cohort.adhd_letters import CHANGED_ON_ADVICE, STOPPED_ON_ADVICE
+from synthetichealthdata.cohort.child_conditions import Course, Treatment
+from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.rendering import _day
+from synthetichealthdata.cohort.simulate import draw_cohort
+from tests.test_child_mental_health import ADHD, SPEC
+from tests.test_condition_visits import _at, _visits
+
+CFG = childdata.conditions()
+START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+# The most days from a visit to its filing: `filed_days`, then a weekend and two holidays.
+LATEST_FILING = childdata.letters()["paediatrician"]["filed_days"][1] + 4
+
+
+@pytest.fixture(scope="module")
+def children() -> list[PatientRecord]:
+    """test_child_mental_health.py's cohort: enough children with ADHD."""
+    return draw_cohort(SPEC)
+
+
+def _letters(r: PatientRecord) -> list[Document]:
+    return [d for d in r.documents if "-PAED-" in d.id]
+
+
+def _filing(r: PatientRecord) -> list[Document]:
+    return [d for d in r.documents if d.facts.get("visit") == "correspondence"]
+
+
+def _gp_reviews(r: PatientRecord) -> list[Document]:
+    return [d for d in r.documents if "-CON-" in d.id and d.facts["visit"] == "review"]
+
+
+def _adhd(r: PatientRecord) -> list[Any]:
+    return sorted((m for m in r.medications if m.drug_class in ADHD), key=lambda m: m.started)
+
+
+def test_every_change_filed_in_the_history_is_one_entry_stopped_and_one_started(children) -> None:  # type: ignore[no-untyped-def]
+    notes = 0
+    for r in children:
+        for d in _filing(r):
+            day = d.written.date()
+            stopped = [m for m in _adhd(r) if m.stopped == day]
+            started = [m for m in _adhd(r) if m.started == day]
+            why = STOPPED_ON_ADVICE if d.facts["change"] == "stop" else CHANGED_ON_ADVICE
+            assert [m.reason_stopped for m in stopped] == [why], d.id
+            assert len(started) == (0 if d.facts["change"] == "stop" else 1), d.id
+            notes += 1
+    assert notes > 10
+
+
+def test_every_change_has_a_filing_note_naming_its_letter(children) -> None:  # type: ignore[no-untyped-def]
+    named = 0
+    for r in children:
+        notes = {d.facts["letter"]: d for d in _filing(r)}
+        for letter in _letters(r):
+            note = notes.get(letter.id)
+            change = letter.facts["change"]
+            if change in (None, "start"):  # no change, or the diagnosis note's start
+                assert note is None, letter.id
+            elif letter.written.date() < SPEC.as_of - timedelta(days=LATEST_FILING):
+                assert note is not None, letter.id
+            if note is not None:
+                assert note.facts["change"] == change and note.facts["condition"] == "adhd"
+                assert note.written.date() >= letter.written.date()
+                author = letter.author
+                assert f"letter from Dr {author.given} {author.family}, paediatrician" in note.text
+                assert _day(letter.written) in note.text
+                named += 1
+    assert named > 10
+
+
+def _with_course(monkeypatch, change) -> None:  # type: ignore[no-untyped-def]
+    """Make condition_visits draw a treated child's real course, changed by `change`."""
+
+    def course(*args, **kwargs) -> AdhdCourse:  # type: ignore[no-untyped-def]
+        return change(adhd_course(*args, **kwargs))
+
+    monkeypatch.setattr(visits, "adhd_course", course)
+
+
+def _child(records: list[PatientRecord]) -> PatientRecord:
+    return next(c for c in records if 9 <= c.person.age_on(date(2025, 1, 1)) < 10)
+
+
+@pytest.mark.parametrize("medicine", ["methylphenidate", "dexamfetamine", "atomoxetine"])
+def test_an_undosed_start_is_filed_at_the_first_step(children, monkeypatch, medicine) -> None:  # type: ignore[no-untyped-def]
+    """A letter naming no dose is filed at the lowest recommended starting dose, which the
+    diagnosis note says."""
+    r = _child(children)
+    onset = _at(r, 7.5)
+    monkeypatch.setattr(visits, "draw_treatment", lambda *a: Treatment(medicine, None, True))
+
+    def undosed(course: AdhdCourse) -> AdhdCourse:
+        first = replace(course.visits[0], dose_stated=False)
+        return replace(course, visits=(first, *course.visits[1:]))
+
+    _with_course(monkeypatch, undosed)
+    record = _visits(r, [Course("adhd", onset, None)], onset - timedelta(days=60), _at(r, 9.5))
+    first = _adhd(record)[0]
+    steps = CFG["medicines"][medicine]["steps"]
+    (letter,) = [d for d in _letters(record) if d.facts["visit"] == "assessment"]
+    assert letter.facts["dose"] is None and letter.facts["change"] == "start"
+    step = 0  # the lowest recommended start: the first step, or atomoxetine's 0.5 mg/kg
+    if medicine == "atomoxetine":
+        step = atomoxetine_step(letter.facts["weight_kg"], 0, CFG["medicines"][medicine])
+    want = steps[step]
+    assert (first.strength, first.directions) == (want["strength"], want["directions"])
+    (note,) = [d for d in record.documents if d.facts.get("visit") == "diagnosis"]
+    (line,) = note.facts["plan_medicines"]
+    assert line.startswith(f"Start {first.line}") and "no dose" in line and line in note.text
+    assert _day(letter.written) in line
+
+
+def test_a_dosed_start_names_the_letter_in_the_diagnosis_note(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    r = _child(children)
+    onset = _at(r, 7.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+    record = _visits(r, [Course("adhd", onset, None)], onset - timedelta(days=60), _at(r, 9.5))
+    first = _adhd(record)[0]
+    (letter,) = [d for d in _letters(record) if d.facts["visit"] == "assessment"]
+    doctor = letter.author
+    (note,) = [d for d in record.documents if d.facts.get("visit") == "diagnosis"]
+    assert note.facts["plan_medicines"] == [
+        f"Start {first.line}, as advised in Dr {doctor.given} {doctor.family}'s letter of "
+        f"{_day(letter.written)}."
+    ]
+    assert letter.facts["dose"] == first.line and first.started == onset
+    # The assessment's start is the diagnosis note's line: no filing note for it.
+    assert all(d.facts["change"] != "start" for d in _filing(record))
+
+
+def test_a_diagnosis_before_the_history_puts_no_letter_before_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Review Focus 2: the changes before the history are silent, and the entry in place at its
+    start carries that day's dose."""
+    for r in children:
+        for d in [*_letters(r), *_filing(r)]:
+            assert START <= d.written.date() < SPEC.as_of, d.id
+    r = _child(children)
+    onset, start = _at(r, 6.5), _at(r, 8.0)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("lisdexamfetamine", None, True)
+    )
+    record = _visits(r, [Course("adhd", onset, None)], start, _at(r, 9.5))
+    entries = _adhd(record)
+    assert entries[0].started == onset and len(entries) > 1  # titrated before the start
+    assert all(d.written.date() >= start for d in record.documents)
+    (at_start,) = [m for m in entries if m.active_on(start)]
+    before = [d for d in _letters(record) if d.written.date() < start]
+    assert before == []
+    # The first letter after the start names the dose in place then, or raises it.
+    letter = _letters(record)[0]
+    if letter.facts["change"] is None:
+        assert letter.facts["dose"] == at_start.line
+
+
+def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped-def]
+    checked = 0
+    for r in children:
+        for d in _letters(r):
+            f = d.facts
+            assert d.kind == "specialist_letter" and d.specialty == "Paediatrics"
+            assert d.recipient == r.gp and d.title == "Paediatrician's letter"
+            assert f"Weight {f['weight_kg']:g} kg, height {f['height_cm']:g} cm." in d.text
+            if f["medicine"]:
+                assert CFG["medicines"][f["medicine"]]["drug"] in d.text
+            if f["dose"]:
+                assert f["dose"] in d.text
+            if f["next_visit"]:
+                assert _day(date.fromisoformat(f["next_visit"])) in d.text
+            treated = f["medicine"] is not None
+            assert ("Blood pressure and pulse normal for age." in d.text) == treated
+            if f["scripts_by"] == "paediatrician":
+                assert "I will continue the scripts" in d.text
+            elif f["scripts_by"] == "gp":
+                assert f"Dr {r.gp.family}" in d.text and "continue the scripts" in d.text
+            checked += 1
+    assert checked > 30
+
+
+def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Review Focus 3: a letter filed on the day of a GP's script review changes the list
+    before the review, which continues the new dose."""
+    r = _child(children)
+    onset = _at(r, 7.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+    args = (r, [Course("adhd", onset, None)], onset - timedelta(days=60), _at(r, 10.5))
+
+    def handed_over(on: list[date]):  # type: ignore[no-untyped-def]
+        """The GP writes the scripts from the diagnosis; a letter raises the dose on each of
+        `on`."""
+
+        def change(course: AdhdCourse) -> AdhdCourse:
+            a = course.visits[0]
+            rows = [a, *(replace(a, n=i + 2, day=d, filed=d, kind="review", step=i + 1,
+                                 change="increase", scripts_by="gp", next_day=None)
+                         for i, d in enumerate(on))]  # fmt: skip
+            return AdhdCourse(course.paediatrician, tuple(rows), a.filed)
+
+        return change
+
+    _with_course(monkeypatch, handed_over([]))
+    record = _visits(*args)
+    reviews = [d.written.date() for d in _gp_reviews(record)]
+    assert len(reviews) > 1
+    day = reviews[1]
+    _with_course(monkeypatch, handed_over([day]))
+    record = _visits(*args)
+    (review,) = [d for d in _gp_reviews(record) if d.written.date() == day]
+    (now,) = [m for m in _adhd(record) if m.started == day]
+    assert now.strength == CFG["medicines"]["methylphenidate"]["steps"][1]["strength"]
+    assert review.facts["plan_medicines"] == [f"Continue {now.line}."]
+    (note,) = [d for d in _filing(record) if d.written.date() == day]
+    assert now.line in note.text
