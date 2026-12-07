@@ -91,12 +91,15 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   maintainer, 2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment
   line on a report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c;
   a history in the carer's words only for a urinary infection; no type 2 diabetes in children.
-- **Paediatricians' letters, emergency department discharge summaries and the diabetes clinic's
-  letters** (part 4), and the referrals that bring them. The fracture clinic writes (4a), but no
-  GP's note reads its letters, every referred child attends, and no fracture loses its position.
+- **Emergency department discharge summaries and the diabetes clinic's letters** (part 4), and
+  the referrals that bring them. The fracture clinic writes (4a), but no GP's note reads its
+  letters, every referred child attends, and no fracture loses its position. The paediatrician
+  writes about ADHD (4b), and the GP's list follows; no adult's letter yet changes the treatment
+  beyond `advice.py`.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
-- **As built for ADHD and mood**: no second ADHD medicine or dose titration, no paediatrician's or
-  psychologist's letter, no anxiety or depression before 15, no remission.
+- **As built for ADHD and mood**: no second ADHD medicine, no switch of medicine, no dose
+  lowered, blood pressure and pulse in words only, no psychologist's letter, no anxiety or
+  depression before 15, no remission.
 - **As built for the other conditions**: no medicine for allergic rhinitis, no sesame or other food
   allergy, no penicillin allergy label, no allergist's challenge or ED visit for anaphylaxis.
 - **As built for acute illness**: no otitis externa, no delayed script, no Aboriginal and Torres

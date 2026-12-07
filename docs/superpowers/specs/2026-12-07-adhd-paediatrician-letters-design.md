@@ -285,3 +285,72 @@ notes are. It is marked a judgement. Weight and height are measured from the chi
 The settled-dose shares, `titration_days`, `growth_step`, `undosed`, `filed_days`, yearly reviews
 for an untreated child, the hand-over at the settled dose, and the wording. All are judgements, to
 be shown as drawn examples in `out/review/`.
+
+## As built
+
+Built on branch `adhd-letters` (pull request 79), in five tasks. The calls made while building, each
+ruled by the controller and recorded in the plan's ledger:
+
+- **The ladders** (`steps` in `child_conditions.toml`, indexed from 0, so "step 1" above is step 0).
+  Dexamfetamine: 2.5 mg steps from 2.5 mg at every age (the product information's ADHD dosing; it
+  gives no 5 mg start from 6), capped at 20 mg a day, a judgement below its 40 mg maximum. This
+  answers the old "10 mg a day at any age" question. Lisdexamfetamine starts at 20 mg ("patients
+  may begin treatment with 20 mg", the lowest start the product information allows, so the
+  maintainer's "lowest recommended starting dose"), then 10 mg steps to 70 mg (AADPA factsheet,
+  "10-20 mg weekly"). Atomoxetine: 0.5 then 1.2 mg/kg to the nearest capsule, at most 1.4 mg/kg or
+  100 mg; over 70 kg, 40 then 80 mg (product information).
+- **The settled shares** (`[paediatrician.settled]`): PBS Date of Supply by strength, July 2025 to
+  June 2026, all ages, for methylphenidate (0.118, 0.227, 0.368, 0.287) and lisdexamfetamine
+  (0.129, 0.216, 0.235, 0.201, 0.109, 0.110). There is no split by age, and methylphenidate's is
+  skewed by the 2025-26 shortage (both cited in the toml). Dexamfetamine's is a judgement (0.05,
+  0.20, 0.20, 0.25, 0.10, 0.10, 0.05, 0.05). Atomoxetine has none: it is dosed by weight.
+- **The schedule's judgements** (`[paediatrician]`): `filed_days` 3 to 10; `titration_days` 14 to 28
+  (AADPA "weekly, biweekly or monthly"); `review_months` 6 while the paediatrician writes the
+  scripts (RCH) and 12 once the GP does (AADPA "at least once a year"); `untreated_review_months`
+  12; `growth_step` 0.3 a year; `undosed` 0.05.
+- **Who files.** `PaedVisit.filer` indexes (the child's GP, *the practice's other GPs), as
+  `condition_visits` builds its authors.
+- **The GP's ADHD reviews** are drawn exactly as on `main` (the same draws, the same `days.take`),
+  then kept only when the course has a hand-over and the review comes after it. So each child keeps
+  its `Treatment`. The cost: a dropped review writes no note, so within an ADHD child's own
+  condition-visit stream the draws its note would have taken go to later visits. Other conditions'
+  note wording and later medicine draws for that child may differ from `main`. Conditions,
+  `Treatment`, the diagnosis and the stop day hold.
+- **A stop keeps the letters in order.** The stop's letter is filed on `Treatment.stops`. Every
+  visit but the assessment whose day is on or after the stop visit's day, or whose filing day is on
+  or after the stop's, is dropped. A stop visit that would not come after the visit before it is
+  moved to the next clinic day after it, and filed on the later of `Treatment.stops` and that day.
+  Visit days and filing days both strictly increase, and every filing is on or after its visit.
+- **An undosed start** is filed at the lowest recommended starting dose: step 0, or for atomoxetine
+  the 0.5 mg/kg capsule, as a dosed start would be. The letter's facts have `dose` None and keep
+  `step`, the step the GP files. The diagnosis note's start line says no dose was stated. There is
+  no separate filing note for a start.
+- **When a letter is in the record.** A letter is in the record when it is filed on or after the
+  history's start and its visit is before `--as-of`. So a letter received in the history is there
+  even if it was written just before it. A letter written before `--as-of` and filed after it is
+  there with its change not yet made, like mail awaiting action.
+- **No import inside a function.** The medicine entry's writer `_medicine` moved to
+  `condition_notes.py`, which both `condition_visits.py` and `adhd_letters.py` import.
+- **Dead code removed.** The general stop event and `NO_LONGER_TAKEN` (no treatment but ADHD drew a
+  stop day) were removed. An ADHD medicine stops with `stopped on the paediatrician's advice`.
+- **The text.** Dates are in the house style (dd/mm/yyyy), not the sketch's "3 March 2025". The
+  dose line is the record entry's line ("methylphenidate 27 mg 1 tablet in the morning"). The
+  wording variant is chosen by the visit's day, which takes no draw. The filing note reads
+  "Increased from <old line> to <new line>, as advised." or "Stopped <line>, as advised.".
+- **Wording fixes (task 5).** "and the school reports some settling in class". The stop and
+  untreated variants name the child once, and a test holds every variant to that.
+- **The feed and the database.** The letters reach `letters.hl7` and `cohort.sqlite` (kind
+  `specialist_letter`, specialty Paediatrics), and the filing notes reach `cohort.sqlite` and
+  `documents/`, through the paths that 4a uses. Nothing that reads document kinds or titles
+  (`narrate.py`, the export, the database's views) needed a change.
+- **Same seed** (checked by hand, task 5). An adults-only cohort (300 patients, seed 3,
+  `--child-share 0`) is byte-identical to `main`, file by file. With children (300, seed 3), the
+  JSON Lines records of the 60 children without ADHD equal `main`'s. In `cohort.sqlite` every table
+  matches once their rows are left out and clinician ids are read as provider numbers; the
+  paediatricians add clinicians and an organisation, and the clinician numbering moves.
+
+Deferred, not built: `condition_visits.py` recomputes the diagnosis lines for the start line, and
+an `or ""` there hides a case that cannot happen; a letter and its filing note share the hour and
+minute.
+The non-goals above stay non-goals. Every judgement waits on the maintainer, on the examples in
+`out/review/adhd_letters_examples.md`.

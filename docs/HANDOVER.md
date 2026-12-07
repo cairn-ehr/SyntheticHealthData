@@ -28,44 +28,53 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   their age: twelve presentations, a GP's note with a plan, a short course dosed by weight, a safety net, a
   review attended or left open, a temperature (`data/acute.toml`; `cohort/acute.py` draws,
   `cohort/acute_visits.py` writes); no two GP visits on one day (#55). Since 2b's first half a child may have
-  asthma, eczema, food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis, each with an onset
-  and a remission drawn from curves derived to meet the cited prevalence; the medicines by age (Asthma
-  Handbook), adrenaline devices by weight, the food allergy list, the GP's diagnosis, review and resolution
-  visits with notes, and asthma flares among the acute illnesses (`data/child_conditions.toml`;
-  `cohort/child_conditions.py` draws, `cohort/condition_visits.py` writes). A condition has a `resolved` date
-  (database format 9), and every reader of the condition list a child's record reaches follows it (#58);
-  `has()` and the adult pipeline's own readers (`admissions.py`, `history.py`, `kidney_failure.py`, the films'
-  onsets in `reports.py`) do not, as no adult condition resolves. Since 2b's second half (in part, pull
-  request 61) a child may have ADHD (from 4) and a teenager anxiety or depression (from 15), with the medicine
-  of `[treatment]` (`draw_treatment`): stimulants started by a paediatrician, continued by the GP for half
-  (Qld 0.8) with 6-monthly reviews, the onset and stopping calibrated to dispensing by age (#63, pull request
-  65); one SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part a
-  child may have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump
-  (aspart) or on glargine with aspart, a medicine's `with` naming what is taken beside it, reviewed by the GP
-  0.5 times a year; a fifth of asthma is severe (`Course.severe`, drawn with the course) and takes the
-  regimens marked `severe`; and a child with severe asthma or type 1 diabetes is offered influenza every
-  season at any age (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the
-  immunisations). The true prevalence, the insulin regimens and severe asthma's medicines are the maintainer's
-  choices of 2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its design is
+  asthma, eczema, food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis, each with an onset and
+  a remission drawn from curves derived to meet the cited prevalence; the medicines by age (Asthma Handbook),
+  adrenaline devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
+  notes, and asthma flares among the acute illnesses (`data/child_conditions.toml`; `cohort/child_conditions.py`
+  draws, `cohort/condition_visits.py` writes). A condition has a `resolved` date (database format 9), and every
+  reader of the condition list a child's record reaches follows it (#58); `has()` and the adult pipeline's own
+  readers (`admissions.py`, `history.py`, `kidney_failure.py`, the films' onsets in `reports.py`) do not, as no
+  adult condition resolves. Since 2b's second half (in part, pull request 61) a child may have ADHD (from 4) and
+  a teenager anxiety or depression (from 15), with the medicine of `[treatment]` (`draw_treatment`): stimulants
+  started by a paediatrician, continued by the GP for half (Qld 0.8) with 6-monthly reviews from the
+  paediatrician's hand-over, the onset and stopping calibrated to dispensing by age (#63, pull request 65); one
+  SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part a child may
+  have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump (aspart) or on
+  glargine with aspart, a medicine's `with` naming what is taken beside it, reviewed by the GP 0.5 times a year;
+  a fifth of asthma is severe (`Course.severe`, drawn with the course) and takes the regimens marked `severe`;
+  and a child with severe asthma or type 1 diabetes is offered influenza every season at any age
+  (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the immunisations). The
+  true prevalence, the insulin regimens and severe asthma's medicines are the maintainer's choices of
+  2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its design is
   `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`) a child's visits send tests (`[tests]` in
   `data/acute.toml`; `cohort/acute_tests.py` draws them, `cohort/child_reports.py` and `reports.py` write the
-  reports): a urine culture for a urinary infection, an X-ray for an injured ankle or wrist, a chest X-ray for
-  1 pneumonia in 50 and a full blood count with CRP for a few, with urinary infection, pneumonia and limb
-  injuries among sixteen presentations. The reports are in the feed, with the reference interval and alert
-  limits of the age at the collection (`analytes.py`, from the sources the maintainer chose on 2026-12-06; a
-  child's values are drawn in `child_results.py`), and an adult's result collected before 19 carries the
-  interval of that age too. The review states the result, and a result needing action is answered at the
-  review or at a visit of its own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the
-  maintainer's ruling of 2026-12-06: every such result answered, some missed; the share is a judgement). A
-  laboratory reports 0.2 of the HbA1c of a child with type 1 diabetes to the GP
-  (`cohort/child_monitoring.py`). Since pull request 4a (pull request 77; its design is
-  `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`) the fracture clinic writes to the GP
-  who referred a fracture, after each visit on RCH's schedule, until it has healed (`cohort/child_letters.py`,
-  `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit, discharge after healing);
-  a letter's REF^I12 names its recipient, who may be another GP of the practice. No other letter about a child
-  yet. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml` and
-  `data/child_letters.toml`; research in `research_notes/Children, November 2026/`; the reference is
-  [cohort.md](cohort.md), "Children".
+  reports): a urine culture for a urinary infection, an X-ray for an injured ankle or wrist, a chest X-ray for 1
+  pneumonia in 50 and a full blood count with CRP for a few, with urinary infection, pneumonia and limb injuries
+  among sixteen presentations. The reports are in the feed, with the reference interval and alert limits of the
+  age at the collection (`analytes.py`, from the sources the maintainer chose on 2026-12-06; a child's values
+  are drawn in `child_results.py`), and an adult's result collected before 19 carries the interval of that age
+  too. The review states the result, and a result needing action is answered at the review or at a visit of its
+  own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the maintainer's ruling of 2026-12-06:
+  every such result answered, some missed; the share is a judgement). A laboratory reports 0.2 of the HbA1c of a
+  child with type 1 diabetes to the GP (`cohort/child_monitoring.py`). Since pull request 4a (pull request 77;
+  its design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`) the fracture clinic
+  writes to the GP who referred a fracture, after each visit on RCH's schedule, until it has healed
+  (`cohort/child_letters.py`, `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit,
+  discharge after healing); a letter's REF^I12 names its recipient, who may be another GP of the practice. Since
+  pull request 4b (pull request 79; its design is
+  `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md`) a child with ADHD is seen by one
+  paediatrician whose letters (`-PAED-n`) change the medicine, by the maintainer's principle of 2026-12-07 (a
+  specialist's letter changes the treatment and the GP's note records it; a medicine named without a dose starts
+  at the lowest recommended starting dose): `cohort/adhd_course.py` draws the visits (titration to a settled
+  dose, reviews, the hand-over of the scripts, the stop) from a stream of its own, `cohort/adhd_letters.py`
+  writes the letters and the GP's filing notes, and `condition_visits.py` changes the medicine list on each
+  filing day. The dose ladders are the `steps` of the ADHD medicines in `data/child_conditions.toml`; the
+  schedule, shares and wording are `[paediatrician]` of `data/child_letters.toml`, all judgements or readings
+  owed to the maintainer on the examples. Diagnosis, treatment, medicine and stop days are as before. No letter
+  yet from the emergency department or the diabetes clinic. Parameters in `data/children.toml`,
+  `data/acute.toml`, `data/child_conditions.toml` and `data/child_letters.toml`; research in
+  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -111,7 +120,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 677 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 727 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -124,18 +133,24 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 2 and 3 wait on the maintainer; the earlier ones
+Nothing below is blocked on code. The judgements of items 2, 3 and 4 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull request 4, the other letters** (ROADMAP, "Children"), one pull request each, in any order
-   (the maintainer, 2026-12-07: every stream matters to some use; "pick one and get started"): emergency
-   department discharge summaries and the referrals that bring them (a febrile infant under 3 months,
-   bronchiolitis, croup, an infant whose pneumonia is not settling); paediatricians' letters (ADHD); the
-   diabetes clinic's letters, which carry most of a child's HbA1c results. Each needs a short design first.
-   Reuse `child_letters.py` and `data/child_letters.toml` (4a); `condition_visits.py` is 475 lines and
-   `reports.py` 468. Then the remaining gaps of #27 and #20 in ROADMAP order. 4a's examples were confirmed
-   by the maintainer on 2026-12-07 ("Very good - matches my own experience").
-2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
+1. **Children's pull request 4c** (ROADMAP, "Children"), one of the two letters left, in any order (the
+   maintainer, 2026-12-07: every stream matters to some use; "pick one and get started"): emergency department
+   discharge summaries and the referrals that bring them (a febrile infant under 3 months, bronchiolitis, croup,
+   an infant whose pneumonia is not settling), or the diabetes clinic's letters, which carry most of a child's
+   HbA1c results. A short design first. Reuse `child_letters.py` and `data/child_letters.toml` (4a), and for a
+   letter that changes the treatment the pattern of 4b (`adhd_course.py`, `adhd_letters.py`);
+   `condition_visits.py` is 398 lines (cap 475) and `reports.py` 468. Then the remaining gaps of #27 and #20
+   in ROADMAP order. 4a's examples were confirmed by the maintainer on 2026-12-07 ("Very good - matches my own
+   experience").
+2. **The maintainer to judge 4b's examples** (`out/review/adhd_letters_examples.md`, drawn again by
+   `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
+   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, dexamfetamine's 20 mg cap,
+   lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure and pulse in words, and
+   the wording. A changed value is a toml edit.
+3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
    there. The dose questions of #54 are theirs too (its third, a review not settling, was answered on 2026-12-06
@@ -144,7 +159,7 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
    `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
-3. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
+4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
    read from WHO's API. Whether a food anaphylaxis always brings an adrenaline device, and three undocumented
@@ -157,7 +172,7 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
    review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
    diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
-4. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
+5. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
    one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
@@ -173,6 +188,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   `child_conditions.toml` is fitted to cited figures (non-negative least squares on the onset increments); a
   test holds it to them.
 - **Not in CI:** ReportTriage's check and the `network` tests.
+- **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
+  after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later
+  medicine draws for that child can differ from `main`; conditions, `Treatment`, the diagnosis and stop days
+  hold, and every other child and an adults-only cohort are unchanged.
 - **Tests that count rare things break when the cohort changes.** A new name list broke eight tests. Give a
   tolerance from the sample's size (as `test_buried_actions_are_only_in_the_clinical_course` does), not a
   round number that the seed of the day happens to meet, and count enough for it to mean something. For a
