@@ -108,10 +108,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack, an
       adolescent's cefalexin; and, for a review not settling after 2 days, which second medicine each illness is
       changed to: the maintainer's rule of 2026-12-06 is built as wording only).
-- [ ] The fracture clinic's letters (4a): the ankle discharged at 4 weeks, healed, and its return to sport
-      over 2 weeks (a judgement on Lurie's "4-6 weeks"); the letters' wording. Examples in
-      `out/review/fracture_clinic_letters_examples.md` (not committed). Decided 2026-12-07: a letter after
-      each visit, discharge after healing; the streams of letters may come in any order.
+- [x] **(decided 2026-12-07)** The fracture clinic's letters (4a): a letter after each visit, discharge after
+      healing; the streams of letters may come in any order. On the examples, the same day: "Very good -
+      matches my own experience" (the ankle discharged at 4 weeks, its return to sport over 2 weeks, the
+      wording).
 - [x] **(decided 2026-12-06)** A child's tests, the maintainer's seven answers, built: a blood result at an
       alert limit is stated and not acted on, and a consolidation starts an antibiotic even at a review that
       finds the child better (both as built); a buckle fracture follows the age; a result that changes no

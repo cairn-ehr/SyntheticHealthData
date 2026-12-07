@@ -1608,13 +1608,15 @@ writes after each visit (most do)"; "Discharges always after healing"). The sche
 discharged, a gradual return to sport 4 to 6 weeks later); an undisplaced distal fibula fracture
 at 7 to 10 days (a below-knee cast, non-weight bearing) and at 4 weeks (the cast off, healed,
 weight bearing as tolerated, discharged, a return to sport over the next 2 weeks: a judgement on
-Lurie Children's Hospital's "4-6 weeks"). A visit falls Monday to Friday. Every referred child
-attends and every fracture keeps its position (judgements). A letter states the day the GP first
-saw the child, the day of the referral and backslab, the clinic's X-ray, the management, the
-advice, and the next visit's date or the discharge; its facts hold each. A visit on or after
-`--as-of` has no letter yet. A missed fracture has no referral, so no letter. The letters are
-drawn from a stream of their own, so nothing else in a record moves. The GP's notes do not mention
-them, and the clinic's films are not in the feed (they are reported to the clinic).
+Lurie Children's Hospital's "4-6 weeks"; the discharge, the return to sport and the wording were
+confirmed by the maintainer on the examples, 2026-12-07: "Very good - matches my own experience").
+A visit falls Monday to Friday. Every referred child attends and every fracture keeps its position
+(judgements). A letter states the day the GP first saw the child, the day of the referral and
+backslab, the clinic's X-ray, the management, the advice, and the next visit's date or the
+discharge; its facts hold each. A visit on or after `--as-of` has no letter yet. A missed fracture
+has no referral, so no letter. The letters are drawn from a stream of their own, so nothing else
+in a record moves. The GP's notes do not mention them, and the clinic's films are not in the feed
+(they are reported to the clinic).
 
 **A result that asks for no change in management is seldom told at all** (the maintainer,
 2026-12-06: such results "can be answered by phone", and "most normal results are never told,

@@ -278,7 +278,8 @@ fracture clinic writes (pull request 4a; the design is
   ("Discharges always after healing"): the first letter gives the clinic's X-ray, the cast and its
   care, and the next visit's date; the second the cast off, the film healed, the return to sport and
   the discharge. The ankle's return to sport over 2 weeks is a judgement on Lurie Children's
-  Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`.
+  Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`. The maintainer confirmed the
+  letters on the examples: "Very good - matches my own experience" (2026-12-07).
 - **Not yet.** Paediatricians' letters, emergency department discharge summaries and the diabetes
   clinic's letters, and the referrals that bring them; no GP's note reads a letter.
 

@@ -80,12 +80,15 @@ their wording, and a children's hospital as a sender.
   NSW)". "Ankle usually discharged after healing in children, in adults once it looks stable with
   acceptable alignment and progress of union on imaging in adults." Read as: the ankle's second
   visit, at 4 weeks, finds it healed on the film out of cast and discharges the child (RCH removes
-  the cast then and starts weight bearing); no growth X-ray at 6-9 months. To be shown as a letter
-  for confirmation.
+  the cast then and starts weight bearing); no growth X-ray at 6-9 months. Confirmed on the
+  examples (below).
 - Return to sport after the ankle (not answered; RCH gives none): "gradual return to sport over the
   next 2 weeks", a judgement built on "Healing usually takes about 4-6 weeks, at which time it will
   be safe for your child to return to sports and activities" (Lurie Children's Hospital, Chicago,
-  Salter-Harris I fracture of the distal fibula, read 2026-12-07). To be shown as a letter.
+  Salter-Harris I fracture of the distal fibula, read 2026-12-07). Confirmed on the examples (below).
+- On the example letters (`out/review/fracture_clinic_letters_examples.md`), the same day: "Very good
+  - matches my own experience". The ankle's discharge at 4 weeks, its return to sport and the
+  letters' wording are confirmed as built.
 
 ## Design
 

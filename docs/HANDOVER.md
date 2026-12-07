@@ -132,9 +132,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    bronchiolitis, croup, an infant whose pneumonia is not settling); paediatricians' letters (ADHD); the
    diabetes clinic's letters, which carry most of a child's HbA1c results. Each needs a short design first.
    Reuse `child_letters.py` and `data/child_letters.toml` (4a); `condition_visits.py` is 475 lines and
-   `reports.py` 468. Then the remaining gaps of #27 and #20 in ROADMAP order.
-   **First, the maintainer's review of 4a's examples** (`out/review/fracture_clinic_letters_examples.md`, not
-   committed): the ankle discharged at 4 weeks, healed, its return to sport over 2 weeks, and the wording.
+   `reports.py` 468. Then the remaining gaps of #27 and #20 in ROADMAP order. 4a's examples were confirmed
+   by the maintainer on 2026-12-07 ("Very good - matches my own experience").
 2. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
