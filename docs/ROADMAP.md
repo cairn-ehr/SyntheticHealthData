@@ -116,6 +116,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       settled shares are PBS dispensing for all ages, so a light 6-year-old can settle on the top step (the
       mg/kg table by age in `out/review/adhd_letters_examples.md`). A ceiling needs a source to read (for
       example AMH or the product information) and the maintainer's ruling.
+- [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
+      before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the

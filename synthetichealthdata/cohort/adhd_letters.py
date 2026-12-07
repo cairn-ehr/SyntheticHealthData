@@ -30,8 +30,8 @@ STOPPED_ON_ADVICE = "stopped on the paediatrician's advice"
 """The reason_stopped of an ADHD medicine a letter stopped."""
 FILED_EARLY = time(8, 0)
 """When the GP writes a filing note: at the start of the GP's day, whose visits are from 8:00, so
-that the note comes before any visit of its day, as the change it records does. Fixed, not drawn,
-so that the course's stream is unchanged."""
+that the note is no later than any visit of its day and is processed before it, as the change it
+records is. Fixed, not drawn, so that the course's stream is unchanged."""
 FILED_SAME_DAY = time(17, 0)
 """When the GP writes the filing note of a letter filed on the day it is written (only a stop's
 can be): after the paediatrician's letters, written from 9:00 to 16:45."""

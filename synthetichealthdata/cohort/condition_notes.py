@@ -55,6 +55,8 @@ def _medicine(
 ) -> MedicationEntry:
     """The entry for medicine `key`, at dose `step` of its `steps` (lowest first) if it has any."""
     m = cfg["medicines"][key]
+    if "steps" not in m and step:
+        raise ValueError(f"{key} has no steps, so no step {step}")
     m = {**m, **m["steps"][step]} if "steps" in m else m
     return MedicationEntry(
         drug=m["drug"],

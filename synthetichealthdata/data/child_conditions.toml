@@ -260,10 +260,10 @@ medicines = { "0" = { dexamfetamine = 1.0 }, "6" = { methylphenidate = 0.68, lis
 # shape, with which the onset meets dispensing by age (issue 63); none stopping after 10
 # years, a judgement. Starts at 13-17 are adults 5 years on.
 stops = { "0" = [[0, 0.0], [5, 0.36], [10, 0.5904]], "6" = [[0, 0.0], [5, 0.31], [10, 0.5239]], "13" = [[0, 0.0], [5, 0.81]] }
-# A paediatrician starts the medicine; in 2025 the GP continues the scripts for 0.5 of
-# children, 0.8 in Queensland, where GPs have prescribed stimulants for children since 2017
-# (section 2, from state rules read as search summaries). Taken for the whole history, a
-# judgement.
+# A paediatrician starts the medicine; in 2025 the GP continues the scripts, from the
+# paediatrician's hand-over (cohort/adhd_course.py), for 0.5 of children, 0.8 in Queensland,
+# where GPs have prescribed stimulants for children since 2017 (section 2, from state rules
+# read as search summaries). The shares are taken for the whole history, a judgement.
 gp_scripts = { default = 0.5, QLD = 0.8 }
 reviewed_while_scripted = true
 
@@ -547,7 +547,8 @@ directions = "inject into the outer thigh for anaphylaxis, as the action plan sa
 # methylphenidate tablets (not immediate release 8839F or the capsules), lisdexamfetamine capsules,
 # dexamfetamine 5 mg tablets and atomoxetine capsules. Stimulants are Authority Required for ADHD;
 # their age limits are in the research note (ADHD, "Age limits"). Each medicine has a ladder of
-# `steps`, lowest first: the paediatrician starts a child on step 1 and moves up it. `mg` is the
+# `steps`, lowest first: the paediatrician starts a stimulant on the first step (index 0) and
+# atomoxetine on its starting capsule by weight, and moves up the ladder. `mg` is the
 # daily dose; the rest is the entry written at that step. Doses, items and sources are in the
 # research note `Children, November 2026/adhd_doses.md` (read 2026-12-07); the strength is the
 # tablet or capsule, the direction names how many are taken.

@@ -1,5 +1,6 @@
-# The letters a hospital or specialist writes back to a child's GP (cohort/child_letters.py).
-# The design is docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md.
+# The letters a hospital or specialist writes back to a child's GP: the fracture clinic's
+# (cohort/child_letters.py, design docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md)
+# and the paediatrician's for ADHD (cohort/adhd_course.py and adhd_letters.py; [paediatrician]).
 #
 # Every value cites its source or is marked a judgement. The wording is illustrative, for test
 # data, and for clinical review like everything else in the cohort.
@@ -96,8 +97,9 @@ advice = "Gradual return to sport over the next 2 weeks."
 clinic = "Synthetic Paediatrics, {state}"
 signed = "Consultant Paediatrician"
 # Days from the visit to the day the GP files its letter, drawn evenly, then moved on to a
-# working day: a judgement (the letter typed, sent and filed). The assessment and the stop are
-# filed on the record's own days, and their visits placed this many days before.
+# working day: a judgement (the letter typed, sent and filed). The assessment is filed on the
+# diagnosis day and the stop on the next working day on or after the treatment's stop day; their
+# visits are placed this many days before, where that keeps them after the visit before.
 filed_days = [3, 10]
 # Days between titration visits, drawn evenly: a judgement within "small increments may be made
 # at weekly, biweekly or monthly intervals" (AADPA, Australian Evidence-Based Clinical Practice
@@ -119,13 +121,13 @@ untreated_review_months = 12
 # months since the last visit): a judgement. Atomoxetine is re-dosed by weight instead.
 growth_step = 0.3
 # The share of letters starting a medicine that name it without a dose, filed at the lowest
-# recommended start (step 0, or atomoxetine's 0.5 mg/kg capsule): a judgement ("uncommon, but
+# recommended start (step 0, or atomoxetine's starting capsule by weight): a judgement ("uncommon, but
 # does happen", the maintainer, 2026-12-07).
 undosed = 0.05
 
 # Shares of the step a child's dose settles on, by medicine, one for each step of its ladder in
 # child_conditions.toml. Methylphenidate and lisdexamfetamine: their share of the scripts by
-# strength, PBS Date of Supply, July 2025 to June 2026, section 85 including under co-payment,
+# strength (rounded to sum to 1), PBS Date of Supply, July 2025 to June 2026, section 85 including under co-payment,
 # all ages (https://www.pbs.gov.au/statistics/dos-and-dop/files/dos-jul-2025-to-jun-2026-phrmcy-type.csv,
 # read 2026-12-07). It has no split by age, and methylphenidate's is skewed by the 2025-26
 # shortage (imported stock included). Dexamfetamine: a judgement, as its one PBS strength gives no

@@ -121,7 +121,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 733 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 746 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -143,7 +143,7 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    an infant whose pneumonia is not settling), or the diabetes clinic's letters, which carry most of a child's
    HbA1c results. A short design first. Reuse `child_letters.py` and `data/child_letters.toml` (4a), and for a
    letter that changes the treatment the pattern of 4b (`adhd_course.py`, `adhd_letters.py`);
-   `condition_visits.py` is 398 lines (cap 475) and `reports.py` 468. Then the remaining gaps of #27 and #20
+   `condition_visits.py` is 401 lines (cap 475) and `reports.py` 468. Then the remaining gaps of #27 and #20
    in ROADMAP order. 4a's examples were confirmed by the maintainer on 2026-12-07 ("Very good - matches my own
    experience").
 2. **The maintainer to judge 4b's examples** (`out/review/adhd_letters_examples.md`, drawn again by
@@ -154,6 +154,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    dose**. None is applied: the settled shares are PBS dispensing for all ages, so a light 6-year-old can settle
    on the top step (the examples' "The dose by weight" table and the young, light child's story). A ceiling is a
    clinical value that needs a source (for example AMH or the product information) and the maintainer's ruling.
+   And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop visit before the GP's
+   diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

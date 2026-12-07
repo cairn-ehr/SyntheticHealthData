@@ -1771,9 +1771,9 @@ it (below). The GP continues the scripts for 0.5 of children (0.8 in Queensland)
 paediatrician's hand-over, and reviews the ADHD every 6 months while doing so. Medicines stop at
 Bruno et al.'s persistence (64%, 69% and 19% still taking them 5 years after starting at 0 to 5, 6
 to 12 and 13 to 17), and after 5 years at the same rate (41% and 48% still taking them at 10
-years, none stopping later: a judgement), on the day drawn, the day the GP files the
-paediatrician's letter stopping it (`reason_stopped` `stopped on the paediatrician's advice`). GP
-reviews end then too. In 6,000 children
+years, none stopping later: a judgement), on the next working day on or after the day drawn, the
+day the GP files the paediatrician's letter stopping it (`reason_stopped` `stopped on the
+paediatrician's advice`). GP reviews end then too. In 6,000 children
 (seed 3), per 1000 on a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 73.6 and 56.2, girls
 3.3, 23.0 and 23.3 (4 to 22 girls in each band). Of teenagers with anxiety or depression, 0.4 start
 fluoxetine, sertraline or escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both
@@ -1795,10 +1795,11 @@ information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 
 "patients may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap
 below the PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest
 capsule, at most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). Titration visits every 14 to 28
-days (`titration_days`) raise it one step until the child's settled step (drawn from
+days (`titration_days`) raise a stimulant one step until the child's settled step (drawn from
 `[paediatrician.settled]`: PBS dispensing by strength in 2025-26, all ages, for methylphenidate and
-lisdexamfetamine; a judgement for dexamfetamine); the next visit confirms the dose and, where the
-GP writes the scripts, hands them over. Reviews follow every 6 months while the paediatrician
+lisdexamfetamine; a judgement for dexamfetamine), and take atomoxetine to its target dose by
+weight at the first; the next visit confirms the dose and, where the GP writes the scripts, hands
+them over. Reviews follow every 6 months while the paediatrician
 writes the scripts and every 12 once the GP does; a review raises a stimulant one step at
 `growth_step` (0.3 a year), and re-doses atomoxetine by weight. An untreated child is reviewed
 yearly. The stop visit ends the medicine; no visit is drawn from 18. Each visit before `--as-of`
@@ -1819,9 +1820,9 @@ the history is silent; a letter is in the record where it was filed in the histo
 yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start after the
 hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before and
 those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239 given a
-medicine) the settled doses meet their shares within sampling, a child has 2.8 (methylphenidate)
-to 4.3 (dexamfetamine) titration visits, 0.059 of starts are undosed, and filing comes 3 to 12
-days after the visit. Every judgement above waits on the maintainer, on the examples in
+medicine) the settled doses meet their shares within sampling, a child on a stimulant has 2.8
+(methylphenidate) to 4.3 (dexamfetamine) titration visits (atomoxetine 2.0, in 3 courses), 0.059
+of starts are undosed, and filing comes 3 to 12 days after the visit. Every judgement above waits on the maintainer, on the examples in
 `out/review/adhd_letters_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last

@@ -62,3 +62,8 @@ def test_a_step_becomes_a_medicine_entry() -> None:
     )  # fmt: skip
     # A medicine without steps is unchanged.
     assert _medicine("fluoxetine", day, True, CFG).strength
+
+
+def test_a_step_of_a_medicine_without_steps_is_refused() -> None:
+    with pytest.raises(ValueError, match="fluoxetine"):
+        _medicine("fluoxetine", date(2025, 1, 6), True, CFG, 1)

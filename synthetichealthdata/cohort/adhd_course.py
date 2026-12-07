@@ -1,16 +1,17 @@
 """The paediatrician's course of a child with ADHD: the visits, the treatment after each, and the
 days the GP files their letters.
 
-A child diagnosed with ADHD is seen by one paediatrician. The assessment's letter is filed by the
-GP on the diagnosis day. Where a medicine is started there, titration visits follow every few
-weeks, each raising the dose one step until the child's settled step is reached; the next visit
-confirms the dose and, where the GP writes the scripts (`Treatment.reviewed`), hands them to the
-GP. Reviews follow, every 6 months while the paediatrician writes the scripts and every 12 once
-the GP does, and a review may raise the dose as the child grows. The letter of a stop visit is
-filed on the next working day on or after `Treatment.stops` (or the visit's day, where that must
-come later to follow the visit before), and no visit follows it: a visit on or after the stop's,
-or filed on or after the stop's day, is dropped. A child given no medicine is assessed, then
-reviewed yearly. No visit is drawn from the child's 18th birthday.
+A child diagnosed with ADHD is seen by one paediatrician. The assessment's letter is filed by the GP
+on the diagnosis day. Where a medicine is started there, titration visits follow every few weeks,
+each raising a stimulant one step until the child's settled step is reached (atomoxetine goes to its
+target dose by weight at the first); the next visit confirms the dose and, where the GP writes the
+scripts (`Treatment.reviewed`), hands them to the GP. Reviews follow, every 6 months while the
+paediatrician writes the scripts and every 12 once the GP does, and a review may raise the dose as
+the child grows. The letter of a stop visit is filed on the next working day on or after
+`Treatment.stops` (or the visit's day, where that must come later to follow the visit before), and
+no visit follows it: the first visit on or after the stop visit's day, or filed on or after
+`Treatment.stops`, becomes the stop. A child given no medicine is assessed, then reviewed yearly. No
+visit is drawn from the child's 18th birthday.
 
 Pure: `adhd_course` reads [paediatrician] of child_letters.toml and the dose ladders (`steps`) of
 child_conditions.toml, and draws from a stream of its own. Every draw is taken in a fixed order
@@ -55,8 +56,8 @@ class PaedVisit:
     """What the letter changes: "start", "increase", "stop", or None for no change."""
     dose_stated: bool
     """False only for a letter that starts a medicine without naming its dose. The course still
-    records the lowest recommended starting dose, which the GP files it at: step 0, or for
-    atomoxetine the capsule nearest 0.5 mg/kg."""
+    records the lowest recommended starting dose, which the GP files: step 0, or for
+    atomoxetine its starting capsule by weight."""
     scripts_by: str
     """Who writes the scripts after the visit: "paediatrician" or "gp". After a stop it keeps
     the value it had, though no scripts are written."""
@@ -203,7 +204,7 @@ def adhd_course(
                     scripts_by = "gp"
         elif kind == "review" and medicine and step is not None:
             top = len(med["steps"]) - 1
-            if by_weight:
+            if by_weight:  # never lowered: a measured weight a little down keeps the capsule
                 target = max(step, atomoxetine_step(size["weight"], 1, med))
             else:
                 target = min(top, step + 1) if up < cfg["growth_step"] * months / 12 else step

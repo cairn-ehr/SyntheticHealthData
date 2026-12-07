@@ -15,7 +15,12 @@ import pytest
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import condition_visits as visits
 from synthetichealthdata.cohort.adhd_course import AdhdCourse, adhd_course, atomoxetine_step
-from synthetichealthdata.cohort.adhd_letters import CHANGED_ON_ADVICE, STOPPED_ON_ADVICE
+from synthetichealthdata.cohort.adhd_letters import (
+    CHANGED_ON_ADVICE,
+    FILED_SAME_DAY,
+    STOPPED_ON_ADVICE,
+    filing_note,
+)
 from synthetichealthdata.cohort.child_conditions import Course, Treatment
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
@@ -207,6 +212,8 @@ def test_a_diagnosis_before_the_history_puts_no_letter_before_it(children, monke
     letter = _letters(record)[0]
     if letter.facts["change"] is None:
         assert letter.facts["dose"] == at_start.line
+    else:
+        assert letter.facts["change"] == "increase" and letter.facts["dose"] != at_start.line
 
 
 def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped-def]
@@ -237,9 +244,85 @@ def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped
             if f["scripts_by"] == "paediatrician":
                 assert "I will continue the scripts" in d.text
             elif f["scripts_by"] == "gp":
-                assert f"Dr {r.gp.family}" in d.text and "continue the scripts" in d.text
+                # "may now" on the letter handing the scripts over, "to" on every later one.
+                course = COURSES[r.person.id]
+                n = int(d.id.rsplit("-", 1)[1])
+                handover = course.visits[n - 2].scripts_by == "paediatrician"
+                said = f"Dr {r.gp.family} {'may now' if handover else 'to'} continue the scripts."
+                assert said in d.text, d.id
+            if f["change"] == "stop":
+                assert "No further review planned." in d.text, d.id
+            elif f["next_visit"] is None:
+                assert "care passes to adult services at 18" in d.text, d.id
             checked += 1
     assert checked > 30
+
+
+def test_a_stopped_medicine_is_closed_on_the_stops_filing_day(children) -> None:  # type: ignore[no-untyped-def]
+    """The stop's letter is the only thing that closes an ADHD medicine."""
+    stopped = 0
+    for r in children:
+        course = COURSES.get(r.person.id)
+        if course is None or course.visits[-1].kind != "stop":
+            continue
+        last = course.visits[-1]
+        if not START <= last.filed < SPEC.as_of:
+            continue
+        final = _adhd(r)[-1]
+        assert final.stopped == last.filed and final.reason_stopped == STOPPED_ON_ADVICE
+        stopped += 1
+    assert stopped > 5
+
+
+def test_every_entry_of_a_course_is_coded_alike(children) -> None:  # type: ignore[no-untyped-def]
+    """A dose change keeps the entry's coding: a chain is all coded or all uncoded."""
+    for r in children:
+        assert len({m.drugref is None for m in _adhd(r)}) <= 1, r.person.id
+
+
+def test_a_filing_note_is_written_by_one_of_the_practices_gps(children) -> None:  # type: ignore[no-untyped-def]
+    gps = {
+        (d.author.given, d.author.family)
+        for r in children
+        for d in r.documents
+        if "-CON-" in d.id and d.facts.get("visit") != "correspondence"
+    }
+    notes = [d for r in children for d in _filing(r)]
+    assert notes and all((d.author.given, d.author.family) in gps for d in notes)
+
+
+def test_a_filing_note_on_the_letters_own_day_comes_after_it(children) -> None:  # type: ignore[no-untyped-def]
+    """`FILED_SAME_DAY`: a stop filed on its visit's day is noted after the letter; a letter
+    that changes nothing has no note."""
+    r = next(r for r in children if _filing(r))
+    note = _filing(r)[0]
+    letter = next(d for d in _letters(r) if d.id == note.facts["letter"])
+    visit = COURSES[r.person.id].visits[int(letter.id.rsplit("-", 1)[1]) - 1]
+    same = replace(visit, filed=visit.day, change="stop")
+    (entry, *_) = _adhd(r)
+    zone = letter.written.tzinfo
+    assert zone is not None
+    done = filing_note(letter, same, entry, None, r.gp, 1, zone)  # type: ignore[arg-type]
+    assert done.written.time() == FILED_SAME_DAY and done.written > letter.written
+    with pytest.raises(ValueError, match="changes nothing"):
+        filing_note(letter, same, None, None, r.gp, 1, zone)  # type: ignore[arg-type]
+
+
+def test_a_letter_raising_no_step_is_refused(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A letter that raises the dose must name the step: it is not filed as a stop."""
+    r = _child(children)
+    onset = _at(r, 7.5)
+    monkeypatch.setattr(
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
+    )
+
+    def broken(course: AdhdCourse) -> AdhdCourse:
+        a, b, *rest = course.visits
+        return replace(course, visits=(a, replace(b, change="increase", step=None), *rest))
+
+    _with_course(monkeypatch, broken)
+    with pytest.raises(ValueError, match="increase"):
+        _visits(r, [Course("adhd", onset, None)], onset - timedelta(days=60), _at(r, 9.5))
 
 
 def test_a_review_on_a_filing_day_names_the_new_dose(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
@@ -401,6 +484,14 @@ def test_the_letters_are_in_the_feed_and_the_database(children, tmp_path: Path) 
         for d in _filing(r):
             assert stored[d.id] == "progress_note|" and d.id not in sent
             assert (tmp_path / "documents" / f"{d.id}.txt").read_text().endswith(d.text + "\n")
+
+
+def test_a_wording_for_no_medicine_names_no_drug() -> None:
+    """The assessment and an untreated review may have no medicine: their wording has no
+    `{drug}`, which would read "on ." for such a child."""
+    wording = childdata.letters()["paediatrician"]["wording"]
+    for kind in ("assessment", "untreated"):
+        assert all("{drug}" not in text for text in wording[kind]), kind
 
 
 def test_a_wording_names_the_child_once() -> None:

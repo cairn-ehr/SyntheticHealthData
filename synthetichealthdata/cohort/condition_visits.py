@@ -186,8 +186,9 @@ def condition_visits(
             rate = rates[band_of(_years(birth, block))]
             for _ in range(_poisson(rng, rate * length / 365.25)):
                 day = days.take(block + timedelta(days=rng.randrange(length)))
-                # The GP reviews ADHD only once writing its scripts (drawn as before, so that
-                # every later draw stays as it was).
+                # The GP reviews ADHD only once writing its scripts. A dropped review is drawn
+                # and its day taken as before, so the other conditions' visit days are unchanged;
+                # the notes' draws after it shift.
                 handover = course.handover if course and c.condition == "adhd" else None
                 if day < last and (c.condition != "adhd" or (handover and day > handover)):
                     visits.append(Visit(day, c, "review"))
@@ -279,11 +280,13 @@ def condition_visits(
         day, _, what, item = heapq.heappop(events)
         years = _years(birth, day)
         if isinstance(item, PaedVisit):
-            key = plans["adhd"].medicine or ""  # a letter changes only a medicine begun
+            key = plans["adhd"].medicine
+            if key is None or (item.change != "stop" and item.step is None):
+                raise ValueError(f"{record.person.id} letter {item.n}: {item.change} of no step")
             why = STOPPED_ON_ADVICE if item.change == "stop" else CHANGED_ON_ADVICE
             old = stop(key, day, why)
             new = None
-            if item.medicine and item.step is not None:
+            if item.change != "stop" and item.step is not None:
                 new = current[key] = _medicine(key, day, old.drugref is not None, cfg, item.step)
             if day >= start:  # a change before the history is made with no note
                 author = (record.gp, *others)[item.filer]

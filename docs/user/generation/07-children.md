@@ -300,17 +300,17 @@ The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desi
   recommended starting dose to begin with (which is what I usually do)."
 - **Visits.** One paediatrician sees the child from the assessment that diagnoses ADHD. A medicine
   starts at the lowest starting dose of its product information; titration visits every 14 to 28
-  days raise it a step until the child's settled dose (PBS dispensing by strength for
-  methylphenidate and lisdexamfetamine, all ages; a judgement for dexamfetamine; atomoxetine by
-  weight); reviews follow every 6 months, or every 12 once the GP writes the scripts, and may raise
-  the dose as the child grows. An untreated child is reviewed yearly. The stop visit ends the
-  medicine.
+  days raise a stimulant a step until the child's settled dose (PBS dispensing by strength for
+  methylphenidate and lisdexamfetamine, all ages; a judgement for dexamfetamine), and take
+  atomoxetine to its target dose by weight at the first; reviews follow every 6 months, or every 12
+  once the GP writes the scripts, and may raise the dose as the child grows. An untreated child is
+  reviewed yearly. The stop visit ends the medicine.
 - **Letters.** Each visit brings a letter to the child's GP: progress, weight and height, "blood
   pressure and pulse normal for age" (in words: no model of either), and the plan. In 1 start in
   20 the letter names the medicine without a dose.
-- **The record.** The GP files a letter 3 to 10 days after the visit. A change stops the old
-  medicine entry and starts the new one that day, and the GP's note "Correspondence:
-  paediatrician" says it was changed as advised. The start is recorded in the GP's diagnosis note,
+- **The record.** The GP files a letter usually 3 to 10 days after the visit, moved to a working
+  day. A change stops the old medicine entry and starts the new one that day, and the GP's note
+  "Correspondence: paediatrician" says it was changed as advised. The start is recorded in the GP's diagnosis note,
   which names the letter, and an undosed start at the lowest recommended starting dose. The GP's
   own ADHD reviews begin once the paediatrician hands the scripts over at the settled dose. Who is
   diagnosed, when, and the medicine are as before; the stop is filed on the next working day on or

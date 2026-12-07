@@ -186,6 +186,7 @@ def test_every_letter_is_filed_on_a_working_day(medicine: str) -> None:
             stops = christmas + timedelta(days=after)
             visits = _course(seed, medicine, stops=stops).visits
             assert all(is_working_day(v.filed) for v in visits), (seed, stops)
+            assert all(_is_clinic_day(v.day) for v in visits), (seed, stops)
             assert visits[-1].filed == working_day(max(stops, visits[-1].day))
 
 
@@ -207,6 +208,9 @@ def test_atomoxetine_is_dosed_by_weight_to_the_nearest_capsule() -> None:
     assert atomoxetine_step(80.0, 0, med) == 3  # over 70 kg: 40 mg
     assert atomoxetine_step(80.0, 1, med) == 5  # over 70 kg: 80 mg
     assert atomoxetine_step(5.0, 0, med) == 0  # no capsule is under 1.4 mg/kg: the smallest
+    # The nearest capsule is over 1.4 mg/kg: the nearest under it instead.
+    assert atomoxetine_step(28.0, 1, med) == 2  # 33.6 mg: 40 mg is 1.43 mg/kg, so 25 mg
+    assert atomoxetine_step(12.0, 1, med) == 0  # 14.4 mg: 18 mg is 1.5 mg/kg, so 10 mg
 
 
 def test_atomoxetine_changes_only_when_its_capsule_changes() -> None:
@@ -247,10 +251,14 @@ def test_an_undosed_start_is_filed_at_the_first_step() -> None:
     assert all(v.step == 0 and v.change == "start" for v in undosed)
 
 
-def test_moving_as_of_changes_no_visit() -> None:
+@pytest.mark.parametrize(
+    ("medicine", "stops"),
+    [("methylphenidate", None), ("atomoxetine", None), ("lisdexamfetamine", date(2027, 1, 4))],
+)
+def test_moving_as_of_changes_no_visit(medicine: str, stops: date | None) -> None:
     for seed in SEEDS:
-        early = _course(seed, as_of=ONSET + timedelta(days=200))
-        late = _course(seed, as_of=ONSET + timedelta(days=2000))
+        early = _course(seed, medicine, stops=stops, as_of=ONSET + timedelta(days=200))
+        late = _course(seed, medicine, stops=stops, as_of=ONSET + timedelta(days=2000))
         assert early.paediatrician == late.paediatrician
         assert early.visits == late.visits[: len(early.visits)]
         assert len(late.visits) > len(early.visits)
@@ -259,9 +267,30 @@ def test_moving_as_of_changes_no_visit() -> None:
 
 
 def test_no_visit_is_drawn_from_the_eighteenth_birthday() -> None:
+    """The last visit is the last review before 18: within a review's interval of it."""
     adult = date(BIRTH.year + 18, BIRTH.month, BIRTH.day)
-    course = _course(1, as_of=date(2040, 1, 1))
-    assert course.visits[-1].day < adult and course.visits[-1].next_day is None
+    for seed in range(10):
+        course = _course(seed, as_of=date(2040, 1, 1))
+        last = course.visits[-1]
+        assert last.day < adult and last.next_day is None and last.kind == "review"
+        interval = round(CFG["review_months"][last.scripts_by] * MONTH_DAYS) + SHIFT
+        assert (adult - last.day).days <= interval
+
+
+@pytest.mark.parametrize("medicine", STIMULANTS)
+def test_a_review_raises_a_stimulant_one_step_at_most_to_its_top(medicine: str) -> None:
+    top = len(CONDITIONS["medicines"][medicine]["steps"]) - 1
+    rises = 0
+    for seed in SEEDS:
+        visits = _course(seed, medicine).visits
+        for a, b in pairwise(visits):
+            if b.kind != "review":
+                continue
+            assert a.step is not None and b.step is not None
+            assert b.step - a.step in (0, 1) and b.step <= top
+            assert (b.change == "increase") == (b.step > a.step)
+            rises += b.step > a.step
+    assert rises > 0
 
 
 def test_the_filer_is_one_of_the_practices_gps() -> None:
@@ -273,6 +302,11 @@ def test_the_filer_is_one_of_the_practices_gps() -> None:
 def test_the_same_rng_gives_the_same_course() -> None:
     stops = ONSET + timedelta(days=900)
     assert _course(7, stops=stops) == _course(7, stops=stops)
+
+
+def test_the_paediatrician_table_holds_shares_and_chances() -> None:
+    assert 0 <= CFG["undosed"] <= 1 and 0 <= CFG["growth_step"] <= 1
+    assert all(share >= 0 for shares in CFG["settled"].values() for share in shares)
 
 
 @pytest.mark.parametrize("medicine", STIMULANTS)
