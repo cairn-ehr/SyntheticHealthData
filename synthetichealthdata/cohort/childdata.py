@@ -75,3 +75,10 @@ def letters() -> dict[str, Any]:
     """child_letters.toml: what a hospital or specialist writes back to a child's GP."""
     text = files("synthetichealthdata.data").joinpath("child_letters.toml").read_text("utf-8")
     return tomllib.loads(text)
+
+
+@cache
+def ed() -> dict[str, Any]:
+    """ed.toml: a child's emergency department visits, and the summaries sent to the GP."""
+    text = files("synthetichealthdata.data").joinpath("ed.toml").read_text("utf-8")
+    return tomllib.loads(text)

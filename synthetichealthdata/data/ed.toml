@@ -1,0 +1,791 @@
+# A child's visits to a public hospital emergency department that end in going home, and the
+# discharge summary the department sends the GP. The design is
+# docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md; the research is
+# "research_notes/Children, November 2026/emergency_department.md", cited below as "ED notes,
+# section n", with the source it quotes. Every value cites its source or is marked a judgement
+# or a knob. The wording is illustrative, for test data, and for clinical review like everything
+# else in the cohort: wording not quoted from a source is a judgement built on the RCH guideline
+# the presentation cites.
+#
+# How a presentation's wording is drawn. `history`, `findings`, `investigations`, `department`,
+# `diagnosis`, `advice`, `follow_up` and the GP note's `gp.history`, `gp.findings` and
+# `gp.reason` are lists of alternatives. One index is drawn per visit and read from every list:
+# within a presentation each list has the same length N, or length 1, which serves every index.
+# So alternative i of `findings` goes with alternative i of `investigations`, `department`,
+# `diagnosis` and `follow_up`, and a wound's site or a fracture's kind is the same in every
+# section of one summary.
+#
+# Placeholders. The only one is "{dose}", in `department`: a presentation with `given` (one dose
+# in the department) has "{dose}" in every department line, written "N mg", where N is
+# `mg_per_kg` x the child's weight on the day, rounded to 0.1 mg, and at most `max_mg`. The
+# summary writes the child's weight, temperature and observations itself, so no wording states
+# them, and no finding says "febrile": whether the child has a fever is drawn from `febrile`.
+# `history` is the carer's account; it gives no number of days ill that a GP's earlier note could
+# contradict.
+
+# Visits per child per year, every presentation whatever its end, by sex. AIHW, "Emergency
+# department presentations", chart "Presentations per 1,000 population by sex, 2024-25",
+# public EDs (ED notes, section 1, dashboard): 0-4 boys 645.3, girls 534.6 (persons 591,
+# derived); 5-14 boys 276.6, girls 236.8; 15-24 boys 271.4, girls 357.3.
+# under_1 and 1-4: the persons rate 591 split by PREDICT's age shares (Buntsma et al. 2017,
+# Table 1, reprinting PREDICT 2004: under 1 is 0.31 of 0-4 presentations), under 1 = 0.92 and
+# 1-4 = 0.51 (ED notes, section 1, derived), times each sex's ratio to persons, 645.3 / 591 =
+# 1.09 and 534.6 / 591 = 0.91: boys 0.92 x 1.09 = 1.003 and 0.51 x 1.09 = 0.556, girls 0.92 x
+# 0.91 = 0.837 and 0.51 x 0.91 = 0.464 (derived). With under 1 a fifth of the 0-4 population
+# these rebuild AIHW's 0-4 rates.
+# 5-9 and 10-14: a judgement between AIHW's flat 5-14 rate by sex and PREDICT's tilt towards the
+# younger (ED notes, section 1, "Suggested, judgement": persons 0.28 and 0.24, older children
+# going to mixed departments more).
+# 15-17: AIHW's 15-24 rates, a judgement that they apply at 15-17 (ED notes, section 1: girls'
+# excess may come partly from 18-24, so it may be smaller at 15-17).
+# Each presentation below takes its share of this rate (cohort/ed_visits.py).
+[rate]
+male = { "under_1" = 1.003, "1-4" = 0.556, "5-9" = 0.30, "10-14" = 0.26, "15-17" = 0.27 }
+female = { "under_1" = 0.837, "1-4" = 0.464, "5-9" = 0.25, "10-14" = 0.22, "15-17" = 0.36 }
+
+[visit]
+# Arrival hour, as [from hour, to hour, share], the hour drawn evenly within the row chosen. A
+# judgement (ED notes, section 4, "Suggested, judgement": no hour-by-hour curve was found). It
+# gives 0.42 from 18:00 to 05:59 (Crilly et al. 2024, Table 2: 0.44 after hours) and a late
+# afternoon to evening peak (AIHW factsheet "Injuries in children and adolescents": injury
+# arrivals busiest 4:00pm to 5:59pm).
+arrival = [[0, 6, 0.06], [6, 9, 0.06], [9, 12, 0.14], [12, 15, 0.16], [15, 18, 0.20], [18, 21, 0.22], [21, 24, 0.16]]
+# Hours from the GP's referral visit to arrival in the department (route 2), drawn evenly. A
+# judgement (the design, "Routes").
+after_gp_hours = [1, 3]
+# Share of visits seen at the state's children's hospital; the rest at the local hospital. Lim
+# et al. 2021 (ED notes, section 1, abstract): "23.8% were seen in nine major metropolitan
+# tertiary paediatric hospitals" (ages 0-14, 2017-18), taken as 0.25.
+childrens_hospital = 0.25
+# The departments' names: a judgement, as the fracture clinic's in child_letters.toml. {state}
+# is the child's state.
+childrens = "Emergency Department, Synthetic Children's Hospital {state}"
+general = "Emergency Department, Synthetic General Hospital {state}"
+# Share of children whose GP's safety net named the emergency department, and whose review was
+# not planned or not attended, who go there (route 3). A judgement (the design, "Routes"); the
+# check is ED notes, section 5, "Suggested, judgement": 0.13 of children sent home saw a GP in
+# the previous 3 days and came on "go if worse" advice.
+after_advice = 0.25
+# Days after the first visit of an acute illness the GP is managing within which no visit
+# straight to the department is drawn (route 1), or to its last review or result contact if
+# later: a judgement (the design, "Routes"), so that no GP note fails to know of a visit.
+managed_days = 7
+
+# Presentations. One table for each row of the design's mix ("Presentations").
+#
+# `weights`: visits per 100 of ALL the band's presentations (admitted ones too), by the bands of
+# acute.py; a child under 1 takes the 0-4 weights. A judgement on AIHW's ICD-10-AM chapters
+# (ED notes, section 3.1) and injury tables (section 3.3) and PREDICT's ranks (section 3.2):
+# ED notes, section 3.3, "Suggested, judgement". They sum to 63-65 per band: poisoning, foreign
+# bodies, burns, pulled elbows, mental health and the rest are not drawn.
+# `home`: the share of the presentation's visits that end in going home, 1 less the admitted
+# share of its major diagnostic category in Crilly et al. 2024, Tables 2 and 3 (ED notes,
+# section 3.2): trauma 12.3% admitted, gastrointestinal 27.0%, respiratory 47.2%, infectious
+# 15.6%, ear, nose and throat 7.7% (derived). Crilly's five sites include a Swedish one and two
+# children's hospitals, which admit more than the mixed departments where most children are
+# seen (ED notes, section 2); no further cut is made here.
+# `months` (or `days`, for an infant) bounds the ages a presentation is drawn at, [from, to):
+# none means every age. `condition`: drawn only for a child with that condition current on the
+# day (child_conditions.toml).
+# `referred`: the share of visits the GP sends (route 2). Judgements (the design, "Routes"): 0.12
+# for an illness, a little above Crilly et al. 2024's 0.10 of arrivals referred by primary health
+# (ED notes, section 5), as GP-referred children are admitted more often; 0.06 for an injury, as
+# parents of injured children go straight to the department more often (Gafforini et al. 2016,
+# ED notes, section 5).
+# `triage`: [Australasian Triage Scale category, share]. A judgement for every presentation: no
+# source by presentation was found; mostly 4 and 3.
+# `stay_hours`: hours from arrival to departure, drawn evenly: 2 to 4 unless stated, a judgement
+# (the design, "The summary").
+# `febrile`: the share of visits with a fever measured in the department. A judgement unless
+# stated, as acute.toml's for the same illness.
+# `given`: one dose in the department (see the header). `continues`: a medicine to continue at
+# home, as acute.toml's treatments: the share of visits given it, the dose by weight (mg_per_kg,
+# at most max_mg), how many times a day and for how many days. Its drug is a key of acute.toml's
+# [medicines].
+# `gp`: the GP's note of a referral (route 2): the history, the findings that make the GP send
+# the child, and the reason, read after "Referred to the emergency department ".
+
+# Minor head injury. RCH "Head injury", August 2026 (ED notes, section 6.8): low risk with risk
+# factors observed "up to 4 hours post injury", neurological observations half-hourly for 2
+# hours then hourly; most children sent home have no CT; a concussion action plan at discharge;
+# a mild head injury "should see a primary care clinician within 1 to 2 weeks". No age bound: a
+# judgement (infants fall from beds and change tables).
+[presentations.head_injury]
+label = "Minor head injury"
+kind = "injury"
+weights = { "0-4" = 7, "5-9" = 5, "10-14" = 4, "15-17" = 4 }
+home = 0.877
+referred = 0.06
+triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
+stay_hours = [2, 4]
+febrile = 0.0
+history = [
+  "Fell from about a metre onto a hard floor earlier today and struck the forehead. Cried at once. No loss of consciousness. Vomited once since.",
+  "Knocked the forehead hard against a table edge earlier today. Cried at once. No loss of consciousness, no vomiting. A mild headache since.",
+]
+findings = [
+  "Alert and interactive, GCS 15, behaving normally for the parents. Small frontal haematoma. No signs of a skull fracture. Pupils equal and reactive; neurological examination normal.",
+  "Alert, GCS 15, behaving normally. Bruise and small swelling over the forehead. No signs of a skull fracture. Neurological examination normal.",
+]
+investigations = ["None: no indication for a CT scan on the head injury guideline."]
+department = [
+  "Observed with neurological observations half-hourly for 2 hours, then hourly, to 4 hours after the injury. Remained alert and behaving normally, and tolerated fluids.",
+]
+diagnosis = ["Minor head injury"]
+advice = [
+  "Concussion action plan given: rest, then a gradual return to school and sport. Return at once for repeated vomiting, a worsening headache, drowsiness, confusion, a seizure, or weakness.",
+]
+follow_up = ["Please review in 1 to 2 weeks for symptoms of concussion."]
+gp = { history = ["Head injury earlier today; the parents are worried."], findings = ["Alert, GCS 15. Bruise over the forehead. Neurological examination normal."], reason = ["for a period of observation after a head injury."] }
+
+# Laceration of the face, scalp, hand or a limb. RCH "Lacerations", May 2022 (ED notes, section
+# 6.9): adhesive strips for simple wounds not under tension, "Keep adhesive strips dry for 72
+# hours"; tissue adhesive "Best for wounds <3 cm in length", off in 1-2 weeks; "Use absorbable
+# sutures where practicable"; topical anaesthetic gel 20-30 minutes before; removal: scalp 7
+# days, limbs 7-10; "Refer all patients for early wound review with their primary care
+# physician". From 12 months: a judgement (a child who walks and falls). The hand film for
+# glass is a judgement.
+[presentations.laceration]
+label = "Laceration"
+kind = "injury"
+weights = { "0-4" = 5, "5-9" = 5, "10-14" = 4, "15-17" = 4 }
+months = [12, 216]
+home = 0.877
+referred = 0.06
+triage = [[4, 0.7], [5, 0.3]]
+stay_hours = [2, 4]
+febrile = 0.0
+history = [
+  "Fell against a table edge earlier today and cut the forehead. No loss of consciousness.",
+  "Fell and struck the back of the head earlier today; a cut on the scalp bled freely and stopped with pressure. No loss of consciousness.",
+  "Cut the palm of the hand on a broken glass earlier today.",
+  "Fell onto a sharp edge earlier today and cut the shin.",
+]
+findings = [
+  "2 cm laceration of the forehead, clean edges that come together easily. No foreign body. No other injury.",
+  "3 cm laceration of the scalp, clean edges. No skull tenderness. Neurological examination normal.",
+  "2 cm laceration of the palm, clean, no foreign body seen. Tendon function, sensation and circulation of the fingers normal.",
+  "3 cm laceration over the shin, clean, no foreign body. Movement and sensation normal.",
+]
+investigations = [
+  "None.",
+  "None.",
+  "X-ray of the hand: no radio-opaque foreign body.",
+  "None.",
+]
+department = [
+  "Topical anaesthetic gel applied. Wound cleaned and closed with tissue adhesive.",
+  "Wound irrigated and closed with 3 non-absorbable sutures under local anaesthetic.",
+  "Topical anaesthetic gel applied. Wound cleaned and closed with adhesive strips.",
+  "Topical anaesthetic gel applied. Wound cleaned and closed with 4 absorbable sutures.",
+]
+diagnosis = [
+  "Laceration of the forehead",
+  "Laceration of the scalp",
+  "Laceration of the palm",
+  "Laceration of the shin",
+]
+advice = [
+  "Keep the wound dry and do not pick at the glue; it peels off by itself in 1 to 2 weeks. See the GP if the wound becomes red, swollen, hot or weeps.",
+  "Keep the wound clean and dry. See the GP if the wound becomes red, swollen, hot or weeps.",
+  "Keep the adhesive strips dry for 72 hours; they fall off by themselves. See the GP if the wound becomes red, swollen, hot or weeps.",
+  "Keep the wound clean and dry; the sutures dissolve by themselves. See the GP if the wound becomes red, swollen, hot or weeps.",
+]
+follow_up = [
+  "Please review the wound in 5 to 7 days.",
+  "Please remove the sutures in 7 days.",
+  "Please review the wound in 5 to 7 days.",
+  "Please review the wound in 7 to 10 days.",
+]
+gp = { history = [
+  "Cut the forehead on a table edge earlier today.",
+  "Cut the scalp in a fall earlier today; bled freely, stopped with pressure.",
+  "Cut the palm on a broken glass earlier today.",
+  "Cut the shin on a sharp edge earlier today.",
+], findings = [
+  "2 cm gaping laceration of the forehead.",
+  "3 cm gaping laceration of the scalp. Neurological examination normal.",
+  "2 cm laceration of the palm; glass may remain in the wound. Fingers move, sensation normal.",
+  "3 cm gaping laceration over the shin.",
+], reason = ["for closure of the wound."] }
+
+# Fracture of the forearm, wrist or clavicle. ED notes, section 3.3: fracture 10.4% of 0-4 and
+# 29.9% of 5-14 injury presentations (AIHW); PREDICT's forearm fracture rank 5 at 5-9 and rank 2
+# at 10-14 (section 3.2). An X-ray, then a backslab or a sling, and the fracture clinic sees
+# the child (the design, "Presentations"; its letters are a later step). The clinic's review
+# in about a week: RCH, quoted in child_letters.toml ("All complete fractures should be
+# reviewed in fracture clinic within 7 days"); the clavicle's the same, a judgement. The cast
+# advice is RCH's, as in child_letters.toml. From 12 months: a judgement (a fracture in an
+# infant who does not walk is a child-protection matter, not drawn).
+[presentations.fracture]
+label = "Fracture"
+kind = "injury"
+weights = { "0-4" = 2, "5-9" = 9, "10-14" = 10, "15-17" = 8 }
+months = [12, 216]
+home = 0.877
+referred = 0.06
+triage = [[3, 0.3], [4, 0.7]]
+stay_hours = [2, 4]
+febrile = 0.0
+history = [
+  "Fell from a trampoline onto an outstretched hand earlier today. Painful forearm; will not use the arm.",
+  "Fell from a scooter onto an outstretched hand earlier today. The wrist is painful and swollen.",
+  "Fell onto the shoulder from playground equipment earlier today. Holding the arm and will not lift it.",
+]
+findings = [
+  "Swelling and tenderness of the mid-forearm, no deformity. Skin intact. Radial pulse, capillary refill, sensation and finger movement normal.",
+  "Swelling and tenderness over the distal radius, no deformity. Skin intact. Hand neurovascularly normal.",
+  "Tender swelling over the middle of the clavicle; the skin is not tented. Arm neurovascularly normal.",
+]
+investigations = [
+  "X-ray of the forearm: undisplaced greenstick fractures of the shafts of the radius and ulna.",
+  "X-ray of the wrist: undisplaced fracture of the distal radius.",
+  "X-ray of the clavicle: undisplaced fracture of the middle third of the clavicle.",
+]
+department = [
+  "Pain relief given. Above-elbow backslab applied, and a broad arm sling.",
+  "Pain relief given. Below-elbow backslab applied, and a broad arm sling.",
+  "Pain relief given. Broad arm sling.",
+]
+diagnosis = [
+  "Greenstick fractures of the radius and ulna",
+  "Undisplaced fracture of the distal radius",
+  "Undisplaced fracture of the clavicle",
+]
+advice = [
+  "Keep the backslab dry and the arm raised. Paracetamol or ibuprofen for pain. Return if pain increases despite pain relief, or the fingers become numb, pale or swollen.",
+  "Keep the backslab dry and the arm raised. Paracetamol or ibuprofen for pain. Return if pain increases despite pain relief, or the fingers become numb, pale or swollen.",
+  "Wear the sling for comfort. Paracetamol or ibuprofen for pain. Return if pain increases despite pain relief, or the arm becomes numb or weak.",
+]
+follow_up = ["The fracture clinic will review in 1 week; no action is needed from you unless concerned."]
+gp = { history = [
+  "Fell onto an outstretched hand earlier today; not using the arm.",
+  "Fell onto an outstretched hand earlier today; sore swollen wrist.",
+  "Fell onto the shoulder earlier today; holding the arm and not lifting it.",
+], findings = [
+  "Swollen, tender mid-forearm, no deformity. Hand pink and warm, fingers moving.",
+  "Swollen, tender wrist, no deformity. Fingers pink and moving.",
+  "Tender over the clavicle. Arm pink and warm.",
+], reason = [
+  "for an X-ray of a suspected fracture of the forearm.",
+  "for an X-ray of a suspected fracture of the wrist.",
+  "for an X-ray of a suspected fracture of the clavicle.",
+] }
+
+# Sprain of the ankle or wrist. ED notes, section 3.3: soft-tissue injury 3.2% of 0-4 and 13.4%
+# of 5-14 injury presentations (AIHW). An X-ray in some, no fracture, no follow-up unless not
+# better (the design, "Presentations"). Which are filmed, and the care, are a judgement. From 24
+# months, as acute.toml's sprains: a judgement.
+[presentations.sprain]
+label = "Sprain"
+kind = "injury"
+weights = { "0-4" = 0.5, "5-9" = 4, "10-14" = 7, "15-17" = 7 }
+months = [24, 216]
+home = 0.877
+referred = 0.06
+triage = [[4, 0.6], [5, 0.4]]
+stay_hours = [2, 4]
+febrile = 0.0
+history = [
+  "Rolled the ankle playing sport earlier today; limping since.",
+  "Twisted the ankle on a step yesterday; swollen and painful to walk on.",
+  "Fell onto the hand playing sport earlier today; the wrist is sore.",
+]
+findings = [
+  "Swelling over the lateral ankle, tender at the tip of the lateral malleolus. Walks with a limp. Foot neurovascularly normal.",
+  "Swelling below the lateral malleolus, tender over the ligaments, no bony tenderness. Walks a few steps. Foot neurovascularly normal.",
+  "Mild swelling of the wrist, tender over the distal radius. Full finger movement; hand neurovascularly normal.",
+]
+investigations = [
+  "X-ray of the ankle: no fracture.",
+  "None: no bony tenderness, and able to bear weight.",
+  "X-ray of the wrist: no fracture.",
+]
+department = [
+  "Ice, elevation and a compression bandage. Walking before discharge.",
+  "Ice, elevation and a compression bandage. Walking before discharge.",
+  "Ice and elevation; a wrist splint for comfort.",
+]
+diagnosis = ["Sprained ankle", "Sprained ankle", "Sprained wrist"]
+advice = [
+  "Rest, ice, compression and elevation for the first 2 days; paracetamol or ibuprofen for pain. See the GP if still unable to bear weight after 3 days, or if the pain is worse.",
+  "Rest, ice, compression and elevation for the first 2 days; paracetamol or ibuprofen for pain. See the GP if still unable to bear weight after 3 days, or if the pain is worse.",
+  "Rest, ice and elevation; the splint for comfort. Paracetamol or ibuprofen for pain. See the GP if the pain is not easing in a week.",
+]
+follow_up = ["None needed unless not improving within a week."]
+gp = { history = [
+  "Rolled the ankle earlier today; limping.",
+  "Twisted the ankle yesterday; painful to walk on.",
+  "Fell onto the hand earlier today; sore wrist.",
+], findings = [
+  "Swollen ankle, tender over the lateral malleolus.",
+  "Swollen ankle; reluctant to bear weight.",
+  "Swollen wrist, tender over the distal radius.",
+], reason = ["for an X-ray to exclude a fracture."] }
+
+# Gastroenteritis. RCH "Gastroenteritis", August 2025 (ED notes, section 6.7): oral rehydration
+# solution at "10 mL/kg per hour"; ondansetron for vomiting that limits hydration, from 6 months
+# ("8-15 kg: 2 mg; 15-30 kg: 4 mg; over 30 kg: 8 mg"); discharge when "Vomiting reduced and
+# tolerating adequate oral fluids"; consult if under 6 months. Ondansetron is given here as
+# 0.15 mg/kg, at most 8 mg: a judgement near RCH's bands (2 mg at 8-15 kg is 0.13-0.25 mg/kg).
+# From 6 months: a judgement (RCH's consult and ondansetron age). The fluid trial's length and
+# no GP review: ED notes, section 6.7, "Suggested, judgement".
+[presentations.gastroenteritis]
+label = "Gastroenteritis"
+kind = "illness"
+weights = { "0-4" = 8, "5-9" = 5, "10-14" = 3, "15-17" = 2 }
+months = [6, 216]
+home = 0.730
+referred = 0.12
+triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
+stay_hours = [2, 4]
+febrile = 0.3
+history = [
+  "Vomiting and diarrhoea since yesterday; unable to keep fluids down, passing less urine than usual.",
+  "Vomiting since last night, now loose stools. Drinking little and passing less urine.",
+]
+findings = [
+  "Alert. Dry lips, capillary refill under 2 seconds: mildly dehydrated. Abdomen soft, non-tender.",
+  "Alert and interactive. Mucous membranes slightly dry. Abdomen soft, non-tender, bowel sounds active.",
+]
+investigations = ["None."]
+department = [
+  "Ondansetron {dose} orally. Oral rehydration solution at 10 mL/kg per hour in small frequent amounts: vomiting settled and fluids tolerated.",
+]
+given = { drug = "ondansetron", mg_per_kg = 0.15, max_mg = 8 }
+diagnosis = ["Gastroenteritis with mild dehydration"]
+advice = [
+  "Small frequent drinks of oral rehydration solution. Return if vomiting everything, passing much less urine, green vomit, blood in the stool, or drowsy.",
+]
+follow_up = ["None needed unless not improving."]
+gp = { history = ["Vomiting and diarrhoea; unable to keep fluids down."], findings = ["Quiet, dry lips. Abdomen soft."], reason = ["for rehydration: not keeping fluids down."] }
+
+# Viral illness, or fever without a source, over 3 months. RCH "Febrile child", flowchart 2 (ED
+# notes, section 6.2): a well child without a focus, "If fever <24h, consider no
+# investigations"; "If fever >48h, consider urine MCS in all ages"; "Discharge with follow-up
+# within 24h"; return "if the child is deteriorating or they are worried"; fever 4 days or more,
+# consider Kawasaki disease. The 0-4 weight is 9 less the 1 given to the fever of an infant
+# (below): a judgement. Paracetamol 15 mg/kg, at most 1 g: a judgement (the usual dose; not in
+# the ED notes).
+[presentations.viral]
+label = "Viral illness"
+kind = "illness"
+weights = { "0-4" = 8, "5-9" = 5, "10-14" = 2.5, "15-17" = 2 }
+months = [3, 216]
+home = 0.844
+referred = 0.12
+triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
+stay_hours = [2, 4]
+febrile = 0.8
+history = [
+  "Fever for 3 days, off food but drinking. No cough, vomiting or diarrhoea.",
+  "Fever since this morning with tiredness and a mild runny nose. Drinking well.",
+]
+findings = [
+  "Alert, well-looking and well hydrated. No rash. Ears, throat and chest normal. Abdomen soft.",
+  "Alert and interactive, well hydrated. Mildly red throat, clear nasal discharge. Chest clear. No rash.",
+]
+investigations = [
+  "Urine microscopy normal; culture sent.",
+  "None: fever for less than 24 hours in a well child.",
+]
+department = ["Paracetamol {dose} orally. Drinking well before discharge."]
+given = { drug = "paracetamol", mg_per_kg = 15, max_mg = 1000 }
+diagnosis = ["Viral illness; no focus of infection found", "Viral illness"]
+advice = [
+  "Fluids and rest; paracetamol or ibuprofen if uncomfortable. Return if a rash appears, drowsy, not drinking, breathing fast, the fever lasts 4 days, or if worried.",
+]
+follow_up = [
+  "Please review within 24 hours and follow up the urine culture.",
+  "Please review within 24 hours.",
+]
+gp = { history = ["Fever; quiet and off food today."], findings = ["Lethargic and miserable. No focus found on examination."], reason = ["for assessment of fever without a source in a lethargic child."] }
+
+# Fever in an infant of 29 to 90 days. RCH "Febrile child", October 2026, flowchart 1 (ED notes,
+# section 6.1): well and over 28 days, "Urine MCS + FBE CRP or PCT ± blood Mcs"; "Consider
+# admission"; discharge if well-appearing, investigations normal and senior review, with
+# "follow-up ... within 24-48 hours with local GP". An infant of 28 days or under is always
+# admitted, so not drawn. healthdirect tells parents to go straight to the department (ED notes,
+# section 6.1). `days` [29, 90): a judgement of "under 3 months". Its weight, 1 of the 0-4
+# viral illness's 9, `home` 0.5 ("Consider admission") and `referred` 0.5 (a GP sends every one
+# they see, but healthdirect sends parents straight there) are judgements. A blood culture for
+# half ("often"): a judgement. Triage 2 and 3, and a stay of 3 to 6 hours for the tests and a
+# senior review: judgements.
+[presentations.infant_fever]
+label = "Fever in an infant under 3 months"
+kind = "illness"
+weights = { "0-4" = 1 }
+days = [29, 90]
+home = 0.5
+referred = 0.5
+triage = [[2, 0.2], [3, 0.8]]
+stay_hours = [3, 6]
+febrile = 1.0
+history = [
+  "Fever measured at home today. Feeding a little less than usual, otherwise well. No cough, rash, vomiting or diarrhoea.",
+]
+findings = [
+  "Well-appearing, alert, feeding. Fontanelle soft. No rash. Ears, throat and chest normal. Abdomen soft.",
+]
+investigations = [
+  "Catheter urine: microscopy normal, culture sent. Full blood count and CRP normal. Blood culture sent.",
+  "Catheter urine: microscopy normal, culture sent. Full blood count and CRP normal.",
+]
+department = ["Reviewed by the senior doctor. Fed well and remained well during observation."]
+diagnosis = ["Fever in an infant under 3 months; no serious bacterial infection found"]
+advice = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a rash, or difficulty breathing, or if worried. The department will contact you if a culture grows anything.",
+]
+follow_up = ["Please review within 24 to 48 hours. The cultures are pending: the department will tell you and the family if they grow anything."]
+gp = { history = ["Fever at home today; feeding a little less."], findings = ["Alert, well perfused, fontanelle soft. No focus found."], reason = ["for assessment of fever in an infant under 3 months."] }
+
+# Upper respiratory tract infection, pharyngitis or otitis media. Weights: PREDICT's URTI 7-9%
+# under 5 (ED notes, section 3.3). Category: Crilly's ear, nose and throat. An antibiotic for
+# some (the design, "Presentations"): amoxicillin for 0.35, a judgement between acute.toml's
+# 0.75 for otitis media and 0.2 for an upper respiratory infection; its dose is acute.toml's for
+# otitis media (30 mg/kg, at most 1 g, twice daily for 5 days; RCH, TG).
+[presentations.urti]
+label = "Upper respiratory tract infection"
+kind = "illness"
+weights = { "0-4" = 8, "5-9" = 6, "10-14" = 4, "15-17" = 4 }
+home = 0.923
+referred = 0.12
+triage = [[4, 0.7], [5, 0.3]]
+stay_hours = [2, 4]
+febrile = 0.5
+history = [
+  "Runny nose, cough and fever for a few days. Drinking well.",
+  "Sore throat and fever since yesterday; not eating well.",
+  "Ear pain and fever overnight after a cold; unsettled.",
+]
+findings = [
+  "Clear nasal discharge, mildly red throat. Ears normal. Chest clear, no increased work of breathing.",
+  "Red, swollen tonsils with exudate; tender neck nodes. Ears normal. Chest clear.",
+  "Left tympanic membrane red and bulging. Throat mildly red. Chest clear.",
+]
+investigations = ["None."]
+department = ["Pain relief given. Drinking well before discharge."]
+diagnosis = ["Upper respiratory tract infection", "Tonsillopharyngitis", "Acute otitis media"]
+advice = [
+  "Fluids and rest; paracetamol or ibuprofen for pain or fever. Return if breathing hard, not drinking, drowsy, or not better in 3 days.",
+]
+follow_up = ["None needed unless not improving."]
+gp = { history = ["Fever and a cold; not drinking well today."], findings = ["Miserable, lips dry. Chest clear."], reason = ["for assessment of fluid intake: not drinking."] }
+
+[presentations.urti.continues.amoxicillin]
+share = 0.35
+mg_per_kg = 30
+max_mg = 1000
+times = 2
+days = 5
+
+# Bronchiolitis, under 24 months: PREDICT's bronchiolitis 12% under 1 and 7.9% at 1-4, "all in
+# under 1 and the second year" (ED notes, section 3.3); acute.toml's bound. RCH
+# "Bronchiolitis", November 2023, and the Australasian Bronchiolitis Guideline 2025 (ED notes,
+# section 6.3): no salbutamol, steroids or antibiotics; "Chest X-ray (CXR) is not indicated";
+# observe "for 3-4 hours, including a period of sleep"; home with feeds "≥1/2 of usual volume"
+# and "written information on possible deterioration and when to return"; "Peak severity is
+# usually at around day 2-3"; "A cough may persist for weeks". A stay of 3 to 4 hours: those
+# hours. GP review in 24 to 48 hours for half: ED notes, section 6.3, "Suggested, judgement".
+# The GP's reasons to refer: the same section's judgement.
+[presentations.bronchiolitis]
+label = "Bronchiolitis"
+kind = "illness"
+weights = { "0-4" = 9 }
+months = [0, 24]
+home = 0.528
+referred = 0.12
+triage = [[3, 0.5], [4, 0.5]]
+stay_hours = [3, 4]
+febrile = 0.4
+history = [
+  "Runny nose and cough for a few days, now wheezy and breathing faster. Feeding less than usual.",
+]
+findings = [
+  "Coryzal, mild tachypnoea with mild subcostal recession. Scattered fine crackles and wheeze. Alert, well hydrated.",
+]
+investigations = ["None: a chest X-ray and blood tests are not indicated."]
+department = [
+  "Observed for 3 hours including a sleep. Fed more than half the usual amount, and oxygen saturation stayed at 90% or more in room air. No medicines given.",
+]
+diagnosis = ["Bronchiolitis"]
+advice = [
+  "Small frequent feeds. It is usually worst around day 2 to 3, and the cough may last weeks. Return if breathing hard, feeding less than half the usual amount, fewer wet nappies, pauses in breathing, or a blue colour.",
+]
+follow_up = ["Please review in 24 to 48 hours.", "No routine review needed; return if worse."]
+gp = { history = ["Cough and runny nose for a few days; breathing faster and feeding less."], findings = ["Tachypnoea with subcostal recession; wheeze and crackles. Feeding about half the usual amount."], reason = ["for assessment of work of breathing and feeding."] }
+
+# Croup, 6 months to 6 years. RCH "Croup (Laryngotracheobronchitis)", September 2024 (ED notes,
+# section 6.4): ages "6 months and 6 years"; mild and moderate, "Dexamethasone 0.15 mg/kg oral";
+# "Children can be discharged home once stridor free at rest"; seek attention "if recurrence of
+# stridor at rest despite having received oral steroids". The maximum 12 mg is RCH's for the
+# severe dose (0.6 mg/kg, "max 12 mg"), applied here: a judgement. No routine GP review, only if
+# stridor returns: ED notes, section 6.4, "Suggested, judgement". [6, 72): acute.toml's bound.
+[presentations.croup]
+label = "Croup"
+kind = "illness"
+weights = { "0-4" = 4, "5-9" = 1 }
+months = [6, 72]
+home = 0.528
+referred = 0.12
+triage = [[3, 0.5], [4, 0.5]]
+stay_hours = [2, 4]
+febrile = 0.4
+history = ["Barking cough and hoarse voice since last night, with noisy breathing when upset."]
+findings = ["Barking cough. Soft stridor when upset, none at rest. No recession. Alert and interactive."]
+investigations = ["None."]
+department = ["Dexamethasone {dose} orally. Observed: stridor free at rest before discharge."]
+given = { drug = "dexamethasone", mg_per_kg = 0.15, max_mg = 12 }
+diagnosis = ["Mild croup"]
+advice = [
+  "Keep calm and comfort when upset. Return at once if noisy breathing at rest comes back despite the steroid, breathing is hard, or drowsy.",
+]
+follow_up = ["No routine review needed; please see again if stridor returns."]
+gp = { history = ["Barking cough since last night; noisy breathing at rest this morning."], findings = ["Stridor at rest, mild recession."], reason = ["for croup with stridor at rest."] }
+
+# Asthma, for a child with asthma current on the day. Weights: PREDICT's asthma 5.1% at 1-4 and
+# 3.9% at 5-9 (ED notes, section 3.3). RCH "Acute asthma", July 2023, flowcharts 1 and 2 (ED
+# notes, section 6.6): moderate, salbutamol "every 20 minutes for 3 doses"; "Prednisolone 1
+# mg/kg (max 50 mg)"; discharge when salbutamol is needed "≥3 hourly", with an "Asthma Action
+# Plan" and "Follow-up with long term care provider"; after a moderate attack "Consider
+# prednisolone 1 mg/kg daily for next 2 days". A stay of 3 to 5 hours: "All other children
+# should be able to tolerate three hours without requiring salbutamol MDI", a judgement of the
+# hours. Prednisolone continued for 0.8 ("consider"): a judgement. GP review within a week: ED
+# notes, section 6.6, "Suggested, judgement". RCH's flowchart for 1-5 years says "Avoid
+# steroids" at first in a moderate attack; every child here is given prednisolone: a
+# judgement (the controller's ruling), for the maintainer to confirm on the examples.
+[presentations.asthma]
+label = "Acute asthma"
+kind = "illness"
+weights = { "0-4" = 4, "5-9" = 4, "10-14" = 2, "15-17" = 2 }
+condition = "asthma"
+home = 0.528
+referred = 0.12
+triage = [[2, 0.1], [3, 0.6], [4, 0.3]]
+stay_hours = [3, 5]
+febrile = 0.2
+history = [
+  "Cough and wheeze with a cold; reliever needed every hour or two since this morning without lasting relief.",
+  "Wheeze and shortness of breath since last night, worse this morning despite the reliever.",
+]
+findings = [
+  "Widespread expiratory wheeze, increased work of breathing with subcostal recession. Alert.",
+  "Expiratory wheeze throughout, moderate recession. Alert, speaking in short sentences.",
+]
+investigations = ["None."]
+department = [
+  "Salbutamol via spacer every 20 minutes for 3 doses, then spaced. Prednisolone {dose} orally. Comfortable 3 hours after the last salbutamol. Asthma action plan reviewed with the family.",
+]
+given = { drug = "prednisolone", mg_per_kg = 1, max_mg = 50 }
+diagnosis = ["Moderate acute asthma"]
+advice = [
+  "Salbutamol via spacer as the asthma action plan says. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
+]
+follow_up = ["Please review within a week, with the asthma action plan and preventer."]
+gp = { history = ["Wheeze with a cold; reliever every hour with little relief."], findings = ["Widespread wheeze, subcostal recession. Little response to salbutamol in the surgery."], reason = ["for moderate asthma not settling with salbutamol."] }
+
+[presentations.asthma.continues.prednisolone]
+share = 0.8
+mg_per_kg = 1
+max_mg = 50
+times = 1
+days = 2
+
+# Pneumonia, from 3 months, as acute.toml (a younger infant with fever is admitted). Weights:
+# the respiratory chapter's remainder, a judgement (ED notes, section 3.3). RCH "Community
+# acquired pneumonia", October 2023 (ED notes, section 6.5): high-dose oral amoxicillin for
+# non-severe pneumonia; outpatients need "medical review in 24-48 hours". A chest X-ray: the
+# design ("Presentations"). Amoxicillin as acute.toml's pneumonia (30 mg/kg, at most 1 g, three
+# times daily for 5 days; RCH, Antimicrobial guidelines), the first dose given in the
+# department and the course continued by every child sent home: a judgement.
+[presentations.pneumonia]
+label = "Pneumonia"
+kind = "illness"
+weights = { "0-4" = 1.5, "5-9" = 1, "10-14" = 0.5, "15-17" = 0.5 }
+months = [3, 216]
+home = 0.528
+referred = 0.12
+triage = [[3, 0.5], [4, 0.5]]
+stay_hours = [2, 4]
+febrile = 0.9
+history = [
+  "Fever and cough for a few days, now breathing faster and tired. Eating less, still drinking.",
+]
+findings = [
+  "Tachypnoea with mild recession. Crackles and reduced air entry at the right base. Alert, well hydrated.",
+  "Tachypnoea, no recession. Bronchial breathing at the left base. Alert, well hydrated.",
+]
+investigations = [
+  "Chest X-ray: consolidation of the right lower lobe.",
+  "Chest X-ray: consolidation of the left lower lobe.",
+]
+department = ["Amoxicillin {dose} orally. Drinking well, no oxygen needed."]
+given = { drug = "amoxicillin", mg_per_kg = 30, max_mg = 1000 }
+diagnosis = [
+  "Community-acquired pneumonia of the right lower lobe",
+  "Community-acquired pneumonia of the left lower lobe",
+]
+advice = [
+  "Finish the course of amoxicillin. Fluids; paracetamol for fever. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
+]
+follow_up = ["Please review in 24 to 48 hours."]
+gp = { history = ["Fever and cough for a few days; breathing faster."], findings = ["Tachypnoea with recession; crackles at one base."], reason = ["for pneumonia with increased work of breathing."] }
+
+[presentations.pneumonia.continues.amoxicillin]
+share = 1.0
+mg_per_kg = 30
+max_mg = 1000
+times = 3
+days = 5
+
+# Abdominal pain, non-specific (with constipation). PREDICT's rank 1 at 10-14 and 15-18 (ED
+# notes, section 3.3). RCH "Abdominal pain - acute", April 2024 (ED notes, section 6.10): "Most
+# children need no investigations"; urinalysis; discharge with "A clear follow-up plan ... eg
+# with local GP" and advice when to seek attention. GP review in 24 to 48 hours: the same
+# section's judgement.
+[presentations.abdominal_pain]
+label = "Abdominal pain"
+kind = "illness"
+weights = { "0-4" = 1, "5-9" = 4, "10-14" = 6, "15-17" = 6 }
+home = 0.730
+referred = 0.12
+triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
+stay_hours = [2, 4]
+febrile = 0.1
+history = [
+  "Central abdominal pain since yesterday, coming and going. No vomiting; bowels opened normally.",
+  "Lower abdominal pain since this morning with mild nausea. Bowels not opened for 3 days.",
+]
+findings = [
+  "Abdomen soft, mild central tenderness, no guarding or rebound. Walks and jumps without pain.",
+  "Abdomen soft, mild left lower tenderness, faecal loading palpable, no guarding. Hops without pain.",
+]
+investigations = ["Urinalysis normal."]
+department = ["Paracetamol given. Pain settled and tolerating fluids on review."]
+diagnosis = ["Non-specific abdominal pain", "Abdominal pain, likely constipation"]
+advice = [
+  "Return at once if the pain becomes constant or severe or moves to the right lower abdomen, or with repeated or green vomiting, fever, or blood in the stool.",
+]
+follow_up = ["Please review in 24 to 48 hours."]
+gp = { history = ["Abdominal pain since yesterday."], findings = ["Tender abdomen; appendicitis not excluded."], reason = ["to exclude appendicitis."] }
+
+# Skin infection (cellulitis). AIHW skin chapter 3.4% in both bands (ED notes, sections 3.1 and
+# 3.3). Cefalexin as acute.toml's (20 mg/kg, at most 750 mg, three times daily for 5 days; RCH,
+# Antimicrobial guidelines), the first dose in the department and the course continued by every
+# child: a judgement. GP review in 48 hours: the design, a judgement.
+[presentations.skin_infection]
+label = "Cellulitis"
+kind = "illness"
+weights = { "0-4" = 3, "5-9" = 3, "10-14" = 3, "15-17" = 3 }
+home = 0.844
+referred = 0.12
+triage = [[4, 0.8], [5, 0.2]]
+stay_hours = [2, 4]
+febrile = 0.3
+history = [
+  "A red, swollen, painful area on the lower leg after an insect bite 2 days ago, spreading since.",
+  "Redness and swelling around a graze on the forearm, spreading over a day.",
+]
+findings = [
+  "Warm, tender redness of the lower leg about 5 cm across. No abscess, no red streaks. Well.",
+  "Warm, tender redness around a healing graze on the forearm. No collection. Well.",
+]
+investigations = ["None."]
+department = ["Margin of the redness marked with a pen. Cefalexin {dose} orally."]
+given = { drug = "cefalexin", mg_per_kg = 20, max_mg = 750 }
+diagnosis = ["Cellulitis of the lower leg", "Cellulitis of the forearm"]
+advice = [
+  "Finish the course of cefalexin; raise the limb when resting. Return if the redness spreads past the pen mark, with fever, or more unwell.",
+]
+follow_up = ["Please review in 48 hours to check that the redness is receding."]
+gp = { history = ["Spreading redness and swelling of the skin of a limb for 1 to 2 days."], findings = ["Spreading cellulitis."], reason = ["for assessment of spreading cellulitis."] }
+
+[presentations.skin_infection.continues.cefalexin]
+share = 1.0
+mg_per_kg = 20
+max_mg = 750
+times = 3
+days = 5
+
+# Urinary tract infection, from 3 months, as acute.toml (a younger infant is admitted). AIHW
+# genitourinary chapter 1.8-2.2% (ED notes, section 3.3). Urine culture sent and cefalexin, the
+# GP to see the culture's result (the design, "Presentations"). Cefalexin as acute.toml's (20
+# mg/kg, at most 750 mg, three times daily for 5 days; RCH, Antimicrobial guidelines), the first
+# dose in the department and the course continued by every child: a judgement.
+[presentations.uti]
+label = "Urinary tract infection"
+kind = "illness"
+weights = { "0-4" = 1.5, "5-9" = 1, "10-14" = 1, "15-17" = 1.5 }
+months = [3, 216]
+home = 0.844
+referred = 0.12
+triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
+stay_hours = [2, 4]
+febrile = 0.5
+history = [
+  "Pain on passing urine and passing it often since yesterday; lower tummy pain. Vomited twice today.",
+  "Fever and vomiting since yesterday; the urine smells strong.",
+]
+findings = [
+  "Well. Abdomen soft, mild suprapubic tenderness, no loin tenderness.",
+  "Alert, well hydrated. Abdomen soft, no loin tenderness.",
+]
+investigations = ["Urine dipstick: leucocytes and nitrites positive. Urine sent for culture."]
+department = ["Cefalexin {dose} orally, kept down."]
+given = { drug = "cefalexin", mg_per_kg = 20, max_mg = 750 }
+diagnosis = ["Lower urinary tract infection", "Urinary tract infection"]
+advice = [
+  "Finish the course of cefalexin and drink plenty. Return if the fever lasts beyond 48 hours, the medicine is vomited, back pain, or drowsy.",
+]
+follow_up = ["Please follow up the urine culture and check that the antibiotic suits the organism."]
+gp = { history = [
+  "Pain on passing urine since yesterday, now vomiting.",
+  "Fever and vomiting since yesterday; strong-smelling urine.",
+], findings = [
+  "Urine dipstick: leucocytes and nitrites. Vomited in the surgery.",
+  "Urine dipstick: leucocytes and nitrites. Unwell-looking.",
+], reason = ["for a urinary tract infection with vomiting."] }
+
+[presentations.uti.continues.cefalexin]
+share = 1.0
+mg_per_kg = 20
+max_mg = 750
+times = 3
+days = 5
+
+# Febrile seizure, from 6 months to the sixth birthday. A judgement throughout (ED notes, section
+# 3.3: no source); "6 months to 5 years" read as up to 5 years and 11 months, so that the 0.3 in
+# 5-9 is drawn. Observed, a focus sought (the design, "Presentations"); GP review in 24 to 48
+# hours: a judgement. Febrile by definition; triage 2 and 3 mostly, as a child after a seizure:
+# a judgement.
+[presentations.febrile_seizure]
+label = "Febrile seizure"
+kind = "illness"
+weights = { "0-4" = 1.5, "5-9" = 0.3 }
+months = [6, 72]
+home = 0.844
+referred = 0.12
+triage = [[2, 0.3], [3, 0.6], [4, 0.1]]
+stay_hours = [2, 4]
+febrile = 1.0
+history = [
+  "Unwell with a cold and fever today, then a generalised seizure at home lasting about 2 minutes that stopped by itself. Drowsy afterwards, now back to normal. No previous seizures.",
+]
+findings = [
+  "Alert and interactive, back to normal for the parents. Red throat, clear nasal discharge. No neck stiffness, no rash. Neurological examination normal.",
+  "Alert and interactive, back to normal for the parents. No focus on examination. No neck stiffness, no rash. Neurological examination normal.",
+]
+investigations = [
+  "None: the source is a viral upper respiratory infection.",
+  "Urine microscopy normal; culture sent.",
+]
+department = ["Observed: no further seizure, back to normal and drinking."]
+diagnosis = [
+  "Simple febrile seizure, with a viral upper respiratory infection",
+  "Simple febrile seizure; fever without a focus",
+]
+advice = [
+  "Febrile seizure information given. If another seizure happens, lie the child on the side and call an ambulance if it lasts more than 5 minutes.",
+]
+follow_up = ["Please review in 24 to 48 hours."]
+gp = { history = ["A seizure with fever at home this morning."], findings = ["Drowsy but rousable. No neck stiffness, no rash."], reason = ["after a first febrile seizure."] }
