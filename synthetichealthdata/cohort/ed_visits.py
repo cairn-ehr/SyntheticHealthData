@@ -14,13 +14,24 @@ nor raised because the few it is open to are infants, whose rate is the band's h
 
 `given_mg` is the dose of a presentation's `given` (or of a `continues` regimen) for a child's
 weight and age, for the summary to write.
+
+`draw_ed_visits` draws the visits themselves, by "Routes" in the design: straight there (route 1)
+or sent by the GP the same day (route 2). Route 3, on the GP's advice, is read from the GP's notes.
 """
 
 from __future__ import annotations
 
+import random
+import re
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.acute import BANDS, MONTH_DAYS, band_of
+from synthetichealthdata.cohort.acute import BANDS, MONTH_DAYS, _years, band_of
+from synthetichealthdata.cohort.model import Clinician, PatientRecord
+from synthetichealthdata.cohort.visits import _poisson
+from synthetichealthdata.cohort.workdays import is_working_day
 
 _LAST_MONTH = 18 * 12
 """A child's history ends at 18: the top of the last band, in months."""
@@ -103,3 +114,158 @@ def given_mg(given: dict[str, Any], kg: float, years: int) -> float | None:
         doses = [float(mg) for least, mg in given["by_weight"] if kg >= least]
         return doses[-1] if doses else None
     return min(round(float(given["mg_per_kg"]) * kg, 1), float(given["max_mg"]))
+
+
+@dataclass(frozen=True)
+class EdVisit:
+    """One visit to the emergency department that ends in going home, for a summary to tell."""
+
+    presentation: str
+    """The key of [presentations] in ed.toml."""
+    route: str
+    """"direct" (straight there), "referred" (sent by the GP) or "advised" (on the GP's advice)."""
+    arrived: datetime
+    departed: datetime
+    triage: int
+    """The Australasian Triage Scale category, 1 (most urgent) to 5."""
+    hospital: str
+    """The department's name, formatted with the child's state."""
+    gp: Clinician | None
+    """Who referred (route 2) or saw the child (route 3); None for route 1."""
+    gp_seen: datetime | None
+    """The GP visit: the same day (route 2), or the GP's first note of the illness (route 3)."""
+    follows: str | None
+    """Route 3: the id of the GP's first note of the illness (`-ACU-n`)."""
+
+
+_ACU = re.compile(r"-ACU-(\d+)([A-Z]*)$")
+"""An acute illness's GP notes: the first `<pid>-ACU-n`, its review `-ACU-nR`, a result
+contact `-ACU-nC`."""
+
+
+def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[date]]:
+    """(days with a GP encounter, days inside an acute illness the GP manages). An encounter is
+    any practice visit already in the record. An illness is managed from its first note to
+    `managed_days` after, or to its last review or result contact if later, both days in: a
+    child seen in the department then would be in the GP's notes ("Routes", route 1)."""
+    encounters = {e.when.date() for e in record.encounters}
+    first: dict[str, date] = {}
+    last: dict[str, date] = {}
+    for d in record.documents:
+        match = _ACU.search(d.id)
+        if match is None:
+            continue
+        n, day = match[1], d.written.date()
+        if not match[2]:
+            first[n] = day
+        last[n] = max(last.get(n, day), day)
+    managed: set[date] = set()
+    for n, day in first.items():
+        end = max(day + timedelta(days=managed_days), last[n])
+        managed.update(day + timedelta(days=k) for k in range((end - day).days + 1))
+    return encounters, managed
+
+
+def _birthday(birth: date, years: int) -> date:
+    """The day a child born on `birth` turns `years`: 1 March for 29 February in a common year,
+    as `acute._years` counts it."""
+    try:
+        return birth.replace(year=birth.year + years)
+    except ValueError:
+        return date(birth.year + years, 3, 1)
+
+
+def _open_on(p: dict[str, Any], record: PatientRecord, day: date) -> bool:
+    """Whether presentation `p` is open to the child on `day`: within its age span (`days` of
+    age, or `months` of age), and with its `condition` current if it has one."""
+    age = (day - record.person.birth_date).days
+    low, high = p["days"] if "days" in p else (m * MONTH_DAYS for m in p.get("months", [0, 216]))
+    if not low <= age < high:
+        return False
+    if "condition" not in p:
+        return True
+    return any(c.concept == p["condition"] and c.active_on(day) for c in record.conditions)
+
+
+def _five_minutes(hours: float) -> timedelta:
+    return timedelta(minutes=5 * round(hours * 12))
+
+
+def draw_ed_visits(
+    rng: random.Random,
+    record: PatientRecord,
+    gps: tuple[Clinician, ...],
+    zone: ZoneInfo,
+    start: date,
+    as_of: date,
+    cfg: dict[str, Any],
+    conditions: dict[str, Any],
+    usual_gp: float,
+) -> tuple[EdVisit, ...]:
+    """Routes 1 and 2, oldest first; a visit departing on or after as_of is dropped.
+
+    The hospital is drawn first, once for the child: the state's children's hospital for
+    `childrens_hospital` of children, else the general hospital. Then for each year of age, from
+    the one `max(start, birth)` falls in to the 18th birthday whatever `as_of` is (so that moving
+    it only drops later visits and leaves the stream where it was), and each presentation in key
+    order: a Poisson count at `presentation_rate` x the year's days / 365.25, and for each visit,
+    always and in this order, its day, route (`referred`), triage, stay (`stay_hours`), arrival
+    (`arrival`'s curve, on the quarter hour), GP visit (08:00 to 17:45 on the quarter hour, with
+    the child's own GP for `usual_gp` of visits) and the hours after it (`after_gp_hours`). Only
+    then is it dropped: before `start`, outside its age span or condition, on a GP day or inside
+    a managed illness (`busy_days`), on a day already taken by a visit, or a referral on a day
+    that is not a working day. A visit that departs on or after `as_of` is dropped last, so that
+    it still takes its day.
+    """
+    v = cfg["visit"]
+    birth = record.person.birth_date
+    name = v["childrens"] if rng.random() < v["childrens_hospital"] else v["general"]
+    hospital = name.format(state=record.person.state)
+    if start >= as_of:
+        return ()
+    gp_days, managed = busy_days(record, v["managed_days"])
+    closed = gp_days | managed
+    others = [g for g in gps if g != record.gp]
+    hours = [range(low, high) for low, high, _ in v["arrival"]]
+    hour_shares = [share for _, _, share in v["arrival"]]
+    end = datetime.combine(as_of, time(), zone)
+    taken: set[date] = set()
+    out: list[EdVisit] = []
+    for years in range(_years(birth, max(start, birth)), 18):
+        first, last = _birthday(birth, years), _birthday(birth, years + 1)
+        length = (last - first).days
+        for key in sorted(cfg["presentations"]):
+            p = cfg["presentations"][key]
+            rate = presentation_rate(key, years, record.person.sex, cfg, conditions)
+            for _ in range(_poisson(rng, rate * length / 365.25)):
+                day = first + timedelta(days=rng.randrange(length))
+                referred = rng.random() < p["referred"]
+                triage = rng.choices([c for c, _ in p["triage"]], [s for _, s in p["triage"]])[0]
+                stay = _five_minutes(rng.uniform(*p["stay_hours"]))
+                hour = rng.choice(rng.choices(hours, hour_shares)[0])
+                arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
+                seen = datetime.combine(
+                    day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone
+                )
+                after = _five_minutes(rng.uniform(*v["after_gp_hours"]))
+                gp = record.gp
+                if others and rng.random() >= usual_gp:
+                    gp = others[rng.randrange(len(others))]
+                if (
+                    day < start
+                    or day in closed
+                    or day in taken
+                    or not _open_on(p, record, day)
+                    or (referred and not is_working_day(day))
+                ):
+                    continue
+                taken.add(day)
+                if referred:
+                    visit = EdVisit(key, "referred", seen + after, seen + after + stay, triage,
+                                    hospital, gp, seen, None)  # fmt: skip
+                else:
+                    visit = EdVisit(key, "direct", arrival, arrival + stay, triage, hospital,
+                                    None, None, None)  # fmt: skip
+                if visit.departed < end:
+                    out.append(visit)
+    return tuple(sorted(out, key=lambda x: x.arrived))
