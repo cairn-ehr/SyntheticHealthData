@@ -46,7 +46,7 @@
 # - `iv`: what was given intravenously on the ward, text only (it joins no medicine list): a list
 #   of drugs, each { drug, mg_per_kg, max_mg, every_hours }, or { drug, by_age } with rows
 #   [from days of age, mg_per_kg, max_mg, every_hours] (ascending; the child's row is the last it
-#   has reached). The summary writes each as "<drug> N mg IV <every_hours>-hourly", N being
+#   has reached). The summary writes each as "<drug> N mg every <every_hours> hours", N being
 #   mg_per_kg x the child's weight on the day, rounded to 0.1 mg, at most max_mg, the drugs
 #   joined by " and ", in place of "{iv}": the only placeholder, in every `course` line of a
 #   course with `iv` and in no other line.
