@@ -1876,6 +1876,42 @@ sent by the GP 0.077 of summaries and on advice 0.075, 0.413 arrive from 18:00 t
 children have one in the 3 years. Every judgement waits on the maintainer, on the examples in
 `out/review/ed_summaries_examples.md`.
 
+**The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
+draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
+`data/ward.toml`; the design is `docs/superpowers/specs/2026-12-08-children-admissions-design.md`,
+approved by the maintainer on 2026-12-08, the research
+`research_notes/Children, November 2026/admissions.md`). Nine of the department's presentations
+(bronchiolitis, croup, asthma, pneumonia, gastroenteritis, urinary infection, cellulitis, febrile
+seizure, a fever of 29 to 89 days) are admitted at the rate 4c's visits do not end in going home:
+the same Poisson process x (1 - `home`) where 4c takes x `home`, so that home and admitted add up to
+the presentation's weight. The febrile infant of 28 days or under is ward.toml's own and always
+admitted (0 to 21 days a full septic work-up; 22 to 28 days observed without a lumbar puncture for
+some). Four routes: straight there; sent by the GP the same day (a GP visit `-W{n:03d}` and note
+`-WR-n`); on the GP's advice, from 4c's eligible notes at `after_advice` x (1 - `home`) / `home`, a
+note a 4c visit already follows skipped; and the infant under 12 months whose pneumonia is not
+settling at the GP's review (`not_settling` "hospital"), always admitted. What the ward finds and
+does (the course) is drawn first and the stay's hours from that course's rows; a discharge outside
+08:00 to 20:00 moves to 10:00. A stay is dropped, not moved, if a day of it has a practice
+encounter, a department visit or another stay, or (routes 1 and 2) lies inside an illness the GP is
+managing, or if it ends on or after the as-of date. The summary (`-WARD-n`, kind
+`discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
+named consultant, to the referring GP on routes 2 and 4 and else the usual GP) follows the
+Commission's 2025 order: presentation details, problems and diagnoses, recommendations each "For
+action by" the GP or the hospital team, who saw the child before, the clinical summary with
+intravenous doses by weight, allergies, medicines on discharge (new, unchanged, ceased), information
+given, investigations. Its facts hold `ward` and no `admission`; `visits.py` and `reports.py` pass
+by a summary with `emergency` or `ward`. A course the ward sends home (prednisolone, amoxicillin,
+cefalexin) joins the medicine list from the discharge day with a GP's filing note `-WF-n`; a GP
+course of the same drug running on the day of admission stops that day ("changed in hospital"),
+unless it already runs as long, when the summary says to continue it. The ward has a stream of its
+own (`"ward"`): an adult cohort is byte-identical to `main`, and a mixed cohort (seed 13) differs
+from it only by its 35 ward documents and, for the 12 children who have them, what those bring to
+the record. In 20,000 patients (seed 3) 363 stays: 239 straight there, 28 sent by the GP, 96 on
+advice and none from a review; routes 1 and 2 keep 0.82 of the rate's expectation (the rest
+dropped). Every judgement waits on the maintainer, and the admission rate is to choose (A: ed.toml's
+`home` set to the single-diagnosis shares of the research; B: as it is), on the examples in
+`out/review/ward_summaries_examples.md`.
+
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
 2021 (AIHW: 27 per 100,000 at 0 to 4, 416 per 100,000 at 15 to 19; by the cohort's bands 0.03%,
@@ -2138,21 +2174,29 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
     follow is the maintainer's;
   - of a child's letters (pull request 4), the fracture clinic's (4a), the paediatrician's about
-    ADHD (4b) and the emergency department's for a child sent home (4c): no diabetes clinic letter;
-    no GP's note reads a fracture clinic letter, every referred child attends, and no fracture loses
-    its position; the maintainer's principle of 2026-12-07 (a specialist's letter changes the
-    treatment) is applied to children's ADHD letters and the department's courses only, not yet to
-    an adult's letters beyond `advice.py`;
-  - as built for the emergency department (4c): no child is admitted from it and there is no ward's
-    discharge summary (pull request 4d, with the infant whose pneumonia is not settling, whom the GP
-    already refers, and the febrile infant of 28 days or under); the GP visit a summary asks for (a
-    wound check, a review in 24 hours) is not drawn, and no GP's note reads the summary; the
-    department's tests are in the summary's text, not the feed; a fracture it sends to the fracture
-    clinic brings no clinic letters; poisoning, foreign bodies, burns, dislocations and mental
-    health are not drawn; a visit that falls on a GP day or inside an illness the GP is managing is
-    dropped, not moved (the rate falls about 6% short); the visits on the GP's advice are on top of
-    the rate, so bronchiolitis, croup, asthma and pneumonia come about half as often again as their
-    weights say; its judgements are owed (ROADMAP, "Decisions owed");
+    ADHD (4b), the emergency department's for a child sent home (4c) and the ward's for a child
+    admitted (4d): no diabetes clinic letter; no GP's note reads a fracture clinic letter, every
+    referred child attends, and no fracture loses its position; the maintainer's principle of
+    2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD letters
+    and the department's and the ward's courses only, not yet to an adult's letters beyond
+    `advice.py`;
+  - as built for the emergency department (4c): the GP visit a summary asks for (a wound check, a
+    review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests are
+    in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no clinic
+    letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn; a visit
+    that falls on a GP day or inside an illness the GP is managing is dropped, not moved (the rate
+    falls about 6% short); the visits on the GP's advice are on top of the rate, so bronchiolitis,
+    croup, asthma and pneumonia come about half as often again as their weights say; its judgements
+    are owed (ROADMAP, "Decisions owed");
+  - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
+    overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
+    visit or test a summary asks for (a review in days, a renal ultrasound) is not drawn, and the
+    ward's results are in the summary's text, not the feed; a stay is dropped, not moved (routes 1
+    and 2 keep about 0.82 of the rate); route 3 skips a GP note a 4c visit already follows, about a
+    fifth of its admissions; route 4 (the infant whose pneumonia is not settling) is so rare that no
+    cohort of 20,000 draws one; a child's stay is in its summary's facts, not in
+    `record.admissions`; the admission rate (A or B) and every judgement of `ward.toml` are owed
+    (ROADMAP, "Decisions owed");
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
     child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,

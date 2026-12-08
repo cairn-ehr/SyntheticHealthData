@@ -106,6 +106,13 @@ and did, any course started, and the follow-up asked of the GP. It travels as th
 does (REF^I12, `cohort.sqlite`), and its facts carry `emergency` instead of `admission`, so the
 readers of an admission pass it by.
 
+**A child admitted from the department** brings the ward's discharge summary when they go home
+(part 4d, [chapter 7](07-children.md#the-wards-discharge-summaries-part-4d)): written by a
+paediatric resident for a named consultant, in the order of the Commission's 2025 guideline,
+with its recommendations to the GP near the top. It travels as the adult summary does, and its
+facts carry `ward` instead of `admission`, so the readers of an adult's admission pass it by
+too.
+
 ## Specialist letters, and a GP who acts on them
 
 Specialist letters and discharge summaries are sent as HL7 REF^I12, as a GP receives them through

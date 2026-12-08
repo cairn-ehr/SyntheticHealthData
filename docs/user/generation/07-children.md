@@ -18,9 +18,9 @@ The work comes in four parts. Done: households, growth, immunisations and the nu
 rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
 children medically at risk (part 2b); the tests a child's visits send, their reports and the
 reference intervals of the child's age (part 3); the fracture clinic's letters (part 4a), the
-paediatrician's letters about ADHD, which change the medicine (part 4b), and the emergency
-department's summaries of a child sent home (part 4c). Still to come: admission from the emergency
-department (part 4d) and the diabetes clinic's letters (part 4).
+paediatrician's letters about ADHD, which change the medicine (part 4b), the emergency
+department's summaries of a child sent home (part 4c) and the ward's discharge summaries of a
+child admitted from it (part 4d). Still to come: the diabetes clinic's letters (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
@@ -266,11 +266,11 @@ review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 ## Letters
 
-A child's letters come from the hospital or specialist a GP referred them to. So far the
-fracture clinic writes (pull request 4a; the design is
+A child's letters come from the hospital or specialist a GP referred them to. So far the fracture
+clinic writes (pull request 4a; the design is
 `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`), the paediatrician who
-sees a child with ADHD (pull request 4b, below) and the emergency department that sends a child
-home (pull request 4c, below).
+sees a child with ADHD (pull request 4b, below), the emergency department that sends a child home
+(pull request 4c, below) and the ward that admits one from it (pull request 4d, below).
 
 - **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
   fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
@@ -335,7 +335,7 @@ notes); the parameters and wording `data/ed.toml`; the research
   infection, otitis media, bronchiolitis, croup, asthma, pneumonia, abdominal pain, cellulitis,
   urinary tract infection and febrile seizure. Each presentation's share of the visits, and the
   share of its kind sent home, are judgements on AIHW, PREDICT and Crilly 2024. Only the visits
-  that end in going home are drawn; admission is part 4d.
+  that end in going home are drawn here; admission is part 4d, below.
 - **Three routes.** Straight there; sent by the GP (about 0.12 of an illness's visits, 0.06 of an
   injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the GP's
   advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia whose
@@ -354,10 +354,51 @@ notes); the parameters and wording `data/ed.toml`; the research
   2026-12-08); a child already on that drug is told to continue it. The summary goes out as an
   adult's discharge summary does (REF^I12, `cohort.sqlite`, `documents/`), but has no admission.
 - **Owed.** Every value is a judgement or a reading to confirm on the drawn examples
-  (`out/review/ed_summaries_examples.md`; chapter 10). Not yet: admission and the ward's summary
-  (4d), the GP visit the summary asks for, the department's results in the feed, the fracture
-  clinic's letters after a fracture seen there, and poisoning, foreign bodies, burns,
-  dislocations and mental health.
+  (`out/review/ed_summaries_examples.md`; chapter 10). Not yet: the GP visit the summary asks
+  for, the department's results in the feed, the fracture clinic's letters after a fracture seen
+  there, and poisoning, foreign bodies, burns, dislocations and mental health.
+
+### The ward's discharge summaries (part 4d)
+
+The design is `docs/superpowers/specs/2026-12-08-children-admissions-design.md`, approved by the
+maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
+`cohort/ward_summaries.py` (the summaries and the GP's notes); the parameters and wording
+`data/ward.toml`; the research `research_notes/Children, November 2026/admissions.md`.
+
+- **Who and how often.** Medical admissions only (the maintainer, 2026-12-08): bronchiolitis,
+  croup, asthma, pneumonia, gastroenteritis, urinary tract infection, cellulitis, febrile seizure
+  and the fever of an infant of 29 to 89 days, each at the rate its department visits do not end
+  in going home (4c's rate x (1 - `home`) / `home`, so that home and admitted add up to the
+  presentation's weight); and the fever of an infant of 28 days or under, every one admitted (its
+  weight derived from FIDO's share of febrile infants who are 28 days or under). Whether `home`
+  stays Crilly 2024's broad category (about half of croup and asthma admitted) or takes the
+  research's single-diagnosis shares is owed (A or B, chapter 10).
+- **Four routes.** Straight there; sent by the GP the same day, with the GP's referral note; on
+  the GP's advice after a safety net, as in 4c (a GP note a 4c visit already follows is skipped);
+  and the infant under 12 months whose pneumonia is not settling at the GP's review, whom the
+  review sends in, always admitted (so rare that a cohort of 20,000 draws none). A stay never
+  falls on a day the GP saw the child, a department visit or another stay.
+- **The stay.** What the ward finds and does (oxygen or nasogastric feeds for bronchiolitis,
+  intravenous benzylpenicillin for pneumonia that cannot take oral, the newborn's septic work-up
+  and what it finds) is drawn first, and the stay's length from that course's own hours, the
+  spec's table by presentation the target (bronchiolitis from Crawford 2025, the febrile infants
+  from RCH's 36-hour cultures, the rest judgements). A discharge outside 08:00 to 20:00 moves to
+  10:00.
+- **The summary.** Written at discharge by a paediatric resident for a named consultant, in the
+  order of the Commission's 2025 national guideline for electronic discharge summaries:
+  presentation details, problems and diagnoses, recommendations near the top, each "For action
+  by" the GP or the hospital team, who saw the child before, the clinical summary with
+  intravenous doses by weight, allergies, medicines on discharge (new, unchanged, ceased),
+  information given and investigations. To the GP who sent the child, or else the usual GP.
+- **The record.** A course the ward sends home (prednisolone, amoxicillin, cefalexin) joins the
+  medicine list from the discharge day, filed by the GP with a note the next working day. A GP
+  course of the same drug running on the day of admission stops that day (the ward took it over);
+  one that already runs as long is continued, with no new course. The summary goes out as an
+  adult's does (REF^I12, `cohort.sqlite`, `documents/`), with no admission.
+- **Owed.** The admission rate (A or B), and every value of `ward.toml`, a judgement or reading
+  to confirm on the drawn examples (`out/review/ward_summaries_examples.md`; chapter 10). Not
+  yet: injuries and abdominal pain admitted, transfer, intensive care, readmission, the GP visit
+  or test a summary asks for, and the ward's results in the feed.
 
 ## Long-term conditions
 

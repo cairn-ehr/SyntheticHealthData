@@ -95,14 +95,19 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   reads its letters, every referred child attends, and no fracture loses its position. The
   paediatrician writes about ADHD (4b), and the GP's list follows; no adult's letter yet changes
   the treatment beyond `advice.py`.
-- **As built for the emergency department** (4c): no child is admitted from it, and no ward's
-  summary (part 4d, with the infant whose pneumonia is not settling and the febrile infant of 28
-  days or under); the GP visit a summary asks for is not drawn, and no GP's note reads the
-  summary; the department's results are not in the feed; a fracture seen there brings no fracture
-  clinic letters; no poisoning, foreign body, burn, dislocation or mental health presentation; a
-  visit that falls in the GP's care is dropped, not moved, so the rate falls about 6% short; the
-  visits on the GP's advice come on top of the rate, so bronchiolitis, croup, asthma and pneumonia
-  come about half as often again as their weights say.
+- **As built for the emergency department** (4c): the GP visit a summary asks for is not drawn,
+  and no GP's note reads the summary; the department's results are not in the feed; a fracture
+  seen there brings no fracture clinic letters; no poisoning, foreign body, burn, dislocation or
+  mental health presentation; a visit that falls in the GP's care is dropped, not moved, so the
+  rate falls about 6% short; the visits on the GP's advice come on top of the rate, so
+  bronchiolitis, croup, asthma and pneumonia come about half as often again as their weights say.
+- **As built for the ward** (4d): medical admissions only, with no injury, fracture, head injury
+  or abdominal pain admitted; no transfer, intensive care, death or readmission; the GP visit or
+  test a summary asks for is not drawn, and the ward's results are not in the feed; a stay that
+  falls in the GP's care is dropped, not moved, so routes 1 and 2 keep about 0.82 of the rate;
+  the GP's advice leads to fewer admissions than its share says, as a note a 4c visit already
+  follows is skipped; the infant whose pneumonia is not settling at the GP's review is so rare
+  that no cohort of 20,000 has one. The admission rate itself (A or B) is owed.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
 - **As built for ADHD and mood**: no second ADHD medicine, no switch of medicine, no dose
   lowered, blood pressure and pulse in words only, no psychologist's letter, no anxiety or

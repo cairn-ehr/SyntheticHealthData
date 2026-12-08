@@ -1,6 +1,10 @@
 # Children, pull request 4d: admission from the emergency department, and the ward's discharge summary
 
-Status: approved by the maintainer 2026-12-08 ("approved"). The admission rate (A or B under "The rate") is still to choose; the code is the same either way (A is an edit of ed.toml's `home`).
+Status: approved by the maintainer 2026-12-08 ("approved"); built on branch `ward-admissions` (pull request
+#85), the examples for the maintainer in `out/review/ward_summaries_examples.md` (drawn by
+`out/review/ward_summaries_examples.py`). The admission rate (A or B under "The rate") is still to choose; the
+code is the same either way (A is an edit of ed.toml's `home`). Owed besides: "Owed to the maintainer"
+below, issue #84, and ReportTriage's check (`finalcheck`) on a cohort whose letters include ward summaries.
 
 ## Intent
 
