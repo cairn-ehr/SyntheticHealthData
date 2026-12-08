@@ -5,15 +5,28 @@ docs/superpowers/specs/2026-12-08-children-admissions-design.md, "The rate" and 
 
 from __future__ import annotations
 
+import copy
 import random
-from collections import Counter
+from collections import Counter, defaultdict
+from datetime import date, datetime, time, timedelta
 from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.ed_visits import presentation_rate
-from synthetichealthdata.cohort.ward_stays import admission_rate, draw_course, stay_hours
+from synthetichealthdata.cohort.ed_visits import busy_days, childrens_hospital, presentation_rate
+from synthetichealthdata.cohort.model import Clinician, PatientRecord, _years_between
+from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
+from synthetichealthdata.cohort.ward_stays import (
+    WardStay,
+    admission_rate,
+    draw_course,
+    draw_stays,
+    stay_hours,
+)
+from synthetichealthdata.cohort.workdays import is_working_day
+from tests.test_acute_tests import children_tested
 
 ED = childdata.ed()
 WARD = childdata.ward()
@@ -143,3 +156,195 @@ def test_draw_course_draws_by_share() -> None:
     assert set(drawn) == set(p["courses"])
     for name, c in p["courses"].items():
         assert drawn[name] / 4000 == pytest.approx(c["share"], abs=0.03), name
+
+
+# Drawing the stays: routes 1 and 2, and the newborn ("Routes and days" in the design).
+
+SPEC = CohortSpec(seed=13, patients=1500)
+ZONE = ZoneInfo("Australia/Sydney")
+START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+USUAL_GP = parameters()["encounters"]["usual_gp"]
+ACUTE = childdata.acute()
+MORNING = time(WARD["ward"]["morning"])
+
+
+@pytest.fixture(scope="module")
+def drawn() -> list[tuple[PatientRecord, tuple[WardStay, ...]]]:
+    """Every child of the cohort with the stays drawn for them over the history. The records
+    are those after the department (`ed_record`), so that 4c's visits are in them; a practice's
+    GPs are the doctors seen at it, as tests/test_ed_routes.py draws them."""
+    cohort = children_tested(SPEC)
+    gps: dict[str, set[Clinician]] = defaultdict(set)
+    for r in cohort:
+        gps[r.gp.practice].add(r.gp)
+        gps[r.gp.practice].update(e.clinician for e in r.encounters if e.clinician.role == "doctor")
+    children = [r for r in cohort if _years_between(r.person.birth_date, SPEC.as_of) < 18]
+    return [(r, _draw(r, tuple(sorted(gps[r.gp.practice], key=repr)))) for r in children]
+
+
+def _start(r: PatientRecord) -> date:
+    return max(START, r.person.birth_date)
+
+
+def _childrens(r: PatientRecord) -> bool:
+    return childrens_hospital(stream(SPEC.seed, "test", r.person.id, "ed"), ED)
+
+
+def _draw(
+    r: PatientRecord,
+    gps: tuple[Clinician, ...],
+    as_of: date = SPEC.as_of,
+    ed: dict[str, Any] = ED,
+    ward: dict[str, Any] = WARD,
+) -> tuple[WardStay, ...]:
+    rng = stream(SPEC.seed, "test", r.person.id, "ward")
+    return draw_stays(
+        rng, r, gps, ZONE, _start(r), as_of, _childrens(r), ed, ward, CONDITIONS, USUAL_GP, ACUTE
+    )
+
+
+def _days(first: datetime, last: datetime) -> set[date]:
+    """The calendar days from `first` to `last`, both in."""
+    return {first.date() + timedelta(days=k) for k in range((last.date() - first.date()).days + 1)}
+
+
+def _department_days(r: PatientRecord) -> set[date]:
+    """The days of 4c's department visits, arrival to departure."""
+    out: set[date] = set()
+    for d in r.documents:
+        if "emergency" in d.facts:
+            e = d.facts["emergency"]
+            out |= _days(
+                datetime.fromisoformat(e["arrived"]), datetime.fromisoformat(e["departed"])
+            )
+    return out
+
+
+def test_no_stay_crosses_an_encounter_a_department_visit_or_another_stay(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Checked on the stays drawn, and again with every presentation twenty times as common, so
+    that stays fall on the GP's and the department's days and on each other's often enough for
+    the drop to be seen."""
+    ed, ward = copy.deepcopy(ED), copy.deepcopy(WARD)
+    for p in [*ed["presentations"].values(), *ward["presentations"].values()]:
+        p["weights"] = {band: 20 * w for band, w in p.get("weights", {}).items()}
+    seen = 0
+    for r, stays in drawn:
+        encounters, managed = busy_days(r, ED["visit"]["managed_days"])
+        closed = encounters | managed | _department_days(r)
+        for drawn_stays in (stays, _draw(r, (r.gp,), ed=ed, ward=ward)):
+            taken: set[date] = set()
+            for s in drawn_stays:
+                days = _days(s.arrived, s.discharged)
+                assert not days & closed, (r.person.id, s)
+                assert not days & taken, (r.person.id, s)
+                taken |= days
+                seen += 1
+            assert list(drawn_stays) == sorted(drawn_stays, key=lambda s: s.arrived)
+    assert seen > 200
+
+
+def test_no_stay_is_discharged_on_or_after_as_of(drawn) -> None:  # type: ignore[no-untyped-def]
+    end = datetime.combine(SPEC.as_of, time(), ZONE)
+    for r, stays in drawn:
+        assert all(_start(r) <= s.arrived.date() and s.discharged < end for s in stays)
+
+
+def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-def]
+    """The hours from arrival to discharge lie in the course's rows, on 5 minutes; a discharge
+    drawn outside the day hours is moved to the next morning, at most 14 hours on (20:00 to
+    10:00). The child reaches the ward `ward_after_hours` after arriving, and is discharged in
+    the day hours, from the hospital the department named."""
+    low_day, high_day = WARD["ward"]["day_hours"]
+    moved = 0
+    for r, stays in drawn:
+        names = (WARD["ward"]["childrens"], WARD["ward"]["general"])
+        for s in stays:
+            p = PRESENTATIONS[s.presentation]
+            told = ED["presentations"].get(s.presentation, p)
+            rows = p["courses"][s.course]["stay_hours"]
+            low, high = min(row[0] for row in rows), max(row[1] for row in rows)
+            hours = (s.discharged - s.arrived) / timedelta(hours=1)
+            if s.discharged.time() == MORNING:
+                moved += 1
+                high += 24 + WARD["ward"]["morning"] - high_day
+            assert low - 1 / 24 <= hours <= high + 1 / 24, (s.presentation, s.course, hours)
+            assert low_day <= s.discharged.hour < high_day
+            assert s.arrived.minute % 5 == 0 and s.discharged.minute % 5 == 0
+            ward_hours = (s.admitted - s.arrived) / timedelta(hours=1)
+            a, b = WARD["ward"]["ward_after_hours"]
+            assert a - 1 / 24 <= ward_hours <= b + 1 / 24
+            assert s.admitted < s.discharged
+            assert s.triage in {c for c, _ in told["triage"]}
+            assert s.hospital == names[not _childrens(r)].format(state=r.person.state)
+            assert s.follows is None and s.presentation != "pneumonia_not_settling"
+    assert moved > 0
+
+
+def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Drawn again with every presentation referred, so that the cohort's few stays bring
+    enough referrals to check; a direct stay names no GP."""
+    ed, ward = copy.deepcopy(ED), copy.deepcopy(WARD)
+    for p in [*ed["presentations"].values(), *ward["presentations"].values()]:
+        p["referred"] = 1
+    direct = [s for _, stays in drawn for s in stays if s.route == "direct"]
+    assert direct and all(s.gp is None and s.gp_seen is None for s in direct)
+    referred = 0
+    for r, _ in drawn:
+        for s in _draw(r, (r.gp,), ed=ed, ward=ward):
+            assert s.route == "referred" and s.gp == r.gp and s.gp_seen is not None
+            assert s.gp_seen.date() == s.arrived.date() and is_working_day(s.gp_seen.date())
+            assert time(8) <= s.gp_seen.time() <= time(17, 45) and s.gp_seen.minute % 15 == 0
+            low, high = ED["visit"]["after_gp_hours"]
+            hours = (s.arrived - s.gp_seen) / timedelta(hours=1)
+            assert low - 1 / 24 <= hours <= high + 1 / 24
+            referred += 1
+    assert referred > 10
+
+
+def test_a_newborn_stay_is_inside_its_days_and_the_history(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Drawn again with the newborn's fevers a hundred times as common, so that the cohort's
+    few newborns bring enough of them to check."""
+    ward = copy.deepcopy(WARD)
+    keys = ("newborn_fever", "newborn_fever_late")
+    for key in keys:
+        p = ward["presentations"][key]
+        p["weights"] = {band: 100 * w for band, w in p["weights"].items()}
+    counts: Counter[str] = Counter()
+    for r, _ in drawn:
+        for s in _draw(r, (r.gp,), ward=ward):
+            if s.presentation not in keys:
+                continue
+            age = (s.arrived.date() - r.person.birth_date).days
+            low, high = PRESENTATIONS[s.presentation]["days"]
+            assert low <= age < high, (s.presentation, age)
+            assert _start(r) <= s.arrived.date()
+            assert s.discharged < datetime.combine(SPEC.as_of, time(), ZONE)
+            counts[s.presentation] += 1
+    assert all(counts[key] > 2 for key in keys), counts
+
+
+def test_moving_as_of_only_drops_later_stays(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Every draw is made whatever the as-of date: an earlier one keeps a prefix of the same
+    stays, whole, and leaves the stream where the later one does."""
+    checked = 0
+    for r, _ in drawn:
+        full = _draw(r, (r.gp,))
+        if not full:
+            continue
+        checked += 1
+        as_of = full[0].discharged.date() + timedelta(days=1)
+        a = stream(SPEC.seed, "test", r.person.id, "ward")
+        b = stream(SPEC.seed, "test", r.person.id, "ward")
+        args = (_start(r), as_of, _childrens(r), ED, WARD, CONDITIONS, USUAL_GP, ACUTE)
+        cut = draw_stays(a, r, (r.gp,), ZONE, *args)
+        again = draw_stays(b, r, (r.gp,), ZONE, *args[:1], SPEC.as_of, *args[2:])
+        assert again == full
+        assert cut == full[: len(cut)] and cut
+        assert all(s.discharged < datetime.combine(as_of, time(), ZONE) for s in cut)
+        assert a.getstate() == b.getstate()
+    assert checked > 10
+
+
+def test_no_history_no_stays(drawn) -> None:  # type: ignore[no-untyped-def]
+    r, _ = drawn[0]
+    assert _draw(r, (r.gp,), as_of=_start(r)) == ()
