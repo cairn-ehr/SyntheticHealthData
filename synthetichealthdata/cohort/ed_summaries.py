@@ -214,6 +214,26 @@ def filing_note(summary: Document, entry: MedicationEntry, author: Clinician, fi
     )
 
 
+def merged(record: PatientRecord, medications: list[MedicationEntry], encounters: list[Encounter],
+           observations: list[Observation], documents: list[Document],
+           as_of: date) -> PatientRecord:  # fmt: skip
+    """`record` with the new courses, encounters, observations and documents added in time
+    order; a new course still running at `as_of` is left open (its end is not yet recorded)."""
+    medications = [
+        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
+        for m in medications
+    ]
+    return replace(
+        record,
+        medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),
+        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
+        observations=tuple(
+            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
+        ),
+        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
+    )
+
+
 def ed_record(
     rng: random.Random,
     record: PatientRecord,
@@ -338,17 +358,4 @@ def ed_record(
         filed = working_day(visit.departed.date() + timedelta(days=1))
         if course and filed < as_of:
             documents.append(filing_note(summary, course, record.gp, filed, zone))
-    # A course still running at the as-of date is current: its end is not yet in the record.
-    medications = [
-        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
-        for m in medications
-    ]
-    return replace(
-        record,
-        medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),
-        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
-        observations=tuple(
-            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
-        ),
-        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
-    )
+    return merged(record, medications, encounters, observations, documents, as_of)

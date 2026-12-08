@@ -27,7 +27,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years
 from synthetichealthdata.cohort.acute_visits import TEMPERATURE_UNIT, _course, _temperature
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
-from synthetichealthdata.cohort.ed_summaries import referral_note
+from synthetichealthdata.cohort.ed_summaries import _doctor, merged, referral_note
 from synthetichealthdata.cohort.ed_visits import EdVisit
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import (
@@ -100,10 +100,6 @@ def oral_regimen(continues: dict[str, Any], months: float, days: int) -> dict[st
     dose = young if young and months < young["below_months"] else continues
     return {"mg_per_kg": dose["mg_per_kg"], "max_mg": dose["max_mg"], "times": dose["times"],
             "days": days}  # fmt: skip
-
-
-def _doctor(c: Clinician) -> str:
-    return f"Dr {c.given} {c.family}"
 
 
 def _stay_length(stay: WardStay) -> str:
@@ -384,17 +380,6 @@ def ward_record(
         filed = working_day(home + timedelta(days=1))
         if entry and filed < as_of:
             documents.append(filing_note(summary, entry, stopped, record.gp, filed, zone))
-    # A course still running at the as-of date is current: its end is not yet in the record.
-    added = [
-        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
-        for m in added
-    ]
-    return replace(
-        record,
-        medications=tuple(sorted((*held, *added), key=lambda m: m.started)),
-        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
-        observations=tuple(
-            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
-        ),
-        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
-    )
+    # The record's own courses with a GP course the ward took over stopped in place.
+    taken_over = replace(record, medications=tuple(held))
+    return merged(taken_over, added, encounters, observations, documents, as_of)
