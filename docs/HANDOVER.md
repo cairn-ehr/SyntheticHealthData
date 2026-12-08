@@ -79,7 +79,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   GP's advice after a safety net that names the department. `cohort/ed_visits.py` draws the visits (17
   presentations at AIHW's rates by age and sex) and `cohort/ed_summaries.py` writes the summaries; a course the
   department starts joins the medicine list with a filing note `-EDF-n` (the maintainer, 2026-12-08). A stream of
-  its own (`"ed"`): adults byte-identical, format 10 still; `visits.py` and `reports.py` skip a summary without
+  its own (`"ed"`): adults unchanged, format 10 still; `visits.py` and `reports.py` skip a summary without
   an admission. No letter yet from the diabetes clinic, and no admission from the department (4d). Parameters in
   `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml` and
   `data/ed.toml`; research in `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md),
@@ -130,7 +130,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   include discharge summaries without an admission.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 790 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 795 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -156,18 +156,17 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
-   and did not change (a head injury's concussion advice for infants, the department's history against the GP's
-   referral, unrounded doses, prednisolone under 6). **And 4b's examples**
-   (`out/review/adhd_letters_examples.md`, drawn again by `out/review/adhd_letters_examples.py`; ROADMAP,
-   "Decisions owed"): the days to filing, titration and reviews, yearly reviews untreated, `growth_step`,
-   `undosed`, the settled shares, lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood
-   pressure and pulse in words, and the wording. A changed value is a toml edit. **The stimulants' ceiling by
-   weight** was ruled on 2026-12-08 (the adult dose caps a dose by weight, and the stimulants have one by weight
-   under it) and built from NSW Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1,
-   dexamfetamine 0.75 mg/kg a day; `ceiling_step`), read as a ceiling though NSW says "in general ... not
-   required" (ruled the same day, on the examples); dexamfetamine stays capped at 20 mg ("not at this stage").
-   And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop visit before the GP's
-   diagnosis note.
+   and did not change (a head injury in a non-mobile infant, unrounded doses, prednisolone under 6, route 3 adding
+   about half again to four presentations). **And 4b's examples** (`out/review/adhd_letters_examples.md`, drawn
+   again by `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
+   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, lisdexamfetamine's 20 mg start,
+   the hand-over at the settled dose, blood pressure and pulse in words, and the wording. A changed value is a toml
+   edit. **The stimulants' ceiling by weight** was ruled on 2026-12-08 (the adult dose caps a dose by weight, and
+   the stimulants have one by weight under it) and built from NSW Health's criteria (`max_mg_per_kg`:
+   methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day; `ceiling_step`), read as a ceiling though
+   NSW says "in general ... not required" (ruled the same day, on the examples); dexamfetamine stays capped at 20
+   mg ("not at this stage"). And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop
+   visit before the GP's diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

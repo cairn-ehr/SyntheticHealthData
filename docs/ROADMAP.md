@@ -83,7 +83,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Children, pull request 4c (#20): the emergency department's summary of every child it sends home,
       straight there, sent by the GP or on the GP's advice, 17 presentations at AIHW's rates; a course it starts
       joins the medicine list with a GP's filing note (`ed_visits.py`, `ed_summaries.py`, `data/ed.toml`).
-      Format 10 still; adults byte-identical.
+      Format 10 still; adults unchanged.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -123,11 +123,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       ("not at this stage").
 - [ ] **(decision)** The emergency department's summaries (4c), on the examples in
       `out/review/ed_summaries_examples.md`: the rates at 5-17, `home` by kind, the mix, `referred` (0.12 an
-      illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage,
-      the follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
+      illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage, the
+      follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
       prednisolone `continues` 0.8 and none under 6, ondansetron by RCH's weight bands, the clavicle to the
-      fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course; and the
-      points the builder noticed (the examples' section 3).
+      fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course; a head injury
+      in a non-mobile infant (no age floor); and the points the builder noticed (the examples' section 3).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 

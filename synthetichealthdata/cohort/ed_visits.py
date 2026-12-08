@@ -140,7 +140,7 @@ class EdVisit:
 
 _ACU = re.compile(r"-ACU-(\d+)([A-Z]*)$")
 """An acute illness's GP notes: the first `<pid>-ACU-n`, its review `-ACU-nR`, a result
-contact `-ACU-nC`."""
+contact `-ACU-nC`, a telephone call `-ACU-nT`."""
 
 
 def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[date]]:
@@ -311,14 +311,16 @@ def advised_visits(
 
     Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
     emergency department, with `safety_net` true (the plan gave the advice) and no review note
-    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit).
-    For each, oldest first, always in this order: go (`after_advice`), days after the note
-    (1 to 3), triage, stay, arrival hour and minute (as route 1). Then it is dropped if not go;
-    on or after the note's `review_due`; on a day with a practice encounter, or inside another
-    illness's managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier
-    route 3's); or if it departs on or after `as_of`. The ED presentation is the GP's, but
-    acute.toml's `asthma_flare` is ed.toml's `asthma`. These visits are not counted against
-    the rate, and apply no age bound or condition: the GP has already seen the illness."""
+    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit). For
+    each, oldest first, always in this order: go (`after_advice`), days after the note (1 to 3),
+    triage, stay, arrival hour and minute (as route 1). Then it is dropped if not go; on or
+    after the note's `review_due`; on or before the day of any later note of the illness
+    (`-ACU-nC`, `-ACU-nT`, any suffix), which would not know of the visit; on a day with a
+    practice encounter, or inside another illness's managed days; on a day in `taken` (a route 1
+    or 2 visit's day, or an earlier route 3's); or if it departs on or after `as_of`. The ED
+    presentation is the GP's, but acute.toml's `asthma_flare` is ed.toml's `asthma`. These
+    visits are not counted against the rate, and apply no age bound or condition: the GP has
+    already seen the illness."""
     v = cfg["visit"]
     notes = {d.id: d for d in record.documents}
     managed = managed_by_illness(record, v["managed_days"])
@@ -326,6 +328,11 @@ def advised_visits(
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
     end = datetime.combine(as_of, time(), zone)
+    # The last day of each illness's later notes (any suffix), by its `n`.
+    later: dict[str, date] = {}
+    for d in record.documents:
+        if (match := _ACU.search(d.id)) and match[2]:
+            later[match[1]] = max(later.get(match[1], date.min), d.written.date())
     out: list[EdVisit] = []
     for note in sorted(record.documents, key=lambda d: d.written):
         m = _ACU.search(note.id)
@@ -349,6 +356,7 @@ def advised_visits(
         if (
             not go
             or (due and day >= date.fromisoformat(due))
+            or day <= later.get(m[1], date.min)
             or day in encounters
             or day in elsewhere
             or day in taken

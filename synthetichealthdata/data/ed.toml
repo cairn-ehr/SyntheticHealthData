@@ -8,24 +8,27 @@
 # the presentation cites.
 #
 # How a presentation's wording is drawn. `history`, `findings`, `investigations`, `department`,
-# `department_young`, `diagnosis`, `advice`, `follow_up` and the GP note's `gp.history`, `gp.findings` and
-# `gp.reason` are lists of alternatives. One index is drawn per visit and read from every list:
-# within a presentation each list has the same length N, or length 1, which serves every index.
-# So alternative i of `findings` goes with alternative i of `investigations`, `department`,
-# `diagnosis` and `follow_up`, and a wound's site or a fracture's kind is the same in every
-# section of one summary.
+# `department_young`, `diagnosis`, `advice`, `follow_up` and the GP note's `gp.history`,
+# `gp.findings` and `gp.reason` are lists of alternatives. One index is drawn per visit and read
+# from every list: within a presentation each list has the same length N, or length 1, which
+# serves every index. So alternative i of `findings` goes with alternative i of
+# `investigations`, `department`, `diagnosis` and `follow_up`, and a wound's site or a
+# fracture's kind is the same in every section of one summary.
 #
 # Placeholders. The only one is "{dose}", in `department`: a presentation with `given` (one dose
 # in the department) has "{dose}" in every department line, written "N mg", where N is
 # `mg_per_kg` x the child's weight on the day, rounded to 0.1 mg, and at most `max_mg`; or, with
 # `by_weight` ([[from kg, mg], ...]), the dose of the heaviest band the child has reached
 # (cohort/ed_visits.py, `given_mg`). Where no dose is given (a child under `given.from_years`,
-# or lighter than the first `by_weight` band) the department line is `department_young`'s,
-# which has no "{dose}". The
-# summary writes the child's weight, temperature and observations itself, so no wording states
-# them, and no finding says "febrile": whether the child has a fever is drawn from `febrile`.
-# `history` is the carer's account; it gives no number of days ill that a GP's earlier note could
-# contradict.
+# or lighter than the first `by_weight` band) the department line is `department_young`'s, which
+# has no "{dose}". The summary writes the child's weight, temperature and observations itself,
+# so no wording states them, and no finding says "febrile": whether the child has a fever is
+# drawn from `febrile`.
+#
+# `history` is the carer's account. Its alternative i does not contradict alternative i of the
+# GP's referral note (route 2) on intake or onset (tests/test_ed_visits.py). The histories of
+# the four presentations a GP's safety net sends (route 3: bronchiolitis, croup, asthma and
+# pneumonia) state no onset, as the GP saw the illness 1 to 3 days before.
 
 # Visits per child per year, every presentation whatever its end, by sex. AIHW, "Emergency
 # department presentations", chart "Presentations per 1,000 population by sex, 2024-25",
@@ -50,7 +53,7 @@ female = { "under_1" = 0.829, "1-4" = 0.461, "5-9" = 0.25, "10-14" = 0.22, "15-1
 [visit]
 # Arrival hour, as [from hour, to hour, share], the hour drawn evenly within the row chosen. A
 # judgement (ED notes, section 4, "Suggested, judgement": no hour-by-hour curve was found). It
-# gives 0.42 from 18:00 to 05:59 (Crilly et al. 2024, Table 2: 0.44 after hours) and a late
+# gives 0.44 from 18:00 to 05:59 (Crilly et al. 2024, Table 2: 0.44 after hours) and a late
 # afternoon to evening peak (AIHW factsheet "Injuries in children and adolescents": injury
 # arrivals busiest 4:00pm to 5:59pm).
 arrival = [[0, 6, 0.06], [6, 9, 0.06], [9, 12, 0.14], [12, 15, 0.16], [15, 18, 0.20], [18, 21, 0.22], [21, 24, 0.16]]
@@ -113,7 +116,8 @@ managed_days = 7
 # factors observed "up to 4 hours post injury", neurological observations half-hourly for 2
 # hours then hourly; most children sent home have no CT; a concussion action plan at discharge;
 # a mild head injury "should see a primary care clinician within 1 to 2 weeks". No age bound: a
-# judgement (infants fall from beds and change tables).
+# judgement (infants fall from beds and change tables), so the wording suits every age, the
+# concussion action plan given to an older child: a judgement (the final review, 2026-12-08).
 [presentations.head_injury]
 label = "Minor head injury"
 kind = "injury"
@@ -125,7 +129,7 @@ stay_hours = [2, 4]
 febrile = 0.0
 history = [
   "Fell from about a metre onto a hard floor earlier today and struck the forehead. Cried at once. No loss of consciousness. Vomited once since.",
-  "Knocked the forehead hard against a table edge earlier today. Cried at once. No loss of consciousness, no vomiting. A mild headache since.",
+  "Knocked the forehead hard against a table edge earlier today. Cried at once. No loss of consciousness, no vomiting. Settled quickly and behaving normally since.",
 ]
 findings = [
   "Alert and interactive, GCS 15, behaving normally for the parents. Small frontal haematoma. No signs of a skull fracture. Pupils equal and reactive; neurological examination normal.",
@@ -133,13 +137,13 @@ findings = [
 ]
 investigations = ["None: no indication for a CT scan on the head injury guideline."]
 department = [
-  "Observed with neurological observations half-hourly for 2 hours, then hourly, to 4 hours after the injury. Remained alert and behaving normally, and tolerated fluids.",
+  "Observed with neurological observations half-hourly for 2 hours, then hourly, to 4 hours after the injury. Settled and behaving normally during observation, and kept down fluids.",
 ]
 diagnosis = ["Minor head injury"]
 advice = [
-  "Concussion action plan given: rest, then a gradual return to school and sport. Return at once for repeated vomiting, a worsening headache, drowsiness, confusion, a seizure, or weakness.",
+  "Head injury advice given, with a concussion action plan for an older child. Return at once if vomiting more than once, drowsy, a seizure, or not themselves.",
 ]
-follow_up = ["Please review in 1 to 2 weeks for symptoms of concussion."]
+follow_up = ["Please review in 1 to 2 weeks."]
 gp = { history = ["Head injury earlier today; the parents are worried."], findings = ["Alert, GCS 15. Bruise over the forehead. Neurological examination normal."], reason = ["for a period of observation after a head injury."] }
 
 # Laceration of the face, scalp, hand or a limb. RCH "Lacerations", May 2022 (ED notes, section
@@ -451,7 +455,8 @@ gp = { history = ["Fever at home today; feeding a little less."], findings = ["A
 # media" (8, 6, 4, 4: PREDICT's URTI 7-9% under 5, ED notes, section 3.3) is split with otitis
 # media (below) by PREDICT's all-ages counts (ED notes, section 3.2: URTI 13,956, otitis media
 # 4,996): URTI 13,956 / 18,952 = 0.736 of the row (derived). Category: Crilly's ear, nose and
-# throat. No antibiotic.
+# throat. No antibiotic. The cold's history says drinking less than usual, as the GP's referral
+# note does: a judgement.
 [presentations.urti]
 label = "Upper respiratory tract infection"
 kind = "illness"
@@ -462,7 +467,7 @@ triage = [[4, 0.7], [5, 0.3]]
 stay_hours = [2, 4]
 febrile = 0.5
 history = [
-  "Runny nose, cough and fever for a few days. Drinking well.",
+  "Runny nose, cough and fever for a few days. Drinking less than usual.",
   "Sore throat and fever since yesterday; not eating well.",
 ]
 findings = [
@@ -483,7 +488,8 @@ gp = { history = ["Fever and a cold; not drinking well today."], findings = ["Mi
 # 0.264 of the row (derived). Category: Crilly's ear, nose and throat. Amoxicillin for 0.75 and
 # its dose (30 mg/kg, at most 1 g, twice daily for 5 days; RCH, TG) are acute.toml's for otitis
 # media, the share a judgement there (Henderson et al. 2016's 79.7 of 100, fewer since RACGP's
-# 2022 advice on watchful waiting).
+# 2022 advice on watchful waiting). The GP's reason to refer, pain not settling and drinking
+# little: a judgement.
 [presentations.otitis_media]
 label = "Acute otitis media"
 kind = "illness"
@@ -508,7 +514,7 @@ advice = [
   "Paracetamol or ibuprofen for pain. See the GP if not better in 48 hours, discharge from the ear, or more unwell.",
 ]
 follow_up = ["None needed unless not improving."]
-gp = { history = ["Ear pain and fever; not settling with pain relief."], findings = ["Red bulging eardrum. Miserable, lips dry."], reason = ["for assessment of fluid intake: not drinking."] }
+gp = { history = ["Ear pain and fever; not settling with pain relief."], findings = ["Red bulging eardrum. Miserable, lips dry."], reason = ["for ear pain not settling with pain relief, and drinking little."] }
 
 [presentations.otitis_media.continues.amoxicillin]
 share = 0.75
@@ -537,7 +543,7 @@ triage = [[3, 0.5], [4, 0.5]]
 stay_hours = [3, 4]
 febrile = 0.4
 history = [
-  "Runny nose and cough for a few days, now wheezy and breathing faster. Feeding less than usual.",
+  "Runny nose and cough, now wheezy and breathing faster. Feeding less than usual.",
 ]
 findings = [
   "Coryzal, mild tachypnoea with mild subcostal recession. Scattered fine crackles and wheeze. Alert, well hydrated.",
@@ -569,7 +575,7 @@ referred = 0.12
 triage = [[3, 0.5], [4, 0.5]]
 stay_hours = [2, 4]
 febrile = 0.4
-history = ["Barking cough and hoarse voice since last night, with noisy breathing when upset."]
+history = ["Barking cough and hoarse voice, with noisy breathing, worse when upset."]
 findings = ["Barking cough. Soft stridor when upset, none at rest. No recession. Alert and interactive."]
 investigations = ["None."]
 department = ["Dexamethasone {dose} orally. Observed: stridor free at rest before discharge."]
@@ -604,8 +610,8 @@ triage = [[2, 0.1], [3, 0.6], [4, 0.3]]
 stay_hours = [3, 5]
 febrile = 0.2
 history = [
-  "Cough and wheeze with a cold; reliever needed every hour or two since this morning without lasting relief.",
-  "Wheeze and shortness of breath since last night, worse this morning despite the reliever.",
+  "Cough and wheeze with a cold; reliever needed every hour or two without lasting relief.",
+  "Wheeze and shortness of breath, getting worse despite the reliever.",
 ]
 findings = [
   "Widespread expiratory wheeze, increased work of breathing with subcostal recession. Alert.",
@@ -652,7 +658,7 @@ triage = [[3, 0.5], [4, 0.5]]
 stay_hours = [2, 4]
 febrile = 0.9
 history = [
-  "Fever and cough for a few days, now breathing faster and tired. Eating less, still drinking.",
+  "Fever and cough, now breathing faster and tired. Eating less, still drinking.",
 ]
 findings = [
   "Tachypnoea with mild recession. Crackles and reduced air entry at the right base. Alert, well hydrated.",
@@ -697,7 +703,7 @@ stay_hours = [2, 4]
 febrile = 0.1
 history = [
   "Central abdominal pain since yesterday, coming and going. No vomiting; bowels opened normally.",
-  "Lower abdominal pain since this morning with mild nausea. Bowels not opened for 3 days.",
+  "Lower abdominal pain on and off since yesterday, with mild nausea. Bowels not opened for 3 days.",
 ]
 findings = [
   "Abdomen soft, mild central tenderness, no guarding or rebound. Walks and jumps without pain.",
@@ -766,7 +772,7 @@ triage = [[3, 0.2], [4, 0.7], [5, 0.1]]
 stay_hours = [2, 4]
 febrile = 0.5
 history = [
-  "Pain on passing urine and passing it often since yesterday; lower tummy pain. Vomited twice today.",
+  "Pain on passing urine and passing it often since yesterday, with lower tummy pain, and has vomited twice.",
   "Fever and vomiting since yesterday; the urine smells strong.",
 ]
 findings = [

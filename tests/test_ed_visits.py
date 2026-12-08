@@ -7,6 +7,7 @@ docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md, "The
 from __future__ import annotations
 
 import copy
+import re
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 from math import sqrt
@@ -18,6 +19,7 @@ import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.acute import BANDS, MONTH_DAYS
+from synthetichealthdata.cohort.ed_summaries import alternatives, wording
 from synthetichealthdata.cohort.ed_visits import (
     EdVisit,
     band_rate,
@@ -190,6 +192,47 @@ def test_every_wording_list_draws_with_one_index() -> None:
         assert all(("{dose}" in line) == ("given" in p) for line in p["department"]), key
         withheld = "given" in p and bool({"from_years", "by_weight"} & set(p["given"]))
         assert ("department_young" in p) == withheld, key
+
+
+def test_the_department_history_agrees_with_the_gp_note() -> None:
+    """Route 2: the carer's account in the summary of a child the GP sent must not contradict the
+    GP's referral note of the same day, at any index of the wording: on intake ("drinking well"
+    where the GP wrote "not drinking") or on onset (a start "today", "since this morning" or
+    "since last night" where the GP wrote "since yesterday" or a number of days)."""
+    for key, p in PRESENTATIONS.items():
+        for i in range(alternatives(p)):
+            words = wording(p, i)
+            gp = " ".join(v for k, v in words.items() if k.startswith("gp.")).lower()
+            history = words["history"].lower()
+            if "not drinking" in gp:
+                assert "drinking well" not in history, (key, i)
+            if re.search(r"since yesterday|\bdays\b", gp):
+                assert not re.search(r"since this morning|since last night|\btoday\b", history), (
+                    key, i,
+                )  # fmt: skip
+
+
+ADVISED = ("bronchiolitis", "croup", "asthma", "pneumonia")
+"""The presentations a GP's safety net sends to the department (route 3)."""
+
+
+def test_a_route_3_history_states_no_onset() -> None:
+    """A child sent on the GP's advice was seen by the GP for this illness 1 to 3 days before, so
+    the history of a presentation route 3 can bring states no onset (ed.toml's header)."""
+    onset = re.compile(r"since|today|this morning|tonight|overnight|yesterday|\bdays?\b")
+    for key in ADVISED:
+        for line in PRESENTATIONS[key]["history"]:
+            assert not onset.search(line.lower()), (key, line)
+
+
+def test_the_arrival_curve_covers_the_day() -> None:
+    """The arrival rows tile 00:00 to 24:00 with shares that sum to 1, and give the after-hours
+    share the header states (18:00 to 05:59: 0.44, Crilly 2024's)."""
+    rows = CFG["visit"]["arrival"]
+    assert [low for low, _, _ in rows] == [0] + [high for _, high, _ in rows[:-1]]
+    assert rows[-1][1] == 24
+    assert sum(share for *_, share in rows) == pytest.approx(1)
+    assert sum(s for low, high, s in rows if low >= 18 or high <= 6) == pytest.approx(0.44)
 
 
 def test_a_dose_by_weight_is_rounded_and_capped() -> None:
@@ -474,6 +517,22 @@ def test_no_advised_visit_after_an_attended_review(drawn) -> None:  # type: igno
         notes = _notes(r)
         for v in visits:
             assert v.route != "advised" or f"{v.follows}R" not in notes
+
+
+def test_no_advised_visit_before_a_later_note_of_the_illness(drawn) -> None:  # type: ignore[no-untyped-def]
+    """A later note of the illness (a result contact -C, a call -T, any suffix) written on or
+    after the department day would not know of the visit: no such visit is drawn."""
+    advised = 0
+    for r, visits in drawn:
+        for v in visits:
+            if v.route != "advised":
+                continue
+            assert v.follows is not None
+            of_illness = re.compile(re.escape(v.follows) + r"[A-Z]+$")
+            notes = [d for d in r.documents if of_illness.match(d.id)]
+            assert all(d.written.date() < v.arrived.date() for d in notes), v.follows
+            advised += 1
+    assert advised > 0
 
 
 def test_some_advised_visits_are_drawn(drawn) -> None:  # type: ignore[no-untyped-def]

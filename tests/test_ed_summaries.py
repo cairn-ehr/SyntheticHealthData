@@ -29,10 +29,11 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
     _years_between,
 )
+from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.nurse_visits import age_in_words
 from synthetichealthdata.cohort.rendering import Context, _day, patient_named
 from synthetichealthdata.cohort.reports import further_reports
-from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
+from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 from tests.test_acute_tests import children_tested
@@ -141,11 +142,18 @@ def _visits(r: PatientRecord, gps: tuple[Clinician, ...]) -> tuple[EdVisit, ...]
 
 
 @pytest.fixture(scope="module")
-def drawn() -> list[Drawn]:
-    """Every child of test_ed_visits.py's cohort with a visit, before and after `ed_record`."""
-    with pytest.MonkeyPatch.context() as patch:  # the record before the department
+def without() -> list[PatientRecord]:
+    """test_ed_visits.py's cohort with `ed_record` returning the record it is given: every
+    record as it is before the department."""
+    with pytest.MonkeyPatch.context() as patch:
         patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
-        cohort = children_tested(SPEC_ED)
+        return children_tested(SPEC_ED)
+
+
+@pytest.fixture(scope="module")
+def drawn(without: list[PatientRecord]) -> list[Drawn]:
+    """Every child of test_ed_visits.py's cohort with a visit, before and after `ed_record`."""
+    cohort = without
     by_practice: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:
         by_practice[r.gp.practice].add(r.gp)
@@ -453,8 +461,20 @@ def test_the_cohort_carries_the_summaries(cohort) -> None:  # type: ignore[no-un
         for d in _ed_docs(r):
             if d.id.rsplit("-", 2)[1] == "ED":
                 held[d.facts["emergency"]["route"]] += 1
-    print("summaries by route:", dict(held))
     assert sum(held.values()) > 20
+
+
+def test_every_department_document_states_its_facts(cohort) -> None:  # type: ignore[no-untyped-def]
+    """Each summary, referral note and filing note states every medicine, allergy and problem
+    of its facts, so that a rewrite (narrate.py) is checked against facts its own text holds:
+    a summary lists the medicines the child takes besides the one started or continued."""
+    records, _ = cohort
+    kinds: dict[str, int] = defaultdict(int)
+    for r in records:
+        for d in _ed_docs(r):
+            assert missing_facts(d, d.text) == [], d.id
+            kinds[d.id.rsplit("-", 2)[1]] += 1
+    assert kinds["ED"] and kinds["EDR"] and kinds["EDF"]
 
 
 def _without_ed(r: PatientRecord, w: PatientRecord) -> PatientRecord:
@@ -486,31 +506,26 @@ def _without_ed(r: PatientRecord, w: PatientRecord) -> PatientRecord:
     )
 
 
-def test_summaries_move_no_other_draw(cohort) -> None:  # type: ignore[no-untyped-def]
+def test_summaries_move_no_other_draw(cohort, without) -> None:  # type: ignore[no-untyped-def]
     records, _ = cohort
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
-        without = children_tested(SPEC_ED)
     assert any(_ed_docs(r) for r in records)
     for r, w in zip(records, without, strict=True):
         assert _without_ed(r, w) == w
 
 
-def test_an_adults_only_cohort_is_unchanged(tmp_path: Path) -> None:
-    spec = CohortSpec(seed=5, patients=40, child_share=0.0)
-    plain, patched = tmp_path / "plain", tmp_path / "patched"
-    write_cohort(draw_cohort(spec), spec, plain, True)
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
-        write_cohort(draw_cohort(spec), spec, patched, True)
-    files = sorted(p.name for p in plain.iterdir())
-    assert files and files == sorted(p.name for p in patched.iterdir())
-    for name in files:
-        if (plain / name).is_file():
-            assert (plain / name).read_bytes() == (patched / name).read_bytes(), name
+def test_the_adults_of_a_mixed_cohort_are_unchanged(cohort, without) -> None:  # type: ignore[no-untyped-def]
+    """The adults of a cohort with children (whose records `ed_record` never sees) are the same
+    record for record whether or not the department's summaries are drawn."""
+    records, seen = cohort
+    adults = [(r, w) for r, w in zip(records, without, strict=True) if r.person.id not in seen]
+    assert adults and any(_ed_docs(r) for r in records)
+    for r, w in adults:
+        assert r == w, r.person.id
 
 
-def test_the_summaries_are_in_the_feed_and_the_database(cohort, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+def test_the_summaries_are_in_the_feed_and_the_database(  # type: ignore[no-untyped-def]
+    cohort, tmp_path: Path
+) -> None:
     records, _ = cohort
     some = [r for r in records if any(d.id.rsplit("-", 2)[1] == "ED" for d in _ed_docs(r))][:5]
     assert some

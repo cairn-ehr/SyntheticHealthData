@@ -102,12 +102,14 @@ def summary_lines(
     examined: str,
     given: str,
     medicines: str,
+    usual: list[str],
     allergies: list[str],
     doctor: Clinician,
 ) -> list[str]:
     """The summary's text, by the design's "The summary": the header, who saw the child before
     (route 2 or 3), the presenting problem, examination, investigations, treatment in the
-    department, diagnosis, medicines, allergies, advice and the follow-up asked of the GP."""
+    department, diagnosis, medicines (the one started or continued, then `usual`, the others the
+    child takes that day), allergies, advice and the follow-up asked of the GP."""
     gp = visit.gp if visit.route == "referred" and visit.gp else record.gp
     day = visit.arrived.date()
     heading, _ = patient_named(record, visit.hospital, day)
@@ -141,6 +143,7 @@ def summary_lines(
         f"Treatment in the department: {given}",
         f"Diagnosis: {words['diagnosis']}",
         f"Medicines: {medicines}",
+        f"Usual medicines: {'; '.join(usual) if usual else 'none'}.",
         f"Allergies: {'; '.join(allergies)}.",
         f"Advice: {words['advice']}",
         f"Follow-up: {words['follow_up']}",
@@ -269,12 +272,16 @@ def ed_record(
             medicines = f"Continue {already.line}, already started by the GP."
             continued = already.line
             course = None
+            # Stated on the "Medicines:" line, not again among the usual ones.
+            usual = [m.line for m in taking if m is not already]
         elif course:
             medicines, continued = f"Started {course.line}.", course.line
+            usual = [m.line for m in taking]
             medications.append(course)
             taking.append(course)
         else:
             medicines, continued = "no new medicines.", None
+            usual = [m.line for m in taking]
         if visit.route == "referred":
             note = referral_note(record, visit, n, p, words, reading, kg)
             assert visit.gp is not None and visit.gp_seen is not None
@@ -294,7 +301,9 @@ def ed_record(
         given = department_line(p, words, kg, years)
         allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])
-        lines = summary_lines(record, visit, words, examined, given, medicines, allergies, doctor)
+        lines = summary_lines(
+            record, visit, words, examined, given, medicines, usual, allergies, doctor
+        )
         summary = Document(
             id=f"{pid}-ED-{n}",
             kind="discharge_summary",

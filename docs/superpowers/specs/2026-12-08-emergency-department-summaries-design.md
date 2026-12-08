@@ -67,8 +67,8 @@ cited below as "ED notes, section n".
   know of it); no visit on a day the child is in a GP visit unless the GP sent them.
 - Any change to an adult's cohort, or to a child's other draws: the department has a stream of its
   own, so the same seed gives the same files but for the new documents and GP referral visits (and,
-  in `cohort.sqlite`, the numbering of clinicians written after the new ones, as with 4a). An
-  adults-only cohort is byte-identical, and a test holds that.
+  in `cohort.sqlite`, the numbering of clinicians written after the new ones, as with 4a). The
+  adults of a cohort with children are unchanged record for record, and a test holds that.
 - A database format change.
 
 ## Constraints
@@ -183,7 +183,7 @@ there or sent, against 0.099 expected, in the examples of 20,000 patients).
   child, a temperature or weight where the presentation's GP note takes one, and the plan "Referred
   to the emergency department." with the reason. The child arrives 1 to 3 hours later.
 - **Straight there (route 1).** Every other drawn visit. The arrival hour follows the judged curve of
-  ED notes, section 4 (0.42 from 18:00 to 05:59, Crilly 0.44). Its day is not a day with a GP visit,
+  ED notes, section 4 (0.44 from 18:00 to 05:59, Crilly 0.44). Its day is not a day with a GP visit,
   nor within an acute illness the GP is managing (from its first visit to 7 days after it, or to
   its last review or result contact if later), so that no GP note fails to know of it. A day drawn
   there is dropped, not moved; the shortfall is small and the examples show it.
@@ -191,8 +191,10 @@ there or sent, against 0.099 expected, in the examples of 20,000 patients).
   presentation whose `advice` names the emergency department (bronchiolitis, croup, asthma flare,
   pneumonia), whose review was not planned or not attended, goes to the department with probability
   `after_advice` (judgement; the ED notes' share of 0.13 of children sent home is the check), 1 to 3
-  days after the first visit and before any review day. The summary's presentation is the GP's, and
-  its history says the child was seen by the GP on that day and has worsened. These visits are not
+  days after the first visit, before any review day and after any later note of the illness (a
+  result contact or a call, which would not know of the visit; the final review, 2026-12-08). The
+  summary's presentation is the GP's, and it says the child was seen by the GP on that day and has
+  worsened; its history states no onset, as the GP saw the illness before. These visits are not
   counted against the rate (a small excess, judged acceptable).
 
 ### The summary
@@ -206,9 +208,10 @@ It is written at the departure time (arrival plus a stay drawn by presentation: 
 up to 4 hours for a head injury, 3 hours after adrenaline is not drawn).
 
 Sections, each from the visit and record: header (hospital, arrival, departure, triage category),
-"Referred by" (route 2) or "Seen by GP" (route 3), presenting problem, examination with observations,
-investigations with results stated in words, treatment in the department, diagnosis, medicines
-(started, to continue), allergies (the record's), advice to the family, follow-up asked of the GP.
+"Referred by" (route 2) or "Seen by GP" (route 3), presenting problem, examination with
+observations, investigations with results stated in words, treatment in the department, diagnosis,
+medicines (started, to continue; then the usual medicines the child takes, the final review of
+2026-12-08), allergies (the record's), advice to the family, follow-up asked of the GP.
 
 `facts` carries `{"emergency": {...}}` with the route, presentation, hospital, arrival, departure,
 triage, diagnosis, treatment, follow-up, and the GP note it answers or follows; it has no
@@ -240,5 +243,5 @@ wording.
 The toml layout, the names of functions and fields, how the GP referral note reuses acute.py's
 wording, the triage category's draw (by presentation, from the research or marked a judgement), the
 summary's exact layout within the sections above, and the tests (each route, each presentation's age
-bounds, no visit on a busy day, an adults-only cohort unchanged, the readers that skip a summary
+bounds, no visit on a busy day, a mixed cohort's adults unchanged, the readers that skip a summary
 without an admission).

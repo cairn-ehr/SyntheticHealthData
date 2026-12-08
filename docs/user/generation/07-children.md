@@ -337,17 +337,18 @@ notes); the parameters and wording `data/ed.toml`; the research
   share of its kind sent home, are judgements on AIHW, PREDICT and Crilly 2024. Only the visits
   that end in going home are drawn; admission is part 4d.
 - **Three routes.** Straight there; sent by the GP (about 0.12 of an illness's visits, 0.06 of an
-  injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the
-  GP's advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia
-  whose safety net named the department and whose review was not attended (0.25 of them). A
-  visit is never on a day the GP saw the child, nor inside an illness the GP is managing, unless
-  the GP sent the child.
+  injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the GP's
+  advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia whose
+  safety net named the department and whose review was not attended (0.25 of them), before any later
+  note of that illness. A visit straight there is never on a day the GP saw the child, nor inside an
+  illness the GP is managing; a visit on the GP's advice falls inside its own illness, but never on
+  a day the GP saw the child nor inside another illness.
 - **The summary.** Every visit that ends in going home brings the GP a summary (the maintainer,
   2026-12-08), from the state's children's hospital for a quarter of children and otherwise the
   local hospital: arrival, departure and triage category, who saw the child before, the carer's
-  account, examination, tests in words, treatment with doses by weight, diagnosis, medicines,
-  allergies as the record has them, advice, and the follow-up asked of the GP (NSW PD2014_025's
-  content; the RCH guideline of each presentation).
+  account, examination, tests in words, treatment with doses by weight, diagnosis, the medicine
+  started and the usual medicines, allergies as the record has them, advice, and the follow-up asked
+  of the GP (NSW PD2014_025's content; the RCH guideline of each presentation).
 - **The record.** A course the department starts joins the medicine list, and the GP files it
   with a note "Correspondence: emergency department" the next working day (the maintainer,
   2026-12-08); a child already on that drug is told to continue it. The summary goes out as an
