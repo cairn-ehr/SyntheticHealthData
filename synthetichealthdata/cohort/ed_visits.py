@@ -145,10 +145,15 @@ contact `-ACU-nC`."""
 
 def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[date]]:
     """(days with a GP encounter, days inside an acute illness the GP manages). An encounter is
-    any practice visit already in the record. An illness is managed from its first note to
-    `managed_days` after, or to its last review or result contact if later, both days in: a
-    child seen in the department then would be in the GP's notes ("Routes", route 1)."""
+    any practice visit already in the record; see `managed_by_illness`. A child seen in the
+    department on such a day would be in the GP's notes ("Routes", route 1)."""
     encounters = {e.when.date() for e in record.encounters}
+    return encounters, set().union(*managed_by_illness(record, managed_days).values())
+
+
+def managed_by_illness(record: PatientRecord, managed_days: int) -> dict[str, set[date]]:
+    """The days the GP manages each acute illness (its `n` of `-ACU-n`): from its first note to
+    `managed_days` after, or to its last review or result contact if later, both days in."""
     first: dict[str, date] = {}
     last: dict[str, date] = {}
     for d in record.documents:
@@ -159,11 +164,11 @@ def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[
         if not match[2]:
             first[n] = day
         last[n] = max(last.get(n, day), day)
-    managed: set[date] = set()
+    out: dict[str, set[date]] = {}
     for n, day in first.items():
         end = max(day + timedelta(days=managed_days), last[n])
-        managed.update(day + timedelta(days=k) for k in range((end - day).days + 1))
-    return encounters, managed
+        out[n] = {day + timedelta(days=k) for k in range((end - day).days + 1)}
+    return out
 
 
 def _birthday(birth: date, years: int) -> date:
@@ -201,8 +206,10 @@ def draw_ed_visits(
     cfg: dict[str, Any],
     conditions: dict[str, Any],
     usual_gp: float,
+    acute: dict[str, Any],
 ) -> tuple[EdVisit, ...]:
-    """Routes 1 and 2, oldest first; a visit departing on or after as_of is dropped.
+    """Routes 1 and 2, then route 3 (`advised_visits`; `acute` is acute.toml), oldest first.
+    A visit departing on or after as_of is dropped.
 
     The hospital is drawn first, once for the child: the state's children's hospital for
     `childrens_hospital` of children, else the general hospital. Then for each year of age, from
@@ -261,11 +268,105 @@ def draw_ed_visits(
                     continue
                 taken.add(day)
                 if referred:
-                    visit = EdVisit(key, "referred", seen + after, seen + after + stay, triage,
-                                    hospital, gp, seen, None)  # fmt: skip
+                    visit = EdVisit(
+                        presentation=key,
+                        route="referred",
+                        arrived=seen + after,
+                        departed=seen + after + stay,
+                        triage=triage,
+                        hospital=hospital,
+                        gp=gp,
+                        gp_seen=seen,
+                        follows=None,
+                    )
                 else:
-                    visit = EdVisit(key, "direct", arrival, arrival + stay, triage, hospital,
-                                    None, None, None)  # fmt: skip
+                    visit = EdVisit(
+                        presentation=key,
+                        route="direct",
+                        arrived=arrival,
+                        departed=arrival + stay,
+                        triage=triage,
+                        hospital=hospital,
+                        gp=None,
+                        gp_seen=None,
+                        follows=None,
+                    )
                 if visit.departed < end:
                     out.append(visit)
+    out += advised_visits(rng, record, zone, as_of, cfg, acute, hospital, taken)
     return tuple(sorted(out, key=lambda x: x.arrived))
+
+
+def advised_visits(
+    rng: random.Random,
+    record: PatientRecord,
+    zone: ZoneInfo,
+    as_of: date,
+    cfg: dict[str, Any],
+    acute: dict[str, Any],
+    hospital: str,
+    taken: set[date],
+) -> list[EdVisit]:
+    """Route 3: the child goes on the GP's advice after an acute illness ("Routes", route 3).
+
+    Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
+    emergency department, with `safety_net` true (the plan gave the advice) and no review note
+    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit).
+    For each, oldest first, always in this order: go (`after_advice`), days after the note
+    (1 to 3), triage, stay, arrival hour and minute (as route 1). Then it is dropped if not go;
+    on or after the note's `review_due`; on a day with a practice encounter, or inside another
+    illness's managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier
+    route 3's); or if it departs on or after `as_of`. The ED presentation is the GP's, but
+    acute.toml's `asthma_flare` is ed.toml's `asthma`. These visits are not counted against
+    the rate, and apply no age bound or condition: the GP has already seen the illness."""
+    v = cfg["visit"]
+    notes = {d.id: d for d in record.documents}
+    managed = managed_by_illness(record, v["managed_days"])
+    encounters = {e.when.date() for e in record.encounters}
+    hours = [range(low, high) for low, high, _ in v["arrival"]]
+    hour_shares = [share for _, _, share in v["arrival"]]
+    end = datetime.combine(as_of, time(), zone)
+    out: list[EdVisit] = []
+    for note in sorted(record.documents, key=lambda d: d.written):
+        m = _ACU.search(note.id)
+        if m is None or m[2] or note.kind != "progress_note":
+            continue
+        key = note.facts["presentation"]
+        if "emergency department" not in acute["presentations"][key]["advice"]:
+            continue
+        if not note.facts["safety_net"] or f"{note.id}R" in notes:
+            continue
+        key = {"asthma_flare": "asthma"}.get(key, key)
+        p = cfg["presentations"][key]  # KeyError if ed.toml lacks the GP's presentation
+        go = rng.random() < v["after_advice"]
+        day = note.written.date() + timedelta(days=rng.randint(1, 3))
+        triage = rng.choices([c for c, _ in p["triage"]], [s for _, s in p["triage"]])[0]
+        stay = _five_minutes(rng.uniform(*p["stay_hours"]))
+        hour = rng.choice(rng.choices(hours, hour_shares)[0])
+        arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
+        due = note.facts["review_due"]
+        elsewhere = set().union(*(s for k, s in managed.items() if k != m[1]))
+        if (
+            not go
+            or (due and day >= date.fromisoformat(due))
+            or day in encounters
+            or day in elsewhere
+            or day in taken
+            or arrival + stay >= end
+        ):
+            continue
+        taken.add(day)
+        out.append(
+            EdVisit(
+                presentation=key,
+                route="advised",
+                arrived=arrival,
+                departed=arrival + stay,
+                triage=triage,
+                hospital=hospital,
+                gp=note.author,
+                gp_seen=note.written,
+                follows=note.id,
+            )
+        )
+    return out

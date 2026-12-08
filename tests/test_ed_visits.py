@@ -34,6 +34,7 @@ from tests.test_acute_tests import children_tested
 
 CFG = childdata.ed()
 CONDITIONS = childdata.conditions()
+ACUTE = childdata.acute()
 PRESENTATIONS = CFG["presentations"]
 REQUIRED = {
     "label", "kind", "weights", "home", "referred", "triage", "stay_hours", "febrile",
@@ -248,7 +249,7 @@ def _draw(
     r: PatientRecord, gps: tuple[Clinician, ...], as_of: date = SPEC.as_of
 ) -> tuple[EdVisit, ...]:
     rng = stream(SPEC.seed, "test", r.person.id, "ed")
-    return draw_ed_visits(rng, r, gps, ZONE, _start(r), as_of, CFG, CONDITIONS, USUAL_GP)
+    return draw_ed_visits(rng, r, gps, ZONE, _start(r), as_of, CFG, CONDITIONS, USUAL_GP, ACUTE)
 
 
 def test_no_visit_on_a_gp_day_or_inside_a_managed_illness(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -256,7 +257,8 @@ def test_no_visit_on_a_gp_day_or_inside_a_managed_illness(drawn) -> None:  # typ
     for r, visits in drawn:
         gp_days, managed = busy_days(r, MANAGED)
         for v in visits:
-            assert v.arrived.date() not in gp_days | managed
+            # Route 3 lies in its own illness's managed days, but not in a practice day.
+            assert v.arrived.date() not in (gp_days if v.route == "advised" else gp_days | managed)
             seen += 1
     assert seen > 100
 
@@ -295,8 +297,12 @@ def test_each_visit_is_inside_its_age_bound_and_condition(drawn) -> None:  # typ
     for r, _ in drawn:
         birth = r.person.birth_date
         rng = stream(SPEC.seed, "test", r.person.id, "ed")
-        visits = draw_ed_visits(rng, r, (r.gp,), ZONE, _start(r), SPEC.as_of, cfg, CONDITIONS, 1)
+        visits = draw_ed_visits(
+            rng, r, (r.gp,), ZONE, _start(r), SPEC.as_of, cfg, CONDITIONS, 1, ACUTE
+        )
         for v in visits:
+            if v.route == "advised":  # the GP has seen the illness: no age bound or condition
+                continue
             p, day = PRESENTATIONS[v.presentation], v.arrived.date()
             age = (day - birth).days
             if "days" in p:
@@ -322,7 +328,7 @@ def test_a_visit_states_its_hospital_triage_and_stay(drawn) -> None:  # type: ig
             stay = (v.departed - v.arrived) / timedelta(hours=1)
             assert low - 1 / 24 <= stay <= high + 1 / 24
             assert v.arrived.minute % 5 == 0 and v.departed.minute % 5 == 0
-            assert v.follows is None
+            assert (v.follows is not None) == (v.route == "advised")
 
 
 def test_a_referral_is_on_a_working_day_after_the_gp_visit(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -331,6 +337,8 @@ def test_a_referral_is_on_a_working_day_after_the_gp_visit(drawn) -> None:  # ty
         for v in visits:
             if v.route == "direct":
                 assert v.gp is None and v.gp_seen is None
+                continue
+            if v.route == "advised":
                 continue
             assert v.route == "referred"
             assert v.gp is not None and v.gp_seen is not None
@@ -388,7 +396,8 @@ def test_routes_and_rate_match_the_parameters(drawn) -> None:  # type: ignore[no
         for k, e in _expected(r).items():
             expected[k] += e
         for v in visits:
-            seen[PRESENTATIONS[v.presentation]["kind"], v.route] += 1
+            if v.route != "advised":  # route 3 is not counted against the rate
+                seen[PRESENTATIONS[v.presentation]["kind"], v.route] += 1
     total, wanted = sum(seen.values()), sum(expected.values())
     assert total == pytest.approx(wanted, abs=4 * sqrt(wanted))
     for kind in ("illness", "injury"):
@@ -402,7 +411,10 @@ def test_routes_and_rate_match_the_parameters(drawn) -> None:  # type: ignore[no
 def test_no_history_no_visits(drawn) -> None:  # type: ignore[no-untyped-def]
     r, _ = drawn[0]
     rng = stream(SPEC.seed, "test", r.person.id, "ed")
-    assert draw_ed_visits(rng, r, (r.gp,), ZONE, SPEC.as_of, SPEC.as_of, CFG, CONDITIONS, 1.0) == ()
+    assert (
+        draw_ed_visits(rng, r, (r.gp,), ZONE, SPEC.as_of, SPEC.as_of, CFG, CONDITIONS, 1.0, ACUTE)
+        == ()
+    )
 
 
 def test_moving_as_of_only_drops_later_visits(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -418,12 +430,51 @@ def test_moving_as_of_only_drops_later_visits(drawn) -> None:  # type: ignore[no
         as_of = full[0].departed.date() + timedelta(days=1)
         a = stream(SPEC.seed, "test", r.person.id, "ed")
         b = stream(SPEC.seed, "test", r.person.id, "ed")
-        cut = draw_ed_visits(a, r, (r.gp,), ZONE, _start(r), as_of, CFG, CONDITIONS, USUAL_GP)
+        cut = draw_ed_visits(
+            a, r, (r.gp,), ZONE, _start(r), as_of, CFG, CONDITIONS, USUAL_GP, ACUTE
+        )
         again = draw_ed_visits(
-            b, r, (r.gp,), ZONE, _start(r), SPEC.as_of, CFG, CONDITIONS, USUAL_GP
+            b, r, (r.gp,), ZONE, _start(r), SPEC.as_of, CFG, CONDITIONS, USUAL_GP, ACUTE
         )
         assert again == full
         assert cut == full[: len(cut)] and cut
         assert all(v.departed < datetime.combine(as_of, time(), ZONE) for v in cut)
         assert a.getstate() == b.getstate()
     assert checked > 20
+
+
+# Route 3: on the GP's advice.
+
+
+def _notes(r: PatientRecord) -> dict[str, Any]:
+    return {d.id: d for d in r.documents}
+
+
+def test_an_advised_visit_follows_an_unreviewed_note_with_the_net(drawn) -> None:  # type: ignore[no-untyped-def]
+    for r, visits in drawn:
+        notes = _notes(r)
+        for v in visits:
+            if v.route != "advised":
+                continue
+            note = notes[v.follows]
+            assert f"{note.id}R" not in notes and note.facts["safety_net"]
+            assert (
+                "emergency department"
+                in ACUTE["presentations"][note.facts["presentation"]]["advice"]
+            )
+            assert v.gp == note.author and v.gp_seen == note.written
+            assert 1 <= (v.arrived.date() - note.written.date()).days <= 3
+            if note.facts["review_due"]:
+                assert v.arrived.date() < date.fromisoformat(note.facts["review_due"])
+            assert v.presentation in PRESENTATIONS
+
+
+def test_no_advised_visit_after_an_attended_review(drawn) -> None:  # type: ignore[no-untyped-def]
+    for r, visits in drawn:
+        notes = _notes(r)
+        for v in visits:
+            assert v.route != "advised" or f"{v.follows}R" not in notes
+
+
+def test_some_advised_visits_are_drawn(drawn) -> None:  # type: ignore[no-untyped-def]
+    assert sum(v.route == "advised" for _, visits in drawn for v in visits) > 0
