@@ -148,13 +148,13 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    experience").
 2. **The maintainer to judge 4b's examples** (`out/review/adhd_letters_examples.md`, drawn again by
    `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
-   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, dexamfetamine's 20 mg cap,
-   lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure and pulse in words, and
+   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, lisdexamfetamine's 20 mg
+   start, the hand-over at the settled dose, blood pressure and pulse in words, and
    the wording. A changed value is a toml edit. **The stimulants' ceiling by weight** was ruled on 2026-12-08
    (the adult dose caps a dose by weight, and the stimulants have one by weight under it) and built from NSW
    Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day;
-   `ceiling_step`). Owed on the examples: reading NSW's "in general ... not required" as a ceiling, which holds
-   0.65 of lisdexamfetamine at 20 mg, and whether dexamfetamine's 20 mg cap should now rise to the PI's 40 mg.
+   `ceiling_step`), read as a ceiling though NSW says "in general ... not required" (ruled the same day, on the
+   examples); dexamfetamine stays capped at 20 mg ("not at this stage").
    And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop visit before the GP's
    diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on

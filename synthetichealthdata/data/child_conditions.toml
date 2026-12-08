@@ -560,7 +560,9 @@ drug_class = "psychostimulant"
 # `max_mg_per_kg`: the dose is not raised over this a kg (`ceiling_step`; the top step, the adult
 # dose, caps it: the maintainer, 2026-12-08). NSW Health, Criteria for the management of medicines
 # for ADHD by continuation prescribers, November 2026: "In general, doses of more than 2 mg/kg/day
-# of any methylphenidate preparation are not required for children and young people."
+# of any methylphenidate preparation are not required for children and young people." Read as a
+# ceiling (the maintainer, 2026-12-08: "for the purpose of our synthetic health data generation,
+# probably yes"), here and for the other stimulants.
 max_mg_per_kg = 2
 steps = [
   { form = "Tablet (modified release) 18 mg", strength = "18 mg", pbs = "2387P", directions = "1 tablet in the morning", mg = 18 },
@@ -592,7 +594,8 @@ drug_class = "psychostimulant"
 # Aspen Dexamfetamine PI (Australian Commission on Safety and Quality in Health Care medicine
 # finder, read 2026-12-07): "In children over 3 years of age start with 2.5 mg daily ... raised in
 # 2.5 mg increments ... in two divided doses". One PBS item (1165H, the 5 mg tablet), so a half
-# tablet is 2.5 mg. The ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum.
+# tablet is 2.5 mg. The ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum,
+# kept by the maintainer on 2026-12-08 ("not at this stage").
 # NSW Health, the criteria above: "In general, doses of more than 0.75 mg/kg/day of dexamfetamine
 # are not required for children and young people."
 max_mg_per_kg = 0.75
