@@ -38,7 +38,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.nurse_visits import age_in_words
-from synthetichealthdata.cohort.rendering import _day, _person, allergy_line, patient_named
+from synthetichealthdata.cohort.rendering import Context, _day, _person, patient_named
 from synthetichealthdata.cohort.workdays import working_day
 
 WORDING = (
@@ -266,7 +266,8 @@ def ed_record(
         taking = [m for m in (*record.medications, *medications) if m.active_on(day)]
         already = next((m for m in taking if course and m.drug == course.drug), None)
         if already:
-            medicines, continued = f"continue {already.line}.", already.line
+            medicines = f"Continue {already.line}, already started by the GP."
+            continued = already.line
             course = None
         elif course:
             medicines, continued = f"Started {course.line}.", course.line
@@ -291,8 +292,7 @@ def ed_record(
                     )
             documents.append(note)
         given = department_line(p, words, kg, years)
-        allergies = [allergy_line(a) for a in record.allergies if a.recorded <= day]
-        allergies = allergies or ["no known allergies"]
+        allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])
         lines = summary_lines(record, visit, words, examined, given, medicines, allergies, doctor)
         summary = Document(

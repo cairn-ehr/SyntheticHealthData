@@ -25,7 +25,7 @@ from synthetichealthdata.cohort.model import (
     _years_between,
 )
 from synthetichealthdata.cohort.nurse_visits import age_in_words
-from synthetichealthdata.cohort.rendering import _day, allergy_line, patient_named
+from synthetichealthdata.cohort.rendering import Context, _day, patient_named
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
@@ -203,8 +203,7 @@ def test_a_summary_states_the_record(drawn: list[Drawn]) -> None:
             assert e["follow_up"] in p["follow_up"]
             kg = e["weight_kg"]
             assert f"Weight {kg:g} kg." in s.text
-            allergies = [allergy_line(a) for a in x.before.allergies if a.recorded <= day]
-            assert s.facts["allergies"] == (allergies or ["no known allergies"])
+            assert s.facts["allergies"] == Context(x.before, day).allergies()
             assert f"Allergies: {'; '.join(s.facts['allergies'])}." in s.text
             given = p.get("given")
             if (
@@ -319,6 +318,39 @@ def test_no_course_no_filing_note(drawn: list[Drawn], monkeypatch: pytest.Monkey
         assert after.medications == x.before.medications
         for s in _summaries(after):
             assert "Medicines: Started" not in s.text
+
+
+def test_a_child_not_asked_about_allergies_is_not_said_to_have_none(drawn: list[Drawn]) -> None:
+    """The summary states the record's allergies as discharge.py does: a child never asked is
+    not said to have no known allergies (the design's anti-goals: no fact not in the record)."""
+    x = drawn[0]
+    asked_not = replace(x.before, allergies=(), allergy_status="not_asked")
+    for s in _summaries(_ed(asked_not, x.gps)):
+        assert s.facts["allergies"] == ["allergy status not recorded"]
+        assert "Allergies: allergy status not recorded." in s.text
+
+
+def test_a_medicine_already_started_is_continued_not_started_again(drawn: list[Drawn]) -> None:
+    """A route 3 child the GP already has on the medicine the department would start: the
+    summary says to continue it, and no second course or filing note is written. Built from
+    each route 3 visit that started a course, with the GP's course of that drug added."""
+    checked = 0
+    for x in drawn:
+        for visit, s, entry in _started(x):
+            if visit.route != "advised":
+                continue
+            assert visit.gp_seen is not None
+            gp_course = replace(entry, started=visit.gp_seen.date())
+            before = replace(x.before, medications=(*x.before.medications, gp_course))
+            after = _ed(before, x.gps)
+            again = _docs(after)[s.id]
+            assert f"Medicines: Continue {gp_course.line}, already started by the GP." in again.text
+            assert again.facts["emergency"]["continues"] == gp_course.line
+            new = [m for m in after.medications if m not in before.medications]
+            assert not [m for m in new if m.drug == entry.drug and m.started == entry.started]
+            assert s.id.replace("-ED-", "-EDF-") not in _docs(after)
+            checked += 1
+    assert checked > 0
 
 
 def test_a_filing_day_at_or_after_as_of_is_not_written_and_a_running_course_is_open(
