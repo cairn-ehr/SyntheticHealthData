@@ -339,7 +339,7 @@ notes); the parameters and wording `data/ed.toml`; the research
 - **Three routes.** Straight there; sent by the GP (about 0.12 of an illness's visits, 0.06 of an
   injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the GP's
   advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia whose
-  safety net named the department and whose review was not attended (0.25 of them), before any later
+  safety net named the department and whose review was not attended (0.25 of them), after any later
   note of that illness. A visit straight there is never on a day the GP saw the child, nor inside an
   illness the GP is managing; a visit on the GP's advice falls inside its own illness, but never on
   a day the GP saw the child nor inside another illness.

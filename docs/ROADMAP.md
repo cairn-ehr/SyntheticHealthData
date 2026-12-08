@@ -167,7 +167,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       in particular, add children's letters as they land.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
-      `cohort/calibrate.py` (634), `cohort/identity.py` (539).
+      `cohort/calibrate.py` (634), `cohort/identity.py` (539), `tests/test_ed_summaries.py` (549),
+      `tests/test_ed_visits.py` (539).
 
 ## The record (#20)
 
