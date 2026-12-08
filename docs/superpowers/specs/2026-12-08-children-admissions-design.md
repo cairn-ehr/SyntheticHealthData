@@ -239,10 +239,13 @@ febrile seizure, mostly "return if worse".
 
 `facts` carries `{"ward": {...}}` (route, presentation, hospital, unit, arrived, admitted,
 discharged, triage, diagnosis, course, discharge medicines, follow-up, the GP note it answers or
-follows) and no `admission` or `emergency`; the two adult readers that read `admission` already
-skip a summary without it only when it has `emergency`, so they are changed to read a summary
-only when it has `admission` (they run on adults only today; this keeps them safe). `REF_SNOMED`
-and LOINC 18842-5 apply unchanged.
+follows) and no `admission` or `emergency`; the two adult readers that read `admission` already skip
+a summary without it only when it has `emergency`, so they are changed to read a summary only when
+it has `admission` (they run on adults only today; this keeps them safe). As built, by the
+controller's ruling in the build: they skip a summary whose facts carry `emergency` or `ward`, not
+every summary without `admission`, which keeps 4c's test that an unknown summary without `admission`
+fails loudly; a later kind of child summary must be added to the readers' list. `REF_SNOMED` and
+LOINC 18842-5 apply unchanged.
 
 Also settled after the builder check, as the designer's calls: an admission uses the child's
 hospital of 4c (one drawn per child); route 4 is dropped like the others if its stay would cross

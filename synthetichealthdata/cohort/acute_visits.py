@@ -439,10 +439,7 @@ def acute_visits(
     documents.extend(r for r in reports if isinstance(r, Document))
     episodes = [r for r in reports if isinstance(r, Episode)]
     # A course still running at the as-of date is current: its end is not yet in the record.
-    medications = [
-        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
-        for m in medications
-    ]
+    medications = [m.recorded_on(as_of) for m in medications]
     return replace(
         record,
         medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),

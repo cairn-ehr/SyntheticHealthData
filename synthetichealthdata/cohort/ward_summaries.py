@@ -317,11 +317,13 @@ def ward_record(
             entry = _course(rng, drug, regimen, kg, _years(person.birth_date, home), home,
                             indigenous, acute, uncoded)  # fmt: skip
         kept = stopped = None
-        if entry and running and (running.stopped or date.max) >= (entry.stopped or date.max):
+        # A GP course still running at as_of is open in the record: planned_end is its drawn end.
+        ends = (running.stopped or running.planned_end or date.max) if running else date.min
+        if entry and running and ends >= (entry.stopped or date.max):
             kept, entry = running.line, None
         elif entry and running:
             stopped = running.line
-            gone = replace(running, stopped=admitted, reason_stopped=TAKEN_OVER)
+            gone = replace(running, stopped=admitted, reason_stopped=TAKEN_OVER, planned_end=None)
             for kind in (held, added):
                 kind[:] = [gone if m is running else m for m in kind]
         if entry:

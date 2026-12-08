@@ -19,14 +19,15 @@
 #   presentation, whatever its end, x (1 - `home`) (ward_stays.admission_rate). Three are this
 #   file's alone and carry what they need themselves: `newborn_fever` and `newborn_fever_late`,
 #   the fever of an infant of 0 to 21 and of 22 to 28 days, every one admitted (`home` 0), which
-#   ed.toml cannot hold without moving 4c's draws; and `pneumonia_not_settling`, the infant the GP's review sends in (route 4),
-#   which has no `weights` and so no rate of its own, and no `gp` (the GP's review note is the
-#   record's).
+#   ed.toml cannot hold without moving 4c's draws; and `pneumonia_not_settling`, the infant the
+#   GP's review sends in (route 4), which has no `weights` and so no rate of its own, and no `gp`
+#   (the GP's review note is the record's).
 # - [presentations.<key>.courses.<course>]: what the ward finds and does. One course is drawn
 #   per stay by its `share` (the shares of a presentation sum to 1), before the stay's length,
 #   which is the course's own: `stay_hours`, rows of [from hour, to hour, share], the hours from
 #   arrival in the department to discharge drawn evenly within the row chosen. A discharge
-#   outside [ward] `day_hours` then moves to `morning` the next day, which lengthens some stays.
+#   before [ward] `day_hours` then moves to `morning` that day, and one at or after their end to
+#   `morning` the next day, which lengthens some stays.
 #
 # A course's wording. `course` (what the ward did, a few short sentences), `investigations`,
 # `diagnosis`, `recommendations` and `information` (what the family was told) are lists of
@@ -72,9 +73,10 @@ general = "Synthetic General Hospital {state}"
 # design leaves the hours to the builder): the department's assessment, a decision to admit and
 # a wait for a bed.
 ward_after_hours = [2, 5]
-# Hours of the day in which a child is discharged, [from, to). A discharge drawn outside them
-# moves to `morning` (10:00) the next day. A judgement (the design, "The stay": "a discharge in
-# the day hours"): children go home after the morning ward round, not at night.
+# Hours of the day in which a child is discharged, [from, to). A discharge drawn before 08:00
+# moves to `morning` (10:00) that day, and one at or after 20:00 to `morning` the next day. A
+# judgement (the design, "The stay": "a discharge in the day hours"): children go home after the
+# morning ward round, not at night.
 day_hours = [8, 20]
 morning = 10
 
@@ -461,15 +463,15 @@ information = [
 # with follow-up "within 24-48 hours with local GP"; "over 96% of blood cultures are positive
 # within 36 hours". What is found: FeBRILe3 (Mace et al. 2025, admission notes, section 3), of
 # 500 admitted infants under 3 months "urinary tract infection (n = 140)": `uti` 0.28 (derived
-# 140/500) and `none` 0.72, the 27 with bacteraemia or meningitis not drawn apart (a judgement:
-# the brief's first cut). The infant with a urinary infection: RCH "Urinary tract infection"
-# (admission notes, sections 2.6 and 3): "infants <3 months should be admitted for initial IV
-# antibiotics", gentamicin "7.5 mg/kg (320 mg) IV daily" (as the urinary infection's rows),
-# then "<12 months Cefalexin 25 mg/kg (max 1 g) oral qid", "5–7 days for UTI 7–10 days for
-# pyelonephritis" under 3 months: 7 days in all, a judgement where the two ranges meet. Stays:
-# the notes' table, median 40 hours, 0.1 under 24, 0.3 over 48 (the urinary infections), and
-# "UTI, under 3 months", median 3 days (admission notes, section 1). The review in 24 to 48
-# hours and the cultures to follow: admission notes, section 6.2.
+# 140/500) and `none` 0.72, the 27 with bacteraemia or meningitis not drawn apart (a judgement).
+# The infant with a urinary infection: RCH "Urinary tract infection" (admission notes, sections
+# 2.6 and 3): "infants <3 months should be admitted for initial IV antibiotics", gentamicin "7.5
+# mg/kg (320 mg) IV daily" (as the urinary infection's rows), then "<12 months Cefalexin 25
+# mg/kg (max 1 g) oral qid", "5–7 days for UTI 7–10 days for pyelonephritis" under 3 months: 7
+# days in all, a judgement where the two ranges meet. Stays: the notes' table, median 40 hours,
+# 0.1 under 24, 0.3 over 48 (the urinary infections), and "UTI, under 3 months", median 3 days
+# (admission notes, section 1). The review in 24 to 48 hours and the cultures to follow:
+# admission notes, section 6.2.
 [presentations.infant_fever.courses.none]
 share = 0.72
 stay_hours = [[18, 24, 0.12], [24, 36, 0.35], [36, 48, 0.43], [48, 72, 0.1]]
@@ -540,7 +542,7 @@ total_days = 7
 # hours, none under 24, 0.25 over 48): none 36-48 hours (RCH's 36-hour rule); a urinary
 # infection 3-4 days, "UTI 3 days IV, then 4 days oral" (RCH neonatal guideline, Medium: 7 days
 # in all, cefalexin as the younger infant's); bacteraemia 7 days of benzylpenicillin for group B
-# streptococcus ("GBS bacteraemia benzylpenicillin 7 days"); meningitis 2 weeks ("GBS/Listeria
+# streptococcus (GBS bacteraemia benzylpenicillin "7 days"); meningitis 2 weeks ("GBS/Listeria
 # 2–3 weeks": 14 days, a judgement at the lower end). The hearing test and the clinic after
 # meningitis: judgements (not in the notes).
 [presentations.newborn_fever]

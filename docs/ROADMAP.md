@@ -139,7 +139,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       course (the 10:00 discharge), the ward's care and doses, the newborn's rate and findings, route 3's split
       and its skip of a note 4c already follows (about a fifth of route 3), the 0.25 at a children's hospital, the
       wording and recommendations, and the points the builder noticed (the examples' section 3). And #84, found by
-      its research (4c's asthma follow-up, a febrile urinary infection's cefalexin).
+      its research (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision:
+      ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 

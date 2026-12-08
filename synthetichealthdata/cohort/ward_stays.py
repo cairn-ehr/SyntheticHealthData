@@ -379,7 +379,8 @@ def review_stays(
 ) -> list[WardStay]:
     """Route 4: the infant whose pneumonia is not settling at the GP's review, sent in by it.
 
-    Every review note `-ACU-nR` whose facts say `not_settling` is "hospital", oldest first. For
+    Every review note `-ACU-nR` of a pneumonia whose facts say `not_settling` is "hospital"
+    (another presentation that one day sends a child in is not this route's), oldest first. For
     each, always and in this order: triage (ward.toml's `pneumonia_not_settling`), course
     (`draw_course`), hours (`stay_hours`), the hours after the review (`after_gp_hours`), when
     the child arrives, and the hours to the ward (`ward_after_hours`). The GP is its author.
@@ -400,6 +401,8 @@ def review_stays(
     for review in sorted(record.documents, key=lambda d: d.written):
         m = _ACU.search(review.id)
         if m is None or m[2] != "R" or review.facts.get("not_settling") != "hospital":
+            continue
+        if review.facts.get("presentation") != "pneumonia":
             continue
         triage = rng.choices([c for c, _ in own["triage"]], [s for _, s in own["triage"]])[0]
         course = draw_course(rng, own)

@@ -4,24 +4,38 @@ letters feed and the database carry them, and no other draw of the cohort moves.
 
 from __future__ import annotations
 
+import random
 import re
 import sqlite3
 from collections import defaultdict
 from dataclasses import replace
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
 
 from synthetichealthdata.cohort import children
 from synthetichealthdata.cohort.export import write_cohort
+from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.hl7_codes import REF_SNOMED
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.model import Document, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, stream
 from synthetichealthdata.cohort.ward_summaries import TAKEN_OVER, ward_record
 from tests.test_acute_tests import children_tested
 from tests.test_ed_summaries import ED_DOC
+from tests.test_ward_routes import FIRST, GP, _reviewed
+from tests.test_ward_summaries import (
+    ACUTE,
+    CONDITIONS,
+    ED,
+    GROWTH_CFG,
+    R4_AS_OF,
+    UNCODED,
+    WARD,
+    ZONE,
+    _amoxicillin,
+)
 
 SPEC = CohortSpec(seed=13, patients=1500)
 WARD_DOC = re.compile(r"-(WARD|WR|WF)-")
@@ -209,3 +223,33 @@ def test_the_ward_summaries_are_in_the_feed_and_the_database(  # type: ignore[no
             assert d.recipient is not None and d.recipient.provider_number in prd
             obr = next(s for s in segments if s.startswith("OBR|"))
             assert obr.split("|")[4].startswith(REF_SNOMED["discharge_summary"][0])
+
+
+def _route4_summary(seed: int, gp: MedicationEntry, as_of: date) -> Document:
+    """Route 4's summary of the infant whose review sends them in (test_ward_routes.py), with
+    `gp` the GP's course; the history starts on the GP's first visit whatever `as_of` is, so
+    that the stays are drawn alike."""
+    growth = draw_growth(stream(seed, "test", "r4", "growth"), GROWTH_CFG)
+    record = replace(_reviewed(), medications=(gp,))
+    after = ward_record(
+        random.Random(seed), record, growth, (GP,), ZONE, FIRST.date(), as_of, True,
+        ED, WARD, ACUTE, CONDITIONS, GROWTH_CFG, 1.0, UNCODED,
+    )  # fmt: skip
+    return next(d for d in after.documents if "-WARD-" in d.id)
+
+
+def test_a_summary_is_the_same_whatever_the_as_of_date() -> None:
+    """Route 4's infant, the GP's 6 days of amoxicillin ending a day before the ward's 7: taken
+    over. Drawn again with the as-of date a day after discharge, the GP's course is still running
+    then and the record holds it open, as acute_visits leaves it; the summary is the same."""
+    gp = _amoxicillin(6)
+    checked = 0
+    for seed in range(10):
+        full = _route4_summary(seed, gp, R4_AS_OF)
+        assert full.facts["ward"]["stopped"] == gp.line
+        short = datetime.fromisoformat(full.facts["ward"]["discharged"]).date() + timedelta(days=1)
+        if gp.stopped is None or short >= gp.stopped:
+            continue  # a long stay: the GP's course has ended by the shorter as-of date
+        assert _route4_summary(seed, gp.recorded_on(short), short) == full
+        checked += 1
+    assert checked

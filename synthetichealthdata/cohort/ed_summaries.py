@@ -219,10 +219,7 @@ def merged(record: PatientRecord, medications: list[MedicationEntry], encounters
            as_of: date) -> PatientRecord:  # fmt: skip
     """`record` with the new courses, encounters, observations and documents added in time
     order; a new course still running at `as_of` is left open (its end is not yet recorded)."""
-    medications = [
-        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
-        for m in medications
-    ]
+    medications = [m.recorded_on(as_of) for m in medications]
     return replace(
         record,
         medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),

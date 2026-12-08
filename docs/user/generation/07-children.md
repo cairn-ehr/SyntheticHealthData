@@ -376,7 +376,8 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
 - **Four routes.** Straight there; sent by the GP the same day, with the GP's referral note; on
   the GP's advice after a safety net, as in 4c (a GP note a 4c visit already follows is skipped);
   and the infant under 12 months whose pneumonia is not settling at the GP's review, whom the
-  review sends in, always admitted (so rare that a cohort of 20,000 draws none). A stay never
+  review sends in, always admitted (so rare that a cohort of 20,000 draws none). Apart from the
+  GP visit or review that sends the child in, on the day of arrival (routes 2 and 4), a stay never
   falls on a day the GP saw the child, a department visit or another stay.
 - **The stay.** What the ward finds and does (oxygen or nasogastric feeds for bronchiolitis,
   intravenous benzylpenicillin for pneumonia that cannot take oral, the newborn's septic work-up

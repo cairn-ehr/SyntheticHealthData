@@ -53,10 +53,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # value with them, all 120 are what they were (and so are 1,500 of seed 7). And the same
     # day (issue 73): a collection gained the field `requested_by`, None for every adult; with
     # it left out, the digest is the one pinned before, and the files of 300 and of 1,500
-    # adults (seed 2) differ only by the new column and the new field of context.jsonl.
+    # adults (seed 2) differ only by the new column and the new field of context.jsonl. And on
+    # 2026-12-08 (children's pull request 4d): a medicine gained the field `planned_end` (None
+    # for every adult); with it left out, the digest is the one pinned before.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "2fded7feb29e24ae87c55d7e7775ae2efee26a103b104cd9dd1222d81b837aee"
+        _adult_digest(records) == "6914578815b064fbf000ceb541fb17e3c5da9742c451dce5e7bc2574de3431f4"
     )
 
 

@@ -274,3 +274,15 @@ def test_a_review_stay_discharged_after_as_of_is_dropped() -> None:
     for seed in range(20):
         rng = random.Random(seed)
         assert review_stays(rng, record, ZONE, as_of, ED, WARD, HOSPITAL, set()) == []
+
+
+def test_a_review_of_another_presentation_sends_no_one_in() -> None:
+    """Route 4 is pneumonia's: a review of a urinary tract infection whose facts say "hospital"
+    brings no stay."""
+    record = _reviewed()
+    review = record.documents[1]
+    uti = replace(review, facts={**review.facts, "presentation": "uti"})
+    record = replace(record, documents=(record.documents[0], uti))
+    for seed in range(20):
+        assert len(_reviews(_reviewed(), seed)) == 1
+        assert _reviews(record, seed) == []
