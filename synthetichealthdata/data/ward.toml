@@ -1,0 +1,696 @@
+# A child's admissions to a paediatric ward from a public hospital emergency department, and the
+# discharge summary the ward sends the GP. The design is
+# docs/superpowers/specs/2026-12-08-children-admissions-design.md; the research is
+# "research_notes/Children, November 2026/admissions.md", cited below as "admission notes,
+# section n", with the source it quotes. Every value cites its source or is marked a judgement
+# or a knob. The wording is illustrative, for test data, and for clinical review like everything
+# else in the cohort: wording not quoted from a source is a judgement built on the RCH guideline
+# the presentation cites.
+#
+# How the file is read (cohort/ward_stays.py draws the stays; cohort/ward_summaries.py writes
+# the summaries).
+#
+# - [ward]: the hospitals' names and the hours of a stay that are the ward's, not a course's.
+# - [presentations.<key>]: one for each presentation the ward admits. The nine whose key is also
+#   in ed.toml (bronchiolitis, croup, asthma, pneumonia, gastroenteritis, uti, skin_infection,
+#   febrile_seizure, infant_fever) take everything but their courses from ed.toml: `weights`,
+#   age span (`months` or `days`), `condition`, `home`, `referred`, `triage`, `febrile`, `label`,
+#   `history` and the GP's referral note `gp`. Their rate of admission is ed.toml's rate of the
+#   presentation, whatever its end, x (1 - `home`) (ward_stays.admission_rate). Two are this
+#   file's alone and carry what they need themselves: `newborn_fever`, the fever of an infant of
+#   28 days or under, every one admitted (`home` 0), which ed.toml cannot hold without moving
+#   4c's draws; and `pneumonia_not_settling`, the infant the GP's review sends in (route 4),
+#   which has no `weights` and so no rate of its own, and no `gp` (the GP's review note is the
+#   record's).
+# - [presentations.<key>.courses.<course>]: what the ward finds and does. One course is drawn
+#   per stay by its `share` (the shares of a presentation sum to 1), before the stay's length,
+#   which is the course's own: `stay_hours`, rows of [from hour, to hour, share], the hours from
+#   arrival in the department to discharge drawn evenly within the row chosen. A discharge
+#   outside [ward] `day_hours` then moves to `morning` the next day, which lengthens some stays.
+#
+# A course's wording. `course` (what the ward did, a few short sentences), `investigations`,
+# `diagnosis`, `recommendations` and `information` (what the family was told) are lists of
+# alternatives. One index is drawn per stay and read from every list: within a course each list
+# has the same length N, or length 1, which serves every index, as in ed.toml. An alternative of
+# `recommendations` is itself a list of rows, each [who acts, what]: who acts is "GP" or
+# "Hospital team" (the Commission's "For action by", admission notes, section 6.1); every other
+# alternative is a string. The summary writes the child's name, age, weight, temperature and
+# dates itself, so no wording states them. No line states how long the child stayed or implies
+# a night, but where every row of the course's `stay_hours` holds it (the newborn's urinary
+# infection, bacteraemia and meningitis, the escalated asthma's night, the slow nasogastric
+# rehydration's 20 hours or more). For a presentation of ed.toml the same index is read from its
+# `history` and `gp` lists, so a course's N is ed.toml's N or 1 (a cellulitis of the forearm in
+# the department is a cellulitis of the forearm on the ward).
+#
+# A course's medicines.
+# - `iv`: what was given intravenously on the ward, text only (it joins no medicine list): a list
+#   of drugs, each { drug, mg_per_kg, max_mg, every_hours }, or { drug, by_age } with rows
+#   [from days of age, mg_per_kg, max_mg, every_hours] (ascending; the child's row is the last it
+#   has reached). The summary writes each as "<drug> N mg IV <every_hours>-hourly", N being
+#   mg_per_kg x the child's weight on the day, rounded to 0.1 mg, at most max_mg, the drugs
+#   joined by " and ", in place of "{iv}": the only placeholder, in every `course` line of a
+#   course with `iv` and in no other line.
+# - `continues`: the oral medicine sent home, which joins the medicine list as ed.toml's does:
+#   { drug, mg_per_kg, max_mg, times, total_days }, `drug` a key of acute.toml's [medicines],
+#   `times` a day, and `total_days` the days of the antibiotic or steroid counted from the day of
+#   admission (intravenous days included), so that the days at home are `total_days` less the
+#   whole days in hospital, at least 1. With `young` ({ below_months, mg_per_kg, max_mg, times
+#   }), a child under `below_months` months on the day takes `young`'s dose and times instead
+#   (the urinary infection's cefalexin, by RCH's table).
+
+[ward]
+# The hospitals' names: a judgement, as ed.toml's departments'. {state} is the child's state.
+# The child is admitted to the hospital whose department 4c drew for them (the design, "The
+# summary": the children's hospital for ed.toml's `childrens_hospital` of children).
+childrens = "Synthetic Children's Hospital {state}"
+general = "Synthetic General Hospital {state}"
+# Hours from arrival in the department to arrival on the ward, drawn evenly. A judgement (the
+# design leaves the hours to the builder): the department's assessment, a decision to admit and
+# a wait for a bed.
+ward_after_hours = [2, 5]
+# Hours of the day in which a child is discharged, [from, to). A discharge drawn outside them
+# moves to `morning` (10:00) the next day. A judgement (the design, "The stay": "a discharge in
+# the day hours"): children go home after the morning ward round, not at night.
+day_hours = [8, 20]
+morning = 10
+
+# Presentations. The courses and their shares are the design's "The stay"; the stays are hours
+# from arrival to discharge, rows built so that each presentation's courses together come near
+# the admission notes' section 1 "Suggested, judgement" table (median, share under 24 hours,
+# upper tail), given here with each. They are judgements, but for bronchiolitis (Crawford 2025)
+# and the febrile infants (RCH's 36-hour cultures, FeBRILe3), and are checked on the examples.
+
+# Bronchiolitis. RCH "Bronchiolitis", November 2023 (admission notes, section 2.1): oxygen only
+# when saturations are "persistently <90%"; "Trial off supplemental oxygen ... every 6 hours";
+# "nasogastric (NG) hydration is the route of choice", "bolus feeding ... at two-thirds
+# maintenance rate"; discharge "when SpO2 ≥90% and feeding is adequate"; no GP review required.
+# `oxygen` 0.5: Crawford et al. 2025 (admission notes, section 1), "50.8% low flow oxygen" of
+# RSV admissions. `nasogastric` 0.2 and `observed` 0.3 (admitted for age or feeding, no
+# treatment): judgements. Stays: Crawford's median 46 hours, interquartile range 22 to 82 (the
+# notes' table: 0.25 under 24 hours, 0.25 over 82, 0.05 over 7 days). The recommendation, mostly
+# "return if worse": admission notes, section 6.2, judgement.
+[presentations.bronchiolitis.courses.oxygen]
+share = 0.5
+stay_hours = [[16, 24, 0.05], [24, 48, 0.3], [48, 82, 0.3], [82, 168, 0.25], [168, 240, 0.1]]
+course = [
+  "Admitted for low-flow oxygen by nasal prongs, started when saturations stayed below 90%. Trialled off oxygen 6-hourly and weaned off. Fed small, frequent feeds by mouth. Discharged off oxygen and feeding adequately.",
+]
+investigations = ["None: a chest X-ray and blood tests are not indicated."]
+diagnosis = ["Bronchiolitis requiring oxygen"]
+recommendations = [[["GP", "No routine review needed; please see again if the family is worried."]]]
+information = [
+  "Bronchiolitis information given: the cough may last weeks. Return if breathing hard, feeding less than half the usual amount, fewer wet nappies, pauses in breathing or a blue colour.",
+]
+
+[presentations.bronchiolitis.courses.nasogastric]
+share = 0.2
+stay_hours = [[16, 24, 0.05], [24, 48, 0.3], [48, 82, 0.3], [82, 144, 0.35]]
+course = [
+  "Admitted for feeding: taking less than half the usual amount. Nasogastric feeds at two-thirds of maintenance, reduced as feeding by mouth returned. Saturations stayed at 90% or more in room air. Discharged feeding adequately by mouth.",
+]
+investigations = ["None: a chest X-ray and blood tests are not indicated."]
+diagnosis = ["Bronchiolitis with poor feeding"]
+recommendations = [[["GP", "Please review in 1 to 2 days to check that feeding is keeping up."]]]
+information = [
+  "Bronchiolitis information given: the cough may last weeks. Return if breathing hard, feeding less than half the usual amount, fewer wet nappies, pauses in breathing or a blue colour.",
+]
+
+[presentations.bronchiolitis.courses.observed]
+share = 0.3
+stay_hours = [[8, 24, 0.7], [24, 48, 0.3]]
+course = [
+  "Admitted for observation. Saturations stayed at 90% or more in room air and feeding was adequate by mouth; no oxygen or tube feeds needed.",
+]
+investigations = ["None: a chest X-ray and blood tests are not indicated."]
+diagnosis = ["Bronchiolitis"]
+recommendations = [[["GP", "No routine review needed; please see again if the family is worried."]]]
+information = [
+  "Bronchiolitis information given: it is usually worst around day 2 to 3, and the cough may last weeks. Return if breathing hard, feeding less than half the usual amount, fewer wet nappies, pauses in breathing or a blue colour.",
+]
+
+# Croup. RCH "Croup (Laryngotracheobronchitis)", September 2024 (admission notes, section 2.3):
+# "Children can be discharged home once stridor free at rest"; "A period of observation of 3
+# hours is required after nebulised adrenaline". `adrenaline` 0.3, `observed` 0.7: judgements
+# (Elder and Rao 2019, admission notes, section 1: two adrenaline doses in 2.2% of croup
+# presentations, half of them admitted; RCH's admitted croup is "a child who needed adrenaline
+# or whose stridor at rest persists after steroid"). The dexamethasone was given in the
+# department (ed.toml); RCH is silent on a second dose on the ward, so none is given. Stays: the
+# notes' table, median 16 hours, 0.75 under 24, 0.05 over 48 (Chin 2002; Perth's 1.1 days).
+# Recommendation, none beyond "return if worse": admission notes, section 6.2.
+[presentations.croup.courses.observed]
+share = 0.7
+stay_hours = [[6, 18, 0.6], [18, 24, 0.25], [24, 48, 0.13], [48, 72, 0.02]]
+course = [
+  "Admitted with stridor at rest persisting after oral dexamethasone in the department. Observed on the ward; the stridor at rest settled without further treatment. Discharged stridor free at rest and drinking well.",
+]
+investigations = ["None."]
+diagnosis = ["Moderate croup"]
+recommendations = [[["GP", "No routine review needed; please see again if stridor at rest returns."]]]
+information = [
+  "Croup information given. Keep calm and comfort when upset. Return at once if noisy breathing at rest comes back, breathing is hard, or drowsy.",
+]
+
+[presentations.croup.courses.adrenaline]
+share = 0.3
+stay_hours = [[8, 18, 0.35], [18, 24, 0.2], [24, 48, 0.35], [48, 72, 0.1]]
+course = [
+  "Admitted after nebulised adrenaline in the department for stridor at rest with recession, after oral dexamethasone. Observed for more than 3 hours after the adrenaline with no recurrence at rest. Discharged stridor free at rest and drinking well.",
+  "Admitted after two doses of nebulised adrenaline in the department for stridor at rest with recession, after oral dexamethasone. No further adrenaline needed on the ward. Discharged stridor free at rest and drinking well.",
+]
+investigations = ["None."]
+diagnosis = ["Moderate to severe croup"]
+recommendations = [[["GP", "No routine review needed; please see again if stridor at rest returns."]]]
+information = [
+  "Croup information given. Keep calm and comfort when upset. Return at once if noisy breathing at rest comes back, breathing is hard, or drowsy.",
+]
+
+# Acute asthma, for a child with asthma current on the day (ed.toml's `condition`). RCH "Acute
+# asthma", July 2023, flowcharts 2 and 3 (admission notes, section 2.2): admitted when
+# salbutamol is needed "<3 hourly"; on the ward "If improving, reduce frequency"; discharge when
+# the child can "tolerate three hours without requiring salbutamol MDI", with an "Asthma Action
+# Plan", inhaler technique and "Follow-up organised with long term care provider". `escalated`
+# 0.2 (ipratropium, and intravenous magnesium in the department, "second line" in the severe
+# flowchart) and `weaned` 0.8: judgements (Craig 2022, admission notes, section 1: escalated
+# children stay a median 44 hours). Prednisolone 1 mg/kg (at most 50 mg) once daily, 3 days in
+# all: RCH's dosing box, and the Australian Asthma Handbook's "1 mg/kg (maximum 50 mg) orally
+# each morning for 3 days" (admission notes, sections 2.2 and 6.2). Given at every age on the
+# ward, where ed.toml gives it from 6: a judgement, as a child admitted has an attack too severe
+# for salbutamol alone (RCH's severe flowchart gives steroids at every age). Stays: the notes'
+# table, median 30 hours, 0.35 under 24, 0.2 over 48. Recommendations: the Handbook's recheck
+# "within 3 days" and "Comprehensive assessment in 2–4 weeks" (admission notes, section 6.2);
+# "'Weaning plans' are not recommended", so the reliever is "as needed" by the action plan.
+[presentations.asthma.courses.weaned]
+share = 0.8
+stay_hours = [[8, 24, 0.42], [24, 48, 0.48], [48, 72, 0.1]]
+course = [
+  "Salbutamol via spacer hourly at first, reduced as the wheeze settled to 3-hourly. Oral prednisolone daily from admission. Inhaler and spacer technique checked, and the asthma action plan updated.",
+  "Salbutamol via spacer 1- to 2-hourly on admission, reduced to 3-hourly as the wheeze settled. Oral prednisolone daily from admission. Preventer and inhaler technique reviewed, and a written asthma action plan given.",
+]
+investigations = ["None."]
+diagnosis = ["Acute asthma, moderate"]
+recommendations = [[
+  ["GP", "Please review within 3 days."],
+  ["GP", "Please review the asthma, preventer and action plan in 2 to 4 weeks."],
+]]
+information = [
+  "Salbutamol via spacer as needed, as the asthma action plan says. Finish the prednisolone. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
+]
+
+[presentations.asthma.courses.escalated]
+share = 0.2
+stay_hours = [[24, 48, 0.4], [48, 96, 0.6]]
+course = [
+  "Intravenous magnesium in the department for severe asthma. Salbutamol via spacer hourly with ipratropium 4-hourly overnight, reduced as the wheeze settled to 3-hourly. Oral prednisolone daily from admission. Inhaler technique checked, and the asthma action plan updated.",
+]
+investigations = ["None."]
+diagnosis = ["Acute asthma, severe"]
+recommendations = [[
+  ["GP", "Please review within 3 days."],
+  ["GP", "Please review the asthma, preventer and action plan in 2 to 4 weeks."],
+]]
+information = [
+  "Salbutamol via spacer as needed, as the asthma action plan says. Finish the prednisolone. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
+]
+
+[presentations.asthma.courses.weaned.continues]
+drug = "prednisolone"
+mg_per_kg = 1
+max_mg = 50
+times = 1
+total_days = 3
+
+[presentations.asthma.courses.escalated.continues]
+drug = "prednisolone"
+mg_per_kg = 1
+max_mg = 50
+times = 1
+total_days = 3
+
+# Pneumonia. RCH "Community acquired pneumonia", October 2023 (admission notes, section 2.4):
+# admitted for "supplemental O2, hydration support ... or moderate to severe work of breathing";
+# "For non-severe pneumonia, high dose oral amoxicillin is recommended, even for inpatient use",
+# "Amoxicillin 30 mg/kg (max 1 g) oral TDS OR Benzylpenicillin 60 mg/kg ... IV 6 hourly if
+# unable to tolerate oral intake or vomiting"; "Follow-up CXR is not required" for uncomplicated
+# pneumonia. Benzylpenicillin's maximum 2.4 g and the 5 days in all: RCH "Antimicrobial
+# guidelines", October 2026 ("Moderate (inpatient)"; the flowchart prints 1.2 g, the table, the
+# later page, is taken). `oral` 0.75 and `intravenous` 0.25: judgements on "most stay on oral".
+# Stays: the notes' table, median 2.5 days, 0.15 under 24 hours, 0.1 over 5 days (McMullan 2022's
+# median 3 bed-days across infections; RCH's re-evaluation at 24-48 hours). Recommendations: GP
+# review in 2 to 3 days, no X-ray (admission notes, section 6.2, judgement on RCH's "medical
+# review in 24–48 hrs" for outpatients).
+[presentations.pneumonia.courses.oral]
+share = 0.75
+stay_hours = [[12, 24, 0.2], [24, 48, 0.3], [48, 72, 0.3], [72, 120, 0.15], [120, 168, 0.05]]
+course = [
+  "Admitted for low-flow oxygen and increased work of breathing. Oral amoxicillin from admission. Weaned off oxygen as the breathing settled. Discharged in room air, eating and drinking.",
+  "Admitted for increased work of breathing and poor oral intake. Oral amoxicillin from admission, and extra fluids by mouth. No oxygen needed. Discharged eating and drinking, the fever settling.",
+]
+investigations = [
+  "Chest X-ray: consolidation of the right lower lobe.",
+  "Chest X-ray: consolidation of the left lower lobe.",
+]
+diagnosis = [
+  "Community-acquired pneumonia of the right lower lobe",
+  "Community-acquired pneumonia of the left lower lobe",
+]
+recommendations = [[
+  ["GP", "Please review in 2 to 3 days."],
+  ["GP", "No follow-up chest X-ray needed for uncomplicated pneumonia."],
+]]
+information = [
+  "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
+]
+
+[presentations.pneumonia.courses.oral.continues]
+drug = "amoxicillin"
+mg_per_kg = 30
+max_mg = 1000
+times = 3
+total_days = 5
+
+[presentations.pneumonia.courses.intravenous]
+share = 0.25
+iv = [{ drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 }]
+stay_hours = [[24, 48, 0.2], [48, 72, 0.3], [72, 120, 0.3], [120, 168, 0.2]]
+course = [
+  "Admitted vomiting, unable to keep down oral antibiotics, with increased work of breathing. Intravenous {iv}, and intravenous fluids. Changed to oral amoxicillin once drinking and keeping it down. Discharged in room air, eating and drinking.",
+]
+investigations = [
+  "Chest X-ray: consolidation of the right lower lobe. Full blood count and CRP raised; blood culture no growth.",
+  "Chest X-ray: consolidation of the left lower lobe. Full blood count and CRP raised; blood culture no growth.",
+]
+diagnosis = [
+  "Community-acquired pneumonia of the right lower lobe",
+  "Community-acquired pneumonia of the left lower lobe",
+]
+recommendations = [[
+  ["GP", "Please review in 2 to 3 days."],
+  ["GP", "No follow-up chest X-ray needed for uncomplicated pneumonia."],
+]]
+information = [
+  "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
+]
+
+[presentations.pneumonia.courses.intravenous.continues]
+drug = "amoxicillin"
+mg_per_kg = 30
+max_mg = 1000
+times = 3
+total_days = 5
+
+# Gastroenteritis with dehydration. RCH "Gastroenteritis", August 2025, "Nasogastric fluids",
+# April 2026, and "Dehydration", April 2026 (admission notes, section 2.5): "rapid or slow NG
+# rehydration may be appropriate", rapid "10-25 mL/kg/hr for 4 hours", slow "over the first 6
+# hours" then maintenance; "Failure to tolerate NG should lead to IV rehydration"; IV fluids with
+# "serum electrolytes and glucose checked"; discharge "tolerating adequate oral fluids";
+# "Diarrhoea may persist"; "Consider a review within 48 hours for young infants". `rapid_ng`
+# 0.5, `slow_ng` 0.35, `intravenous` 0.15: judgements (Powell et al. 2011, admission notes,
+# section 1: rapid NG failed in the department for 22.7%, so some rapid NG ends on the ward).
+# Stays: the notes' table, median 20 hours, 0.6 under 24, 0.05 over 72. The review in 48 hours
+# for infants only cannot be by age here (one list for every age), so the summary asks for a
+# review if not drinking: a judgement.
+[presentations.gastroenteritis.courses.rapid_ng]
+share = 0.5
+stay_hours = [[6, 12, 0.4], [12, 24, 0.5], [24, 48, 0.1]]
+course = [
+  "Oral rehydration failed in the department. Oral rehydration solution by nasogastric tube over 4 hours, then a trial of fluids by mouth, kept down. Discharged drinking well, vomiting settled.",
+]
+investigations = ["None."]
+diagnosis = ["Gastroenteritis with moderate dehydration"]
+recommendations = [[["GP", "Please review within 48 hours if not drinking well."]]]
+information = [
+  "Small, frequent drinks of oral rehydration solution. The diarrhoea may last a week or more. Return if vomiting everything, fewer wet nappies or passing little urine, drowsy, or blood in the stool. Wash hands to stop the spread.",
+]
+
+[presentations.gastroenteritis.courses.slow_ng]
+share = 0.35
+stay_hours = [[20, 30, 0.6], [30, 48, 0.35], [48, 96, 0.05]]
+course = [
+  "Oral rehydration failed in the department. Oral rehydration solution by nasogastric tube, the deficit over 6 hours and then maintenance, overnight. Weighed daily. Tube removed once drinking enough by mouth. Discharged drinking well.",
+]
+investigations = ["None."]
+diagnosis = ["Gastroenteritis with moderate dehydration"]
+recommendations = [[["GP", "Please review within 48 hours if not drinking well."]]]
+information = [
+  "Small, frequent drinks of oral rehydration solution. The diarrhoea may last a week or more. Return if vomiting everything, fewer wet nappies or passing little urine, drowsy, or blood in the stool. Wash hands to stop the spread.",
+]
+
+[presentations.gastroenteritis.courses.intravenous]
+share = 0.15
+stay_hours = [[12, 24, 0.3], [24, 48, 0.45], [48, 96, 0.25]]
+course = [
+  "Nasogastric rehydration not tolerated. Intravenous fluids, with electrolytes and glucose checked before starting. Fluids by mouth reintroduced as the vomiting settled. Discharged drinking well.",
+]
+investigations = [
+  "Electrolytes: sodium normal, bicarbonate low, corrected by discharge. Blood glucose normal.",
+]
+diagnosis = ["Gastroenteritis with dehydration"]
+recommendations = [[["GP", "Please review within 48 hours if not drinking well."]]]
+information = [
+  "Small, frequent drinks of oral rehydration solution. The diarrhoea may last a week or more. Return if vomiting everything, fewer wet nappies or passing little urine, drowsy, or blood in the stool. Wash hands to stop the spread.",
+]
+
+# Urinary tract infection, from 3 months (ed.toml's span; a younger infant's is the febrile
+# infant's). RCH "Urinary tract infection", October 2025, and "Antimicrobial guidelines",
+# October 2026 (admission notes, section 2.6): "Recommended empiric IV antibiotics: gentamicin",
+# "Birth - 1 month: 5 mg/kg IV daily < 10 years: 7.5 mg/kg (320 mg) IV daily ≥10 years: 6 mg/kg
+# (560 mg) IV daily"; "Switch to oral antibiotics when clinically improved and/or tolerating
+# oral"; pyelonephritis "<12 months Cefalexin 25 mg/kg (max 1 g) oral qid", "≥12 months
+# Cefalexin 45 mg/kg (max 1.5 g) oral tds"; "7–10 day course for children with pyelonephritis";
+# "Most children do not require an ultrasound for a first UTI". Gentamicin's age rows in days:
+# "1 month" read as 29 days, at the newborn's span (a judgement; under 1 month no maximum is
+# printed, and 320 mg, never reached, is carried); 10 years as 3653 days (derived). 7 days in
+# all: a judgement within RCH's 7-10, a first infection settling promptly. One course (the
+# design's "The stay"). Stays: the notes' table, median 2 days, 0.2 under 24 hours, 0.1 over 4
+# days. Recommendations: admission notes, section 6.2, judgement.
+[presentations.uti.courses.intravenous]
+share = 1.0
+iv = [{ drug = "gentamicin", by_age = [[0, 5, 320, 24], [29, 7.5, 320, 24], [3653, 6, 560, 24]] }]
+stay_hours = [[12, 24, 0.2], [24, 48, 0.3], [48, 72, 0.3], [72, 96, 0.1], [96, 144, 0.1]]
+course = [
+  "Admitted unwell and vomiting with a urinary infection. Intravenous {iv}, and fluids. Changed to oral cefalexin once improved and keeping down fluids. Discharged eating and drinking.",
+  "Admitted with a urinary infection and loin pain, unable to keep down oral antibiotics. Intravenous {iv}. Changed to oral cefalexin once improved and tolerating oral. Discharged well.",
+]
+investigations = [
+  "Catheter urine: leucocytes and bacteria on microscopy; culture grew E. coli, sensitive to cefalexin and gentamicin. Blood culture no growth.",
+  "Urine: leucocytes and bacteria on microscopy; culture grew E. coli, sensitive to cefalexin and gentamicin. Renal function normal.",
+]
+diagnosis = ["Acute pyelonephritis"]
+recommendations = [[
+  ["GP", "Please test the urine with any further unexplained fever."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
+information = [
+  "Finish the course of cefalexin and drink plenty. See the GP if the fever comes back, the medicine is vomited, or with pain on passing urine again.",
+]
+
+[presentations.uti.courses.intravenous.continues]
+drug = "cefalexin"
+mg_per_kg = 45
+max_mg = 1500
+times = 3
+total_days = 7
+young = { below_months = 12, mg_per_kg = 25, max_mg = 1000, times = 4 }
+
+# Cellulitis. RCH "Cellulitis and other bacterial skin infections", August 2026 (admission notes,
+# section 2.7): IV for "Moderate cellulitis ... or severe cellulitis", "Cefazolin 50 mg/kg (max
+# 2 g) IV 8 hourly"; features "do not usually improve significantly within 24 hours"; "When
+# improving, switch to oral antibiotics as per mild cellulitis", "Cefalexin 20 mg/kg (max 750 mg)
+# oral tds", "5-10 days". 7 days in all: a judgement within RCH's 5-10. Hospital in the Home
+# (CHOICE, admission notes, section 1) is not drawn. Stays: the notes' table, median 2 days,
+# 0.15 under 24 hours, 0.1 over 4 days. The review at 48 hours: admission notes, section 6.2,
+# judgement.
+[presentations.skin_infection.courses.intravenous]
+share = 1.0
+iv = [{ drug = "cefazolin", mg_per_kg = 50, max_mg = 2000, every_hours = 8 }]
+stay_hours = [[12, 24, 0.15], [24, 48, 0.4], [48, 72, 0.3], [72, 96, 0.05], [96, 144, 0.1]]
+course = [
+  "Admitted with spreading cellulitis of the lower leg. Margin of the redness marked. Intravenous {iv}, and the leg raised. Changed to oral cefalexin once the redness was receding.",
+  "Admitted with spreading cellulitis of the forearm. Margin of the redness marked. Intravenous {iv}, and the arm raised. Changed to oral cefalexin once the redness was receding.",
+]
+investigations = ["None."]
+diagnosis = ["Cellulitis of the lower leg", "Cellulitis of the forearm"]
+recommendations = [[["GP", "Please review in 48 hours to check that the redness keeps receding on oral cefalexin."]]]
+information = [
+  "Finish the course of cefalexin and raise the limb when resting. Return if the redness spreads again, with fever, or more unwell.",
+]
+
+[presentations.skin_infection.courses.intravenous.continues]
+drug = "cefalexin"
+mg_per_kg = 20
+max_mg = 750
+times = 3
+total_days = 7
+
+# Febrile seizure. RCH "Febrile seizure", February 2026 (admission notes, section 2.8): no
+# admission criteria (admission is a judgement: slow recovery, focus unclear, a first seizure late
+# in the day); "A simple febrile seizure does not require additional investigations beyond any
+# required for investigation of the fever"; discharge when "Returned to normal neurological
+# state" and the illness "assessed and managed appropriately"; "Seizure first aid" and a
+# "Febrile seizure handout". The recurrence risk is by age ("50%" at 1 year, "30%" at 2), which
+# one list cannot give: the information says it was discussed. Stays: the notes' table, median 16
+# hours (overnight), 0.85 under 24, 0.02 over 48. No GP review beyond the illness: admission notes,
+# section 6.2.
+[presentations.febrile_seizure.courses.observed]
+share = 1.0
+stay_hours = [[6, 16, 0.5], [16, 24, 0.35], [24, 48, 0.13], [48, 72, 0.02]]
+course = [
+  "Admitted for observation after a first febrile seizure, slow to return to normal in the department. Observed on the ward: no further seizure, back to normal, and drinking well. The fever's cause sought.",
+  "Admitted for observation after a first febrile seizure. Observed on the ward: no further seizure, back to normal, and drinking well. The fever's cause sought.",
+]
+investigations = [
+  "None: the source is a viral upper respiratory infection.",
+  "Urine microscopy normal; culture no growth.",
+]
+diagnosis = [
+  "Simple febrile seizure, with a viral upper respiratory infection",
+  "Simple febrile seizure; fever without a focus",
+]
+recommendations = [[["GP", "No routine review needed; please see if the fever lasts or the family is worried."]]]
+information = [
+  "Febrile seizure handout and seizure first aid given, and the chance of another seizure with a fever discussed. If another seizure happens, lie the child on the side and call an ambulance if it lasts more than 5 minutes.",
+]
+
+# Fever in an infant of 29 to 89 days (ed.toml's `infant_fever`). RCH "Febrile child", October
+# 2026 (admission notes, section 2.9): discharge when "well-appearing, investigations normal",
+# with follow-up "within 24-48 hours with local GP"; "over 96% of blood cultures are positive
+# within 36 hours". What is found: FeBRILe3 (Mace et al. 2025, admission notes, section 3), of
+# 500 admitted infants under 3 months "urinary tract infection (n = 140)": `uti` 0.28 (derived
+# 140/500) and `none` 0.72, the 27 with bacteraemia or meningitis not drawn apart (a judgement:
+# the brief's first cut). The infant with a urinary infection: RCH "Urinary tract infection"
+# (admission notes, sections 2.6 and 3): "infants <3 months should be admitted for initial IV
+# antibiotics", gentamicin "7.5 mg/kg (320 mg) IV daily" (as the urinary infection's rows),
+# then "<12 months Cefalexin 25 mg/kg (max 1 g) oral qid", "5–7 days for UTI 7–10 days for
+# pyelonephritis" under 3 months: 7 days in all, a judgement where the two ranges meet. Stays:
+# the notes' table, median 40 hours, 0.1 under 24, 0.3 over 48 (the urinary infections), and
+# "UTI, under 3 months", median 3 days (admission notes, section 1). The review in 24 to 48
+# hours and the cultures to follow: admission notes, section 6.2.
+[presentations.infant_fever.courses.none]
+share = 0.72
+stay_hours = [[18, 24, 0.12], [24, 36, 0.35], [36, 48, 0.43], [48, 72, 0.1]]
+course = [
+  "Admitted for observation after a fever at home, well-appearing. Fed well and remained well on the ward, with no further fever. Discharged well, with no growth in the cultures so far.",
+]
+investigations = [
+  "Catheter urine: microscopy normal, culture no growth. Full blood count and CRP normal. Blood culture no growth to date.",
+]
+diagnosis = ["Fever in an infant under 3 months; no serious bacterial infection found"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["Hospital team", "Final blood culture result pending: the ward will contact you and the family if it grows anything."],
+]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a rash, or difficulty breathing, or if worried.",
+]
+
+[presentations.infant_fever.courses.uti]
+share = 0.28
+iv = [{ drug = "gentamicin", by_age = [[0, 5, 320, 24], [29, 7.5, 320, 24]] }]
+stay_hours = [[48, 72, 0.35], [72, 96, 0.4], [96, 120, 0.1], [120, 168, 0.15]]
+course = [
+  "Admitted for a urinary infection found in the department. Intravenous {iv}. Changed to oral cefalexin once feeding well with no further fever. Discharged well, feeding normally.",
+]
+investigations = [
+  "Catheter urine: leucocytes and bacteria on microscopy; culture grew E. coli, sensitive to cefalexin and gentamicin. Blood culture no growth at 36 hours. Full blood count normal, CRP raised.",
+]
+diagnosis = ["Urinary tract infection in an infant under 3 months"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours, and check that the course of cefalexin is finished."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
+information = [
+  "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+
+[presentations.infant_fever.courses.uti.continues]
+drug = "cefalexin"
+mg_per_kg = 25
+max_mg = 1000
+times = 4
+total_days = 7
+
+# Fever in an infant of 28 days or under: this file's alone (ed.toml's `infant_fever` starts at
+# 29 days, as "an infant of 28 days or under is always admitted"). RCH "Febrile child", October
+# 2026 (admission notes, section 3): "Infants ≤28 days: All infants are admitted"; "≤21 days ...
+# require a full septic work-up (FBE, CRP, blood, urine and CSF cultures ± CXR)" "and empiric IV
+# antibiotics"; urine "by suprapubic aspirate (SPA)"; 22-28 days "lumbar puncture and empiric
+# antibiotics may be deferred", which every infant here does not: a judgement, the full work-up
+# and antibiotics for all, as the guideline permits at 22-28 days; discharge "when the blood
+# culture is negative at 36 hours".
+# `weights` 0.3 of the 0-4 band's 100: derived from FIDO (Umana et al. 2025, admission notes,
+# section 3), "434 (23.8%) were aged 28 days or younger" of febrile infants of 90 days or under,
+# against `infant_fever`'s 1 (the other 76.2%): 1 x 0.238 / 0.762 = 0.31, taken as 0.3.
+# `days` [0, 29): the design's 0 to 28 days. `home` 0: "All infants are admitted". `referred` 0.5,
+# triage 2 and 3 half each, `febrile` 1.0, the history and the GP's note: judgements, as
+# `infant_fever`'s. What is found: none 0.75, a urinary infection 0.17, bacteraemia 0.06,
+# meningitis 0.02 (admission notes, section 3, "Suggested, judgement", on FeBRILe3 and FIDO).
+# Empiric antibiotics, RCH "Antimicrobial guidelines", October 2026, "SEPSIS (UNDER 2 MONTHS OF
+# AGE)": "Benzylpenicillin 60 mg/kg IV 12H (week 1 of life) 6H (week 2–4 of life)" and
+# "Cefotaxime: 50 mg/kg (2 g) IV 12H (week 1 of life), 6-8H (week 2-4 of life)". The rows by age:
+# week 2 from 7 days (derived); cefotaxime 6-hourly in weeks 2-4, a judgement within 6-8 hours;
+# benzylpenicillin's maximum, not printed for an infant and never reached, is the pneumonia's
+# 2.4 g. Stays (admission notes, section 3, "Suggested, judgement"; the notes' table, median 44
+# hours, none under 24, 0.25 over 48): none 36-48 hours (RCH's 36-hour rule); a urinary
+# infection 3-4 days, "UTI 3 days IV, then 4 days oral" (RCH neonatal guideline, Medium: 7 days
+# in all, cefalexin as the younger infant's); bacteraemia 7 days of benzylpenicillin for group B
+# streptococcus ("GBS bacteraemia benzylpenicillin 7 days"); meningitis 2 weeks ("GBS/Listeria
+# 2–3 weeks": 14 days, a judgement at the lower end). The hearing test and the clinic after
+# meningitis: judgements (not in the notes).
+[presentations.newborn_fever]
+label = "Fever in an infant of 28 days or under"
+weights = { "0-4" = 0.3 }
+days = [0, 29]
+home = 0
+referred = 0.5
+triage = [[2, 0.5], [3, 0.5]]
+febrile = 1.0
+history = [
+  "Fever measured at home today. Feeding a little less than usual, otherwise well. No cough, rash, vomiting or diarrhoea.",
+  "Warm to touch and unsettled today, with a fever measured at home. Feeding less than usual.",
+]
+gp = { history = [
+  "Fever at home today; feeding a little less.",
+  "Unsettled and warm today; fever at home; feeding less.",
+], findings = ["Alert, well perfused, fontanelle soft. No focus found."], reason = ["for assessment of fever in an infant of 28 days or under."] }
+
+[presentations.newborn_fever.courses.none]
+share = 0.75
+iv = [
+  { drug = "benzylpenicillin", by_age = [[0, 60, 2400, 12], [7, 60, 2400, 6]] },
+  { drug = "cefotaxime", by_age = [[0, 50, 2000, 12], [7, 50, 2000, 6]] },
+]
+stay_hours = [[36, 42, 0.5], [42, 48, 0.5]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. Fed well and remained well on the ward. Antibiotics stopped and discharged when the cultures had no growth at 36 hours.",
+]
+investigations = [
+  "Full blood count and CRP normal. Suprapubic urine: microscopy normal, culture no growth. Lumbar puncture: CSF normal, culture no growth. Blood culture no growth at 36 hours.",
+]
+diagnosis = ["Fever in an infant of 28 days or under; no serious bacterial infection found"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["Hospital team", "Final culture results pending: the ward will contact you and the family if they grow anything."],
+]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a rash, or difficulty breathing, or if worried.",
+]
+
+[presentations.newborn_fever.courses.uti]
+share = 0.17
+iv = [
+  { drug = "benzylpenicillin", by_age = [[0, 60, 2400, 12], [7, 60, 2400, 6]] },
+  { drug = "cefotaxime", by_age = [[0, 50, 2000, 12], [7, 50, 2000, 6]] },
+]
+stay_hours = [[72, 96, 0.7], [96, 120, 0.3]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The urine grew E. coli; blood and CSF cultures had no growth, and benzylpenicillin was stopped. Cefotaxime continued for 3 days, then changed to oral cefalexin. Feeding well and no further fever.",
+]
+investigations = [
+  "Suprapubic urine: leucocytes and bacteria on microscopy; culture grew E. coli, sensitive to cefotaxime and cefalexin. Full blood count normal, CRP raised. Lumbar puncture: CSF normal, culture no growth. Blood culture no growth.",
+]
+diagnosis = ["Urinary tract infection in an infant of 28 days or under"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours, and check that the course of cefalexin is finished."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
+information = [
+  "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+
+[presentations.newborn_fever.courses.uti.continues]
+drug = "cefalexin"
+mg_per_kg = 25
+max_mg = 1000
+times = 4
+total_days = 7
+
+[presentations.newborn_fever.courses.bacteraemia]
+share = 0.06
+iv = [
+  { drug = "benzylpenicillin", by_age = [[0, 60, 2400, 12], [7, 60, 2400, 6]] },
+  { drug = "cefotaxime", by_age = [[0, 50, 2000, 12], [7, 50, 2000, 6]] },
+]
+stay_hours = [[168, 192, 1.0]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The blood culture grew group B streptococcus; the CSF was normal. Cefotaxime stopped, and benzylpenicillin continued for 7 days. Feeding well and no further fever.",
+]
+investigations = [
+  "Blood culture: group B streptococcus, sensitive to benzylpenicillin; repeat blood culture no growth. Full blood count abnormal, CRP raised. Lumbar puncture: CSF normal, culture no growth. Suprapubic urine: culture no growth.",
+]
+diagnosis = ["Group B streptococcal bacteraemia"]
+recommendations = [[["GP", "Please review within a week of discharge, checking feeding and weight gain."]]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a fever, or if worried.",
+]
+
+[presentations.newborn_fever.courses.meningitis]
+share = 0.02
+iv = [
+  { drug = "benzylpenicillin", by_age = [[0, 60, 2400, 12], [7, 60, 2400, 6]] },
+  { drug = "cefotaxime", by_age = [[0, 50, 2000, 12], [7, 50, 2000, 6]] },
+]
+stay_hours = [[336, 360, 1.0]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The CSF grew group B streptococcus. Cefotaxime stopped, and benzylpenicillin continued for 14 days. No seizures. Feeding well and no further fever at discharge.",
+]
+investigations = [
+  "Lumbar puncture: CSF white cells and protein raised, glucose low; culture grew group B streptococcus, sensitive to benzylpenicillin. Blood culture: group B streptococcus. Full blood count abnormal, CRP raised.",
+]
+diagnosis = ["Group B streptococcal meningitis"]
+recommendations = [[
+  ["GP", "Please review within a week of discharge, checking feeding, weight gain and development."],
+  ["Hospital team", "Hearing test and paediatric clinic review to be arranged by the hospital."],
+]]
+information = [
+  "Return at once if feeding poorly, drowsy or floppy, a fever, a seizure, or if worried. The hospital will send the appointments for the hearing test and the clinic.",
+]
+
+# The infant whose pneumonia is not settling on the GP's oral amoxicillin, referred by the GP's
+# review (route 4, acute.toml's `not_settling` "hospital"): no rate of its own. RCH "Community
+# acquired pneumonia", October 2023 (admission notes, section 4): "If deteriorating despite oral
+# amoxicillin, consider changing to IV antibiotics (benzylpenicillin)", "Benzylpenicillin 60
+# mg/kg ... IV 6 hourly" (the antimicrobial table's "max 2.4 g", as the pneumonia's); a chest
+# X-ray if "fails to clinically improve after 48-72 hours". A blood count, CRP and blood culture
+# on admission, intravenous benzylpenicillin 24-48 hours, then amoxicillin to 7 days in all
+# counting the home doses: admission notes, section 4, "Suggested, judgement". `total_days` 6
+# from admission: the 7 days in all, less the 1 to 2 days of the GP's amoxicillin before the
+# review (acute.toml's pneumonia `review_days`), a judgement. Triage, `febrile`, the history and
+# stays: judgements; stays the notes' table, median 3 days, 0.05 under 24 hours, 0.15 over 5
+# days. The review in 2 to 3 days and no X-ray: admission notes, section 4.
+[presentations.pneumonia_not_settling]
+label = "Pneumonia not settling on oral amoxicillin"
+triage = [[2, 0.2], [3, 0.7], [4, 0.1]]
+febrile = 0.9
+history = [
+  "Pneumonia diagnosed by the GP and treated with oral amoxicillin; at the GP's review still unwell, breathing fast and feeding less.",
+]
+
+[presentations.pneumonia_not_settling.courses.intravenous]
+share = 1.0
+iv = [{ drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 }]
+stay_hours = [[18, 24, 0.05], [24, 48, 0.2], [48, 72, 0.25], [72, 96, 0.25], [96, 120, 0.1], [120, 168, 0.15]]
+course = [
+  "Admitted from the GP's review: not improving on oral amoxicillin. Oral amoxicillin stopped, and intravenous {iv} started. Improved, the fever settling and feeding better, and changed back to oral amoxicillin. Discharged in room air, feeding well.",
+]
+investigations = [
+  "Chest X-ray: consolidation of the right lower lobe, no effusion. Full blood count and CRP raised. Blood culture no growth.",
+  "Chest X-ray: consolidation of the left lower lobe, no effusion. Full blood count and CRP raised. Blood culture no growth.",
+]
+diagnosis = [
+  "Community-acquired pneumonia of the right lower lobe, not responding to oral amoxicillin",
+  "Community-acquired pneumonia of the left lower lobe, not responding to oral amoxicillin",
+]
+recommendations = [[
+  ["GP", "Please review in 2 to 3 days."],
+  ["GP", "No follow-up chest X-ray needed: there was no effusion."],
+]]
+information = [
+  "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not feeding, or drowsy.",
+]
+
+[presentations.pneumonia_not_settling.courses.intravenous.continues]
+drug = "amoxicillin"
+mg_per_kg = 30
+max_mg = 1000
+times = 3
+total_days = 6
