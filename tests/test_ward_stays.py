@@ -66,6 +66,9 @@ def test_the_infant_not_settling_comes_only_from_the_review() -> None:
     """Route 4 alone brings the infant whose pneumonia is not settling: it has no rate."""
     assert "pneumonia_not_settling" not in ED["presentations"]
     assert "weights" not in PRESENTATIONS["pneumonia_not_settling"]
+    # Amoxicillin to 7 days in all, counting the GP's doses at home ("The stay").
+    amoxicillin = PRESENTATIONS["pneumonia_not_settling"]["courses"]["intravenous"]["continues"]
+    assert (amoxicillin["total_days"], amoxicillin["counting_home"]) == (7, True)
     for years in (0, 5):
         rate = admission_rate("pneumonia_not_settling", years, "male", ED, WARD, CONDITIONS)
         assert rate == 0
@@ -107,7 +110,7 @@ def test_every_continued_drug_is_an_acute_medicine() -> None:
     for key, p in PRESENTATIONS.items():
         for name, c in p["courses"].items():
             if "continues" in c:
-                assert set(c["continues"]) - {"young"} == regimen, (key, name)
+                assert set(c["continues"]) - {"young", "counting_home"} == regimen, (key, name)
                 assert c["continues"]["drug"] in medicines, (key, name)
                 if "young" in c["continues"]:
                     young = c["continues"]["young"]

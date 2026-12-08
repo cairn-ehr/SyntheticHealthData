@@ -54,9 +54,13 @@
 #   { drug, mg_per_kg, max_mg, times, total_days }, `drug` a key of acute.toml's [medicines],
 #   `times` a day, and `total_days` the days of the antibiotic or steroid counted from the day of
 #   admission (intravenous days included), so that the days at home are `total_days` less the
-#   whole days in hospital, at least 1. With `young` ({ below_months, mg_per_kg, max_mg, times
-#   }), a child under `below_months` months on the day takes `young`'s dose and times instead
-#   (the urinary infection's cefalexin, by RCH's table).
+#   whole days in hospital, at least 1. With `counting_home = true`, `total_days` counts instead
+#   from the start of the child's GP course of the same drug running on the day of admission
+#   (the days at home are `total_days` less the whole days from that start to discharge, at
+#   least 1), and from admission where there is none (the infant whose pneumonia is not
+#   settling, whose GP's amoxicillin counts). With `young` ({ below_months, mg_per_kg, max_mg,
+#   times }), a child under `below_months` months on the day takes `young`'s dose and times
+#   instead (the urinary infection's cefalexin, by RCH's table).
 
 [ward]
 # The hospitals' names: a judgement, as ed.toml's departments'. {state} is the child's state.
@@ -652,9 +656,9 @@ information = [
 # mg/kg ... IV 6 hourly" (the antimicrobial table's "max 2.4 g", as the pneumonia's); a chest
 # X-ray if "fails to clinically improve after 48-72 hours". A blood count, CRP and blood culture
 # on admission, intravenous benzylpenicillin 24-48 hours, then amoxicillin to 7 days in all
-# counting the home doses: admission notes, section 4, "Suggested, judgement". `total_days` 6
-# from admission: the 7 days in all, less the 1 to 2 days of the GP's amoxicillin before the
-# review (acute.toml's pneumonia `review_days`), a judgement. Triage, `febrile`, the history and
+# counting the home doses: admission notes, section 4, "Suggested, judgement" (the design's "The
+# stay"): `total_days` 7 with `counting_home`, counted from the start of the GP's amoxicillin.
+# Triage, `febrile`, the history and
 # stays: judgements; stays the notes' table, median 3 days, 0.05 under 24 hours, 0.15 over 5
 # days. The review in 2 to 3 days and no X-ray: admission notes, section 4.
 [presentations.pneumonia_not_settling]
@@ -693,4 +697,5 @@ drug = "amoxicillin"
 mg_per_kg = 30
 max_mg = 1000
 times = 3
-total_days = 6
+total_days = 7
+counting_home = true
