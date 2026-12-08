@@ -11,6 +11,7 @@ from math import sqrt
 import pytest
 
 from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.ward_summaries import TAKEN_OVER
 from synthetichealthdata.cohort.workdays import is_working_day
 from tests.test_acute_tests import (
     CFG,
@@ -122,8 +123,10 @@ def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # 
                 assert key == ("early" if days <= words["early_days"] else "late"), d.id
                 infant = d.facts["presentation"] == "pneumonia" and months < 12
                 assert not (infant and first.facts["medications"]), d.id
-            # A child still on a course is not said to have supportive care only.
+            # A child still on a course is not said to have supportive care only. A course the
+            # ward took over ran until the admission, which is on or after the review.
             running = [m.drug for m in r.medications if m.started == first.written.date()
-                       and (m.stopped is None or m.stopped > d.written.date())]  # fmt: skip
+                       and (m.stopped is None or m.stopped > d.written.date()
+                            or m.reason_stopped == TAKEN_OVER)]  # fmt: skip
             assert ("supportive care" in d.text) == (not running), d.id
     assert min(seen.values()) > 0, seen

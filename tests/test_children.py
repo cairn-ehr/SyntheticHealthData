@@ -332,7 +332,7 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert manifest["children"]["total"] > 0
     # A child's reports are in the feed, under the practice's own number for the child (a child
     # is registered nowhere else). The only letters about a child are the fracture clinic's and
-    # the paediatrician's, and the emergency department's summaries.
+    # the paediatrician's, and the emergency department's and the ward's summaries.
     feed, letters = ((tmp_path / f).read_text() for f in ("feed.hl7", "letters.hl7"))
     adults = [r.person.id for r in records if r.person.age_on(spec.as_of) >= 18]
     children = [r.person.id for r in records if r.person.age_on(spec.as_of) < 18]
@@ -340,7 +340,7 @@ def test_identity_noise_leaves_children_writable(tmp_path: Path) -> None:
     assert any(i in feed for i in children)
     for message in letters.split("MSH|")[1:]:
         if any(i in message for i in children):
-            assert any(k in message for k in ("-FRX-", "-PAED-", "-ED-"))
+            assert any(k in message for k in ("-FRX-", "-PAED-", "-ED-", "-WARD-"))
 
 
 def test_identity_noise_gives_no_child_another_parent() -> None:

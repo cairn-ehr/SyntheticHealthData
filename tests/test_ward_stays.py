@@ -15,6 +15,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import children as child_draw
 from synthetichealthdata.cohort.ed_visits import (
     _ACU,
     busy_days,
@@ -177,9 +178,12 @@ MORNING = time(WARD["ward"]["morning"])
 @pytest.fixture(scope="module")
 def drawn() -> list[tuple[PatientRecord, tuple[WardStay, ...]]]:
     """Every child of the cohort with the stays drawn for them over the history. The records
-    are those after the department (`ed_record`), so that 4c's visits are in them; a practice's
-    GPs are the doctors seen at it, as tests/test_ed_routes.py draws them."""
-    cohort = children_tested(SPEC)
+    are those after the department (`ed_record`), so that 4c's visits are in them, and before
+    the ward (left out); a practice's GPs are the doctors seen at it, as tests/test_ed_routes.py
+    draws them."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(child_draw, "ward_record", lambda _rng, r, *_: r)
+        cohort = children_tested(SPEC)
     gps: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:
         gps[r.gp.practice].add(r.gp)

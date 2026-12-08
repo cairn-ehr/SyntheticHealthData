@@ -156,10 +156,10 @@ def _stays(r: PatientRecord, gps: tuple[Clinician, ...]) -> tuple[WardStay, ...]
 
 @pytest.fixture(scope="module")
 def admitted() -> list[Admitted]:
-    """Every child of 4c's test cohort (after the department; the ward not yet in the cohort,
-    or left out) with a stay, before and after `ward_record`."""
+    """Every child of 4c's test cohort (after the department, the ward left out) with a stay,
+    before and after `ward_record`."""
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(children, "ward_record", lambda _rng, r, *_: r, raising=False)
+        patch.setattr(children, "ward_record", lambda _rng, r, *_: r)
         cohort = children_tested(SPEC_W)
     by_practice: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:
