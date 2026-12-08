@@ -72,9 +72,9 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   filing day. The dose ladders are the `steps` of the ADHD medicines in `data/child_conditions.toml`; the
   schedule, shares and wording are `[paediatrician]` of `data/child_letters.toml`, all judgements or readings
   owed to the maintainer on the examples. Diagnosis, treatment and medicine are as before; a stop is filed on the
-  next working day on or after the drawn stop day (`Treatment.stops`). Since pull request (4c) (its design is
-  `docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md`) a child sent home from an
-  emergency department brings the GP a discharge summary (`-ED-n`, facts `emergency`, no `admission`), by one of
+  next working day on or after the drawn stop day (`Treatment.stops`). Since pull request 4c (pull request 81;
+  its design is `docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md`) a child sent home
+  from an emergency department brings the GP a discharge summary (`-ED-n`, facts `emergency`, no `admission`), by one of
   three routes: straight there, sent by the GP (a GP visit `-E{n:03d}` and note `-EDR-n` the same day), or on the
   GP's advice after a safety net that names the department. `cohort/ed_visits.py` draws the visits (17
   presentations at AIHW's rates by age and sex) and `cohort/ed_summaries.py` writes the summaries; a course the
