@@ -13,7 +13,9 @@ and admitted together come as often as the presentation's weight says. The newbo
 ward.toml's alone, with `home` 0: every one is admitted.
 
 `draw_stays` draws the stays themselves, by "Routes and days" in the design: straight there
-(route 1) or sent by the GP the same day (route 2), the newborn among them.
+(route 1) or sent by the GP the same day (route 2), the newborn among them; then on the GP's
+advice after an acute illness (route 3, `advised_stays`) and from the GP's review of a pneumonia
+not settling (route 4, `review_stays`), both read from the GP's notes.
 """
 
 from __future__ import annotations
@@ -26,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years, band_of
 from synthetichealthdata.cohort.ed_visits import (
+    _ACU,
     _LAST_MONTH,
     _band_average,
     _birthday,
@@ -33,6 +36,7 @@ from synthetichealthdata.cohort.ed_visits import (
     _open_on,
     band_rate,
     busy_days,
+    managed_by_illness,
     open_share,
 )
 from synthetichealthdata.cohort.model import Clinician, PatientRecord
@@ -176,8 +180,9 @@ def draw_stays(
     usual_gp: float,
     acute: dict[str, Any],
 ) -> tuple[WardStay, ...]:
-    """Routes 1 and 2, the newborn among them, oldest first. A stay discharged on or after
-    as_of is dropped.
+    """Routes 1 and 2, the newborn among them, then route 3 (`advised_stays`; `acute` is
+    acute.toml) and route 4 (`review_stays`), oldest first. A stay discharged on or after as_of
+    is dropped.
 
     The hospital is the state's children's hospital if `childrens` (drawn by the caller with
     `childrens_hospital`, as the department did), else the general one.
@@ -265,4 +270,182 @@ def draw_stays(
                         follows=None,
                     )
                 )
+    out += advised_stays(rng, record, zone, as_of, ed, ward, acute, hospital, taken)
+    out += review_stays(rng, record, zone, as_of, ed, ward, hospital, taken)
     return tuple(sorted(out, key=lambda x: x.arrived))
+
+
+def _later_notes(record: PatientRecord) -> dict[str, list[datetime]]:
+    """When each acute illness's later notes (-R, -C, -T, any suffix) were written, by `n`."""
+    out: dict[str, list[datetime]] = {}
+    for d in record.documents:
+        if (m := _ACU.search(d.id)) and m[2]:
+            out.setdefault(m[1], []).append(d.written)
+    return out
+
+
+def _managers(record: PatientRecord, managed_days: int) -> dict[date, set[str]]:
+    """The acute illnesses (their `n` of `-ACU-n`) the GP manages on each day."""
+    out: dict[date, set[str]] = {}
+    for n, days in managed_by_illness(record, managed_days).items():
+        for day in days:
+            out.setdefault(day, set()).add(n)
+    return out
+
+
+def advised_stays(
+    rng: random.Random,
+    record: PatientRecord,
+    zone: ZoneInfo,
+    as_of: date,
+    ed: dict[str, Any],
+    ward: dict[str, Any],
+    acute: dict[str, Any],
+    hospital: str,
+    taken: set[date],
+) -> list[WardStay]:
+    """Route 3: the child is admitted after going to the department on the GP's advice, as
+    ed_visits.advised_visits draws the visits that go home ("The rate", "Routes and days").
+
+    Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
+    emergency department, with `safety_net` true, no review note `-ACU-nR`, and no 4c summary
+    whose `emergency` facts say it `follows` the note (4c already sent that child home). The
+    ward's presentation is the GP's, but acute.toml's `asthma_flare` is `asthma`; it must be one
+    of ward.toml's (a KeyError if not). For each, oldest first, always in this order: go (at
+    ed.toml's `after_advice` x (1 - home) / home, so that those who go split as the
+    presentation does), days after the note (1 to 3), triage (ed.toml's), course
+    (`draw_course`), hours (`stay_hours`), arrival hour and minute (ed.toml's `arrival`) and
+    the hours to the ward (`ward_after_hours`).
+
+    Then it is dropped if not go; on or after the note's `review_due`; on or before the day of
+    a later note of the illness, which would not know of the stay; or if a day from arrival to
+    discharge has a practice encounter or a department visit (`department_days`), lies inside
+    another illness the GP manages, or is in `taken` (the days of the stays kept so far, which
+    this adds to). One discharged on or after `as_of` is dropped last, still taking its days.
+    Not counted against the rate; no age bound or condition: the GP has seen the illness."""
+    v, w = ed["visit"], ward["ward"]
+    notes = {d.id: d for d in record.documents}
+    followed = {d.facts["emergency"]["follows"] for d in record.documents if "emergency" in d.facts}
+    managers = _managers(record, v["managed_days"])
+    closed = {e.when.date() for e in record.encounters} | department_days(record)
+    later = {n: max(when).date() for n, when in _later_notes(record).items()}
+    hours = [range(low, high) for low, high, _ in v["arrival"]]
+    hour_shares = [share for _, _, share in v["arrival"]]
+    end = datetime.combine(as_of, time(), zone)
+    out: list[WardStay] = []
+    for note in sorted(record.documents, key=lambda d: d.written):
+        m = _ACU.search(note.id)
+        if m is None or m[2] or note.kind != "progress_note":
+            continue
+        key = note.facts["presentation"]
+        if "emergency department" not in acute["presentations"][key]["advice"]:
+            continue
+        if not note.facts["safety_net"] or f"{note.id}R" in notes or note.id in followed:
+            continue
+        key = {"asthma_flare": "asthma"}.get(key, key)
+        p, own = ed["presentations"][key], ward["presentations"][key]
+        go = rng.random() < v["after_advice"] * (1 - p["home"]) / p["home"]
+        day = note.written.date() + timedelta(days=rng.randint(1, 3))
+        triage = rng.choices([c for c, _ in p["triage"]], [s for _, s in p["triage"]])[0]
+        course = draw_course(rng, own)
+        stay = stay_hours(rng, own["courses"][course])
+        hour = rng.choice(rng.choices(hours, hour_shares)[0])
+        arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
+        to_ward = _five_minutes(rng.uniform(*w["ward_after_hours"]))
+        discharged = _discharge(arrival, arrival + to_ward, stay, w)
+        days = _days(arrival, discharged)
+        due = note.facts["review_due"]
+        if (
+            not go
+            or (due and day >= date.fromisoformat(due))
+            or day <= later.get(m[1], date.min)
+            or days & (closed | taken)
+            or any(managers.get(d, set()) - {m[1]} for d in days)
+        ):
+            continue
+        taken |= days
+        if discharged >= end:
+            continue
+        out.append(
+            WardStay(
+                presentation=key,
+                course=course,
+                route="advised",
+                arrived=arrival,
+                admitted=arrival + to_ward,
+                discharged=discharged,
+                triage=triage,
+                hospital=hospital,
+                gp=note.author,
+                gp_seen=note.written,
+                follows=note.id,
+            )
+        )
+    return out
+
+
+def review_stays(
+    rng: random.Random,
+    record: PatientRecord,
+    zone: ZoneInfo,
+    as_of: date,
+    ed: dict[str, Any],
+    ward: dict[str, Any],
+    hospital: str,
+    taken: set[date],
+) -> list[WardStay]:
+    """Route 4: the infant whose pneumonia is not settling at the GP's review, sent in by it.
+
+    Every review note `-ACU-nR` whose facts say `not_settling` is "hospital", oldest first. For
+    each, always and in this order: triage (ward.toml's `pneumonia_not_settling`), course
+    (`draw_course`), hours (`stay_hours`), the hours after the review (`after_gp_hours`), when
+    the child arrives, and the hours to the ward (`ward_after_hours`). The GP is its author.
+
+    It is dropped if a day from arrival to discharge has a practice encounter other than the
+    review's own (one on the review's day at or before its time is not counted), a later note
+    of the same illness written after the review (a result contact, a call), a department visit
+    (`department_days`), a day inside another illness the GP manages, or a day in `taken`
+    (which this adds to). One discharged on or after `as_of` is dropped last, still taking its
+    days. Rare, and not counted against any rate."""
+    v, w = ed["visit"], ward["ward"]
+    own = ward["presentations"]["pneumonia_not_settling"]
+    managers = _managers(record, v["managed_days"])
+    department = department_days(record)
+    later = _later_notes(record)
+    end = datetime.combine(as_of, time(), zone)
+    out: list[WardStay] = []
+    for review in sorted(record.documents, key=lambda d: d.written):
+        m = _ACU.search(review.id)
+        if m is None or m[2] != "R" or review.facts.get("not_settling") != "hospital":
+            continue
+        triage = rng.choices([c for c, _ in own["triage"]], [s for _, s in own["triage"]])[0]
+        course = draw_course(rng, own)
+        stay = stay_hours(rng, own["courses"][course])
+        arrival = review.written + _five_minutes(rng.uniform(*v["after_gp_hours"]))
+        to_ward = _five_minutes(rng.uniform(*w["ward_after_hours"]))
+        discharged = _discharge(arrival, arrival + to_ward, stay, w)
+        days = _days(arrival, discharged)
+        # A visit or note before the review (its own visit among them) is before the stay.
+        after = [e.when for e in record.encounters] + later.get(m[1], [])
+        crossed = {when.date() for when in after if when > review.written} | department
+        if days & (crossed | taken) or any(managers.get(d, set()) - {m[1]} for d in days):
+            continue
+        taken |= days
+        if discharged >= end:
+            continue
+        out.append(
+            WardStay(
+                presentation="pneumonia_not_settling",
+                course=course,
+                route="review",
+                arrived=arrival,
+                admitted=arrival + to_ward,
+                discharged=discharged,
+                triage=triage,
+                hospital=hospital,
+                gp=review.author,
+                gp_seen=review.written,
+                follows=review.id,
+            )
+        )
+    return out

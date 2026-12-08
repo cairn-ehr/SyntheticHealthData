@@ -15,7 +15,13 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.ed_visits import busy_days, childrens_hospital, presentation_rate
+from synthetichealthdata.cohort.ed_visits import (
+    _ACU,
+    busy_days,
+    childrens_hospital,
+    managed_by_illness,
+    presentation_rate,
+)
 from synthetichealthdata.cohort.model import Clinician, PatientRecord, _years_between
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.ward_stays import (
@@ -223,7 +229,9 @@ def _department_days(r: PatientRecord) -> set[date]:
 def test_no_stay_crosses_an_encounter_a_department_visit_or_another_stay(drawn) -> None:  # type: ignore[no-untyped-def]
     """Checked on the stays drawn, and again with every presentation twenty times as common, so
     that stays fall on the GP's and the department's days and on each other's often enough for
-    the drop to be seen."""
+    the drop to be seen. A stay on the GP's advice (route 3) lies inside its own illness's
+    managed days, not another's; route 4, from the review's own visit, is checked in
+    tests/test_ward_routes.py."""
     ed, ward = copy.deepcopy(ED), copy.deepcopy(WARD)
     for p in [*ed["presentations"].values(), *ward["presentations"].values()]:
         p["weights"] = {band: 20 * w for band, w in p.get("weights", {}).items()}
@@ -231,11 +239,19 @@ def test_no_stay_crosses_an_encounter_a_department_visit_or_another_stay(drawn) 
     for r, stays in drawn:
         encounters, managed = busy_days(r, ED["visit"]["managed_days"])
         closed = encounters | managed | _department_days(r)
+        by_illness = managed_by_illness(r, ED["visit"]["managed_days"])
         for drawn_stays in (stays, _draw(r, (r.gp,), ed=ed, ward=ward)):
             taken: set[date] = set()
             for s in drawn_stays:
                 days = _days(s.arrived, s.discharged)
-                assert not days & closed, (r.person.id, s)
+                if s.route == "advised":
+                    own = _ACU.search(s.follows or "")
+                    assert own is not None
+                    others = (d for n, d in by_illness.items() if n != own[1])
+                    advised = encounters | _department_days(r) | set().union(*others)
+                    assert not days & advised, (r.person.id, s)
+                elif s.route != "review":
+                    assert not days & closed, (r.person.id, s)
                 assert not days & taken, (r.person.id, s)
                 taken |= days
                 seen += 1
@@ -276,13 +292,14 @@ def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-de
             assert s.admitted < s.discharged
             assert s.triage in {c for c, _ in told["triage"]}
             assert s.hospital == names[not _childrens(r)].format(state=r.person.state)
-            assert s.follows is None and s.presentation != "pneumonia_not_settling"
+            assert (s.follows is None) == (s.route in ("direct", "referred"))
+            assert (s.presentation == "pneumonia_not_settling") == (s.route == "review")
     assert moved > 0
 
 
 def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:  # type: ignore[no-untyped-def]
     """Drawn again with every presentation referred, so that the cohort's few stays bring
-    enough referrals to check; a direct stay names no GP."""
+    enough referrals to check; a direct stay names no GP. Routes 3 and 4 are not referrals."""
     ed, ward = copy.deepcopy(ED), copy.deepcopy(WARD)
     for p in [*ed["presentations"].values(), *ward["presentations"].values()]:
         p["referred"] = 1
@@ -291,6 +308,8 @@ def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:
     referred = 0
     for r, _ in drawn:
         for s in _draw(r, (r.gp,), ed=ed, ward=ward):
+            if s.route in ("advised", "review"):
+                continue
             assert s.route == "referred" and s.gp == r.gp and s.gp_seen is not None
             assert s.gp_seen.date() == s.arrived.date() and is_working_day(s.gp_seen.date())
             assert time(8) <= s.gp_seen.time() <= time(17, 45) and s.gp_seen.minute % 15 == 0

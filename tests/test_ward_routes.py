@@ -1,0 +1,276 @@
+"""The ward's routes 3 and 4 (cohort/ward_stays.py): a child admitted on the GP's advice after an
+acute illness, and an infant the GP's review sends in because the pneumonia is not settling. The
+design is docs/superpowers/specs/2026-12-08-children-admissions-design.md, "The rate" and "Routes
+and days". Both are rare in a cohort, so these tests build their records: one note copied many
+times over, each copy a month after the last so that no stay can cross another's days.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import replace
+from datetime import date, datetime, timedelta
+from math import sqrt
+from typing import Any
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.model import (
+    Clinician,
+    Document,
+    Encounter,
+    PatientRecord,
+    Person,
+)
+from synthetichealthdata.cohort.ward_stays import (
+    WardStay,
+    advised_stays,
+    draw_stays,
+    review_stays,
+)
+
+ED = childdata.ed()
+WARD = childdata.ward()
+ACUTE = childdata.acute()
+CONDITIONS = childdata.conditions()
+ZONE = ZoneInfo("Australia/Sydney")
+AS_OF = date(9000, 1, 1)
+HOSPITAL = "Sydney Children's Hospital"
+GP = Clinician("Tran", "Linh", "2345678A", "8003610000000001", "Harbour Medical")
+PERSON = Person(
+    id="SHD000001",
+    family="Nguyen",
+    given="Mia",
+    sex="female",
+    birth_date=date(2015, 3, 2),
+    ihi=None,
+    medicare=None,
+    street="1 High Street",
+    suburb="Newtown",
+    state="NSW",
+    postcode="2042",
+)
+FIRST = datetime(2016, 1, 4, 10, 0, tzinfo=ZONE)
+
+
+def _note(n: int, presentation: str, suffix: str = "", **facts: Any) -> Document:
+    """The GP's note `-ACU-n` (with `suffix`, a later note of the illness), `n` months of 30
+    days after FIRST, an hour later for a later note; its facts as an acute note's."""
+    written = FIRST + timedelta(days=30 * n, hours=1 if suffix else 0)
+    base = {"presentation": presentation, "safety_net": True, "review_due": None}
+    return Document(
+        id=f"{PERSON.id}-ACU-{n}{suffix}",
+        kind="progress_note",
+        written=written,
+        author=GP,
+        title="Acute illness",
+        text="",
+        facts={**base, **facts},
+    )
+
+
+def _record(notes: list[Document], *extra: Document) -> PatientRecord:
+    """A record holding `notes` and `extra` (not seen at the practice, as 4c's summaries are
+    not), each note with its encounter at the time it was written."""
+    encounters = tuple(
+        Encounter(f"{PERSON.id}-A{i:04d}", d.written, GP, "in_person", "consultation", d.id)
+        for i, d in enumerate(notes)
+    )
+    return PatientRecord(
+        person=PERSON,
+        gp=GP,
+        laboratory="Lab",
+        conditions=(),
+        medications=(),
+        ckd_stage=None,
+        documents=(*notes, *extra),
+        encounters=encounters,
+    )
+
+
+def _summary(note: Document) -> Document:
+    """4c's summary of a visit on the GP's advice the day after `note`, which it follows."""
+    arrived = note.written + timedelta(days=1)
+    return Document(
+        id=f"{note.id}-ED",
+        kind="discharge_summary",
+        written=arrived + timedelta(hours=4),
+        author=GP,
+        title="Emergency department",
+        text="",
+        facts={
+            "emergency": {
+                "follows": note.id,
+                "arrived": arrived.isoformat(),
+                "departed": (arrived + timedelta(hours=3)).isoformat(),
+            }
+        },
+    )
+
+
+def _advised(rng: random.Random, record: PatientRecord) -> list[WardStay]:
+    return advised_stays(rng, record, ZONE, AS_OF, ED, WARD, ACUTE, HOSPITAL, set())
+
+
+def _share(gp_key: str) -> float:
+    """The share of eligible notes the ward admits on the GP's advice ("The rate")."""
+    home = ED["presentations"][{"asthma_flare": "asthma"}.get(gp_key, gp_key)]["home"]
+    return float(ED["visit"]["after_advice"] * (1 - home) / home)
+
+
+# Route 3: on the GP's advice.
+
+
+def test_an_advised_stay_follows_an_eligible_note_with_no_department_visit() -> None:
+    """Of every five notes one is eligible; the others are not: advice that does not name the
+    department, no safety net, an attended review, or a 4c visit already following it."""
+    advised = ("pneumonia", "bronchiolitis", "croup", "asthma_flare")
+    notes, extra = [], []
+    for n in range(600):
+        kind = n % 5
+        note = _note(n, "urti" if kind == 1 else advised[n // 5 % 4], safety_net=kind != 2)
+        notes.append(note)
+        if kind == 3:
+            notes.append(_note(n, note.facts["presentation"], "R", not_settling=None))
+        if kind == 4:
+            extra.append(_summary(note))
+    record = _record(notes, *extra)
+    by_id = {d.id: d for d in notes}
+    stays = _advised(random.Random(3), record)
+    assert len(stays) > 10
+    for s in stays:
+        assert _n(s) % 5 == 0, s.follows
+        note = by_id[f"{PERSON.id}-ACU-{_n(s)}"]
+        assert s.route == "advised" and s.follows == note.id
+        assert s.gp == GP and s.gp_seen == note.written
+        assert 1 <= (s.arrived.date() - note.written.date()).days <= 3
+        gp_key = note.facts["presentation"]
+        assert s.presentation == {"asthma_flare": "asthma"}.get(gp_key, gp_key)
+        assert s.triage in {c for c, _ in ED["presentations"][s.presentation]["triage"]}
+        assert s.course in WARD["presentations"][s.presentation]["courses"]
+        assert s.arrived < s.admitted < s.discharged and s.hospital == HOSPITAL
+
+
+def test_advised_share_is_the_complement_share() -> None:
+    """Every note eligible and nothing to cross: the share admitted is after_advice x (1 - home)
+    / home, within 4 standard errors of a binomial share."""
+    n = 10000  # enough to tell the share from after_advice's own 0.25
+    record = _record([_note(k, "pneumonia") for k in range(n)])
+    stays = _advised(random.Random(5), record)
+    share = _share("pneumonia")
+    assert len(stays) / n == pytest.approx(share, abs=4 * sqrt(share * (1 - share) / n))
+
+
+def _stay_days(s: WardStay) -> set[date]:
+    first, last = s.arrived.date(), s.discharged.date()
+    return {first + timedelta(k) for k in range((last - first).days + 1)}
+
+
+def _n(s: WardStay) -> int:
+    """The illness's `n` of the note the stay follows."""
+    assert s.follows is not None
+    return int(s.follows.rsplit("-", 1)[1].rstrip("R"))
+
+
+def test_an_advised_stay_keeps_off_the_practice_later_notes_and_the_review_due() -> None:
+    """Notes of every kind of drop: a call of the illness the day after every other note (a stay
+    on or before it is dropped: the call would know of it); another practice visit 4 days after
+    every third; the review due 3 days after every fifth. Kept stays respect all three."""
+    n = 1500
+    notes = [
+        _note(k, "pneumonia", review_due=(FIRST + timedelta(30 * k + 3)).date().isoformat())
+        if k % 5 == 0
+        else _note(k, "pneumonia")
+        for k in range(n)
+    ]
+    calls = [
+        replace(_note(k, "pneumonia", "T"), written=FIRST + timedelta(30 * k + 1))
+        for k in range(0, n, 2)
+    ]
+    record = _record(notes, *calls)
+    visits = tuple(
+        Encounter(f"V{k}", FIRST + timedelta(30 * k + 4), GP, "in_person", "consultation", None)
+        for k in range(0, n, 3)
+    )
+    record = replace(record, encounters=record.encounters + visits)
+    seen = {e.when.date() for e in record.encounters}
+    stays = _advised(random.Random(7), record)
+    assert len(stays) > 100
+    for s in stays:
+        k, after = _n(s), (s.arrived.date() - FIRST.date()).days - 30 * _n(s)
+        assert not _stay_days(s) & seen
+        assert k % 2 == 1 or after >= 2
+        assert k % 5 != 0 or after < 3
+    assert any(_n(s) % 3 == 0 for s in stays)  # those the visit does not cross
+
+
+# Route 4: from the GP's review.
+
+
+def _reviewed(*extra: Document, encounter_at: datetime | None = None) -> PatientRecord:
+    """An infant's pneumonia seen by the GP on day 0 and reviewed on day 2, not settling: sent
+    to hospital. `extra` documents are added; `encounter_at` adds another practice visit."""
+    first = _note(0, "pneumonia", review_due=(FIRST + timedelta(days=2)).date().isoformat())
+    review = replace(
+        first,
+        id=f"{first.id}R",
+        written=FIRST + timedelta(days=2, hours=1),
+        facts={"presentation": "pneumonia", "not_settling": "hospital"},
+    )
+    record = _record([first, review], *extra)
+    if encounter_at is None:
+        return record
+    other = Encounter("SHD000001-A9999", encounter_at, GP, "in_person", "consultation", None)
+    return replace(record, encounters=(*record.encounters, other))
+
+
+def _reviews(record: PatientRecord, seed: int) -> list[WardStay]:
+    return review_stays(random.Random(seed), record, ZONE, AS_OF, ED, WARD, HOSPITAL, set())
+
+
+def test_a_review_that_sends_to_hospital_is_admitted() -> None:
+    """Drawn through draw_stays, its history starting the day before the as-of date so that
+    routes 1 and 2 keep nothing: one stay, from the review, 1 to 3 hours after it."""
+    record = _reviewed()
+    review = record.documents[1]
+    own = WARD["presentations"]["pneumonia_not_settling"]
+    for seed in range(40):
+        stays = draw_stays(
+            random.Random(seed), record, (GP,), ZONE, AS_OF - timedelta(days=1), AS_OF, True,
+            ED, WARD, CONDITIONS, 1.0, ACUTE,
+        )  # fmt: skip
+        (s,) = stays
+        assert (s.route, s.presentation, s.course) == (
+            "review",
+            "pneumonia_not_settling",
+            "intravenous",
+        )
+        assert s.gp == GP and s.gp_seen == review.written and s.follows == review.id
+        hours = (s.arrived - review.written) / timedelta(hours=1)
+        low, high = ED["visit"]["after_gp_hours"]
+        assert low - 1 / 24 <= hours <= high + 1 / 24
+        assert s.triage in {c for c, _ in own["triage"]}
+        assert s.hospital == WARD["ward"]["childrens"].format(state="NSW")
+
+
+def test_a_review_stay_crossing_an_encounter_is_dropped() -> None:
+    """Another visit to the practice the day after the review, or a call of the same illness
+    then, crosses every stay (at least 18 hours from a midday arrival); a visit the morning of
+    the review, before it, does not."""
+    day_after = FIRST + timedelta(days=3)
+    call = replace(_note(0, "pneumonia", "T"), written=day_after)
+    for seed in range(40):
+        assert _reviews(_reviewed(encounter_at=day_after), seed) == []
+        assert _reviews(_reviewed(call), seed) == []
+        before = FIRST + timedelta(days=2, hours=-1)
+        assert len(_reviews(_reviewed(encounter_at=before), seed)) == 1
+
+
+def test_a_review_stay_discharged_after_as_of_is_dropped() -> None:
+    record = _reviewed()
+    as_of = (FIRST + timedelta(days=3)).date()
+    for seed in range(20):
+        rng = random.Random(seed)
+        assert review_stays(rng, record, ZONE, as_of, ED, WARD, HOSPITAL, set()) == []
