@@ -16,10 +16,10 @@
 #   febrile_seizure, infant_fever) take everything but their courses from ed.toml: `weights`,
 #   age span (`months` or `days`), `condition`, `home`, `referred`, `triage`, `febrile`, `label`,
 #   `history` and the GP's referral note `gp`. Their rate of admission is ed.toml's rate of the
-#   presentation, whatever its end, x (1 - `home`) (ward_stays.admission_rate). Two are this
-#   file's alone and carry what they need themselves: `newborn_fever`, the fever of an infant of
-#   28 days or under, every one admitted (`home` 0), which ed.toml cannot hold without moving
-#   4c's draws; and `pneumonia_not_settling`, the infant the GP's review sends in (route 4),
+#   presentation, whatever its end, x (1 - `home`) (ward_stays.admission_rate). Three are this
+#   file's alone and carry what they need themselves: `newborn_fever` and `newborn_fever_late`,
+#   the fever of an infant of 0 to 21 and of 22 to 28 days, every one admitted (`home` 0), which
+#   ed.toml cannot hold without moving 4c's draws; and `pneumonia_not_settling`, the infant the GP's review sends in (route 4),
 #   which has no `weights` and so no rate of its own, and no `gp` (the GP's review note is the
 #   record's).
 # - [presentations.<key>.courses.<course>]: what the ward finds and does. One course is drawn
@@ -136,8 +136,9 @@ information = [
 # "Children can be discharged home once stridor free at rest"; "A period of observation of 3
 # hours is required after nebulised adrenaline". `adrenaline` 0.3, `observed` 0.7: judgements
 # (Elder and Rao 2019, admission notes, section 1: two adrenaline doses in 2.2% of croup
-# presentations, half of them admitted; RCH's admitted croup is "a child who needed adrenaline
-# or whose stridor at rest persists after steroid"). The dexamethasone was given in the
+# presentations, half of them admitted; the notes read RCH's page as admitting a child who
+# needed adrenaline or whose stridor at rest persists after the steroid, admission notes,
+# section 2.3). The dexamethasone was given in the
 # department (ed.toml); RCH is silent on a second dose on the ward, so none is given. Stays: the
 # notes' table, median 16 hours, 0.75 under 24, 0.05 over 48 (Chin 2002; Perth's 1.1 days).
 # Recommendation, none beyond "return if worse": admission notes, section 6.2.
@@ -514,20 +515,22 @@ times = 4
 total_days = 7
 
 # Fever in an infant of 28 days or under: this file's alone (ed.toml's `infant_fever` starts at
-# 29 days, as "an infant of 28 days or under is always admitted"). RCH "Febrile child", October
-# 2026 (admission notes, section 3): "Infants ≤28 days: All infants are admitted"; "≤21 days ...
-# require a full septic work-up (FBE, CRP, blood, urine and CSF cultures ± CXR)" "and empiric IV
-# antibiotics"; urine "by suprapubic aspirate (SPA)"; 22-28 days "lumbar puncture and empiric
-# antibiotics may be deferred", which every infant here does not: a judgement, the full work-up
-# and antibiotics for all, as the guideline permits at 22-28 days; discharge "when the blood
-# culture is negative at 36 hours".
-# `weights` 0.3 of the 0-4 band's 100: derived from FIDO (Umana et al. 2025, admission notes,
-# section 3), "434 (23.8%) were aged 28 days or younger" of febrile infants of 90 days or under,
-# against `infant_fever`'s 1 (the other 76.2%): 1 x 0.238 / 0.762 = 0.31, taken as 0.3.
-# `days` [0, 29): the design's 0 to 28 days. `home` 0: "All infants are admitted". `referred` 0.5,
-# triage 2 and 3 half each, `febrile` 1.0, the history and the GP's note: judgements, as
-# `infant_fever`'s. What is found: none 0.75, a urinary infection 0.17, bacteraemia 0.06,
-# meningitis 0.02 (admission notes, section 3, "Suggested, judgement", on FeBRILe3 and FIDO).
+# 29 days, as "an infant of 28 days or under is always admitted"), in two presentations by age,
+# as RCH treats them: `newborn_fever`, 0 to 21 days, and `newborn_fever_late`, 22 to 28 days.
+# RCH "Febrile child", October 2026 (admission notes, section 3): "Infants ≤28 days: All infants
+# are admitted"; "≤21 days ... require a full septic work-up (FBE, CRP, blood, urine and CSF
+# cultures ± CXR)" "and empiric IV antibiotics, regardless of clinical appearance or initial
+# blood results"; urine "by suprapubic aspirate (SPA)"; discharge "when the blood culture is
+# negative at 36 hours".
+# `weights`: 0.3 of the 0-4 band's 100 for the two together, derived from FIDO (Umana et al.
+# 2025, admission notes, section 3), "434 (23.8%) were aged 28 days or younger" of febrile
+# infants of 90 days or under, against `infant_fever`'s 1 (the other 76.2%): 1 x 0.238 / 0.762 =
+# 0.31, taken as 0.3; shared by days of age (derived): 0 to 21 days 0.3 x 22 / 29 = 0.23, 22 to
+# 28 days 0.3 x 7 / 29 = 0.07. `days` [0, 22) and [22, 29): the design's 0 to 28 days, split at
+# RCH's 22 days. `home` 0: "All infants are admitted". `referred` 0.5, triage 2 and 3 half each,
+# `febrile` 1.0, the history and the GP's note: judgements, as `infant_fever`'s. What is found:
+# none 0.75, a urinary infection 0.17, bacteraemia 0.06, meningitis 0.02 (admission notes,
+# section 3, "Suggested, judgement", on FeBRILe3 and FIDO), the same at both ages.
 # Empiric antibiotics, RCH "Antimicrobial guidelines", October 2026, "SEPSIS (UNDER 2 MONTHS OF
 # AGE)": "Benzylpenicillin 60 mg/kg IV 12H (week 1 of life) 6H (week 2–4 of life)" and
 # "Cefotaxime: 50 mg/kg (2 g) IV 12H (week 1 of life), 6-8H (week 2-4 of life)". The rows by age:
@@ -542,8 +545,8 @@ total_days = 7
 # meningitis: judgements (not in the notes).
 [presentations.newborn_fever]
 label = "Fever in an infant of 28 days or under"
-weights = { "0-4" = 0.3 }
-days = [0, 29]
+weights = { "0-4" = 0.23 }
+days = [0, 22]
 home = 0
 referred = 0.5
 triage = [[2, 0.5], [3, 0.5]]
@@ -632,6 +635,146 @@ share = 0.02
 iv = [
   { drug = "benzylpenicillin", by_age = [[0, 60, 2400, 12], [7, 60, 2400, 6]] },
   { drug = "cefotaxime", by_age = [[0, 50, 2000, 12], [7, 50, 2000, 6]] },
+]
+stay_hours = [[336, 360, 1.0]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The CSF grew group B streptococcus. Cefotaxime stopped, and benzylpenicillin continued for 14 days. No seizures. Feeding well and no further fever at discharge.",
+]
+investigations = [
+  "Lumbar puncture: CSF white cells and protein raised, glucose low; culture grew group B streptococcus, sensitive to benzylpenicillin. Blood culture: group B streptococcus. Full blood count abnormal, CRP raised.",
+]
+diagnosis = ["Group B streptococcal meningitis"]
+recommendations = [[
+  ["GP", "Please review within a week of discharge, checking feeding, weight gain and development."],
+  ["Hospital team", "Hearing test and paediatric clinic review to be arranged by the hospital."],
+]]
+information = [
+  "Return at once if feeding poorly, drowsy or floppy, a fever, a seizure, or if worried. The hospital will send the appointments for the hearing test and the clinic.",
+]
+
+# Fever in an infant of 22 to 28 days: as the younger infant's above, but for RCH "Febrile
+# child", October 2026 (admission notes, section 3): "Febrile infants 22–28 days (corrected age):
+# are slightly lower risk." "If well-appearing with low-risk inflammatory markers, they still
+# require admission," "but lumbar puncture and empiric antibiotics may be deferred". So the
+# infections found are split as the younger infant's (none 0.75, a urinary infection 0.17,
+# bacteraemia 0.06, meningitis 0.02), and the 0.75 with none is split again: `observed` 0.4, a
+# well infant with low-risk markers, bloods and urine taken, observed without a lumbar puncture
+# or antibiotics until the cultures are negative at 36 hours; `none` 0.35, raised markers or an
+# unwell infant, the full work-up and antibiotics, no infection found. The 0.4: a judgement
+# (FeBRILe3, admission notes, section 3: 14% of admitted infants under 3 months "met low-risk
+# criteria", most of them older; here 0.4 of 0.75, a little over half the infants with no
+# infection). The
+# antibiotics are week 2-4's: 6-hourly. History and GP's note: the younger infant's.
+[presentations.newborn_fever_late]
+label = "Fever in an infant of 22 to 28 days"
+weights = { "0-4" = 0.07 }
+days = [22, 29]
+home = 0
+referred = 0.5
+triage = [[2, 0.5], [3, 0.5]]
+febrile = 1.0
+history = [
+  "Fever measured at home today. Feeding a little less than usual, otherwise well. No cough, rash, vomiting or diarrhoea.",
+  "Warm to touch and unsettled today, with a fever measured at home. Feeding less than usual.",
+]
+gp = { history = [
+  "Fever at home today; feeding a little less.",
+  "Unsettled and warm today; fever at home; feeding less.",
+], findings = ["Alert, well perfused, fontanelle soft. No focus found."], reason = ["for assessment of fever in an infant of 28 days or under."] }
+
+[presentations.newborn_fever_late.courses.observed]
+share = 0.4
+stay_hours = [[36, 42, 0.5], [42, 48, 0.5]]
+course = [
+  "Admitted for observation: well-appearing, with low-risk blood results, so the lumbar puncture and antibiotics were deferred. Fed well and remained well on the ward. Discharged when the cultures had no growth at 36 hours.",
+]
+investigations = [
+  "Full blood count and CRP normal. Suprapubic urine: microscopy normal, culture no growth. Blood culture no growth at 36 hours.",
+]
+diagnosis = ["Fever in an infant of 28 days or under; no serious bacterial infection found"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["Hospital team", "Final culture results pending: the ward will contact you and the family if they grow anything."],
+]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a rash, or difficulty breathing, or if worried.",
+]
+
+[presentations.newborn_fever_late.courses.none]
+share = 0.35
+iv = [
+  { drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 },
+  { drug = "cefotaxime", mg_per_kg = 50, max_mg = 2000, every_hours = 6 },
+]
+stay_hours = [[36, 42, 0.5], [42, 48, 0.5]]
+course = [
+  "Admitted with a raised CRP for a full septic work-up and intravenous {iv}. Fed well and remained well on the ward. Antibiotics stopped and discharged when the cultures had no growth at 36 hours.",
+]
+investigations = [
+  "Full blood count normal, CRP raised. Suprapubic urine: microscopy normal, culture no growth. Lumbar puncture: CSF normal, culture no growth. Blood culture no growth at 36 hours.",
+]
+diagnosis = ["Fever in an infant of 28 days or under; no serious bacterial infection found"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["Hospital team", "Final culture results pending: the ward will contact you and the family if they grow anything."],
+]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a rash, or difficulty breathing, or if worried.",
+]
+
+[presentations.newborn_fever_late.courses.uti]
+share = 0.17
+iv = [
+  { drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 },
+  { drug = "cefotaxime", mg_per_kg = 50, max_mg = 2000, every_hours = 6 },
+]
+stay_hours = [[72, 96, 0.7], [96, 120, 0.3]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The urine grew E. coli; blood and CSF cultures had no growth, and benzylpenicillin was stopped. Cefotaxime continued for 3 days, then changed to oral cefalexin. Feeding well and no further fever.",
+]
+investigations = [
+  "Suprapubic urine: leucocytes and bacteria on microscopy; culture grew E. coli, sensitive to cefotaxime and cefalexin. Full blood count normal, CRP raised. Lumbar puncture: CSF normal, culture no growth. Blood culture no growth.",
+]
+diagnosis = ["Urinary tract infection in an infant of 28 days or under"]
+recommendations = [[
+  ["GP", "Please review within 24 to 48 hours, and check that the course of cefalexin is finished."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
+information = [
+  "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+
+[presentations.newborn_fever_late.courses.uti.continues]
+drug = "cefalexin"
+mg_per_kg = 25
+max_mg = 1000
+times = 4
+total_days = 7
+
+[presentations.newborn_fever_late.courses.bacteraemia]
+share = 0.06
+iv = [
+  { drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 },
+  { drug = "cefotaxime", mg_per_kg = 50, max_mg = 2000, every_hours = 6 },
+]
+stay_hours = [[168, 192, 1.0]]
+course = [
+  "Admitted for a full septic work-up and intravenous {iv}. The blood culture grew group B streptococcus; the CSF was normal. Cefotaxime stopped, and benzylpenicillin continued for 7 days. Feeding well and no further fever.",
+]
+investigations = [
+  "Blood culture: group B streptococcus, sensitive to benzylpenicillin; repeat blood culture no growth. Full blood count abnormal, CRP raised. Lumbar puncture: CSF normal, culture no growth. Suprapubic urine: culture no growth.",
+]
+diagnosis = ["Group B streptococcal bacteraemia"]
+recommendations = [[["GP", "Please review within a week of discharge, checking feeding and weight gain."]]]
+information = [
+  "Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, a fever, or if worried.",
+]
+
+[presentations.newborn_fever_late.courses.meningitis]
+share = 0.02
+iv = [
+  { drug = "benzylpenicillin", mg_per_kg = 60, max_mg = 2400, every_hours = 6 },
+  { drug = "cefotaxime", mg_per_kg = 50, max_mg = 2000, every_hours = 6 },
 ]
 stay_hours = [[336, 360, 1.0]]
 course = [

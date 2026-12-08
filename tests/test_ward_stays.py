@@ -50,16 +50,21 @@ def test_admission_rate_is_the_complement_of_home() -> None:
 
 def test_the_newborn_is_always_admitted_and_never_sent_home() -> None:
     """Every febrile infant of 28 days or under is admitted (admission notes, section 3): the
-    newborn's fever is ward.toml's alone, 4c never draws it, and it comes only in the first
-    year."""
-    assert "newborn_fever" not in ED["presentations"]
-    newborn = PRESENTATIONS["newborn_fever"]
-    assert newborn["home"] == 0
-    assert newborn["days"] == [0, 29]
-    for sex in SEXES:
-        assert admission_rate("newborn_fever", 0, sex, ED, WARD, CONDITIONS) > 0
-        for years in range(1, 18):
-            assert admission_rate("newborn_fever", years, sex, ED, WARD, CONDITIONS) == 0
+    newborn's fever, in two presentations split at RCH's 22 days, is ward.toml's alone, 4c never
+    draws it, and it comes only in the first year."""
+    spans = {"newborn_fever": [0, 22], "newborn_fever_late": [22, 29]}
+    for key, days in spans.items():
+        assert key not in ED["presentations"]
+        newborn = PRESENTATIONS[key]
+        assert newborn["home"] == 0
+        assert newborn["days"] == days
+        for sex in SEXES:
+            assert admission_rate(key, 0, sex, ED, WARD, CONDITIONS) > 0
+            for years in range(1, 18):
+                assert admission_rate(key, years, sex, ED, WARD, CONDITIONS) == 0
+    # The two share FIDO's 0.3 by days of age.
+    weights = sum(PRESENTATIONS[key]["weights"]["0-4"] for key in spans)
+    assert weights == pytest.approx(0.3)
 
 
 def test_the_infant_not_settling_comes_only_from_the_review() -> None:
@@ -80,7 +85,7 @@ def test_every_course_share_sums_to_one_and_every_wording_list_is_even() -> None
     read with (ed.toml's, or the presentation's own). An alternative of `recommendations` is a
     list of rows [who acts, what]. "{iv}" is the only placeholder, in every course line of a
     course with `iv` and in no other line."""
-    assert len(PRESENTATIONS) == 11
+    assert len(PRESENTATIONS) == 12
     for key, p in PRESENTATIONS.items():
         courses = p["courses"]
         assert sum(c["share"] for c in courses.values()) == pytest.approx(1), key
