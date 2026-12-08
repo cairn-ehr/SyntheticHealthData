@@ -197,6 +197,17 @@ def _five_minutes(hours: float) -> timedelta:
     return timedelta(minutes=5 * round(hours * 12))
 
 
+def childrens_hospital(rng: random.Random, cfg: dict[str, Any]) -> bool:
+    """Whether the child goes to the state's children's hospital (else the general one).
+
+    It takes exactly one `rng.random()`: the first draw of the child's "ed" stream, which
+    `draw_ed_visits` makes first. The ward, a later step, draws the same answer from a fresh
+    "ed" stream, so a child admitted from the department is admitted to the hospital that
+    the department named.
+    """
+    return bool(rng.random() < cfg["visit"]["childrens_hospital"])
+
+
 def draw_ed_visits(
     rng: random.Random,
     record: PatientRecord,
@@ -227,7 +238,7 @@ def draw_ed_visits(
     """
     v = cfg["visit"]
     birth = record.person.birth_date
-    name = v["childrens"] if rng.random() < v["childrens_hospital"] else v["general"]
+    name = v["childrens"] if childrens_hospital(rng, cfg) else v["general"]
     hospital = name.format(state=record.person.state)
     if start >= as_of:
         return ()
