@@ -17,9 +17,10 @@ The work comes in four parts. Done: households, growth, immunisations and the nu
 (part 1); acute illnesses (part 2a); asthma (severe in some), eczema, food allergy, allergic
 rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
 children medically at risk (part 2b); the tests a child's visits send, their reports and the
-reference intervals of the child's age (part 3); the fracture clinic's letters (part 4a) and the
-paediatrician's letters about ADHD, which change the medicine (part 4b). Still to come: emergency
-department summaries and the diabetes clinic's letters (part 4).
+reference intervals of the child's age (part 3); the fracture clinic's letters (part 4a), the
+paediatrician's letters about ADHD, which change the medicine (part 4b), and the emergency
+department's summaries of a child sent home (part 4c). Still to come: admission from the emergency
+department (part 4d) and the diabetes clinic's letters (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
@@ -267,8 +268,9 @@ review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 A child's letters come from the hospital or specialist a GP referred them to. So far the
 fracture clinic writes (pull request 4a; the design is
-`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`), and the paediatrician who
-sees a child with ADHD (pull request 4b, below).
+`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`), the paediatrician who
+sees a child with ADHD (pull request 4b, below) and the emergency department that sends a child
+home (pull request 4c, below).
 
 - **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
   fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
@@ -284,8 +286,7 @@ sees a child with ADHD (pull request 4b, below).
   the discharge. The ankle's return to sport over 2 weeks is a judgement on Lurie Children's
   Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`. The maintainer confirmed the
   letters on the examples: "Very good - matches my own experience" (2026-12-07).
-- **Not yet.** Emergency department discharge summaries and the diabetes clinic's letters, and
-  the referrals that bring them; no GP's note reads a fracture clinic letter.
+- **Not yet.** The diabetes clinic's letters; no GP's note reads a fracture clinic letter.
 
 ### The paediatrician's ADHD letters (part 4b)
 
@@ -320,6 +321,43 @@ The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desi
 - **Owed.** Every value above is a judgement or a reading the maintainer is to confirm on drawn
   examples (chapter 10). Not yet: a switch of medicine, a dose lowered, blood pressure and pulse as
   numbers, the GP's referral letter.
+
+### The emergency department's summaries (part 4c)
+
+The design is `docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md`; the
+code `cohort/ed_visits.py` (the visits) and `cohort/ed_summaries.py` (the summaries and the GP's
+notes); the parameters and wording `data/ed.toml`; the research
+`research_notes/Children, November 2026/emergency_department.md`.
+
+- **Who and how often.** A child goes at the rate of their age and sex (AIHW 2024-25; 5 to 17 a
+  judgement on it), for 17 presentations: minor head injury, laceration, fracture, sprain,
+  gastroenteritis, viral illness, fever in an infant of 29 to 89 days, upper respiratory tract
+  infection, otitis media, bronchiolitis, croup, asthma, pneumonia, abdominal pain, cellulitis,
+  urinary tract infection and febrile seizure. Each presentation's share of the visits, and the
+  share of its kind sent home, are judgements on AIHW, PREDICT and Crilly 2024. Only the visits
+  that end in going home are drawn; admission is part 4d.
+- **Three routes.** Straight there; sent by the GP (about 0.12 of an illness's visits, 0.06 of an
+  injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the GP's
+  advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia whose
+  safety net named the department and whose review was not planned or not attended (0.25 of them),
+  after any later note of that illness. A visit straight there is never on a day the GP saw the
+  child, nor inside an illness the GP is managing; a visit on the GP's advice falls inside its own
+  illness, but never on a day the GP saw the child nor inside another illness.
+- **The summary.** Every visit that ends in going home brings the GP a summary (the maintainer,
+  2026-12-08), from the state's children's hospital for a quarter of children and otherwise the
+  local hospital: arrival, departure and triage category, who saw the child before, the carer's
+  account, examination, tests in words, treatment with doses by weight, diagnosis, the medicine
+  started and the usual medicines, allergies as the record has them, advice, and the follow-up asked
+  of the GP (NSW PD2014_025's content; the RCH guideline of each presentation).
+- **The record.** A course the department starts joins the medicine list, and the GP files it
+  with a note "Correspondence: emergency department" the next working day (the maintainer,
+  2026-12-08); a child already on that drug is told to continue it. The summary goes out as an
+  adult's discharge summary does (REF^I12, `cohort.sqlite`, `documents/`), but has no admission.
+- **Owed.** Every value is a judgement or a reading to confirm on the drawn examples
+  (`out/review/ed_summaries_examples.md`; chapter 10). Not yet: admission and the ward's summary
+  (4d), the GP visit the summary asks for, the department's results in the feed, the fracture
+  clinic's letters after a fracture seen there, and poisoning, foreign bodies, burns,
+  dislocations and mental health.
 
 ## Long-term conditions
 

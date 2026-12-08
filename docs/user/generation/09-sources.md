@@ -218,6 +218,17 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   influenza vaccine is funded, and two doses in a first season under 9 years.
 - Young Minds Matter (the second Australian Child and Adolescent Survey of Mental Health and
   Wellbeing): anxiety and depression at 12–17; the share who saw a GP.
+- The emergency department's summaries (part 4c; each as read in `emergency_department.md`): AIHW,
+  *Emergency department care 2024-25* (the dashboard's presentations by age and sex, and the
+  injury tables); Crilly et al., *BMC Health Serv Res* 2024 (admission by kind of illness, arrivals
+  after hours, referral by primary care); Buntsma et al., *Emerg Med Australas* 2017, reprinting
+  PREDICT 2004 (age shares); Lim et al., *Emerg Med Australas* 2021 (children seen at children's
+  hospitals); Freed, Turbitt et al. 2016 and Gafforini et al. 2016, *Emerg Med Australas* (a GP
+  before the department, illness and injury); McNeil et al., *Emerg Med Australas* 2025 (advice
+  before attending); RCH Melbourne clinical practice guidelines: Febrile child, Bronchiolitis,
+  Croup, Community acquired pneumonia, Acute asthma, Gastroenteritis, Head injury, Lacerations,
+  Abdominal pain; the Australasian Bronchiolitis Guideline, 2025 update; NSW Health PD2014_025
+  (what a discharge summary contains); healthdirect (advice to parents).
 
 ## Terminology and codes
 

@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-07)
+## State (2026-12-08)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -72,10 +72,18 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   filing day. The dose ladders are the `steps` of the ADHD medicines in `data/child_conditions.toml`; the
   schedule, shares and wording are `[paediatrician]` of `data/child_letters.toml`, all judgements or readings
   owed to the maintainer on the examples. Diagnosis, treatment and medicine are as before; a stop is filed on the
-  next working day on or after the drawn stop day (`Treatment.stops`). No letter
-  yet from the emergency department or the diabetes clinic. Parameters in `data/children.toml`,
-  `data/acute.toml`, `data/child_conditions.toml` and `data/child_letters.toml`; research in
-  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  next working day on or after the drawn stop day (`Treatment.stops`). Since pull request 4c (pull request 81;
+  its design is `docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md`) a child sent home
+  from an emergency department brings the GP a discharge summary (`-ED-n`, facts `emergency`, no `admission`), by one of
+  three routes: straight there, sent by the GP (a GP visit `-E{n:03d}` and note `-EDR-n` the same day), or on the
+  GP's advice after a safety net that names the department. `cohort/ed_visits.py` draws the visits (17
+  presentations at AIHW's rates by age and sex) and `cohort/ed_summaries.py` writes the summaries; a course the
+  department starts joins the medicine list with a filing note `-EDF-n` (the maintainer, 2026-12-08). A stream of
+  its own (`"ed"`): adults unchanged, format 10 still; `visits.py` and `reports.py` skip a summary without
+  an admission. No letter yet from the diabetes clinic, and no admission from the department (4d). Parameters in
+  `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml` and
+  `data/ed.toml`; research in `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md),
+  "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -118,10 +126,11 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
   record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
   is read by its `main` since its pull request 129 (merged 2026-12-06). On that branch the same tests and survey
-  passed on a format 10 cohort, in both profiles and with noise.
+  passed on a format 10 cohort, in both profiles and with noise. Owed for 4c: its check on a cohort whose letters
+  include discharge summaries without an admission.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 751 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 803 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -137,26 +146,28 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 2, 3 and 4 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Children's pull request 4c** (ROADMAP, "Children"), one of the two letters left, in any order (the
-   maintainer, 2026-12-07: every stream matters to some use; "pick one and get started"): emergency department
-   discharge summaries and the referrals that bring them (a febrile infant under 3 months, bronchiolitis, croup,
-   an infant whose pneumonia is not settling), or the diabetes clinic's letters, which carry most of a child's
-   HbA1c results. A short design first. Reuse `child_letters.py` and `data/child_letters.toml` (4a), and for a
-   letter that changes the treatment the pattern of 4b (`adhd_course.py`, `adhd_letters.py`);
-   `condition_visits.py` is 401 lines (cap 475) and `reports.py` 468. Then the remaining gaps of #27 and #20
-   in ROADMAP order. 4a's examples were confirmed by the maintainer on 2026-12-07 ("Very good - matches my own
-   experience").
-2. **The maintainer to judge 4b's examples** (`out/review/adhd_letters_examples.md`, drawn again by
-   `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
-   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, lisdexamfetamine's 20 mg
-   start, the hand-over at the settled dose, blood pressure and pulse in words, and
-   the wording. A changed value is a toml edit. **The stimulants' ceiling by weight** was ruled on 2026-12-08
-   (the adult dose caps a dose by weight, and the stimulants have one by weight under it) and built from NSW
-   Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day;
-   `ceiling_step`), read as a ceiling though NSW says "in general ... not required" (ruled the same day, on the
-   examples); dexamfetamine stays capped at 20 mg ("not at this stage").
-   And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop visit before the GP's
-   diagnosis note.
+1. **Children's pull request 4d, or the diabetes clinic's letters** (ROADMAP, "Children"), the maintainer to
+   choose: admission from the emergency department, which the maintainer put next on 2026-12-08 (the ward's
+   discharge summary, the infant whose pneumonia is not settling, whom the GP already refers, and the febrile
+   infant of 28 days or under), building on `ed_visits.py` and `ed_summaries.py` (4c); or the diabetes clinic's
+   letters, which carry most of a child's HbA1c results. A short design first. `acute_visits.py` is 455 lines,
+   `condition_visits.py` 401 and `reports.py` 468: new code in new modules. Then the remaining gaps of #27 and
+   #20 in ROADMAP order.
+2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
+   `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
+   arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
+   and did not change (a head injury in a non-mobile infant, unrounded doses, prednisolone under 6, route 3 adding
+   about half again to four presentations). Also whether the febrile infant's `days` [29, 90) should take in day 90
+   (RCH says "29-90 days"), and #82 (a stay past midnight checked on its arrival day only). **And 4b's examples**
+   (`out/review/adhd_letters_examples.md`, drawn again by `out/review/adhd_letters_examples.py`; ROADMAP,
+   "Decisions owed"): the days to filing, titration and reviews, yearly reviews untreated, `growth_step`,
+   `undosed`, the settled shares, lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure
+   and pulse in words, and the wording. A changed value is a toml edit. **The stimulants' ceiling by weight** was
+   ruled on 2026-12-08 (the adult dose caps a dose by weight, and the stimulants have one by weight under it) and
+   built from NSW Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+   mg/kg a day; `ceiling_step`), read as a ceiling though NSW says "in general ... not required" (ruled the same
+   day, on the examples); dexamfetamine stays capped at 20 mg ("not at this stage"). And #80: a stop drawn a day or
+   two after the diagnosis puts the paediatrician's stop visit before the GP's diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
@@ -190,10 +201,10 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   refuse the file until its `DATABASE_FORMATS` lists the number; its PR is then a merge-order dependency. The
   `finalcheck` skill says how to run ReportTriage's check on a fresh cohort.
 - **Clinical parameters are the maintainer's.** Every value in `data/cohort.toml`, `data/children.toml`,
-  `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml` and `data/child_letters.toml`
-  cites a source or is marked a judgement or knob. Never tune one to pass a test. A curve marked "derived" in
-  `child_conditions.toml` is fitted to cited figures (non-negative least squares on the onset increments); a
-  test holds it to them.
+  `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml` and
+  `data/ed.toml` cites a source or is marked a judgement or knob. Never tune one to pass a test. A curve marked
+  "derived" in `child_conditions.toml` is fitted to cited figures (non-negative least squares on the onset
+  increments); a test holds it to them.
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later

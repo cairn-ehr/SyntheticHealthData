@@ -99,6 +99,13 @@ about 30% of them are **buried** in the clinical course while the follow-up sect
 a GP review. The hospital's own results (NT-proBNP, weights, creatinine, potassium, CRP, white
 cell count, CURB-65) are in the summary's text and facts, not in the feed.
 
+**A child sent home from an emergency department** brings a discharge summary of its own (part
+4c, [chapter 7](07-children.md#the-emergency-departments-summaries-part-4c)): written by an
+emergency medicine registrar at departure, with no admission, it says what the department found
+and did, any course started, and the follow-up asked of the GP. It travels as the adult summary
+does (REF^I12, `cohort.sqlite`), and its facts carry `emergency` instead of `admission`, so the
+readers of an admission pass it by.
+
 ## Specialist letters, and a GP who acts on them
 
 Specialist letters and discharge summaries are sent as HL7 REF^I12, as a GP receives them through

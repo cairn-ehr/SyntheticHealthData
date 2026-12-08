@@ -13,6 +13,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import child_reports, childdata
+from synthetichealthdata.cohort import children as cohort_children
 from synthetichealthdata.cohort.acute import Illness
 from synthetichealthdata.cohort.acute_tests import Sent
 from synthetichealthdata.cohort.acute_visits import (
@@ -38,7 +39,10 @@ LONG_TERM = {m["drug_class"] for m in childdata.conditions()["medicines"].values
 
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
-    return draw_cohort(SPEC)
+    """Without the emergency department: its courses are in no GP note (test_ed_summaries.py)."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(cohort_children, "ed_record", lambda _rng, r, *_: r)
+        return draw_cohort(SPEC)
 
 
 def _acute(r: PatientRecord) -> list:  # type: ignore[type-arg]
