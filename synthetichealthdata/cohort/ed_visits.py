@@ -5,11 +5,15 @@ child_conditions.toml (`conditions`, from `childdata.conditions()`). The design 
 docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md, "The rate"; the
 research is "research_notes/Children, November 2026/emergency_department.md".
 
-Each presentation is its own Poisson process. Its rate for a child it is open to is the band's
-rate of all presentations x its weight / 100 x the share sent home, divided by the share of the
-band's children it is open to: so a presentation open to a few (bronchiolitis under 24 months,
-asthma for a child with asthma) comes as often over the whole band as its weight says, instead
-of being diluted over children who cannot have it.
+Each presentation is its own Poisson process. An unrestricted one comes at the child's own rate
+of all presentations (under 1 and 1-4 apart) x its weight / 100 x the share sent home. One
+restricted by age (`months`, `days`) or by a `condition` comes at the band's average rate x its
+weight / 100 x home, divided by the share of the band's children it is open to: so it comes as
+often over the whole band as its weight says, neither diluted over children who cannot have it
+nor raised because the few it is open to are infants, whose rate is the band's highest.
+
+`given_mg` is the dose of a presentation's `given` (or of a `continues` regimen) for a child's
+weight and age, for the summary to write.
 """
 
 from __future__ import annotations
@@ -30,6 +34,14 @@ def band_rate(years: int, sex: str, cfg: dict[str, Any]) -> float:
     if years < 5:
         return float(rates["under_1" if years < 1 else "1-4"])
     return float(rates[band_of(years)])
+
+
+def _band_average(band: str, sex: str, cfg: dict[str, Any]) -> float:
+    """The band's rate of all presentations, each year of age alike: for 0-4, a fifth at the
+    rate under 1 and four fifths at that of 1-4."""
+    first, last = _band_months(band)
+    ages = range(first // 12, last // 12)
+    return sum(band_rate(years, sex, cfg) for years in ages) / len(ages)
 
 
 def _band_months(band: str) -> tuple[int, int]:
@@ -65,12 +77,29 @@ def presentation_rate(
     key: str, years: int, sex: str, cfg: dict[str, Any], conditions: dict[str, Any]
 ) -> float:
     """Visits a year for the presentation `key` that end in going home, for a child of `years`
-    and `sex` it is open to (its age span and condition are the caller's to check): the band's
-    rate x weight / 100 x `home` / `open_share`. 0 where the band gives it no weight."""
+    and `sex` it is open to (its age span and condition are the caller's to check). Unrestricted:
+    the child's own rate x weight / 100 x `home`. Restricted by age or condition: the band's
+    average rate x weight / 100 x `home` / `open_share`. 0 where the band gives it no weight."""
     p = cfg["presentations"][key]
     band = band_of(years)
     weight = float(p["weights"].get(band, 0.0))
     if weight == 0:
         return 0.0
-    share = open_share(key, band, sex, cfg, conditions)
-    return band_rate(years, sex, cfg) * weight / 100 * float(p["home"]) / share
+    share = float(p["home"]) * weight / 100
+    if not {"months", "days", "condition"} & set(p):
+        return band_rate(years, sex, cfg) * share
+    return _band_average(band, sex, cfg) * share / open_share(key, band, sex, cfg, conditions)
+
+
+def given_mg(given: dict[str, Any], kg: float, years: int) -> float | None:
+    """The milligrams of one dose of `given` (a presentation's `given`, or a regimen of its
+    `continues`) for a child of `kg` and `years`: `mg_per_kg` x kg rounded to 0.1 mg, at most
+    `max_mg`; or, with `by_weight` ([[from kg, mg], ...], ascending), the dose of the heaviest
+    band the child has reached. None where none is given: under `from_years`, or lighter than
+    the first band. The summary then writes the department line of `department_young`."""
+    if years < given.get("from_years", 0):
+        return None
+    if "by_weight" in given:
+        doses = [float(mg) for least, mg in given["by_weight"] if kg >= least]
+        return doses[-1] if doses else None
+    return min(round(float(given["mg_per_kg"]) * kg, 1), float(given["max_mg"]))

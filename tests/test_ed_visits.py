@@ -6,26 +6,32 @@ docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md, "The
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.acute import BANDS, band_of
-from synthetichealthdata.cohort.ed_visits import band_rate, open_share, presentation_rate
+from synthetichealthdata.cohort.acute import BANDS, MONTH_DAYS
+from synthetichealthdata.cohort.ed_visits import (
+    band_rate,
+    given_mg,
+    open_share,
+    presentation_rate,
+)
 
 CFG = childdata.ed()
 CONDITIONS = childdata.conditions()
 PRESENTATIONS = CFG["presentations"]
-# One age in years from each band of [rate]: under 1, 1-4, 5-9, 10-14, 15-17.
-AGES = (0, 2, 7, 12, 16)
-
 REQUIRED = {
     "label", "kind", "weights", "home", "referred", "triage", "stay_hours", "febrile",
     "history", "findings", "investigations", "department", "diagnosis", "advice", "follow_up",
     "gp",
 }  # fmt: skip
-OPTIONAL = {"months", "days", "condition", "given", "continues"}
+OPTIONAL = {"months", "days", "condition", "given", "continues", "department_young"}
 GP = {"history", "findings", "reason"}
-GIVEN = {"drug", "mg_per_kg", "max_mg"}
+# A `given` dose is by weight (mg_per_kg, at most max_mg) or by band (by_weight); either may
+# have `from_years`, as may a `continues` regimen.
+GIVEN = ({"drug", "mg_per_kg", "max_mg"}, {"drug", "by_weight"})
 REGIMEN = {"share", "mg_per_kg", "max_mg", "times", "days"}
 VISIT = {
     "arrival", "after_gp_hours", "childrens_hospital", "childrens", "general",
@@ -53,19 +59,44 @@ def test_under_5_rates_rebuild_the_aihw_0_4_rate() -> None:
         assert 0.2 * rate["under_1"] + 0.8 * rate["1-4"] == pytest.approx(aihw, abs=0.01)
 
 
+def _open_in_year(p: dict[str, Any], years: int) -> float:
+    """The fraction of a year of age a presentation's age span covers, months spread evenly."""
+    if "days" in p:
+        low, high = (d / MONTH_DAYS for d in p["days"])
+    else:
+        low, high = p.get("months", [0, 216])
+    return max(0.0, min(high, 12 * years + 12) - max(low, 12 * years)) / 12
+
+
+def _prevalence(p: dict[str, Any], band: str, sex: str) -> float:
+    """The band's prevalence of the presentation's condition, 1 where it has none."""
+    if "condition" not in p:
+        return 1.0
+    rows = CONDITIONS["conditions"][p["condition"]]["prevalence"][sex]
+    first = int(band.split("-")[0])
+    return float(next(value for start, _, value in rows if start == first))
+
+
 def test_the_mix_is_kept_for_a_presentation_open_to_few() -> None:
-    """Over the children of a band, each presentation comes at its weight x home of the band's
-    rate, however few of them it is open to."""
-    for years in AGES:
-        band = band_of(years)
+    """Over the children of a band, each year of age alike, each presentation comes at its
+    weight x home of the band's average rate, however few of them it is open to: an infant's
+    fever, open to 2 months of 60, comes as often over 0-4 as its weight says, not more
+    because the rate under 1 is the band's highest."""
+    for band, low in BANDS:
+        ages = range(low, low + 5 if low < 15 else 18)
         for sex in ("male", "female"):
-            drawn = sum(
-                presentation_rate(key, years, sex, CFG, CONDITIONS)
-                * open_share(key, band, sex, CFG, CONDITIONS)
-                for key in PRESENTATIONS
-            )
-            mix = sum(p["weights"].get(band, 0.0) * p["home"] for p in PRESENTATIONS.values())
-            assert drawn == pytest.approx(band_rate(years, sex, CFG) * mix / 100, rel=1e-9)
+            average = sum(band_rate(y, sex, CFG) for y in ages) / len(ages)
+            for key, p in PRESENTATIONS.items():
+                drawn = (
+                    sum(
+                        presentation_rate(key, y, sex, CFG, CONDITIONS) * _open_in_year(p, y)
+                        for y in ages
+                    )
+                    / len(ages)
+                    * _prevalence(p, band, sex)
+                )
+                wanted = average * p["weights"].get(band, 0.0) * p["home"] / 100
+                assert drawn == pytest.approx(wanted, rel=0.01), (band, sex, key)
 
 
 def test_asthma_is_open_to_children_with_asthma() -> None:
@@ -86,7 +117,7 @@ def test_a_span_is_its_share_of_the_band() -> None:
 def test_every_presentation_is_complete() -> None:
     medicines = childdata.acute()["medicines"]
     bands = {band for band, _ in BANDS}
-    assert len(PRESENTATIONS) == 16
+    assert len(PRESENTATIONS) == 17
     for key, p in PRESENTATIONS.items():
         assert set(p) >= REQUIRED, (key, REQUIRED - set(p))
         assert p["kind"] in ("illness", "injury"), key
@@ -100,10 +131,19 @@ def test_every_presentation_is_complete() -> None:
         assert 0 < low <= high, key
         for drug, regimen in p.get("continues", {}).items():
             assert drug in medicines, (key, drug)
-            assert set(regimen) == REGIMEN, (key, drug)
+            assert set(regimen) - {"from_years"} == REGIMEN, (key, drug)
         if "given" in p:
-            assert set(p["given"]) == GIVEN, key
-    assert PRESENTATIONS["asthma"]["condition"] == "asthma"
+            assert set(p["given"]) - {"from_years"} in GIVEN, key
+            kgs = [least for least, _ in p["given"].get("by_weight", [])]
+            assert kgs == sorted(kgs), key
+    asthma = PRESENTATIONS["asthma"]
+    assert asthma["condition"] == "asthma"
+    # RCH, Acute asthma: "Avoid steroids" at first under 6.
+    assert asthma["given"]["from_years"] == 6
+    assert asthma["continues"]["prednisolone"]["from_years"] == 6
+    # Otitis media carries the antibiotic of the row it was split from; URTI none.
+    assert "continues" not in PRESENTATIONS["urti"]
+    assert "amoxicillin" in PRESENTATIONS["otitis_media"]["continues"]
     # The fever of an infant takes its weight from the viral illness of 0-4 (9 -> 8).
     assert PRESENTATIONS["viral"]["weights"]["0-4"] + PRESENTATIONS["infant_fever"]["weights"][
         "0-4"
@@ -114,9 +154,12 @@ def test_every_wording_list_draws_with_one_index() -> None:
     """One index is drawn per visit: every list of a presentation has the same length N or
     length 1, so that the site of a wound or the kind of a fracture is the same in every
     section. The only placeholder is {dose}, in every department line of a presentation with a
-    `given` dose and in none without."""
+    `given` dose and in none without. A presentation whose dose may not be given (`from_years`,
+    `by_weight`) has `department_young`, without it, for a child given none."""
     for key, p in PRESENTATIONS.items():
+        young = p.get("department_young", [])
         lists = [p[name] for name in WORDING] + [p["gp"][name] for name in sorted(GP)]
+        lists += [young] if young else []
         lengths = {len(w) for w in lists} - {1}
         assert len(lengths) <= 1, (key, [len(w) for w in lists])
         for line in (line for w in lists for line in w):
@@ -125,6 +168,29 @@ def test_every_wording_list_draws_with_one_index() -> None:
         for line in (line for w in lists if w is not p["department"] for line in w):
             assert "{dose}" not in line, (key, line)
         assert all(("{dose}" in line) == ("given" in p) for line in p["department"]), key
+        withheld = "given" in p and bool({"from_years", "by_weight"} & set(p["given"]))
+        assert ("department_young" in p) == withheld, key
+
+
+def test_a_dose_by_weight_is_rounded_and_capped() -> None:
+    croup = PRESENTATIONS["croup"]["given"]
+    assert given_mg(croup, 13.4, 2) == 2.0  # 0.15 x 13.4 = 2.01
+    assert given_mg(croup, 90.0, 5) == 12.0
+    assert given_mg({"mg_per_kg": 1, "max_mg": 50}, 23.46, 7) == 23.5
+
+
+def test_a_dose_by_band_is_the_heaviest_band_reached() -> None:
+    """Ondansetron by RCH's bands: none under 8 kg, 2 mg to 15 kg, 4 mg to 30, then 8 mg."""
+    ondansetron = PRESENTATIONS["gastroenteritis"]["given"]
+    doses = [given_mg(ondansetron, kg, 3) for kg in (7.9, 8.0, 14.9, 15.0, 29.9, 30.0, 70.0)]
+    assert doses == [None, 2.0, 2.0, 4.0, 4.0, 8.0, 8.0]
+
+
+def test_no_steroid_for_asthma_under_6() -> None:
+    asthma = PRESENTATIONS["asthma"]
+    assert given_mg(asthma["given"], 18.0, 5) is None
+    assert given_mg(asthma["given"], 21.0, 6) == 21.0
+    assert given_mg(asthma["continues"]["prednisolone"], 18.0, 5) is None
 
 
 def test_every_key_is_read() -> None:

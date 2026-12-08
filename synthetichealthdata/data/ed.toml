@@ -8,7 +8,7 @@
 # the presentation cites.
 #
 # How a presentation's wording is drawn. `history`, `findings`, `investigations`, `department`,
-# `diagnosis`, `advice`, `follow_up` and the GP note's `gp.history`, `gp.findings` and
+# `department_young`, `diagnosis`, `advice`, `follow_up` and the GP note's `gp.history`, `gp.findings` and
 # `gp.reason` are lists of alternatives. One index is drawn per visit and read from every list:
 # within a presentation each list has the same length N, or length 1, which serves every index.
 # So alternative i of `findings` goes with alternative i of `investigations`, `department`,
@@ -17,7 +17,11 @@
 #
 # Placeholders. The only one is "{dose}", in `department`: a presentation with `given` (one dose
 # in the department) has "{dose}" in every department line, written "N mg", where N is
-# `mg_per_kg` x the child's weight on the day, rounded to 0.1 mg, and at most `max_mg`. The
+# `mg_per_kg` x the child's weight on the day, rounded to 0.1 mg, and at most `max_mg`; or, with
+# `by_weight` ([[from kg, mg], ...]), the dose of the heaviest band the child has reached
+# (cohort/ed_visits.py, `given_mg`). Where no dose is given (a child under `given.from_years`,
+# or lighter than the first `by_weight` band) the department line is `department_young`'s,
+# which has no "{dose}". The
 # summary writes the child's weight, temperature and observations itself, so no wording states
 # them, and no finding says "febrile": whether the child has a fever is drawn from `febrile`.
 # `history` is the carer's account; it gives no number of days ill that a GP's earlier note could
@@ -27,12 +31,12 @@
 # department presentations", chart "Presentations per 1,000 population by sex, 2024-25",
 # public EDs (ED notes, section 1, dashboard): 0-4 boys 645.3, girls 534.6 (persons 591,
 # derived); 5-14 boys 276.6, girls 236.8; 15-24 boys 271.4, girls 357.3.
-# under_1 and 1-4: the persons rate 591 split by PREDICT's age shares (Buntsma et al. 2017,
-# Table 1, reprinting PREDICT 2004: under 1 is 0.31 of 0-4 presentations), under 1 = 0.92 and
-# 1-4 = 0.51 (ED notes, section 1, derived), times each sex's ratio to persons, 645.3 / 591 =
-# 1.09 and 534.6 / 591 = 0.91: boys 0.92 x 1.09 = 1.003 and 0.51 x 1.09 = 0.556, girls 0.92 x
-# 0.91 = 0.837 and 0.51 x 0.91 = 0.464 (derived). With under 1 a fifth of the 0-4 population
-# these rebuild AIHW's 0-4 rates.
+# under_1 and 1-4: each sex's 0-4 rate split by PREDICT's age shares (Buntsma et al. 2017,
+# Table 1, reprinting PREDICT 2004: under 1 is 0.31 of 0-4 presentations), with under 1 a fifth
+# of the 0-4 population (ED notes, section 1, derived): boys under 1 = 645.3 x 0.31 / 0.2 /
+# 1000 = 1.000 and 1-4 = 645.3 x 0.69 / 0.8 / 1000 = 0.557; girls under 1 = 534.6 x 0.31 / 0.2 /
+# 1000 = 0.829 and 1-4 = 534.6 x 0.69 / 0.8 / 1000 = 0.461. A fifth of the one and four fifths
+# of the other rebuild AIHW's 0-4 rate of each sex.
 # 5-9 and 10-14: a judgement between AIHW's flat 5-14 rate by sex and PREDICT's tilt towards the
 # younger (ED notes, section 1, "Suggested, judgement": persons 0.28 and 0.24, older children
 # going to mixed departments more).
@@ -40,8 +44,8 @@
 # excess may come partly from 18-24, so it may be smaller at 15-17).
 # Each presentation below takes its share of this rate (cohort/ed_visits.py).
 [rate]
-male = { "under_1" = 1.003, "1-4" = 0.556, "5-9" = 0.30, "10-14" = 0.26, "15-17" = 0.27 }
-female = { "under_1" = 0.837, "1-4" = 0.464, "5-9" = 0.25, "10-14" = 0.22, "15-17" = 0.36 }
+male = { "under_1" = 1.000, "1-4" = 0.557, "5-9" = 0.30, "10-14" = 0.26, "15-17" = 0.27 }
+female = { "under_1" = 0.829, "1-4" = 0.461, "5-9" = 0.25, "10-14" = 0.22, "15-17" = 0.36 }
 
 [visit]
 # Arrival hour, as [from hour, to hour, share], the hour drawn evenly within the row chosen. A
@@ -100,8 +104,8 @@ managed_days = 7
 # stated, as acute.toml's for the same illness.
 # `given`: one dose in the department (see the header). `continues`: a medicine to continue at
 # home, as acute.toml's treatments: the share of visits given it, the dose by weight (mg_per_kg,
-# at most max_mg), how many times a day and for how many days. Its drug is a key of acute.toml's
-# [medicines].
+# at most max_mg), how many times a day and for how many days, and `from_years` where a younger
+# child is not given it. Its drug is a key of acute.toml's [medicines].
 # `gp`: the GP's note of a referral (route 2): the history, the findings that make the GP send
 # the child, and the reason, read after "Referred to the emergency department ".
 
@@ -214,9 +218,10 @@ gp = { history = [
 # at 10-14 (section 3.2). An X-ray, then a backslab or a sling, and the fracture clinic sees
 # the child (the design, "Presentations"; its letters are a later step). The clinic's review
 # in about a week: RCH, quoted in child_letters.toml ("All complete fractures should be
-# reviewed in fracture clinic within 7 days"); the clavicle's the same, a judgement. The cast
-# advice is RCH's, as in child_letters.toml. From 12 months: a judgement (a fracture in an
-# infant who does not walk is a child-protection matter, not drawn).
+# reviewed in fracture clinic within 7 days"); the clavicle's going to the fracture clinic is a
+# judgement (no source read). The cast advice is RCH's, as in child_letters.toml. From 12
+# months: a judgement (a fracture in an infant who does not walk is a child-protection matter,
+# not drawn).
 [presentations.fracture]
 label = "Fracture"
 kind = "injury"
@@ -326,8 +331,8 @@ gp = { history = [
 # Gastroenteritis. RCH "Gastroenteritis", August 2025 (ED notes, section 6.7): oral rehydration
 # solution at "10 mL/kg per hour"; ondansetron for vomiting that limits hydration, from 6 months
 # ("8-15 kg: 2 mg; 15-30 kg: 4 mg; over 30 kg: 8 mg"); discharge when "Vomiting reduced and
-# tolerating adequate oral fluids"; consult if under 6 months. Ondansetron is given here as
-# 0.15 mg/kg, at most 8 mg: a judgement near RCH's bands (2 mg at 8-15 kg is 0.13-0.25 mg/kg).
+# tolerating adequate oral fluids"; consult if under 6 months. Ondansetron by RCH's weight
+# bands; a child under 8 kg is given none, and the department line is `department_young`'s.
 # From 6 months: a judgement (RCH's consult and ondansetron age). The fluid trial's length and
 # no GP review: ED notes, section 6.7, "Suggested, judgement".
 [presentations.gastroenteritis]
@@ -352,7 +357,10 @@ investigations = ["None."]
 department = [
   "Ondansetron {dose} orally. Oral rehydration solution at 10 mL/kg per hour in small frequent amounts: vomiting settled and fluids tolerated.",
 ]
-given = { drug = "ondansetron", mg_per_kg = 0.15, max_mg = 8 }
+department_young = [
+  "Oral rehydration solution at 10 mL/kg per hour in small frequent amounts: vomiting settled and fluids tolerated.",
+]
+given = { drug = "ondansetron", by_weight = [[8, 2], [15, 4], [30, 8]] }
 diagnosis = ["Gastroenteritis with mild dehydration"]
 advice = [
   "Small frequent drinks of oral rehydration solution. Return if vomiting everything, passing much less urine, green vomit, blood in the stool, or drowsy.",
@@ -439,15 +447,15 @@ advice = [
 follow_up = ["Please review within 24 to 48 hours. The cultures are pending: the department will tell you and the family if they grow anything."]
 gp = { history = ["Fever at home today; feeding a little less."], findings = ["Alert, well perfused, fontanelle soft. No focus found."], reason = ["for assessment of fever in an infant under 3 months."] }
 
-# Upper respiratory tract infection, pharyngitis or otitis media. Weights: PREDICT's URTI 7-9%
-# under 5 (ED notes, section 3.3). Category: Crilly's ear, nose and throat. An antibiotic for
-# some (the design, "Presentations"): amoxicillin for 0.35, a judgement between acute.toml's
-# 0.75 for otitis media and 0.2 for an upper respiratory infection; its dose is acute.toml's for
-# otitis media (30 mg/kg, at most 1 g, twice daily for 5 days; RCH, TG).
+# Upper respiratory tract infection or pharyngitis. The design's row "URTI, pharyngitis, otitis
+# media" (8, 6, 4, 4: PREDICT's URTI 7-9% under 5, ED notes, section 3.3) is split with otitis
+# media (below) by PREDICT's all-ages counts (ED notes, section 3.2: URTI 13,956, otitis media
+# 4,996): URTI 13,956 / 18,952 = 0.736 of the row (derived). Category: Crilly's ear, nose and
+# throat. No antibiotic.
 [presentations.urti]
 label = "Upper respiratory tract infection"
 kind = "illness"
-weights = { "0-4" = 8, "5-9" = 6, "10-14" = 4, "15-17" = 4 }
+weights = { "0-4" = 5.888, "5-9" = 4.416, "10-14" = 2.944, "15-17" = 2.944 }
 home = 0.923
 referred = 0.12
 triage = [[4, 0.7], [5, 0.3]]
@@ -456,24 +464,54 @@ febrile = 0.5
 history = [
   "Runny nose, cough and fever for a few days. Drinking well.",
   "Sore throat and fever since yesterday; not eating well.",
-  "Ear pain and fever overnight after a cold; unsettled.",
 ]
 findings = [
   "Clear nasal discharge, mildly red throat. Ears normal. Chest clear, no increased work of breathing.",
   "Red, swollen tonsils with exudate; tender neck nodes. Ears normal. Chest clear.",
-  "Left tympanic membrane red and bulging. Throat mildly red. Chest clear.",
 ]
 investigations = ["None."]
 department = ["Pain relief given. Drinking well before discharge."]
-diagnosis = ["Upper respiratory tract infection", "Tonsillopharyngitis", "Acute otitis media"]
+diagnosis = ["Upper respiratory tract infection", "Tonsillopharyngitis"]
 advice = [
   "Fluids and rest; paracetamol or ibuprofen for pain or fever. Return if breathing hard, not drinking, drowsy, or not better in 3 days.",
 ]
 follow_up = ["None needed unless not improving."]
 gp = { history = ["Fever and a cold; not drinking well today."], findings = ["Miserable, lips dry. Chest clear."], reason = ["for assessment of fluid intake: not drinking."] }
 
-[presentations.urti.continues.amoxicillin]
-share = 0.35
+# Acute otitis media: the design's row "URTI, pharyngitis, otitis media" split by PREDICT's
+# all-ages counts (ED notes, section 3.2: otitis media 4,996, URTI 13,956): 4,996 / 18,952 =
+# 0.264 of the row (derived). Category: Crilly's ear, nose and throat. Amoxicillin for 0.75 and
+# its dose (30 mg/kg, at most 1 g, twice daily for 5 days; RCH, TG) are acute.toml's for otitis
+# media, the share a judgement there (Henderson et al. 2016's 79.7 of 100, fewer since RACGP's
+# 2022 advice on watchful waiting).
+[presentations.otitis_media]
+label = "Acute otitis media"
+kind = "illness"
+weights = { "0-4" = 2.112, "5-9" = 1.584, "10-14" = 1.056, "15-17" = 1.056 }
+home = 0.923
+referred = 0.12
+triage = [[4, 0.7], [5, 0.3]]
+stay_hours = [2, 4]
+febrile = 0.6
+history = [
+  "Ear pain and fever overnight after a cold; unsettled.",
+  "Woke in the night with ear pain after a few days of a cold.",
+]
+findings = [
+  "Left tympanic membrane red and bulging. Right normal. Throat mildly red. Chest clear.",
+  "Right tympanic membrane red and bulging. Left normal. Chest clear.",
+]
+investigations = ["None."]
+department = ["Pain relief given. Settled before discharge."]
+diagnosis = ["Acute otitis media, left ear", "Acute otitis media, right ear"]
+advice = [
+  "Paracetamol or ibuprofen for pain. See the GP if not better in 48 hours, discharge from the ear, or more unwell.",
+]
+follow_up = ["None needed unless not improving."]
+gp = { history = ["Ear pain and fever; not settling with pain relief."], findings = ["Red bulging eardrum. Miserable, lips dry."], reason = ["for assessment of fluid intake: not drinking."] }
+
+[presentations.otitis_media.continues.amoxicillin]
+share = 0.75
 mg_per_kg = 30
 max_mg = 1000
 times = 2
@@ -551,9 +589,10 @@ gp = { history = ["Barking cough since last night; noisy breathing at rest this 
 # prednisolone 1 mg/kg daily for next 2 days". A stay of 3 to 5 hours: "All other children
 # should be able to tolerate three hours without requiring salbutamol MDI", a judgement of the
 # hours. Prednisolone continued for 0.8 ("consider"): a judgement. GP review within a week: ED
-# notes, section 6.6, "Suggested, judgement". RCH's flowchart for 1-5 years says "Avoid
-# steroids" at first in a moderate attack; every child here is given prednisolone: a
-# judgement (the controller's ruling), for the maintainer to confirm on the examples.
+# notes, section 6.6, "Suggested, judgement". RCH's flowchart for 1-5 years: "Avoid steroids"
+# at first in a moderate attack, and "Give oral steroids" from 6 years: so prednisolone is given
+# and continued from 6 (`from_years`), and a younger child's department line is
+# `department_young`'s.
 [presentations.asthma]
 label = "Acute asthma"
 kind = "illness"
@@ -576,7 +615,10 @@ investigations = ["None."]
 department = [
   "Salbutamol via spacer every 20 minutes for 3 doses, then spaced. Prednisolone {dose} orally. Comfortable 3 hours after the last salbutamol. Asthma action plan reviewed with the family.",
 ]
-given = { drug = "prednisolone", mg_per_kg = 1, max_mg = 50 }
+department_young = [
+  "Salbutamol via spacer every 20 minutes for 3 doses, then spaced. Comfortable 3 hours after the last salbutamol. Asthma action plan reviewed with the family.",
+]
+given = { drug = "prednisolone", mg_per_kg = 1, max_mg = 50, from_years = 6 }
 diagnosis = ["Moderate acute asthma"]
 advice = [
   "Salbutamol via spacer as the asthma action plan says. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
@@ -586,6 +628,7 @@ gp = { history = ["Wheeze with a cold; reliever every hour with little relief."]
 
 [presentations.asthma.continues.prednisolone]
 share = 0.8
+from_years = 6
 mg_per_kg = 1
 max_mg = 50
 times = 1
