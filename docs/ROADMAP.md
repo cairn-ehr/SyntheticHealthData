@@ -80,6 +80,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       principle of 2026-12-07): dose ladders from the product information, titration to a settled dose, reviews,
       the hand-over of the scripts, the GP's filing notes and diagnosis note, undosed starts at the lowest
       starting dose (`adhd_course.py`, `adhd_letters.py`). Format 10 still; adults byte-identical.
+- [x] Children, pull request 4c (#20): the emergency department's summary of every child it sends home,
+      straight there, sent by the GP or on the GP's advice, 17 presentations at AIHW's rates; a course it starts
+      joins the medicine list with a GP's filing note (`ed_visits.py`, `ed_summaries.py`, `data/ed.toml`).
+      Format 10 still; adults byte-identical.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -117,6 +121,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day, read as a ceiling ("for the
       purpose of our synthetic health data generation, probably yes"); dexamfetamine stays capped at 20 mg
       ("not at this stage").
+- [ ] **(decision)** The emergency department's summaries (4c), on the examples in
+      `out/review/ed_summaries_examples.md`: the rates at 5-17, `home` by kind, the mix, `referred` (0.12 an
+      illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage,
+      the follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
+      prednisolone `continues` 0.8 and none under 6, ondansetron by RCH's weight bands, the clavicle to the
+      fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course; and the
+      points the builder noticed (the examples' section 3).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
@@ -169,15 +180,19 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Children (#20)
 
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3,
-4a and 4b are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
-`2026-12-07-fracture-clinic-letters-design.md`, `2026-12-07-adhd-paediatrician-letters-design.md`).
+4a, 4b and 4c are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
+`2026-12-07-fracture-clinic-letters-design.md`, `2026-12-07-adhd-paediatrician-letters-design.md`,
+`2026-12-08-emergency-department-summaries-design.md`).
 
-- [ ] Pull request 4, the other letters, one pull request each, in any order (the maintainer, 2026-12-07):
-      emergency department discharge summaries and the GP's referrals that bring them (a febrile infant under
-      3 months, a child with bronchiolitis or croup, an infant whose pneumonia is not settling); the diabetes
-      clinic's letters with their HbA1c. The fracture clinic's (4a) is done: its letters are never read by a
-      GP's note, every child attends, no fracture loses position. The paediatrician's ADHD letters (4b) are
-      done.
+- [ ] Pull request 4d (next, the maintainer, 2026-12-08): admission from the emergency department and the
+      ward's discharge summary, with the infant whose pneumonia is not settling (the GP already refers it) and
+      the febrile infant of 28 days or under.
+- [ ] Pull request 4, the diabetes clinic's letters with their HbA1c.
+- [ ] After 4c, the emergency department: the GP visit a summary asks for, a GP's note that reads the summary,
+      the department's results in the feed, the fracture clinic's letters after a fracture seen there,
+      poisoning, foreign bodies, burns, dislocations and mental health, and a dropped visit moved rather than
+      lost. After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
+      that loses position.
 - [ ] After 4b, the paediatrician's letters: a switch from one ADHD medicine to another or a second one added
       (guanfacine, clonidine), a dose lowered or a side effect that forces a change, blood pressure and pulse
       as numbers (needs a model by age), and the GP's referral letter.

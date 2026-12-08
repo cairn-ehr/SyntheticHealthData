@@ -167,8 +167,11 @@ GP's courses (it joins the medicine list, with a filing note: "Decided" below).
 
 ### Routes
 
-The route is drawn first, then the day, so that each route's share is the one drawn (the
-builder's call, settled after the builder check: no visit changes route, and none is moved).
+Each visit's day and route are both drawn before any drop, so that each route's share is the one
+drawn (the builder's call, settled after the builder check: no visit changes route, and none is
+moved). The drops then thin the routes a little differently: a referral on a non-working day is
+dropped too, so the share sent by the GP comes out below `referred` (0.083 of the visits straight
+there or sent, against 0.099 expected, in the examples of 20,000 patients).
 
 - **Sent by the GP (route 2).** A share of each presentation's visits is a referral (`referred`,
   judgements to confirm on the examples: about 0.12 for an illness, around Crilly's 0.10 of
