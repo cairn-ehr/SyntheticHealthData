@@ -34,8 +34,10 @@ from synthetichealthdata.cohort.ed_visits import (
     _birthday,
     _five_minutes,
     _open_on,
+    advised_notes,
     band_rate,
     busy_days,
+    later_notes,
     managed_by_illness,
     open_share,
 )
@@ -275,15 +277,6 @@ def draw_stays(
     return tuple(sorted(out, key=lambda x: x.arrived))
 
 
-def _later_notes(record: PatientRecord) -> dict[str, list[datetime]]:
-    """When each acute illness's later notes (-R, -C, -T, any suffix) were written, by `n`."""
-    out: dict[str, list[datetime]] = {}
-    for d in record.documents:
-        if (m := _ACU.search(d.id)) and m[2]:
-            out.setdefault(m[1], []).append(d.written)
-    return out
-
-
 def _managers(record: PatientRecord, managed_days: int) -> dict[date, set[str]]:
     """The acute illnesses (their `n` of `-ACU-n`) the GP manages on each day."""
     out: dict[date, set[str]] = {}
@@ -307,11 +300,9 @@ def advised_stays(
     """Route 3: the child is admitted after going to the department on the GP's advice, as
     ed_visits.advised_visits draws the visits that go home ("The rate", "Routes and days").
 
-    Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
-    emergency department, with `safety_net` true, no review note `-ACU-nR`, and no 4c summary
-    whose `emergency` facts say it `follows` the note (4c already sent that child home). The
-    ward's presentation is the GP's, but acute.toml's `asthma_flare` is `asthma`; it must be one
-    of ward.toml's (a KeyError if not). For each, oldest first, always in this order: go (at
+    Eligible are the notes ed_visits.advised_notes gives, 4c's own, but for one a 4c summary's
+    `emergency` facts say it `follows` (4c already sent that child home). The presentation must
+    be one of ward.toml's (a KeyError if not). For each, oldest first, always in this order: go (at
     ed.toml's `after_advice` x (1 - home) / home, so that those who go split as the
     presentation does), days after the note (1 to 3), triage (ed.toml's), course
     (`draw_course`), hours (`stay_hours`), arrival hour and minute (ed.toml's `arrival`) and
@@ -324,25 +315,17 @@ def advised_stays(
     this adds to). One discharged on or after `as_of` is dropped last, still taking its days.
     Not counted against the rate; no age bound or condition: the GP has seen the illness."""
     v, w = ed["visit"], ward["ward"]
-    notes = {d.id: d for d in record.documents}
     followed = {d.facts["emergency"]["follows"] for d in record.documents if "emergency" in d.facts}
     managers = _managers(record, v["managed_days"])
     closed = {e.when.date() for e in record.encounters} | department_days(record)
-    later = {n: max(when).date() for n, when in _later_notes(record).items()}
+    later = {n: max(when).date() for n, when in later_notes(record).items()}
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
     end = datetime.combine(as_of, time(), zone)
     out: list[WardStay] = []
-    for note in sorted(record.documents, key=lambda d: d.written):
-        m = _ACU.search(note.id)
-        if m is None or m[2] or note.kind != "progress_note":
+    for note, n, key in advised_notes(record, acute):
+        if note.id in followed:
             continue
-        key = note.facts["presentation"]
-        if "emergency department" not in acute["presentations"][key]["advice"]:
-            continue
-        if not note.facts["safety_net"] or f"{note.id}R" in notes or note.id in followed:
-            continue
-        key = {"asthma_flare": "asthma"}.get(key, key)
         p, own = ed["presentations"][key], ward["presentations"][key]
         go = rng.random() < v["after_advice"] * (1 - p["home"]) / p["home"]
         day = note.written.date() + timedelta(days=rng.randint(1, 3))
@@ -358,9 +341,9 @@ def advised_stays(
         if (
             not go
             or (due and day >= date.fromisoformat(due))
-            or day <= later.get(m[1], date.min)
+            or day <= later.get(n, date.min)
             or days & (closed | taken)
-            or any(managers.get(d, set()) - {m[1]} for d in days)
+            or any(managers.get(d, set()) - {n} for d in days)
         ):
             continue
         taken |= days
@@ -411,7 +394,7 @@ def review_stays(
     own = ward["presentations"]["pneumonia_not_settling"]
     managers = _managers(record, v["managed_days"])
     department = department_days(record)
-    later = _later_notes(record)
+    later = later_notes(record)
     end = datetime.combine(as_of, time(), zone)
     out: list[WardStay] = []
     for review in sorted(record.documents, key=lambda d: d.written):
