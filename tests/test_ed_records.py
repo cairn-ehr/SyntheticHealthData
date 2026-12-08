@@ -4,17 +4,28 @@ summary marked as the department's. test_ed_summaries.py's cohort, drawn once mo
 
 from __future__ import annotations
 
+from dataclasses import replace
+
+import pytest
+
 from synthetichealthdata.cohort.acute import _years as _age
 from synthetichealthdata.cohort.ed_summaries import department_line, wording
 from synthetichealthdata.cohort.ed_visits import EdVisit
-from synthetichealthdata.cohort.model import Document
+from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.narrate import narrate
 from synthetichealthdata.cohort.rendering import _day
+from synthetichealthdata.cohort.reports import further_reports
+from synthetichealthdata.cohort.spec import parameters, stream
+from synthetichealthdata.cohort.visits import visits
 from tests.test_ed_summaries import (
     ED,
+    HISTORY_START,
+    SPEC,
+    ZONE,
     Drawn,
     _ed,
     _summaries,
+    _with_emergency_summary,
 )
 from tests.test_ed_summaries import drawn as _drawn
 from tests.test_ed_summaries import without as _without
@@ -128,6 +139,31 @@ def test_a_medicine_continued_is_not_listed_again_as_usual(drawn: list[Drawn]) -
             usual = next(t for t in s.text.splitlines() if t.startswith("Usual medicines:"))
             assert s.facts["emergency"]["continues"] not in usual, s.id
     assert continued > 0
+
+
+def _without_admission() -> PatientRecord:
+    """An adult record whose admission summary has lost its "admission" facts: not the
+    department's (no "emergency"), so malformed."""
+    plain, _, _ = _with_emergency_summary()
+    summary = next(d for d in plain.documents if d.kind == "discharge_summary")
+    broken = replace(summary, facts={k: v for k, v in summary.facts.items() if k != "admission"})
+    return replace(plain, documents=tuple(broken if d is summary else d for d in plain.documents))
+
+
+def test_an_admission_summary_without_its_admission_is_an_error() -> None:
+    """The readers pass by a summary marked as the department's, and fail loudly on any other
+    without an admission rather than silently dropping its observations and repeat X-ray."""
+    record = _without_admission()
+    with pytest.raises(KeyError, match="admission"):
+        further_reports(
+            record, stream(SPEC.seed, "reports", record.person.id), ZONE, HISTORY_START,
+            SPEC.as_of, 3, parameters()["reports"],
+        )  # fmt: skip
+    with pytest.raises(KeyError, match="admission"):
+        visits(
+            stream(SPEC.seed, "visits", record.person.id), record, (), 50, ZONE, HISTORY_START,
+            SPEC.as_of, parameters()["encounters"], parameters()["blood_pressure"],
+        )  # fmt: skip
 
 
 def test_the_narrator_is_told_the_summary_is_a_registrar_s(drawn: list[Drawn]) -> None:
