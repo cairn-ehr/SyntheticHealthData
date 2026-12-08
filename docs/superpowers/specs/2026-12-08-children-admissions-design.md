@@ -1,6 +1,6 @@
 # Children, pull request 4d: admission from the emergency department, and the ward's discharge summary
 
-Status: draft for the maintainer's approval.
+Status: approved by the maintainer 2026-12-08 ("approved"). The admission rate (A or B under "The rate") is still to choose; the code is the same either way (A is an edit of ed.toml's `home`).
 
 ## Intent
 
