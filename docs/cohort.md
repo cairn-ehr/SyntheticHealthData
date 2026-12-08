@@ -1767,17 +1767,69 @@ At diagnosis 0.75 of children with ADHD start a medicine: methylphenidate, lisde
 dexamfetamine or atomoxetine in the shares of 2021's dispensing, by age at starting (7 to 12 from 6,
 13 to 18); before 6 dexamfetamine alone, the only one the PBS subsidises (the others from a
 diagnosis at 6) and the TGA registers (methylphenidate from 6) at that age. A paediatrician starts
-it. The GP continues the scripts for 0.5 of children (0.8 in Queensland) and reviews the ADHD every
-6 months while doing so. Medicines stop at Bruno et al.'s persistence (64%, 69% and 19% still taking
-them 5 years after starting at 0 to 5, 6 to 12 and 13 to 17), and after 5 years at the same rate
-(41% and 48% still taking them at 10 years, none stopping later: a judgement), on the day drawn,
-with no visit and `reason_stopped` `no longer taken`. GP reviews end then too. In 6,000 children
+it (below). The GP continues the scripts for 0.5 of children (0.8 in Queensland), from the
+paediatrician's hand-over, and reviews the ADHD every 6 months while doing so. Medicines stop at
+Bruno et al.'s persistence (64%, 69% and 19% still taking them 5 years after starting at 0 to 5, 6
+to 12 and 13 to 17), and after 5 years at the same rate (41% and 48% still taking them at 10
+years, none stopping later: a judgement), on the next working day on or after the day drawn, the
+day the GP files the paediatrician's letter stopping it (`reason_stopped` `stopped on the
+paediatrician's advice`). GP reviews end then too. In 6,000 children
 (seed 3), per 1000 on a medicine at 0 to 6, 7 to 12 and 13 to 17: boys 7.1, 73.6 and 56.2, girls
 3.3, 23.0 and 23.3 (4 to 22 girls in each band). Of teenagers with anxiety or depression, 0.4 start
 fluoxetine, sertraline or escitalopram at diagnosis (0.5, 0.3, 0.2; Wood et al.), one for both
 conditions, with the adults' concept `ssri_snri`. The GP prepares a mental health treatment plan and
-refers to a psychologist, and reviews each condition 2.5 times a year. The medicines' forms,
-strengths and directions are judgements.
+refers to a psychologist, and reviews each condition 2.5 times a year. The SSRIs' forms, strengths
+and directions are judgements; the ADHD medicines' doses follow the paediatrician (below).
+
+**The paediatrician writes back about ADHD (pull request 4b)** (`cohort/adhd_course.py`,
+`cohort/adhd_letters.py`, `[paediatrician]` of `data/child_letters.toml`, the `steps` of the ADHD
+medicines in `data/child_conditions.toml`; the design is
+`docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md`). It follows the
+maintainer's principle of 2026-12-07: a specialist's letter changes the treatment, and the GP's note
+records it ("Change the current medication according to the specialist report and include a GP note
+stating that the medication was changed according to the specialist report"); a medicine named
+without a dose is started at the lowest recommended starting dose ("which is what I usually do").
+One paediatrician (Synthetic Paediatrics of the child's state) sees a child with ADHD from the
+assessment that diagnoses it. A medicine starts at the first step of its ladder, the product
+information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 70 mg, its "patients
+may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap below the
+PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at
+most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than
+`max_mg_per_kg` at the visit's weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+mg/kg a day: NSW Health's criteria for continuation prescribers, November 2026, "In general, doses
+of more than ... are not required for children and young people", read as a ceiling), the top step,
+the adult dose, above it (the maintainer, 2026-12-08: "A per weight calculated paediatric dose
+usually has the full adult dose as the ceiling"); a first step over it is kept, and no dose is
+lowered. Titration visits every 14 to 28 days (`titration_days`) raise a stimulant one step until
+the child's settled step or its ceiling (drawn from `[paediatrician.settled]`: PBS dispensing by
+strength in 2025-26, all ages, for methylphenidate and lisdexamfetamine; a judgement for
+dexamfetamine), and take atomoxetine to its target dose by weight at the first; the next visit
+confirms the dose and, where the GP writes the scripts, hands them over. Reviews follow every 6
+months while the paediatrician writes the scripts and every 12 once the GP does; a review raises a
+stimulant one step at `growth_step` (0.3 a year) up to its ceiling, and re-doses atomoxetine by
+weight. An untreated child is reviewed yearly. The stop visit ends the medicine; no visit is drawn
+from 18. Each visit before `--as-of` brings a letter to the child's GP (`specialist_letter`,
+specialty Paediatrics, id `-PAED-n`): how the child is doing (a few variants by kind of visit),
+weight and height from the growth curve, "Blood pressure and pulse normal for age" while a medicine
+is in play (no model of either by age), and the plan (Start, Increase to, Continue or Stop; who
+writes the scripts; the next review). The GP files a letter `filed_days` (3 to 10) after the visit,
+moved to a working day, and the medicine list changes that day: the old entry stops
+(`changed on the paediatrician's advice`, or `stopped on the paediatrician's advice`), the new one
+starts, and a note (`-CON-n`, "Correspondence: paediatrician", no encounter) says so. The
+assessment's start is filed by the GP's diagnosis note, whose plan names the letter; for 0.05 of
+starts (`undosed`) the letter names no dose and the note says the lowest recommended starting dose
+was started. The assessment and stop visits are placed before the record's own diagnosis and stop
+days, so the calibration by age holds; a stop is filed on the next working day on or after the drawn
+stop day (a day or two later for about one stop in six, which a calibration in years does not see).
+A change before the history is silent; a letter is in the record where it was filed in the history
+(a letter not yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start
+after the hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before
+and those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239
+given a medicine) the settled doses meet their shares within sampling where the ceiling allows (0.65
+of children on lisdexamfetamine settle on 20 mg, against 0.13 of all-ages dispensing), a child on a
+stimulant has 2.8 (methylphenidate) to 4.3 (dexamfetamine) titration visits (atomoxetine 2.0, in 3
+courses), 0.059 of starts are undosed, and filing comes 3 to 12 days after the visit. Every
+judgement above waits on the maintainer, on the examples in `out/review/adhd_letters_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2025,11 +2077,12 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     and severity never changes. As built for the children at risk: no unfunded pneumococcal
     dose, no influenza season before 2019, the routine doses' brands at every age, and a
     child diagnosed during a season waits for the next. As built for ADHD and mood: no
-    guanfacine or second ADHD medicine, no dose titration, no paediatrician's or
-    psychologist's letter, no weight or blood pressure at an ADHD review, a medicine stopped
-    without a visit, no boy diagnosed with ADHD after 12, dexamfetamine 5 mg twice a day at
-    any age (its product information starts a child of 3 to 5 at 2.5 mg a day: the
-    maintainer's to decide), no anxiety or depression before 15, and no remission. As built
+    guanfacine or second ADHD medicine, no switch from one ADHD medicine to another, no dose
+    lowered and no side effect that forces a change, blood pressure and pulse in words only
+    (no model by age), no weight at the GP's own ADHD review, no psychologist's letter, no
+    referral letter to the paediatrician, no boy diagnosed with ADHD after 12, no anxiety or
+    depression before 15, and no remission; the paediatrician's judgements (4b) are owed
+    (ROADMAP, "Decisions owed"). As built
     for the others: no medicine for allergic rhinitis (not researched); no sesame or other
     food allergy; no penicillin allergy label; eczema's steroid is not changed with age, nor
     its strength with severity; there is no allergist's challenge, an ED visit for
@@ -2039,10 +2092,12 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
     follow is the maintainer's;
-  - of a child's letters (pull request 4), only the fracture clinic's (4a): no paediatrician's
-    letter, emergency department discharge summary or diabetes clinic letter, nor the
-    referrals that would bring them; no GP's note reads a fracture clinic letter, every
-    referred child attends, and no fracture loses its position;
+  - of a child's letters (pull request 4), the fracture clinic's (4a) and the paediatrician's
+    about ADHD (4b): no emergency department discharge summary or diabetes clinic letter, nor
+    the referrals that would bring them; no GP's note reads a fracture clinic letter, every
+    referred child attends, and no fracture loses its position; the maintainer's principle of
+    2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD
+    letters only, not yet to an adult's letters beyond `advice.py`;
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
     child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,

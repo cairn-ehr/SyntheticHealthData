@@ -192,6 +192,14 @@ def asthma_medicines(
     return [k for k in keys if years >= cfg["medicines"][k].get("from_years", 0)]
 
 
+def asthma_keys(cfg: dict[str, Any]) -> set[str]:
+    """Every medicine (key of [medicines]) any asthma regimen gives."""
+    return {
+        k for band in cfg["asthma"]["regimens"].values() for r in band.values()
+        for k in r["medicines"]
+    }  # fmt: skip
+
+
 def eczema_steroid(rng: random.Random, years: int, cfg: dict[str, Any]) -> str:
     """The topical steroid (a key of [medicines]) written at diagnosis."""
     table = cfg["eczema"]["under_2" if years < 2 else "from_2"]

@@ -13,9 +13,11 @@ lasts. A child given an adrenaline device is given the larger one from 5 years; 
 smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. ADHD,
 anxiety, depression and type 1 diabetes bring the medicine of their `Treatment` at diagnosis
 (one antidepressant serves anxiety and depression; insulin glargine comes with insulin
-aspart), stopped on its day without a visit; ADHD is reviewed only while the GP writes
-its scripts, and not after the medicine stops. Every medicine, weight and height a note states
-is in the record and in its `facts`.
+aspart). ADHD's medicine follows the paediatrician's letters (adhd_course.py, adhd_letters.py):
+each change is made on the day the GP files its letter, with a note in the history, and the
+letters of the history join the record. The GP reviews ADHD only once writing its scripts, and
+not after the medicine stops. Every medicine, weight and height a note states is in the record
+and in its `facts`.
 """
 
 from __future__ import annotations
@@ -23,23 +25,33 @@ from __future__ import annotations
 import heapq
 import random
 from dataclasses import dataclass, field, replace
-from datetime import date, datetime, time, timedelta
+from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years, band_of
+from synthetichealthdata.cohort.adhd_course import AdhdCourse, PaedVisit, adhd_course
+from synthetichealthdata.cohort.adhd_letters import (
+    CHANGED_ON_ADVICE,
+    STOPPED_ON_ADVICE,
+    filing_note,
+    paediatrician_letter,
+    start_line,
+)
 from synthetichealthdata.cohort.child_conditions import (
     YEAR_DAYS,
     Course,
     Treatment,
     adrenaline_device,
     asthma_band,
+    asthma_keys,
     asthma_medicines,
     draw_treatment,
     eczema_steroid,
 )
+from synthetichealthdata.cohort.condition_notes import _for, _group, _medicine, _write
 from synthetichealthdata.cohort.growth import Growth, measure
-from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
     AllergyEntry,
     Clinician,
@@ -50,8 +62,6 @@ from synthetichealthdata.cohort.model import (
     Observation,
     PatientRecord,
 )
-from synthetichealthdata.cohort.nurse_visits import age_in_words
-from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.visits import _poisson
 from synthetichealthdata.cohort.workdays import working_day
 
@@ -63,8 +73,6 @@ STOPPED_ON_RESOLUTION = {
     "food_allergy": "food allergy resolved",
 }
 LARGER_DEVICE = "changed to the larger device for weight"
-NO_LONGER_TAKEN = "no longer taken"
-"""The reason_stopped of an ADHD medicine stopped at the persistence rates of [treatment]."""
 
 
 @dataclass
@@ -81,11 +89,6 @@ class Visit:
     birthday), or empty for a routine one."""
     review_due: date | None = None
     lines: list[str] = field(default_factory=list)
-
-
-def _group(course: Course) -> str:
-    """The key of [notes] and of [visits.reviews]: food allergies share one."""
-    return "food_allergy" if course.condition.endswith("_allergy") else course.condition
 
 
 def _birthday(birth: date, years: int) -> date:
@@ -106,21 +109,6 @@ class _Days:
         return day
 
 
-def _medicine(key: str, started: date, coded: bool, cfg: dict[str, Any]) -> MedicationEntry:
-    m = cfg["medicines"][key]
-    return MedicationEntry(
-        drug=m["drug"],
-        drug_class=m["drug_class"],
-        concepts=tuple(parameters()["drug_concepts"].get(m["drug"], [m["drug_class"]])),
-        started=started,
-        drugref=moiety_of(m["drug"]) if coded else None,
-        pbs_code=m["pbs"],
-        form=m["form"],
-        strength=m.get("strength"),  # none for insulin, whose dose is the child's own
-        directions=m["directions"],
-    )
-
-
 def condition_visits(
     rng: random.Random,
     record: PatientRecord,
@@ -137,11 +125,13 @@ def condition_visits(
     gps: tuple[Clinician, ...],
     coding: dict[str, Any],
     not_asked: float,
+    paediatrician: random.Random,
 ) -> tuple[PatientRecord, list[tuple[date, date]]]:
     """The record with the child's conditions, medicines, allergy list and the visits
     for them, and the periods within the history in which asthma is current (for its flares).
     `busy` holds the days already taken by other visits; `coding` is cohort.toml's [coding],
-    `not_asked` its share of patients never asked about allergies."""
+    `not_asked` its share of patients never asked about allergies; `paediatrician` is the stream
+    of a child's course with the paediatrician, for ADHD."""
     person = record.person
     birth, v = person.birth_date, cfg["visits"]
     days = _Days(busy)
@@ -154,6 +144,10 @@ def condition_visits(
     """Whether a device review near the fifth birthday is drawn: for the first allergy given one."""
     plans: dict[str, Treatment] = {}
     """The treatment of each condition that has one, by condition."""
+    others = [g for g in gps if g != record.gp]
+    course: AdhdCourse | None = None
+    """The paediatrician's course of a child with ADHD."""
+    paed_cfg = childdata.letters()["paediatrician"]
     for c in courses:
         cc = cfg["conditions"][c.condition]
         # A diagnosis or a resolution in the history is on the day of the visit for it; one
@@ -183,13 +177,20 @@ def condition_visits(
             plans[c.condition] = plan
             rates = rates if plan.reviewed else None
             last = min(last, plan.stops or last)
+            if c.condition == "adhd":
+                course = adhd_course(paediatrician, onset, plan, person, growth, len(others) + 1,
+                                     usual_gp, as_of, paed_cfg, cfg, growth_cfg)  # fmt: skip
         block = max(start, onset + timedelta(days=1))
         while rates and block < last:
             length = min(30, (last - block).days)
             rate = rates[band_of(_years(birth, block))]
             for _ in range(_poisson(rng, rate * length / 365.25)):
                 day = days.take(block + timedelta(days=rng.randrange(length)))
-                if day < last:
+                # The GP reviews ADHD only once writing its scripts. A dropped review is drawn
+                # and its day taken as before, so the other conditions' visit days are unchanged;
+                # the notes' draws after it shift.
+                handover = course.handover if course and c.condition == "adhd" else None
+                if day < last and (c.condition != "adhd" or (handover and day > handover)):
                     visits.append(Visit(day, c, "review"))
             block += timedelta(days=length)
         forced: list[tuple[int, str]] = []
@@ -221,8 +222,8 @@ def condition_visits(
         medications.append(entry)
         return entry
 
-    def begin(key: str, day: date) -> MedicationEntry:
-        current[key] = _medicine(key, day, kept(), cfg)
+    def begin(key: str, day: date, step: int = 0) -> MedicationEntry:
+        current[key] = _medicine(key, day, kept(), cfg, step)
         return current[key]
 
     severe = any(c.severe for c in courses if c.condition == "asthma")
@@ -231,7 +232,7 @@ def condition_visits(
         """Put the asthma regimen of a child of `years` in place on `day`; its plan lines."""
         keys = asthma_medicines(rng, years, cfg, severe)
         lines = []
-        for key in [k for k in current if k in _asthma_keys(cfg) and k not in keys]:
+        for key in [k for k in current if k in asthma_keys(cfg) and k not in keys]:
             lines.append(f"Stop {stop(key, day, CHANGED).line}.")
         for key in keys:
             if key not in current:
@@ -252,7 +253,7 @@ def condition_visits(
     # Every change is made in order of day: the medicines started at diagnosis and stopped at
     # a resolution before the history, the changes with age before it, then the visits, each
     # of which may bring a preventer's review in 4 to 6 weeks.
-    events: list[tuple[date, int, str, Visit | Course]] = []
+    events: list[tuple[date, int, str, Visit | Course | PaedVisit]] = []
     for n, c in enumerate(courses):
         events.append((entry_of[c.condition].onset, n, "start", c))
         e = entry_of[c.condition]
@@ -262,15 +263,36 @@ def condition_visits(
             periods.append((max(start, e.onset), e.resolved or as_of))
     for n, visit in enumerate([*silent, *visits], len(courses)):
         events.append((visit.day, n, "silent" if visit.day < start else "visit", visit))
+    # A letter's change is made on its filing day before any visit of that day (keys below 0);
+    # the assessment's start is the diagnosis day's own. Letters filed from `as_of` wait.
+    letters: dict[int, Document] = {}
+    if course:
+        letters = {v.n: paediatrician_letter(record, course, v, zone, paed_cfg, cfg)
+                   for v in course.visits if v.day < as_of}  # fmt: skip
+        events += [(v.filed, -v.n, "letter", v) for v in course.visits[1:]
+                   if v.change and v.filed < as_of]  # fmt: skip
     heapq.heapify(events)
     tie = len(events)
     encounters: list[Encounter] = []
     observations: list[Observation] = []
     documents: list[Document] = []
-    others = [g for g in gps if g != record.gp]
     while events:
         day, _, what, item = heapq.heappop(events)
         years = _years(birth, day)
+        if isinstance(item, PaedVisit):
+            key = plans["adhd"].medicine
+            if key is None or (item.change != "stop" and item.step is None):
+                raise ValueError(f"{record.person.id} letter {item.n}: {item.change} of no step")
+            why = STOPPED_ON_ADVICE if item.change == "stop" else CHANGED_ON_ADVICE
+            old = stop(key, day, why)
+            new = None
+            if item.change != "stop" and item.step is not None:
+                new = current[key] = _medicine(key, day, old.drugref is not None, cfg, item.step)
+            if day >= start:  # a change before the history is made with no note
+                author = (record.gp, *others)[item.filer]
+                documents.append(filing_note(letters[item.n], item, old, new, author,
+                                             len(documents) + 1, zone))  # fmt: skip
+            continue
         if isinstance(item, Course):
             if what == "end":
                 _resolve(item, day, current, stop, entry_of, devices, cfg)
@@ -278,16 +300,12 @@ def condition_visits(
                 regimen(day, years)
             elif item.condition == "eczema":
                 begin(eczema_steroid(rng, years, cfg), day)
-            elif what == "stop":
-                stop(next(k for k, m in current.items() if _for(item, m, cfg)), day,
-                     NO_LONGER_TAKEN)  # fmt: skip
             elif plan := plans.get(item.condition):
                 if plan.medicine and not any(_for(item, m, cfg) for m in current.values()):
+                    # ADHD's starts at the dose its assessment's letter advised.
+                    step = course.visits[0].step if course and item.condition == "adhd" else 0
                     for key in (plan.medicine, *cfg["medicines"][plan.medicine].get("with", ())):
-                        begin(key, day)
-                    if plan.stops and plan.stops < as_of:
-                        heapq.heappush(events, (plan.stops, tie, "stop", item))
-                        tie += 1
+                        begin(key, day, step or 0)
             elif item.adrenaline and not any(_for(item, m, cfg) for m in current.values()):
                 begin(cfg["food_allergy"]["devices"][1 if years >= 5 else 0], day)
             continue
@@ -307,6 +325,9 @@ def condition_visits(
         if visit.kind == "diagnosis":
             lines = [f"Start {m.line}." for m in current.values()
                      if m.started == day and _for(c, m, cfg)]  # fmt: skip
+            if course and c.condition == "adhd":  # the start names the assessment's letter
+                lines = [start_line(m, letters[1], course.visits[0].dose_stated) for m in
+                         current.values() if m.started == day and _for(c, m, cfg)]  # fmt: skip
         elif visit.kind == "resolved":
             lines = _resolve(c, day, current, stop, entry_of, devices, cfg)
         elif visit.reason == "step" or (
@@ -331,6 +352,10 @@ def condition_visits(
                encounters, observations, documents)  # fmt: skip
 
     medications.extend(current.values())
+    # A letter the GP filed in the history is in the record, even one written just before its
+    # start; one written before `as_of` and not yet filed is mail awaiting action.
+    if course:
+        documents += [letters[v.n] for v in course.visits if v.n in letters and v.filed >= start]
     entries_now = [
         AllergyEntry(
             substance=cfg["conditions"][c.condition]["allergen"],
@@ -362,26 +387,6 @@ def condition_visits(
     return record, periods
 
 
-def _asthma_keys(cfg: dict[str, Any]) -> set[str]:
-    return {
-        k for band in cfg["asthma"]["regimens"].values() for r in band.values()
-        for k in r["medicines"]
-    }  # fmt: skip
-
-
-def _for(c: Course, m: MedicationEntry, cfg: dict[str, Any]) -> bool:
-    """Whether medicine `m` is for the condition of course `c`."""
-    group = _group(c)
-    if treatment := cfg["conditions"][c.condition].get("treatment"):
-        tables = cfg["treatment"][treatment]["medicines"].values()
-        return m.drug_class in {cfg["medicines"][k]["drug_class"] for t in tables for k in t}
-    if group == "asthma":
-        return m.drug_class in ("saba", "ics", "ltra", "ics_laba")
-    if group == "eczema":
-        return m.drug_class == "topical_corticosteroid"
-    return group == "food_allergy" and m.drug_class == "adrenaline_autoinjector" and c.adrenaline
-
-
 def _resolve(c, day, current, stop, entry_of, devices, cfg) -> list[str]:  # type: ignore[no-untyped-def]
     """Stop what the resolved condition was given: a device only once every allergy it was
     for has resolved."""
@@ -394,82 +399,3 @@ def _resolve(c, day, current, stop, entry_of, devices, cfg) -> list[str]:  # typ
         return []
     why = STOPPED_ON_RESOLUTION[_group(c)]
     return [f"Stop {stop(k, day, why).line}." for k, m in list(current.items()) if _for(c, m, cfg)]
-
-
-def _write(
-    rng: random.Random,
-    visit: Visit,
-    record: PatientRecord,
-    measured: dict[str, float],
-    current: dict[str, MedicationEntry],
-    cfg: dict[str, Any],
-    zone: ZoneInfo,
-    usual_gp: float,
-    others: list[Clinician],
-    encounters: list[Encounter],
-    observations: list[Observation],
-    documents: list[Document],
-) -> None:
-    """The visit's encounter, measurements and note."""
-    person, c = record.person, visit.course
-    group = _group(c)
-    cc = cfg["conditions"][c.condition]
-    text = cfg["notes"][group][visit.kind]
-    fill = {"allergen": cc.get("allergen", ""), "label": cc["label"], "reaction": c.reaction}
-    when = datetime.combine(visit.day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
-    clinician = record.gp
-    if others and rng.random() >= usual_gp:
-        clinician = others[rng.randrange(len(others))]
-    history = rng.choice(text["history"]).format(**fill)
-    findings = rng.choice(text["findings"]).format(**fill)
-    medicines = list(visit.lines)
-    if visit.kind == "review" and not visit.lines:
-        medicines = [f"Continue {m.line}." for m in current.values() if _for(c, m, cfg)]
-    plan = [rng.choice(text["plan"]).format(**fill), *medicines]
-    action_plan = (
-        group == "asthma"
-        and visit.kind != "resolved"
-        and (rng.random() < cfg["visits"]["action_plan"])
-    )
-    if action_plan:
-        plan.append("Written asthma action plan given and explained.")
-    if visit.review_due:
-        plan.append(f"Review in {(visit.review_due - visit.day).days // 7} weeks.")
-    examined = []
-    if measured:
-        examined = [f"Weight {measured['weight']:g} kg.", f"Height {measured['height']:g} cm."]
-    n = len(documents) + 1
-    doc_id = f"{person.id}-CON-{n}"
-    visit_id = f"{person.id}-C{n:03d}"
-    age = age_in_words(person.birth_date, visit.day)
-    title = cc["label"] if visit.kind == "diagnosis" else f"{visit.kind.title()}: {cc['label']}"
-    lines = [f"Age {age}.", f"History: {history}",
-             f"Examination: {' '.join([*examined, findings])}",
-             f"Assessment: {cc['label']}" + (" (resolved)." if visit.kind == "resolved" else "."),
-             "Plan:", *[f" - {x}" for x in plan]]  # fmt: skip
-    doc = Document(
-        id=doc_id,
-        kind="progress_note",
-        written=when,
-        author=clinician,
-        title=title,
-        text="\n".join(lines),
-        facts={
-            "age": age,
-            "condition": c.condition,
-            "visit": visit.kind,
-            "problems": [cc["label"]],
-            "weight_kg": measured.get("weight"),
-            "height_cm": measured.get("height"),
-            "plan_medicines": medicines,
-            "action_plan": action_plan,
-            "review_due": visit.review_due.isoformat() if visit.review_due else None,
-        },
-    )
-    encounters.append(Encounter(visit_id, when, clinician, "in_person", "consultation", doc_id))
-    documents.append(doc)
-    for kind, unit in (("weight", "kg"), ("height", "cm")):
-        if kind in measured:
-            observations.append(
-                Observation(when, kind, measured[kind], unit, None, visit_id, doc_id)
-            )

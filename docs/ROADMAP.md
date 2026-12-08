@@ -76,6 +76,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Children, pull request 4a (#20): the fracture clinic writes to the GP who referred after each visit, on
       RCH's schedule, until the fracture has healed (`child_letters.py`, `data/child_letters.toml`); a
       letter's REF^I12 names its recipient. Format 10 still.
+- [x] Children, pull request 4b (#20): the paediatrician's ADHD letters change the medicine (the maintainer's
+      principle of 2026-12-07): dose ladders from the product information, titration to a settled dose, reviews,
+      the hand-over of the scripts, the GP's filing notes and diagnosis note, undosed starts at the lowest
+      starting dose (`adhd_course.py`, `adhd_letters.py`). Format 10 still; adults byte-identical.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -99,9 +103,22 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] A band or step review of asthma weeks after a diagnosis made just past the birthday draws the
       regimen again, or changes nothing (#69).
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
-      stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms and doses
-      (dexamfetamine 5 mg twice a day at any age; its product information starts a child of 3 to 5 at 2.5 mg a
-      day), review rates, note wording; no boy diagnosed after 12 (the fit's output).
+      stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
+      note wording; no boy diagnosed after 12 (the fit's output).
+- [ ] **(decision)** The paediatrician's ADHD letters (4b), on the examples in
+      `out/review/adhd_letters_examples.md`: `filed_days` 3-10, `titration_days` 14-28, `review_months` 6 and
+      12, yearly reviews untreated, `growth_step` 0.3, `undosed` 0.05 (`[paediatrician]` of
+      `child_letters.toml`); the settled shares (PBS dispensing for all ages, methylphenidate's skewed by the
+      2025-26 shortage; dexamfetamine's a judgement); lisdexamfetamine started at 20 mg (`steps` in
+      `child_conditions.toml`); the hand-over at the settled dose; blood pressure
+      and pulse in words; the wording.
+- [x] **(decision)** A per-kg ceiling on the ADHD stimulants (4b): ruled 2026-12-08, the adult dose as the
+      ceiling of a dose by weight, and one by weight under it. Built from NSW Health (November 2026):
+      methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day, read as a ceiling ("for the
+      purpose of our synthetic health data generation, probably yes"); dexamfetamine stays capped at 20 mg
+      ("not at this stage").
+- [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
+      before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
@@ -151,15 +168,19 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Children (#20)
 
-The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3
-and 4a are done (3's and 4a's own designs: `2026-12-06-paediatric-reports-design.md`,
-`2026-12-07-fracture-clinic-letters-design.md`).
+The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3,
+4a and 4b are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
+`2026-12-07-fracture-clinic-letters-design.md`, `2026-12-07-adhd-paediatrician-letters-design.md`).
 
 - [ ] Pull request 4, the other letters, one pull request each, in any order (the maintainer, 2026-12-07):
       emergency department discharge summaries and the GP's referrals that bring them (a febrile infant under
-      3 months, a child with bronchiolitis or croup, an infant whose pneumonia is not settling);
-      paediatricians' letters (ADHD); the diabetes clinic's letters with their HbA1c. The fracture clinic's
-      (4a) is done: its letters are never read by a GP's note, every child attends, no fracture loses position.
+      3 months, a child with bronchiolitis or croup, an infant whose pneumonia is not settling); the diabetes
+      clinic's letters with their HbA1c. The fracture clinic's (4a) is done: its letters are never read by a
+      GP's note, every child attends, no fracture loses position. The paediatrician's ADHD letters (4b) are
+      done.
+- [ ] After 4b, the paediatrician's letters: a switch from one ADHD medicine to another or a second one added
+      (guanfacine, clonidine), a dose lowered or a side effect that forces a change, blood pressure and pulse
+      as numbers (needs a model by age), and the GP's referral letter.
 - [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason (iron
       deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a missed result
       found later; the second review a not-settling review asks for; a history in the carer's words for more
@@ -170,7 +191,9 @@ and 4a are done (3's and 4a's own designs: `2026-12-06-paediatric-reports-design
 ## Representativeness and course of illness (#27)
 
 - [ ] Follow more specialist advice: up-titration, stopping on advice, a reply letter, a potassium rise on a
-      new ACE inhibitor that prompts a recheck.
+      new ACE inhibitor that prompts a recheck. Apply the maintainer's principle of 2026-12-07 (a letter
+      changes the treatment, a GP's note records it, an undosed medicine starts at the lowest starting dose)
+      to an adult's letters, as built for children's ADHD (4b).
 - [ ] Heart failure decompensation carries sodium, potassium and weight into later results, not only creatinine.
 - [ ] A positive culture or a melanoma changes the record (antibiotic course, new condition, wider excision).
 - [ ] Further conditions beyond record and note: spirometry, bone densitometry, letters, admissions (COPD

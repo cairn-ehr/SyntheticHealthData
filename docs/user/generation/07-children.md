@@ -17,8 +17,9 @@ The work comes in four parts. Done: households, growth, immunisations and the nu
 (part 1); acute illnesses (part 2a); asthma (severe in some), eczema, food allergy, allergic
 rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
 children medically at risk (part 2b); the tests a child's visits send, their reports and the
-reference intervals of the child's age (part 3). Still to come: paediatricians' letters and
-emergency department summaries (part 4).
+reference intervals of the child's age (part 3); the fracture clinic's letters (part 4a) and the
+paediatrician's letters about ADHD, which change the medicine (part 4b). Still to come: emergency
+department summaries and the diabetes clinic's letters (part 4).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
 immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
@@ -264,9 +265,10 @@ review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 ## Letters
 
-A child's letters come from the hospital or specialist a GP referred them to. So far only the
+A child's letters come from the hospital or specialist a GP referred them to. So far the
 fracture clinic writes (pull request 4a; the design is
-`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`).
+`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`), and the paediatrician who
+sees a child with ADHD (pull request 4b, below).
 
 - **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
   fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
@@ -282,8 +284,42 @@ fracture clinic writes (pull request 4a; the design is
   the discharge. The ankle's return to sport over 2 weeks is a judgement on Lurie Children's
   Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`. The maintainer confirmed the
   letters on the examples: "Very good - matches my own experience" (2026-12-07).
-- **Not yet.** Paediatricians' letters, emergency department discharge summaries and the diabetes
-  clinic's letters, and the referrals that bring them; no GP's note reads a letter.
+- **Not yet.** Emergency department discharge summaries and the diabetes clinic's letters, and
+  the referrals that bring them; no GP's note reads a fracture clinic letter.
+
+### The paediatrician's ADHD letters (part 4b)
+
+The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md`; the code
+`cohort/adhd_course.py` (the visits) and `cohort/adhd_letters.py` (the letters and the GP's notes).
+
+- **The principle** (the maintainer, 2026-12-07): a specialist's letter changes the treatment,
+  and the GP's note records it. "Change the current medication according to the specialist report
+  and include a GP note stating that the medication was changed according to the specialist
+  report - because this is what a real health record would reflect in most cases. If a report
+  suggests a medication without dose (uncommon, but does happen), I'd suggest the lowest
+  recommended starting dose to begin with (which is what I usually do)."
+- **Visits.** One paediatrician sees the child from the assessment that diagnoses ADHD. A medicine
+  starts at the lowest starting dose of its product information; titration visits every 14 to 28
+  days raise a stimulant a step until the child's settled dose (PBS dispensing by strength for
+  methylphenidate and lisdexamfetamine, all ages; a judgement for dexamfetamine), and take
+  atomoxetine to its target dose by weight at the first; reviews follow every 6 months, or every 12
+  once the GP writes the scripts, and may raise the dose as the child grows. A stimulant is raised
+  no higher than a ceiling by weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+  mg/kg a day, from NSW Health), with the adult dose above it, as the maintainer ruled on
+  2026-12-08. An untreated child is reviewed yearly. The stop visit ends the medicine.
+- **Letters.** Each visit brings a letter to the child's GP: progress, weight and height, "blood
+  pressure and pulse normal for age" (in words: no model of either), and the plan. In 1 start in
+  20 the letter names the medicine without a dose.
+- **The record.** The GP files a letter usually 3 to 10 days after the visit, moved to a working
+  day. A change stops the old medicine entry and starts the new one that day, and the GP's note
+  "Correspondence: paediatrician" says it was changed as advised. The start is recorded in the GP's diagnosis note,
+  which names the letter, and an undosed start at the lowest recommended starting dose. The GP's
+  own ADHD reviews begin once the paediatrician hands the scripts over at the settled dose. Who is
+  diagnosed, when, and the medicine are as before; the stop is filed on the next working day on or
+  after the drawn stop day (the calibration is in years, so a day or two does not move it).
+- **Owed.** Every value above is a judgement or a reading the maintainer is to confirm on drawn
+  examples (chapter 10). Not yet: a switch of medicine, a dose lowered, blood pressure and pulse as
+  numbers, the GP's referral letter.
 
 ## Long-term conditions
 
@@ -332,8 +368,9 @@ study; low confidence).
   about 14% of boys and 6% of girls are diagnosed by 13, most boys at 5–9 and none after 12,
   girls later. At diagnosis 0.75 start methylphenidate, lisdexamfetamine, dexamfetamine or
   atomoxetine in the 2021 dispensing shares by age; before 6 dexamfetamine alone, the only one
-  subsidised and registered at that age. A paediatrician starts it; the GP continues the scripts
-  for 0.5 of children (0.8 in Queensland) and reviews 6-monthly. Medicines stop at Bruno et al.'s
+  subsidised and registered at that age. A paediatrician starts it and sets the dose (part 4b,
+  under Letters); the GP continues the scripts for 0.5 of children (0.8 in Queensland) once the
+  paediatrician hands them over, and reviews 6-monthly. Medicines stop at Bruno et al.'s
   persistence (64%, 69% and 19% still taking them 5 years after starting at 0–5, 6–12 and 13–17),
   and after 5 years at the same rate (a judgement).
 - **Anxiety and depression** are diagnosed from 15 only (the maintainer's choice of 2026-12-03):

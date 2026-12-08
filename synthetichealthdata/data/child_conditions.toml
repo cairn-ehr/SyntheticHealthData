@@ -260,10 +260,10 @@ medicines = { "0" = { dexamfetamine = 1.0 }, "6" = { methylphenidate = 0.68, lis
 # shape, with which the onset meets dispensing by age (issue 63); none stopping after 10
 # years, a judgement. Starts at 13-17 are adults 5 years on.
 stops = { "0" = [[0, 0.0], [5, 0.36], [10, 0.5904]], "6" = [[0, 0.0], [5, 0.31], [10, 0.5239]], "13" = [[0, 0.0], [5, 0.81]] }
-# A paediatrician starts the medicine; in 2025 the GP continues the scripts for 0.5 of
-# children, 0.8 in Queensland, where GPs have prescribed stimulants for children since 2017
-# (section 2, from state rules read as search summaries). Taken for the whole history, a
-# judgement.
+# A paediatrician starts the medicine; in 2025 the GP continues the scripts, from the
+# paediatrician's hand-over (cohort/adhd_course.py), for 0.5 of children, 0.8 in Queensland,
+# where GPs have prescribed stimulants for children since 2017 (section 2, from state rules
+# read as search summaries). The shares are taken for the whole history, a judgement.
 gp_scripts = { default = 0.5, QLD = 0.8 }
 reviewed_while_scripted = true
 
@@ -543,44 +543,93 @@ strength = "300 micrograms"
 pbs = "8698T"
 directions = "inject into the outer thigh for anaphylaxis, as the action plan says"
 
-# ADHD (section 2). One form of each, a judgement: the PBS lists several (methylphenidate
-# immediate release 10 mg 8839F, modified release capsules and tablets; lisdexamfetamine
-# 20-70 mg; atomoxetine 10-100 mg). Stimulants are Authority Required for ADHD; their age
-# limits are in the research note (ADHD, "Age limits"). The strengths and directions are
-# judgements: dexamfetamine's product information starts a child over 3 at 2.5 mg a day and
-# one of 6 to 12 at 5 mg (Aspen Dexamfetamine), below the 10 mg a day written here at any
-# age, the maintainer's to decide.
+# ADHD (section 2). The PBS lists more forms than are kept here, a judgement: only modified-release
+# methylphenidate tablets (not immediate release 8839F or the capsules), lisdexamfetamine capsules,
+# dexamfetamine 5 mg tablets and atomoxetine capsules. Stimulants are Authority Required for ADHD;
+# their age limits are in the research note (ADHD, "Age limits"). Each medicine has a ladder of
+# `steps`, lowest first: the paediatrician starts a stimulant on the first step (index 0) and
+# atomoxetine on its starting capsule by weight, and moves up the ladder. `mg` is the
+# daily dose; the rest is the entry written at that step. Doses, items and sources are in the
+# research note `Children, November 2026/adhd_doses.md` (read 2026-12-07); the strength is the
+# tablet or capsule, the direction names how many are taken.
 [medicines.methylphenidate]
 drug = "methylphenidate"
 drug_class = "psychostimulant"
-form = "Tablet (modified release) 18 mg"
-strength = "18 mg"
-pbs = "2387P"
-directions = "1 tablet in the morning"
+# Concerta Australian PI, revised 24 March 2026: start 18 mg once daily; steps of 9 mg to 36 mg,
+# then 18 mg to a maximum of 54 mg a day; PBS items from the December 2026 schedule.
+# `max_mg_per_kg`: the dose is not raised over this a kg (`ceiling_step`; the top step, the adult
+# dose, caps it: the maintainer, 2026-12-08). NSW Health, Criteria for the management of medicines
+# for ADHD by continuation prescribers, November 2026: "In general, doses of more than 2 mg/kg/day
+# of any methylphenidate preparation are not required for children and young people." Read as a
+# ceiling (the maintainer, 2026-12-08: "for the purpose of our synthetic health data generation,
+# probably yes"), here and for the other stimulants.
+max_mg_per_kg = 2
+steps = [
+  { form = "Tablet (modified release) 18 mg", strength = "18 mg", pbs = "2387P", directions = "1 tablet in the morning", mg = 18 },
+  { form = "Tablet (modified release) 27 mg", strength = "27 mg", pbs = "2172H", directions = "1 tablet in the morning", mg = 27 },
+  { form = "Tablet (modified release) 36 mg", strength = "36 mg", pbs = "2388Q", directions = "1 tablet in the morning", mg = 36 },
+  { form = "Tablet (modified release) 54 mg", strength = "54 mg", pbs = "2432B", directions = "1 tablet in the morning", mg = 54 },
+]
 
 [medicines.lisdexamfetamine]
 drug = "lisdexamfetamine"
 drug_class = "psychostimulant"
-form = "Capsule 30 mg"
-strength = "30 mg"
-pbs = "10486X"
-directions = "1 capsule in the morning"
+# Vyvanse PI, revised 1 April 2026: "patients may begin treatment with 20 mg", the lowest start
+# it allows; AADPA/TGA factsheet, February 2026: "titrate by 10-20 mg weekly"; maximum 70 mg a day.
+# NSW Health, the criteria above: "In general, doses of more than 1 mg/kg/day of lisdexamfetamine
+# are not required for children and young people."
+max_mg_per_kg = 1
+steps = [
+  { form = "Capsule 20 mg", strength = "20 mg", pbs = "11884L", directions = "1 capsule in the morning", mg = 20 },
+  { form = "Capsule 30 mg", strength = "30 mg", pbs = "10486X", directions = "1 capsule in the morning", mg = 30 },
+  { form = "Capsule 40 mg", strength = "40 mg", pbs = "11898F", directions = "1 capsule in the morning", mg = 40 },
+  { form = "Capsule 50 mg", strength = "50 mg", pbs = "10474G", directions = "1 capsule in the morning", mg = 50 },
+  { form = "Capsule 60 mg", strength = "60 mg", pbs = "11897E", directions = "1 capsule in the morning", mg = 60 },
+  { form = "Capsule 70 mg", strength = "70 mg", pbs = "10492F", directions = "1 capsule in the morning", mg = 70 },
+]
 
 [medicines.dexamfetamine]
 drug = "dexamfetamine"
 drug_class = "psychostimulant"
-form = "Tablet 5 mg"
-strength = "5 mg"
-pbs = "1165H"
-directions = "1 tablet in the morning and 1 at midday"
+# Aspen Dexamfetamine PI (Australian Commission on Safety and Quality in Health Care medicine
+# finder, read 2026-12-07): "In children over 3 years of age start with 2.5 mg daily ... raised in
+# 2.5 mg increments ... in two divided doses". One PBS item (1165H, the 5 mg tablet), so a half
+# tablet is 2.5 mg. The ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum,
+# kept by the maintainer on 2026-12-08 ("not at this stage").
+# NSW Health, the criteria above: "In general, doses of more than 0.75 mg/kg/day of dexamfetamine
+# are not required for children and young people."
+max_mg_per_kg = 0.75
+steps = [
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "half a tablet in the morning", mg = 2.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning", mg = 5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning and half a tablet at midday", mg = 7.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning and 1 at midday", mg = 10 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets in the morning and 1 at midday", mg = 12.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets in the morning and 1 and a half at midday", mg = 15 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets in the morning and 1 and a half at midday", mg = 17.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets in the morning and 2 at midday", mg = 20 },
+]
 
 [medicines.atomoxetine]
 drug = "atomoxetine"
 drug_class = "adhd_non_stimulant"
-form = "Capsule 25 mg"
-strength = "25 mg"
-pbs = "9094P"
-directions = "1 capsule in the morning"
+# Strattera PI, revised 10 January 2024: up to 70 kg start about 0.5 mg/kg, target 1.2 mg/kg,
+# at most 1.4 mg/kg or 100 mg, whichever is less; over 70 kg start 40 mg, target about 80 mg. The
+# steps are the capsules (PBS items from the December 2026 schedule).
+mg_per_kg = [0.5, 1.2]
+max_mg_per_kg = 1.4
+max_mg = 100
+adult_kg = 70
+adult_mg = [40, 80]
+steps = [
+  { form = "Capsule 10 mg", strength = "10 mg", pbs = "9092M", directions = "1 capsule in the morning", mg = 10 },
+  { form = "Capsule 18 mg", strength = "18 mg", pbs = "9093N", directions = "1 capsule in the morning", mg = 18 },
+  { form = "Capsule 25 mg", strength = "25 mg", pbs = "9094P", directions = "1 capsule in the morning", mg = 25 },
+  { form = "Capsule 40 mg", strength = "40 mg", pbs = "9095Q", directions = "1 capsule in the morning", mg = 40 },
+  { form = "Capsule 60 mg", strength = "60 mg", pbs = "9096R", directions = "1 capsule in the morning", mg = 60 },
+  { form = "Capsule 80 mg", strength = "80 mg", pbs = "9289X", directions = "1 capsule in the morning", mg = 80 },
+  { form = "Capsule 100 mg", strength = "100 mg", pbs = "9290Y", directions = "1 capsule in the morning", mg = 100 },
+]
 
 # Antidepressants for a teenager's anxiety or depression (section 2): the restriction is
 # "Major depressive disorders", with no age limit; for anxiety alone it was not read. The

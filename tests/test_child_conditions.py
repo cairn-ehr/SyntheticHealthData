@@ -188,9 +188,10 @@ def test_the_condition_parameters_are_whole() -> None:
     for key, m in CFG["medicines"].items():
         assert set(m) <= {
             "drug", "drug_class", "form", "strength", "pbs", "directions", "from_years", "with",
+            "steps", "mg_per_kg", "max_mg_per_kg", "max_mg", "adult_kg", "adult_mg",
         }, key  # fmt: skip
         # Only insulin, as an adult's, has no strength: a misspelt key would drop any other's.
-        assert ("strength" in m) == (m["drug_class"] not in no_strength), key
+        assert ("strength" in m or "steps" in m) == (m["drug_class"] not in no_strength), key
         # A medicine always taken with another names medicines of the file.
         assert set(m.get("with", ())) <= medicines, key
     treatments = CFG["treatment"]
@@ -220,6 +221,14 @@ def test_the_condition_parameters_are_whole() -> None:
         bands = [b for b in ("0-4", "5-9", "10-14", "15-17") if int(b.split("-")[1]) >= first]
         assert set(reviews[group]) == set(bands), group
     assert set(CFG["notes"]["allergic_rhinitis"]) == {"diagnosis"}
+
+
+def test_only_adhd_stops_its_medicine() -> None:
+    """Only ADHD's medicine stops: the paediatrician's stop letter (adhd_course.py) is what ends
+    the medicine entry. condition_visits.py still ends the GP's reviews at `Treatment.stops` for
+    any condition, so a `stops` given to another treatment would end its reviews and leave its
+    medicine open: that needs a stop of its own first."""
+    assert [k for k, t in CFG["treatment"].items() if "stops" in t] == ["adhd"]
 
 
 def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:

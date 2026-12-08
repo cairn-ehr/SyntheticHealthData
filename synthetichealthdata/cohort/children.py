@@ -241,6 +241,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         practice.gps,
         parameters()["coding"],
         parameters()["allergies"]["not_asked"],
+        stream(spec.seed, "child", index, "paediatrician"),
     )
     busy = {e.when.date() for e in record.encounters}
     flares = draw_flares(
