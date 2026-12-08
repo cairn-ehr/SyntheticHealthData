@@ -422,8 +422,8 @@ def further_reports(
 
     # The repeat chest X-ray a discharge summary asks for, six weeks after pneumonia.
     for summary in record.documents:
-        if summary.kind != "discharge_summary":
-            continue
+        if summary.kind != "discharge_summary" or "admission" not in summary.facts:
+            continue  # an emergency department summary has no admission
         admission = summary.facts["admission"]
         if admission["reason"] != "pneumonia":
             continue
