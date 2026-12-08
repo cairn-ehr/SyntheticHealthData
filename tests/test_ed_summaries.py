@@ -4,19 +4,24 @@ GP's note filing it; and the adult readers skip a summary without an admission."
 
 from __future__ import annotations
 
+import re
+import sqlite3
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import acute_visits, childdata
+from synthetichealthdata.cohort import acute_visits, childdata, children
 from synthetichealthdata.cohort.acute import _years as _age
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
 from synthetichealthdata.cohort.ed_summaries import ed_record
 from synthetichealthdata.cohort.ed_visits import EdVisit, draw_ed_visits
+from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.growth import draw_growth
+from synthetichealthdata.cohort.hl7_codes import REF_SNOMED
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -27,7 +32,7 @@ from synthetichealthdata.cohort.model import (
 from synthetichealthdata.cohort.nurse_visits import age_in_words
 from synthetichealthdata.cohort.rendering import Context, _day, patient_named
 from synthetichealthdata.cohort.reports import further_reports
-from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 from tests.test_acute_tests import children_tested
@@ -138,7 +143,9 @@ def _visits(r: PatientRecord, gps: tuple[Clinician, ...]) -> tuple[EdVisit, ...]
 @pytest.fixture(scope="module")
 def drawn() -> list[Drawn]:
     """Every child of test_ed_visits.py's cohort with a visit, before and after `ed_record`."""
-    cohort = children_tested(SPEC_ED)
+    with pytest.MonkeyPatch.context() as patch:  # the record before the department
+        patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
+        cohort = children_tested(SPEC_ED)
     by_practice: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:
         by_practice[r.gp.practice].add(r.gp)
@@ -405,3 +412,115 @@ def test_the_summary_passes_the_readers(drawn: list[Drawn]) -> None:
 
     assert seen(with_ed).observations == seen(plain).observations
     assert films(with_ed) == films(plain)
+
+
+# The cohort: the summaries in a child's record, and in the files.
+
+ED_DOC = re.compile(r"-(ED|EDR|EDF)-")
+ED_VISIT = re.compile(r"-E\d{3}$")
+
+
+@pytest.fixture(scope="module")
+def cohort() -> tuple[list[PatientRecord], dict[str, tuple]]:  # type: ignore[type-arg]
+    """The cohort with `ed_record` called through a recorder, so that a test can call it again:
+    the children's records, and for each the arguments `draw_child` gave it."""
+    seen: dict[str, tuple] = {}  # type: ignore[type-arg]
+    real = children.ed_record
+
+    def record(rng, r, *args):  # type: ignore[no-untyped-def]
+        seen[r.person.id] = (r, *args)
+        return real(rng, r, *args)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(children, "ed_record", record)
+        return children_tested(SPEC_ED), seen
+
+
+def _ed_docs(r: PatientRecord) -> list[Document]:
+    return [d for d in r.documents if ED_DOC.search(d.id)]
+
+
+def test_the_cohort_carries_the_summaries(cohort) -> None:  # type: ignore[no-untyped-def]
+    records, seen = cohort
+    held: dict[str, int] = defaultdict(int)
+    for r in records:
+        if r.person.id not in seen:
+            continue
+        before, *args = seen[r.person.id]
+        fresh = ed_record(stream(SPEC_ED.seed, "child", int(r.person.id[3:]), "ed"), before, *args)
+        assert [d.id for d in _ed_docs(r)] == [d.id for d in _ed_docs(fresh)]
+        assert list(r.documents) == sorted(r.documents, key=lambda d: d.written)
+        for d in _ed_docs(r):
+            if d.id.rsplit("-", 2)[1] == "ED":
+                held[d.facts["emergency"]["route"]] += 1
+    print("summaries by route:", dict(held))
+    assert sum(held.values()) > 20
+
+
+def _without_ed(r: PatientRecord, w: PatientRecord) -> PatientRecord:
+    """`r` less the department's documents, GP encounters, their observations and courses."""
+    gone = {d.id for d in _ed_docs(r)}
+    visits = {e.id for e in r.encounters if ED_VISIT.search(e.id)}
+    extra = list(w.medications)  # a multiset: what the record has without the department
+    courses = []
+    for m in r.medications:
+        if m in extra:
+            extra.remove(m)
+            courses.append(m)
+    return replace(
+        r,
+        documents=tuple(d for d in r.documents if d.id not in gone),
+        encounters=tuple(e for e in r.encounters if e.id not in visits),
+        observations=tuple(
+            o for o in r.observations if o.encounter_id not in visits and o.document_id not in gone
+        ),
+        medications=tuple(courses),
+    )
+
+
+def test_summaries_move_no_other_draw(cohort) -> None:  # type: ignore[no-untyped-def]
+    records, _ = cohort
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
+        without = children_tested(SPEC_ED)
+    assert any(_ed_docs(r) for r in records)
+    for r, w in zip(records, without, strict=True):
+        assert _without_ed(r, w) == w
+
+
+def test_an_adults_only_cohort_is_unchanged(tmp_path: Path) -> None:
+    spec = CohortSpec(seed=5, patients=40, child_share=0.0)
+    plain, patched = tmp_path / "plain", tmp_path / "patched"
+    write_cohort(draw_cohort(spec), spec, plain, True)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
+        write_cohort(draw_cohort(spec), spec, patched, True)
+    files = sorted(p.name for p in plain.iterdir())
+    assert files and files == sorted(p.name for p in patched.iterdir())
+    for name in files:
+        if (plain / name).is_file():
+            assert (plain / name).read_bytes() == (patched / name).read_bytes(), name
+
+
+def test_the_summaries_are_in_the_feed_and_the_database(cohort, tmp_path: Path) -> None:  # type: ignore[no-untyped-def]
+    records, _ = cohort
+    some = [r for r in records if any(d.id.rsplit("-", 2)[1] == "ED" for d in _ed_docs(r))][:5]
+    assert some
+    parents = {r.person.relative_of for r in some}
+    write_cohort(
+        [r for r in records if r in some or r.person.id in parents], SPEC_ED, tmp_path, True
+    )
+    letters = (tmp_path / "letters.hl7").read_bytes().decode("ascii")
+    with sqlite3.connect(tmp_path / "cohort.sqlite") as db:
+        stored = {i for (i,) in db.execute("SELECT document_id FROM letter_message")}
+    for r in some:
+        for d in _ed_docs(r):
+            if d.kind != "discharge_summary":  # the notes are the GP's own, not sent
+                continue
+            assert d.id in stored
+            message = next(m for m in letters.split("MSH|")[1:] if d.id in m)
+            segments = message.split("\r")
+            prd = next(s for s in segments if s.startswith("PRD|IR^"))
+            assert d.recipient is not None and d.recipient.provider_number in prd
+            obr = next(s for s in segments if s.startswith("OBR|"))
+            assert obr.split("|")[4].startswith(REF_SNOMED["discharge_summary"][0])

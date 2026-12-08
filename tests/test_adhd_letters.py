@@ -61,7 +61,7 @@ def _letters(r: PatientRecord) -> list[Document]:
 
 
 def _filing(r: PatientRecord) -> list[Document]:
-    return [d for d in r.documents if d.facts.get("visit") == "correspondence"]
+    return [d for d in r.documents if "-CON-" in d.id and d.facts.get("visit") == "correspondence"]
 
 
 def _gp_reviews(r: PatientRecord) -> list[Document]:

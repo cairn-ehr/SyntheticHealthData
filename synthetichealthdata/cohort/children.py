@@ -19,6 +19,7 @@ from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_
 from synthetichealthdata.cohort.child_letters import fracture_letters
 from synthetichealthdata.cohort.child_monitoring import hba1c_episodes
 from synthetichealthdata.cohort.condition_visits import condition_visits
+from synthetichealthdata.cohort.ed_summaries import ed_record
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.immunisation import _years_on, draw_immunisations
 from synthetichealthdata.cohort.model import NextOfKin, PatientRecord, Person
@@ -175,7 +176,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
     acute illnesses, asthma flares among them, with the tests those visits send and their
-    reports, and the HbA1c a laboratory reports of a child with type 1 diabetes."""
+    reports, the fracture clinic's letters, the emergency department's summaries, and the HbA1c a
+    laboratory reports of a child with type 1 diabetes."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -287,6 +289,22 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     )
     documents = sorted((*record.documents, *letters), key=lambda d: d.written)
     record = replace(record, documents=tuple(documents))
+    # The emergency department's summaries, GP notes and courses: a stream of their own.
+    record = ed_record(
+        stream(spec.seed, "child", index, "ed"),
+        record,
+        growth,
+        practice.gps,
+        zone,
+        history_start,
+        spec.as_of,
+        childdata.ed(),
+        acute,
+        conditions,
+        cfg["growth"],
+        parameters()["encounters"]["usual_gp"],
+        parameters()["coding"]["uncoded_medicines"],
+    )
     diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
     if diabetes is None:
         return record
