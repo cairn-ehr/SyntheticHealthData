@@ -22,7 +22,7 @@ from synthetichealthdata.cohort.workdays import working_day
 BANDS = (("0-4", 0), ("5-9", 5), ("10-14", 10), ("15-17", 15))
 """The age bands of acute.toml, by the first year of each."""
 MONTH_DAYS = 30.4375
-TIMES = {1: "once daily", 2: "twice daily", 3: "three times daily"}
+TIMES = {1: "once daily", 2: "twice daily", 3: "three times daily", 4: "four times daily"}
 
 
 @dataclass(frozen=True)
