@@ -461,11 +461,19 @@ def _without_ed(r: PatientRecord, w: PatientRecord) -> PatientRecord:
     """`r` less the department's documents, GP encounters, their observations and courses."""
     gone = {d.id for d in _ed_docs(r)}
     visits = {e.id for e in r.encounters if ED_VISIT.search(e.id)}
+    # The department's visit days: a course it starts has its start day, arrival (not departure).
+    days = {
+        datetime.fromisoformat(d.facts["emergency"]["arrived"]).date()
+        for d in _ed_docs(r)
+        if "emergency" in d.facts
+    }
     extra = list(w.medications)  # a multiset: what the record has without the department
     courses = []
     for m in r.medications:
         if m in extra:
             extra.remove(m)
+            courses.append(m)
+        elif m.started not in days:  # not the department's: kept, so that the test fails on it
             courses.append(m)
     return replace(
         r,
