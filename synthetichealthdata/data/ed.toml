@@ -74,7 +74,8 @@ general = "Emergency Department, Synthetic General Hospital {state}"
 # the previous 3 days and came on "go if worse" advice.
 after_advice = 0.25
 # Days after the first visit of an acute illness the GP is managing within which no visit
-# straight to the department is drawn (route 1), or to its last review or result contact if
+# straight to the department (route 1) or referred there (route 2) is drawn, nor one on another
+# illness's advice (route 3), or to its last later note (review, result contact or call) if
 # later: a judgement (the design, "Routes"), so that no GP note fails to know of a visit.
 managed_days = 7
 
@@ -83,8 +84,9 @@ managed_days = 7
 # `weights`: visits per 100 of ALL the band's presentations (admitted ones too), by the bands of
 # acute.py; a child under 1 takes the 0-4 weights. A judgement on AIHW's ICD-10-AM chapters
 # (ED notes, section 3.1) and injury tables (section 3.3) and PREDICT's ranks (section 3.2):
-# ED notes, section 3.3, "Suggested, judgement". They sum to 63-65 per band: poisoning, foreign
-# bodies, burns, pulled elbows, mental health and the rest are not drawn.
+# ED notes, section 3.3, "Suggested, judgement". They sum to 65 at 0-4, 53.3 at 5-9, 47 at 10-14
+# and 44 at 15-17: poisoning, foreign bodies, burns, pulled elbows, mental health and the rest are
+# not drawn.
 # `home`: the share of the presentation's visits that end in going home, 1 less the admitted
 # share of its major diagnostic category in Crilly et al. 2024, Tables 2 and 3 (ED notes,
 # section 3.2): trauma 12.3% admitted, gastrointestinal 27.0%, respiratory 47.2%, infectious
@@ -413,7 +415,7 @@ follow_up = [
 ]
 gp = { history = ["Fever; quiet and off food today."], findings = ["Lethargic and miserable. No focus found on examination."], reason = ["for assessment of fever without a source in a lethargic child."] }
 
-# Fever in an infant of 29 to 90 days. RCH "Febrile child", October 2026, flowchart 1 (ED notes,
+# Fever in an infant of 29 to 89 days. RCH "Febrile child", October 2026, flowchart 1 (ED notes,
 # section 6.1): well and over 28 days, "Urine MCS + FBE CRP or PCT ± blood Mcs"; "Consider
 # admission"; discharge if well-appearing, investigations normal and senior review, with
 # "follow-up ... within 24-48 hours with local GP". An infant of 28 days or under is always

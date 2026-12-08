@@ -1839,40 +1839,41 @@ notes, `data/ed.toml`; the design is
 every visit that ends in going home, whatever the route (the maintainer, 2026-12-08). A child goes
 at the rate of their age and sex (AIHW 2024-25, public departments: 0-4 by sex, split at the first
 birthday by PREDICT's age shares; 5-9 and 10-14 a judgement between AIHW's 5-14 and PREDICT's tilt;
-15-24 applied at 15-17), for 17 presentations, each its own Poisson process at the band's rate x its
-weight per 100 presentations x its share sent home (Crilly 2024's admitted share of its kind),
-divided by the share of the band it is open to (bronchiolitis under 2, croup and febrile seizures
-from 6 months to 6 years, a fever of 29 to 90 days, asthma on record). Poisoning, foreign bodies,
-burns, dislocations and mental health are not drawn. There are three routes: **straight there**
-(`direct`); **sent by the GP** (`referred`; 0.12 of an illness's visits, 0.06 of an injury's, 0.5 of
-a febrile infant's): a GP visit `-E{n:03d}` with a note `-EDR-n` in practice hours on a working day,
-the child arriving 1 to 3 hours later; **on the GP's advice** (`advised`): after a GP's first visit
-for bronchiolitis, croup, an asthma flare or pneumonia whose safety net names the department and
-whose review was not planned or not attended, 0.25 go 1 to 3 days later, before any review day and
-after any later note of the illness (a result contact or call), on top of the rate. A visit straight
-there or sent is dropped, not moved, on a day with a GP visit or inside an illness the GP is
-managing (its first visit to 7 days after, or to its last review or result contact), and a referral
-on a non-working day is dropped. A child is seen at the state's children's hospital (0.25, Lim 2021,
-drawn once per child) or else the local general hospital. The summary (`-ED-n`, kind
-`discharge_summary`, specialty Emergency medicine, written at departure by a registrar, to the
-referring GP or else the usual GP) states the arrival, departure and triage category, who saw the
-child before, the carer's account, the examination with the temperature and weight, the tests in
-words, the treatment with doses by weight, the diagnosis, the medicine started or continued and then
-the usual medicines ("Usual medicines: none." where none), the allergies as the record has them
-("allergy status not recorded" where never asked), the advice, and the follow-up asked of the GP
-(NSW PD2014_025's content; each presentation's wording from its RCH guideline). Its facts hold
-`emergency` and no `admission`, so the hospital observations of `visits.py` and the repeat chest
-X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's, and the
-database format is unchanged. A course the department starts (prednisolone for asthma from 6,
-amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a note
-`-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the maintainer,
-2026-12-08); a child already on that drug is told to continue it, with no second course and no note.
-The department has a stream of its own: the adults of a mixed cohort are unchanged, a child's other
-draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones are renumbered
-(as in 4a). In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,841 summaries: the
-visits straight there or sent are 0.94 of the rates' expectation (the rest dropped), sent by the GP
-0.077 of summaries and on advice 0.075, 0.413 arrive from 18:00 to 05:59, and 0.35 of children have
-one in the 3 years. Every judgement waits on the maintainer, on the examples in
+15-24 applied at 15-17), for 17 presentations, each its own Poisson process at the child's rate
+(under 1 and 1-4 apart) x its weight per 100 presentations x its share sent home (Crilly 2024's
+admitted share of its kind); one bounded by age or a condition is at the band's average rate
+instead, divided by the share of the band it is open to (among them bronchiolitis under 2, croup and
+febrile seizures from 6 months to 6 years, a fever of 29 to 89 days, asthma on record). Poisoning,
+foreign bodies, burns, dislocations and mental health are not drawn. There are three routes:
+**straight there** (`direct`); **sent by the GP** (`referred`; 0.12 of an illness's visits, 0.06 of
+an injury's, 0.5 of a febrile infant's): a GP visit `-E{n:03d}` with a note `-EDR-n` in practice
+hours on a working day, the child arriving 1 to 3 hours later; **on the GP's advice** (`advised`):
+after a GP's first visit for bronchiolitis, croup, an asthma flare or pneumonia whose safety net
+names the department and whose review was not planned or not attended, 0.25 go 1 to 3 days later,
+before any review day and after any later note of the illness (a result contact or call), on top of
+the rate. A visit straight there or sent is dropped, not moved, on a day with a GP visit or inside
+an illness the GP is managing (its first visit to 7 days after, or to its last review, result
+contact or call), and a referral on a non-working day is dropped. A child is seen at the state's
+children's hospital (0.25, Lim 2021, drawn once per child) or else the local general hospital. The
+summary (`-ED-n`, kind `discharge_summary`, specialty Emergency medicine, written at departure by a
+registrar, to the referring GP or else the usual GP) states the arrival, departure and triage
+category, who saw the child before, the carer's account, the examination with the temperature and
+weight, the tests in words, the treatment with doses by weight, the diagnosis, the medicine started
+or continued and then the usual medicines ("Usual medicines: none." where none), the allergies as
+the record has them ("allergy status not recorded" where never asked), the advice, and the follow-up
+asked of the GP (NSW PD2014_025's content; each presentation's wording from its RCH guideline). Its
+facts hold `emergency` and no `admission`, so the hospital observations of `visits.py` and the
+repeat chest X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's,
+and the database format is unchanged. A course the department starts (prednisolone for asthma from
+6, amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a
+note `-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the
+maintainer, 2026-12-08); a child already on that drug is told to continue it, with no second course
+and no note. The department has a stream of its own: the adults of a mixed cohort are unchanged, a
+child's other draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones
+are renumbered (as in 4a). In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,841
+summaries: the visits straight there or sent are 0.94 of the rates' expectation (the rest dropped),
+sent by the GP 0.077 of summaries and on advice 0.075, 0.413 arrive from 18:00 to 05:59, and 0.35 of
+children have one in the 3 years. Every judgement waits on the maintainer, on the examples in
 `out/review/ed_summaries_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last

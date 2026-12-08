@@ -237,8 +237,8 @@ def ed_record(
     After the visits, for each, always and in this order: the wording's index, the weight, whether
     febrile and the temperature, the department's doctor, the medicine continued, and its course
     (when one is chosen and the child is old enough for it). Only then is anything left out, so
-    that moving `as_of` only drops what falls after it. A course the child is already on for the
-    same illness (a route 3 child the GP started it for) is continued, not started again."""
+    that moving `as_of` only drops what falls after it. A medicine the child is already taking
+    (as a route 3 child the GP started it for) is continued, not started again."""
     person = record.person
     pid = person.id
     indigenous = person.indigenous_status in ("1", "2", "3")

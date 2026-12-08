@@ -331,7 +331,7 @@ notes); the parameters and wording `data/ed.toml`; the research
 
 - **Who and how often.** A child goes at the rate of their age and sex (AIHW 2024-25; 5 to 17 a
   judgement on it), for 17 presentations: minor head injury, laceration, fracture, sprain,
-  gastroenteritis, viral illness, fever in an infant of 29 to 90 days, upper respiratory tract
+  gastroenteritis, viral illness, fever in an infant of 29 to 89 days, upper respiratory tract
   infection, otitis media, bronchiolitis, croup, asthma, pneumonia, abdominal pain, cellulitis,
   urinary tract infection and febrile seizure. Each presentation's share of the visits, and the
   share of its kind sent home, are judgements on AIHW, PREDICT and Crilly 2024. Only the visits
@@ -339,10 +339,10 @@ notes); the parameters and wording `data/ed.toml`; the research
 - **Three routes.** Straight there; sent by the GP (about 0.12 of an illness's visits, 0.06 of an
   injury's, half of a febrile infant's), with the GP's note that refers the same day; or on the GP's
   advice, a few days after a GP visit for bronchiolitis, croup, an asthma flare or pneumonia whose
-  safety net named the department and whose review was not attended (0.25 of them), after any later
-  note of that illness. A visit straight there is never on a day the GP saw the child, nor inside an
-  illness the GP is managing; a visit on the GP's advice falls inside its own illness, but never on
-  a day the GP saw the child nor inside another illness.
+  safety net named the department and whose review was not planned or not attended (0.25 of them),
+  after any later note of that illness. A visit straight there is never on a day the GP saw the
+  child, nor inside an illness the GP is managing; a visit on the GP's advice falls inside its own
+  illness, but never on a day the GP saw the child nor inside another illness.
 - **The summary.** Every visit that ends in going home brings the GP a summary (the maintainer,
   2026-12-08), from the state's children's hospital for a quarter of children and otherwise the
   local hospital: arrival, departure and triage category, who saw the child before, the carer's

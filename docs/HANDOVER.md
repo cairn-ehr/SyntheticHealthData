@@ -130,7 +130,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   include discharge summaries without an admission.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 795 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 803 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -157,16 +157,17 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
    and did not change (a head injury in a non-mobile infant, unrounded doses, prednisolone under 6, route 3 adding
-   about half again to four presentations). **And 4b's examples** (`out/review/adhd_letters_examples.md`, drawn
-   again by `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
-   reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, lisdexamfetamine's 20 mg start,
-   the hand-over at the settled dose, blood pressure and pulse in words, and the wording. A changed value is a toml
-   edit. **The stimulants' ceiling by weight** was ruled on 2026-12-08 (the adult dose caps a dose by weight, and
-   the stimulants have one by weight under it) and built from NSW Health's criteria (`max_mg_per_kg`:
-   methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day; `ceiling_step`), read as a ceiling though
-   NSW says "in general ... not required" (ruled the same day, on the examples); dexamfetamine stays capped at 20
-   mg ("not at this stage"). And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop
-   visit before the GP's diagnosis note.
+   about half again to four presentations). Also whether the febrile infant's `days` [29, 90) should take in day 90
+   (RCH says "29-90 days"), and #82 (a stay past midnight checked on its arrival day only). **And 4b's examples**
+   (`out/review/adhd_letters_examples.md`, drawn again by `out/review/adhd_letters_examples.py`; ROADMAP,
+   "Decisions owed"): the days to filing, titration and reviews, yearly reviews untreated, `growth_step`,
+   `undosed`, the settled shares, lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure
+   and pulse in words, and the wording. A changed value is a toml edit. **The stimulants' ceiling by weight** was
+   ruled on 2026-12-08 (the adult dose caps a dose by weight, and the stimulants have one by weight under it) and
+   built from NSW Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+   mg/kg a day; `ceiling_step`), read as a ceiling though NSW says "in general ... not required" (ruled the same
+   day, on the examples); dexamfetamine stays capped at 20 mg ("not at this stage"). And #80: a stop drawn a day or
+   two after the diagnosis puts the paediatrician's stop visit before the GP's diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

@@ -95,15 +95,15 @@ The maintainer chose A on 2026-12-08.
 
 ### Modules
 
-- `cohort/ed_visits.py`: pure functions that draw a child's department visits (`EdVisit`: day,
-  arrival, departure, route, presentation, triage, the measured values, the treatment drawn, the GP
-  note it answers or follows) from the child's record and `data/ed.toml`.
-- `cohort/ed_summaries.py`: renders the summary `Document` of a visit, and the GP's referral note of
-  route 2.
+- `cohort/ed_visits.py`: pure functions that draw a child's department visits (`EdVisit`: arrival,
+  departure, route, presentation, triage, hospital, the GP and GP visit it follows) from the child's
+  record and `data/ed.toml`.
+- `cohort/ed_summaries.py`: draws each visit's measured values and treatment, and renders the
+  summary `Document` of a visit and the GP's referral note of route 2 (as built).
 - `data/ed.toml`: the parameters and the wording, each value cited or marked, as acute.toml.
 - `children.py` calls both after `fracture_letters`, with `stream(spec.seed, "child", index, "ed")`.
 
-Both modules stay under 500 lines; if the wording of sixteen presentations makes the renderer long,
+Both modules stay under 500 lines; if the wording of 17 presentations makes the renderer long,
 the presentation-specific lines live in the toml, not the code.
 
 ### The rate
@@ -124,14 +124,14 @@ process (the builder's call, settled after the builder check): its rate for a ch
 rate x the presentation's weight / 100 x its `home` share / the share of the band's children it is
 open to. The weights are per 100 of **all** presentations in the band (the AIHW chapter shares they
 rest on are of all presentations), so the share sent home is applied once, per presentation: `home`
-by kind, from Crilly 2024's admission by category (respiratory 0.47 admitted, gastrointestinal
-0.27, infectious 0.16, trauma 0.12; ED notes, section 3.2), less in the mixed departments where
-most children are seen (judgement). The divisor keeps the table's mix in the cohort: a presentation
-open to some of the band only (bronchiolitis under 12 months, croup from 6 months, asthma for a
-child with asthma) is drawn more often for those it is open to, not diluted over the band. The
+by kind, from Crilly 2024's admission by category (respiratory 0.47 admitted, gastrointestinal 0.27,
+infectious 0.16, trauma 0.12; ED notes, section 3.2); as built, no further cut is made for the mixed
+departments where most children are seen (ed.toml). The divisor keeps the table's mix in the cohort:
+a presentation open to some of the band only (bronchiolitis under 2, croup from 6 months, asthma for
+a child with asthma) is drawn more often for those it is open to, not diluted over the band. The
 share open to is the age span's share of the band, and for asthma the band's asthma prevalence in
-`child_conditions.toml`. Kinds not in the list (poisoning, foreign bodies, burns, mental health)
-are not drawn. A department that sends the child home writes to the GP every time (judgement: the
+`child_conditions.toml`. Kinds not in the list (poisoning, foreign bodies, burns, mental health) are
+not drawn. A department that sends the child home writes to the GP every time (judgement: the
 research found no share; the electronic summary is routine in public departments).
 
 ### Presentations
@@ -182,11 +182,12 @@ there or sent, against 0.099 expected, in the examples of 20,000 patients).
   the practice, `usual_gp` share), with a note: the history, the findings that make the GP send the
   child, a temperature or weight where the presentation's GP note takes one, and the plan "Referred
   to the emergency department." with the reason. The child arrives 1 to 3 hours later.
-- **Straight there (route 1).** Every other drawn visit. The arrival hour follows the judged curve of
-  ED notes, section 4 (0.44 from 18:00 to 05:59, Crilly 0.44). Its day is not a day with a GP visit,
-  nor within an acute illness the GP is managing (from its first visit to 7 days after it, or to
-  its last review or result contact if later), so that no GP note fails to know of it. A day drawn
-  there is dropped, not moved; the shortfall is small and the examples show it.
+- **Straight there (route 1).** Every other drawn visit. The arrival hour follows the judged curve
+  of ED notes, section 4 (0.44 from 18:00 to 05:59, Crilly 0.44). Its day is not a day with a GP
+  visit, nor within an acute illness the GP is managing (from its first visit to 7 days after it, or
+  to its last later note, a review, result contact or call, if later), so that no GP note fails to
+  know of it. A day drawn there is dropped, not moved; the shortfall is small and the examples show
+  it.
 - **On the GP's advice (route 3).** Read from the GP's existing notes: an acute illness of a
   presentation whose `advice` names the emergency department (bronchiolitis, croup, asthma flare,
   pneumonia), whose review was not planned or not attended, goes to the department with probability
@@ -203,7 +204,7 @@ A `Document` of kind `discharge_summary`, title "Emergency department discharge 
 `<patient>-ED-n`, from the emergency department of the hospital the child attended: the children's
 hospital of the state for 0.25 (Lim 2021: 23.8% of children's presentations), else the local
 hospital adults' summaries come from (a builder's choice how it is named). Its author is an ED
-registrar or resident, its recipient the referring GP on route 2 and the child's usual GP otherwise.
+registrar (as built), its recipient the referring GP on route 2 and the child's usual GP otherwise.
 It is written at the departure time (arrival plus a stay drawn by presentation: 2-4 hours,
 up to 4 hours for a head injury, 3 hours after adrenaline is not drawn).
 

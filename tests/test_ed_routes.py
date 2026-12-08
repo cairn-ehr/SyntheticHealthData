@@ -17,11 +17,13 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import children as child_draw
 from synthetichealthdata.cohort.acute import MONTH_DAYS
 from synthetichealthdata.cohort.ed_visits import (
     EdVisit,
     busy_days,
     draw_ed_visits,
+    managed_by_illness,
     presentation_rate,
 )
 from synthetichealthdata.cohort.model import Clinician, PatientRecord, _years_between
@@ -44,8 +46,11 @@ MANAGED = CFG["visit"]["managed_days"]
 @pytest.fixture(scope="module")
 def drawn() -> list[tuple[PatientRecord, tuple[EdVisit, ...]]]:
     """Every child of the cohort with the visits drawn for them over the history. A practice's
-    GPs are the doctors seen at it in the cohort (the record does not hold the practice)."""
-    cohort = children_tested(SPEC)
+    GPs are the doctors seen at it in the cohort (the record does not hold the practice). The
+    records are those before the department, as `children.draw_child` gives `ed_record` them."""
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(child_draw, "ed_record", lambda _rng, r, *_: r)
+        cohort = children_tested(SPEC)
     gps: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:
         gps[r.gp.practice].add(r.gp)
@@ -69,9 +74,13 @@ def test_no_visit_on_a_gp_day_or_inside_a_managed_illness(drawn) -> None:  # typ
     seen = 0
     for r, visits in drawn:
         gp_days, managed = busy_days(r, MANAGED)
+        by_illness = managed_by_illness(r, MANAGED)
         for v in visits:
             # Route 3 lies in its own illness's managed days, but not in a practice day.
             assert v.arrived.date() not in (gp_days if v.route == "advised" else gp_days | managed)
+            if v.route == "advised":  # nor inside another illness the GP manages
+                own = v.follows.rsplit("-", 1)[1] if v.follows else ""
+                assert all(v.arrived.date() not in d for n, d in by_illness.items() if n != own)
             seen += 1
     assert seen > 100
 
@@ -279,7 +288,8 @@ def test_an_advised_visit_follows_an_unreviewed_note_with_the_net(drawn) -> None
             assert 1 <= (v.arrived.date() - note.written.date()).days <= 3
             if note.facts["review_due"]:
                 assert v.arrived.date() < date.fromisoformat(note.facts["review_due"])
-            assert v.presentation in PRESENTATIONS
+            gp = note.facts["presentation"]
+            assert v.presentation == {"asthma_flare": "asthma"}.get(gp, gp)
 
 
 def test_no_advised_visit_after_an_attended_review(drawn) -> None:  # type: ignore[no-untyped-def]

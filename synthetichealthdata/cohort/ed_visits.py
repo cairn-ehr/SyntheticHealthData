@@ -153,7 +153,8 @@ def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[
 
 def managed_by_illness(record: PatientRecord, managed_days: int) -> dict[str, set[date]]:
     """The days the GP manages each acute illness (its `n` of `-ACU-n`): from its first note to
-    `managed_days` after, or to its last review or result contact if later, both days in."""
+    `managed_days` after, or to its last later note (review, result contact or call) if later,
+    both days in."""
     first: dict[str, date] = {}
     last: dict[str, date] = {}
     for d in record.documents:

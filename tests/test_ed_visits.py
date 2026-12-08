@@ -131,6 +131,8 @@ def test_every_presentation_is_complete() -> None:
         assert {category for category, _ in p["triage"]} <= {1, 2, 3, 4, 5}, key
         low, high = p["stay_hours"]
         assert 0 < low <= high, key
+        # Read in key order against the shares added up: past 1, a later drug is cut short.
+        assert sum(r["share"] for r in p.get("continues", {}).values()) <= 1, key
         for drug, regimen in p.get("continues", {}).items():
             assert drug in medicines, (key, drug)
             assert set(regimen) - {"from_years"} == REGIMEN, (key, drug)
@@ -200,6 +202,10 @@ def test_a_route_3_history_states_no_onset() -> None:
     """A child sent on the GP's advice was seen by the GP for this illness 1 to 3 days before, so
     the history of a presentation route 3 can bring states no onset (ed.toml's header)."""
     onset = re.compile(r"since|today|this morning|tonight|overnight|yesterday|\bdays?\b")
+    # ed_visits.advised_visits reads route 3 from the advice's wording: an edit there moves it.
+    acute = childdata.acute()["presentations"]
+    named = {k for k, p in acute.items() if "emergency department" in p["advice"]}
+    assert {{"asthma_flare": "asthma"}.get(k, k) for k in named} == set(ADVISED)
     for key in ADVISED:
         for line in PRESENTATIONS[key]["history"]:
             assert not onset.search(line.lower()), (key, line)
