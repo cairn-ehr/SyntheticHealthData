@@ -198,8 +198,9 @@ def test_a_diagnosis_before_the_history_puts_no_letter_before_it(children, monke
             assert START - timedelta(days=LATEST_FILING) <= d.written.date() < SPEC.as_of, d.id
     r = _child(children)
     onset, start = _at(r, 6.5), _at(r, 8.0)
+    # Methylphenidate: a light 6-year-old's lisdexamfetamine is held at its first step (1 mg/kg).
     monkeypatch.setattr(
-        visits, "draw_treatment", lambda *a: Treatment("lisdexamfetamine", None, True)
+        visits, "draw_treatment", lambda *a: Treatment("methylphenidate", None, True)
     )
     record = _visits(r, [Course("adhd", onset, None)], start, _at(r, 9.5))
     entries = _adhd(record)

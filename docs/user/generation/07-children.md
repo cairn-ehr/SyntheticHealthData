@@ -303,8 +303,10 @@ The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desi
   days raise a stimulant a step until the child's settled dose (PBS dispensing by strength for
   methylphenidate and lisdexamfetamine, all ages; a judgement for dexamfetamine), and take
   atomoxetine to its target dose by weight at the first; reviews follow every 6 months, or every 12
-  once the GP writes the scripts, and may raise the dose as the child grows. An untreated child is
-  reviewed yearly. The stop visit ends the medicine.
+  once the GP writes the scripts, and may raise the dose as the child grows. A stimulant is raised
+  no higher than a ceiling by weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+  mg/kg a day, from NSW Health), with the adult dose above it, as the maintainer ruled on
+  2026-12-08. An untreated child is reviewed yearly. The stop visit ends the medicine.
 - **Letters.** Each visit brings a letter to the child's GP: progress, weight and height, "blood
   pressure and pulse normal for age" (in words: no model of either), and the plan. In 1 start in
   20 the letter names the medicine without a dose.

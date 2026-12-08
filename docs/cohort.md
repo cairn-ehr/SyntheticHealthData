@@ -1785,45 +1785,51 @@ and directions are judgements; the ADHD medicines' doses follow the paediatricia
 `cohort/adhd_letters.py`, `[paediatrician]` of `data/child_letters.toml`, the `steps` of the ADHD
 medicines in `data/child_conditions.toml`; the design is
 `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md`). It follows the
-maintainer's principle of 2026-12-07: a specialist's letter changes the treatment, and the GP's
-note records it ("Change the current medication according to the specialist report and include a
-GP note stating that the medication was changed according to the specialist report"); a medicine
-named without a dose is started at the lowest recommended starting dose ("which is what I usually
-do"). One paediatrician (Synthetic Paediatrics of the child's state) sees a child with ADHD from the
+maintainer's principle of 2026-12-07: a specialist's letter changes the treatment, and the GP's note
+records it ("Change the current medication according to the specialist report and include a GP note
+stating that the medication was changed according to the specialist report"); a medicine named
+without a dose is started at the lowest recommended starting dose ("which is what I usually do").
+One paediatrician (Synthetic Paediatrics of the child's state) sees a child with ADHD from the
 assessment that diagnoses it. A medicine starts at the first step of its ladder, the product
-information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 70 mg, its
-"patients may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap
-below the PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest
-capsule, at most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). Titration visits every 14 to 28
-days (`titration_days`) raise a stimulant one step until the child's settled step (drawn from
-`[paediatrician.settled]`: PBS dispensing by strength in 2025-26, all ages, for methylphenidate and
-lisdexamfetamine; a judgement for dexamfetamine), and take atomoxetine to its target dose by
-weight at the first; the next visit confirms the dose and, where the GP writes the scripts, hands
-them over. Reviews follow every 6 months while the paediatrician
-writes the scripts and every 12 once the GP does; a review raises a stimulant one step at
-`growth_step` (0.3 a year), and re-doses atomoxetine by weight. An untreated child is reviewed
-yearly. The stop visit ends the medicine; no visit is drawn from 18. Each visit before `--as-of`
-brings a letter to the child's GP (`specialist_letter`, specialty Paediatrics, id `-PAED-n`): how
-the child is doing (a few variants by kind of visit), weight and height from the growth curve,
-"Blood pressure and pulse normal for age" while a medicine is in play (no model of either by age),
-and the plan (Start, Increase to, Continue or Stop; who writes the scripts; the next review). The
-GP files a letter `filed_days` (3 to 10) after the visit, moved to a working day, and the medicine
-list changes that day: the old entry stops (`changed on the paediatrician's advice`, or `stopped on
-the paediatrician's advice`), the new one starts, and a note (`-CON-n`, "Correspondence:
-paediatrician", no encounter) says so. The assessment's start is filed by the GP's diagnosis note,
-whose plan names the letter; for 0.05 of starts (`undosed`) the letter names no dose and the note
-says the lowest recommended starting dose was started. The assessment and stop visits are placed
-before the record's own diagnosis and stop days, so the calibration by age holds; a stop is filed
-on the next working day on or after the drawn stop day (a day or two later for about one stop in
-six, which a calibration in years does not see). A change before
-the history is silent; a letter is in the record where it was filed in the history (a letter not
-yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start after the
-hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before and
-those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239 given a
-medicine) the settled doses meet their shares within sampling, a child on a stimulant has 2.8
-(methylphenidate) to 4.3 (dexamfetamine) titration visits (atomoxetine 2.0, in 3 courses), 0.059
-of starts are undosed, and filing comes 3 to 12 days after the visit. Every judgement above waits on the maintainer, on the examples in
-`out/review/adhd_letters_examples.md`.
+information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 70 mg, its "patients
+may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap below the
+PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at
+most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than
+`max_mg_per_kg` at the visit's weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
+mg/kg a day: NSW Health's criteria for continuation prescribers, November 2026, "In general, doses
+of more than ... are not required for children and young people", read as a ceiling), the top step,
+the adult dose, above it (the maintainer, 2026-12-08: "A per weight calculated paediatric dose
+usually has the full adult dose as the ceiling"); a first step over it is kept, and no dose is
+lowered. Titration visits every 14 to 28 days (`titration_days`) raise a stimulant one step until
+the child's settled step or its ceiling (drawn from `[paediatrician.settled]`: PBS dispensing by
+strength in 2025-26, all ages, for methylphenidate and lisdexamfetamine; a judgement for
+dexamfetamine), and take atomoxetine to its target dose by weight at the first; the next visit
+confirms the dose and, where the GP writes the scripts, hands them over. Reviews follow every 6
+months while the paediatrician writes the scripts and every 12 once the GP does; a review raises a
+stimulant one step at `growth_step` (0.3 a year) up to its ceiling, and re-doses atomoxetine by
+weight. An untreated child is reviewed yearly. The stop visit ends the medicine; no visit is drawn
+from 18. Each visit before `--as-of` brings a letter to the child's GP (`specialist_letter`,
+specialty Paediatrics, id `-PAED-n`): how the child is doing (a few variants by kind of visit),
+weight and height from the growth curve, "Blood pressure and pulse normal for age" while a medicine
+is in play (no model of either by age), and the plan (Start, Increase to, Continue or Stop; who
+writes the scripts; the next review). The GP files a letter `filed_days` (3 to 10) after the visit,
+moved to a working day, and the medicine list changes that day: the old entry stops
+(`changed on the paediatrician's advice`, or `stopped on the paediatrician's advice`), the new one
+starts, and a note (`-CON-n`, "Correspondence: paediatrician", no encounter) says so. The
+assessment's start is filed by the GP's diagnosis note, whose plan names the letter; for 0.05 of
+starts (`undosed`) the letter names no dose and the note says the lowest recommended starting dose
+was started. The assessment and stop visits are placed before the record's own diagnosis and stop
+days, so the calibration by age holds; a stop is filed on the next working day on or after the drawn
+stop day (a day or two later for about one stop in six, which a calibration in years does not see).
+A change before the history is silent; a letter is in the record where it was filed in the history
+(a letter not yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start
+after the hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before
+and those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239
+given a medicine) the settled doses meet their shares within sampling where the ceiling allows (0.65
+of children on lisdexamfetamine settle on 20 mg, against 0.13 of all-ages dispensing), a child on a
+stimulant has 2.8 (methylphenidate) to 4.3 (dexamfetamine) titration visits (atomoxetine 2.0, in 3
+courses), 0.059 of starts are undosed, and filing comes 3 to 12 days after the visit. Every
+judgement above waits on the maintainer, on the examples in `out/review/adhd_letters_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in

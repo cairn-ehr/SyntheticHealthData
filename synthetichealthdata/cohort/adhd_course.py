@@ -111,6 +111,14 @@ def atomoxetine_step(kg: float, dose: int, med: dict[str, Any]) -> int:
     return min(allowed, key=lambda i: abs(steps[i]["mg"] - mg))
 
 
+def ceiling_step(kg: float, med: dict[str, Any]) -> int:
+    """The highest step of a stimulant for a child of `kg`, where `med` is its [medicines] entry:
+    at most `max_mg_per_kg` a kg, the first step where none is. The top step is the adult dose, the
+    ceiling of a dose by weight (the maintainer, 2026-12-08)."""
+    limit = med["max_mg_per_kg"] * kg
+    return max((i for i, s in enumerate(med["steps"]) if s["mg"] <= limit), default=0)
+
+
 def _filer(rng: random.Random, gps: int, usual_gp: float) -> int:
     """Who files a letter: the child's own GP (0) with `usual_gp`, else another of the `gps`."""
     return 0 if gps == 1 or rng.random() < usual_gp else rng.randint(1, gps - 1)
@@ -196,7 +204,9 @@ def adhd_course(
         elif kind == "titration":
             if settled is None:  # atomoxetine's first titration visit: the target dose
                 settled = max(step or 0, atomoxetine_step(size["weight"], 1, med))
-            if step is not None and step < settled:
+            # A stimulant stops short of its settled step at its ceiling for the child's weight.
+            cap = settled if by_weight else min(settled, ceiling_step(size["weight"], med))
+            if step is not None and step < cap:
                 step, change = (settled if by_weight else step + 1), "increase"
             else:  # the dose has settled: this visit confirms it
                 titrating = False
@@ -207,7 +217,9 @@ def adhd_course(
             if by_weight:  # never lowered: a measured weight a little down keeps the capsule
                 target = max(step, atomoxetine_step(size["weight"], 1, med))
             else:
-                target = min(top, step + 1) if up < cfg["growth_step"] * months / 12 else step
+                most = min(top, ceiling_step(size["weight"], med))
+                rise = up < cfg["growth_step"] * months / 12 and step < most
+                target = step + 1 if rise else step
             if target != step:
                 step, change = target, "increase"
         elif kind == "stop":

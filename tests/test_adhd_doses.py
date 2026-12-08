@@ -67,3 +67,12 @@ def test_a_step_becomes_a_medicine_entry() -> None:
 def test_a_step_of_a_medicine_without_steps_is_refused() -> None:
     with pytest.raises(ValueError, match="fluoxetine"):
         _medicine("fluoxetine", date(2025, 1, 6), True, CFG, 1)
+
+
+def test_each_stimulant_has_its_ceiling_by_weight() -> None:
+    """NSW Health, criteria for continuation prescribers, November 2026: doses over these a kg "are
+    not required" for children and young people."""
+    ceilings = {m: CFG["medicines"][m]["max_mg_per_kg"] for m in ADHD}
+    assert ceilings == {
+        "methylphenidate": 2, "lisdexamfetamine": 1, "dexamfetamine": 0.75, "atomoxetine": 1.4,
+    }  # fmt: skip

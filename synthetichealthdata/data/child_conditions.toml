@@ -557,6 +557,11 @@ drug = "methylphenidate"
 drug_class = "psychostimulant"
 # Concerta Australian PI, revised 24 March 2026: start 18 mg once daily; steps of 9 mg to 36 mg,
 # then 18 mg to a maximum of 54 mg a day; PBS items from the December 2026 schedule.
+# `max_mg_per_kg`: the dose is not raised over this a kg (`ceiling_step`; the top step, the adult
+# dose, caps it: the maintainer, 2026-12-08). NSW Health, Criteria for the management of medicines
+# for ADHD by continuation prescribers, November 2026: "In general, doses of more than 2 mg/kg/day
+# of any methylphenidate preparation are not required for children and young people."
+max_mg_per_kg = 2
 steps = [
   { form = "Tablet (modified release) 18 mg", strength = "18 mg", pbs = "2387P", directions = "1 tablet in the morning", mg = 18 },
   { form = "Tablet (modified release) 27 mg", strength = "27 mg", pbs = "2172H", directions = "1 tablet in the morning", mg = 27 },
@@ -569,6 +574,9 @@ drug = "lisdexamfetamine"
 drug_class = "psychostimulant"
 # Vyvanse PI, revised 1 April 2026: "patients may begin treatment with 20 mg", the lowest start
 # it allows; AADPA/TGA factsheet, February 2026: "titrate by 10-20 mg weekly"; maximum 70 mg a day.
+# NSW Health, the criteria above: "In general, doses of more than 1 mg/kg/day of lisdexamfetamine
+# are not required for children and young people."
+max_mg_per_kg = 1
 steps = [
   { form = "Capsule 20 mg", strength = "20 mg", pbs = "11884L", directions = "1 capsule in the morning", mg = 20 },
   { form = "Capsule 30 mg", strength = "30 mg", pbs = "10486X", directions = "1 capsule in the morning", mg = 30 },
@@ -585,6 +593,9 @@ drug_class = "psychostimulant"
 # finder, read 2026-12-07): "In children over 3 years of age start with 2.5 mg daily ... raised in
 # 2.5 mg increments ... in two divided doses". One PBS item (1165H, the 5 mg tablet), so a half
 # tablet is 2.5 mg. The ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum.
+# NSW Health, the criteria above: "In general, doses of more than 0.75 mg/kg/day of dexamfetamine
+# are not required for children and young people."
+max_mg_per_kg = 0.75
 steps = [
   { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "half a tablet in the morning", mg = 2.5 },
   { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning", mg = 5 },

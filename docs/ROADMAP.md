@@ -112,10 +112,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       2025-26 shortage; dexamfetamine's a judgement); dexamfetamine capped at 20 mg a day and lisdexamfetamine
       started at 20 mg (`steps` in `child_conditions.toml`); the hand-over at the settled dose; blood pressure
       and pulse in words; the wording.
-- [ ] **(decision)** A per-kg or age ceiling on the ADHD stimulants' settled dose (4b). None is applied: the
-      settled shares are PBS dispensing for all ages, so a light 6-year-old can settle on the top step (the
-      mg/kg table by age in `out/review/adhd_letters_examples.md`). A ceiling needs a source to read (for
-      example AMH or the product information) and the maintainer's ruling.
+- [x] **(decision)** A per-kg ceiling on the ADHD stimulants (4b): ruled 2026-12-08, the adult dose as the
+      ceiling of a dose by weight, and one by weight under it. Built from NSW Health (November 2026):
+      methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day. Owed on the examples: reading
+      "in general ... not required" as a ceiling (0.65 of lisdexamfetamine settles on 20 mg), and whether
+      dexamfetamine's 20 mg cap should rise to the PI's 40 mg now that 0.75 mg/kg bounds it.
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 

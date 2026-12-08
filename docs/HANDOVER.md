@@ -121,7 +121,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 746 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 751 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -150,10 +150,11 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/adhd_letters_examples.py`; ROADMAP, "Decisions owed"): the days to filing, titration and
    reviews, yearly reviews untreated, `growth_step`, `undosed`, the settled shares, dexamfetamine's 20 mg cap,
    lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure and pulse in words, and
-   the wording. A changed value is a toml edit. Also owed: **a per-kg or age ceiling on the stimulants' settled
-   dose**. None is applied: the settled shares are PBS dispensing for all ages, so a light 6-year-old can settle
-   on the top step (the examples' "The dose by weight" table and the young, light child's story). A ceiling is a
-   clinical value that needs a source (for example AMH or the product information) and the maintainer's ruling.
+   the wording. A changed value is a toml edit. **The stimulants' ceiling by weight** was ruled on 2026-12-08
+   (the adult dose caps a dose by weight, and the stimulants have one by weight under it) and built from NSW
+   Health's criteria (`max_mg_per_kg`: methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day;
+   `ceiling_step`). Owed on the examples: reading NSW's "in general ... not required" as a ceiling, which holds
+   0.65 of lisdexamfetamine at 20 mg, and whether dexamfetamine's 20 mg cap should now rise to the PI's 40 mg.
    And #80: a stop drawn a day or two after the diagnosis puts the paediatrician's stop visit before the GP's
    diagnosis note.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on

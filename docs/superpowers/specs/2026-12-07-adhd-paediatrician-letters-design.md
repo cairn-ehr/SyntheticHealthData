@@ -368,7 +368,9 @@ ruled by the controller and recorded in the plan's ledger:
   child's weight: in 30,000 patients, 98 of 1,184 methylphenidate states and 26 of 392
   lisdexamfetamine states are over 2 mg/kg, most at 6 to 8 years. No cap is added: a per-kg or age
   ceiling is a clinical value that needs a source and the maintainer's ruling (ROADMAP, "Decisions
-  owed"; the examples' mg/kg table).
+  owed"; the examples' mg/kg table). Ruled 2026-12-08: a dose by weight has the adult dose as its
+  ceiling, and the stimulants have one by weight under it. Built as `max_mg_per_kg` (NSW Health,
+  November 2026) and `ceiling_step`, which bound the settled step and a review's rise.
 
 Deferred, not built: `condition_visits.py` recomputes the diagnosis lines for the start line, and
 an `or ""` there hides a case that cannot happen.

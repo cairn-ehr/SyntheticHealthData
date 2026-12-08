@@ -15,6 +15,7 @@ from synthetichealthdata.cohort.adhd_course import (
     AdhdCourse,
     adhd_course,
     atomoxetine_step,
+    ceiling_step,
     clinic_day_before,
 )
 from synthetichealthdata.cohort.child_conditions import Treatment
@@ -43,6 +44,8 @@ PERSON = Person(
     postcode="2042",
 )
 STEADY = Growth(0.0, 0.0, 0.0, "steady", 0.0, 0.0)
+HEAVY = Growth(0.0, 2.5, 0.0, "steady", 0.0, 0.0)  # about 40 kg at 8: no stimulant ceiling binds
+GAINING = Growth(0.0, 0.5, 0.0, "gaining", 96.0, 0.3)
 SEEDS = range(60)
 # The most a clinic day moves a planned day: a Saturday and Sunday, then Christmas and Boxing Day.
 SHIFT = 4
@@ -92,7 +95,7 @@ def test_titration_raises_one_step_a_visit_to_the_settled_step() -> None:
     for medicine in STIMULANTS:
         top = len(CONDITIONS["medicines"][medicine]["steps"]) - 1
         for seed in SEEDS:
-            visits = _course(seed, medicine).visits
+            visits = _course(seed, medicine, growth=HEAVY).visits
             titration = [v for v in visits if v.kind == "titration"]
             # Each titration visit but the last raises the dose one step; the last confirms it.
             steps = [visits[0].step] + [v.step for v in titration]
@@ -213,12 +216,46 @@ def test_atomoxetine_is_dosed_by_weight_to_the_nearest_capsule() -> None:
     assert atomoxetine_step(12.0, 1, med) == 0  # 14.4 mg: 18 mg is 1.5 mg/kg, so 10 mg
 
 
+def test_a_stimulant_ceiling_is_the_steps_under_its_mg_per_kg() -> None:
+    """The highest step at most `max_mg_per_kg` a kg; the first where none is. The top step is
+    the adult dose, the ceiling above it."""
+    meds = CONDITIONS["medicines"]
+    assert ceiling_step(20.0, meds["methylphenidate"]) == 2  # 40 mg: 36 mg
+    assert ceiling_step(30.0, meds["methylphenidate"]) == 3  # 60 mg: 54 mg, the top
+    assert ceiling_step(25.0, meds["lisdexamfetamine"]) == 0  # 25 mg: 20 mg
+    assert ceiling_step(15.0, meds["lisdexamfetamine"]) == 0  # under 20 mg: the first step
+    assert ceiling_step(55.0, meds["lisdexamfetamine"]) == 3  # 55 mg: 50 mg
+    assert ceiling_step(20.0, meds["dexamfetamine"]) == 5  # 15 mg
+    assert ceiling_step(80.0, meds["dexamfetamine"]) == 7  # 60 mg: 20 mg, the top
+
+
+@pytest.mark.parametrize("medicine", STIMULANTS)
+def test_a_stimulant_is_raised_no_higher_than_its_ceiling(medicine: str) -> None:
+    """No titration or review raises a stimulant over its ceiling at the visit's weight, and a
+    light child's dose is held below the step it would settle on."""
+    med = CONDITIONS["medicines"][medicine]
+    raised = 0
+    for seed in SEEDS:
+        for growth in (STEADY, GAINING):
+            for v in _course(seed, medicine, growth=growth).visits:
+                if v.change == "increase":
+                    assert v.step is not None and v.step <= ceiling_step(v.weight, med), seed
+                    raised += 1
+    assert raised > 0
+    year = ONSET + timedelta(days=365)
+
+    def highest(growth: Growth) -> int:
+        courses = [_course(seed, medicine, growth=growth) for seed in SEEDS]
+        return max(v.step or 0 for c in courses for v in c.visits if v.day < year)
+
+    assert highest(STEADY) < highest(HEAVY)
+
+
 def test_atomoxetine_changes_only_when_its_capsule_changes() -> None:
     med = CONDITIONS["medicines"]["atomoxetine"]
-    gaining = Growth(0.0, 0.5, 0.0, "gaining", 96.0, 0.3)
     changed = 0
     for seed in SEEDS:
-        visits = _course(seed, "atomoxetine", growth=gaining).visits
+        visits = _course(seed, "atomoxetine", growth=GAINING).visits
         first, titration = visits[0], visits[1]
         assert first.step == atomoxetine_step(first.weight, 0, med)
         assert titration.step == max(first.step, atomoxetine_step(titration.weight, 1, med))

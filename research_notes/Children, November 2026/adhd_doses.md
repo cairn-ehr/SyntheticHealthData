@@ -64,6 +64,16 @@ titrated up to it. Atomoxetine's shares are not used, as it is dosed by weight.
 | Lisdexamfetamine "titrate by 10-20 mg weekly"; dexamfetamine "Titrate in 2.5 mg steps every 5-7 days"; atomoxetine to 1.2 mg/kg/day "after 7 days"; "Initial frequent reviews are recommended" | AADPA/TGA medication shortage factsheets, February 2026, https://aadpa.com.au/wp-content/uploads/2026/03/TGA_FSs_Medication_ALL_23022026_final.pdf, read 2026-12-07 | full text | Titration visits 14 to 28 days apart (`titration_days`), a judgement within AADPA's "weekly, biweekly or monthly"; the factsheet's weekly steps are not followed | High |
 | Monitoring "more regular in the early stages of treatment, then at least every six months" | RCH Kids Health Info, ADHD fact sheet, reviewed April 2026, https://www.rch.org.au/kidsinfo/fact_sheets/Attention_deficit_hyperactivity_disorder_ADHD/, read 2026-12-07 | search summary | Same direction as the AADPA guideline | Medium |
 
+## 5. A ceiling by weight for the stimulants (read 2026-12-08)
+
+The maintainer, 2026-12-08: "A per weight calculated paediatric dose usually has the full adult dose as the
+ceiling"; the stimulants are to have a per-kg ceiling under it.
+
+| Finding | Source | How read | What the cohort takes | Confidence |
+|---|---|---|---|---|
+| "Considerations for children and young people": "In general, doses of more than 2 mg/kg/day of any methylphenidate preparation are not required for children and young people"; "In general, doses of more than 1 mg/kg/day of lisdexamfetamine are not required ..."; "In general, doses of more than 0.75 mg/kg/day of dexamfetamine are not required ...". Each "is dosed based on effect and tolerability, however higher doses may impact growth". Daily maxima for continuation prescribers: methylphenidate 108 mg, lisdexamfetamine 70 mg, dexamfetamine 50 mg | NSW Health, Criteria for the management of medicines for Attention Deficit Hyperactivity Disorder (ADHD) by continuation prescribers, SHPN (OCHO) 260998, November 2026, https://www.health.nsw.gov.au/adhd/Factsheets/criteria-adhd-management-prescribers.pdf, read 2026-12-08 | full text | `max_mg_per_kg` 2, 1 and 0.75, read as a ceiling (a judgement: the source says "in general ... not required"); the top step is the adult cap above it | High for the figures; reading them as a ceiling is a judgement |
+| Older and other figures, not taken: Queensland's Stimulant Prescribing Code (explanatory notes, 2014) "not to exceed 1 mg/kg/day for dexamphetamine ... or 2 mg/kg/day for methylphenidate", and "a mg/kg dosing regime is not recommended for lisdexamphetamine"; a Western Sydney chart review's "high dose" (methylphenidate > 2 mg/kg/day, dexamphetamine > 1 mg/kg/day); AMH and Therapeutic Guidelines (immediate-release methylphenidate 1 mg/kg/day) | https://www.gphq.com.au/wp-content/uploads/2017/05/stimulant-prescribing-code-explanatory-notes-march-2014.pdf; https://pubmed.ncbi.nlm.nih.gov/32300972/; AMH and TG as summarised at https://psychscenehub.com/psychinsights/summary-of-the-australian-evidence-based-clinical-practice-guideline-for-adhd-2 | search summaries | Not used: NSW's is current and covers all three | Medium |
+
 ## Not found
 
 - An RCH clinical practice guideline on ADHD (the page returned 404).
