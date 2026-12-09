@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import math
 import random
+from dataclasses import replace
 from datetime import date, timedelta
 from itertools import pairwise
 from statistics import mean, pstdev
@@ -18,6 +19,9 @@ from synthetichealthdata.cohort.child_results import years_old
 from synthetichealthdata.cohort.diabetes_course import (
     DiabetesCourse,
     DiabetesVisit,
+    _coeliac_onset,
+    _tft,
+    _thyroid_onset,
     diabetes_course,
 )
 from synthetichealthdata.cohort.growth import Growth
@@ -377,3 +381,77 @@ def test_raised_shares(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
     assert _within_3_se(sum(early), len(early), a["raised_early"])
     assert _within_3_se(sum(late), len(late), a["raised_late"])
     assert _within_3_se(sum(ldl), len(ldl), CFG["abnormal"]["ldl"]["raised"])
+
+
+# The rates of what the screen finds, against diabetes.toml (#91). The onsets are drawn by two
+# small functions, called here directly: 1,500 courses are too few to tell a girl's rate from
+# a boy's.
+
+
+def test_coeliac_onsets_at_the_rates_of_the_toml() -> None:
+    """For each sex, diagnosed under 5 and from 5: the share positive at the diagnosis, and the
+    share positive by 2, 5 and 10 years of diabetes. The yearly rate of the age, times the sex's
+    factor, over 10 years is the new cases of those years; `cumulative_by_years` says how many
+    of them are found by 2 and by 5. Each sex against its own target also holds the ratio of
+    girls to boys. Within 4 standard errors, not 3: of 16 checks at 3, one fails by chance in
+    one run of 25 (as seed 91 did at 30,000 draws, while 600,000 draws were within 0.6)."""
+    cfg = CFG["abnormal"]["coeliac"]
+    rng = random.Random(91)
+    n = 100_000
+
+    def near(count: int, p: float) -> bool:
+        return abs(count / n - p) < 4 * math.sqrt(p * (1 - p) / n)
+
+    for sex in ("female", "male"):
+        for years, rate in ((3, cfg["per_year_under_5"]), (8, cfg["per_year_from_5"])):
+            person = replace(_person(0), sex=sex)
+            diagnosed = person.birth_date + _years(years)
+            onsets = [_coeliac_onset(rng, person, diagnosed, cfg) for _ in range(n)]
+            factor = cfg["sex_factor"][sex]
+            first = cfg["at_diagnosis"] * factor
+            assert near(sum(x == diagnosed for x in onsets), first)
+            for by in (2, 5, 10):
+                new = rate * factor * 10 * cfg["cumulative_by_years"][str(by)]
+                new /= cfg["cumulative_by_years"]["10"]
+                count = sum(x is not None and x <= diagnosed + _years(by) for x in onsets)
+                assert near(count, first + (1 - first) * new), (sex, years, by)
+
+
+def test_thyroid_onsets_at_the_rate_of_the_toml() -> None:
+    """The share hypothyroid at the diagnosis, and by 10 years of diabetes at the constant
+    yearly rate `per_year`."""
+    cfg = CFG["abnormal"]["thyroid"]
+    rng = random.Random(91)
+    n = 100_000
+    diagnosed = date(2015, 6, 1)
+    onsets = [_thyroid_onset(rng, diagnosed, cfg) for _ in range(n)]
+    first = cfg["at_diagnosis"]
+    assert _within_3_se(sum(x == diagnosed for x in onsets), n, first)
+    by_10 = first + (1 - first) * (1 - math.exp(-cfg["per_year"] * 10))
+    assert _within_3_se(sum(x <= diagnosed + _years(10) for x in onsets), n, by_10)
+
+
+def test_screened_at_diagnosis_and_overt_shares(
+    many: list[tuple[Person, date, DiabetesCourse]],
+) -> None:
+    """`share_at_diagnosis` of children have the hospital's screen at the diagnosis; and of the
+    children whose thyroid function shows hypothyroidism, `overt` have a low free T4 with it."""
+    screened = sum(bool(c.at_diagnosis) for _, _, c in many)
+    assert _within_3_se(screened, len(many), CFG["screen"]["share_at_diagnosis"])
+    thyroid = CFG["abnormal"]["thyroid"]
+    found = []  # each hypothyroid child's first abnormal result
+    for _, _, c in many:
+        results = [*c.at_diagnosis, *(x for v in c.visits for x in v.screen)]
+        found += [x for x in results if x.test == "tft" and x.abnormal][:1]
+    overt = sum(x.values["ft4"] <= thyroid["overt_ft4"]["high"] for x in found)
+    assert len(found) > 40
+    assert _within_3_se(overt, len(found), thyroid["overt"])
+
+
+def test_a_value_that_can_never_be_drawn_is_an_error() -> None:
+    """A redraw loop gives up with an error, and does not hang, when diabetes.toml is edited so
+    that no draw can be accepted: here a subclinical TSH that is always 1 mIU/L, never over the
+    interval."""
+    thyroid = {**CFG["abnormal"]["thyroid"], "subclinical_tsh": {"low": 1, "high": 1, "median": 1}}
+    with pytest.raises(ValueError, match=r"diabetes\.toml"):
+        _tft(random.Random(1), "subclinical", "female", 10.0, thyroid)
