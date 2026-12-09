@@ -249,8 +249,10 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     one ends it with a report comment and a display segment, as the standard requires.
     """
     lab, gp = record.laboratory, episode.requested_by or record.gp
+    # A report requested outside the GP's practice (a specialist's) is copied to the GP: OBR-28.
+    copy_to = [] if gp.practice == record.gp.practice else ["", "", _clinician(record.gp)]
     segments = [
-        _msh(lab, gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
+        _msh(lab, record.gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
         _pid(record, episode.registration),
         _pv1(gp),
     ]
@@ -292,6 +294,7 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
             "",
             panel.section,
             "F",
+            *copy_to,
         ]
         segments.append("|".join(obr))
         segments.extend(_obx(n, r, episode.collected) for n, r in enumerate(panel.results, 1))
