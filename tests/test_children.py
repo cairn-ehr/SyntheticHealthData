@@ -401,3 +401,18 @@ def test_the_cohort_does_not_depend_on_the_order_of_a_hash(tmp_path: Path) -> No
             )
         )
     assert digests[0] == digests[1]
+
+
+def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
+    """The messages and documents of an adults-only cohort, as written (#75): the digest above
+    holds the records, this the writers, which a change for a child's report also passes
+    through. Pinned on 2026-12-09, on `main` after children's pull request 4e. Not pinned:
+    `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a
+    child's record does."""
+    from synthetichealthdata.cohort.__main__ import main
+
+    assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
+    digest = hashlib.sha256(
+        (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
+    ).hexdigest()
+    assert digest == "7f198b60f25e9c20c939fac682225d8f88d69f778f3b1a0c3552646a51679f79"
