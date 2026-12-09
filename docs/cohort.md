@@ -1796,8 +1796,10 @@ One paediatrician (Synthetic Paediatrics of the child's state) sees a child with
 assessment that diagnoses it. A medicine starts at the first step of its ladder, the product
 information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 70 mg, its "patients
 may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap below the
-PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at
-most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than
+PI's 40 mg that is a judgement, each dose's mg stated after its tablets, "dexamfetamine 5 mg half a
+tablet (2.5 mg) in the morning", the 5 mg being the tablet: #88, the maintainer's wording of
+2026-12-09; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at most 1.4 mg/kg or
+100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than
 `max_mg_per_kg` at the visit's weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
 mg/kg a day: NSW Health's criteria for continuation prescribers, November 2026, "In general, doses
 of more than ... are not required for children and young people", read as a ceiling), the top step,

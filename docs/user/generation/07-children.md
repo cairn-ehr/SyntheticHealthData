@@ -302,7 +302,9 @@ The design is `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desi
   once the GP writes the scripts, and may raise the dose as the child grows. A stimulant is raised
   no higher than a ceiling by weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
   mg/kg a day, from NSW Health), with the adult dose above it, as the maintainer ruled on
-  2026-12-08. An untreated child is reviewed yearly. The stop visit ends the medicine.
+  2026-12-08. Dexamfetamine comes as one 5 mg tablet, so its lines state each dose's mg after the
+  tablets ("half a tablet (2.5 mg) in the morning": the maintainer's wording, 2026-12-09). An
+  untreated child is reviewed yearly. The stop visit ends the medicine.
 - **Letters.** Each visit brings a letter to the child's GP: progress, weight and height, "blood
   pressure and pulse normal for age" (in words: no model of either), and the plan. In 1 start in
   20 the letter names the medicine without a dose.

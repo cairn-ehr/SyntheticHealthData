@@ -596,20 +596,22 @@ drug_class = "psychostimulant"
 # Aspen Dexamfetamine PI (Australian Commission on Safety and Quality in Health Care medicine
 # finder, read 2026-12-07): "In children over 3 years of age start with 2.5 mg daily ... raised in
 # 2.5 mg increments ... in two divided doses". One PBS item (1165H, the 5 mg tablet), so a half
-# tablet is 2.5 mg. The ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum,
-# kept by the maintainer on 2026-12-08 ("not at this stage").
+# tablet is 2.5 mg; `strength` is the tablet's, and the directions state each dose's mg in
+# brackets, as an acute course's do (#88; the wording chosen by the maintainer, 2026-12-09). The
+# ladder stops at 20 mg a day, a judgement below the PI's 40 mg maximum, kept by the maintainer on
+# 2026-12-08 ("not at this stage").
 # NSW Health, the criteria above: "In general, doses of more than 0.75 mg/kg/day of dexamfetamine
 # are not required for children and young people."
 max_mg_per_kg = 0.75
 steps = [
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "half a tablet in the morning", mg = 2.5 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning", mg = 5 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning and half a tablet at midday", mg = 7.5 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet in the morning and 1 at midday", mg = 10 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets in the morning and 1 at midday", mg = 12.5 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets in the morning and 1 and a half at midday", mg = 15 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets in the morning and 1 and a half at midday", mg = 17.5 },
-  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets in the morning and 2 at midday", mg = 20 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "half a tablet (2.5 mg) in the morning", mg = 2.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet (5 mg) in the morning", mg = 5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet (5 mg) in the morning and half a tablet (2.5 mg) at midday", mg = 7.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 tablet (5 mg) in the morning and 1 (5 mg) at midday", mg = 10 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets (7.5 mg) in the morning and 1 (5 mg) at midday", mg = 12.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "1 and a half tablets (7.5 mg) in the morning and 1 and a half (7.5 mg) at midday", mg = 15 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets (10 mg) in the morning and 1 and a half (7.5 mg) at midday", mg = 17.5 },
+  { form = "Tablet 5 mg", strength = "5 mg", pbs = "1165H", directions = "2 tablets (10 mg) in the morning and 2 (10 mg) at midday", mg = 20 },
 ]
 
 [medicines.atomoxetine]
