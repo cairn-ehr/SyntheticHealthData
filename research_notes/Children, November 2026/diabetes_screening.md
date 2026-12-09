@@ -25,7 +25,7 @@ screening schedule itself (ISPAD 2022: coeliac at diagnosis then every 2 to 5 ye
 |---|---|---|---|---|---|---|
 | 185 of 4379 young people (aged 18 or under) with T1D had biopsy-proven coeliac disease; 61 of the 185 (33%) were EmA or tTG-IgA positive at diabetes diagnosis. Incidence 7.7 per 1000 person-years (95% CI 6.6-8.9) over 20 years; 10.4 per 1000 if diagnosed under 5 years, 6.4 if 5 or over (rate ratio 1.6). Coeliac was diagnosed by 2, 5 and 10 years of diabetes in 45, 78 and 94% of cases. Median time to diagnosis 3.3 years if diagnosed under 5, 0.7 if 5 or over | Sydney (Westmead), 1990-2009, screening at diagnosis then every 1-2 years | Pham-Short A, Donaghue KC, Ambler G, Chan AK, Craig ME. "Coeliac disease in Type 1 diabetes from 1990 to 2009: higher incidence in young children after longer diabetes duration". Diabet Med 2012;29(9):e286-9. doi:10.1111/j.1464-5491.2012.03720.x | abstract | Share positive at diagnosis, **derived**: 61 / 4379 = 1.4% of all children with T1D (autoimmunity found at diagnosis, biopsy-proven). Yearly incidence 7.7 per 1000 (0.77%), 1.0% under 5 and 0.64% from 5. The timing (45/78/94% by 2/5/10 years) gives the shape of the yearly hazard | High for the figures; medium that 1990-2009 holds for 2025 |
 | Pooled prevalence of biopsy-proven coeliac disease in children with T1D 5.1% (95% CI 3.1-7.4); of the cases arising after T1D, 40% were diagnosed within 1 year, 55% within 2, 79% within 5. Nine cohorts, 11,157 children, follow-up 5-18 years | International systematic review (Westmead and Newcastle authors) | Pham-Short A, Donaghue KC, Ambler G, Phelan H, Twigg S, Craig ME. "Screening for Celiac Disease in Type 1 Diabetes: A Systematic Review". Pediatrics 2015;136(1):e170-6. doi:10.1542/peds.2014-2883 | abstract | Cross-check of the Sydney timing (79% by 5 years here, 78% there) | High |
-| Biopsy-confirmed coeliac disease in 3.5% of 52,721 youth with T1D; 7.7% in the Australasian Diabetes Data Network (ADDN), the highest of four registries; girls 4.3% vs boys 2.7%. Median age at coeliac diagnosis 8.1 years. Duration of diabetes at coeliac diagnosis under 1 year in 37%, 1-2 years 18%, 3-5 years 23%, over 5 years 17% | Registries 2013-14 (DPV, T1DX, NPDA, ADDN) | Craig ME, Prinz N, Boyle CT, Campbell FM, Jones TW, Hofer SE, et al; ADDN, T1DX, NPDA, DPV. "Prevalence of Celiac Disease in 52,721 Youth With Type 1 Diabetes: International Comparison Across Three Continents". Diabetes Care 2017;40(8):1034-40. doi:10.2337/dc16-2508, PMC6463736 | abstract | Australian prevalence 7.7% (the cumulative share at about 8 years' duration); girls about 1.6 times boys, so a sex-specific rate | High |
+| Biopsy-confirmed coeliac disease in 3.5% of 52,721 youth with T1D; 7.7% in the Australasian Diabetes Data Network (ADDN), the highest of four registries; girls 4.3% vs boys 2.7% (these two figures are for all four registries pooled, not Australia alone). Median age at coeliac diagnosis 8.1 years. Duration of diabetes at coeliac diagnosis under 1 year in 37%, 1-2 years 18%, 3-5 years 23%, over 5 years 17% | Registries 2013-14 (DPV, T1DX, NPDA, ADDN) | Craig ME, Prinz N, Boyle CT, Campbell FM, Jones TW, Hofer SE, et al; ADDN, T1DX, NPDA, DPV. "Prevalence of Celiac Disease in 52,721 Youth With Type 1 Diabetes: International Comparison Across Three Continents". Diabetes Care 2017;40(8):1034-40. doi:10.2337/dc16-2508, PMC6463736 | abstract | Australian prevalence 7.7% (the cumulative share at about 8 years' duration); girls about 1.6 times boys in the pooled data (not Australian alone), so a sex-specific rate | High |
 | Coeliac disease in 4.5% of 57,375 children with T1D, from 1.9% (Asia/Middle East) to 6.9% in Australia/New Zealand; more often in females | SWEET registry, 54 centres | Taczanowska A, Schwandt A, Amed S, Toth-Heyn P, et al. J Diabetes 2021;13(6):448-57. doi:10.1111/1753-0407.13126 | abstract | Second Australian/NZ figure (6.9%), close to the ADDN 7.7% | High |
 | Coeliac 9.3% (28 of 300) and autoimmune thyroiditis 7.7% (23 of 300) in children with T1D, screened every 1-2 years; higher thyroid rates in girls | Nepean, NSW, clinic 2017-2023 | Lau W, Niraula S, Liu A, Leong GM. J Paediatr Child Health 2025;61(9):1431-7. doi:10.1111/jpc.70121, PMC12455530 | abstract | A recent Australian clinic's prevalence; supports 7-9% | Medium (one clinic, 300 children) |
 | ISPAD 2022: prevalence of coeliac disease 1-16.4%; risk greatest if diabetes diagnosed before 5 years; "Most cases of CD are diagnosed within the first year after T1D diagnosis and youth with T1D may develop CD within the first 5-10 years". Screen with tTG-IgA and/or EmA-IgA (sensitivity and specificity over 90%). "TTG thresholds extrapolated from the general population ... may not be suitable for use in asymptomatic individuals with T1D"; a tTG-IgA of 10 times the upper limit of normal or more, confirmed by EmA-IgA, allows a diagnosis without biopsy. IgA deficiency "1:500 in the general population", more common in T1D; screen total IgA with the first coeliac test | International, 2022 | Fröhlich-Reiterer E, Elbarbary NS, Simmons K, Buckingham B, Humayun KN, Johannsen J, Holl RW, Betz S, Mahmud FH. "ISPAD Clinical Practice Consensus Guidelines 2022: Other complications and associated conditions in children and adolescents with type 1 diabetes". Pediatr Diabetes 2022;23(8):1451-67. doi:10.1111/pedi.13445. PDF https://www.digibete.org/wp-content/uploads/2023/05/ISPAD-Ch._19_Other_complications.pdf | full text (sections 4.3, screening table) | The cut-off for "worth a biopsy" is 10 times the laboratory's upper limit. IgA deficiency 0.2% in the general population: optional, as the brief says | High |
@@ -49,7 +49,7 @@ screening schedule itself (ISPAD 2022: coeliac at diagnosis then every 2 to 5 ye
 |---|---|---|---|---|---|---|
 | Australian Medicines Handbook Children's Dosing Companion, levothyroxine | AU | - | **Not found**: no free copy reachable | - | - | - |
 | RCH Clinical Practice Guidelines on hypothyroidism | Vic | https://www.rch.org.au/clinicalguide/guideline_index/Hypothyroidism/ and .../Thyroid_disorders/ | **Not found**: both returned HTTP 404. The RCH Injectable Guidelines monograph (https://pig.rch.org.au/pages/levothyroxine) is for intravenous use and has no oral dose (search summary) | - | - | - |
-| A web search's summary of the US FDA levothyroxine label and the American Thyroid Association (ATA) gave a weight-based table for children: 0-3 months 10-15 microgram/kg/day; 3-6 months 8-10; 6-12 months 6-8; 1-5 years 5-6; 6-12 years 4-5; over 12 years with growth and puberty incomplete 2-3; complete 1.6 microgram/kg/day. The ATA summary: adolescents 2-4 microgram/kg/day. For children at risk of hyperactivity, start at a quarter of the full dose and raise it weekly | US | FDA label for levothyroxine sodium tablets (accessdata.fda.gov, 2011 label) and ATA guidance, both as summarised by a search; neither page read | search summary | A **fixed** start is not found in any Australian source. **Suggested, judgement:** a child with acquired (autoimmune) hypothyroidism found on screening is started on 2 to 4 microgram/kg/day (25 to 50 microgram a day in practice for a school-age child), rounded to a whole tablet, tablet strength 50 microgram, for the 5-to-17 band; under 5 years is not expected in the cohort (autoimmune onset is later). The first review is 6 to 8 weeks later with a TSH, then every 3 to 6 months | Low |
+| A web search's summary of the US FDA levothyroxine label and the American Thyroid Association (ATA) gave a weight-based table for children: 0-3 months 10-15 microgram/kg/day; 3-6 months 8-10; 6-12 months 6-8; 1-5 years 5-6; 6-12 years 4-5; over 12 years with growth and puberty incomplete 2-3; complete 1.6 microgram/kg/day. The ATA summary: adolescents 2-4 microgram/kg/day. For children at risk of hyperactivity, start at a quarter of the full dose and raise it weekly | US | FDA label for levothyroxine sodium tablets (accessdata.fda.gov, 2011 label) and ATA guidance, both as summarised by a search; neither page read | search summary | No Australian source gives a start. Second look (fix pass): ISPAD 2022 chapter 19, re-read in full, gives no dose (it says only "replacement with oral levothyroxine ... to normalize TSH levels"); the RCH, Starship, BNFc and APEG pages did not come up (the search returned only congenital-hypothyroidism material). One search summary of a US trial protocol (treatment of subclinical hypothyroidism in Down syndrome, ClinicalTrials.gov NCT01832753; pdf not read) says a start of 0.5-1 microgram/kg/day is typical for subclinical hypothyroidism, with tests at 6 weeks and a TSH target of 0.5-3 mIU/L. **One rule, Suggested, judgement:** a child with T1D found hypothyroid on screening (usually subclinical or mild autoimmune, not congenital) is started on **50 microgram once a day, one tablet of PBS item 2174K, for every age from 5 to 17**, below the full replacement doses above (4-5 microgram/kg/day at 6-12 years is 100-150 microgram) and above the subclinical start (50 microgram is about 1-2 microgram/kg for a 25-50 kg child). TSH is repeated 6-8 weeks later and the dose moved in steps of 25 microgram (half a 50 microgram tablet, or the 25 microgram strength, which I did not look up on the PBS). Under 5 years is not expected in the cohort | Low |
 
 ### 2.2 PBS listing, read on pbs.gov.au on 2026-12-09
 
@@ -81,7 +81,7 @@ I downloaded each item's page; none shows the date of the schedule, only the pag
 
 | Value | Distribution | Basis | Confidence |
 |---|---|---|---|
-| ACR (mg/mmol) | Log-normal with the 3 mg/mmol threshold at the 95th to 96th centile for a child under 5 years' duration, and a heavier tail after puberty: median 0.8, geometric SD 2.0 (so 3.0 is the 97th centile, i.e. 3% raised) for the early-duration screen; the late screen (4-8 years): median 1.0 and geometric SD 2.4 (about 6% over 3.0) | **Suggested, judgement.** Basis: Downie 3% microalbuminuria in 2005-09; ISPAD 4-9% after 4-8 years; Gopee mean 1.6 mg/mmol in T1D. The median and spread are not in any source read: they are chosen to give the two published shares | Low |
+| ACR (mg/mmol) | Log-normal. Early screen (under 4 years' duration): median 0.8, geometric SD 2.0. Share over 3.0 = 1 - Phi(ln(3.0/0.8) / ln 2.0) = 1 - Phi(1.91) = 2.8%, which matches Downie's 3%. Late screen (4-8 years): median 1.0, geometric SD 2.1. Share over 3.0 = 1 - Phi(ln 3.0 / ln 2.1) = 1 - Phi(1.48) = 6.9%, inside ISPAD's 4-9% (a geometric SD of 2.4 would give 10.5%, too high) | **Suggested, judgement.** Basis: Downie 3% microalbuminuria in 2005-09; ISPAD 4-9% after 4-8 years; Gopee mean 1.6 mg/mmol in T1D. The median and spread are not in any source read: they are chosen to give the two published shares | Low |
 | LDL (mmol/L) | Normal, mean 2.2, SD 0.6, floor 0.8 | **Suggested, judgement.** Basis: 25% over 2.6 (Rodrigues) gives P(over 2.6) = 25% for a mean of 2.2 and an SD of 0.6 (**derived**); the AdDIT NMR mean was 2.4 | Low |
 | Total cholesterol, HDL, triglycerides in T1D | **Not found** (no mean or SD in the abstracts). **Suggested, judgement:** HDL 1.4 (SD 0.3), total cholesterol = LDL + HDL + triglycerides / 2.2 (Friedewald, mmol/L), triglycerides log-normal median 0.9, geometric SD 1.5 | Basis: AdDIT HDL 1.39-1.50; SA Pathology HDL interval 1.0-1.9; triglycerides median not sourced | Low |
 
@@ -89,9 +89,9 @@ I downloaded each item's page; none shows the date of the schedule, only the pag
 
 The sources chosen on 2026-12-06 were AHRIP (Tate et al. 2014), NSW Health Pathology, SA Pathology PUB-0816 v5 and
 the RCPA. AHRIP covers nine chemistry analytes and none of these (`paediatric_reports.md` 1.1). The RCPA site was
-unreachable then. **NSW Health Pathology was not searched for these analytes in this task** (one web search for
-total IgA returned no NSW page). SA Pathology's PUB-0816 v5 prints a children's interval for TSH, free T4, lipids and
-the ACR, so it is the single source here. Intervals are copied as printed.
+unreachable then. SA Pathology's PUB-0816 v5 (approved 2026) prints a children's interval for TSH, free T4, lipids
+and the ACR, so it is the source used. NSW Health Pathology and the RCPA were tried in a second pass (4.3); they
+did not replace it. Intervals are copied as printed.
 
 ### 4.1 SA Pathology, "Reference Intervals, Core Labs - MILLENNIUM", PUB-0816 v5, approved 30 July 2026
 
@@ -139,6 +139,45 @@ The free T4 alert limits sit on separate lines in the PDF's table; I read the ag
 (under 7 and over 45 for every band). The PDF's text extraction interleaved them, so read the layout again before
 quoting an alert limit.
 
+### 4.3 NSW Health Pathology and the RCPA: one attempt each
+
+NSW Health Pathology, "Paediatric Reference Intervals", reviewed 7 March 2019, downloaded and read in full on
+2026-12-09 (https://www.seslhd.health.nsw.gov.au/sites/default/files/2019-04/NSWHP%20Reference%20Ranges%20Paed%20Chem%202019.pdf).
+It does print these, so the earlier line that it has none was wrong for these analytes. No tTG-IgA or IgA entry
+(text searched). Dates in brackets are the row dates printed.
+
+| Analyte | Age band | NSW interval printed (date) |
+|---|---|---|
+| TSH (mU/L) | 0 to <6 days | 0.7-15.2 (18 Jun 2014) |
+| | 6 days to <13 weeks | 0.72-11.0 |
+| | 13 weeks to <1 year | 0.73-8.35 |
+| | 1 to <6 years | 0.70-5.97 |
+| | 6 to <11 years | 0.60-4.84 |
+| | 11 to <20 years | 0.51-4.30 |
+| Free T4 (pmol/L) | 0 to <6 days | 11.0-32.0 (18 Jun 2014) |
+| | 6 days to <13 weeks | 11.5-28.3 |
+| | 13 weeks to <1 year | 11.9-25.6 |
+| | 1 to <6 years | 12.3-22.8 |
+| | 6 to <11 years | 12.5-21.5 |
+| | 11 to <20 years | 12.6-21.0 |
+| Total cholesterol | all ages | 3.0-5.5 (6 Nov 1999) |
+| HDL | all ages, M / F | 0.7-1.9 / 0.9-2.4 (1999) |
+| LDL | all ages | 0-3.5 (1999) |
+| Triglycerides | all ages | 0-2.0 (1999) |
+| ACR (mg/mmol) | all ages, M / F | 0-2.5 / 0-3.5 (12 Mar 2001) |
+
+Read as: NSW's thyroid bands are dated 2014 and the lipid and ACR rows 1999-2001 and are one band for all ages, so
+SA Pathology's (2026, age-banded lipids and sex- and age-banded ACR) is clearly the better source for lipids and
+the ACR; for TSH and free T4 both are age-banded and agree in shape (NSW TSH upper limit 4.30-5.97 vs SA 5.40-6.60).
+**SA Pathology values kept.** Confidence in the transcription: high (full text).
+
+RCPA Manual: the "Transglutaminase Ab" and "Endomysial Ab IgA" entries give the reference interval as "Consult
+laboratory", and the "Coeliac disease" entry (reviewed May 2026) says IgA-tTG is first line with total IgA reported
+alongside (https://www.rcpa.edu.au/Manuals/RCPA-Manual/Pathology-Tests/T/Transglutaminase-Ab). Read as a search
+summary only: the site returns an access check (Cloudflare) to a plain download. A search summary of an RCPA
+journal survey (Pathology, 2025) said Australasian laboratories' tTG intervals and equivocal ranges vary and mostly
+follow the manufacturer. **tTG-IgA cut-off: Not found**; RCPA gives no numbers. The 4 U/mL stays judgement.
+
 ### 4.2 By analyte: what to use (Task 2)
 
 | Analyte | Children's interval | Source | Confidence |
@@ -179,7 +218,8 @@ confidence.
   guideline URLs tried returned HTTP 404.
 - The PBS schedule date for the levothyroxine items; the 25 microgram PBS item.
 - ADDN or AdDIT ACR by sex, and ACR and LDL means and SDs in a form that gives a drawing distribution.
-- NSW Health Pathology and RCPA children's intervals for these analytes.
+- A printed tTG-IgA cut-off or children's tTG-IgA/IgA interval at NSW Health Pathology or in the RCPA Manual (the
+  RCPA says "Consult laboratory"). NSW and RCPA children's intervals for the other analytes were found: section 4.3.
 - A healthy Australian child's distribution of lipids or the ACR.
 
 ## For the toml
@@ -187,7 +227,7 @@ confidence.
 One line per value Task 2 needs, with its source row or "judgement".
 
 - Coeliac at diagnosis: 1.4% of children with T1D (derived, section 1, Pham-Short 2012: 61/4379); sex split from
-  Craig 2017: girls 4.3% vs boys 2.7% (prevalence, not a rate at diagnosis).
+  Craig 2017: girls 4.3% vs boys 2.7% (pooled four-registry prevalence, not Australian, not a rate at diagnosis).
 - Coeliac after diagnosis, per year: 0.77% (7.7 per 1000 person-years, section 1, Pham-Short 2012); under 5 years at
   diagnosis 1.04%, 5 or over 0.64%; timing of cases by years since diagnosis 45% by 2, 78% by 5, 94% by 10.
 - tTG-IgA positive value: log-normal, median 3 to 5 times the cut-off of 4 U/mL, tail past 10 times it: judgement.
@@ -198,14 +238,16 @@ One line per value Task 2 needs, with its source row or "judgement".
   autoimmune thyroid disease (section 2); prevalence bounds 3-8% (ISPAD), 7.7% (Lau 2025).
 - TSH and free T4 when hypothyroid: subclinical TSH 5.5-15 (median 8), overt TSH 15-60 with free T4 6-10: judgement
   (section 2). On treatment and well: the age interval, drawn as `healthy` draws it.
-- Levothyroxine starting dose: 2 to 4 microgram/kg/day, rounded to whole 50 microgram tablets: judgement, from a
-  search summary of the FDA label and ATA (section 2.1); no Australian source was read.
+- Levothyroxine starting dose: 50 microgram once a day (one tablet of 2174K) for ages 5 to 17, TSH at 6-8 weeks,
+  steps of 25 microgram: judgement (section 2.1), between the subclinical start of 0.5-1 microgram/kg/day and full
+  replacement (search summaries); no Australian source was read.
 - PBS item: 2174K, levothyroxine sodium 50 microgram tablet, 200 pack, 1 repeat, General Schedule, Restricted
   Benefit, read on pbs.gov.au 2026-12-09 (section 2.2). Strengths 75 (9287T), 100 (2175L), 125 (12830G), 200 (2173J).
 - Raised ACR threshold: 3 mg/mmol, both sexes (ISPAD 2022, section 3); the laboratory's printed ACR interval is
   sex- and age-specific (section 4.1).
-- Raised ACR share: 3% in the early screen, 6% at 4-8 years' duration (Downie 2011, ISPAD 2022); sex split: none
-  found, judgement: the same for both. Distribution: log-normal, section 3.1: judgement.
+- Raised ACR share: 3% in the early screen (Downie 2011), 7% at 4-8 years' duration (ISPAD 2022 gives 4-9%); sex split: none
+  found, judgement: the same for both. Distribution: log-normal, early median 0.8 geometric SD 2.0, late median 1.0 geometric SD 2.1
+  (section 3.1: judgement).
 - Raised LDL (over 2.6): 25% (Rodrigues 2026, abstract; threshold not stated). Distribution: normal, mean 2.2, SD 0.6:
   judgement (section 3.1). Total cholesterol, HDL, triglycerides: judgement (section 3.1).
 - Intervals by age band: TSH, free T4, total cholesterol, HDL, LDL, triglycerides, ACR: SA Pathology PUB-0816 v5
