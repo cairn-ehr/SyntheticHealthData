@@ -167,19 +167,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 1 to 5 wait on the maintainer; the earlier ones were
+Nothing below is blocked on code. The judgements of items 1 to 4 wait on the maintainer; the earlier ones were
 all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **The maintainer to judge 4e's examples** (`out/review/diabetes_care_examples.md`, drawn again by
-   `out/review/diabetes_care_examples.py 60000`, 114 children with type 1 diabetes; ROADMAP, "Decisions owed"): the
-   route shares (0.79 and 0.21, parameters) and the hospital split (as drawn in the examples' 114 children, not
-   parameters: 0.17 children's, 0.63 general, 0.09 and 0.11 private), the private route's HbA1c always by a
-   laboratory, the visit spacing, the screen's intervals, the abnormal rates and values marked judgement, the
-   thyroxine start by age and its filing, the letter on the visit day, and the wording of the letters and the filing
-   note, on its three histories and tables; its section 3 lists what the builder noticed and did not change (no
-   thyroid recheck, values drawn again into the interval, abnormal judged on the raw value, IgA deficiency in words
-   only, coeliac found later than Pham-Short, a raised ACR's repeat drawn afresh).
-2. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
+1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
    by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
    the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
@@ -188,7 +179,7 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    about a fifth of its admissions (0.21 at seed 3). Also #84 (4c's asthma follow-up and febrile urinary
    infection), #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review) and #87
    (4c's summaries move with the as-of date, as the ward's did before #85's review).
-3. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
+2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
    and did not change (a head injury in a non-mobile infant, unrounded doses, route 3 adding
@@ -203,7 +194,7 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    mg/kg a day; `ceiling_step`), read as a ceiling though NSW says "in general ... not required" (ruled the same
    day, on the examples); dexamfetamine stays capped at 20 mg ("not at this stage"). And #80: a stop drawn a day or
    two after the diagnosis puts the paediatrician's stop visit before the GP's diagnosis note.
-4. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
+3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
    there. The dose questions of #54 are theirs too (its third, a review not settling, was answered on 2026-12-06
@@ -212,7 +203,7 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
    `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
-5. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
+4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
    read from WHO's API. Whether a food anaphylaxis always brings an adrenaline device, and three undocumented
@@ -225,11 +216,11 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
    review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
    diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
-6. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
+5. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
    one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
-7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the
+6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the
    admission at diagnosis and a coeliac condition (ROADMAP, "Children"), and #88.
 
 ## Things to know

@@ -150,16 +150,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
       (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
       check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
-- [ ] **(decision)** The diabetes clinic (4e), on the examples in `out/review/diabetes_care_examples.md` (drawn
-      again by `out/review/diabetes_care_examples.py 60000`; the content, the routes, national shares and adult
-      intervals were ruled on 2026-12-09): the route shares and the hospital split by kind, half of private
-      children with an endocrinologist, the private route's HbA1c always by a laboratory and the hospital's 0.2,
-      the visit spacing, the screen's intervals where ISPAD gives a range, the abnormal rates and values marked
-      judgement (hypothyroidism, IgA deficiency, the tTG-IgA cut-off, the ACR and lipid distributions), the
-      thyroxine start (25 microgram under 5, 50 from 5) and days to filing, the letter dated the visit day, the
-      wording, and the points the builder noticed (the examples' section 3: no thyroid recheck, values drawn
-      again into the interval, abnormal judged on the raw value, coeliac found later than Pham-Short, no alert
-      limits for TSH or free T4, a raised ACR's repeat drawn afresh). Also owed, not a decision: ReportTriage's
+- [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
+      look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
       worker on a cohort with the clinic's reports, and its reading of the letters.
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.

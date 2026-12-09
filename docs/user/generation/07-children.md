@@ -489,7 +489,7 @@ where it was measured, weight, height, blood pressure in words, the screen as pr
 | The screen | Thyroid function and coeliac serology at diagnosis for 0.9, then every 2 and every 2 to 5 years; lipids from 11, 3-yearly; urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years, yearly; eyes 2-yearly (letter only) | ISPAD 2022 (Limbert); McGee 2020; intervals by age for TSH, free T4, lipids and ACR (SA Pathology), the adult's for tTG-IgA and total IgA (the maintainer, 2026-12-09) |
 | Abnormal results | Coeliac serology positive 1.4% at diagnosis, 7.7 per 1,000 a year after: gastroscopy. Hypothyroid 0.3% and 0.5% a year: levothyroxine 25 microgram under 5, 50 from 5, filed by the GP with a note. ACR 3 mg/mmol or more 3% early, 7% from 4 years; LDL over 2.6 mmol/L 25%: repeated with advice | Pham-Short 2012; ISPAD; Downie 2011; Rodrigues 2026; the thyroid rates and doses judgements. That abnormal results are part of the letter: the maintainer, 2026-12-09 |
 
-**Owed:** every judgement, on the examples (`out/review/diabetes_care_examples.md`). Not yet: the
+**Judged:** the examples (`out/review/diabetes_care_examples.md`) "look realistic" (2026-12-09). Not yet: the
 GP route, shares by state, the admission at diagnosis, ketoacidosis, a coeliac condition.
 
 ## Coding of children's conditions

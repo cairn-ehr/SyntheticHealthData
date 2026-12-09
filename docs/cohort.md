@@ -1964,8 +1964,8 @@ collection (the rule of 2026-12-06); and the manifest's static "Contains LOINC c
 46128-5 and 2458-8, which moves its `content_digest`. No other child's documents change. In 60,000
 children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's hospital, 72 at a
 general hospital, 10 with an endocrinologist and 13 with a paediatrician in rooms; their records
-hold 962 letters, 325 copied reports and 1 filing note. The judgements wait on the maintainer, on
-the examples in `out/review/diabetes_care_examples.md`.
+hold 962 letters, 325 copied reports and 1 filing note. The maintainer judged the examples
+(`out/review/diabetes_care_examples.md`) on 2026-12-09: "examples look realistic".
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
