@@ -222,7 +222,9 @@ def draw_ed_visits(
     acute: dict[str, Any],
 ) -> tuple[EdVisit, ...]:
     """Routes 1 and 2, then route 3 (`advised_visits`; `acute` is acute.toml), oldest first.
-    A visit departing on or after as_of is dropped.
+    A visit departing on or after as_of is dropped. Route 3 draws on a stream of its own, seeded
+    by one draw from `rng` after routes 1 and 2, so that `rng` is left in the same place whatever
+    `as_of` is (#87).
 
     The hospital is drawn first, once for the child: the state's children's hospital for
     `childrens_hospital` of children, else the general hospital. Then for each year of age, from
@@ -306,7 +308,10 @@ def draw_ed_visits(
                     )
                 if visit.departed < end:
                     out.append(visit)
-    out += advised_visits(rng, record, zone, as_of, cfg, acute, hospital, taken)
+    # Route 3 draws per eligible note of the record, whose count moves with the as-of date: on a
+    # stream of its own, so that what is drawn after it (the summaries) does not move with it.
+    advised = random.Random(rng.getrandbits(64))
+    out += advised_visits(advised, record, zone, as_of, cfg, acute, hospital, taken)
     return tuple(sorted(out, key=lambda x: x.arrived))
 
 

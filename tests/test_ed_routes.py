@@ -319,3 +319,26 @@ def test_no_advised_visit_before_a_later_note_of_the_illness(drawn) -> None:  # 
 
 def test_some_advised_visits_are_drawn(drawn) -> None:  # type: ignore[no-untyped-def]
     assert sum(v.route == "advised" for _, visits in drawn for v in visits) > 0
+
+
+def test_route_3_draws_on_a_stream_of_its_own(drawn, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Route 3 takes a set of draws per eligible note of the record, so how many it takes moves
+    with the as-of date: it draws on a stream of its own, and leaves the child's stream (which
+    the summaries draw on next) where it would be had it drawn nothing (#87)."""
+    import random
+
+    import synthetichealthdata.cohort.ed_visits as ed_visits
+
+    r, _ = drawn[0]
+    args = (r, (r.gp,), ZONE, _start(r), SPEC.as_of, CFG, CONDITIONS, USUAL_GP, ACUTE)
+    a = stream(SPEC.seed, "test", r.person.id, "ed")
+    draw_ed_visits(a, *args)
+
+    def greedy(rng: random.Random, *_: Any) -> list[EdVisit]:
+        rng.random()
+        return []
+
+    monkeypatch.setattr(ed_visits, "advised_visits", greedy)
+    b = stream(SPEC.seed, "test", r.person.id, "ed")
+    draw_ed_visits(b, *args)
+    assert a.getstate() == b.getstate()
