@@ -297,8 +297,16 @@ and recorded in the plan's ledger:
   is; a letter may cite a report collected before the start, which the record does not hold. The first letter
   states the screen at diagnosis only if it is in the record. The filing note's GP is drawn as 4b's.
 - **Streams.** The course draws on `"diabetes"`, its filing on `"diabetes", "filing"`; the `"hba1c"` stream and
-  `child_monitoring.hba1c_episodes` are gone (`ngsp` and the reason stay). An adults-only cohort is
-  byte-identical, and a cohort's children without type 1 diabetes are unchanged.
+  `child_monitoring.hba1c_episodes` are gone (`ngsp` and the reason stay). The course and its record are drawn
+  before the department's and the ward's summaries, which list the child's usual medicines on the day, so that one
+  written after a thyroxine start lists it (the final review's fix). A cohort's children without type 1 diabetes
+  are unchanged; an adults-only cohort is not byte-identical to `main` (below).
+- **The manifest.** Its static "Contains LOINC codes" list gains tTG-IgA (46128-5) and total IgA (2458-8), so an
+  adults-only cohort's manifest, and its `content_digest`, differ from `main`'s. With the intervals above, an
+  adults-only cohort is not byte-identical to `main`, though the design said it would be.
+- **The GP's notes.** `[notes.type_1_diabetes]` is route-neutral for every route ("the diabetes team"), the
+  hospital route included: the notes are written before the route is drawn, and `condition_visits.py` stays as it
+  is. The design had the hospital route keep "under the hospital's diabetes team".
 - **Found and not changed** (the examples' section 3, for the maintainer): no thyroid recheck after the start;
   a subclinical TSH of 5.5 sits inside the interval under 10; no alert limits for TSH or free T4 though SA
   Pathology prints them; a raised ACR's repeat is drawn afresh, so it stays raised only at the base rate.

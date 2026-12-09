@@ -1956,13 +1956,16 @@ condition added); a raised ACR or LDL is repeated at the next visit with advice 
 or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic letter", to the usual
 GP, dated the visit day) states the HbA1c in both units and where it was measured, the weight and
 height from the growth record, the blood pressure in words, the screen as printed, and the plan;
-abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit its
-printed value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its
-filing day). An adults-only cohort is byte-identical to `main`; no other child's documents
-change. In 60,000 children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's
-hospital, 72 at a general hospital, 10 with an endocrinologist and 13 with a paediatrician in
-rooms; their records hold 962 letters, 325 copied reports and 1 filing note. The judgements wait
-on the maintainer, on the examples in `out/review/diabetes_care_examples.md`.
+abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit its printed
+value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its filing day). An
+adults-only cohort differs from `main` in two places only: a TSH, free T4, lipid or ACR an adult had
+collected under 18 carries the child's interval (the maintainer, 2026-12-09), by the age at
+collection (the rule of 2026-12-06); and the manifest's static "Contains LOINC codes" list gains
+46128-5 and 2458-8, which moves its `content_digest`. No other child's documents change. In 60,000
+children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's hospital, 72 at a
+general hospital, 10 with an endocrinologist and 13 with a paediatrician in rooms; their records
+hold 962 letters, 325 copied reports and 1 filing note. The judgements wait on the maintainer, on
+the examples in `out/review/diabetes_care_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in

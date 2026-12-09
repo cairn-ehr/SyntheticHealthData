@@ -20,9 +20,10 @@ fracture clinic (4a), the ADHD paediatrician (4b), the emergency department (4c)
 and the diabetes team (4e).
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and the
-immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06). Still owed
-([chapter 10](10-rulings.md#decisions-owed)): those of `acute.toml` and `child_conditions.toml`,
-the influenza brands at 5 to 17 (`immunisation.toml`), and those of the letters of 4b to 4e.
+immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06) but one, not shown: a
+neutrophil count over 30 in about 1 in 25 children with consolidation. Still owed: that one, those
+of `acute.toml` and `child_conditions.toml`, the influenza brands at 5 to 17 (`immunisation.toml`),
+and those of the letters of 4b to 4e ([chapter 10](10-rulings.md#decisions-owed)).
 
 ## Who is a child, and how many
 
@@ -263,9 +264,8 @@ review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 A child's letters come from the hospital or specialist who sees them: the fracture clinic (pull
 request 4a; the design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`),
-the paediatrician who sees a child with ADHD (4b), the emergency department that sends a child
-home (4c), the ward that admits one (4d), each below, and the diabetes team (4e, under Type 1
-diabetes).
+the paediatrician who sees a child with ADHD (4b), the emergency department that sends a child home
+(4c), the ward that admits one (4d), each below, and the diabetes team (4e, under Type 1 diabetes).
 
 - **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
   fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
@@ -484,10 +484,10 @@ where it was measured, weight, height, blood pressure in words, the screen as pr
 
 | What | Value | Basis |
 |---|---|---|
-| Route, drawn once | Hospital clinic 0.79 (the department's hospital: a children's hospital's diabetes service, or a general hospital's paediatric clinic); private rooms 0.21 (an endocrinologist's or a paediatrician's, half each) | The research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer, 2026-12-09: national, the GP route later); the half a judgement |
-| Visits, HbA1c and reports | First 2 to 6 weeks after diagnosis, then 3.4 a year, each with an HbA1c (58, 62 and 66 mmol/mol under 10, at 10–14 and at 15–17, with the child's own and the visit's spread). A laboratory collects the blood before every private visit and 0.2 of the hospital's (the rest at the point of care); the report is requested by the team and copied to the GP (OBR-28) | ADDN; the spacing, means and shares judgements |
+| Route, drawn once | Hospital clinic 0.79 (the department's hospital: a children's hospital's diabetes service, or a general hospital's paediatric clinic); private rooms 0.21 (an endocrinologist's or a paediatrician's, half each) | The research's national 0.75 and 0.20 with the GP's 0.05 shared out in proportion (a judgement; the maintainer, 2026-12-09: national shares, the GP route later); the half a judgement |
+| Visits, HbA1c and reports | First 2 to 6 weeks after diagnosis, then 3.4 a year, each with an HbA1c (58, 62 and 66 mmol/mol under 10, at 10–14 and at 15–17, with the child's own and the visit's spread). A laboratory collects the blood before every private visit and 0.2 of the hospital's (the rest at the point of care); the report is requested by the team and copied to the GP (OBR-28), in both units with no interval, so no flag | ADDN; the spacing, means and shares judgements. A child's HbA1c reported by a laboratory is rare and stays so: the maintainer, 2026-12-06 |
 | The screen | Thyroid function and coeliac serology at diagnosis for 0.9, then every 2 and every 2 to 5 years; lipids from 11, 3-yearly; urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years, yearly; eyes 2-yearly (letter only) | ISPAD 2022 (Limbert); McGee 2020; intervals by age for TSH, free T4, lipids and ACR (SA Pathology), the adult's for tTG-IgA and total IgA (the maintainer, 2026-12-09) |
-| Abnormal results | Coeliac serology positive 1.4% at diagnosis, 7.7 per 1,000 a year after: gastroscopy. Hypothyroid 0.3% and 0.5% a year: levothyroxine 25 microgram under 5, 50 from 5, filed by the GP with a note. ACR 3 mg/mmol or more 3% early, 7% from 4 years; LDL over 2.6 mmol/L 25%: repeated with advice | Pham-Short 2012; ISPAD; Downie 2011; Rodrigues 2026; the thyroid rates and doses judgements (the maintainer, 2026-12-09: abnormal results in the letter) |
+| Abnormal results | Coeliac serology positive 1.4% at diagnosis, 7.7 per 1,000 a year after: gastroscopy. Hypothyroid 0.3% and 0.5% a year: levothyroxine 25 microgram under 5, 50 from 5, filed by the GP with a note. ACR 3 mg/mmol or more 3% early, 7% from 4 years; LDL over 2.6 mmol/L 25%: repeated with advice | Pham-Short 2012; ISPAD; Downie 2011; Rodrigues 2026; the thyroid rates and doses judgements. That abnormal results are part of the letter: the maintainer, 2026-12-09 |
 
 **Owed:** every judgement, on the examples (`out/review/diabetes_care_examples.md`). Not yet: the
 GP route, shares by state, the admission at diagnosis, ketoacidosis, a coeliac condition.

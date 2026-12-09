@@ -94,8 +94,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       2022 screen with abnormal results at researched rates; a letter after each visit; laboratory reports
       requested by the team and copied to the GP (OBR-28); thyroxine for hypothyroidism joins the medicine list
       with a filing note; intervals by age for TSH, free T4, lipids and ACR, the adult's for the coeliac screen
-      (`diabetes_course.py`, `diabetes_reports.py`, `diabetes_letters.py`, `data/diabetes.toml`). Format 10
-      still; adults byte-identical.
+      (`diabetes_course.py`, `diabetes_reports.py`, `diabetes_letters.py`, `data/diabetes.toml`). Format 10 still;
+      an adults-only cohort differs from `main` only where an adult's TSH, free T4, lipid or ACR was collected under
+      18 (the child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its
+      `content_digest`.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,

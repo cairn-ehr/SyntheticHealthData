@@ -99,8 +99,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   requested by the team and copied to the GP (MSH-6 the GP's practice, OBR-28 the GP); `cohort/diabetes_letters.py`
   writes a letter after each visit (`-DM-n`) and, where hypothyroidism starts levothyroxine, the medicine entry and
   the GP's filing note (`-DMF-n`). TSH, free T4, lipids and ACR have SA Pathology's intervals by age, tTG-IgA and
-  total IgA the adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp`. Format 10 still;
-  adults byte-identical. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
+  total IgA the adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp`. Format 10 still; an
+  adults-only cohort differs from `main` only where an adult's TSH, free T4, lipid or ACR was collected under 18 (the
+  child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its
+  `content_digest`. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
   `data/child_letters.toml`, `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml`; research in
   `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
@@ -152,7 +154,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 913 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 914 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -169,14 +171,14 @@ Nothing below is blocked on code. The judgements of items 1 to 5 wait on the mai
 all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **The maintainer to judge 4e's examples** (`out/review/diabetes_care_examples.md`, drawn again by
-   `out/review/diabetes_care_examples.py 60000`, 114 children with type 1 diabetes; ROADMAP, "Decisions owed"):
-   the route shares and the hospital split (0.17 children's, 0.63 general, 0.09 and 0.11 private), the private
-   route's HbA1c always by a laboratory, the visit spacing, the screen's intervals, the abnormal rates and values
-   marked judgement, the thyroxine start by age and its filing, the letter on the visit day, and the wording of
-   the letters and the filing note, on its three histories and tables; its section 3 lists what the builder
-   noticed and did not change (no thyroid recheck, values drawn again into the interval, abnormal judged on the
-   raw value, IgA deficiency in words only, coeliac found later than Pham-Short, a raised ACR's repeat drawn
-   afresh).
+   `out/review/diabetes_care_examples.py 60000`, 114 children with type 1 diabetes; ROADMAP, "Decisions owed"): the
+   route shares (0.79 and 0.21, parameters) and the hospital split (as drawn in the examples' 114 children, not
+   parameters: 0.17 children's, 0.63 general, 0.09 and 0.11 private), the private route's HbA1c always by a
+   laboratory, the visit spacing, the screen's intervals, the abnormal rates and values marked judgement, the
+   thyroxine start by age and its filing, the letter on the visit day, and the wording of the letters and the filing
+   note, on its three histories and tables; its section 3 lists what the builder noticed and did not change (no
+   thyroid recheck, values drawn again into the interval, abnormal judged on the raw value, IgA deficiency in words
+   only, coeliac found later than Pham-Short, a raised ACR's repeat drawn afresh).
 2. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
    by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
    the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
