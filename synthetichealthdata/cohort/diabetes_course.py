@@ -3,25 +3,26 @@ and the complications screen with what it finds.
 
 A child with type 1 diabetes is looked after on one of two routes: a hospital clinic (the state's
 children's hospital's diabetes service, a paediatric endocrinologist; or the general hospital's
-paediatric clinic, a general paediatrician) or a specialist's private rooms (an endocrinologist's
-or a paediatrician's). One doctor of the team sees the child at every visit. The first visit is a
-few weeks after the diagnosis, the others about 3.4 a year, each with an HbA1c from the [hba1c]
-model of child_conditions.toml (the mean of the age, the child's own distance from it, and the
-visit's). On the private route a community laboratory collects the blood a few days before every
-visit; on the hospital route it does so for `to_gp` of the visits, the rest measured at the point
-of care. The ISPAD 2022 screen falls due at the first visit on or after its day: thyroid function
-and coeliac serology at the diagnosis (for most children) and then every 2 and every 2 to 5 years;
-lipids from 11; the albumin/creatinine ratio (ACR) and the eyes from 11 after 2 to 5 years of
-diabetes. A child may become hypothyroid or coeliac, at the diagnosis or after it, and stays so:
-the first abnormal thyroid result starts thyroxine (later results are on treatment), and after a
-positive coeliac serology the child is with gastroenterology and no coeliac screen follows. A
-raised ACR or LDL is repeated at the next visit.
+paediatric clinic, a general paediatrician) or a specialist's private rooms (an endocrinologist's or
+a paediatrician's). One doctor of the team sees the child at every visit. The first visit is a few
+weeks after the diagnosis, the others about 3.4 a year, each with an HbA1c from the [hba1c] model of
+child_conditions.toml (the mean of the age, the child's own distance from it, and the visit's). On
+the private route a community laboratory collects the blood a few days before every visit; on the
+hospital route it does so for `to_gp` of the visits, the rest measured at the point of care. The
+ISPAD 2022 screen falls due at the first visit on or after its day: thyroid function and coeliac
+serology at the diagnosis (for most children) and then every 2 and every 2 to 5 years; lipids from
+11; the albumin/creatinine ratio (ACR) and the eyes from 11 after 2 to 5 years of diabetes. A child
+may become hypothyroid or coeliac, at the diagnosis or after it, and stays so: the first abnormal
+thyroid result at a visit starts thyroxine (one at the diagnosis is confirmed at the first visit;
+later results are on treatment), and after a positive coeliac serology the child is with
+gastroenterology and no coeliac screen follows. A raised ACR or LDL is repeated at the next visit.
 
 Pure: `diabetes_course` reads diabetes.toml and [hba1c], and draws from a stream of its own. The
-draws are taken in a fixed order (the route, the team, the child's own HbA1c, the onsets and
-the child's own screen intervals, the screen at the diagnosis, then every visit to the 18th
-birthday) and only then are the visits on or after the as-of date dropped, so that moving the
-as-of date changes how many visits there are and nothing else. The design is
+draws are taken in a fixed order (the route, the team, the child's own HbA1c, the onsets,
+whether the child was screened at the diagnosis and is IgA-deficient, the child's own screen
+intervals, the screen at the diagnosis, then every visit to the 18th birthday) and only then are
+the visits whose samples were taken on or after the as-of date dropped, so that moving the as-of
+date changes how many visits there are and nothing else. The design is
 docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md.
 """
 
@@ -109,6 +110,8 @@ class DiabetesCourse:
     """The doctor who sees the child, requests the tests and writes the letters."""
     specialty: str
     """"Paediatric Endocrinology" or "Paediatrics"."""
+    diagnosed: date
+    """The day of the diagnosis, the day of the hospital's screen at it."""
     at_diagnosis: tuple[Screen, ...]
     """The hospital's thyroid and coeliac screen at the diagnosis, or () where none was done."""
     hypothyroid_from: date | None
@@ -116,7 +119,9 @@ class DiabetesCourse:
     coeliac_from: date | None
     """The day the coeliac serology turns positive; None if not before the 18th birthday."""
     visits: tuple[DiabetesVisit, ...]
-    """The visits before the as-of date, oldest first."""
+    """The visits whose samples were taken before the as-of date (on the visit day where none
+    was collected), oldest first. A visit on or after the as-of date may be among them: its
+    blood was collected, and may have been reported, before it; its letter is not written."""
 
 
 def _after(day: date, years: float) -> date:
@@ -164,11 +169,11 @@ def _coeliac_onset(
 ) -> date | None:
     """The day the coeliac serology turns positive, or None. `cfg` is [abnormal.coeliac].
 
-    Positive at the diagnosis for `at_diagnosis` of children. Otherwise the yearly rate (by the
-    age at diagnosis, times the sex's factor) is taken as the mean over the first 10 years,
-    which hold `cumulative_by_years["10"]` of the new cases, so a child becomes a new case with
-    10 x rate / that share. When is drawn from the cumulative shares, straight between the
-    given years and reaching all cases at `all_found_by_years`."""
+    Positive at the diagnosis for `at_diagnosis` (times the sex's factor) of children. Otherwise the
+    yearly rate (by the age at diagnosis, times the sex's factor) is taken as the mean over the
+    first 10 years, which hold `cumulative_by_years["10"]` of the new cases, so a child becomes a
+    new case with 10 x rate / that share. When is drawn from the cumulative shares, straight between
+    the given years and reaching all cases at `all_found_by_years`."""
     factor = cfg["sex_factor"][person.sex]
     if rng.random() < cfg["at_diagnosis"] * factor:
         return diagnosed
@@ -237,7 +242,8 @@ def _coeliac(
 
 def _lipids(rng: random.Random, cfg: dict[str, Any]) -> dict[str, float]:
     """Total cholesterol, triglycerides, HDL and LDL of [values] of diabetes.toml: LDL and HDL
-    normal, triglycerides log-normal, the total by Friedewald's sum; each above its floor."""
+    normal, triglycerides log-normal, the total by Friedewald's sum; LDL and triglycerides above
+    their floors (HDL has none)."""
     ldl = max(cfg["ldl"]["floor"], rng.gauss(cfg["ldl"]["mean"], cfg["ldl"]["sd"]))
     hdl = rng.gauss(cfg["hdl"]["mean"], cfg["hdl"]["sd"])
     tg = cfg["triglycerides"]
@@ -260,11 +266,12 @@ def diabetes_course(
     growth_cfg: dict[str, Any],
     zone: ZoneInfo,
 ) -> DiabetesCourse:
-    """The course of `person`, diagnosed with type 1 diabetes on `diagnosed`, with the visits
-    before `as_of`. `childrens` is whether the child's hospital is the state's children's
-    hospital (`ed_visits.childrens_hospital`, drawn elsewhere); `state` names the hospital and
-    rooms. `cfg` is diabetes.toml, `hba1c` [hba1c] of child_conditions.toml, `growth_cfg`
-    [growth] of children.toml; `zone` is the collection times' time zone."""
+    """The course of `person`, diagnosed with type 1 diabetes on `diagnosed`, with the visits whose
+    samples were taken before `as_of` (`DiabetesCourse.visits`). `childrens` is whether the child's
+    hospital is the state's children's hospital (`ed_visits.childrens_hospital`, drawn elsewhere);
+    `state` names the hospital and rooms. `cfg` is diabetes.toml, `hba1c` [hba1c] of
+    child_conditions.toml, `growth_cfg` [growth] of children.toml; `zone` is the collection times'
+    time zone."""
     # The route and the team.
     hospital = rng.random() < cfg["routes"]["hospital"]
     if hospital:
@@ -416,8 +423,9 @@ def diabetes_course(
         clinic=clinic,
         team=team,
         specialty=specialty,
+        diagnosed=diagnosed,
         at_diagnosis=at_diagnosis,
         hypothyroid_from=hypothyroid_from,
         coeliac_from=coeliac_from,
-        visits=tuple(x for x in linked if x.day < as_of),
+        visits=tuple(x for x in linked if (x.collected.date() if x.collected else x.day) < as_of),
     )

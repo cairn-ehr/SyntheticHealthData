@@ -6,6 +6,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import random
+from dataclasses import replace
 from datetime import date, timedelta
 from functools import cache
 from zoneinfo import ZoneInfo
@@ -18,10 +19,16 @@ from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_monitoring import ngsp
 from synthetichealthdata.cohort.child_results import years_old
 from synthetichealthdata.cohort.children import draw_child
-from synthetichealthdata.cohort.diabetes_course import DiabetesCourse, diabetes_course
+from synthetichealthdata.cohort.diabetes_course import DiabetesCourse, Screen, diabetes_course
 from synthetichealthdata.cohort.diabetes_letters import diabetes_record
 from synthetichealthdata.cohort.growth import Growth
-from synthetichealthdata.cohort.model import Clinician, Document, PatientRecord, Person
+from synthetichealthdata.cohort.model import (
+    Clinician,
+    Document,
+    MedicationEntry,
+    PatientRecord,
+    Person,
+)
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 from synthetichealthdata.cohort.workdays import is_working_day
@@ -132,6 +139,75 @@ def test_first_letter_states_the_screen_at_diagnosis() -> None:
         late = _record(seed, start=course.visits[1].day + timedelta(days=1))
         assert not any("At diagnosis in hospital" in d.text for d in late.documents)
     assert stated > 50
+
+
+def test_screen_at_diagnosis_flagged_at_the_age_at_diagnosis() -> None:
+    """A TSH of 6.3 taken the day before the 5th birthday is inside that age's interval
+    (0.8 to 6.6), though above the interval at 5 (0.8 to 6.0), the age of the first letter."""
+    born = DIAGNOSED.replace(year=DIAGNOSED.year - 5) + timedelta(days=1)
+    person = replace(_person(1), birth_date=born)
+    course = diabetes_course(
+        random.Random(1), person, STEADY, DIAGNOSED, FAR, True, "NSW", CFG,
+        CONDITIONS["hba1c"], childdata.parameters()["growth"], ZONE,
+    )  # fmt: skip
+    well = (
+        Screen("tft", {"tsh": 6.3, "ft4": 15.0}, False, False),
+        Screen("coeliac", {"ttg_iga": 1.0, "iga": 1.0}, False, False),
+    )
+    course = replace(course, at_diagnosis=well)
+    base = PatientRecord(person, GP, "Synthetic Pathology NSW", (), (), None)
+    record = diabetes_record(
+        random.Random(1), base, course, START, FAR, ZONE, CFG, CONDITIONS, True, (GP, OTHER), 0.7
+    )
+    first = next(d for d in _letters(record) if d.facts["visit"] == 1)
+    assert first.facts["at_diagnosis"][0]["flags"]["tsh"] == "N"
+
+
+def _insulin(key: str) -> MedicationEntry:
+    m = CONDITIONS["medicines"][key]
+    return MedicationEntry(
+        m["drug"], "insulin", (), DIAGNOSED, form=m["form"], directions=m["directions"]
+    )
+
+
+@pytest.mark.parametrize(
+    ("keys", "regimen", "says"),
+    [
+        (("insulin_pump",), "pump", "uses an insulin pump."),
+        (
+            ("insulin_glargine", "insulin_aspart"),
+            "injections",
+            "is on insulin glargine, with insulin aspart at meals.",
+        ),
+    ],
+)
+def test_insulin_regimen_stated(keys: tuple[str, ...], regimen: str, says: str) -> None:
+    medications = tuple(_insulin(k) for k in keys)
+    base = PatientRecord(_person(4), GP, "Synthetic Pathology NSW", (), medications, None)
+    record = diabetes_record(
+        random.Random(4), base, _course(4), START, FAR, ZONE, CFG, CONDITIONS, True,
+        (GP, OTHER), 0.7,
+    )  # fmt: skip
+    letters = _letters(record)
+    assert letters
+    for letter in letters:
+        assert letter.facts["regimen"] == regimen and says in letter.text
+
+
+def test_last_letter_hands_over_to_adult_services() -> None:
+    """The last visit before 18 has no next review: a raised ACR or LDL is for the adult
+    service, and care passes to it."""
+    raised = 0
+    for seed in SEEDS[:120]:
+        last = _letters(_record(seed))[-1]
+        v = _course(seed).visits[-1]
+        assert v.next_day is None and last.facts["next_visit"] is None
+        assert "care passes to adult services at 18" in last.text
+        assert "Next review on" not in last.text and "at the next visit" not in last.text
+        if any(s.abnormal and s.test in ("acr", "lipids") for s in v.screen):
+            raised += 1
+            assert "by the adult diabetes service" in last.text
+    assert raised > 3
 
 
 def test_abnormal_wording() -> None:

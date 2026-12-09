@@ -287,8 +287,9 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 share = 1.0
 medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
 
-# The HbA1c of a child with type 1 diabetes, where a laboratory reports it to the GP
-# (cohort/child_monitoring.py). The research is in
+# The HbA1c of a child with type 1 diabetes, at each visit of the diabetes course
+# (cohort/diabetes_course.py; `per_year` is kept for reference, no code reads it: the visits
+# are diabetes.toml's [visits].per_year). The research is in
 # "research_notes/Children, November 2026/paediatric_reports.md", section 3. The maintainer was
 # shown `per_year`, `to_gp` and `mean_by_age` on 2026-12-06: "no change".
 [hba1c]

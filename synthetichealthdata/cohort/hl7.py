@@ -157,7 +157,7 @@ def _pid(record: PatientRecord, sent_under: int | None = None) -> str:
 
 def _pv1(gp: Clinician) -> str:
     """PV1, mandatory in the ADRM: an outpatient, and in PV1-9 the doctor the message is for:
-    for a result, the GP who requested the test."""
+    for a result, the GP who requested the test, or the GP a specialist's report is copied to."""
     return "|".join(["PV1", "1", "O", *[""] * 6, _clinician(gp)])
 
 
@@ -249,12 +249,14 @@ def encode_episode(record: PatientRecord, episode: Episode, strict: bool = False
     one ends it with a report comment and a display segment, as the standard requires.
     """
     lab, gp = record.laboratory, episode.requested_by or record.gp
-    # A report requested outside the GP's practice (a specialist's) is copied to the GP: OBR-28.
-    copy_to = [] if gp.practice == record.gp.practice else ["", "", _clinician(record.gp)]
+    # A report requested outside the GP's practice (a specialist's) is copied to the GP: OBR-28,
+    # and PV1-9, the doctor the message is for, is that GP (ADRM).
+    copied = gp.practice != record.gp.practice
+    copy_to = ["", "", _clinician(record.gp)] if copied else []
     segments = [
         _msh(lab, record.gp.practice, episode.issued, "ORU^R01^ORU_R01", episode.id, MSH_VERSION),
         _pid(record, episode.registration),
-        _pv1(gp),
+        _pv1(record.gp if copied else gp),
     ]
     for i, panel in enumerate(episode.panels, start=1):
         filler = entity(f"{episode.id}-{panel.code}", lab)

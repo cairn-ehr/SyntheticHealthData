@@ -6,10 +6,13 @@
 # above it naming its source, or `judgement` (no source gave it) or `knob` (a setting of the
 # generator, not a finding). The wording is illustrative, for test data, and for clinical review.
 #
-# Task 3 reads: [routes], [visits], [screen], [abnormal.coeliac|thyroid|acr|ldl], [values.*].
-# The values of the screen's analytes are drawn from [values.*] and [abnormal.*] here, not by
-# child_results.healthy, except TSH and free T4 on treatment (the interval of the age) and
-# the total IgA (the adult interval).
+# cohort/diabetes_course.py reads [routes].hospital, [private], [visits], [screen], [abnormal.*]
+# and [values.*]; cohort/diabetes_letters.py reads [thyroxine] and [letters]. The `raised*`
+# shares of [abnormal.acr] and [abnormal.ldl] are targets the tests hold [values.*] to, and
+# `private` and [abnormal.coeliac].per_year are kept for reference: no code reads them. The
+# values of the screen's analytes are drawn from [values.*] and [abnormal.*] here, not by
+# child_results.healthy, except TSH and free T4 of a child not hypothyroid or treated, free T4
+# of a subclinical result (the interval of the age), and the total IgA (the adult interval).
 
 # The share under each route, the GP-led route left out (routes, section 8: 0.75, 0.20 and 0.05
 # for the nation, so 0.75 / 0.95 and 0.20 / 0.95). Judgement: no source gives the shares.

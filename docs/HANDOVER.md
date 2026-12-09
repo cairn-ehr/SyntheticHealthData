@@ -94,17 +94,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   (its design is `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md`, approved 2026-12-09) a child
   with type 1 diabetes is under a hospital clinic (0.79, the department's hospital) or a private specialist (0.21),
   drawn once: `cohort/diabetes_course.py` draws the course from the diagnosis on a stream of its own (`"diabetes"`):
-  visits 3.4 a year, an HbA1c at each from `[hba1c]`, the ISPAD 2022 screen with abnormal results at researched
-  rates. `cohort/diabetes_reports.py` writes the laboratory reports (every private visit, 0.2 of the hospital's),
-  requested by the team and copied to the GP (MSH-6 the GP's practice, OBR-28 the GP); `cohort/diabetes_letters.py`
-  writes a letter after each visit (`-DM-n`) and, where hypothyroidism starts levothyroxine, the medicine entry and
-  the GP's filing note (`-DMF-n`). TSH, free T4, lipids and ACR have SA Pathology's intervals by age, tTG-IgA and
-  total IgA the adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp`. Format 10 still; an
+  visits 3.4 a year, an HbA1c at each from `[hba1c]`, the ISPAD 2022 screen with abnormal results at researched rates.
+  `cohort/diabetes_reports.py` writes the laboratory reports (every private visit, 0.2 of the hospital's), requested by
+  the team and copied to the GP (MSH-6 the GP's practice, OBR-28 and PV1-9 the GP); `cohort/diabetes_letters.py` writes
+  a letter after each visit (`-DM-n`) and, where hypothyroidism starts levothyroxine, the medicine entry and the GP's
+  filing note (`-DMF-n`). TSH, free T4, lipids and ACR have SA Pathology's intervals by age, tTG-IgA and total IgA the
+  adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp` and the reason. Format 10 still; an
   adults-only cohort differs from `main` only where an adult's TSH, free T4, lipid or ACR was collected under 18 (the
-  child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its
-  `content_digest`. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
-  `data/child_letters.toml`, `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml`; research in
-  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its `content_digest`.
+  Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`,
+  `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml`; research in `research_notes/Children, November 2026/`; the
+  reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -154,7 +154,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 914 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 921 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.

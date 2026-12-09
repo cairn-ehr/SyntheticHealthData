@@ -32,11 +32,12 @@ def _panels(visit: DiabetesVisit, person: Person, age: float) -> tuple[Panel, ..
     hba1c = tuple(result(k, values[k], person.sex, age) for k in ("hba1c_ngsp", "hba1c_ifcc"))
     out = [panel("HBA1C", hba1c)]
     for s in visit.screen:
-        if s.test in PANEL_OF:
-            results = tuple(result(k, v, person.sex, age) for k, v in s.values.items())
-            code = PANEL_OF[s.test]
-            p = panel(code, results)
-            out.append(replace(p, specimen="Urine") if code == "ACR" else p)  # as the adults'
+        if s.test == "eyes":
+            continue  # an examination, not a laboratory's: a test without a panel is a KeyError
+        results = tuple(result(k, v, person.sex, age) for k, v in s.values.items())
+        code = PANEL_OF[s.test]
+        p = panel(code, results)
+        out.append(replace(p, specimen="Urine") if code == "ACR" else p)  # as the adults'
     return tuple(out)
 
 

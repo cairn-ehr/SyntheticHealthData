@@ -153,6 +153,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
       worker on a cohort with the clinic's reports, and its reading of the letters.
+- [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
+      flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
+      by the final review of 4e, with #91 (the abnormal rates' tests) and #92 (HDL has no floor).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 

@@ -170,9 +170,11 @@ def diabetes_letter(
     }[regimen]
 
     at_diagnosis = course.at_diagnosis if visit.n == 1 else ()
+    # The hospital's screen is flagged by the age on the day of the diagnosis, its samples' day.
+    diagnosed = years_old(person.birth_date, course.diagnosed)
     paragraphs = []
     if at_diagnosis:
-        found = "; ".join(_result(s, person.sex, age, day, wording) for s in at_diagnosis)
+        found = "; ".join(_result(s, person.sex, diagnosed, day, wording) for s in at_diagnosis)
         paragraphs.append(f"At diagnosis in hospital: {found}.")
     if visit.screen:
         found = "; ".join(_result(s, person.sex, at, day, wording) for s in visit.screen)
@@ -237,7 +239,7 @@ def diabetes_letter(
             "hba1c_ngsp": float(pct),
             "measured": measured,
             "screen": _facts(visit.screen, person.sex, at),
-            "at_diagnosis": _facts(at_diagnosis, person.sex, age) or None,
+            "at_diagnosis": _facts(at_diagnosis, person.sex, diagnosed) or None,
             "eyes": _result(eyes, person.sex, at, day, wording) if eyes else None,
             "weight_kg": visit.weight,
             "height_cm": visit.height,
@@ -299,10 +301,10 @@ def diabetes_record(
     where the GP files it on or after `start`, every other where its visit is on or after
     `start`. A report collected before `start` is not in the record, as any earlier document,
     though a letter may cite it. The thyroxine joins the medicine list on the filing day,
-    [thyroxine].filed_days after the visit (the next working day), if that is before `as_of`,
-    with the GP's note where the filing day is on or after `start`; filed before it, the
-    thyroxine is on the list with neither the letter nor the note. `rng` draws, for the one
-    visit that starts thyroxine, the days to filing and then who files."""
+    [thyroxine].filed_days after the visit (moved to the next working day where it is not one),
+    if that is before `as_of`, with the GP's note where the filing day is on or after `start`;
+    filed before it, the thyroxine is on the list with neither the letter nor the note. `rng`
+    draws, for the one visit that starts thyroxine, the days to filing and then who files."""
     documents: list[Document] = []
     medications: list[MedicationEntry] = []
     others = [g for g in gps if g != record.gp]

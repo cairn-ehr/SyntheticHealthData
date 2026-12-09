@@ -1937,8 +1937,10 @@ community laboratory collects the blood 2 to 7 days before every private visit (
 before 0.2 of the hospital's, the rest measured at the point of care with the screen's bloods
 taken by the clinic. Its report (`-H00n`: the HbA1c and a panel for each blood test of the screen,
 `TFT`, `COELIAC` with tTG-IgA (LOINC 46128-5) and total IgA (2458-8), `LIPIDS`, `ACR` on urine) is
-requested by the team's doctor and copied to the GP: MSH-6 names the GP's practice and OBR-28 the
-GP wherever the requester's practice is another (both profiles; no new column, format 10 still).
+requested by the team's doctor and copied to the GP: MSH-6 names the GP's practice, and OBR-28
+and PV1-9 the GP, wherever the requester's practice is another (both profiles; no new column,
+format 10 still). Blood collected before the as-of date for a visit on or after it is reported,
+though the visit's letter is not yet written.
 The ISPAD 2022 screen falls due at the first visit on or after its day: thyroid function and
 coeliac serology at diagnosis for 0.9 (McGee 2020), stated in the first letter as the hospital's;
 thyroid every 2 years, coeliac every 2 to 5 (a judgement within ISPAD); lipids from 11, every 3
@@ -1950,22 +1952,24 @@ serology 1.4% at diagnosis and 7.7 per 1,000 a year after it (Pham-Short 2012), 
 on ISPAD's 0.3 to 1.1 per 100); an ACR of 3 mg/mmol or more in 3% of early screens and 7% from 4
 years (Downie 2011, ISPAD); an LDL over 2.6 mmol/L in 25% (Rodrigues 2026). Hypothyroidism starts
 levothyroxine (25 microgram, half a 50 microgram tablet, under 5; 50 microgram from 5; PBS 2174K;
-a judgement), which the GP files 3 to 10 days later: the medicine list gains it that day, with a
-note `-DMF-n` ("as advised", 4b's way). Positive serology is referred for gastroscopy (no
-condition added); a raised ACR or LDL is repeated at the next visit with advice (no ACE inhibitor
-or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic letter", to the usual
-GP, dated the visit day) states the HbA1c in both units and where it was measured, the weight and
-height from the growth record, the blood pressure in words, the screen as printed, and the plan;
-abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit its printed
-value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its filing day). An
-adults-only cohort differs from `main` in two places only: a TSH, free T4, lipid or ACR an adult had
-collected under 18 carries the child's interval (the maintainer, 2026-12-09), by the age at
-collection (the rule of 2026-12-06); and the manifest's static "Contains LOINC codes" list gains
-46128-5 and 2458-8, which moves its `content_digest`. No other child's documents change. In 60,000
-children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's hospital, 72 at a
-general hospital, 10 with an endocrinologist and 13 with a paediatrician in rooms; their records
-hold 962 letters, 325 copied reports and 1 filing note. The maintainer judged the examples
-(`out/review/diabetes_care_examples.md`) on 2026-12-09: "examples look realistic".
+a judgement), which the GP files 3 to 10 days later (moved to a working day): the medicine list
+gains it that day, with a note `-DMF-n` ("as advised", 4b's way). Positive serology is referred for
+gastroscopy (no condition added); a raised ACR or LDL is repeated at the next visit with advice (no
+ACE inhibitor or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic letter",
+to the usual GP, dated the visit day) states the HbA1c in both units and where it was measured, the
+weight and height from the growth record, the blood pressure in words, the screen as printed, and
+the plan; abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit
+its printed value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its
+filing day). An adults-only cohort differs from `main` in two places only: a TSH, free T4, lipid or
+ACR an adult had collected under 18 carries the child's interval (the maintainer, 2026-12-09), by
+the age at collection (the rule of 2026-12-06); and the manifest's static "Contains LOINC codes"
+list gains 46128-5 and 2458-8, which moves its `content_digest`. No other child's documents change.
+In 60,000 children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's hospital, 72
+at a general hospital, 10 with an endocrinologist and 13 with a paediatrician in rooms; their
+records hold 962 letters, 327 copied reports (325 when judged: two blood tests reported before the
+as-of date for a visit after it were added by the final review) and 1 filing note. The maintainer
+judged the examples (`out/review/diabetes_care_examples.md`) on 2026-12-09: "examples look
+realistic".
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2199,13 +2203,17 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
 6,000 patients at `--child-share 0.9`, seed 5 (`out/check-4e`): 11 children with type 1 diabetes,
 8 on the hospital route (3 at the children's hospital, 5 at a general hospital) and 3 with a
 private endocrinologist, with 84 clinic letters and 40 copied reports (51 OBR segments with
-OBR-28, 80 HbA1c, 8 thyroid, 4 coeliac, 8 lipid and 3 ACR panels). `tests/test_cohort_database.py`
+OBR-28: 40 HbA1c, 4 thyroid, 2 coeliac, 2 lipid and 3 ACR panels). `tests/test_cohort_database.py`
 passed its 9 tests on a cohort in each of the strict profile, the compatible profile and
 `--identity-noise 1`, and the survey read all 3,997 messages of each, none rejected, giving 9,808
 reports for 1,629 patients (1,672 with noise). The two codes it withholds as seen for too few
 patients are tTG-IgA and total IgA (2 children each); it has no rule for them, nor for TSH and
 free T4. Not run: its worker, and the letters (`letters.hl7`, which a laboratory reader rejects
-by design; the letters are in `cohort.sqlite`): owed.
+by design; the letters are in `cohort.sqlite`): owed. After the final review's fixes (PV1-9 names
+the GP a report is copied to; a report of blood collected before the as-of date for a visit on or
+after it), re-run the same day against ReportTriage's `main` (commit eba8963): the same 9 tests
+passed and the survey read all 3,997 messages of each cohort, none rejected; PV1-9 equals OBR-28
+on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 messages, all read).
 
 ## What it does not do yet
 
@@ -2270,8 +2278,9 @@ by design; the letters are in `cohort.sqlite`): owed.
     serology adds no condition, no gastroenterologist's letter and no gluten-free diet; a raised
     ACR or LDL is only repeated (no ACE inhibitor or statin) and its repeat is drawn afresh; no
     thyroid recheck 6 to 8 weeks after thyroxine starts; no psychosocial screen; the GP's own
-    reviews (0.5 a year) are as before and read no letter; every judgement of `diabetes.toml`
-    and the thyroxine start are owed (ROADMAP, "Decisions owed");
+    reviews (0.5 a year) are as before and read no letter; the judgements of `diabetes.toml` and
+    the thyroxine start were judged on the examples (2026-12-09), and ReportTriage's worker and
+    its reading of the letters are owed (ROADMAP, "Decisions owed");
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

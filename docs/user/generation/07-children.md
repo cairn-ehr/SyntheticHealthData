@@ -23,7 +23,7 @@ and the diabetes team (4e).
 immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06) but one, not shown: a
 neutrophil count over 30 in about 1 in 25 children with consolidation. Still owed: that one, those
 of `acute.toml` and `child_conditions.toml`, the influenza brands at 5 to 17 (`immunisation.toml`),
-and those of the letters of 4b to 4e ([chapter 10](10-rulings.md#decisions-owed)).
+and those of the letters of 4b to 4d ([chapter 10](10-rulings.md#decisions-owed)).
 
 ## Who is a child, and how many
 

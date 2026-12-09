@@ -170,6 +170,40 @@ def test_hba1c_from_the_model(many: list[tuple[Person, date, DiabetesCourse]]) -
     assert abs(pstdev(distances) - spread) < 3 * spread / math.sqrt(2 * n)
 
 
+def test_own_level_carries_from_visit_to_visit(
+    many: list[tuple[Person, date, DiabetesCourse]],
+) -> None:
+    """The child's own distance from the age's mean is drawn once: within a child the HbA1c
+    spreads by the visit's SD only, less than the children's spread from one another."""
+    within, own = [], []
+    for person, _, c in many:
+        distances = []
+        for v in c.visits:
+            age = years_old(person.birth_date, _sampled(v))
+            expected = next(m for y, m in reversed(HBA1C["mean_by_age"]) if age >= y)
+            if v.hba1c > HBA1C["floor"]:
+                distances.append(v.hba1c - expected)
+        if len(distances) >= 10:
+            within.append(pstdev(distances))
+            own.append(mean(distances))
+    assert len(within) > 500
+    assert mean(within) < HBA1C["within_sd"] * 1.1
+    assert pstdev(own) > HBA1C["between_sd"] * 0.9
+
+
+def test_hypothyroid_at_diagnosis_confirmed_at_the_first_visit(
+    many: list[tuple[Person, date, DiabetesCourse]],
+) -> None:
+    confirmed = 0
+    for _, _, c in many:
+        if c.visits and any(x.test == "tft" and x.abnormal for x in c.at_diagnosis):
+            first = c.visits[0]
+            tft = next(x for x in first.screen if x.test == "tft")
+            assert tft.abnormal and first.starts_thyroxine
+            confirmed += 1
+    assert confirmed > 3
+
+
 def test_same_rng_same_course() -> None:
     for seed in range(20):
         assert _course(seed) == _course(seed)
@@ -181,9 +215,10 @@ def test_as_of_moves_only_the_end() -> None:
         diagnosed = _diagnosed(seed, person)
         a, b = diagnosed + _years(1.3), diagnosed + _years(4.1)
         course_a, course_b = _course(seed, as_of=a), _course(seed, as_of=b)
-        assert course_a.visits == tuple(v for v in course_b.visits if v.day < a)
-        assert all(v.day < b for v in course_b.visits)
-        for field in ("route", "clinic", "team", "specialty", "at_diagnosis"):
+        # A visit stays while its samples were taken before as_of: its report may be out.
+        assert course_a.visits == tuple(v for v in course_b.visits if _sampled(v) < a)
+        assert all(_sampled(v) < b for v in course_b.visits)
+        for field in ("route", "clinic", "team", "specialty", "diagnosed", "at_diagnosis"):
             assert getattr(course_a, field) == getattr(course_b, field)
         assert course_a.hypothyroid_from == course_b.hypothyroid_from
         assert course_a.coeliac_from == course_b.coeliac_from

@@ -54,9 +54,9 @@ FROZEN = (
 )  # fmt: skip
 
 
-def _course(seed: int, childrens: bool = True) -> DiabetesCourse:
+def _course(seed: int, childrens: bool = True, as_of: date = FAR) -> DiabetesCourse:
     return diabetes_course(
-        random.Random(seed), PERSON, STEADY, date(2012, 1, 10), FAR, childrens, "NSW",
+        random.Random(seed), PERSON, STEADY, date(2012, 1, 10), as_of, childrens, "NSW",
         childdata.diabetes(), childdata.conditions()["hba1c"], childdata.parameters()["growth"],
         ZONE,
     )  # fmt: skip
@@ -125,6 +125,20 @@ def test_not_yet_reported_and_before_start() -> None:
     assert episodes == diabetes_episodes(course, PERSON, START, FAR, ZONE)
 
 
+def test_reported_before_a_visit_on_or_after_as_of() -> None:
+    """Blood collected days before a visit on the as-of date was reported before it: the
+    report is in the record although the visit and its letter are not."""
+    found = 0
+    for seed in range(20):
+        full = _course(seed)
+        for v in (v for v in full.visits if v.collected is not None):
+            course = _course(seed, as_of=v.day)
+            ids = {e.id for e in diabetes_episodes(course, PERSON, START, v.day, ZONE)}
+            assert f"{PERSON.id}-H{v.n:03d}" in ids
+            found += 1
+    assert found > 20
+
+
 @pytest.fixture(scope="module")
 def adult_record():  # type: ignore[no-untyped-def]
     cohort = draw_cohort(CohortSpec(seed=2, patients=300, child_share=0.0))
@@ -151,6 +165,9 @@ def test_copy_to_the_gp(adult_record) -> None:  # type: ignore[no-untyped-def]
         assert obr[16].startswith("1234567A^Specialist") and len(obr) == 29
         assert obr[26] == obr[27] == "" and obr[28].startswith(record.gp.provider_number + "^")
         assert obr[22] == msh[6] and obr[24] == "CH" and obr[25] == "F"
+        # PV1-9 is the doctor the message is for: the GP it is copied to.
+        pv1 = next(s for s in segs if s[0] == "PV1")
+        assert pv1[9].startswith(record.gp.provider_number + "^")
     # A requester of the GP's own practice is not copied.
     same = replace(record.episodes[0], requested_by=replace(record.gp, family="Other"))
     obr = next(s for s in encode_episode(record, same).split("\r") if s.startswith("OBR")).split(
