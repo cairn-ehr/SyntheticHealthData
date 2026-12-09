@@ -73,6 +73,10 @@ per_year_from_5 = 0.0064
 # The share of the new cases found by 2, 5 and 10 years of diabetes (Pham-Short et al. 2012),
 # the shape of the yearly rate (screening, section 1).
 cumulative_by_years = { "2" = 0.45, "5" = 0.78, "10" = 0.94 }
+# The years of diabetes by which every new case is found, where the curve above reaches 1: 18,
+# the longest a child's diabetes can last. A judgement: Pham-Short et al. 2012 found 94% by 10
+# years and give no later share.
+all_found_by_years = 18
 # Girls about 1.6 times boys: 4.3% against 2.7% of the pooled registries' 3.5% (Craig et al.
 # 2017, doi:10.2337/dc16-2508; not Australian alone), a factor on the rates above: derived.
 sex_factor = { female = 1.23, male = 0.77 }
@@ -82,7 +86,8 @@ iga_deficient = 0.005
 
 # Hypothyroidism needing treatment (screening, section 2).
 [abnormal.thyroid]
-# Already treated at diagnosis: 0.3%, judgement.
+# The share hypothyroid at diagnosis, found on the screen at diagnosis and treated from the
+# first visit: 0.3%, a judgement (the research found no figure for it; screening, section 2).
 at_diagnosis = 0.003
 # New treated cases after diagnosis, a year: 0.5%, judgement from ISPAD 2022's 0.3-1.1 per 100
 # patient-years of autoimmune thyroid disease.

@@ -50,8 +50,6 @@ TESTS = ("tft", "coeliac", "lipids", "acr", "eyes")
 """The screen's tests, in the order a visit lists them."""
 REPEATED = ("acr", "lipids")
 """The tests repeated at the next visit when raised."""
-LONGEST = 18
-"""Years: the longest a child's diabetes can have lasted, where the coeliac curve ends."""
 
 
 @dataclass(frozen=True)
@@ -170,14 +168,14 @@ def _coeliac_onset(
     age at diagnosis, times the sex's factor) is taken as the mean over the first 10 years,
     which hold `cumulative_by_years["10"]` of the new cases, so a child becomes a new case with
     10 x rate / that share. When is drawn from the cumulative shares, straight between the
-    given years and reaching all cases at `LONGEST` years."""
+    given years and reaching all cases at `all_found_by_years`."""
     factor = cfg["sex_factor"][person.sex]
     if rng.random() < cfg["at_diagnosis"] * factor:
         return diagnosed
     young = person.age_on(diagnosed) < 5
     rate = cfg["per_year_under_5" if young else "per_year_from_5"] * factor
     points = [(0.0, 0.0), *sorted((float(y), s) for y, s in cfg["cumulative_by_years"].items())]
-    points.append((float(LONGEST), 1.0))
+    points.append((float(cfg["all_found_by_years"]), 1.0))
     chance = rate * 10 / dict(points)[10.0]
     u = rng.random()
     if u >= chance:

@@ -146,11 +146,28 @@ def test_visits_per_year(many: list[tuple[Person, date, DiabetesCourse]]) -> Non
 
 
 def test_hba1c_from_the_model(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
-    values = [v.hba1c for _, _, c in many for v in c.visits]
-    assert min(values) >= HBA1C["floor"]
-    # The spread about the means by age: between and within together.
+    assert min(v.hba1c for _, _, c in many for v in c.visits) >= HBA1C["floor"]
+    # Without the floor (a test setting), one value per child, the first visit's distance from
+    # its age's mean, has the spread of the child's own level and the visit's together. The
+    # standard error of a standard deviation is about sd / sqrt(2n): within three of them.
+    unfloored = {**HBA1C, "floor": -1000}
+    distances = []
+    for seed in range(1500):
+        person = _person(seed)
+        c = diabetes_course(
+            random.Random(seed), person, STEADY, _diagnosed(seed, person), FAR, True,
+            person.state, CFG, unfloored, GROWTH_CFG, ZONE,
+        )  # fmt: skip
+        if c.visits:
+            first = c.visits[0]
+            age = years_old(person.birth_date, _sampled(first))
+            expected = next(m for y, m in reversed(HBA1C["mean_by_age"]) if age >= y)
+            distances.append(first.hba1c - expected)
     spread = math.hypot(HBA1C["between_sd"], HBA1C["within_sd"])
-    assert 0.8 * spread < pstdev(values) < 1.2 * spread
+    n = len(distances)
+    assert n > 1000
+    assert abs(mean(distances)) < 3 * spread / math.sqrt(n)
+    assert abs(pstdev(distances) - spread) < 3 * spread / math.sqrt(2 * n)
 
 
 def test_same_rng_same_course() -> None:
