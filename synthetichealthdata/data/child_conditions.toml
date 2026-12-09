@@ -638,12 +638,13 @@ steps = [
 # Benefit, read on pbs.gov.au on 2026-12-09; no current 25 microgram item was found, so the
 # start under 5 years is half a tablet. The start (25 microgram under 5, 50 microgram from 5,
 # `from_age` in data/diabetes.toml) is a judgement: no Australian source was read. The steps
-# are the two starts, not a ladder; `microgram` is the daily dose.
+# are the two starts, not a ladder; `microgram` is the daily dose, and so is `strength`, so
+# that the medicine's line states the dose (the half tablet is named in `directions`).
 [medicines.levothyroxine]
 drug = "levothyroxine"
 drug_class = "levothyroxine"
 steps = [
-  { form = "Tablet 50 microgram", strength = "50 microgram", pbs = "2174K", directions = "half a tablet in the morning", microgram = 25 },
+  { form = "Tablet 50 microgram", strength = "25 microgram", pbs = "2174K", directions = "half a 50 microgram tablet in the morning", microgram = 25 },
   { form = "Tablet 50 microgram", strength = "50 microgram", pbs = "2174K", directions = "1 tablet in the morning", microgram = 50 },
 ]
 

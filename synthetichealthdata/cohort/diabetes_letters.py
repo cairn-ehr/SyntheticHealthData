@@ -144,8 +144,8 @@ def diabetes_letter(
     written = datetime.combine(day, time(visit.hour, visit.minute), zone)
     heading, called = patient_named(record, course.clinic, day)
     age = years_old(person.birth_date, day)
-    ifcc, pct = round(visit.hba1c), round(ngsp(visit.hba1c), 1)
-    hba1c = f"HbA1c {ifcc} mmol/mol ({pct:.1f}%)"
+    ifcc, pct = _printed("hba1c_ifcc", visit.hba1c), _printed("hba1c_ngsp", ngsp(visit.hba1c))
+    hba1c = f"HbA1c {ifcc} mmol/mol ({pct}%)"
     if visit.collected is None:
         measured = "point of care"
         hba1c += ", measured in clinic today."
@@ -229,8 +229,8 @@ def diabetes_letter(
             "visit": visit.n,
             "route": course.route,
             "regimen": regimen,
-            "hba1c_ifcc": ifcc,
-            "hba1c_ngsp": pct,
+            "hba1c_ifcc": float(ifcc),
+            "hba1c_ngsp": float(pct),
             "measured": measured,
             "screen": _facts(visit.screen),
             "at_diagnosis": _facts(at_diagnosis) or None,
@@ -291,32 +291,34 @@ def diabetes_record(
     `coded` is whether the thyroxine entry carries its code; `gps` are the practice's GPs and
     `usual_gp` the share of letters the child's own GP files.
 
-    A letter is kept where its visit is before `as_of` and the visit, and the blood a
-    laboratory took for it, are on or after `start`, so that it never cites a report the record
-    lacks. The thyroxine joins the medicine list on the day the GP files the letter,
-    [thyroxine].filed_days after the visit (the next working day), if that is before `as_of`;
-    where the letter is not kept (it is before `start`), the thyroxine is on the list with no
-    note. `rng` draws, for the one visit that starts thyroxine, the days to filing and then
-    who files."""
+    A letter of a visit before `as_of` is in the record as 4b's are: one that starts thyroxine
+    where the GP files it on or after `start`, every other where its visit is on or after
+    `start`. A report collected before `start` is not in the record, as any earlier document,
+    though a letter may cite it. The thyroxine joins the medicine list on the filing day,
+    [thyroxine].filed_days after the visit (the next working day), if that is before `as_of`,
+    with the GP's note where the filing day is on or after `start`; filed before it, the
+    thyroxine is on the list with neither the letter nor the note. `rng` draws, for the one
+    visit that starts thyroxine, the days to filing and then who files."""
     documents: list[Document] = []
     medications: list[MedicationEntry] = []
     others = [g for g in gps if g != record.gp]
     for visit in course.visits:
         if visit.day >= as_of:
             break
-        sampled = visit.collected.date() if visit.collected else visit.day
         letter = diabetes_letter(record, course, visit, zone, cfg, conditions)
-        if sampled >= start:
-            documents.append(letter)
         if not visit.starts_thyroxine:
+            if visit.day >= start:
+                documents.append(letter)
             continue
         days = rng.randint(*cfg["thyroxine"]["filed_days"])
         filed = working_day(visit.day + timedelta(days=days))
         author = (record.gp, *others)[_filer(rng, len(others) + 1, usual_gp)]
+        if filed >= start:
+            documents.append(letter)
         if filed >= as_of:
             continue  # not yet filed
         medications.append(thyroxine_entry(record, visit.day, filed, cfg, conditions, coded))
-        if sampled >= start:  # filed after the letter, so on or after `start` too
+        if filed >= start:
             documents.append(filing_note(letter, medications[-1], author, filed, zone))
     episodes = diabetes_episodes(course, record.person, start, as_of, zone)
     out = merged(record, medications, [], [], documents, as_of)

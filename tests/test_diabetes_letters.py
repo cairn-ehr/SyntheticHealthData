@@ -191,10 +191,12 @@ def test_thyroxine_filed() -> None:
         lo, hi = CFG["thyroxine"]["filed_days"]
         assert is_working_day(filed) and lo <= (filed - visit.day).days <= hi + 4
         age = years_old(record.person.birth_date, visit.day)
-        assert entry.strength == "50 microgram" and entry.directions == (
-            "half a tablet in the morning" if age < CFG["thyroxine"]["from_age"] else
-            "1 tablet in the morning"
+        young = age < CFG["thyroxine"]["from_age"]
+        assert (entry.strength, entry.directions) == (
+            ("25 microgram", "half a 50 microgram tablet in the morning") if young else
+            ("50 microgram", "1 tablet in the morning")
         )  # fmt: skip
+        assert entry.drugref is not None and entry.concepts
         assert letter.facts["thyroxine"] == entry.line and entry.stopped is None
         assert note.id == f"{record.person.id}-DMF-{visit.n}" and note.kind == "progress_note"
         assert note.facts["letter"] == letter.id and note.written.date() == filed
@@ -217,20 +219,51 @@ def test_nothing_before_start_or_after_as_of() -> None:
         start, as_of = days[len(days) // 4], days[len(days) // 2]
         record = _record(seed, start, as_of)
         assert record.documents
+        # A letter before the start is in the record only where it starts thyroxine and the GP
+        # files it on or after the start (4b's rule).
+        filed = {d.facts["letter"] for d in record.documents if "-DMF-" in d.id}
         for d in record.documents:
-            assert start <= d.written.date() < as_of
+            assert start <= d.written.date() or d.id in filed
+            assert d.written.date() < as_of
         for e in record.episodes:
             assert start <= e.collected.date() and e.issued.date() < as_of
         for m in record.medications:
             assert m.started < as_of
-        # Every letter's laboratory report is in the record.
+        # A letter's laboratory report is in the record unless it was collected before the start.
         ids = {e.id for e in record.episodes}
-        for letter in _letters(record):
-            assert letter.facts["measured"] in ids | {"point of care"}
+        visits = _course(seed).visits
+        for letter, v in ((d, visits[d.facts["visit"] - 1]) for d in _letters(record)):
+            if v.collected is None:
+                assert letter.facts["measured"] == "point of care"
+            else:
+                assert (letter.facts["measured"] in ids) == (v.collected.date() >= start)
         # The same course with a later as-of date keeps every earlier document as it was.
         whole = _record(seed, start)
         texts = {(d.id, d.text) for d in whole.documents}
         assert {(d.id, d.text) for d in record.documents} <= texts
+
+
+def test_letters_straddling_the_start() -> None:
+    """Blood collected before the history's start, the visit (and any filing) on or after it:
+    the letter and the filing note are in the record, the report from before the start is not."""
+    plain = thyroxine = 0
+    for seed in SEEDS:
+        for v in _course(seed).visits:
+            if v.collected is None or (plain >= 20 and not v.starts_thyroxine):
+                continue
+            start = v.collected.date() + timedelta(days=1)
+            record = _record(seed, start=start)
+            (letter,) = [d for d in _letters(record) if d.facts["visit"] == v.n]
+            assert letter.facts["measured"] == f"{record.person.id}-H{v.n:03d}"
+            assert letter.facts["measured"] not in {e.id for e in record.episodes}
+            if v.starts_thyroxine:
+                thyroxine += 1
+                (note,) = [d for d in record.documents if "-DMF-" in d.id]
+                (entry,) = [m for m in record.medications if m.drug == "levothyroxine"]
+                assert note.facts["letter"] == letter.id and entry.started == note.written.date()
+            else:
+                plain += 1
+    assert plain == 20 and thyroxine > 0
 
 
 # repr(draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)), a child without type 1

@@ -138,10 +138,12 @@ def test_levothyroxine_entry() -> None:
     assert (young.pbs_code, older.pbs_code) == ("2174K", "2174K")
     assert young.form == older.form == "Tablet 50 microgram"
     assert (young.directions, older.directions) == (
-        "half a tablet in the morning",
+        "half a 50 microgram tablet in the morning",
         "1 tablet in the morning",
     )
-    assert (young.strength, older.strength) == ("50 microgram", "50 microgram")
+    # The strength is the daily dose, so every line states it.
+    assert (young.strength, older.strength) == ("25 microgram", "50 microgram")
+    assert young.line == "levothyroxine 25 microgram half a 50 microgram tablet in the morning"
     assert young.drugref and young.drugref == older.drugref
     assert childdata.diabetes()["thyroxine"]["from_age"] == 5
 
