@@ -89,6 +89,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the fourth the infant whose pneumonia is not settling at the GP's review; a course sent home joins the
       medicine list with a filing note, a GP course the ward took over stops on admission (`ward_stays.py`,
       `ward_summaries.py`, `data/ward.toml`). Format 10 still; adults byte-identical.
+- [x] Children, pull request 4e (#20): the diabetes clinic. Each child with type 1 diabetes is under a hospital
+      clinic (0.79) or a private specialist (0.21); a course of visits (3.4 a year), an HbA1c at each and the ISPAD
+      2022 screen with abnormal results at researched rates; a letter after each visit; laboratory reports
+      requested by the team and copied to the GP (OBR-28); thyroxine for hypothyroidism joins the medicine list
+      with a filing note; intervals by age for TSH, free T4, lipids and ACR, the adult's for the coeliac screen
+      (`diabetes_course.py`, `diabetes_reports.py`, `diabetes_letters.py`, `data/diabetes.toml`). Format 10
+      still; adults byte-identical.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -141,6 +148,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
       recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
       (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
       check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
+- [ ] **(decision)** The diabetes clinic (4e), on the examples in `out/review/diabetes_care_examples.md` (drawn
+      again by `out/review/diabetes_care_examples.py 60000`; the content, the routes, national shares and adult
+      intervals were ruled on 2026-12-09): the route shares and the hospital split by kind, half of private
+      children with an endocrinologist, the private route's HbA1c always by a laboratory and the hospital's 0.2,
+      the visit spacing, the screen's intervals where ISPAD gives a range, the abnormal rates and values marked
+      judgement (hypothyroidism, IgA deficiency, the tTG-IgA cut-off, the ACR and lipid distributions), the
+      thyroxine start (25 microgram under 5, 50 from 5) and days to filing, the letter dated the visit day, the
+      wording, and the points the builder noticed (the examples' section 3: no thyroid recheck, values drawn
+      again into the interval, abnormal judged on the raw value, coeliac found later than Pham-Short, no alert
+      limits for TSH or free T4, a raised ACR's repeat drawn afresh). Also owed, not a decision: ReportTriage's
+      worker on a cohort with the clinic's reports, and its reading of the letters.
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
@@ -194,11 +212,19 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Children (#20)
 
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3,
-4a, 4b, 4c and 4d are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
+4a, 4b, 4c, 4d and 4e are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
 `2026-12-07-fracture-clinic-letters-design.md`, `2026-12-07-adhd-paediatrician-letters-design.md`,
-`2026-12-08-emergency-department-summaries-design.md`, `2026-12-08-children-admissions-design.md`).
+`2026-12-08-emergency-department-summaries-design.md`, `2026-12-08-children-admissions-design.md`,
+`2026-12-09-diabetes-care-letters-design.md`).
 
-- [ ] Pull request 4, the diabetes clinic's letters with their HbA1c.
+- [x] Pull request 4, the diabetes clinic's letters with their HbA1c (4e).
+- [ ] After 4e, the diabetes clinic: the GP route (a GP with a special interest managing the diabetes; rare,
+      left for later by the maintainer, 2026-12-09); the shares by state and remoteness (the cohort has no
+      remoteness); the admission at diagnosis (often ketoacidosis) with its discharge summary, and later
+      admissions for ketoacidosis or severe hypoglycaemia; a change of regimen and a route that changes (a
+      teenager who stops attending, the hand-over to adult services at 18); coeliac disease as a condition, with
+      the gastroenterologist's letter and a gluten-free diet; a thyroid recheck after thyroxine starts; an ACE
+      inhibitor or statin after a persistent raised ACR or LDL; the GP's own diabetes review reading the letters.
 - [ ] After 4c, the emergency department: the GP visit a summary asks for, a GP's note that reads the summary,
       the department's results in the feed, the fracture clinic's letters after a fracture seen there,
       poisoning, foreign bodies, burns, dislocations and mental health, and a dropped visit moved rather than
@@ -209,11 +235,12 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
       feed.
 - [ ] After 4b, the paediatrician's letters: a switch from one ADHD medicine to another or a second one added
       (guanfacine, clonidine), a dose lowered or a side effect that forces a change, blood pressure and pulse
-      as numbers (needs a model by age), and the GP's referral letter.
+      as numbers (needs a model by age), and the GP's referral letter. #88: dexamfetamine's half-tablet step
+      prints the tablet's strength as its dose (levothyroxine's prints the dose since 4e).
 - [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason (iron
-      deficiency, coeliac or thyroid screening), with intervals by age for their analytes (#72); a missed result
-      found later; the second review a not-settling review asks for; a history in the carer's words for more
-      than the urinary infection; the hospital clinic as requester of a child's HbA1c.
+      deficiency; thyroid and coeliac outside the diabetes screen), with intervals by age for their analytes
+      (#72); a missed result found later; the second review a not-settling review asks for; a history in the
+      carer's words for more than the urinary infection.
 - [ ] Type 2 diabetes in very obese children from 10, more among Aboriginal and Torres Strait Islander
       children, with its HbA1c (the maintainer, 2026-12-06: rare, and increasing; not researched).
 

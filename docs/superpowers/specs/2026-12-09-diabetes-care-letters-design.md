@@ -260,3 +260,45 @@ The GP's diabetes reviews (0.5 a year: influenza, scripts, other problems; Zuryn
 
 The route shares and the hospital split by kind, the private route's laboratory-only HbA1c, the visit spacing, the
 screen's intervals where ISPAD gives a range, the abnormal rates where judged, `letter_days`, and the wording.
+
+## As built
+
+Built on branch `diabetes-letters`, in six tasks. The calls made while building, each ruled by the controller
+and recorded in the plan's ledger:
+
+- **The toml.** `data/diabetes.toml`, new, holds `[routes]`, `[private]` (half of private children with an
+  endocrinologist: a judgement, as `[routes]` must sum to one), `[visits]` (SD 14 days, first visit 14 to 42
+  days, collection 2 to 7 days before: judgements), `[screen]`, `[abnormal.*]`, `[values.*]`, `[thyroxine]` and
+  `[letters]` with the wording. `[hba1c]` stays in `child_conditions.toml`, unchanged.
+- **The screen's values** (TSH, free T4, lipids, ACR, tTG-IgA, total IgA) are drawn from `[values.*]` and
+  `[abnormal.*]`, not by `child_results.healthy` (which wants two-sided intervals); a well or treated child's
+  TSH, free T4 and total IgA are drawn again until inside the age's interval, and a subclinical TSH until over
+  it. Abnormal is judged on the value drawn, so the letters say "raised" or "above the target", never "over" a
+  printed limit.
+- **Hypothyroid at diagnosis** (`at_diagnosis` 0.003) is found on the screen at diagnosis and treated from the
+  first visit, which confirms it. No figure was found for either reading.
+- **Coeliac onset** follows Pham-Short's shares found by 2, 5 and 10 years, every case found by 18 years of
+  diabetes (`all_found_by_years`, a judgement). An IgA-deficient child's tTG-IgA stays negative; the letter says
+  so and nothing more is done.
+- **Thyroxine.** `[medicines.levothyroxine]` has two `steps` (both PBS 2174K, a 50 microgram tablet): 25
+  microgram, half a tablet, under 5, and 50 microgram from 5, by the age at the starting visit. A step's
+  `strength` is the daily dose, so its line states the dose ("levothyroxine 25 microgram half a 50 microgram
+  tablet in the morning"). It is coded as the child's insulin is. Dexamfetamine's half-tablet step (4b) still
+  prints the tablet's strength: #88.
+- **Intervals by age** apply to every person's result by the age at collection (the rule of 2026-12-06 and
+  #72), so an adult's TSH, free T4, lipid or ACR collected under 18 carries the child's interval: the pinned
+  adult digest moved by one TSH at 17, and was pinned again.
+- **The copy to the GP.** MSH-6 always names the GP's practice; where the requester's practice is another,
+  OBR-28 names the GP (OBR-26 and OBR-27 empty), in both profiles. `cohort.sqlite` needs no column: the
+  requester's practice tells a copy apart, so `FORMAT` stays 10. A report is issued 4 to 30 hours after the
+  collection, a fixed function of its id.
+- **The letters** are dated the visit day (not `letter_days` after it) and in the record by 4b's rule: the
+  thyroxine letter where its filing day is on or after the history's start, every other where its visit day
+  is; a letter may cite a report collected before the start, which the record does not hold. The first letter
+  states the screen at diagnosis only if it is in the record. The filing note's GP is drawn as 4b's.
+- **Streams.** The course draws on `"diabetes"`, its filing on `"diabetes", "filing"`; the `"hba1c"` stream and
+  `child_monitoring.hba1c_episodes` are gone (`ngsp` and the reason stay). An adults-only cohort is
+  byte-identical, and a cohort's children without type 1 diabetes are unchanged.
+- **Found and not changed** (the examples' section 3, for the maintainer): no thyroid recheck after the start;
+  a subclinical TSH of 5.5 sits inside the interval under 10; no alert limits for TSH or free T4 though SA
+  Pathology prints them; a raised ACR's repeat is drawn afresh, so it stays raised only at the base rate.

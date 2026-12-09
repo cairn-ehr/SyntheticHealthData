@@ -1572,9 +1572,9 @@ child saw that day, who is another GP of the practice at one visit in four. That
 recipient of an X-ray's or a culture's report, the `requested_by` of a blood collection
 (`collection.requested_by_id`, database format 10; `requested_by` in `context.jsonl`), and the
 doctor of PV1-9, ORC-12 and OBR-16 in the message. Every other collection is requested by the
-usual GP as before: an adult's, and the HbA1c of a child with type 1 diabetes (a simplification:
-that request is the hospital clinic's). A practice has the GPs its adults need, so in a small
-cohort, where each practice has one, every test is the child's own GP's.
+usual GP as before: an adult's. The reports of a child's diabetes course are requested by the
+diabetes team and copied to the GP (pull request 4e, below). A practice has the GPs its adults
+need, so in a small cohort, where each practice has one, every test is the child's own GP's.
 
 **The notes follow the results** (`cohort/acute_visits.py`). The first note's plan names each test
 sent (its facts: `tests`). A review states the result of a report issued before it, and says a
@@ -1673,8 +1673,12 @@ band is tested on its first day and the day before (`tests/test_paediatric_inter
 count of an age from two dates in `tests/test_child_results.py`. HbA1c has no interval under 18
 (SA Pathology prints "no result limits"), and CRP is below 5 mg/L at every age. An infant's normal
 lymphocyte count (to 17.0 in the first weeks) is above the adult's alert limit of 10, so there is
-no lymphocyte alert under 18. The other analytes keep the adult's interval at every age: none is
-measured in a child (issue 72 for the day one is).
+no lymphocyte alert under 18. Since pull request 4e, TSH, free T4, the lipids and the urine
+albumin/creatinine ratio have SA Pathology's intervals by age under 18 (PUB-0816 v5, read for
+4e); tTG-IgA (under 4 U/mL, a judgement: no Australian cut-off was found) and total IgA (0.8 to
+4.0 g/L, an Auckland guide) have the adult's at every age, as no child's was found (the
+maintainer, 2026-12-09: adult intervals until children's are found). The other analytes keep the
+adult's interval at every age: none is measured in a child (issue 72 for the day one is).
 
 A healthy child's value is drawn log-normally from the printed interval, its limits taken as the
 2.5th and 97.5th centiles (`cohort/child_results.py`), so about one in twenty falls outside and
@@ -1683,19 +1687,18 @@ without children, and it moved only by the intervals and flags of results collec
 and the urea of a patient under 18 when their history begins, whose usual level is drawn within
 the interval of the age (proved on 120 and 1,500 patients before the digest was pinned again).
 
-**HbA1c in type 1 diabetes (pull request 3).** The hospital's diabetes team measures a child's
-HbA1c at each clinic visit, 3.4 times a year (Holmes-Walker 2023, ADDN 2019), mostly at the
-point of care. A laboratory reports 0.2 of them to the GP (a judgement: no source was found),
-and those are in the record and the feed (`cohort/child_monitoring.py`, `[hba1c]` in
-`child_conditions.toml`): a collection with the panel HBA1C and the reason `diabetes review`,
-numbered `-H00n`, in both units as an adult's, with no interval and so no flag. The level is the
-mean of the child's age (58 mmol/mol under 10, 62 at 10 to 14, 66 at 15 to 17: judgements that
-move ADDN's 2019 means down by 3) plus the child's own distance from it (SD 12.5) plus each
-measurement's (SD 6), never below 38 (judgements: together the research's SD of 14). A child's
-HbA1c is rare and stays so (the maintainer, 2026-12-06): with type 1 diabetes at its true
-prevalence, the 5,000 patients of seed 1 hold two such children and 3 HbA1c reports. The
-exception the maintainer sees, type 2 diabetes in very obese children from 10 years, is not
-drawn (a candidate in `docs/ROADMAP.md`).
+**HbA1c in type 1 diabetes (pull request 3; the diabetes course's since 4e).** The diabetes team
+measures a child's HbA1c at each visit, 3.4 times a year (Holmes-Walker 2023, ADDN 2019). The
+level is the mean of the child's age (58 mmol/mol under 10, 62 at 10 to 14, 66 at 15 to 17:
+judgements that move ADDN's 2019 means down by 3) plus the child's own distance from it (SD 12.5)
+plus each measurement's (SD 6), never below 38 (judgements: together the research's SD of 14;
+`[hba1c]` in `child_conditions.toml`). Since pull request 4e the course draws it (below): every
+value is in the clinic's letter, and one a laboratory measured (every private visit's, 0.2 of the
+hospital's: `to_gp`, a judgement) is also a report copied to the GP, the panel HBA1C with the
+reason `diabetes review`, numbered `-H00n`, in both units, with no interval and so no flag.
+`cohort/child_monitoring.py` keeps only `ngsp` and the reason. A child's HbA1c is rare and stays
+so (the maintainer, 2026-12-06). The exception the maintainer sees, type 2 diabetes in very obese
+children from 10 years, is not drawn (a candidate in `docs/ROADMAP.md`).
 
 **Long-term conditions (pull request 2b, its first half).** A child may have asthma, atopic
 eczema, a food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis. Each has a
@@ -1917,6 +1920,50 @@ expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, th
 2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
 `out/review/ward_summaries_examples.md`.
 
+**The diabetes team writes after each visit (pull request 4e)** (`cohort/diabetes_course.py` draws
+the course, `cohort/diabetes_reports.py` writes the laboratory reports and
+`cohort/diabetes_letters.py` the letters and the GP's filing note; `data/diabetes.toml`; the design
+is `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md`, approved by the maintainer
+on 2026-12-09, the research `diabetes_care_routes.md` and `diabetes_screening.md` in
+`research_notes/Children, November 2026/`). A child with type 1 diabetes is under one route, drawn
+once on a stream of its own (`"diabetes"`): a hospital clinic 0.79 or a private specialist 0.21,
+the research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer, 2026-12-09:
+national shares, the GP route later). The hospital is the one the department names (4c): the
+children's hospital's diabetes service (a paediatric endocrinologist) or a general hospital's
+paediatric clinic (a paediatrician); private rooms are an endocrinologist's or a paediatrician's,
+half each (a judgement). The first visit is 14 to 42 days after the diagnosis, the next 107 days
+apart on average (3.4 a year, ADDN; SD 14 days, a judgement), each with an HbA1c (above). A
+community laboratory collects the blood 2 to 7 days before every private visit (a judgement) and
+before 0.2 of the hospital's, the rest measured at the point of care with the screen's bloods
+taken by the clinic. Its report (`-H00n`: the HbA1c and a panel for each blood test of the screen,
+`TFT`, `COELIAC` with tTG-IgA (LOINC 46128-5) and total IgA (2458-8), `LIPIDS`, `ACR` on urine) is
+requested by the team's doctor and copied to the GP: MSH-6 names the GP's practice and OBR-28 the
+GP wherever the requester's practice is another (both profiles; no new column, format 10 still).
+The ISPAD 2022 screen falls due at the first visit on or after its day: thyroid function and
+coeliac serology at diagnosis for 0.9 (McGee 2020), stated in the first letter as the hospital's;
+thyroid every 2 years, coeliac every 2 to 5 (a judgement within ISPAD); lipids from 11, every 3
+years; the urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years of diabetes, yearly,
+and the eyes every 2 years (a statement in the letter, never a report). Abnormal results come at
+researched rates (the maintainer, 2026-12-09: they are part of the letter): positive coeliac
+serology 1.4% at diagnosis and 7.7 per 1,000 a year after it (Pham-Short 2012), IgA deficiency
+0.5% (its tTG-IgA stays negative); hypothyroidism 0.3% at diagnosis and 0.5% a year (judgements
+on ISPAD's 0.3 to 1.1 per 100); an ACR of 3 mg/mmol or more in 3% of early screens and 7% from 4
+years (Downie 2011, ISPAD); an LDL over 2.6 mmol/L in 25% (Rodrigues 2026). Hypothyroidism starts
+levothyroxine (25 microgram, half a 50 microgram tablet, under 5; 50 microgram from 5; PBS 2174K;
+a judgement), which the GP files 3 to 10 days later: the medicine list gains it that day, with a
+note `-DMF-n` ("as advised", 4b's way). Positive serology is referred for gastroscopy (no
+condition added); a raised ACR or LDL is repeated at the next visit with advice (no ACE inhibitor
+or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic letter", to the usual
+GP, dated the visit day) states the HbA1c in both units and where it was measured, the weight and
+height from the growth record, the blood pressure in words, the screen as printed, and the plan;
+abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit its
+printed value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its
+filing day). An adults-only cohort is byte-identical to `main`; no other child's documents
+change. In 60,000 children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's
+hospital, 72 at a general hospital, 10 with an endocrinologist and 13 with a paediatrician in
+rooms; their records hold 962 letters, 325 copied reports and 1 filing note. The judgements wait
+on the maintainer, on the examples in `out/review/diabetes_care_examples.md`.
+
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
 2021 (AIHW: 27 per 100,000 at 0 to 4, 416 per 100,000 at 15 to 19; by the cohort's bands 0.03%,
@@ -1934,9 +1981,8 @@ entries have the adults' class `insulin`, a PBS item (glargine 11815W, aspart 12
 aspart 8435Y, cartridges, as no vial item was read) and directions that leave the dose to the
 diabetes team: no strength and no dose is written, as for an adult's insulin. The diagnosis is
 made in hospital and the GP's note records it; the GP then reviews the diabetes 0.5 times a year
-(a judgement), each note continuing the insulin. The hospital's diabetes clinic and its letters
-are not in the record yet; an HbA1c is, where a laboratory reports it to the GP (see "HbA1c in
-type 1 diabetes" above).
+(a judgement), each note continuing the insulin. The diabetes team's visits, letters and reports
+are pull request 4e's (above).
 
 A fifth of children with asthma have it **severe** for as long as it lasts (`severe = 0.2`, the
 research's judgement: asthma on an inhaled steroid with a long-acting beta agonist, a
@@ -2145,6 +2191,19 @@ noise). At this size each practice has one GP, so no message names another GP th
 own: that path is held by the generator's own tests (`tests/test_child_requester.py`, on 1,500
 patients) and was not read by ReportTriage. Not run: its worker (owed, as above).
 
+**On 2026-12-09, with the diabetes clinic (4e)** (format 10 still), against ReportTriage's `main`
+(commit 27b730d). A 300-patient cohort holds no child with type 1 diabetes, so the cohort was
+6,000 patients at `--child-share 0.9`, seed 5 (`out/check-4e`): 11 children with type 1 diabetes,
+8 on the hospital route (3 at the children's hospital, 5 at a general hospital) and 3 with a
+private endocrinologist, with 84 clinic letters and 40 copied reports (51 OBR segments with
+OBR-28, 80 HbA1c, 8 thyroid, 4 coeliac, 8 lipid and 3 ACR panels). `tests/test_cohort_database.py`
+passed its 9 tests on a cohort in each of the strict profile, the compatible profile and
+`--identity-noise 1`, and the survey read all 3,997 messages of each, none rejected, giving 9,808
+reports for 1,629 patients (1,672 with noise). The two codes it withholds as seen for too few
+patients are tTG-IgA and total IgA (2 children each); it has no rule for them, nor for TSH and
+free T4. Not run: its worker, and the letters (`letters.hl7`, which a laboratory reader rejects
+by design; the letters are in `cohort.sqlite`): owed.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -2155,10 +2214,8 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
   - the childhood conditions are drawn (pull request 2b): asthma, severe in some, eczema,
     food allergy, allergic rhinitis, ADHD, a teenager's anxiety and depression, type 1
     diabetes, and the influenza doses of children medically at risk. As built for type 1
-    diabetes: an HbA1c only where a laboratory reports it to the GP (0.2 of them), no other
-    result and no letter from the diabetes clinic (pull request 4), no insulin dose, no
-    change from pens to a pump, no pump consumables, and the insulin is on the GP's list
-    whoever writes the script. As built for severe asthma:
+    diabetes: no insulin dose, no change from pens to a pump, no pump consumables, and the
+    insulin is on the GP's list whoever writes the script. As built for severe asthma:
     treatment levels 4 and 5 are not drawn, a severe child has no more flares than another,
     and severity never changes. As built for the children at risk: no unfunded pneumococcal
     dose, no influenza season before 2019, the routine doses' brands at every age, and a
@@ -2179,12 +2236,12 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
     follow is the maintainer's;
   - of a child's letters (pull request 4), the fracture clinic's (4a), the paediatrician's about
-    ADHD (4b), the emergency department's for a child sent home (4c) and the ward's for a child
-    admitted (4d): no diabetes clinic letter; no GP's note reads a fracture clinic letter, every
+    ADHD (4b), the emergency department's for a child sent home (4c), the ward's for a child
+    admitted (4d) and the diabetes clinic's (4e): no GP's note reads a fracture clinic letter, every
     referred child attends, and no fracture loses its position; the maintainer's principle of
-    2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD letters
-    and the department's and the ward's courses only, not yet to an adult's letters beyond
-    `advice.py`;
+    2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD letters,
+    the department's and the ward's courses and the diabetes clinic's thyroxine only, not yet to an
+    adult's letters beyond `advice.py`;
   - as built for the emergency department (4c): the GP visit a summary asks for (a wound check, a
     review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests are
     in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no clinic
@@ -2201,10 +2258,22 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     4c visit already follows, about a fifth of its admissions; route 4 (the infant whose pneumonia
     is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its summary's facts, not in
     `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP, "Decisions owed");
+  - as built for the diabetes clinic (4e): no GP route (a GP with a special interest managing the
+    diabetes: rare, later, the maintainer, 2026-12-09), and a route never changes (no teenager who
+    stops attending, no hand-over to adult services at 18); the shares are national, not by state
+    or remoteness; no admission at diagnosis (often ketoacidosis) and its discharge summary, no
+    later admission for ketoacidosis or severe hypoglycaemia, no hypoglycaemia as an event; no
+    change of regimen, no insulin dose and no glucose monitoring device; a positive coeliac
+    serology adds no condition, no gastroenterologist's letter and no gluten-free diet; a raised
+    ACR or LDL is only repeated (no ACE inhibitor or statin) and its repeat is drawn afresh; no
+    thyroid recheck 6 to 8 weeks after thyroxine starts; no psychosocial screen; the GP's own
+    reviews (0.5 a year) are as before and read no letter; every judgement of `diabetes.toml`
+    and the thyroxine start are owed (ROADMAP, "Decisions owed");
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
-    and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
-    child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,
-    urea and creatinine have intervals by age, the others keep the adult's (issue 72); the mix of
+    and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
+    screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,
+    sodium, potassium, urea and creatinine, and since 4e TSH, free T4, the lipids and the ACR, have
+    intervals by age, the others keep the adult's (issue 72); the mix of
     urinary infections and limb injuries is the same for boys and girls; blood is collected the
     next working morning, never on the day of the visit; a result that needs action is answered in
     person, never by telephone, and a call is not joined to such a visit of the same illness; a
@@ -2216,8 +2285,7 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     white cell count above 25 is flagged HH under 13 months, about 1 in 25 of an infant's counts
     in a viral illness and 1 in 7 in pneumonia); a CRP below 5 is printed as its number, not as
     "<5"; no report carries a comment line (the target on an HbA1c); no finding is planted in a
-    child's film; the HbA1c of a child with type 1 diabetes names the usual GP as its requester,
-    not the hospital clinic; only the urinary infection has a history in the carer's words; type 2
+    child's film; only the urinary infection has a history in the carer's words; type 2
     diabetes in very obese children from 10 years is not drawn;
   - **confirmed** on a child's tests by the maintainer, who was shown them on 2026-12-06: the
     shares ("no change": how often each presentation is tested, what a urine culture and each

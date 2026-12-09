@@ -13,21 +13,16 @@ and the design in
 (part 3's in
 [`2026-12-06-paediatric-reports-design.md`](../../superpowers/specs/2026-12-06-paediatric-reports-design.md)).
 
-The work comes in four parts. Done: households, growth, immunisations and the nurse's visits
-(part 1); acute illnesses (part 2a); asthma (severe in some), eczema, food allergy, allergic
-rhinitis, ADHD, a teenager's anxiety and depression, type 1 diabetes, and influenza doses for
-children medically at risk (part 2b); the tests a child's visits send, their reports and the
-reference intervals of the child's age (part 3); the fracture clinic's letters (part 4a), the
-paediatrician's letters about ADHD, which change the medicine (part 4b), the emergency
-department's summaries of a child sent home (part 4c) and the ward's discharge summaries of a
-child admitted from it (part 4d). Still to come: the diabetes clinic's letters (part 4).
+The work came in four parts, all done: households, growth, immunisations and the nurse's visits
+(part 1); acute illnesses (2a); long-term conditions, type 1 diabetes among them, and influenza
+for children at risk (2b); tests, their reports and intervals by age (3); and the letters of the
+fracture clinic (4a), the ADHD paediatrician (4b), the emergency department (4c), the ward (4d)
+and the diabetes team (4e).
 
-**Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and of the
-immunisation model as they stood on 2026-12-02. The judgements of `acute.toml` and
-`child_conditions.toml`, and the influenza brands given at 5 to 17 to a child at risk
-(`immunisation.toml`), are still owed ([chapter 10](10-rulings.md#decisions-owed)). For part 3 the
-maintainer chose the source of the intervals and ruled on chest X-rays, on results that need
-action and on a child's HbA1c (2026-12-06); the other judgements of a child's tests are owed.
+**Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and the
+immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06). Still owed
+([chapter 10](10-rulings.md#decisions-owed)): those of `acute.toml` and `child_conditions.toml`,
+the influenza brands at 5 to 17 (`immunisation.toml`), and those of the letters of 4b to 4e.
 
 ## Who is a child, and how many
 
@@ -266,11 +261,11 @@ review, and 62 of the 230 tests were sent by another GP than the child's own.
 
 ## Letters
 
-A child's letters come from the hospital or specialist a GP referred them to. So far the fracture
-clinic writes (pull request 4a; the design is
-`docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`), the paediatrician who
-sees a child with ADHD (pull request 4b, below), the emergency department that sends a child home
-(pull request 4c, below) and the ward that admits one from it (pull request 4d, below).
+A child's letters come from the hospital or specialist who sees them: the fracture clinic (pull
+request 4a; the design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`),
+the paediatrician who sees a child with ADHD (4b), the emergency department that sends a child
+home (4c), the ward that admits one (4d), each below, and the diabetes team (4e, under Type 1
+diabetes).
 
 - **Who.** A child whose fracture the GP referred (an undisplaced distal radius or distal fibula
   fracture; see above), at a result contact or at the review. A missed fracture has no referral, so
@@ -286,7 +281,7 @@ sees a child with ADHD (pull request 4b, below), the emergency department that s
   the discharge. The ankle's return to sport over 2 weeks is a judgement on Lurie Children's
   Hospital's "4-6 weeks". The wording is in `data/child_letters.toml`. The maintainer confirmed the
   letters on the examples: "Very good - matches my own experience" (2026-12-07).
-- **Not yet.** The diabetes clinic's letters; no GP's note reads a fracture clinic letter.
+- **Not yet.** No GP's note reads a fracture clinic letter.
 
 ### The paediatrician's ADHD letters (part 4b)
 
@@ -470,26 +465,32 @@ study; low confidence).
 A child may have type 1 diabetes at the prevalence of the National Diabetes Register in 2021
 (AIHW: 27 per 100,000 at 0–4 and 416 per 100,000 at 15–19; by the cohort's bands 0.03%, 0.12%,
 0.28% and 0.40%, a judgement between the published bands). The onset curve is derived to meet
-it, from 6 months; it does not remit. This is the **true prevalence**, so a cohort of 3,000
-patients has about one such child (the maintainer's choice of 2026-12-05; a larger cohort has
-more).
+it, from 6 months; it does not remit. This is the **true prevalence**, about one child in 3,000
+patients (the maintainer's choice of 2026-12-05): one in about 500 children.
 
 - **Insulin**, drawn at diagnosis by age and kept (the maintainer's choice of 2026-12-05): an
   insulin pump with insulin aspart (0.4 of those diagnosed before 5, 0.5 from 5: Australasian
   and international registry figures, the second a judgement), or pens of insulin glargine and
   insulin aspart. No dose is written, as for an adult's insulin: it is the child's own, set by
   the diabetes team.
-- **Visits.** The diagnosis is made in hospital; the GP's note records it. The hospital's
-  diabetes team sees the child every 3 months (not in the record); the GP reviews the diabetes
-  0.5 times a year (a judgement).
-- **HbA1c.** The diabetes team measures it 3.4 times a year (ADDN 2019), mostly at the point of
-  care; a laboratory reports 0.2 of them to the GP (a judgement), and those are in the record and
-  the feed, in both units and with no interval, as a laboratory prints a child's. The level
-  follows the child's age (58, 62 and 66 mmol/mol under 10, at 10 to 14 and at 15 to 17) and their
-  own distance from it (judgements built on ADDN). A child's HbA1c is rare and stays so (the
-  maintainer, 2026-12-06): a default cohort carries almost none.
-- **Not yet:** the diabetes clinic's letters (part 4); type 2 diabetes in very obese children
-  from 10 years, which the maintainer sees increasingly (a candidate in the roadmap).
+- **The GP** records the diagnosis, made in hospital, and reviews the diabetes 0.5 times a year
+  (a judgement). Not yet: type 2 diabetes in very obese children from 10 (a roadmap candidate).
+
+**The diabetes team (part 4e).** Design
+`docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md` (approved 2026-12-09; rulings
+in chapter 10); code `cohort/diabetes_course.py`, `diabetes_reports.py`, `diabetes_letters.py`;
+parameters `data/diabetes.toml`. After each visit a letter to the usual GP states the HbA1c and
+where it was measured, weight, height, blood pressure in words, the screen as printed, the plan.
+
+| What | Value | Basis |
+|---|---|---|
+| Route, drawn once | Hospital clinic 0.79 (the department's hospital: a children's hospital's diabetes service, or a general hospital's paediatric clinic); private rooms 0.21 (an endocrinologist's or a paediatrician's, half each) | The research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer, 2026-12-09: national, the GP route later); the half a judgement |
+| Visits, HbA1c and reports | First 2 to 6 weeks after diagnosis, then 3.4 a year, each with an HbA1c (58, 62 and 66 mmol/mol under 10, at 10–14 and at 15–17, with the child's own and the visit's spread). A laboratory collects the blood before every private visit and 0.2 of the hospital's (the rest at the point of care); the report is requested by the team and copied to the GP (OBR-28) | ADDN; the spacing, means and shares judgements |
+| The screen | Thyroid function and coeliac serology at diagnosis for 0.9, then every 2 and every 2 to 5 years; lipids from 11, 3-yearly; urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years, yearly; eyes 2-yearly (letter only) | ISPAD 2022 (Limbert); McGee 2020; intervals by age for TSH, free T4, lipids and ACR (SA Pathology), the adult's for tTG-IgA and total IgA (the maintainer, 2026-12-09) |
+| Abnormal results | Coeliac serology positive 1.4% at diagnosis, 7.7 per 1,000 a year after: gastroscopy. Hypothyroid 0.3% and 0.5% a year: levothyroxine 25 microgram under 5, 50 from 5, filed by the GP with a note. ACR 3 mg/mmol or more 3% early, 7% from 4 years; LDL over 2.6 mmol/L 25%: repeated with advice | Pham-Short 2012; ISPAD; Downie 2011; Rodrigues 2026; the thyroid rates and doses judgements (the maintainer, 2026-12-09: abnormal results in the letter) |
+
+**Owed:** every judgement, on the examples (`out/review/diabetes_care_examples.md`). Not yet: the
+GP route, shares by state, the admission at diagnosis, ketoacidosis, a coeliac condition.
 
 ## Coding of children's conditions
 

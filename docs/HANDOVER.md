@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-08)
+## State (2026-12-09)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -56,8 +56,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   are drawn in `child_results.py`), and an adult's result collected before 19 carries the interval of that age
   too. The review states the result, and a result needing action is answered at the review or at a visit of its
   own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the maintainer's ruling of 2026-12-06:
-  every such result answered, some missed; the share is a judgement). A laboratory reports 0.2 of the HbA1c of a
-  child with type 1 diabetes to the GP (`cohort/child_monitoring.py`). Since pull request 4a (pull request 77;
+  every such result answered, some missed; the share is a judgement). Since pull request 4a (pull request 77;
   its design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`) the fracture clinic
   writes to the GP who referred a fracture, after each visit on RCH's schedule, until it has healed
   (`cohort/child_letters.py`, `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit,
@@ -91,9 +90,18 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   admission stops that day ("changed in hospital"). A stream of its own (`"ward"`): an adults-only cohort is
   byte-identical to `main`; a mixed one (seed 13) differs by its ward documents and what they bring to the children
   who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`, prednisolone for half of them)
-  and what follows in those children's draws. Routes 3 and 4 draw on streams of their own. No letter yet from the
-  diabetes clinic. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
-  `data/child_letters.toml`, `data/ed.toml` and `data/ward.toml`; research in
+  and what follows in those children's draws. Routes 3 and 4 draw on streams of their own. Since pull request 4e
+  (its design is `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md`, approved 2026-12-09) a child
+  with type 1 diabetes is under a hospital clinic (0.79, the department's hospital) or a private specialist (0.21),
+  drawn once: `cohort/diabetes_course.py` draws the course from the diagnosis on a stream of its own (`"diabetes"`):
+  visits 3.4 a year, an HbA1c at each from `[hba1c]`, the ISPAD 2022 screen with abnormal results at researched
+  rates. `cohort/diabetes_reports.py` writes the laboratory reports (every private visit, 0.2 of the hospital's),
+  requested by the team and copied to the GP (MSH-6 the GP's practice, OBR-28 the GP); `cohort/diabetes_letters.py`
+  writes a letter after each visit (`-DM-n`) and, where hypothyroidism starts levothyroxine, the medicine entry and
+  the GP's filing note (`-DMF-n`). TSH, free T4, lipids and ACR have SA Pathology's intervals by age, tTG-IgA and
+  total IgA the adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp`. Format 10 still;
+  adults byte-identical. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
+  `data/child_letters.toml`, `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml`; research in
   `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
@@ -137,27 +145,39 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
   record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
   is read by its `main` since its pull request 129 (merged 2026-12-06). On that branch the same tests and survey
-  passed on a format 10 cohort, in both profiles and with noise. Owed for 4c and 4d: its check on a cohort whose
-  letters include the department's and the ward's summaries (discharge summaries without an admission).
+  passed on a format 10 cohort, in both profiles and with noise. On 2026-12-09 (4e) its `main` (commit 27b730d)
+  passed its 9 database tests and its survey read all 3,997 messages, none rejected, in both profiles and with
+  noise, on 6,000 patients at `--child-share 0.9`, seed 5 (11 children with type 1 diabetes on both routes, 40
+  reports copied to the GP). Owed: its worker on that cohort, and its check of the letters (`letters.hl7`),
+  among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 860 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 913 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
-- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the
-  maintainer's rulings on a child's tests of 2026-12-06): eleven chapters explaining the pipeline, each domain's
-  method and sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the
-  decisions owed (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter
-  files and links to them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter,
-  and a change to what a cohort contains updates the chapter it belongs to.
+- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's
+  rulings on the diabetes clinic of 2026-12-09): eleven chapters explaining the pipeline, each domain's method and
+  sources, a consolidated source list (ch. 9), a dated register of the maintainer's rulings and the decisions owed
+  (ch. 10), and limitations (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and links to
+  them. **Keep it in step**: a new ruling goes in chapter 10 as well as beside its parameter, and a change to what a
+  cohort contains updates the chapter it belongs to.
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 1, 3, 4 and 5 wait on the maintainer; the earlier ones
-were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
+Nothing below is blocked on code. The judgements of items 1 to 5 wait on the maintainer; the earlier ones were
+all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
+1. **The maintainer to judge 4e's examples** (`out/review/diabetes_care_examples.md`, drawn again by
+   `out/review/diabetes_care_examples.py 60000`, 114 children with type 1 diabetes; ROADMAP, "Decisions owed"):
+   the route shares and the hospital split (0.17 children's, 0.63 general, 0.09 and 0.11 private), the private
+   route's HbA1c always by a laboratory, the visit spacing, the screen's intervals, the abnormal rates and values
+   marked judgement, the thyroxine start by age and its filing, the letter on the visit day, and the wording of
+   the letters and the filing note, on its three histories and tables; its section 3 lists what the builder
+   noticed and did not change (no thyroid recheck, values drawn again into the interval, abnormal judged on the
+   raw value, IgA deficiency in words only, coeliac found later than Pham-Short, a raised ACR's repeat drawn
+   afresh).
+2. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
    by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
    the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
@@ -166,9 +186,6 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    about a fifth of its admissions (0.21 at seed 3). Also #84 (4c's asthma follow-up and febrile urinary
    infection), #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review) and #87
    (4c's summaries move with the as-of date, as the ward's did before #85's review).
-2. **The diabetes clinic's letters** (ROADMAP, "Children"), which carry most of a child's HbA1c results. A short
-   design first. `acute_visits.py` is 452 lines, `condition_visits.py` 401, `reports.py` 474 and `ward_stays.py`
-   432: new code in new modules. Then the remaining gaps of #27 and #20 in ROADMAP order.
 3. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
@@ -210,6 +227,8 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
+7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the
+   admission at diagnosis and a coeliac condition (ROADMAP, "Children"), and #88.
 
 ## Things to know
 
@@ -218,9 +237,9 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   `finalcheck` skill says how to run ReportTriage's check on a fresh cohort.
 - **Clinical parameters are the maintainer's.** Every value in `data/cohort.toml`, `data/children.toml`,
   `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`,
-  `data/ed.toml` and `data/ward.toml` cites a source or is marked a judgement or knob. Never tune one to pass a
-  test. A curve marked "derived" in `child_conditions.toml` is fitted to cited figures (non-negative least squares
-  on the onset increments); a test holds it to them.
+  `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml` cites a source or is marked a judgement or knob. Never
+  tune one to pass a test. A curve marked "derived" in `child_conditions.toml` is fitted to cited figures
+  (non-negative least squares on the onset increments); a test holds it to them.
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later
