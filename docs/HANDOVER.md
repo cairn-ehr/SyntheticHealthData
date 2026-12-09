@@ -154,14 +154,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so
-  the summaries no longer move with the as-of date; **the same seed gives other visits on the GP's advice**, and so
-  other ward stays on advice, for a child with an eligible GP note: every other child and the adults are unchanged),
-  #91 (the diabetes screen's abnormal rates tested against `diabetes.toml`; a redraw that cannot succeed raises), #75
-  (a child's tests keep their stream; the `feed.hl7` and `documents.jsonl` of 120 adults are pinned in
-  `tests/test_children.py`) and #88 (dexamfetamine's lines state each dose's mg in brackets, the maintainer's wording
-  of 2026-12-09).
-- **Gates:** 929 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the
+  summaries no longer move with the as-of date; **the same seed gives other draws in the department's summaries of most
+  children who have one** (the wording, the weight and the doses by it, the temperature, the doctor and the course: the
+  draw that seeds route 3 moves the stream for every child), and other visits and ward stays on the GP's advice for a
+  child with an eligible GP note; a child with no department visit and no eligible note, and the adults, are unchanged),
+  #91 (the diabetes screen's abnormal rates tested against `diabetes.toml`; a redraw that cannot succeed raises), #75 (a
+  child's tests keep their stream, though the visit or call that answers one still draws on the acute stream: #94; the
+  `feed.hl7` and `documents.jsonl` of 120 adults are pinned in `tests/test_children.py`) and #88 (dexamfetamine's lines
+  state each dose's mg in brackets, the maintainer's wording of 2026-12-09). Its final review lodged #94 and #95
+  (`diabetes.toml`'s values are not checked when read).
+- **Gates:** 930 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -230,9 +233,10 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
-6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the
-   admission at diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: #82, #86.
-   Needing one: #90 (the letter's cut-offs against the laboratory's flag) and #92 (a floor for HDL).
+6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
+   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: #82, #86, #94, #95, and the
+   narration's #78 and #83. Needing one: #90 (the letter's cut-offs against the laboratory's flag) and #92 (a floor for
+   HDL).
 
 ## Things to know
 

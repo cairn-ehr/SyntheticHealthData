@@ -308,8 +308,7 @@ def draw_ed_visits(
                     )
                 if visit.departed < end:
                     out.append(visit)
-    # Route 3 draws per eligible note of the record, whose count moves with the as-of date: on a
-    # stream of its own, so that what is drawn after it (the summaries) does not move with it.
+    # Seeded whether or not a note is eligible: the summaries are drawn after it on `rng`.
     advised = random.Random(rng.getrandbits(64))
     out += advised_visits(advised, record, zone, as_of, cfg, acute, hospital, taken)
     return tuple(sorted(out, key=lambda x: x.arrived))

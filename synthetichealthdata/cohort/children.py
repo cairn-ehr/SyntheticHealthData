@@ -269,7 +269,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         acute,
     )
     ill = sorted([*flares, *illnesses], key=lambda i: i.day)
-    # The tests have a stream of their own: sending one moves no other draw of the child.
+    # The tests have a stream of their own: what they draw moves no other draw of the child
+    # (the visit or call that answers one still draws on "acute": #94).
     sent = tests_for(
         stream(spec.seed, "child", index, "tests"), record, ill, zone, spec.as_of, acute
     )

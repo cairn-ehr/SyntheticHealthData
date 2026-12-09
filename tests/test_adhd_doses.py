@@ -81,9 +81,13 @@ def test_each_stimulant_has_its_ceiling_by_weight() -> None:
 def test_dexamfetamine_states_each_dose_in_mg() -> None:
     """The 5 mg of a dexamfetamine line is the tablet, cut in half for some doses: every dose
     states its mg in brackets, as an acute course's capsules do, and the doses add up to the
-    step's daily dose (#88; the wording is the maintainer's choice)."""
+    step's daily dose (#88; the wording is the maintainer's choice). Each bracket is the mg of
+    the tablets before it."""
+    tablets = {"half a": 0.5, "1": 1, "1 and a half": 1.5, "2": 2}
+    dose = re.compile(r"(half a|\d(?: and a half)?)(?: tablets?)? \((\d+(?:\.\d)?) mg\)")
     for step in CFG["medicines"]["dexamfetamine"]["steps"]:
         assert (step["form"], step["strength"]) == ("Tablet 5 mg", "5 mg")
-        doses = [float(mg) for mg in re.findall(r"\((\d+(?:\.\d)?) mg\)", step["directions"])]
+        doses = [(tablets[n], float(mg)) for n, mg in dose.findall(step["directions"])]
         assert len(doses) == 1 + ("at midday" in step["directions"]), step["directions"]
-        assert sum(doses) == step["mg"], step["directions"]
+        assert all(n * 5 == mg for n, mg in doses), step["directions"]
+        assert sum(mg for _, mg in doses) == step["mg"], step["directions"]

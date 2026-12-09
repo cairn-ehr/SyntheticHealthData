@@ -450,10 +450,11 @@ def test_a_childs_blood_results_carry_the_interval_and_the_flag_of_the_age(child
 
 
 def test_the_tests_draw_on_a_stream_of_their_own(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Sending a test moves no other draw of the child (#75): `tests_for` is handed the child's
+    """What `tests_for` draws moves no other draw of the child (#75): it is handed the child's
     "tests" stream, fresh, and nothing drawn after it reads the same generator. Here a stand-in
     that sends no test: one that takes a draw from its stream leaves the same record as one
-    that takes none."""
+    that takes none. Not held: a test that is sent brings a result visit or a call, which draw
+    on the "acute" stream (#94)."""
     from synthetichealthdata.cohort import children
     from synthetichealthdata.cohort.spec import stream
 

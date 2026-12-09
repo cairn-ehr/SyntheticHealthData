@@ -54,7 +54,8 @@ REPEATED = ("acr", "lipids")
 """The tests repeated at the next visit when raised."""
 REDRAWS = 10_000
 """The most draws `_until` takes for one value. A value wanted is drawn within a few; only a
-value diabetes.toml has made impossible needs this many (#91)."""
+value the parameters have made impossible (diabetes.toml, or an interval of analytes.py) needs
+this many (#91)."""
 
 
 @dataclass(frozen=True)
@@ -148,16 +149,16 @@ def _flag(key: str, value: float, sex: str, age: float) -> str:
 
 
 def _until(draw: Callable[[], float], key: str, flag: str, sex: str, age: float) -> float:
-    """`draw()`, called again until the laboratory would flag its value `flag` ("N", "H"). An
-    error after `REDRAWS` draws, so that a parameter edited until no draw can be flagged so
-    fails, and does not hang."""
+    """`draw()`, called again until the laboratory would flag its value `flag` ("N", "H").
+    Raises ValueError after `REDRAWS` draws, so that an edit that leaves no draw able to carry
+    the flag fails and does not hang."""
     for _ in range(REDRAWS):
         value = draw()
         if _flag(key, value, sex, age) == flag:
             return value
     raise ValueError(
-        f"no {key} flagged {flag} at {age:.1f} years in {REDRAWS} draws: "
-        "check diabetes.toml against the intervals of analytes.py"
+        f"no {key} flagged {flag} at {age:.1f} years in {REDRAWS} draws (the last {value:g}): "
+        "check diabetes.toml and the intervals of analytes.py"
     )
 
 
