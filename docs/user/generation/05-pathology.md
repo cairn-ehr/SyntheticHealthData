@@ -4,7 +4,7 @@
 
 This chapter covers how results are produced: each patient's usual values, how medicines and
 disease move them, which tests are done when, and how the synthetic laboratory reports and flags
-them. Children have no pathology yet ([chapter 7](07-children.md)). The parameters are in
+them. Children's tests are in [chapter 7](07-children.md). The parameters are in
 `[laboratory]`, `[effects]`, `[hba1c]`, `[diabetes]`, `[monitoring]`, `[requests]` and
 `[blood_pressure]` of `cohort.toml`; the code is `cohort/physiology.py`, `cohort/analytes.py`,
 `cohort/equations.py`, `cohort/extras.py` and `cohort/monitoring.py`.

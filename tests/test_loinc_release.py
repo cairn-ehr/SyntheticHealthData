@@ -35,6 +35,7 @@ PROPERTIES = {
     "%": {"MFr", "SFr"},
     "mmol/mol": {"SFr"},
     "mg/mmol": {"Ratio", "MRto"},
+    "U/mL": {"ACnc"},
     "{INR}": {"RelTime"},
     "mL/min/{1.73_m2}": {"ArVRat"},
 }
@@ -77,6 +78,8 @@ WORDS = {
     "b12": ("cobalamin",),
     "crp": ("c reactive protein",),
     "psa": ("prostate specific",),
+    "ttg_iga": ("transglutaminase", "iga"),
+    "iga": ("iga",),
 }
 
 

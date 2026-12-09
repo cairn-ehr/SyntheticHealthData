@@ -93,7 +93,9 @@ class Analyte:
         return "N"
 
 
-def _bands(*bands: tuple[float, float, float]) -> tuple[tuple[float, Interval, Interval], ...]:
+def _bands(
+    *bands: tuple[float, float | None, float | None],
+) -> tuple[tuple[float, Interval, Interval], ...]:
     """`by_age` for bands that are the same for both sexes: (from this age, low, high) each."""
     return tuple((age, (low, high), (low, high)) for age, low, high in bands)
 
@@ -283,10 +285,48 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("albumin", "Albumin", "g/L", (35, 50), (35, 50)),
         # Lipids are flagged at the decision limits of the AACB guideline for harmonised
         # lipid reporting (2018), which are neither reference intervals nor treatment targets.
-        Analyte("cholesterol", "Cholesterol", "mmol/L", (None, 5.5), (None, 5.5), decimals=1),
-        Analyte("triglycerides", "Triglycerides", "mmol/L", (None, 2.0), (None, 2.0), decimals=1),
-        Analyte("hdl", "HDL cholesterol", "mmol/L", (1.2, None), (1.0, None), decimals=1),
-        Analyte("ldl", "LDL cholesterol (calc)", "mmol/L", (None, 3.0), (None, 3.0), decimals=1),
+        # Under 18, the intervals printed by SA Pathology (PUB-0816 v5, approved 30 July 2026;
+        # "research_notes/Children, November 2026/diabetes_screening.md", 4.1), whose printed
+        # lower limit of 0 is None here.
+        Analyte(
+            "cholesterol",
+            "Cholesterol",
+            "mmol/L",
+            (None, 4.5),
+            (None, 4.5),
+            decimals=1,
+            by_age=_bands((18, None, 5.5)),
+        ),
+        Analyte(
+            "triglycerides",
+            "Triglycerides",
+            "mmol/L",
+            (None, 1.7),
+            (None, 1.7),
+            decimals=1,
+            by_age=_bands((18, None, 2.0)),
+        ),
+        Analyte(
+            "hdl",
+            "HDL cholesterol",
+            "mmol/L",
+            (0.1, 1.3),
+            (0.1, 1.3),
+            decimals=1,
+            by_age=(
+                *_bands((1, 0.5, 2.0), (2, 1.0, 1.9)),
+                (18, (1.2, None), (1.0, None)),
+            ),
+        ),
+        Analyte(
+            "ldl",
+            "LDL cholesterol (calc)",
+            "mmol/L",
+            (0.3, 0.9),
+            (0.3, 0.9),
+            decimals=1,
+            by_age=_bands((1, 0.7, 3.7), (2, None, 2.9), (18, None, 3.0)),
+        ),
         # No interval under 18: SA Pathology prints "no result limits" for a child's HbA1c.
         Analyte(
             "hba1c_ifcc",
@@ -305,14 +345,19 @@ ANALYTES: dict[str, Analyte] = {
             decimals=1,
             by_age=_bands((18, 4.0, 5.9)),
         ),
-        # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women.
+        # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women. Under
+        # 18, SA Pathology's (as the lipids): under 12 boys 2.9 and girls 3.3, then 2.4 and 3.4.
         Analyte(
             "uacr",
             "Urine albumin/creatinine ratio",
             "mg/mmol",
-            (None, 3.5),
-            (None, 2.5),
+            (None, 3.3),
+            (None, 2.9),
             decimals=1,
+            by_age=(
+                (12, (None, 3.4), (None, 2.4)),
+                (18, (None, 3.5), (None, 2.5)),
+            ),
         ),
         # The tests a GP adds to a routine collection (issue 27). None of these has a
         # harmonised Australasian interval: the ones here are common among Australian
@@ -325,8 +370,33 @@ ANALYTES: dict[str, Analyte] = {
         # percentiles laboratories print beside a result: 2.5, 3.5, 4.5 and 6.5 ug/L from
         # 40, 50, 60 and 70 (Oesterling et al., JAMA 1993;270:860-4, a United States
         # community). For clinical review.
-        Analyte("tsh", "TSH", "m[IU]/L", (0.4, 4.0), (0.4, 4.0), decimals=2),
-        Analyte("ft4", "Free T4", "pmol/L", (10, 20), (10, 20), decimals=1),
+        # Under 18, TSH and free T4 are SA Pathology's by age (as the lipids): TSH under 2
+        # months, then to 1, 5, 10, 14 and 18 years; free T4 under 2 months, to 1 and 18 years.
+        Analyte(
+            "tsh",
+            "TSH",
+            "m[IU]/L",
+            (1.0, 12.5),
+            (1.0, 12.5),
+            decimals=2,
+            by_age=_bands(
+                (2 * MONTH, 0.8, 7.3),
+                (1, 0.8, 6.6),
+                (5, 0.8, 6.0),
+                (10, 0.7, 5.8),
+                (14, 0.6, 5.4),
+                (18, 0.4, 4.0),
+            ),
+        ),
+        Analyte(
+            "ft4",
+            "Free T4",
+            "pmol/L",
+            (12, 27),
+            (12, 27),
+            decimals=1,
+            by_age=_bands((2 * MONTH, 12, 22), (1, 11, 20), (18, 10, 20)),
+        ),
         Analyte("ferritin", "Ferritin", "ug/L", (30, 200), (30, 300)),
         Analyte("iron", "Iron", "umol/L", (10, 30), (10, 30)),
         Analyte("transferrin", "Transferrin", "g/L", (2.0, 3.6), (2.0, 3.6), decimals=1),
@@ -334,6 +404,13 @@ ANALYTES: dict[str, Analyte] = {
         Analyte("vitamin_d", "25-hydroxyvitamin D3", "nmol/L", (50, None), (50, None)),
         Analyte("b12", "Vitamin B12", "pmol/L", (150, 700), (150, 700)),
         Analyte("crp", "C-reactive protein", "mg/L", (None, 5), (None, 5), decimals=1),
+        # The coeliac screen of a child with type 1 diabetes. No children's interval was found,
+        # so both have the adult's, at every age (the maintainer, 2026-12-09; diabetes_screening.md,
+        # 4.2). No Australian laboratory printed a tTG-IgA cut-off: 4 U/mL, "under 4: negative",
+        # is a judgement. Total IgA 0.8-4.0 g/L is the adult range of the Auckland (LabPLUS)
+        # guide, read in a search summary only.
+        Analyte("ttg_iga", "Tissue transglutaminase IgA", "U/mL", (None, 4), (None, 4), decimals=1),
+        Analyte("iga", "Total IgA", "g/L", (0.8, 4.0), (0.8, 4.0), decimals=2),
         Analyte(
             "psa",
             "PSA",
@@ -383,6 +460,7 @@ PANELS = {
     "B12": ("Vitamin B12", "CH", ("b12",)),
     "CRP": ("C-reactive protein", "CH", ("crp",)),
     "PSA": ("Prostate specific antigen", "CH", ("psa",)),
+    "COELIAC": ("Coeliac serology", "CH", ("ttg_iga", "iga")),
 }
 REQUESTED = ("TFT", "IRON", "VITD", "B12", "CRP", "PSA")
 """The panels a GP adds to a routine collection. Their results come from a patient's

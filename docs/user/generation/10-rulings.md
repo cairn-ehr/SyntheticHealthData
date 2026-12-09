@@ -127,6 +127,17 @@ maintainer again.
 | **Medical admissions only** ("continue", on the builder's first option, medical admissions only): bronchiolitis, croup, asthma, pneumonia, gastroenteritis, urinary infection, cellulitis, febrile seizure, the febrile infant of 29 to 89 days, and the febrile infant of 28 days or under; injuries, fractures, head injury and abdominal pain are a later pull request. | [Ch. 7](07-children.md#the-wards-discharge-summaries-part-4d) |
 | **The ward's examples, ruled on 2026-12-09**: the admission rate is **B** (ed.toml's `home` kept); "no need for the '1 day at home' floor. Discharge without continued medication possible" (a course the ward has given in full sends none home, and the advice says so); "discharges can happen at any time at the clinician's discretion" (no move of a night discharge to 10:00); "No age limit on prednisolone" (the ward's, as built), and in 4c's department "about half of the under 6's are discharged on 1-3 days of prednisolone" after a moderate attack (RCH's "Avoid" cautions against needless use; the even draw of 1 to 3 days a judgement); a febrile newborn on the day of birth "possible"; route 4 and the rare newborn courses built in the examples "acceptable". | [Ch. 7](07-children.md#the-wards-discharge-summaries-part-4d) |
 
+### 2026-12-09
+
+| Ruling | Where it applies |
+|---|---|
+| **The diabetes clinic: the design is approved** ("approved"): one course per child (visits, HbA1c, the complications screen) drawn on a stream of its own, and rendered by route as letters, laboratory reports copied to the GP, and GP notes (its approach 1). | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The letter states the HbA1c and the complications screen, abnormal results included** (content (b): "abnormal results of screening should be part"). Built: hypothyroidism starts levothyroxine, which the GP files with a note; a positive coeliac serology is referred for gastroscopy, with no condition added; a raised ACR or LDL is repeated with advice, with no ACE inhibitor or statin. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The hospital and private routes now, the GP route later**: GP-managed care "is rare. Perhaps rare enough to leave it to specialists (hospital or private practice) for now". The builder's arithmetic, a judgement and not the maintainer's: the GP's 0.05 is shared out between the two in proportion (0.79 and 0.21). | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The diabetes clinic's examples**: "examples look realistic" (`out/review/diabetes_care_examples.md`, 114 children with type 1 diabetes, with the points the builder noticed). The values and wording shown stand. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **National shares**, not by state or remoteness, for now. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **Adult reference intervals until children's are found** ("adult reference intervals until we find paediatric ones"). Built: tTG-IgA and total IgA have the adult's at every age; TSH, free T4, the lipids and the ACR have SA Pathology's by age (PUB-0816 v5). | [Ch. 5](05-pathology.md#reference-intervals-and-flags), [Ch. 7](07-children.md#type-1-diabetes) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

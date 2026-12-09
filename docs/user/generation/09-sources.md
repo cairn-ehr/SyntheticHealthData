@@ -241,6 +241,22 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   pneumonia, Gastroenteritis, Dehydration, Nasogastric fluids, Urinary tract infection,
   Cellulitis, Febrile seizure, Febrile child, and its antimicrobial guidelines; the Australasian
   Bronchiolitis Guideline, 2025 update.
+- The diabetes clinic (part 4e; each as read in `diabetes_care_routes.md` and
+  `diabetes_screening.md`): Zurynski et al., *J Diabetes Res* 2026 (models of care, letters to the
+  GP); the Australian Paediatric Society's submission to the House of Representatives inquiry into
+  diabetes, 31 August 2023; Cameron et al., *J Paediatr Child Health* 2013 and Coppin et al., *J
+  Paediatr Child Health* 2022 (who manages a child's diabetes); Holmes-Walker et al., *Intern Med
+  J* 2023, and Phelan et al., *Med J Aust* 2017 (ADDN); AIHW, *Diabetes among young Australians*
+  (2012) and *Diabetes: Australian facts*; McGee et al., *BMJ Open Diabetes Res Care* 2020
+  (CareTrack Kids: the screen at diagnosis); the ISPAD Clinical Practice Consensus Guidelines 2022:
+  Limbert et al. (ambulatory care and the screen's schedule), Bjornstad et al. (chapter 18,
+  microvascular and macrovascular complications: the ACR and LDL thresholds) and
+  Fröhlich-Reiterer et al. (chapter 19, other complications: coeliac and thyroid disease);
+  Pham-Short et al., *Diabet Med* 2012 and *Pediatrics* 2015, and Craig et al., *Diabetes Care*
+  2017 (coeliac disease); Downie et al., *Diabetes Care* 2011 (albuminuria); Rodrigues et al.,
+  *Diabet Med* 2026 (LDL); SA Pathology, *Reference Intervals, Core Labs - MILLENNIUM*, PUB-0816
+  v5, 30 July 2026 (TSH, free T4, lipids and ACR by age); PBS item 2174K (levothyroxine 50
+  microgram, read 2026-12-09); RCH Melbourne's diabetes clinic and complications screening pages.
 
 ## Terminology and codes
 

@@ -77,24 +77,27 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Children
 
-- **Of type 1 diabetes**: results other than an HbA1c a laboratory reports, the diabetes clinic's
-  letters, insulin doses, a change from injections to a pump, pump consumables. **Of severe
-  asthma**: treatment levels 4 and 5, more flares than other asthma, a severity that changes. **Of
+- **Of type 1 diabetes**: insulin doses, a change from injections to a pump, pump consumables.
+  **As built for the diabetes clinic** (4e): no GP-managed route and no change of route, national
+  shares only, no admission at diagnosis or for ketoacidosis or hypoglycaemia, no coeliac disease
+  as a condition (a positive serology is only referred), no thyroid recheck after thyroxine
+  starts, and a raised ACR or LDL only repeated, its repeat drawn afresh. **Of severe asthma**:
+  treatment levels 4 and 5, more flares than other asthma, a severity that changes. **Of
   immunisation for children at risk**: the unfunded pneumococcal dose, influenza seasons before
   2019, and the program's own brands for ages 5 to 17.
 - **As built for a child's tests** (part 3): no throat swab, stool culture or blood glucose, and
-  no blood test for another reason (iron deficiency, coeliac or thyroid screening); intervals by
-  age only for the full blood count, sodium, potassium, urea and creatinine (issue 72); the same
-  mix of urinary infections and limb injuries for boys and girls; blood collected the next working
-  morning; a result that needs action answered in person, never by telephone, and a missed result
-  never found later; a blood result at an alert limit stated but not acted on (accepted by the
-  maintainer, 2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment
-  line on a report; the usual GP, not the hospital clinic, named as requester of a child's HbA1c;
-  a history in the carer's words only for a urinary infection; no type 2 diabetes in children.
-- **The diabetes clinic's letters** (part 4). The fracture clinic writes (4a), but no GP's note
-  reads its letters, every referred child attends, and no fracture loses its position. The
-  paediatrician writes about ADHD (4b), and the GP's list follows; no adult's letter yet changes
-  the treatment beyond `advice.py`.
+  no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
+  screen); intervals by age only for the full blood count, sodium, potassium, urea, creatinine and
+  the diabetes screen's TSH, free T4, lipids and ACR (issue 72); the same mix of urinary
+  infections and limb injuries for boys and girls; blood collected the next working morning; a
+  result that needs action answered in person, never by telephone, and a missed result never found
+  later; a blood result at an alert limit stated but not acted on (accepted by the maintainer,
+  2026-12-06); no *Enterococcus*; no planted finding in a child's film; no comment line on a
+  report; a history in the carer's words only for a urinary infection; no type 2 diabetes in
+  children.
+- **Letters.** The fracture clinic writes (4a), but no GP's note reads its letters, every
+  referred child attends, and no fracture loses its position. The paediatrician writes about ADHD
+  (4b), and the GP's list follows; no adult's letter yet changes the treatment beyond `advice.py`.
 - **As built for the emergency department** (4c): the GP visit a summary asks for is not drawn,
   and no GP's note reads the summary; the department's results are not in the feed; a fracture
   seen there brings no fracture clinic letters; no poisoning, foreign body, burn, dislocation or
