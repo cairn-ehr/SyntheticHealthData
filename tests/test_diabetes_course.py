@@ -1,0 +1,295 @@
+"""The diabetes course of a child with type 1 diabetes (cohort/diabetes_course.py): the route,
+the team, the visits with their HbA1c, and the complications screen with what it finds."""
+
+from __future__ import annotations
+
+import math
+import random
+from datetime import date, timedelta
+from itertools import pairwise
+from statistics import mean, pstdev
+from zoneinfo import ZoneInfo
+
+import pytest
+
+from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort.analytes import ANALYTES
+from synthetichealthdata.cohort.child_results import years_old
+from synthetichealthdata.cohort.diabetes_course import (
+    DiabetesCourse,
+    DiabetesVisit,
+    diabetes_course,
+)
+from synthetichealthdata.cohort.growth import Growth
+from synthetichealthdata.cohort.model import Person
+from synthetichealthdata.cohort.workdays import FIXED_HOLIDAYS
+
+CFG = childdata.diabetes()
+HBA1C = childdata.conditions()["hba1c"]
+GROWTH_CFG = childdata.parameters()["growth"]
+ZONE = ZoneInfo("Australia/Sydney")
+STEADY = Growth(0.0, 0.0, 0.0, "steady", 0.0, 0.0)
+FAR = date(2060, 1, 1)  # an as-of date after every child's 18th birthday
+# The most a clinic day (or a collection day before it) moves a day: a weekend, then Christmas
+# and Boxing Day.
+SHIFT = 4
+
+
+def _person(seed: int) -> Person:
+    return Person(
+        id=f"SHD{seed:06d}",
+        family="Nguyen",
+        given="Mia",
+        sex=("female", "male")[seed % 2],
+        birth_date=date(2006, 1, 1) + timedelta(days=(seed * 97) % 3650),
+        ihi=None,
+        medicare=None,
+        street="1 High Street",
+        suburb="Newtown",
+        state="NSW",
+        postcode="2042",
+    )
+
+
+def _diagnosed(seed: int, person: Person) -> date:
+    """A diagnosis between the first and the 17th birthday, by the seed."""
+    return person.birth_date + timedelta(days=random.Random(-seed).randrange(365, 17 * 365))
+
+
+def _course(
+    seed: int,
+    diagnosed: date | None = None,
+    as_of: date = FAR,
+    childrens: bool = True,
+) -> DiabetesCourse:
+    person = _person(seed)
+    day = diagnosed or _diagnosed(seed, person)
+    return diabetes_course(
+        random.Random(seed), person, STEADY, day, as_of, childrens, person.state, CFG, HBA1C,
+        GROWTH_CFG, ZONE,
+    )  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def many() -> list[tuple[Person, date, DiabetesCourse]]:
+    """1,500 children, diagnosed at every age, followed to their 18th birthday."""
+    out = []
+    for seed in range(1500):
+        person = _person(seed)
+        out.append((person, _diagnosed(seed, person), _course(seed)))
+    return out
+
+
+def _years(n: float) -> timedelta:
+    return timedelta(days=round(n * 365.25))
+
+
+def _tests(visit: DiabetesVisit) -> set[str]:
+    return {s.test for s in visit.screen}
+
+
+def _sampled(visit: DiabetesVisit) -> date:
+    """The day the screen's samples are taken: the collection's, else the visit's."""
+    return visit.collected.date() if visit.collected else visit.day
+
+
+def _within_3_se(count: int, n: int, p: float) -> bool:
+    return abs(count / n - p) < 3 * math.sqrt(p * (1 - p) / n)
+
+
+def test_route_shares() -> None:
+    n = 4000
+    late = [_course(s, diagnosed=_person(s).birth_date + _years(17.7)) for s in range(n)]
+    hospital = sum(c.route == "hospital" for c in late)
+    assert _within_3_se(hospital, n, CFG["routes"]["hospital"])
+
+
+def test_team_by_route() -> None:
+    courses = [_course(s, diagnosed=_person(s).birth_date + _years(17.7)) for s in range(300)]
+    for c in courses:
+        assert c.team.practice == c.clinic
+        if c.route == "hospital":
+            assert c.clinic == "Diabetes Service, Synthetic Children's Hospital NSW"
+            assert c.specialty == "Paediatric Endocrinology"
+        else:
+            assert c.specialty in ("Paediatric Endocrinology", "Paediatrics")
+            assert "Hospital" not in c.clinic and c.clinic.endswith("NSW")
+    assert {c.specialty for c in courses if c.route == "private"} == {
+        "Paediatric Endocrinology",
+        "Paediatrics",
+    }
+    general = [_course(s, childrens=False) for s in range(40)]
+    for c in general:
+        if c.route == "hospital":
+            assert c.specialty == "Paediatrics"
+            assert c.clinic.endswith("Synthetic General Hospital NSW")
+
+
+def test_visits_per_year(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    low, high = CFG["visits"]["first_visit_days"]
+    gaps: list[int] = []
+    for person, diagnosed, c in many:
+        if not c.visits:
+            continue
+        assert low <= (c.visits[0].day - diagnosed).days <= high + SHIFT
+        for v in c.visits:
+            assert v.day.weekday() < 5 and (v.day.month, v.day.day) not in FIXED_HOLIDAYS
+            assert person.age_on(v.day) < 18
+        assert [v.n for v in c.visits] == list(range(1, len(c.visits) + 1))
+        for v, w in pairwise(c.visits):
+            assert v.day < w.day and v.next_day == w.day
+            gaps.append((w.day - v.day).days)
+    # The mean gap is the year over `per_year`, within three standard errors of the gaps.
+    target = 365.25 / CFG["visits"]["per_year"]
+    assert len(gaps) > 10_000
+    assert abs(mean(gaps) - target) < 3 * pstdev(gaps) / math.sqrt(len(gaps))
+
+
+def test_hba1c_from_the_model(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    values = [v.hba1c for _, _, c in many for v in c.visits]
+    assert min(values) >= HBA1C["floor"]
+    # The spread about the means by age: between and within together.
+    spread = math.hypot(HBA1C["between_sd"], HBA1C["within_sd"])
+    assert 0.8 * spread < pstdev(values) < 1.2 * spread
+
+
+def test_same_rng_same_course() -> None:
+    for seed in range(20):
+        assert _course(seed) == _course(seed)
+
+
+def test_as_of_moves_only_the_end() -> None:
+    for seed in range(60):
+        person = _person(seed)
+        diagnosed = _diagnosed(seed, person)
+        a, b = diagnosed + _years(1.3), diagnosed + _years(4.1)
+        course_a, course_b = _course(seed, as_of=a), _course(seed, as_of=b)
+        assert course_a.visits == tuple(v for v in course_b.visits if v.day < a)
+        assert all(v.day < b for v in course_b.visits)
+        for field in ("route", "clinic", "team", "specialty", "at_diagnosis"):
+            assert getattr(course_a, field) == getattr(course_b, field)
+        assert course_a.hypothyroid_from == course_b.hypothyroid_from
+        assert course_a.coeliac_from == course_b.coeliac_from
+
+
+def test_diagnosed_just_before_as_of() -> None:
+    as_of = date(2026, 12, 7)
+    for seed in range(20):
+        assert _course(seed, diagnosed=as_of - timedelta(days=3), as_of=as_of).visits == ()
+
+
+def test_screen_schedule(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    s = CFG["screen"]
+    for person, diagnosed, c in many:
+        assert {x.test for x in c.at_diagnosis} in (set(), {"tft", "coeliac"})
+        last_tft = diagnosed if c.at_diagnosis else None
+        last_acr = None
+        for v in c.visits:
+            tests = _tests(v)
+            if last_tft is None or v.day >= last_tft + _years(s["thyroid_years"]):
+                assert "tft" in tests
+            if "tft" in tests:
+                last_tft = v.day
+            if "lipids" in tests:
+                assert person.age_on(v.day) >= s["lipids_from"]
+            if tests & {"acr", "eyes"}:
+                assert person.age_on(v.day) >= s["acr_from"]
+                assert v.day >= diagnosed + _years(s["acr_after_years"][0])
+            if last_acr is not None and v.day >= last_acr + _years(s["acr_years"]):
+                assert "acr" in tests
+            if "acr" in tests:
+                last_acr = v.day
+            for x in v.screen:
+                assert (x.values == {}) == (x.test == "eyes")
+
+
+def test_collection_by_route(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    low, high = CFG["visits"]["collected_days_before"]
+    hospital = collected = 0
+    for _, _, c in many:
+        for v in c.visits:
+            if c.route == "private":
+                assert v.collected is not None
+            else:
+                hospital += 1
+                collected += v.collected is not None
+            if v.collected is not None:
+                day = v.collected.date()
+                assert low <= (v.day - day).days <= high + SHIFT
+                assert day.weekday() < 5 and (day.month, day.day) not in FIXED_HOLIDAYS
+                assert v.collected.tzinfo == ZONE
+    assert hospital > 10_000
+    assert _within_3_se(collected, hospital, HBA1C["to_gp"])
+
+
+def test_abnormal_states_persist(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    hypothyroid = positive = 0
+    for person, diagnosed, c in many:
+        tfts = [(v, x) for v in c.visits for x in v.screen if x.test == "tft"]
+        starts = [v for v in c.visits if v.starts_thyroxine]
+        for x in c.at_diagnosis:
+            if x.test == "tft":
+                assert x.abnormal == (c.hypothyroid_from == diagnosed)
+        if c.hypothyroid_from is None:
+            assert not starts and not any(x.abnormal for _, x in tfts)
+        else:
+            abnormal = [v for v, x in tfts if x.abnormal]
+            if abnormal:
+                hypothyroid += 1
+                assert starts == [abnormal[0]]
+            else:
+                assert not starts
+            start = starts[0].day if starts else FAR
+            for v, x in tfts:
+                if c.hypothyroid_from <= v.day <= start:
+                    assert x.abnormal
+                if v.day > start:
+                    assert not x.abnormal
+                    age = years_old(person.birth_date, _sampled(v))
+                    tsh = round(x.values["tsh"], ANALYTES["tsh"].decimals)
+                    assert ANALYTES["tsh"].flag(tsh, person.sex, age) == "N"
+        coeliac = [(diagnosed, x) for x in c.at_diagnosis if x.test == "coeliac"]
+        coeliac += [(v.day, x) for v in c.visits for x in v.screen if x.test == "coeliac"]
+        found = [day for day, x in coeliac if x.abnormal]
+        if found:
+            positive += 1
+            assert c.coeliac_from is not None and c.coeliac_from <= found[0]
+            assert all(day <= found[0] for day, _ in coeliac)
+        for day, x in coeliac:
+            assert x.abnormal == (
+                c.coeliac_from is not None and day >= c.coeliac_from and x.values["iga"] > 0.5
+            )
+    assert hypothyroid > 20 and positive > 40
+
+
+def test_raised_acr_or_ldl_repeats(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    for _, _, c in many:
+        for v, w in pairwise(c.visits):
+            raised = {x.test for x in v.screen if x.test in ("acr", "lipids") and x.abnormal}
+            repeats = {x.test for x in w.screen if x.repeat}
+            assert repeats == raised
+        if c.visits:
+            assert not any(x.repeat for x in c.visits[0].screen)
+        for v in c.visits:
+            for x in v.screen:
+                if x.test == "acr":
+                    assert x.abnormal == (x.values["uacr"] >= CFG["abnormal"]["acr"]["threshold"])
+                elif x.test == "lipids":
+                    assert x.abnormal == (x.values["ldl"] > CFG["abnormal"]["ldl"]["threshold"])
+
+
+def test_raised_shares(many: list[tuple[Person, date, DiabetesCourse]]) -> None:
+    """The shares of raised ACR and LDL are the toml's, within three standard errors."""
+    a = CFG["abnormal"]["acr"]
+    early, late, ldl = [], [], []
+    for _, diagnosed, c in many:
+        for v in c.visits:
+            for x in v.screen:
+                if x.test == "acr":
+                    years = (_sampled(v) - diagnosed).days / 365.25
+                    (late if years >= a["late_from_years"] else early).append(x.abnormal)
+                elif x.test == "lipids":
+                    ldl.append(x.abnormal)
+    assert _within_3_se(sum(early), len(early), a["raised_early"])
+    assert _within_3_se(sum(late), len(late), a["raised_late"])
+    assert _within_3_se(sum(ldl), len(ldl), CFG["abnormal"]["ldl"]["raised"])

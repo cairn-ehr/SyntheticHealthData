@@ -17,6 +17,12 @@
 hospital = 0.79
 private = 0.21
 
+# The private route's specialist: a paediatric endocrinologist, else a general paediatrician in
+# rooms (the routes notes, "How to read this file", name both; no source splits them). Half
+# each is a judgement.
+[private]
+endocrinologist = 0.5
+
 # Visits. The mean a year is the ADDN's (Holmes-Walker et al., Intern Med J 2023;53:61-67),
 # as [hba1c] of child_conditions.toml. The spread, the first visit's and the collection's days
 # are judgements.
@@ -152,6 +158,12 @@ floor = 2.5
 cutoff = 4
 negative = [0.5, 3.0]
 positive = { median_times_cutoff = 4, gsd = 1.8 }
+# Total IgA, g/L, of a child with IgA deficiency (`iga_deficient`): drawn evenly between 0.01
+# and 0.06, under the 0.07 g/L that defines selective IgA deficiency; a judgement. Its tTG-IgA
+# is negative whatever the coeliac state (the IgA test cannot find it). Other children's total
+# IgA is drawn within the adult interval.
+[values.iga]
+deficient = [0.01, 0.06]
 
 # Thyroxine for hypothyroidism found on the screen (screening, section 2.1): a start of 25
 # microgram under `from_age` years and 50 microgram from it (steps 0 and 1 of
@@ -164,9 +176,13 @@ from_age = 5
 filed_days = [3, 10]
 
 # The letterheads and signatures (illustrative, a judgement): `{state}` is the child's state.
-# The hospital route is the Diabetes Service of the state's children's hospital, the private one
-# a specialist's rooms.
+# The hospital route is the Diabetes Service of the state's children's hospital, or the
+# paediatric clinic of the general hospital (`general`; the hospitals are those of ed.toml's
+# [visit]), the private one a specialist's rooms: an endocrinologist's (`private`) or a
+# paediatrician's (`private_paediatrician`).
 [letters]
 hospital = "Diabetes Service, Synthetic Children's Hospital {state}"
+general = "Paediatric Clinic, Synthetic General Hospital {state}"
 private = "Synthetic Paediatric Endocrinology, {state}"
+private_paediatrician = "Synthetic Paediatrics, {state}"
 signed = { hospital = "Paediatric Endocrinologist, Diabetes Service", private = "Consultant Paediatric Endocrinologist" }
