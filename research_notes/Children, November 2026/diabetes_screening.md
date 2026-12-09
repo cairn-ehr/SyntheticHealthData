@@ -49,7 +49,7 @@ screening schedule itself (ISPAD 2022: coeliac at diagnosis then every 2 to 5 ye
 |---|---|---|---|---|---|---|
 | Australian Medicines Handbook Children's Dosing Companion, levothyroxine | AU | - | **Not found**: no free copy reachable | - | - | - |
 | RCH Clinical Practice Guidelines on hypothyroidism | Vic | https://www.rch.org.au/clinicalguide/guideline_index/Hypothyroidism/ and .../Thyroid_disorders/ | **Not found**: both returned HTTP 404. The RCH Injectable Guidelines monograph (https://pig.rch.org.au/pages/levothyroxine) is for intravenous use and has no oral dose (search summary) | - | - | - |
-| A web search's summary of the US FDA levothyroxine label and the American Thyroid Association (ATA) gave a weight-based table for children: 0-3 months 10-15 microgram/kg/day; 3-6 months 8-10; 6-12 months 6-8; 1-5 years 5-6; 6-12 years 4-5; over 12 years with growth and puberty incomplete 2-3; complete 1.6 microgram/kg/day. The ATA summary: adolescents 2-4 microgram/kg/day. For children at risk of hyperactivity, start at a quarter of the full dose and raise it weekly | US | FDA label for levothyroxine sodium tablets (accessdata.fda.gov, 2011 label) and ATA guidance, both as summarised by a search; neither page read | search summary | No Australian source gives a start. Second look (fix pass): ISPAD 2022 chapter 19, re-read in full, gives no dose (it says only "replacement with oral levothyroxine ... to normalize TSH levels"); the RCH, Starship, BNFc and APEG pages did not come up (the search returned only congenital-hypothyroidism material). One search summary of a US trial protocol (treatment of subclinical hypothyroidism in Down syndrome, ClinicalTrials.gov NCT01832753; pdf not read) says a start of 0.5-1 microgram/kg/day is typical for subclinical hypothyroidism, with tests at 6 weeks and a TSH target of 0.5-3 mIU/L. **One rule, Suggested, judgement:** a child with T1D found hypothyroid on screening (usually subclinical or mild autoimmune, not congenital) is started on **50 microgram once a day, one tablet of PBS item 2174K, for every age from 5 to 17**, below the full replacement doses above (4-5 microgram/kg/day at 6-12 years is 100-150 microgram) and above the subclinical start (50 microgram is about 1-2 microgram/kg for a 25-50 kg child). TSH is repeated 6-8 weeks later and the dose moved in steps of 25 microgram (half a 50 microgram tablet, or the 25 microgram strength, which I did not look up on the PBS). Under 5 years is not expected in the cohort | Low |
+| A web search's summary of the US FDA levothyroxine label and the American Thyroid Association (ATA) gave a weight-based table for children: 0-3 months 10-15 microgram/kg/day; 3-6 months 8-10; 6-12 months 6-8; 1-5 years 5-6; 6-12 years 4-5; over 12 years with growth and puberty incomplete 2-3; complete 1.6 microgram/kg/day. The ATA summary: adolescents 2-4 microgram/kg/day. For children at risk of hyperactivity, start at a quarter of the full dose and raise it weekly | US | FDA label for levothyroxine sodium tablets (accessdata.fda.gov, 2011 label) and ATA guidance, both as summarised by a search; neither page read | search summary | No Australian source gives a start. Second look (fix pass): ISPAD 2022 chapter 19, re-read in full, gives no dose (it says only "replacement with oral levothyroxine ... to normalize TSH levels"); the RCH, Starship, BNFc and APEG pages did not come up (the search returned only congenital-hypothyroidism material). One search summary of a US trial protocol (treatment of subclinical hypothyroidism in Down syndrome, ClinicalTrials.gov NCT01832753; pdf not read) says a start of 0.5-1 microgram/kg/day is typical for subclinical hypothyroidism, with tests at 6 weeks and a TSH target of 0.5-3 mIU/L. **One rule in two age bands, Suggested, judgement:** a child with T1D found hypothyroid on screening (usually subclinical or mild autoimmune, not congenital) is started on **50 microgram once a day, one tablet of PBS item 2174K, from 5 to 17 years**, below the full replacement doses above (4-5 microgram/kg/day at 6-12 years is 100-150 microgram) and above the subclinical start (50 microgram is about 1-2 microgram/kg for a 25-50 kg child). TSH is repeated 6-8 weeks later and the dose moved in steps of 25 microgram (half a 50 microgram tablet, or the 25 microgram strength, which I did not look up on the PBS). **Under 5 years (0-4): 25 microgram once a day, half a 50 microgram tablet of 2174K**, the same logic: for a child of 8-20 kg that is about 1.3-3 microgram/kg, above the subclinical start of 0.5-1 and well under full replacement (5-6 microgram/kg at 1-5 years, 6-8 under 1 year, in the search summary above); same review at 6-8 weeks and the same 25 microgram steps. The 25 microgram PBS item: a search of pbs.gov.au (2026-12-09) found a March 2016 PBAC summary for "Thyroxine sodium: 25 microgram tablet, 200, Eltroxin" but **no current PBS item page or code**, and probing the PBS site gave none, so it is not used; 25 microgram tablets are on the TGA register (search summary). Whether the 50 microgram tablet is scored was not checked | Low |
 
 ### 2.2 PBS listing, read on pbs.gov.au on 2026-12-09
 
@@ -62,7 +62,7 @@ I downloaded each item's page; none shows the date of the schedule, only the pag
 | 2175L | 100 microgram, 200 | same | 1 pack, 1 repeat. DPMQ $22.06 | full text |
 | 12830G | 125 microgram, 200 | same | 1 pack, 1 repeat. DPMQ $24.24 | full text |
 | 2173J | 200 microgram, 200 | same | 1 pack, 1 repeat. DPMQ $23.38 | full text |
-| 25 microgram; the 2 x 100 pack of 50 microgram (a search summary named 12969N, brands Levoxine, Thyrox) | - | - | - | **Not read**: a 25 microgram PBS item was not looked up. Use 50 microgram (2174K) for the cohort |
+| 25 microgram (**no current item found**, see 2.1); the 2 x 100 pack of 50 microgram (a search summary named 12969N, brands Levoxine, Thyrox) | - | - | - | **Not read**: a 25 microgram PBS item was not looked up. Use 50 microgram (2174K) for the cohort |
 
 ## 3. Albuminuria and lipids
 
@@ -216,7 +216,8 @@ confidence.
 - Children's total IgA and tTG-IgA intervals from an Australian source (hence "adult interval").
 - An Australian starting dose of levothyroxine for a child (AMH Children's Dosing Companion; RCH). The RCH
   guideline URLs tried returned HTTP 404.
-- The PBS schedule date for the levothyroxine items; the 25 microgram PBS item.
+- The PBS schedule date for the levothyroxine items; a current 25 microgram PBS item (none found: half a 50 microgram
+  tablet is used).
 - ADDN or AdDIT ACR by sex, and ACR and LDL means and SDs in a form that gives a drawing distribution.
 - A printed tTG-IgA cut-off or children's tTG-IgA/IgA interval at NSW Health Pathology or in the RCPA Manual (the
   RCPA says "Consult laboratory"). NSW and RCPA children's intervals for the other analytes were found: section 4.3.
@@ -238,16 +239,18 @@ One line per value Task 2 needs, with its source row or "judgement".
   autoimmune thyroid disease (section 2); prevalence bounds 3-8% (ISPAD), 7.7% (Lau 2025).
 - TSH and free T4 when hypothyroid: subclinical TSH 5.5-15 (median 8), overt TSH 15-60 with free T4 6-10: judgement
   (section 2). On treatment and well: the age interval, drawn as `healthy` draws it.
-- Levothyroxine starting dose: 50 microgram once a day (one tablet of 2174K) for ages 5 to 17, TSH at 6-8 weeks,
-  steps of 25 microgram: judgement (section 2.1), between the subclinical start of 0.5-1 microgram/kg/day and full
-  replacement (search summaries); no Australian source was read.
+- Levothyroxine starting dose: 50 microgram once a day (one tablet of 2174K) for ages 5 to 17; 25 microgram (half
+  a 50 microgram tablet) under 5 years; TSH at 6-8 weeks, steps of 25 microgram: judgement (section 2.1), between
+  the subclinical start of 0.5-1 microgram/kg/day and full replacement (search summaries); no Australian source
+  was read, and no current 25 microgram PBS item was found.
 - PBS item: 2174K, levothyroxine sodium 50 microgram tablet, 200 pack, 1 repeat, General Schedule, Restricted
-  Benefit, read on pbs.gov.au 2026-12-09 (section 2.2). Strengths 75 (9287T), 100 (2175L), 125 (12830G), 200 (2173J).
+  Benefit, read on pbs.gov.au 2026-12-09 (section 2.2). Strengths 75 (9287T), 100 (2175L), 125 (12830G),
+  200 (2173J).
 - Raised ACR threshold: 3 mg/mmol, both sexes (ISPAD 2022, section 3); the laboratory's printed ACR interval is
   sex- and age-specific (section 4.1).
-- Raised ACR share: 3% in the early screen (Downie 2011), 7% at 4-8 years' duration (ISPAD 2022 gives 4-9%); sex split: none
-  found, judgement: the same for both. Distribution: log-normal, early median 0.8 geometric SD 2.0, late median 1.0 geometric SD 2.1
-  (section 3.1: judgement).
+- Raised ACR share: 3% in the early screen (Downie 2011), 7% at 4-8 years' duration (ISPAD 2022 gives 4-9%);
+  sex split: none found, judgement: the same for both. Distribution: log-normal, early median 0.8 geometric SD
+  2.0, late median 1.0 geometric SD 2.1 (section 3.1: judgement).
 - Raised LDL (over 2.6): 25% (Rodrigues 2026, abstract; threshold not stated). Distribution: normal, mean 2.2, SD 0.6:
   judgement (section 3.1). Total cholesterol, HDL, triglycerides: judgement (section 3.1).
 - Intervals by age band: TSH, free T4, total cholesterol, HDL, LDL, triglycerides, ACR: SA Pathology PUB-0816 v5
