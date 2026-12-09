@@ -139,7 +139,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   letters include the department's and the ward's summaries (discharge summaries without an admission).
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 848 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 855 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -155,29 +155,21 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 1, 3, 4 and 5 wait on the maintainer; the earlier ones
 were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **The maintainer to judge 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again by
-   `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"), first **A or B**: keep ed.toml's
-   `home` (about half of bronchiolitis, croup, asthma and pneumonia admitted) or set it to the research's
-   single-diagnosis shares, shown there as numbers under both (A is an ed.toml edit and moves 4c's summaries too).
-   Then the stays by course, the ward's care and doses, the newborn's rate and findings, route 3's split, the
-   wording, and their section 3: half of all stays end at exactly 10:00 (a night discharge moved there), lifting
-   the short stays past the spec's table (asthma's median 38 hours against 30, croup's 21 against 16; spread the
-   moved discharge over a morning window, or recalibrate the rows); prednisolone counted from admission rather
-   than from the GP's course (`counting_home` is route 4's alone); prednisolone under 6 on the ward; a febrile
-   newborn on the day of birth. And `home_days` sends at least a day home, even after a stay that gave asthma's "3
-   days in all" or pneumonia's "5 days in all" (0.04 to 0.49 of a course's stays, chapter 10; with the count from
-   admission it gave SHD000250 six days of prednisolone); sending none home makes "Finish the ..." untrue. Route 3
-   skips a GP note a 4c visit home already follows, which costs about a fifth of route 3's admissions (0.21 at
-   seed 3; the spec's "small shortfall"). Also #84 (4c's asthma follow-up and febrile urinary infection, found by
-   4d's research). The deferred minor points of 4d's review are in
-   `.superpowers/sdd/2026-12-08-children-admissions/progress.md`.
+1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
+   by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
+   the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
+   prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
+   by course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.53 of stays
+   now end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows,
+   about a fifth of its admissions (0.21 at seed 3). Also #84 (4c's asthma follow-up and febrile urinary
+   infection) and #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review).
 2. **The diabetes clinic's letters** (ROADMAP, "Children"), which carry most of a child's HbA1c results. A short
    design first. `acute_visits.py` is 452 lines, `condition_visits.py` 401, `reports.py` 474 and `ward_stays.py`
-   437: new code in new modules. Then the remaining gaps of #27 and #20 in ROADMAP order.
+   430: new code in new modules. Then the remaining gaps of #27 and #20 in ROADMAP order.
 3. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
-   and did not change (a head injury in a non-mobile infant, unrounded doses, prednisolone under 6, route 3 adding
+   and did not change (a head injury in a non-mobile infant, unrounded doses, route 3 adding
    about half again to four presentations). Also whether the febrile infant's `days` [29, 90) should take in day 90
    (RCH says "29-90 days"), and #82 (a stay past midnight checked on its arrival day only). **And 4b's examples**
    (`out/review/adhd_letters_examples.md`, drawn again by `out/review/adhd_letters_examples.py`; ROADMAP,

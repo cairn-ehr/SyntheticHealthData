@@ -351,8 +351,10 @@ notes); the parameters and wording `data/ed.toml`; the research
   of the GP (NSW PD2014_025's content; the RCH guideline of each presentation).
 - **The record.** A course the department starts joins the medicine list, and the GP files it
   with a note "Correspondence: emergency department" the next working day (the maintainer,
-  2026-12-08); a child already on that drug is told to continue it. The summary goes out as an
-  adult's discharge summary does (REF^I12, `cohort.sqlite`, `documents/`), but has no admission.
+  2026-12-08); a child already on that drug is told to continue it. After asthma, prednisolone
+  from 6, and for half of the under-6s, given in the department and for 1 to 3 days at home (RCH's
+  "Avoid steroids" cautions against needless use: the maintainer, 2026-12-09). The summary goes
+  out as an adult's discharge summary does (REF^I12, `cohort.sqlite`, `documents/`), but has no admission.
 - **Owed.** Every value is a judgement or a reading to confirm on the drawn examples
   (`out/review/ed_summaries_examples.md`; chapter 10). Not yet: the GP visit the summary asks
   for, the department's results in the feed, the fracture clinic's letters after a fracture seen
@@ -370,9 +372,9 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
   and the fever of an infant of 29 to 89 days, each at the rate its department visits do not end
   in going home (4c's rate x (1 - `home`) / `home`, so that home and admitted add up to the
   presentation's weight); and the fever of an infant of 28 days or under, every one admitted (its
-  weight derived from FIDO's share of febrile infants who are 28 days or under). Whether `home`
-  stays Crilly 2024's broad category (about half of croup and asthma admitted) or takes the
-  research's single-diagnosis shares is owed (A or B, chapter 10).
+  weight derived from FIDO's share of febrile infants who are 28 days or under). `home` stays
+  Crilly 2024's broad category, about half of croup and asthma admitted (the maintainer's B,
+  2026-12-09, chapter 10).
 - **Four routes.** Straight there; sent by the GP the same day, with the GP's referral note; on
   the GP's advice after a safety net, as in 4c (a GP note a 4c visit already follows is skipped);
   and the infant under 12 months whose pneumonia is not settling at the GP's review, whom the
@@ -383,8 +385,8 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
   intravenous benzylpenicillin for pneumonia that cannot take oral, the newborn's septic work-up
   and what it finds) is drawn first, and the stay's length from that course's own hours, the
   spec's table by presentation the target (bronchiolitis from Crawford 2025, the febrile infants
-  from RCH's 36-hour cultures, the rest judgements). A discharge outside 08:00 to 20:00 moves to
-  10:00.
+  from RCH's 36-hour cultures, the rest judgements). The child goes home at that hour, day or
+  night: a discharge is the clinician's to judge (the maintainer, 2026-12-09).
 - **The summary.** Written at discharge by a paediatric resident for a named consultant, in the
   order of the Commission's 2025 national guideline for electronic discharge summaries:
   presentation details, problems and diagnoses, recommendations near the top, each "For action
@@ -394,9 +396,11 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
 - **The record.** A course the ward sends home (prednisolone, amoxicillin, cefalexin) joins the
   medicine list from the discharge day, filed by the GP with a note the next working day. A GP
   course of the same drug running on the day of admission stops that day (the ward took it over);
-  one that already runs as long is continued, with no new course. The summary goes out as an
+  one that already runs as long is continued, with no new course. A course the ward has given in
+  full sends none home, and the advice says so (no "1 day at home": the maintainer, 2026-12-09).
+  Prednisolone has no age floor on the ward. The summary goes out as an
   adult's does (REF^I12, `cohort.sqlite`, `documents/`), with no admission.
-- **Owed.** The admission rate (A or B), and every value of `ward.toml`, a judgement or reading
+- **Owed.** Every value of `ward.toml`, a judgement or reading
   to confirm on the drawn examples (`out/review/ward_summaries_examples.md`; chapter 10). Not
   yet: injuries and abdominal pain admitted, transfer, intensive care, readmission, the GP visit
   or test a summary asks for, and the ward's results in the feed.

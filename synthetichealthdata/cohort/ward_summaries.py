@@ -45,6 +45,10 @@ from synthetichealthdata.cohort.workdays import working_day
 
 COURSE_WORDING = ("course", "investigations", "diagnosis", "recommendations", "information")
 """A course's lists of wording in ward.toml."""
+DONE_WORDING = ("information_done", "recommendations_done")
+"""A course's wording when the ward gave the whole course and sends none home, in place of
+`information` and `recommendations` (the second only where a recommendation asks after the
+course): ward.toml's header."""
 
 TAKEN_OVER = "changed in hospital"
 """Why the GP's course of a medicine the ward took over was stopped on admission."""
@@ -54,7 +58,8 @@ def _lists(p: dict[str, Any], course: dict[str, Any]) -> dict[str, list[Any]]:
     """Every list of wording a stay reads: the course's, the presentation's `history`, and the
     GP's referral note's as "gp.history" and so on (where it has one)."""
     gp = {f"gp.{k}": v for k, v in p.get("gp", {}).items()}
-    return {k: course[k] for k in COURSE_WORDING} | {"history": p["history"]} | gp
+    done = {k: course[k] for k in DONE_WORDING if k in course}
+    return {k: course[k] for k in COURSE_WORDING} | done | {"history": p["history"]} | gp
 
 
 def alternatives(p: dict[str, Any], course: dict[str, Any]) -> int:
@@ -87,9 +92,10 @@ def home_days(continues: dict[str, Any], admitted: date, discharged: date,
               running: MedicationEntry | None) -> int:  # fmt: skip
     """The days of the course sent home: `total_days` less the whole days from admission to
     discharge, or with `counting_home` from the start of the GP's `running` course (where there
-    is one), and at least 1."""
+    is one). 0 or less: the ward gave the whole course and sends none home (the maintainer's
+    ruling of 2026-12-09: a child may go home on no medicine)."""
     first = running.started if continues.get("counting_home") and running else admitted
-    return max(1, int(continues["total_days"]) - (discharged - first).days)
+    return int(continues["total_days"]) - (discharged - first).days
 
 
 def oral_regimen(continues: dict[str, Any], months: float, days: int) -> dict[str, Any]:
@@ -203,13 +209,16 @@ def medicine_lines(new: str | None, kept: str | None, ceased: str | None,
     ]
 
 
-def filing_note(summary: Document, entry: MedicationEntry, stopped: str | None,
+def filing_note(summary: Document, drug: str, entry: MedicationEntry | None, stopped: str | None,
                 author: Clinician, filed: date, zone: ZoneInfo) -> Document:  # fmt: skip
     """The GP's note filing the course `summary` sent home, on the filing day at `FILED_EARLY`,
     as ed_summaries.filing_note files the department's: "Started", or "Changed" where the GP's
-    own course (its line `stopped`) was stopped on admission."""
+    own course (its line `stopped`) was stopped on admission; "Ceased" where the ward gave the
+    whole course and sent none home (`entry` None). `drug` is the course's."""
     hospital = summary.facts["ward"]["hospital"]
-    if stopped:
+    if entry is None:
+        what = f"Ceased: {stopped}, stopped on admission; the course was completed in hospital."
+    elif stopped:
         what = f"Changed: {stopped} stopped on admission; {entry.line} from discharge, as advised."
     else:
         what = f"Started {entry.line}, as advised."
@@ -225,7 +234,7 @@ def filing_note(summary: Document, entry: MedicationEntry, stopped: str | None,
         author=author,
         title="Correspondence: discharge summary",
         text="\n".join(lines),
-        facts={"visit": "correspondence", "letter": summary.id, "medicine": entry.drug},
+        facts={"visit": "correspondence", "letter": summary.id, "medicine": drug},
     )
 
 
@@ -307,27 +316,35 @@ def ward_record(
             reading = None
         doctors = _person(rng, stay.hospital), _person(rng, stay.hospital)
         continues = course.get("continues")
-        entry = running = None
+        entry = running = ward_end = None  # ward_end: the last day of the ward's course
         if continues:
             drug = continues["drug"]
             running = next((m for m in (*held, *added)
                             if m.drug == drug and m.active_on(admitted)), None)  # fmt: skip
             days = home_days(continues, admitted, home, running)
-            regimen = oral_regimen(continues, (home - person.birth_date).days / MONTH_DAYS, days)
-            entry = _course(rng, drug, regimen, kg, _years(person.birth_date, home), home,
-                            indigenous, acute, uncoded)  # fmt: skip
+            if days > 0:
+                regimen = oral_regimen(continues, (home - person.birth_date).days / MONTH_DAYS,
+                                       days)  # fmt: skip
+                entry = _course(rng, drug, regimen, kg, _years(person.birth_date, home), home,
+                                indigenous, acute, uncoded)  # fmt: skip
+                ward_end = (entry.stopped or date.max) if entry else None
+            else:
+                ward_end = home  # the whole course given on the ward: none sent home
         kept = stopped = None
         # A GP course still running at as_of is open in the record: planned_end is its drawn end.
         ends = (running.stopped or running.planned_end or date.max) if running else date.min
-        if entry and running and ends >= (entry.stopped or date.max):
+        if ward_end and running and ends >= ward_end:
             kept, entry = running.line, None
-        elif entry and running:
+        elif ward_end and running:
             stopped = running.line
             gone = replace(running, stopped=admitted, reason_stopped=TAKEN_OVER, planned_end=None)
             for kind in (held, added):
                 kind[:] = [gone if m is running else m for m in kind]
         if entry:
             added.append(entry)
+        elif ward_end == home and not kept:  # nothing to finish at home: the done wording
+            words = words | {k.removesuffix("_done"): v for k, v in words.items()
+                             if k in DONE_WORDING}  # fmt: skip
         taking = [m for m in (*held, *added) if m.active_on(home)]
         new = entry.line if entry else None
         usual = [m.line for m in taking if m.line not in (new, kept)]
@@ -380,8 +397,9 @@ def ward_record(
         )
         documents.append(summary)
         filed = working_day(home + timedelta(days=1))
-        if entry and filed < as_of:
-            documents.append(filing_note(summary, entry, stopped, record.gp, filed, zone))
+        if (entry or stopped) and filed < as_of:
+            drug = course["continues"]["drug"]
+            documents.append(filing_note(summary, drug, entry, stopped, record.gp, filed, zone))
     # The record's own courses with a GP course the ward took over stopped in place.
     taken_over = replace(record, medications=tuple(held))
     return merged(taken_over, added, encounters, observations, documents, as_of)

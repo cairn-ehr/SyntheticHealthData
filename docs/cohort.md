@@ -1865,7 +1865,8 @@ asked of the GP (NSW PD2014_025's content; each presentation's wording from its 
 facts hold `emergency` and no `admission`, so the hospital observations of `visits.py` and the
 repeat chest X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's,
 and the database format is unchanged. A course the department starts (prednisolone for asthma from
-6, amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a
+6, and for half of the under-6s for 1 to 3 days, given in the department too: the maintainer,
+2026-12-09; amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a
 note `-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the
 maintainer, 2026-12-08); a child already on that drug is told to continue it, with no second course
 and no note. The department has a stream of its own: the adults of a mixed cohort are unchanged, a
@@ -1890,8 +1891,8 @@ some). Four routes: straight there; sent by the GP the same day (a GP visit `-W{
 `-WR-n`); on the GP's advice, from 4c's eligible notes at `after_advice` x (1 - `home`) / `home`, a
 note a 4c visit already follows skipped; and the infant under 12 months whose pneumonia is not
 settling at the GP's review (`not_settling` "hospital"), always admitted. What the ward finds and
-does (the course) is drawn first and the stay's hours from that course's rows; a discharge outside
-08:00 to 20:00 moves to 10:00. A stay is dropped, not moved, if a day of it has a practice
+does (the course) is drawn first and the stay's hours from that course's rows, and the child goes
+home at that hour, day or night (the maintainer, 2026-12-09). A stay is dropped, not moved, if a day of it has a practice
 encounter, a department visit or another stay, or (routes 1 and 2) lies inside an illness the GP is
 managing, or if it ends on or after the as-of date. The summary (`-WARD-n`, kind
 `discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
@@ -1903,14 +1904,15 @@ given, investigations. Its facts hold `ward` and no `admission`; `visits.py` and
 by a summary with `emergency` or `ward`. A course the ward sends home (prednisolone, amoxicillin,
 cefalexin) joins the medicine list from the discharge day with a GP's filing note `-WF-n`; a GP
 course of the same drug running on the day of admission stops that day ("changed in hospital"),
-unless it already runs as long, when the summary says to continue it. The ward has a stream of its
+unless it already runs as long, when the summary says to continue it. A course the ward has given
+in full sends none home ("New: none.", the advice its `information_done`; the maintainer,
+2026-12-09), and a GP course it replaced is filed as ceased. The ward has a stream of its
 own (`"ward"`): an adult cohort is byte-identical to `main`, and a mixed cohort (seed 13) differs
 from it only by its 35 ward documents and, for the 12 children who have them, what those bring to
-the record. In 20,000 patients (seed 3) 363 stays: 239 straight there, 28 sent by the GP, 96 on
+the record. In 20,000 patients (seed 3) 364 stays: 239 straight there, 28 sent by the GP, 97 on
 advice and none from a review; routes 1 and 2 keep 0.82 of the rate's expectation (the rest
-dropped). Every judgement waits on the maintainer, and the admission rate is to choose (A: ed.toml's
-`home` set to the single-diagnosis shares of the research; B: as it is), on the examples in
-`out/review/ward_summaries_examples.md`.
+dropped). The admission rate keeps ed.toml's `home` (B, the maintainer, 2026-12-09); the values of
+`ward.toml` wait on the maintainer, on the examples in `out/review/ward_summaries_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2195,8 +2197,7 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     and 2 keep about 0.82 of the rate); route 3 skips a GP note a 4c visit already follows, about a
     fifth of its admissions; route 4 (the infant whose pneumonia is not settling) is so rare that no
     cohort of 20,000 draws one; a child's stay is in its summary's facts, not in
-    `record.admissions`; the admission rate (A or B) and every judgement of `ward.toml` are owed
-    (ROADMAP, "Decisions owed");
+    `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP, "Decisions owed");
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no
     child's creatinine is measured; only the analytes of a full blood count, sodium, potassium,

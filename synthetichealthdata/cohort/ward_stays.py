@@ -153,19 +153,12 @@ def department_days(record: PatientRecord) -> set[date]:
     return out
 
 
-def _discharge(arrived: datetime, admitted: datetime, hours: float, w: dict[str, Any]) -> datetime:
-    """`hours` after arrival on 5 minutes, at least an hour after reaching the ward, and in the
-    day hours (ward.toml's `day_hours`, [from, to)): a discharge drawn before them is moved to
-    `morning` that day, one drawn at or after their end to `morning` the next, as the morning
-    ward round sends a child home."""
+def _discharge(arrived: datetime, admitted: datetime, hours: float) -> datetime:
+    """`hours` after arrival on 5 minutes; one drawn before the child reached the ward is an hour
+    after it. Day or night: the maintainer's ruling of 2026-12-09, a child goes home when the
+    clinician judges, at any hour."""
     out = arrived + _five_minutes(hours)
-    if out <= admitted:
-        out = admitted + timedelta(hours=1)
-    low, high = w["day_hours"]
-    if low <= out.hour < high:
-        return out
-    day = out.date() + timedelta(days=out.hour >= high)
-    return datetime.combine(day, time(w["morning"]), out.tzinfo)
+    return out if out > admitted else admitted + timedelta(hours=1)
 
 
 def draw_stays(
@@ -245,7 +238,7 @@ def draw_stays(
                 to_ward = _five_minutes(rng.uniform(*w["ward_after_hours"]))
                 if referred:
                     arrival = seen + after
-                discharged = _discharge(arrival, arrival + to_ward, stay, w)
+                discharged = _discharge(arrival, arrival + to_ward, stay)
                 days = _days(arrival, discharged)
                 if (
                     day < start
@@ -335,7 +328,7 @@ def advised_stays(
         hour = rng.choice(rng.choices(hours, hour_shares)[0])
         arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
         to_ward = _five_minutes(rng.uniform(*w["ward_after_hours"]))
-        discharged = _discharge(arrival, arrival + to_ward, stay, w)
+        discharged = _discharge(arrival, arrival + to_ward, stay)
         days = _days(arrival, discharged)
         due = note.facts["review_due"]
         if (
@@ -409,7 +402,7 @@ def review_stays(
         stay = stay_hours(rng, own["courses"][course])
         arrival = review.written + _five_minutes(rng.uniform(*v["after_gp_hours"]))
         to_ward = _five_minutes(rng.uniform(*w["ward_after_hours"]))
-        discharged = _discharge(arrival, arrival + to_ward, stay, w)
+        discharged = _discharge(arrival, arrival + to_ward, stay)
         days = _days(arrival, discharged)
         # A visit or note before the review (its own visit among them) is before the stay.
         after = [e.when for e in record.encounters] + later.get(m[1], [])

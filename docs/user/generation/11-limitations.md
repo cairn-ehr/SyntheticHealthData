@@ -107,7 +107,7 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   falls in the GP's care is dropped, not moved, so routes 1 and 2 keep about 0.82 of the rate;
   the GP's advice leads to fewer admissions than its share says, as a note a 4c visit already
   follows is skipped; the infant whose pneumonia is not settling at the GP's review is so rare
-  that no cohort of 20,000 has one. The admission rate itself (A or B) is owed.
+  that no cohort of 20,000 has one.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
 - **As built for ADHD and mood**: no second ADHD medicine, no switch of medicine, no dose
   lowered, blood pressure and pulse in words only, no psychologist's letter, no anxiety or

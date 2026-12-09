@@ -25,9 +25,9 @@
 # - [presentations.<key>.courses.<course>]: what the ward finds and does. One course is drawn
 #   per stay by its `share` (the shares of a presentation sum to 1), before the stay's length,
 #   which is the course's own: `stay_hours`, rows of [from hour, to hour, share], the hours from
-#   arrival in the department to discharge drawn evenly within the row chosen. A discharge
-#   before [ward] `day_hours` then moves to `morning` that day, and one at or after their end to
-#   `morning` the next day, which lengthens some stays.
+#   arrival in the department to discharge drawn evenly within the row chosen. The child goes
+#   home at that hour, day or night (the maintainer's ruling of 2026-12-09: a discharge is at the
+#   clinician's discretion, at any time).
 #
 # A course's wording. `course` (what the ward did, a few short sentences), `investigations`,
 # `diagnosis`, `recommendations` and `information` (what the family was told) are lists of
@@ -42,6 +42,9 @@
 # rehydration's 20 hours or more). For a presentation of ed.toml the same index is read from its
 # `history` and `gp` lists, so a course's N is ed.toml's N or 1 (a cellulitis of the forearm in
 # the department is a cellulitis of the forearm on the ward).
+# A course with `continues` has `information_done` too (and `recommendations_done` where a
+# recommendation asks after the course), read in their place when the ward gave the whole course
+# and sends none home (the maintainer's ruling of 2026-12-09: a child may go home on no medicine).
 #
 # A course's medicines.
 # - `iv`: what was given intravenously on the ward, text only (it joins no medicine list): a list
@@ -73,12 +76,6 @@ general = "Synthetic General Hospital {state}"
 # design leaves the hours to the builder): the department's assessment, a decision to admit and
 # a wait for a bed.
 ward_after_hours = [2, 5]
-# Hours of the day in which a child is discharged, [from, to). A discharge drawn before 08:00
-# moves to `morning` (10:00) that day, and one at or after 20:00 to `morning` the next day. A
-# judgement (the design, "The stay": "a discharge in the day hours"): children go home after the
-# morning ward round, not at night.
-day_hours = [8, 20]
-morning = 10
 
 # Presentations. The courses and their shares are the design's "The stay"; the stays are hours
 # from arrival to discharge, rows built so that each presentation's courses together come near
@@ -202,6 +199,9 @@ recommendations = [[
 information = [
   "Salbutamol via spacer as needed, as the asthma action plan says. Finish the prednisolone. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
 ]
+information_done = [
+  "Salbutamol via spacer as needed, as the asthma action plan says. The prednisolone was all given in hospital. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
+]
 
 [presentations.asthma.courses.escalated]
 share = 0.2
@@ -217,6 +217,9 @@ recommendations = [[
 ]]
 information = [
   "Salbutamol via spacer as needed, as the asthma action plan says. Finish the prednisolone. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
+]
+information_done = [
+  "Salbutamol via spacer as needed, as the asthma action plan says. The prednisolone was all given in hospital. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
 ]
 
 [presentations.asthma.courses.weaned.continues]
@@ -267,6 +270,9 @@ recommendations = [[
 information = [
   "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
 ]
+information_done = [
+  "The course of antibiotics was completed in hospital. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
+]
 
 [presentations.pneumonia.courses.oral.continues]
 drug = "amoxicillin"
@@ -296,6 +302,9 @@ recommendations = [[
 ]]
 information = [
   "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
+]
+information_done = [
+  "The course of antibiotics was completed in hospital. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not drinking, or drowsy.",
 ]
 
 [presentations.pneumonia.courses.intravenous.continues]
@@ -390,6 +399,9 @@ recommendations = [[
 information = [
   "Finish the course of cefalexin and drink plenty. See the GP if the fever comes back, the medicine is vomited, or with pain on passing urine again.",
 ]
+information_done = [
+  "The course of antibiotics was completed in hospital. Drink plenty. See the GP if the fever comes back, or with pain on passing urine again.",
+]
 
 [presentations.uti.courses.intravenous.continues]
 drug = "cefalexin"
@@ -420,6 +432,9 @@ diagnosis = ["Cellulitis of the lower leg", "Cellulitis of the forearm"]
 recommendations = [[["GP", "Please review in 48 hours to check that the redness keeps receding on oral cefalexin."]]]
 information = [
   "Finish the course of cefalexin and raise the limb when resting. Return if the redness spreads again, with fever, or more unwell.",
+]
+information_done = [
+  "The course of antibiotics was completed in hospital. Raise the limb when resting. Return if the redness spreads again, with fever, or more unwell.",
 ]
 
 [presentations.skin_infection.courses.intravenous.continues]
@@ -508,6 +523,13 @@ recommendations = [[
 information = [
   "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
 ]
+information_done = [
+  "The course of antibiotics was completed in hospital. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+recommendations_done = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
 
 [presentations.infant_fever.courses.uti.continues]
 drug = "cefalexin"
@@ -605,6 +627,13 @@ recommendations = [[
 information = [
   "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
 ]
+information_done = [
+  "The course of antibiotics was completed in hospital. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+recommendations_done = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
 
 [presentations.newborn_fever.courses.uti.continues]
 drug = "cefalexin"
@@ -745,6 +774,13 @@ recommendations = [[
 information = [
   "Give the cefalexin four times a day until the course is finished. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
 ]
+information_done = [
+  "The course of antibiotics was completed in hospital. Return at once if feeding poorly, fewer wet nappies, drowsy or floppy, or if worried.",
+]
+recommendations_done = [[
+  ["GP", "Please review within 24 to 48 hours."],
+  ["GP", "No renal ultrasound needed after a first typical urinary infection; please arrange one if another infection follows."],
+]]
 
 [presentations.newborn_fever_late.courses.uti.continues]
 drug = "cefalexin"
@@ -835,6 +871,9 @@ recommendations = [[
 ]]
 information = [
   "Finish the course of amoxicillin. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not feeding, or drowsy.",
+]
+information_done = [
+  "The course of antibiotics was completed in hospital. The cough may last a few weeks. Return if breathing is hard or fast, the lips look blue, not feeding, or drowsy.",
 ]
 
 [presentations.pneumonia_not_settling.courses.intravenous.continues]

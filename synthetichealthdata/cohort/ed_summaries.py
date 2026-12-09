@@ -61,12 +61,17 @@ def alternatives(p: dict[str, Any]) -> int:
     return max(len(v) for v in (*(p[k] for k in WORDING if k in p), *p["gp"].values()))
 
 
-def department_line(p: dict[str, Any], words: dict[str, str], kg: float, years: int) -> str:
+def department_line(
+    p: dict[str, Any], words: dict[str, str], kg: float, years: int, started: bool = False
+) -> str:
     """What the department did, with the dose of its `given` for the child's weight and age
-    written in ("{dose}" as "N mg"); `department_young`'s line where no dose is given."""
+    written in ("{dose}" as "N mg"); `department_young`'s line where no dose is given. A child
+    younger than `from_years` whom the department still sends home on the drug (`started`, by
+    `young_regimen`) was given the dose too."""
     if "given" not in p:
         return words["department"]
-    mg = given_mg(p["given"], kg, years)
+    given = {k: v for k, v in p["given"].items() if k != "from_years"} if started else p["given"]
+    mg = given_mg(given, kg, years)
     if mg is None:
         return words["department_young"]
     return words["department"].format(dose=f"{mg:g} mg")
@@ -81,6 +86,24 @@ def continued_drug(rng: random.Random, continues: dict[str, Any]) -> str | None:
         total += regimen["share"]
         if u < total:
             return str(drug)
+    return None
+
+
+def young_regimen(
+    rng: random.Random, continues: dict[str, Any], years: int
+) -> tuple[str, dict[str, Any]] | None:
+    """For a child younger than a regimen's `from_years` whose regimen has `young` ({share,
+    days: [least, most]}): with `young`'s share, that drug and its regimen for a whole number of
+    days drawn from `young`'s days; else None. The draws are taken only for such a child, so an
+    older child's draws are as they were. The maintainer's ruling of 2026-12-09: RCH's "Avoid
+    steroids" under 6 cautions against needless use; about half of them go home on 1 to 3 days
+    of prednisolone after a moderate attack."""
+    for drug, regimen in continues.items():
+        young = regimen.get("young")
+        if young and years < regimen.get("from_years", 0):
+            if rng.random() >= young["share"]:
+                return None
+            return str(drug), {**regimen, "days": rng.randint(*young["days"])}
     return None
 
 
@@ -279,9 +302,14 @@ def ed_record(
         doctor = _person(rng, visit.hospital)
         continues = p.get("continues", {})
         drug = continued_drug(rng, continues)
+        regimen = continues[drug] if drug else None
+        if regimen and years < regimen.get("from_years", 0):
+            regimen = None  # too young for it, but for `young`'s share, drawn next
+        young = young_regimen(rng, continues, years)
+        if young:
+            drug, regimen = young
         course = None
-        if drug and years >= continues[drug].get("from_years", 0):
-            regimen = continues[drug]
+        if drug and regimen:
             course = _course(rng, drug, regimen, kg, years, day, indigenous, acute, uncoded)
         taking = [m for m in (*record.medications, *medications) if m.active_on(day)]
         already = next((m for m in taking if course and m.drug == course.drug), None)
@@ -315,7 +343,7 @@ def ed_record(
                         Observation(visit.gp_seen, kind, value, unit, None, visit_id, note.id)
                     )
             documents.append(note)
-        given = department_line(p, words, kg, years)
+        given = department_line(p, words, kg, years, started=young is not None)
         allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])
         lines = summary_lines(

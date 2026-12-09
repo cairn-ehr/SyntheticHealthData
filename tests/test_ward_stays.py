@@ -172,7 +172,6 @@ ZONE = ZoneInfo("Australia/Sydney")
 START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
 USUAL_GP = parameters()["encounters"]["usual_gp"]
 ACUTE = childdata.acute()
-MORNING = time(WARD["ward"]["morning"])
 
 
 @pytest.fixture(scope="module")
@@ -270,12 +269,9 @@ def test_no_stay_is_discharged_on_or_after_as_of(drawn) -> None:  # type: ignore
 
 
 def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-def]
-    """The hours from arrival to discharge lie in the course's rows, on 5 minutes; a discharge
-    drawn outside the day hours is moved to the next morning, at most 14 hours on (20:00 to
-    10:00). The child reaches the ward `ward_after_hours` after arriving, and is discharged in
-    the day hours, from the hospital the department named."""
-    low_day, high_day = WARD["ward"]["day_hours"]
-    moved = 0
+    """The hours from arrival to discharge lie in the course's rows, on 5 minutes, day or night
+    (test_ward_rulings.py). The child reaches the ward `ward_after_hours` after arriving, and is
+    discharged from the hospital the department named."""
     for r, stays in drawn:
         names = (WARD["ward"]["childrens"], WARD["ward"]["general"])
         for s in stays:
@@ -284,11 +280,7 @@ def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-de
             rows = p["courses"][s.course]["stay_hours"]
             low, high = min(row[0] for row in rows), max(row[1] for row in rows)
             hours = (s.discharged - s.arrived) / timedelta(hours=1)
-            if s.discharged.time() == MORNING:
-                moved += 1
-                high += 24 + WARD["ward"]["morning"] - high_day
             assert low - 1 / 24 <= hours <= high + 1 / 24, (s.presentation, s.course, hours)
-            assert low_day <= s.discharged.hour < high_day
             assert s.arrived.minute % 5 == 0 and s.discharged.minute % 5 == 0
             ward_hours = (s.admitted - s.arrived) / timedelta(hours=1)
             a, b = WARD["ward"]["ward_after_hours"]
@@ -298,7 +290,6 @@ def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-de
             assert s.hospital == names[not _childrens(r)].format(state=r.person.state)
             assert (s.follows is None) == (s.route in ("direct", "referred"))
             assert (s.presentation == "pneumonia_not_settling") == (s.route == "review")
-    assert moved > 0
 
 
 def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:  # type: ignore[no-untyped-def]

@@ -2,8 +2,10 @@
 
 Status: approved by the maintainer 2026-12-08 ("approved"); built on branch `ward-admissions` (pull request
 #85), the examples for the maintainer in `out/review/ward_summaries_examples.md` (drawn by
-`out/review/ward_summaries_examples.py`). The admission rate (A or B under "The rate") is still to choose; the
-code is the same either way (A is an edit of ed.toml's `home`). Owed besides: "Owed to the maintainer"
+`out/review/ward_summaries_examples.py`). Ruled on the examples on 2026-12-09: the rate is B (ed.toml's `home`
+kept); no "1 day at home" floor (a course given in full on the ward sends none home); a discharge at any hour,
+not "in the day hours" (below, "The stay", superseded); prednisolone at every age on the ward, and for about
+half of 4c's under-6s. Owed besides: "Owed to the maintainer"
 below, issue #84, and ReportTriage's check (`finalcheck`) on a cohort whose letters include ward summaries.
 
 ## Intent
@@ -172,7 +174,7 @@ is drawn in `ward_stays.py` with the day and route, before any drop, and the len
 that course's own range, so that no summary says "3 days intravenous" over a 30-hour stay. The
 table above is then the target the examples are checked against, not what is drawn: ward.toml
 holds a stay by course. The builder's call: rows of [from, to, share] hours per course (as
-ed.toml's arrival curve); a discharge in the day hours (judgement).
+ed.toml's arrival curve); a discharge in the day hours (judgement; superseded 2026-12-09: at any hour).
 
 The ward's course, by RCH's ward guidance (admission notes, section 2), in a few lines of
 alternatives per presentation, as ed.toml's wording: bronchiolitis low-flow oxygen while SpO2 is

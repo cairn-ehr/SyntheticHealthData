@@ -442,7 +442,7 @@ def test_a_started_course_joins_the_list_with_a_filing_note(admitted: list[Admit
             assert entry.line in s.facts["medications"]
             home = stay.discharged.date()
             if not regimen.get("counting_home") and s.facts["ward"]["stopped"] is None:
-                days = max(1, regimen["total_days"] - (home - stay.admitted.date()).days)
+                days = regimen["total_days"] - (home - stay.admitted.date()).days
                 assert entry.stopped == home + timedelta(days=days)
             if "young" in regimen and (home - birth).days / MONTH_DAYS < 12:
                 assert "four times daily" in entry.directions  # type: ignore[operator]
@@ -463,7 +463,7 @@ def test_a_started_course_joins_the_list_with_a_filing_note(admitted: list[Admit
             assert lines[2] == "Medication list updated."
             if s.facts["ward"]["stopped"] is None:
                 assert lines[1] == f"Started {entry.line}, as advised."
-        assert len([d for d in x.after.documents if "-WF-" in d.id]) <= len(_started(x))
+        assert len([d for d in x.after.documents if "-WF-" in d.id]) <= len(_shown(x))  # or ceased
     assert started == {"amoxicillin", "cefalexin", "prednisolone"}
     assert young > 0
 

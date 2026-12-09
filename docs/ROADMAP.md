@@ -130,17 +130,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `out/review/ed_summaries_examples.md`: the rates at 5-17, `home` by kind, the mix, `referred` (0.12 an
       illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage, the
       follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
-      prednisolone `continues` 0.8 and none under 6, ondansetron by RCH's weight bands, the clavicle to the
-      fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course; a head injury
-      in a non-mobile infant (no age floor); and the points the builder noticed (the examples' section 3).
-- [ ] **(decision)** The ward's discharge summaries (4d), on the examples in
-      `out/review/ward_summaries_examples.md`: first the admission rate, A (ed.toml's `home` set to the research's
-      single-diagnosis shares; moves 4c too) or B (as it is), shown as numbers under both; then the stays by
-      course (the 10:00 discharge), the ward's care and doses, the newborn's rate and findings, route 3's split
-      and its skip of a note 4c already follows (about a fifth of route 3), the 0.25 at a children's hospital, the
-      wording and recommendations, and the points the builder noticed (the examples' section 3). And #84, found by
-      its research (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision:
-      ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
+      prednisolone `continues` 0.8 from 6 (under 6 ruled 2026-12-09), ondansetron by RCH's weight bands, the
+      clavicle to the fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course;
+      a head injury in a non-mobile infant (no age floor); and the points the builder noticed (the
+      examples' section 3).
+- [ ] **(decision)** The ward's discharge summaries (4d), on the examples in `out/review/ward_summaries_examples.md`
+      (the rate, B; no "1 day at home" floor; a discharge at any hour; prednisolone by age: ruled 2026-12-09): the
+      stays by course, the ward's care and doses, the newborn's rate and findings, route 3's split and its skip of a
+      note 4c already follows (about a fifth of route 3), the 0.25 at a children's hospital, the wording and
+      recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
+      (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
+      check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
