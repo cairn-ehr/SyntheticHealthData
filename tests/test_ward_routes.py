@@ -286,3 +286,15 @@ def test_a_review_of_another_presentation_sends_no_one_in() -> None:
     for seed in range(20):
         assert len(_reviews(_reviewed(), seed)) == 1
         assert _reviews(record, seed) == []
+
+
+def test_a_review_stay_inside_another_illness_the_gp_manages_is_kept() -> None:
+    """The GP sent the infant in, so another illness the GP is managing (its first note three days
+    before the first visit of the pneumonia, no visit or note on the stay's days) drops no stay:
+    the spec drops route 4 only for a crossed encounter. A call of that other illness on the day
+    after the review still crosses every stay."""
+    other = replace(_note(5, "croup"), written=FIRST - timedelta(days=3))
+    call = replace(_note(5, "croup", "T"), written=FIRST + timedelta(days=3))
+    for seed in range(40):
+        assert len(_reviews(_reviewed(other), seed)) == 1
+        assert _reviews(_reviewed(other, call), seed) == []

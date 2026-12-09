@@ -176,8 +176,8 @@ def draw_stays(
     acute: dict[str, Any],
 ) -> tuple[WardStay, ...]:
     """Routes 1 and 2, the newborn among them, then route 3 (`advised_stays`; `acute` is
-    acute.toml) and route 4 (`review_stays`), oldest first. A stay discharged on or after as_of
-    is dropped.
+    acute.toml) and route 4 (`review_stays`), oldest first, each on a stream seeded by a draw
+    of `rng` taken after routes 1 and 2. A stay discharged on or after as_of is dropped.
 
     The hospital is the state's children's hospital if `childrens` (drawn by the caller with
     `childrens_hospital`, as the department did), else the general one.
@@ -265,8 +265,11 @@ def draw_stays(
                         follows=None,
                     )
                 )
-    out += advised_stays(rng, record, zone, as_of, ed, ward, acute, hospital, taken)
-    out += review_stays(rng, record, zone, as_of, ed, ward, hospital, taken)
+    # Routes 3 and 4 draw per note of the record, whose count moves with the as-of date: each
+    # on a stream of its own, so that what is drawn after them does not move with it.
+    advised, reviews = random.Random(rng.getrandbits(64)), random.Random(rng.getrandbits(64))
+    out += advised_stays(advised, record, zone, as_of, ed, ward, acute, hospital, taken)
+    out += review_stays(reviews, record, zone, as_of, ed, ward, hospital, taken)
     return tuple(sorted(out, key=lambda x: x.arrived))
 
 
@@ -380,15 +383,15 @@ def review_stays(
 
     It is dropped if a day from arrival to discharge has a practice encounter other than the
     review's own (one on the review's day at or before its time is not counted), a later note
-    of the same illness written after the review (a result contact, a call), a department visit
-    (`department_days`), a day inside another illness the GP manages, or a day in `taken`
-    (which this adds to). One discharged on or after `as_of` is dropped last, still taking its
-    days. Rare, and not counted against any rate."""
+    of any illness written after the review (a result contact, a call), a department visit
+    (`department_days`), or a day in `taken` (which this adds to); not for a day inside another
+    illness the GP manages, as routes 1 to 3 are, for the GP sent the child in. One discharged
+    on or after `as_of` is dropped last, still taking its days. Rare, and not counted against
+    any rate."""
     v, w = ed["visit"], ward["ward"]
     own = ward["presentations"]["pneumonia_not_settling"]
-    managers = _managers(record, v["managed_days"])
     department = department_days(record)
-    later = later_notes(record)
+    later = [when for notes in later_notes(record).values() for when in notes]
     end = datetime.combine(as_of, time(), zone)
     out: list[WardStay] = []
     for review in sorted(record.documents, key=lambda d: d.written):
@@ -405,9 +408,9 @@ def review_stays(
         discharged = _discharge(arrival, arrival + to_ward, stay)
         days = _days(arrival, discharged)
         # A visit or note before the review (its own visit among them) is before the stay.
-        after = [e.when for e in record.encounters] + later.get(m[1], [])
+        after = [e.when for e in record.encounters] + later
         crossed = {when.date() for when in after if when > review.written} | department
-        if days & (crossed | taken) or any(managers.get(d, set()) - {m[1]} for d in days):
+        if days & (crossed | taken):
             continue
         taken |= days
         if discharged >= end:

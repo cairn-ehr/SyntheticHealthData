@@ -18,6 +18,7 @@ from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort import children as child_draw
 from synthetichealthdata.cohort.ed_visits import (
     _ACU,
+    _open_on,
     busy_days,
     childrens_hospital,
     managed_by_illness,
@@ -137,6 +138,8 @@ def test_every_continued_drug_is_an_acute_medicine() -> None:
             if "continues" in c:
                 assert set(c["continues"]) - {"young", "counting_home"} == regimen, (key, name)
                 assert c["continues"]["drug"] in medicines, (key, name)
+                # A dose by weight band can be none: "Finish the course" with none sent home.
+                assert "by_weight" not in medicines[c["continues"]["drug"]], (key, name)
                 if "young" in c["continues"]:
                     young = c["continues"]["young"]
                     assert set(young) == {"below_months", "mg_per_kg", "max_mg", "times"}
@@ -290,6 +293,8 @@ def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-de
             assert s.hospital == names[not _childrens(r)].format(state=r.person.state)
             assert (s.follows is None) == (s.route in ("direct", "referred"))
             assert (s.presentation == "pneumonia_not_settling") == (s.route == "review")
+            if s.route in ("direct", "referred"):  # in the presentation's age span and condition
+                assert _open_on(told, r, s.arrived.date()), (s.presentation, s.arrived)
 
 
 def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -357,6 +362,28 @@ def test_moving_as_of_only_drops_later_stays(drawn) -> None:  # type: ignore[no-
         assert all(s.discharged < datetime.combine(as_of, time(), ZONE) for s in cut)
         assert a.getstate() == b.getstate()
     assert checked > 10
+
+
+def test_routes_3_and_4_draw_on_streams_of_their_own(drawn, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Routes 3 and 4 take a set of draws per note of the record, so how many they take moves
+    with the as-of date: they draw on streams of their own, and leave the child's stream (which
+    the summaries draw on next) where it would be had they drawn nothing."""
+    import synthetichealthdata.cohort.ward_stays as ward_stays
+
+    r, _ = drawn[0]
+    args = (_start(r), SPEC.as_of, _childrens(r), ED, WARD, CONDITIONS, USUAL_GP, ACUTE)
+    a = stream(SPEC.seed, "test", r.person.id, "ward")
+    draw_stays(a, r, (r.gp,), ZONE, *args)
+
+    def greedy(rng: random.Random, *_: Any) -> list[WardStay]:
+        rng.random()
+        return []
+
+    monkeypatch.setattr(ward_stays, "advised_stays", greedy)
+    monkeypatch.setattr(ward_stays, "review_stays", greedy)
+    b = stream(SPEC.seed, "test", r.person.id, "ward")
+    draw_stays(b, r, (r.gp,), ZONE, *args)
+    assert a.getstate() == b.getstate()
 
 
 def test_no_history_no_stays(drawn) -> None:  # type: ignore[no-untyped-def]

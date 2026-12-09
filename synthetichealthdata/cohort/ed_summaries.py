@@ -275,8 +275,10 @@ def ed_record(
     `cfg` is ed.toml, `acute` acute.toml, `conditions` child_conditions.toml, `growth_cfg`
     [growth] of children.toml; `usual_gp` and `uncoded` as acute_visits.acute_visits takes them.
     After the visits, for each, always and in this order: the wording's index, the weight, whether
-    febrile and the temperature, the department's doctor, the medicine continued, and its course
-    (when one is chosen and the child is old enough for it). Only then is anything left out, so
+    febrile and the temperature, the department's doctor, the medicine continued, the younger
+    child's draws (`young_regimen`, taken only for a child younger than a regimen with `young`),
+    and the course (when a medicine is chosen and the child is old enough for it, or
+    `young_regimen` gave one). Only then is anything left out, so
     that moving `as_of` only drops what falls after it. A medicine the child is already taking
     (as a route 3 child the GP started it for) is continued, not started again."""
     person = record.person

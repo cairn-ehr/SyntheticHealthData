@@ -110,7 +110,7 @@ managed_days = 7
 # `given`: one dose in the department (see the header). `continues`: a medicine to continue at
 # home, as acute.toml's treatments: the share of visits given it, the dose by weight (mg_per_kg,
 # at most max_mg), how many times a day and for how many days, and `from_years` where a younger
-# child is not given it. Its drug is a key of acute.toml's [medicines].
+# child is not given it (but for `young`'s share of them, where it has `young`). Its drug is a key of acute.toml's [medicines].
 # `gp`: the GP's note of a referral (route 2): the history, the findings that make the GP send
 # the child, and the reason, read after "Referred to the emergency department ".
 

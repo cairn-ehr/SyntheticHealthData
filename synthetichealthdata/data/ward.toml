@@ -58,13 +58,14 @@
 #   { drug, mg_per_kg, max_mg, times, total_days }, `drug` a key of acute.toml's [medicines],
 #   `times` a day, and `total_days` the days of the antibiotic or steroid counted from the day of
 #   admission (intravenous days included), so that the days at home are `total_days` less the
-#   whole days in hospital, at least 1. With `counting_home = true`, `total_days` counts instead
-#   from the start of the child's GP course of the same drug running on the day of admission
-#   (the days at home are `total_days` less the whole days from that start to discharge, at
-#   least 1), and from admission where there is none (the infant whose pneumonia is not
-#   settling, whose GP's amoxicillin counts). With `young` ({ below_months, mg_per_kg, max_mg,
-#   times }), a child under `below_months` months on the day takes `young`'s dose and times
-#   instead (the urinary infection's cefalexin, by RCH's table).
+#   whole days in hospital; 0 or less sends none home, and the `*_done` wording is read (see
+#   above). With `counting_home = true` (the infant whose pneumonia is not settling, whose GP's
+#   amoxicillin counts), `total_days` counts instead from the start of the child's GP course of
+#   the same drug running on the day of admission (the days at home are `total_days` less the
+#   whole days from that start to discharge), and from admission where there is none. With
+#   `young` ({ below_months, mg_per_kg, max_mg, times }), a child under `below_months` months on
+#   the day takes `young`'s dose and times instead (the urinary infection's cefalexin, by RCH's
+#   table).
 
 [ward]
 # The hospitals' names: a judgement, as ed.toml's departments'. {state} is the child's state.
@@ -178,7 +179,7 @@ information = [
 # children stay a median 44 hours). Prednisolone 1 mg/kg (at most 50 mg) once daily, 3 days in
 # all: RCH's dosing box, and the Australian Asthma Handbook's "1 mg/kg (maximum 50 mg) orally
 # each morning for 3 days" (admission notes, sections 2.2 and 6.2). Given at every age on the
-# ward, where ed.toml gives it from 6: a judgement, as a child admitted has an attack too severe
+# ward, where ed.toml gives it from 6 and to `young.share` of the younger: a judgement, as a child admitted has an attack too severe
 # for salbutamol alone (RCH's severe flowchart gives steroids at every age). Stays: the notes'
 # table, median 30 hours, 0.35 under 24, 0.2 over 48. Recommendations: the Handbook's recheck
 # "within 3 days" and "Comprehensive assessment in 2–4 weeks" (admission notes, section 6.2);
@@ -562,7 +563,7 @@ total_days = 7
 # benzylpenicillin's maximum, not printed for an infant and never reached, is the pneumonia's
 # 2.4 g. Stays (admission notes, section 3, "Suggested, judgement"; the notes' table, median 44
 # hours, none under 24, 0.25 over 48): none 36-48 hours (RCH's 36-hour rule); a urinary
-# infection 3-4 days, "UTI 3 days IV, then 4 days oral" (RCH neonatal guideline, Medium: 7 days
+# infection 3-5 days (0.7 of them 3-4), "UTI 3 days IV, then 4 days oral" (RCH neonatal guideline, Medium: 7 days
 # in all, cefalexin as the younger infant's); bacteraemia 7 days of benzylpenicillin for group B
 # streptococcus (GBS bacteraemia benzylpenicillin "7 days"); meningitis 2 weeks ("GBS/Listeria
 # 2–3 weeks": 14 days, a judgement at the lower end). The hearing test and the clinic after

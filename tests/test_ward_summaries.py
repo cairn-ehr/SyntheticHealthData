@@ -32,7 +32,7 @@ from synthetichealthdata.cohort.rendering import Context, _day, patient_named
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.ward_stays import WardStay, draw_stays
-from synthetichealthdata.cohort.ward_summaries import iv_text, ward_record
+from synthetichealthdata.cohort.ward_summaries import TAKEN_OVER, iv_text, ward_record
 from synthetichealthdata.cohort.workdays import working_day
 from tests.test_acute_tests import children_tested
 from tests.test_ed_routes import SPEC, drawn  # noqa: F401
@@ -397,9 +397,13 @@ def test_a_course_taken_over_stops_on_admission_and_no_drug_overlaps() -> None:
         home = datetime.fromisoformat(w["discharged"]).date()
         gp = next(m for m in after.medications if m.started == FIRST.date())
         assert (gp.stopped, gp.reason_stopped) == (admitted, "changed in hospital")
+        if (home - FIRST.date()).days >= total:  # the whole course given on the ward
+            assert after.medications == (gp,) and "New: none." in s.text
+            assert w["stopped"] == gp.line and w["continues"] is None
+            continue
         (ward,) = [m for m in after.medications if m is not gp]
         assert ward.drug == "amoxicillin" and ward.started == home
-        assert (ward.stopped - home).days == max(1, total - (home - FIRST.date()).days)
+        assert (ward.stopped - home).days == total - (home - FIRST.date()).days
         assert (w["stopped"], w["continues"]) == (gp.line, ward.line)
         assert f"Ceased: {gp.line}, stopped on admission." in s.text
         assert not _overlap(list(after.medications))
@@ -416,6 +420,61 @@ def test_a_course_taken_over_stops_on_admission_and_no_drug_overlaps() -> None:
         assert (s.facts["ward"]["continues"], s.facts["ward"]["stopped"]) == (line, None)
         assert "No medicines ceased." in s.text
         assert s.id.replace("-WARD-", "-WF-") not in _ward_docs(after)
+
+
+def test_a_course_running_to_the_wards_last_day_is_kept() -> None:
+    """The GP's amoxicillin ending on the day the ward's would (both `total_days` from its start,
+    `counting_home`) runs as long: kept and continued, the ward adding none. (A stay to that day
+    or past it gives the whole course on the ward, and stops the GP's.)"""
+    course = WARD["presentations"]["pneumonia_not_settling"]["courses"]["intravenous"]
+    total = course["continues"]["total_days"]
+    checked = 0
+    for seed in range(20):
+        before, after = _review_ward(total, seed)
+        (s,) = _ward_summaries(after)
+        home = datetime.fromisoformat(s.facts["ward"]["discharged"]).date()
+        if (home - FIRST.date()).days >= total:
+            continue
+        checked += 1
+        assert after.medications == before.medications
+        assert f"Continue {before.medications[0].line}, already started by the GP." in s.text
+    assert checked > 5
+
+
+def test_no_course_of_the_wards_overlaps_another_of_its_drug(admitted: list[Admitted]) -> None:
+    """A course the ward started or stopped (one it took over, its own earlier one among them)
+    overlaps no other course of the same drug, open courses running to their drawn end."""
+    checked = 0
+    for x in admitted:
+        meds = x.after.medications
+        ward = [m for m in meds if m not in x.before.medications or m.reason_stopped == TAKEN_OVER]
+        for m in ward:
+            checked += 1
+            for other in meds:
+                if other is m or other.drug != m.drug:
+                    continue
+                ends = [e.stopped or e.planned_end or date.max for e in (m, other)]
+                assert not (m.started < ends[1] and other.started < ends[0]), (m, other)
+    assert checked > 50
+
+
+def test_a_course_given_whole_on_the_ward_sends_none_home(admitted: list[Admitted]) -> None:
+    """A stay whose course has a medicine to continue but gave all of it on the ward: nothing
+    new, kept or ceased, no filing note, and the advice does not ask to finish it."""
+    seen = 0
+    for x in admitted:
+        docs = _ward_docs(x.after)
+        for stay, s in _shown(x):
+            w = s.facts["ward"]
+            if "continues" not in _course_of(stay) or "New: none." not in s.text:
+                continue
+            if w["stopped"] is not None or "already started by the GP" in s.text:
+                continue
+            seen += 1
+            assert w["continues"] is None
+            assert s.id.replace("-WARD-", "-WF-") not in docs
+            assert "Finish the" not in s.text, s.text
+    assert seen > 3
 
 
 def _started(x: Admitted) -> list[tuple[WardStay, Document, MedicationEntry]]:

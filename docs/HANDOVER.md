@@ -87,12 +87,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   4c's three and the infant whose pneumonia is not settling at the GP's review (route 4, `not_settling`
   "hospital"). `cohort/ward_stays.py` draws the stays (the course first, the hours from its rows),
   `cohort/ward_summaries.py` writes the summary (the Commission's 2025 order), route 2's GP note `-WR-n` and visit
-  `-W{n:03d}`, and the filing note `-WF-n` of a course sent home; a GP course of the same drug running on the day
-  of admission stops that day ("changed in hospital"). A stream of its own (`"ward"`): an adults-only cohort is
-  byte-identical to `main`; a mixed one (seed 13) differs only by its 35 ward documents and what they bring to the
-  12 children who have them. No letter yet from the diabetes clinic. Parameters in `data/children.toml`,
-  `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`, `data/ed.toml` and `data/ward.toml`;
-  research in `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
+  `-W{n:03d}`, and the filing note `-WF-n` of a course sent home; a GP course of the same drug running on the day of
+  admission stops that day ("changed in hospital"). A stream of its own (`"ward"`): an adults-only cohort is
+  byte-identical to `main`; a mixed one (seed 13) differs by its ward documents and what they bring to the children
+  who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`, prednisolone for half of them)
+  and what follows in those children's draws. Routes 3 and 4 draw on streams of their own. No letter yet from the
+  diabetes clinic. Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`,
+  `data/child_letters.toml`, `data/ed.toml` and `data/ward.toml`; research in
+  `research_notes/Children, November 2026/`; the reference is [cohort.md](cohort.md), "Children".
 - **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
   `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
   refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
@@ -139,7 +141,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   letters include the department's and the ward's summaries (discharge summaries without an admission).
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 855 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 860 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -159,13 +161,14 @@ were all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
    the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
-   by course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.53 of stays
+   by course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays
    now end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows,
    about a fifth of its admissions (0.21 at seed 3). Also #84 (4c's asthma follow-up and febrile urinary
-   infection) and #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review).
+   infection), #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review) and #87
+   (4c's summaries move with the as-of date, as the ward's did before #85's review).
 2. **The diabetes clinic's letters** (ROADMAP, "Children"), which carry most of a child's HbA1c results. A short
    design first. `acute_visits.py` is 452 lines, `condition_visits.py` 401, `reports.py` 474 and `ward_stays.py`
-   430: new code in new modules. Then the remaining gaps of #27 and #20 in ROADMAP order.
+   432: new code in new modules. Then the remaining gaps of #27 and #20 in ROADMAP order.
 3. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed

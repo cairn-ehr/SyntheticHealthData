@@ -1907,12 +1907,15 @@ course of the same drug running on the day of admission stops that day ("changed
 unless it already runs as long, when the summary says to continue it. A course the ward has given
 in full sends none home ("New: none.", the advice its `information_done`; the maintainer,
 2026-12-09), and a GP course it replaced is filed as ceased. The ward has a stream of its
-own (`"ward"`): an adult cohort is byte-identical to `main`, and a mixed cohort (seed 13) differs
-from it only by its 35 ward documents and, for the 12 children who have them, what those bring to
-the record. In 20,000 patients (seed 3) 364 stays: 239 straight there, 28 sent by the GP, 97 on
-advice and none from a review; routes 1 and 2 keep 0.82 of the rate's expectation (the rest
-dropped). The admission rate keeps ed.toml's `home` (B, the maintainer, 2026-12-09); the values of
-`ward.toml` wait on the maintainer, on the examples in `out/review/ward_summaries_examples.md`.
+own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the notes they read (whose
+number moves with the as-of date) move nothing else: an adult cohort is byte-identical to `main`,
+and a mixed cohort (seed 13) differs from it by its ward documents and what they bring to the
+children who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`) and
+what follows in those children's draws. In 20,000 patients (seed 3) 373 stays: 239 straight there,
+28 sent by the GP, 106 on advice and none from a review; routes 1 and 2 keep 0.82 of the rate's
+expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
+2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
+`out/review/ward_summaries_examples.md`.
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2192,11 +2195,11 @@ patients) and was not read by ReportTriage. Not run: its worker (owed, as above)
     are owed (ROADMAP, "Decisions owed");
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
-    visit or test a summary asks for (a review in days, a renal ultrasound) is not drawn, and the
-    ward's results are in the summary's text, not the feed; a stay is dropped, not moved (routes 1
-    and 2 keep about 0.82 of the rate); route 3 skips a GP note a 4c visit already follows, about a
-    fifth of its admissions; route 4 (the infant whose pneumonia is not settling) is so rare that no
-    cohort of 20,000 draws one; a child's stay is in its summary's facts, not in
+    visit or test a summary asks for (a review in days, a renal ultrasound if another infection
+    follows) is not drawn, and the ward's results are in the summary's text, not the feed; a stay
+    is dropped, not moved (routes 1 and 2 keep about 0.82 of the rate); route 3 skips a GP note a
+    4c visit already follows, about a fifth of its admissions; route 4 (the infant whose pneumonia
+    is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its summary's facts, not in
     `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP, "Decisions owed");
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency, coeliac or thyroid screening), so no

@@ -104,10 +104,10 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **As built for the ward** (4d): medical admissions only, with no injury, fracture, head injury
   or abdominal pain admitted; no transfer, intensive care, death or readmission; the GP visit or
   test a summary asks for is not drawn, and the ward's results are not in the feed; a stay that
-  falls in the GP's care is dropped, not moved, so routes 1 and 2 keep about 0.82 of the rate;
-  the GP's advice leads to fewer admissions than its share says, as a note a 4c visit already
-  follows is skipped; the infant whose pneumonia is not settling at the GP's review is so rare
-  that no cohort of 20,000 has one.
+  would cross the GP's care, a department visit, another stay or the as-of date is dropped, not
+  moved, so routes 1 and 2 keep about 0.82 of the rate; the GP's advice leads to fewer admissions
+  than its share says, as a note a 4c visit already follows is skipped; the infant whose
+  pneumonia is not settling at the GP's review is rare, none in 20,000 patients at seed 3.
 - **Other reasons to see the GP**: check-ups, contraception, administrative visits.
 - **As built for ADHD and mood**: no second ADHD medicine, no switch of medicine, no dose
   lowered, blood pressure and pulse in words only, no psychologist's letter, no anxiety or

@@ -181,7 +181,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
       `cohort/calibrate.py` (634), `cohort/identity.py` (539), `tests/test_ed_summaries.py` (552),
-      `tests/test_ward_summaries.py` (548), `tests/test_adhd_letters.py` (503).
+      `tests/test_ward_summaries.py` (603), `tests/test_adhd_letters.py` (503).
 
 ## The record (#20)
 
