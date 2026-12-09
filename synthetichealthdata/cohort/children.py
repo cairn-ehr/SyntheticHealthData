@@ -17,8 +17,9 @@ from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
 from synthetichealthdata.cohort.child_letters import fracture_letters
-from synthetichealthdata.cohort.child_monitoring import hba1c_episodes
 from synthetichealthdata.cohort.condition_visits import condition_visits
+from synthetichealthdata.cohort.diabetes_course import diabetes_course
+from synthetichealthdata.cohort.diabetes_letters import diabetes_record
 from synthetichealthdata.cohort.ed_summaries import ed_record
 from synthetichealthdata.cohort.ed_visits import childrens_hospital
 from synthetichealthdata.cohort.growth import draw_growth
@@ -329,14 +330,14 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
     if diabetes is None:
         return record
-    hba1c = hba1c_episodes(
-        stream(spec.seed, "child", index, "hba1c"),
-        person,
-        diabetes.onset,
-        history_start,
-        spec.as_of,
-        zone,
-        conditions["hba1c"],
-    )
-    episodes = sorted((*record.episodes, *hba1c), key=lambda e: e.collected)
-    return replace(record, episodes=tuple(episodes))
+    # The diabetes team's course, on a stream of its own, at the hospital the department named;
+    # the thyroxine it may start is coded as the child's insulin is.
+    childrens = childrens_hospital(stream(spec.seed, "child", index, "ed"), childdata.ed())
+    course = diabetes_course(stream(spec.seed, "child", index, "diabetes"), person, growth,
+                             diabetes.onset, spec.as_of, childrens, person.state,
+                             childdata.diabetes(), conditions["hba1c"], cfg["growth"],
+                             zone)  # fmt: skip
+    coded = any(m.drugref is not None for m in record.medications if m.drug_class == "insulin")
+    return diabetes_record(stream(spec.seed, "child", index, "diabetes", "filing"), record, course,
+                           history_start, spec.as_of, zone, childdata.diabetes(), conditions, coded,
+                           practice.gps, parameters()["encounters"]["usual_gp"])  # fmt: skip

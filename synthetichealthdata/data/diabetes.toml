@@ -190,4 +190,54 @@ hospital = "Diabetes Service, Synthetic Children's Hospital {state}"
 general = "Paediatric Clinic, Synthetic General Hospital {state}"
 private = "Synthetic Paediatric Endocrinology, {state}"
 private_paediatrician = "Synthetic Paediatrics, {state}"
-signed = { hospital = "Paediatric Endocrinologist, Diabetes Service", private = "Consultant Paediatric Endocrinologist" }
+
+# Each letterhead's sign-off under the doctor's name, by the same keys: judgement.
+[letters.signed]
+hospital = "Paediatric Endocrinologist, Diabetes Service"
+general = "Consultant Paediatrician, Paediatric Clinic"
+private = "Consultant Paediatric Endocrinologist"
+private_paediatrician = "Consultant Paediatrician"
+
+# The letter's wording (cohort/diabetes_letters.py), illustrative and a judgement: each list's
+# variant is chosen by the visit's day, not drawn. `{called}` is the name the child is called
+# by; `{when}` is "at the next visit", or "by the adult diabetes service" after the last one.
+# A positive coeliac serology says "referred for gastroscopy" and adds no condition; a raised
+# ACR or LDL is repeated with advice, and no ACE inhibitor or statin is started (the
+# maintainer, 2026-12-09). An IgA-deficient child's letter says that a negative tTG-IgA does
+# not exclude coeliac disease, and does nothing more (judgement, to confirm).
+[letters.wording]
+opening = [
+  "{called} was reviewed in the diabetes clinic today.",
+  "{called} was seen for review in the diabetes clinic today.",
+  "Thank you for your ongoing care of {called}, whom I reviewed in the diabetes clinic today.",
+]
+# The plan's line on the insulin, every letter: judgement.
+insulin = [
+  "Insulin doses adjusted with the family; no change to the prescriptions.",
+  "Insulin doses reviewed and adjusted; no change to the prescriptions.",
+  "No change to the insulin prescriptions; doses adjusted with the family.",
+]
+# The eye screen's result, in the screen's paragraph: judgement.
+eyes = [
+  "retinal photography: no diabetic retinopathy",
+  "eye examination by an optometrist: no retinopathy",
+]
+# Beside an IgA-deficient child's coeliac serology: judgement.
+iga_deficient = [
+  "with total IgA low, a negative tTG-IgA does not exclude coeliac disease",
+]
+# The plan's line after a positive coeliac serology: judgement.
+coeliac = [
+  "Positive coeliac serology: referred for gastroscopy; {called} is to stay on a diet with gluten until then.",
+  "Referred for gastroscopy for the positive coeliac serology; a diet with gluten until then, please.",
+]
+# The plan's line after a raised albumin/creatinine ratio: judgement.
+acr = [
+  "The raised urine albumin/creatinine ratio is to be repeated {when}, on first-morning urine; advice given on glucose control.",
+  "Urine albumin/creatinine ratio raised: to be repeated {when} on an early-morning sample; we discussed glucose control and not smoking.",
+]
+# The plan's line after a raised LDL cholesterol: judgement.
+ldl = [
+  "The raised LDL cholesterol is to be repeated {when}; dietary advice given (less saturated fat).",
+  "LDL cholesterol above the target: to be repeated {when}; advice given on diet and activity.",
+]
