@@ -154,7 +154,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Debt sweep (2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the summaries
+- **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the summaries
   no longer move with the as-of date; **the same seed gives other visits on the GP's advice**, and so other ward
   stays on advice, for a child with an eligible GP note: every other child and the adults are unchanged), #91 (the
   diabetes screen's abnormal rates tested against `diabetes.toml`; a redraw that cannot succeed raises), #75 (a
