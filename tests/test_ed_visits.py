@@ -32,7 +32,7 @@ REQUIRED = {
 OPTIONAL = {"months", "days", "condition", "given", "continues", "department_young"}
 GP = {"history", "findings", "reason"}
 # A `given` dose is by weight (mg_per_kg, at most max_mg) or by band (by_weight); either may
-# have `from_years`, as may a `continues` regimen.
+# have `from_years`, as may a `continues` regimen, which may have `young` (test_ward_rulings.py).
 GIVEN = ({"drug", "mg_per_kg", "max_mg"}, {"drug", "by_weight"})
 REGIMEN = {"share", "mg_per_kg", "max_mg", "times", "days"}
 VISIT = {
@@ -135,7 +135,7 @@ def test_every_presentation_is_complete() -> None:
         assert sum(r["share"] for r in p.get("continues", {}).values()) <= 1, key
         for drug, regimen in p.get("continues", {}).items():
             assert drug in medicines, (key, drug)
-            assert set(regimen) - {"from_years"} == REGIMEN, (key, drug)
+            assert set(regimen) - {"from_years", "young"} == REGIMEN, (key, drug)
         if "given" in p:
             assert set(p["given"]) - {"from_years"} in GIVEN, key
             kgs = [least for least, _ in p["given"].get("by_weight", [])]

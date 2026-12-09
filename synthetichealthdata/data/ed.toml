@@ -110,7 +110,7 @@ managed_days = 7
 # `given`: one dose in the department (see the header). `continues`: a medicine to continue at
 # home, as acute.toml's treatments: the share of visits given it, the dose by weight (mg_per_kg,
 # at most max_mg), how many times a day and for how many days, and `from_years` where a younger
-# child is not given it. Its drug is a key of acute.toml's [medicines].
+# child is not given it (but for `young`'s share of them, where it has `young`). Its drug is a key of acute.toml's [medicines].
 # `gp`: the GP's note of a referral (route 2): the history, the findings that make the GP send
 # the child, and the reason, read after "Referred to the emergency department ".
 
@@ -600,7 +600,11 @@ gp = { history = ["Barking cough since last night; noisy breathing at rest this 
 # notes, section 6.6, "Suggested, judgement". RCH's flowchart for 1-5 years: "Avoid steroids"
 # at first in a moderate attack, and "Give oral steroids" from 6 years: so prednisolone is given
 # and continued from 6 (`from_years`), and a younger child's department line is
-# `department_young`'s.
+# `department_young`'s. But for `young`: the maintainer's ruling of 2026-12-09, "the 'avoid' is
+# a rule to caution regarding unnecessary use. In practice, about half of the under 6's are
+# discharged on 1-3 days of prednisolone" after a moderate-severe attack. So `young.share` 0.5
+# of the under-6s are given it in the department and sent home on it, for 1 to 3 days drawn
+# evenly (the even draw a judgement).
 [presentations.asthma]
 label = "Acute asthma"
 kind = "illness"
@@ -641,6 +645,7 @@ mg_per_kg = 1
 max_mg = 50
 times = 1
 days = 2
+young = { share = 0.5, days = [1, 3] }
 
 # Pneumonia, from 3 months, as acute.toml (a younger infant with fever is admitted). Weights:
 # the respiratory chapter's remainder, a judgement (ED notes, section 3.3). RCH "Community

@@ -229,6 +229,18 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   Croup, Community acquired pneumonia, Acute asthma, Gastroenteritis, Head injury, Lacerations,
   Abdominal pain; the Australasian Bronchiolitis Guideline, 2025 update; NSW Health PD2014_025
   (what a discharge summary contains); healthdirect (advice to parents).
+- The ward's discharge summaries (part 4d; each as read in `admissions.md`): Crawford et al., *J
+  Paediatr Child Health* 2025 (bronchiolitis stays and oxygen); Craig et al. (PREDICT), *BMJ Open
+  Respir Res* 2022 (asthma's disposition and stays); Chin et al., *J Paediatr Child Health* 2002
+  (croup admitted); FeBRILe3 (Mace et al., *J Paediatr Child Health* 2025 and *Hosp Pediatr* 2023
+  and 2026: febrile infants under 3 months, what is found, stays); FIDO (Umana et al., *JAMA Netw
+  Open* 2025: febrile infants of 28 days or under); Australian Commission on Safety and Quality in
+  Health Care, *National guidelines for presentation of electronic discharge summaries* (September
+  2025); the National Asthma Council's Australian Asthma Handbook (acute asthma in children); RCH
+  Melbourne clinical practice guidelines: Bronchiolitis, Acute asthma, Croup, Community acquired
+  pneumonia, Gastroenteritis, Dehydration, Nasogastric fluids, Urinary tract infection,
+  Cellulitis, Febrile seizure, Febrile child, and its antimicrobial guidelines; the Australasian
+  Bronchiolitis Guideline, 2025 update.
 
 ## Terminology and codes
 

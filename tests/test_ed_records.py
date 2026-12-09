@@ -4,6 +4,7 @@ summary marked as the department's. test_ed_summaries.py's cohort, drawn once mo
 
 from __future__ import annotations
 
+import re
 from dataclasses import replace
 
 import pytest
@@ -41,9 +42,10 @@ def _visit_summaries(x: Drawn) -> list[tuple[EdVisit, Document]]:
     return list(zip(x.visits, _summaries(x.after), strict=True))
 
 
-def test_no_prednisolone_course_for_asthma_under_6(drawn: list[Drawn]) -> None:
-    """RCH: avoid oral steroids at 1 to 5 (ed.toml's asthma). A child under 6 is given
-    salbutamol alone, and no course of prednisolone is started or filed."""
+def test_an_asthma_course_under_6_is_given_in_the_department(drawn: list[Drawn]) -> None:
+    """ed.toml's asthma, under 6 (`young`, test_ward_rulings.py): a child sent home on
+    prednisolone, for 1 to 3 days, was given it in the department; one sent home on none was
+    given salbutamol alone, and no course is started or filed."""
     young = 0
     for x in drawn:
         for v, s in _visit_summaries(x):
@@ -52,11 +54,15 @@ def test_no_prednisolone_course_for_asthma_under_6(drawn: list[Drawn]) -> None:
                 continue
             young += 1
             e = s.facts["emergency"]
-            assert e["continues"] is None, s.id
-            assert e["given"] in ED["presentations"]["asthma"]["department_young"], s.id
-            assert "Prednisolone" not in e["given"] and "Medicines: no new medicines." in s.text
             new = set(x.after.medications) - set(x.before.medications)
-            assert not [m for m in new if m.drug == "prednisolone" and m.started == day], s.id
+            started = [m for m in new if m.drug == "prednisolone" and m.started == day]
+            if e["continues"] is None:
+                assert e["given"] in ED["presentations"]["asthma"]["department_young"], s.id
+                assert "Prednisolone" not in e["given"] and "no new medicines." in s.text
+                assert not started, s.id
+                continue
+            assert "Prednisolone" in e["given"] and e["continues"].startswith("prednisolone")
+            assert re.search(r"for [123] days?$", e["continues"]), s.id
     assert young > 0
 
 

@@ -61,12 +61,17 @@ def alternatives(p: dict[str, Any]) -> int:
     return max(len(v) for v in (*(p[k] for k in WORDING if k in p), *p["gp"].values()))
 
 
-def department_line(p: dict[str, Any], words: dict[str, str], kg: float, years: int) -> str:
+def department_line(
+    p: dict[str, Any], words: dict[str, str], kg: float, years: int, started: bool = False
+) -> str:
     """What the department did, with the dose of its `given` for the child's weight and age
-    written in ("{dose}" as "N mg"); `department_young`'s line where no dose is given."""
+    written in ("{dose}" as "N mg"); `department_young`'s line where no dose is given. A child
+    younger than `from_years` whom the department still sends home on the drug (`started`, by
+    `young_regimen`) was given the dose too."""
     if "given" not in p:
         return words["department"]
-    mg = given_mg(p["given"], kg, years)
+    given = {k: v for k, v in p["given"].items() if k != "from_years"} if started else p["given"]
+    mg = given_mg(given, kg, years)
     if mg is None:
         return words["department_young"]
     return words["department"].format(dose=f"{mg:g} mg")
@@ -81,6 +86,24 @@ def continued_drug(rng: random.Random, continues: dict[str, Any]) -> str | None:
         total += regimen["share"]
         if u < total:
             return str(drug)
+    return None
+
+
+def young_regimen(
+    rng: random.Random, continues: dict[str, Any], years: int
+) -> tuple[str, dict[str, Any]] | None:
+    """For a child younger than a regimen's `from_years` whose regimen has `young` ({share,
+    days: [least, most]}): with `young`'s share, that drug and its regimen for a whole number of
+    days drawn from `young`'s days; else None. The draws are taken only for such a child, so an
+    older child's draws are as they were. The maintainer's ruling of 2026-12-09: RCH's "Avoid
+    steroids" under 6 cautions against needless use; about half of them go home on 1 to 3 days
+    of prednisolone after a moderate attack."""
+    for drug, regimen in continues.items():
+        young = regimen.get("young")
+        if young and years < regimen.get("from_years", 0):
+            if rng.random() >= young["share"]:
+                return None
+            return str(drug), {**regimen, "days": rng.randint(*young["days"])}
     return None
 
 
@@ -214,6 +237,23 @@ def filing_note(summary: Document, entry: MedicationEntry, author: Clinician, fi
     )
 
 
+def merged(record: PatientRecord, medications: list[MedicationEntry], encounters: list[Encounter],
+           observations: list[Observation], documents: list[Document],
+           as_of: date) -> PatientRecord:  # fmt: skip
+    """`record` with the new courses, encounters, observations and documents added in time
+    order; a new course still running at `as_of` is left open (its end is not yet recorded)."""
+    medications = [m.recorded_on(as_of) for m in medications]
+    return replace(
+        record,
+        medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),
+        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
+        observations=tuple(
+            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
+        ),
+        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
+    )
+
+
 def ed_record(
     rng: random.Random,
     record: PatientRecord,
@@ -235,8 +275,10 @@ def ed_record(
     `cfg` is ed.toml, `acute` acute.toml, `conditions` child_conditions.toml, `growth_cfg`
     [growth] of children.toml; `usual_gp` and `uncoded` as acute_visits.acute_visits takes them.
     After the visits, for each, always and in this order: the wording's index, the weight, whether
-    febrile and the temperature, the department's doctor, the medicine continued, and its course
-    (when one is chosen and the child is old enough for it). Only then is anything left out, so
+    febrile and the temperature, the department's doctor, the medicine continued, the younger
+    child's draws (`young_regimen`, taken only for a child younger than a regimen with `young`),
+    and the course (when a medicine is chosen and the child is old enough for it, or
+    `young_regimen` gave one). Only then is anything left out, so
     that moving `as_of` only drops what falls after it. A medicine the child is already taking
     (as a route 3 child the GP started it for) is continued, not started again."""
     person = record.person
@@ -262,9 +304,14 @@ def ed_record(
         doctor = _person(rng, visit.hospital)
         continues = p.get("continues", {})
         drug = continued_drug(rng, continues)
+        regimen = continues[drug] if drug else None
+        if regimen and years < regimen.get("from_years", 0):
+            regimen = None  # too young for it, but for `young`'s share, drawn next
+        young = young_regimen(rng, continues, years)
+        if young:
+            drug, regimen = young
         course = None
-        if drug and years >= continues[drug].get("from_years", 0):
-            regimen = continues[drug]
+        if drug and regimen:
             course = _course(rng, drug, regimen, kg, years, day, indigenous, acute, uncoded)
         taking = [m for m in (*record.medications, *medications) if m.active_on(day)]
         already = next((m for m in taking if course and m.drug == course.drug), None)
@@ -298,7 +345,7 @@ def ed_record(
                         Observation(visit.gp_seen, kind, value, unit, None, visit_id, note.id)
                     )
             documents.append(note)
-        given = department_line(p, words, kg, years)
+        given = department_line(p, words, kg, years, started=young is not None)
         allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])
         lines = summary_lines(
@@ -338,17 +385,4 @@ def ed_record(
         filed = working_day(visit.departed.date() + timedelta(days=1))
         if course and filed < as_of:
             documents.append(filing_note(summary, course, record.gp, filed, zone))
-    # A course still running at the as-of date is current: its end is not yet in the record.
-    medications = [
-        m if m.stopped and m.stopped <= as_of else replace(m, stopped=None, reason_stopped=None)
-        for m in medications
-    ]
-    return replace(
-        record,
-        medications=tuple(sorted((*record.medications, *medications), key=lambda m: m.started)),
-        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
-        observations=tuple(
-            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
-        ),
-        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
-    )
+    return merged(record, medications, encounters, observations, documents, as_of)

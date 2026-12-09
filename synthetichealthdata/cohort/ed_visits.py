@@ -23,13 +23,14 @@ from __future__ import annotations
 
 import random
 import re
+from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.acute import BANDS, MONTH_DAYS, _years, band_of
-from synthetichealthdata.cohort.model import Clinician, PatientRecord
+from synthetichealthdata.cohort.model import Clinician, Document, PatientRecord
 from synthetichealthdata.cohort.visits import _poisson
 from synthetichealthdata.cohort.workdays import is_working_day
 
@@ -197,6 +198,17 @@ def _five_minutes(hours: float) -> timedelta:
     return timedelta(minutes=5 * round(hours * 12))
 
 
+def childrens_hospital(rng: random.Random, cfg: dict[str, Any]) -> bool:
+    """Whether the child goes to the state's children's hospital (else the general one).
+
+    It takes exactly one `rng.random()`: the first draw of the child's "ed" stream, which
+    `draw_ed_visits` makes first. The ward, a later step, draws the same answer from a fresh
+    "ed" stream, so a child admitted from the department is admitted to the hospital that
+    the department named.
+    """
+    return bool(rng.random() < cfg["visit"]["childrens_hospital"])
+
+
 def draw_ed_visits(
     rng: random.Random,
     record: PatientRecord,
@@ -227,7 +239,7 @@ def draw_ed_visits(
     """
     v = cfg["visit"]
     birth = record.person.birth_date
-    name = v["childrens"] if rng.random() < v["childrens_hospital"] else v["general"]
+    name = v["childrens"] if childrens_hospital(rng, cfg) else v["general"]
     hospital = name.format(state=record.person.state)
     if start >= as_of:
         return ()
@@ -298,6 +310,40 @@ def draw_ed_visits(
     return tuple(sorted(out, key=lambda x: x.arrived))
 
 
+def later_notes(record: PatientRecord) -> dict[str, list[datetime]]:
+    """When each acute illness's later notes (a review -R, a result contact -C, a call -T, any
+    suffix) were written, by the illness's `n` of `-ACU-n`."""
+    out: dict[str, list[datetime]] = {}
+    for d in record.documents:
+        if (m := _ACU.search(d.id)) and m[2]:
+            out.setdefault(m[1], []).append(d.written)
+    return out
+
+
+def advised_notes(
+    record: PatientRecord, acute: dict[str, Any]
+) -> Iterator[tuple[Document, str, str]]:
+    """The GP's notes a child may go to the department after on the GP's advice (route 3),
+    oldest first: (the note, its illness's `n`, the ed.toml presentation). The ward's route 3
+    reads the same notes, so that those who go split between home and admitted as the
+    presentation does: a change here moves both.
+
+    Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
+    emergency department, with `safety_net` true (the plan gave the advice) and no review note
+    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit). The
+    ED presentation is the GP's, but acute.toml's `asthma_flare` is ed.toml's `asthma`."""
+    ids = {d.id for d in record.documents}
+    for note in sorted(record.documents, key=lambda d: d.written):
+        m = _ACU.search(note.id)
+        if m is None or m[2] or note.kind != "progress_note":
+            continue
+        key = note.facts["presentation"]
+        if "emergency department" not in acute["presentations"][key]["advice"]:
+            continue
+        if note.facts["safety_net"] and f"{note.id}R" not in ids:
+            yield note, m[1], {"asthma_flare": "asthma"}.get(key, key)
+
+
 def advised_visits(
     rng: random.Random,
     record: PatientRecord,
@@ -310,41 +356,24 @@ def advised_visits(
 ) -> list[EdVisit]:
     """Route 3: the child goes on the GP's advice after an acute illness ("Routes", route 3).
 
-    Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
-    emergency department, with `safety_net` true (the plan gave the advice) and no review note
-    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit). For
-    each, oldest first, always in this order: go (`after_advice`), days after the note (1 to 3),
-    triage, stay, arrival hour and minute (as route 1). Then it is dropped if not go; on or
-    after the note's `review_due`; on or before the day of any later note of the illness
-    (`-ACU-nC`, `-ACU-nT`, any suffix), which would not know of the visit; on a day with a
-    practice encounter, or inside another illness's managed days; on a day in `taken` (a route 1
-    or 2 visit's day, or an earlier route 3's); or if it departs on or after `as_of`. The ED
-    presentation is the GP's, but acute.toml's `asthma_flare` is ed.toml's `asthma`. These
-    visits are not counted against the rate, and apply no age bound or condition: the GP has
-    already seen the illness."""
+    For each note `advised_notes` finds eligible, oldest first, always in this order: go
+    (`after_advice`), days after the note (1 to 3), triage, stay, arrival hour and minute (as
+    route 1). Then it is dropped if not go; on or after the note's `review_due`; on or before
+    the day of any later note of the illness (`-ACU-nC`, `-ACU-nT`, any suffix), which would
+    not know of the visit; on a day with a practice encounter, or inside another illness's
+    managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier route 3's); or
+    if it departs on or after `as_of`. These visits are not counted against the rate, and apply
+    no age bound or condition: the GP has already seen the illness."""
     v = cfg["visit"]
-    notes = {d.id: d for d in record.documents}
     managed = managed_by_illness(record, v["managed_days"])
     encounters = {e.when.date() for e in record.encounters}
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
     end = datetime.combine(as_of, time(), zone)
     # The last day of each illness's later notes (any suffix), by its `n`.
-    later: dict[str, date] = {}
-    for d in record.documents:
-        if (match := _ACU.search(d.id)) and match[2]:
-            later[match[1]] = max(later.get(match[1], date.min), d.written.date())
+    later = {n: max(when).date() for n, when in later_notes(record).items()}
     out: list[EdVisit] = []
-    for note in sorted(record.documents, key=lambda d: d.written):
-        m = _ACU.search(note.id)
-        if m is None or m[2] or note.kind != "progress_note":
-            continue
-        key = note.facts["presentation"]
-        if "emergency department" not in acute["presentations"][key]["advice"]:
-            continue
-        if not note.facts["safety_net"] or f"{note.id}R" in notes:
-            continue
-        key = {"asthma_flare": "asthma"}.get(key, key)
+    for note, n, key in advised_notes(record, acute):
         p = cfg["presentations"][key]  # KeyError if ed.toml lacks the GP's presentation
         go = rng.random() < v["after_advice"]
         day = note.written.date() + timedelta(days=rng.randint(1, 3))
@@ -353,11 +382,11 @@ def advised_visits(
         hour = rng.choice(rng.choices(hours, hour_shares)[0])
         arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
         due = note.facts["review_due"]
-        elsewhere = set().union(*(s for k, s in managed.items() if k != m[1]))
+        elsewhere = set().union(*(s for k, s in managed.items() if k != n))
         if (
             not go
             or (due and day >= date.fromisoformat(due))
-            or day <= later.get(m[1], date.min)
+            or day <= later.get(n, date.min)
             or day in encounters
             or day in elsewhere
             or day in taken

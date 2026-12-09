@@ -6,7 +6,7 @@ a progress note and a specialist letter can never disagree about the facts.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime
 from typing import Any
 
@@ -231,11 +231,23 @@ class MedicationEntry:
     from the stream of the tests before it. None for every other medicine: the tests'
     stream draws the day. It is how the record was drawn, not a fact of the record, and is
     not written anywhere."""
+    planned_end: date | None = None
+    """The day a course left open by `recorded_on` was drawn to stop: the record does not know
+    it yet, but the ward reads it to decide whether a GP course runs past the ward's, so that
+    the decision is the same whatever the as-of date. None for every other entry. Like
+    `check_after`, it is how the record was drawn and is not written anywhere."""
 
     @property
     def line(self) -> str:
         """The medicine as a note lists it: "perindopril 5 mg daily"."""
         return " ".join(x for x in (self.drug, self.strength, self.directions) if x)
+
+    def recorded_on(self, as_of: date) -> MedicationEntry:
+        """The entry as the record holds it on `as_of`: a course still running then is open
+        (its end is not yet in the record), the drawn end kept in `planned_end`."""
+        if self.stopped and self.stopped <= as_of:
+            return self
+        return replace(self, stopped=None, reason_stopped=None, planned_end=self.stopped)
 
     def active_on(self, day: date) -> bool:
         return self.started <= day and (self.stopped is None or day < self.stopped)

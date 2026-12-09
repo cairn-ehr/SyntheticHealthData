@@ -172,8 +172,9 @@ def visits(
             observations.append(
                 Observation(d.written, "lvef", d.facts["lvef"], "%", None, None, d.id)
             )
-        # An emergency department summary has no admission, and no hospital results.
-        if d.kind == "discharge_summary" and "emergency" not in d.facts:
+        # An emergency department or ward summary of a child has no admission; any other
+        # summary without one is an error and must fail.
+        if d.kind == "discharge_summary" and not ("emergency" in d.facts or "ward" in d.facts):
             observations.extend(hospital_observations(d))
     return replace(
         record,

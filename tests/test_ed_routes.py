@@ -47,9 +47,11 @@ MANAGED = CFG["visit"]["managed_days"]
 def drawn() -> list[tuple[PatientRecord, tuple[EdVisit, ...]]]:
     """Every child of the cohort with the visits drawn for them over the history. A practice's
     GPs are the doctors seen at it in the cohort (the record does not hold the practice). The
-    records are those before the department, as `children.draw_child` gives `ed_record` them."""
+    records are those before the department, as `children.draw_child` gives `ed_record` them
+    (and so before the ward, which follows the department's visits)."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(child_draw, "ed_record", lambda _rng, r, *_: r)
+        patch.setattr(child_draw, "ward_record", lambda _rng, r, *_: r)
         cohort = children_tested(SPEC)
     gps: dict[str, set[Clinician]] = defaultdict(set)
     for r in cohort:

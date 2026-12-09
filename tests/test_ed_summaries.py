@@ -144,9 +144,10 @@ def _visits(r: PatientRecord, gps: tuple[Clinician, ...]) -> tuple[EdVisit, ...]
 @pytest.fixture(scope="module")
 def without() -> list[PatientRecord]:
     """test_ed_visits.py's cohort with `ed_record` returning the record it is given: every
-    record as it is before the department."""
+    record as it is before the department (and so before the ward, which follows its visits)."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(children, "ed_record", lambda _rng, r, *_: r)
+        patch.setattr(children, "ward_record", lambda _rng, r, *_: r)
         return children_tested(SPEC_ED)
 
 
@@ -431,7 +432,8 @@ ED_VISIT = re.compile(r"-E\d{3}$")
 @pytest.fixture(scope="module")
 def cohort() -> tuple[list[PatientRecord], dict[str, tuple]]:  # type: ignore[type-arg]
     """The cohort with `ed_record` called through a recorder, so that a test can call it again:
-    the children's records, and for each the arguments `draw_child` gave it."""
+    the children's records, and for each the arguments `draw_child` gave it. The ward is left
+    out (tests/test_ward_records.py has it), so that the department is compared alone."""
     seen: dict[str, tuple] = {}  # type: ignore[type-arg]
     real = children.ed_record
 
@@ -441,6 +443,7 @@ def cohort() -> tuple[list[PatientRecord], dict[str, tuple]]:  # type: ignore[ty
 
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(children, "ed_record", record)
+        patch.setattr(children, "ward_record", lambda _rng, r, *_: r)
         return children_tested(SPEC_ED), seen
 
 

@@ -84,6 +84,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       straight there, sent by the GP or on the GP's advice, 17 presentations at AIHW's rates; a course it starts
       joins the medicine list with a GP's filing note (`ed_visits.py`, `ed_summaries.py`, `data/ed.toml`).
       Format 10 still; adults unchanged.
+- [x] Children, pull request 4d (#20): the ward's discharge summary of a child admitted from the department, nine
+      of 4c's presentations at the share not sent home and the febrile infant of 28 days or under; four routes,
+      the fourth the infant whose pneumonia is not settling at the GP's review; a course sent home joins the
+      medicine list with a filing note, a GP course the ward took over stops on admission (`ward_stays.py`,
+      `ward_summaries.py`, `data/ward.toml`). Format 10 still; adults byte-identical.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -125,9 +130,17 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `out/review/ed_summaries_examples.md`: the rates at 5-17, `home` by kind, the mix, `referred` (0.12 an
       illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage, the
       follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
-      prednisolone `continues` 0.8 and none under 6, ondansetron by RCH's weight bands, the clavicle to the
-      fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course; a head injury
-      in a non-mobile infant (no age floor); and the points the builder noticed (the examples' section 3).
+      prednisolone `continues` 0.8 from 6 (under 6 ruled 2026-12-09), ondansetron by RCH's weight bands, the
+      clavicle to the fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course;
+      a head injury in a non-mobile infant (no age floor); and the points the builder noticed (the
+      examples' section 3).
+- [ ] **(decision)** The ward's discharge summaries (4d), on the examples in `out/review/ward_summaries_examples.md`
+      (the rate, B; no "1 day at home" floor; a discharge at any hour; prednisolone by age: ruled 2026-12-09): the
+      stays by course, the ward's care and doses, the newborn's rate and findings, route 3's split and its skip of a
+      note 4c already follows (about a fifth of route 3), the 0.25 at a children's hospital, the wording and
+      recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
+      (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
+      check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
@@ -167,7 +180,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       in particular, add children's letters as they land.
 
 - [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
-      `cohort/calibrate.py` (634), `cohort/identity.py` (539), `tests/test_ed_summaries.py` (549).
+      `cohort/calibrate.py` (634), `cohort/identity.py` (539), `tests/test_ed_summaries.py` (552),
+      `tests/test_ward_summaries.py` (603), `tests/test_adhd_letters.py` (503).
 
 ## The record (#20)
 
@@ -180,19 +194,19 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Children (#20)
 
 The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; pull requests 1, 2a, 2b, 3,
-4a, 4b and 4c are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
+4a, 4b, 4c and 4d are done (their own designs: `2026-12-06-paediatric-reports-design.md`,
 `2026-12-07-fracture-clinic-letters-design.md`, `2026-12-07-adhd-paediatrician-letters-design.md`,
-`2026-12-08-emergency-department-summaries-design.md`).
+`2026-12-08-emergency-department-summaries-design.md`, `2026-12-08-children-admissions-design.md`).
 
-- [ ] Pull request 4d (next, the maintainer, 2026-12-08): admission from the emergency department and the
-      ward's discharge summary, with the infant whose pneumonia is not settling (the GP already refers it) and
-      the febrile infant of 28 days or under.
 - [ ] Pull request 4, the diabetes clinic's letters with their HbA1c.
 - [ ] After 4c, the emergency department: the GP visit a summary asks for, a GP's note that reads the summary,
       the department's results in the feed, the fracture clinic's letters after a fracture seen there,
       poisoning, foreign bodies, burns, dislocations and mental health, and a dropped visit moved rather than
       lost. After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
       that loses position.
+- [ ] After 4d, the ward: injuries, fractures, head injury observed overnight and abdominal pain admitted;
+      transfer, intensive care and readmission; the GP visit or test a summary asks for; the ward's results in the
+      feed.
 - [ ] After 4b, the paediatrician's letters: a switch from one ADHD medicine to another or a second one added
       (guanfacine, clonidine), a dose lowered or a side effect that forces a change, blood pressure and pulse
       as numbers (needs a model by age), and the GP's referral letter.

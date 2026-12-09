@@ -39,9 +39,11 @@ LONG_TERM = {m["drug_class"] for m in childdata.conditions()["medicines"].values
 
 @pytest.fixture(scope="module")
 def children() -> list[PatientRecord]:
-    """Without the emergency department: its courses are in no GP note (test_ed_summaries.py)."""
+    """Without the emergency department and the ward: their courses are in no GP note
+    (test_ed_summaries.py, test_ward_records.py)."""
     with pytest.MonkeyPatch.context() as patch:
         patch.setattr(cohort_children, "ed_record", lambda _rng, r, *_: r)
+        patch.setattr(cohort_children, "ward_record", lambda _rng, r, *_: r)
         return draw_cohort(SPEC)
 
 
