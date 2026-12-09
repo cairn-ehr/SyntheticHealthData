@@ -55,10 +55,14 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # it left out, the digest is the one pinned before, and the files of 300 and of 1,500
     # adults (seed 2) differ only by the new column and the new field of context.jsonl. And on
     # 2026-12-08 (children's pull request 4d): a medicine gained the field `planned_end` (None
-    # for every adult); with it left out, the digest is the one pinned before.
+    # for every adult); with it left out, the digest is the one pinned before. And on
+    # 2026-12-09 (children's pull request 4e): the TSH, free T4, lipids and urine albumin/
+    # creatinine ratio collected under 18 carry the interval of that age. One result of the
+    # 120, SHD000079's TSH collected at 17, differs, in its interval and nothing else; with that
+    # interval left out the digest is the one pinned before.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "6914578815b064fbf000ceb541fb17e3c5da9742c451dce5e7bc2574de3431f4"
+        _adult_digest(records) == "550f6d0ddc4761b46d6847cafe57cc3836c96fafa1b930aaa32061b77cc725db"
     )
 
 

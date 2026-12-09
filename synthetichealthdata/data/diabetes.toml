@@ -1,0 +1,172 @@
+# The care of a child with type 1 diabetes: who looks after it, the visits, the complications
+# screen, what the screen finds, and thyroxine (cohort/childdata.diabetes(); design
+# docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md). The research is in
+# "research_notes/Children, November 2026/": `diabetes_care_routes.md` (cited "routes, section
+# n") and `diabetes_screening.md` (cited "screening, section n"). Every value has a comment
+# above it naming its source, or `judgement` (no source gave it) or `knob` (a setting of the
+# generator, not a finding). The wording is illustrative, for test data, and for clinical review.
+#
+# Task 3 reads: [routes], [visits], [screen], [abnormal.coeliac|thyroid|acr|ldl], [values.*].
+# The values of the screen's analytes are drawn from [values.*] and [abnormal.*] here, not by
+# child_results.healthy, except TSH and free T4 on treatment (the interval of the age) and
+# the total IgA (the adult interval).
+
+# The share under each route, the GP-led route left out (routes, section 8: 0.75, 0.20 and 0.05
+# for the nation, so 0.75 / 0.95 and 0.20 / 0.95). Judgement: no source gives the shares.
+[routes]
+hospital = 0.79
+private = 0.21
+
+# Visits. The mean a year is the ADDN's (Holmes-Walker et al., Intern Med J 2023;53:61-67),
+# as [hba1c] of child_conditions.toml. The spread, the first visit's and the collection's days
+# are judgements.
+[visits]
+per_year = 3.4
+# The standard deviation in days of the gap between visits, which is drawn about 365.25 /
+# per_year days: judgement.
+spread = 14
+# Days from the diagnosis to the first visit, drawn evenly: judgement (a few weeks).
+first_visit_days = [14, 42]
+# Days before a visit that a laboratory collects the blood, drawn evenly: judgement.
+collected_days_before = [2, 7]
+
+# The complications screen on ISPAD 2022 (Limbert et al., doi:10.1111/pedi.13417; routes,
+# section 7), a test falling due at the first visit on or after its day.
+[screen]
+# The share of children whose coeliac serology and thyroid function are taken at or near
+# diagnosis: 88.4% and 90.8% of audited visits (McGee et al. 2020, routes, section 7), rounded
+# to 0.9.
+share_at_diagnosis = 0.9
+# Thyroid function every 2 years (ISPAD 2022, routes, section 7).
+thyroid_years = 2
+# Coeliac serology every 2 to 5 years, the interval a judgement within ISPAD 2022 (routes,
+# section 7).
+coeliac_years = [2, 5]
+# Lipids from 11 years, repeated every 3 years if normal (ISPAD 2022, routes, section 7).
+lipids_from = 11
+lipids_years = 3
+# The urine albumin/creatinine ratio from 11 years (puberty or 11, whichever is earlier, taken
+# as 11) after 2 to 5 years' duration (a judgement within ISPAD), then yearly. Eyes (a
+# statement in the letter only) start at the same time and are repeated every 2 years (ISPAD
+# 2022, routes, section 7).
+acr_from = 11
+acr_after_years = [2, 5]
+acr_years = 1
+eyes_years = 2
+
+# What the screen finds. Coeliac autoimmunity (screening, section 1).
+[abnormal.coeliac]
+# At diagnosis: 61 of 4379 children (1.4%, derived; Pham-Short et al. 2012,
+# doi:10.1111/j.1464-5491.2012.03720.x).
+at_diagnosis = 0.014
+# A new case after diagnosis, a year: 7.7 per 1000 person-years, 10.4 if diagnosed under 5
+# years and 6.4 from 5 (Pham-Short et al. 2012, screening, section 1).
+per_year = 0.0077
+per_year_under_5 = 0.0104
+per_year_from_5 = 0.0064
+# The share of the new cases found by 2, 5 and 10 years of diabetes (Pham-Short et al. 2012),
+# the shape of the yearly rate (screening, section 1).
+cumulative_by_years = { "2" = 0.45, "5" = 0.78, "10" = 0.94 }
+# Girls about 1.6 times boys: 4.3% against 2.7% of the pooled registries' 3.5% (Craig et al.
+# 2017, doi:10.2337/dc16-2508; not Australian alone), a factor on the rates above: derived.
+sex_factor = { female = 1.23, male = 0.77 }
+# Total IgA deficiency (1 in 500 in the general population, more in type 1 diabetes: ISPAD
+# 2022); 0.5% of children is a judgement (screening, section 1).
+iga_deficient = 0.005
+
+# Hypothyroidism needing treatment (screening, section 2).
+[abnormal.thyroid]
+# Already treated at diagnosis: 0.3%, judgement.
+at_diagnosis = 0.003
+# New treated cases after diagnosis, a year: 0.5%, judgement from ISPAD 2022's 0.3-1.1 per 100
+# patient-years of autoimmune thyroid disease.
+per_year = 0.005
+# The share of new cases that are overt (low free T4), the rest subclinical: one in five,
+# judgement.
+overt = 0.2
+# TSH in mIU/L at the finding, log-normal between the limits (2.5th to 97.5th centile) with
+# this median: judgement. Free T4 is drawn from the age's interval.
+subclinical_tsh = { low = 5.5, high = 15, median = 8 }
+# Overt: TSH 15 to 60 mIU/L with free T4 6 to 10 pmol/L, under SA Pathology's lower limit: judgement.
+overt_tsh = { low = 15, high = 60 }
+overt_ft4 = { low = 6, high = 10 }
+
+# A raised urine albumin/creatinine ratio (screening, section 3).
+[abnormal.acr]
+# The threshold, 3 mg/mmol for both sexes (ISPAD 2022: Bjornstad et al., doi:10.1111/pedi.13444).
+threshold = 3
+# The shares over it: 3% in the early screen (Downie et al. 2011, doi:10.2337/dc11-0102) and 7%
+# at 4 to 8 years' duration (ISPAD 2022 gives 4-9%), the same for both sexes: judgement. The
+# distributions of [values.uacr] give these shares.
+raised_early = 0.03
+raised_late = 0.07
+# The duration, in years, from which the late values apply: the 4 years of ISPAD's range
+# (screening, section 3).
+late_from_years = 4
+
+# A raised LDL cholesterol (screening, section 3).
+[abnormal.ldl]
+# The threshold, 2.6 mmol/L (ISPAD 2022: Bjornstad et al., doi:10.1111/pedi.13444).
+threshold = 2.6
+# The share over it: 25% of 280 children (Rodrigues et al. 2026, doi:10.1111/dme.70382; the
+# threshold was not stated in the abstract).
+raised = 0.25
+
+# The values of a child with type 1 diabetes at the screen. Log-normal is a median and a
+# geometric SD; normal a mean and an SD; `floor` is the least drawn (screening, sections 3.1
+# and 5).
+# The urine albumin/creatinine ratio, mg/mmol: log-normal, early (under `late_from_years`)
+# median 0.8 and geometric SD 2.0, late median 1.0 and 2.1. Judgement: chosen to give the two
+# published shares of [abnormal.acr] (screening, section 3.1).
+[values.uacr]
+early = { median = 0.8, gsd = 2.0 }
+late = { median = 1.0, gsd = 2.1 }
+# LDL cholesterol, mmol/L: normal, mean 2.2, SD 0.6, floor 0.8. Judgement: 25% over 2.6
+# (screening, section 3.1).
+[values.ldl]
+mean = 2.2
+sd = 0.6
+floor = 0.8
+# HDL cholesterol, mmol/L: normal, mean 1.4 and SD 0.3 (the AdDIT mean of 1.39-1.50; the SD a
+# judgement: screening, section 3.1).
+[values.hdl]
+mean = 1.4
+sd = 0.3
+# Triglycerides, mmol/L: log-normal, median 0.9, geometric SD 1.5, floor 0.4. Judgement
+# (screening, sections 3.1 and 5).
+[values.triglycerides]
+median = 0.9
+gsd = 1.5
+floor = 0.4
+# Total cholesterol, mmol/L = LDL + HDL + triglycerides / 2.2 (Friedewald, in mmol/L), floor
+# 2.5 (screening, sections 3.1 and 5: judgement).
+[values.cholesterol]
+friedewald_divisor = 2.2
+floor = 2.5
+# tTG-IgA, U/mL. The cut-off is 4, the laboratory printing "under 4: negative": judgement, no
+# Australian cut-off was found (screening, section 1). Negative: drawn evenly between 0.5 and
+# 3. Positive: log-normal above the cut-off with a median of 4 times it (the middle of 3 to
+# 5) and a geometric SD of 1.8, which leaves about 6% past 10 times it (ISPAD's no-biopsy
+# threshold): judgement.
+[values.ttg_iga]
+cutoff = 4
+negative = [0.5, 3.0]
+positive = { median_times_cutoff = 4, gsd = 1.8 }
+
+# Thyroxine for hypothyroidism found on the screen (screening, section 2.1): a start of 25
+# microgram under `from_age` years and 50 microgram from it (steps 0 and 1 of
+# [medicines.levothyroxine] in child_conditions.toml), a judgement as no Australian source was
+# read.
+[thyroxine]
+from_age = 5
+# Days from the letter to the day the GP files it, drawn evenly and moved to a working day:
+# judgement, as the ADHD letters' (child_letters.toml).
+filed_days = [3, 10]
+
+# The letterheads and signatures (illustrative, a judgement): `{state}` is the child's state.
+# The hospital route is the Diabetes Service of the state's children's hospital, the private one
+# a specialist's rooms.
+[letters]
+hospital = "Diabetes Service, Synthetic Children's Hospital {state}"
+private = "Synthetic Paediatric Endocrinology, {state}"
+signed = { hospital = "Paediatric Endocrinologist, Diabetes Service", private = "Consultant Paediatric Endocrinologist" }

@@ -65,6 +65,11 @@ LOINC = {
     "b12": "14685-2",
     "crp": "1988-5",
     "psa": "2857-1",
+    # The coeliac screen of a child with type 1 diabetes: tissue transglutaminase IgA, the
+    # quantitative term (it is not in the RCPA SPIA set read for the others) and total IgA in
+    # serum or plasma. Both ACTIVE in LOINC 2.83, read from its table on 2026-12-09.
+    "ttg_iga": "46128-5",
+    "iga": "2458-8",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no

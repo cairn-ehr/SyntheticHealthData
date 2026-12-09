@@ -89,3 +89,10 @@ def ward() -> dict[str, Any]:
     """ward.toml: a child's admissions to a ward, and the summaries the ward sends the GP."""
     text = files("synthetichealthdata.data").joinpath("ward.toml").read_text("utf-8")
     return tomllib.loads(text)
+
+
+@cache
+def diabetes() -> dict[str, Any]:
+    """diabetes.toml: who looks after a child's type 1 diabetes, the screen and what it finds."""
+    text = files("synthetichealthdata.data").joinpath("diabetes.toml").read_text("utf-8")
+    return tomllib.loads(text)
