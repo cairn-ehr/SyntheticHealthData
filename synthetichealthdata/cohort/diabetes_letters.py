@@ -96,12 +96,14 @@ def _result(s: Screen, sex: str, age: float, day: date, wording: dict[str, list[
     return line + (", raised" if s.abnormal else "")
 
 
-def _facts(screen: tuple[Screen, ...]) -> list[dict[str, Any]]:
-    """The screen as the letter states it: the values as printed."""
+def _facts(screen: tuple[Screen, ...], sex: str, age: float) -> list[dict[str, Any]]:
+    """The screen as the letter states it: the values as printed, each with the laboratory's
+    flag at `age` years (analytes.Analyte.flag: "N" inside the interval)."""
     return [
         {
             "test": s.test,
             "values": {k: float(_printed(k, x)) for k, x in s.values.items()},
+            "flags": {k: _flag(k, x, sex, age) for k, x in s.values.items()},
             "abnormal": s.abnormal,
             "repeat": s.repeat,
         }
@@ -144,6 +146,8 @@ def diabetes_letter(
     written = datetime.combine(day, time(visit.hour, visit.minute), zone)
     heading, called = patient_named(record, course.clinic, day)
     age = years_old(person.birth_date, day)
+    # The screen's flags are the laboratory's, by the age at collection, where it collected.
+    at = age if visit.collected is None else years_old(person.birth_date, visit.collected.date())
     ifcc, pct = _printed("hba1c_ifcc", visit.hba1c), _printed("hba1c_ngsp", ngsp(visit.hba1c))
     hba1c = f"HbA1c {ifcc} mmol/mol ({pct}%)"
     if visit.collected is None:
@@ -171,8 +175,8 @@ def diabetes_letter(
         found = "; ".join(_result(s, person.sex, age, day, wording) for s in at_diagnosis)
         paragraphs.append(f"At diagnosis in hospital: {found}.")
     if visit.screen:
-        found = "; ".join(_result(s, person.sex, age, day, wording) for s in visit.screen)
-        paragraphs.append(f"Screening today: {found}.")
+        found = "; ".join(_result(s, person.sex, at, day, wording) for s in visit.screen)
+        paragraphs.append(f"Screening: {found}.")
 
     when = "at the next visit" if visit.next_day else "by the adult diabetes service"
     plan = [_pick(wording["insulin"], day)]
@@ -232,9 +236,9 @@ def diabetes_letter(
             "hba1c_ifcc": float(ifcc),
             "hba1c_ngsp": float(pct),
             "measured": measured,
-            "screen": _facts(visit.screen),
-            "at_diagnosis": _facts(at_diagnosis) or None,
-            "eyes": _result(eyes, person.sex, age, day, wording) if eyes else None,
+            "screen": _facts(visit.screen, person.sex, at),
+            "at_diagnosis": _facts(at_diagnosis, person.sex, age) or None,
+            "eyes": _result(eyes, person.sex, at, day, wording) if eyes else None,
             "weight_kg": visit.weight,
             "height_cm": visit.height,
             "thyroxine": thyroxine,

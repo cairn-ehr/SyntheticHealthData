@@ -200,9 +200,41 @@ def test_screen_schedule(many: list[tuple[Person, date, DiabetesCourse]]) -> Non
     for person, diagnosed, c in many:
         assert {x.test for x in c.at_diagnosis} in (set(), {"tft", "coeliac"})
         last_tft = diagnosed if c.at_diagnosis else None
-        last_acr = None
+        last_acr = last_lipids = last_eyes = None
+        # Coeliac serology: none after a positive, else 2 to 5 years apart (the child's own).
+        positive = any(x.test == "coeliac" and x.abnormal for x in c.at_diagnosis)
+        last_coeliac = diagnosed if c.at_diagnosis else None
+        before = diagnosed  # the visit before, or the diagnosis
         for v in c.visits:
             tests = _tests(v)
+            lipids = next((x for x in v.screen if x.test == "lipids"), None)
+            # Lipids from 11, again 3 years after the last when normal (a raised LDL is repeated
+            # at the next visit).
+            if lipids is not None and not lipids.repeat and last_lipids is not None:
+                assert v.day >= last_lipids + _years(s["lipids_years"])
+            if person.age_on(v.day) >= s["lipids_from"] and (
+                last_lipids is None or v.day >= last_lipids + _years(s["lipids_years"])
+            ):
+                assert "lipids" in tests
+            if lipids is not None:
+                last_lipids = v.day
+            # The eyes from the first ACR, then every 2 years.
+            if last_eyes is None:
+                assert ("eyes" in tests) == ("acr" in tests)
+            elif v.day >= last_eyes + _years(s["eyes_years"]):
+                assert "eyes" in tests
+            if "eyes" in tests:
+                assert last_eyes is None or v.day >= last_eyes + _years(s["eyes_years"])
+                last_eyes = v.day
+            if "coeliac" in tests:
+                assert not positive
+                if last_coeliac is not None:
+                    low, high = s["coeliac_years"]
+                    assert v.day >= last_coeliac + _years(low)
+                    assert before < last_coeliac + _years(high)
+                last_coeliac = v.day
+                positive = any(x.test == "coeliac" and x.abnormal for x in v.screen)
+            before = v.day
             if last_tft is None or v.day >= last_tft + _years(s["thyroid_years"]):
                 assert "tft" in tests
             if "tft" in tests:

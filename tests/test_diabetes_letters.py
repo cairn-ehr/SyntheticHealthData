@@ -3,11 +3,14 @@ their place in the child's record (cohort/diabetes_letters.py)."""
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import random
 from datetime import date, timedelta
 from functools import cache
 from zoneinfo import ZoneInfo
+
+import pytest
 
 from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
@@ -94,13 +97,20 @@ def test_letter_states_its_visit() -> None:
                     assert _printed(key, value) in letter.text
             assert ("eyes" in [s.test for s in v.screen]) == (f["eyes"] is not None)
             assert "Blood pressure normal for age." in letter.text
+            # Not "today": a laboratory's bloods were collected days before the visit.
+            assert ("Screening:" in letter.text) == bool(v.screen)
+            assert "Screening today" not in letter.text
+            assert [set(s["flags"]) for s in f["screen"]] == [set(s.values) for s in v.screen]
             if v.collected is None:
                 assert f["measured"] == "point of care"
                 continue
             assert f["measured"] == f"{record.person.id}-H{v.n:03d}"
+            # Each screen value's flag is the report's, at the age at collection.
+            flags = {k: x for s in f["screen"] for k, x in s["flags"].items()}
             for r in (r for p in episodes[f["measured"]].panels for r in p.results):
                 reported += 1
                 assert f"{r.value:.{ANALYTES[r.analyte].decimals}f}" in letter.text
+                assert flags.get(r.analyte, r.flag) == r.flag
     assert reported > 200
 
 
@@ -211,6 +221,27 @@ def test_thyroxine_filed() -> None:
         assert any(d.facts.get("visit") == visit.n for d in _letters(early))
         assert not early.medications and not any("-DMF-" in d.id for d in early.documents)
     assert found > 3
+
+
+def test_a_later_hospital_summary_lists_the_thyroxine(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The department's and the ward's summaries list the child's usual medicines on the day:
+    one written after a thyroxine start was filed lists levothyroxine. Type 1 diabetes and
+    hypothyroidism are raised so that such children are drawn."""
+    conditions, cfg = copy.deepcopy(CONDITIONS), copy.deepcopy(CFG)
+    onset = conditions["conditions"]["type_1_diabetes"]["onset"]
+    conditions["conditions"]["type_1_diabetes"]["onset"] = [[a, p * 200] for a, p in onset]
+    cfg["abnormal"]["thyroid"]["per_year"] = 0.5
+    monkeypatch.setattr(childdata, "conditions", lambda: conditions)
+    monkeypatch.setattr(childdata, "diabetes", lambda: cfg)
+    found = 0
+    for index in range(1, 60):
+        record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), index)
+        filed = [d.written for d in record.documents if "-DMF-" in d.id]
+        for d in record.documents:
+            if filed and d.kind == "discharge_summary" and d.written > filed[0]:
+                found += 1
+                assert "levothyroxine" in d.text, d.id
+    assert found
 
 
 def test_nothing_before_start_or_after_as_of() -> None:

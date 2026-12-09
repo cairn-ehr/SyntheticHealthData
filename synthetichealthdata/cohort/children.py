@@ -179,8 +179,9 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
     acute illnesses, asthma flares among them, with the tests those visits send and their
-    reports, the fracture clinic's letters, the emergency department's summaries, the ward's
-    discharge summaries, and the HbA1c a laboratory reports of a child with type 1 diabetes."""
+    reports, the fracture clinic's letters, the diabetes clinic's letters and laboratory reports
+    of a child with type 1 diabetes, the emergency department's summaries, and the ward's
+    discharge summaries."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -292,6 +293,22 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     )
     documents = sorted((*record.documents, *letters), key=lambda d: d.written)
     record = replace(record, documents=tuple(documents))
+    # The diabetes team's course, on a stream of its own, at the hospital the department names,
+    # before the department and the ward: their summaries list the thyroxine it may start. The
+    # thyroxine is coded as the child's insulin is.
+    diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
+    if diabetes is not None:
+        childrens = childrens_hospital(stream(spec.seed, "child", index, "ed"), childdata.ed())
+        course = diabetes_course(stream(spec.seed, "child", index, "diabetes"), person, growth,
+                                 diabetes.onset, spec.as_of, childrens, person.state,
+                                 childdata.diabetes(), conditions["hba1c"], cfg["growth"],
+                                 zone)  # fmt: skip
+        coded = any(m.drugref is not None for m in record.medications
+                    if m.drug_class == "insulin")  # fmt: skip
+        record = diabetes_record(stream(spec.seed, "child", index, "diabetes", "filing"), record,
+                                 course, history_start, spec.as_of, zone, childdata.diabetes(),
+                                 conditions, coded, practice.gps,
+                                 parameters()["encounters"]["usual_gp"])  # fmt: skip
     # The emergency department's summaries, GP notes and courses: a stream of their own.
     record = ed_record(
         stream(spec.seed, "child", index, "ed"),
@@ -327,17 +344,4 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["encounters"]["usual_gp"],
         parameters()["coding"]["uncoded_medicines"],
     )
-    diabetes = next((c for c in courses if c.condition == "type_1_diabetes"), None)
-    if diabetes is None:
-        return record
-    # The diabetes team's course, on a stream of its own, at the hospital the department named;
-    # the thyroxine it may start is coded as the child's insulin is.
-    childrens = childrens_hospital(stream(spec.seed, "child", index, "ed"), childdata.ed())
-    course = diabetes_course(stream(spec.seed, "child", index, "diabetes"), person, growth,
-                             diabetes.onset, spec.as_of, childrens, person.state,
-                             childdata.diabetes(), conditions["hba1c"], cfg["growth"],
-                             zone)  # fmt: skip
-    coded = any(m.drugref is not None for m in record.medications if m.drug_class == "insulin")
-    return diabetes_record(stream(spec.seed, "child", index, "diabetes", "filing"), record, course,
-                           history_start, spec.as_of, zone, childdata.diabetes(), conditions, coded,
-                           practice.gps, parameters()["encounters"]["usual_gp"])  # fmt: skip
+    return record
