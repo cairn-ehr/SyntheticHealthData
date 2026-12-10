@@ -215,8 +215,10 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays by
    course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now
    end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a
-   fifth of the eligible notes (0.27 at seed 3, which draws high since #87: 169 visits on advice, 173 before pull
-   request 97, where 40 other seeds of route 3's stream gave 124 to 163). Also #84 (4c's asthma follow-up and
+   fifth of the eligible notes (0.26 at seed 3, which draws high since #87: 164 visits on advice, 169 before pull
+   request 99 and 173 before pull request 97, where 40 other seeds of route 3's stream gave 124 to 163). Drawn
+   again after pull request 99: 363 stays, 96 on advice (were 358 and 91); one example, the escalated asthma on
+   advice, is now another child's. Also #84 (4c's asthma follow-up and
    febrile urinary infection) and #86 (what is left of it: a stay not checked against the fracture clinic's, the
    paediatrician's and the diabetes clinic's visits or a collection; a GP note or course after a stay that does not
    know of it; a department visit past midnight into the as-of date that leaves the ward its day; and two untested

@@ -1899,12 +1899,13 @@ moved the same seed's cohort (pull request 93): most children with a summary hav
 (the wording, the weight and the doses by it, the temperature, the doctor, the course), since the
 draw that seeds the stream is taken for every child, and a child with an eligible GP note has other
 visits and ward stays on advice; a child with no department visit and no eligible note, and every
-adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,868
+adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,863
 summaries: the visits straight there or sent are 0.93 of the rates' expectation (the rest dropped),
-sent by the GP 0.076 of summaries and on advice 0.090 (169 visits, a high draw: before pull request
-97 it was 173, where 40 other seeds of that stream gave 124 to 163, mean 141, about 0.077 of
-summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in the 3 years. Every
-judgement waits on the maintainer, on the examples in `out/review/ed_summaries_examples.md`.
+sent by the GP 0.076 of summaries and on advice 0.088 (164 visits, a high draw: 169 before pull
+request 99 and 173 before pull request 97, where 40 other seeds of that stream gave 124 to 163, mean
+141, about 0.077 of summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in
+the 3 years. Every judgement waits on the maintainer, on the examples in
+`out/review/ed_summaries_examples.md`.
 
 **The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
 draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
@@ -1944,8 +1945,8 @@ ward has a stream of its own (`"ward"`), routes 3 and 4 each on a stream drawn f
 notes they read (whose number moves with the as-of date) move nothing else: an adult cohort is
 byte-identical to `main`, and a mixed cohort (seed 13) differs from it by its ward documents and
 what they bring to the children who have them, and by 4c's summaries of the under-6s sent home with
-asthma (`young`) and what follows in those children's draws. In 20,000 patients (seed 3) 358 stays:
-239 straight there, 28 sent by the GP, 91 on advice and none from a review; routes 1 and 2 keep 0.82
+asthma (`young`) and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays:
+239 straight there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82
 of the rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the
 maintainer, 2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
 `out/review/ward_summaries_examples.md`.
