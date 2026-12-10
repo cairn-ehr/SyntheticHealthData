@@ -411,14 +411,16 @@ def test_route_3_draws_on_a_stream_of_its_own(drawn, monkeypatch) -> None:  # ty
 def test_route_3_takes_its_draws_for_a_reviewed_note() -> None:
     """#86: a note's attended review (`-ACU-nR`) may fall after the as-of date, so whether the
     record holds it moves with it. A note dropped for it still takes its draws: the visits after
-    the other notes are the same with it or without (the ward's own is in test_ward_routes.py)."""
+    the other notes are the same with it or without (the ward's own is in test_ward_routes.py).
+    At this seed the child goes after note 0 when it was not reviewed."""
     notes = [_note(n, "pneumonia") for n in range(100)]
 
     def visits(record: PatientRecord) -> list[EdVisit]:
         hospital = "Sydney Children's Hospital"
-        return advised_visits(random.Random(7), record, ZONE, AS_OF, CFG, ACUTE, hospital, set())
+        return advised_visits(random.Random(1), record, ZONE, AS_OF, CFG, ACUTE, hospital, set())
 
-    others = [v for v in visits(_record(notes)) if not v.follows.endswith("-ACU-0")]
-    assert others
+    plain = visits(_record(notes))
+    others = [v for v in plain if not v.follows.endswith("-ACU-0")]
+    assert others and len(others) < len(plain)
     reviewed = _record([*notes, _note(0, "pneumonia", "R", not_settling=None)])
     assert visits(reviewed) == others

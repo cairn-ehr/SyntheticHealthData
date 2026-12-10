@@ -313,12 +313,12 @@ def advised_stays(
     Then it is dropped if not go; if the review was attended (`ed_visits.reviewed`) or a 4c
     summary's `emergency` facts say it `follows` the note (4c already sent that child home),
     either of which may fall after the as-of date, so that they are read after the draws (#86);
-    on or after the note's `review_due`; on or before the day of
-    a later note of the illness, which would not know of the stay; or if a day from arrival to
-    discharge has a practice encounter or a department visit (`department_days`), lies inside
-    another illness the GP manages, or is in `taken` (the days of the stays kept so far, which
-    this adds to). One discharged on or after `as_of` is dropped last, still taking its days.
-    Not counted against the rate; no age bound or condition: the GP has seen the illness."""
+    on or after the note's `review_due`; on or before the day of a later note of the illness,
+    which would not know of the stay; or if a day from arrival to discharge has a practice
+    encounter or a department visit (`department_days`), lies inside another illness the GP
+    manages, or is in `taken` (the days of the stays kept so far, which this adds to). One
+    discharged on or after `as_of` is dropped last, still taking its days. Not counted against
+    the rate; no age bound or condition: the GP has seen the illness."""
     v, w = ed["visit"], ward["ward"]
     followed = {d.facts["emergency"]["follows"] for d in record.documents if "emergency" in d.facts}
     managers = _managers(record, v["managed_days"])

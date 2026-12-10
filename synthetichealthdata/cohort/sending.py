@@ -3,8 +3,8 @@
 A holder sends its messages under its own registration (`sent_under`): the laboratory its
 results, histology and cultures, an imaging practice its reports, a clinic or a hospital its
 letters and discharge summaries. `addressed` gives each document that registration once the
-record is drawn, and drops the registrations of holders that sent nothing. The registrations
-themselves are drawn in `identity.py`.
+record is drawn, and drops the registration of an imaging practice or a clinic that sent
+nothing. The registrations themselves are drawn in `identity.py`.
 """
 
 from __future__ import annotations

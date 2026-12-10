@@ -185,14 +185,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   the day before), no other document changed; seed 13, 3,000 patients, is byte-identical to `main`. Three of
   #86's untested points are now tested (route 4's drops for a department day and a day taken; a discharge at
   exactly midnight of the as-of date is not before it).
-- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines are split by verbatim
-  moves (the same seed gives byte-identical files): `identity.py`'s sending to `sending.py`, `calibrate.py`'s
-  PBS calibration to `pbs_calibration.py`, and four test files (`test_sending.py`, `test_ward_takeover.py`,
-  `test_ed_cohort.py`, and two wording checks to `test_child_letters.py`). Of #86: route 3 (department and
-  ward) takes its draws for a note whose review was attended or that a 4c visit already follows, and then
-  drops it, so that a review or visit after the as-of date no longer moves the draws of the later notes;
-  **the same seed gives other route 3 draws** for a child with such a note (4 children at seed 13, 1,500
-  patients; adults unchanged). A referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
+- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines are split by verbatim moves (the
+  same seed gives byte-identical files): `identity.py`'s sending to `sending.py`, `calibrate.py`'s PBS calibration
+  to `pbs_calibration.py`, and four test files (`test_sending.py`, `test_ward_takeover.py`, `test_ed_cohort.py`, and
+  two wording checks to `test_child_letters.py`). Of #86: route 3 takes its draws for a note whose review was
+  attended (department and ward) or, on the ward, that a 4c visit already follows, and then drops it, so that a
+  review or visit after the as-of date no longer moves the draws of the later notes; **the same seed gives other
+  route 3 draws** for a child with such a note (4 children at seed 13, 1,500 patients; adults unchanged). A
+  referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
 - **Gates:** 958 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
@@ -213,16 +213,17 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built: the
    rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays by
-   course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now
-   end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a
-   fifth of the eligible notes (0.26 at seed 3, which draws high since #87: 164 visits on advice, 169 before pull
-   request 99 and 173 before pull request 97, where 40 other seeds of route 3's stream gave 124 to 163). Drawn
-   again after pull request 99: 363 stays, 96 on advice (were 358 and 91); one example, the escalated asthma on
-   advice, is now another child's. Also #84 (4c's asthma follow-up and
-   febrile urinary infection) and #86 (what is left of it: a stay not checked against the fracture clinic's, the
-   paediatrician's and the diabetes clinic's visits or a collection; a GP note or course after a stay that does not
-   know of it; a department visit past midnight into the as-of date that leaves the ward its day; and two untested
-   points, listed in its last comment). And one reading of #96 to confirm: while a child the GP sent is
+   course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now end
+   between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a
+   fifth of the notes `advised_notes` gives (seed 3: 164 of 915, or 0.26 of the 634 whose review was not attended).
+   Seed 3 draws high since #87: 164 visits on advice, 169 before pull request 99 and 173 before pull request 97,
+   where 40 other seeds of route 3's stream gave 124 to 163. Drawn again after pull request 99: 363 stays, 96 on
+   advice (were 358 and 91); one example, the escalated asthma on advice, is now another child's. Also #84 (4c's
+   asthma follow-up and febrile urinary infection) and #86 (what is left of it: a stay not checked against the
+   fracture clinic's, the paediatrician's and the diabetes clinic's visits or a collection; a GP note or course
+   after a stay that does not know of it; a department visit past midnight into the as-of date that leaves the ward
+   its day; and two untested points, listed in its last comment), and #100 (the department's route 3 drops a visit
+   past the as-of date before it takes its days). And one reading of #96 to confirm: while a child the GP sent is
    still in hospital, the GP's own course of a medicine the ward will take over stays open in the record (the
    practice learns of the change from the summary).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by

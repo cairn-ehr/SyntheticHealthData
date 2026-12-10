@@ -1,6 +1,6 @@
-"""Identity noise in everything a patient's other holders send (issue 19): histology and
-cultures under the laboratory's registration, imaging reports, letters and discharge
-summaries under the sender's own; a name in a different order; people with one name."""
+"""Identity noise in the registrations a patient's other holders keep (issue 19): each sender's
+own registration, a name in a different order, people with one name. What each holder sends
+under its registration is tested in test_sending.py."""
 
 from __future__ import annotations
 

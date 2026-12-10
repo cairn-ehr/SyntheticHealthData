@@ -382,13 +382,13 @@ def advised_visits(
     For each note `advised_notes` finds eligible, oldest first, always in this order: go
     (`after_advice`), days after the note (1 to 3), triage, stay, arrival hour and minute (as
     route 1). Then it is dropped if not go; if the review was attended (`reviewed`); on or
-    after the note's `review_due`; on or before
-    the day of any later note of the illness (`-ACU-nC`, `-ACU-nT`, any suffix), which would
-    not know of the visit; on a day with a practice encounter, or inside another illness's
-    managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier route 3's), a
-    stay past midnight being held to the day it departs as well (#82); or if it departs on or
-    after `as_of`. These visits are not counted against the rate, and apply
-    no age bound or condition: the GP has already seen the illness."""
+    after the note's `review_due`; on or before the day of any later note of the illness
+    (`-ACU-nC`, `-ACU-nT`, any suffix), which would not know of the visit; on a day with a
+    practice encounter, or inside another illness's managed days; on a day in `taken` (a route
+    1 or 2 visit's day, or an earlier route 3's), a stay past midnight being held to the day it
+    departs as well (#82); or if it departs on or after `as_of`. These visits are not counted
+    against the rate, and apply no age bound or condition: the GP has already seen the
+    illness."""
     v = cfg["visit"]
     managed = managed_by_illness(record, v["managed_days"])
     encounters = {e.when.date() for e in record.encounters}
