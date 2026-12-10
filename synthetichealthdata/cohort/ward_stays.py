@@ -40,6 +40,7 @@ from synthetichealthdata.cohort.ed_visits import (
     later_notes,
     managed_by_illness,
     open_share,
+    reviewed,
 )
 from synthetichealthdata.cohort.model import Clinician, PatientRecord
 from synthetichealthdata.cohort.visits import _poisson
@@ -302,15 +303,17 @@ def advised_stays(
     """Route 3: the child is admitted after going to the department on the GP's advice, as
     ed_visits.advised_visits draws the visits that go home ("The rate", "Routes and days").
 
-    Eligible are the notes ed_visits.advised_notes gives, 4c's own, but for one a 4c summary's
-    `emergency` facts say it `follows` (4c already sent that child home). The presentation must
-    be one of ward.toml's (a KeyError if not). For each, oldest first, always in this order: go (at
+    Eligible are the notes ed_visits.advised_notes gives, 4c's own. The presentation must be
+    one of ward.toml's (a KeyError if not). For each, oldest first, always in this order: go (at
     ed.toml's `after_advice` x (1 - home) / home, so that those who go split as the
     presentation does), days after the note (1 to 3), triage (ed.toml's), course
     (`draw_course`), hours (`stay_hours`), arrival hour and minute (ed.toml's `arrival`) and
     the hours to the ward (`ward_after_hours`).
 
-    Then it is dropped if not go; on or after the note's `review_due`; on or before the day of
+    Then it is dropped if not go; if the review was attended (`ed_visits.reviewed`) or a 4c
+    summary's `emergency` facts say it `follows` the note (4c already sent that child home),
+    either of which may fall after the as-of date, so that they are read after the draws (#86);
+    on or after the note's `review_due`; on or before the day of
     a later note of the illness, which would not know of the stay; or if a day from arrival to
     discharge has a practice encounter or a department visit (`department_days`), lies inside
     another illness the GP manages, or is in `taken` (the days of the stays kept so far, which
@@ -326,8 +329,6 @@ def advised_stays(
     end = datetime.combine(as_of, time(), zone)
     out: list[WardStay] = []
     for note, n, key in advised_notes(record, acute):
-        if note.id in followed:
-            continue
         p, own = ed["presentations"][key], ward["presentations"][key]
         go = rng.random() < v["after_advice"] * (1 - p["home"]) / p["home"]
         day = note.written.date() + timedelta(days=rng.randint(1, 3))
@@ -342,6 +343,8 @@ def advised_stays(
         due = note.facts["review_due"]
         if (
             not go
+            or reviewed(record, note)
+            or note.id in followed
             or (due and day >= date.fromisoformat(due))
             or day <= later.get(n, date.min)
             or days & (closed | taken)

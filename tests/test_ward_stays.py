@@ -328,6 +328,34 @@ def test_a_referral_is_on_a_working_day_and_arrives_after_the_gp(drawn) -> None:
     assert referred > 10
 
 
+def test_a_referral_names_the_childs_gp_at_usual_gp_else_another_of_the_practice(drawn) -> None:  # type: ignore[no-untyped-def]
+    """#86: the GP who sends a child in is one of the practice's GPs, the child's own at the
+    rate of `usual_gp`, within 4 standard errors of a binomial share. Drawn again with every
+    presentation referred and twenty times as common, with each practice's GPs as the fixture
+    gathers them, so that enough referrals have another GP to choose."""
+    ed, ward = copy.deepcopy(ED), copy.deepcopy(WARD)
+    for p in [*ed["presentations"].values(), *ward["presentations"].values()]:
+        p["referred"] = 1
+        p["weights"] = {band: 20 * w for band, w in p.get("weights", {}).items()}
+    gps: dict[str, set[Clinician]] = defaultdict(set)
+    for r, _ in drawn:
+        gps[r.gp.practice].add(r.gp)
+        gps[r.gp.practice].update(e.clinician for e in r.encounters if e.clinician.role == "doctor")
+    n = own = 0
+    for r, _ in drawn:
+        practice = tuple(sorted(gps[r.gp.practice], key=repr))
+        if len(practice) < 2:
+            continue
+        for s in _draw(r, practice, ed=ed, ward=ward):
+            if s.route != "referred":
+                continue
+            assert s.gp in practice, (r.person.id, s.gp)
+            n += 1
+            own += s.gp == r.gp
+    assert n > 100
+    assert own / n == pytest.approx(USUAL_GP, abs=4 * (USUAL_GP * (1 - USUAL_GP) / n) ** 0.5)
+
+
 def test_a_newborn_stay_is_inside_its_days_and_the_history(drawn) -> None:  # type: ignore[no-untyped-def]
     """Drawn again with the newborn's fevers a hundred times as common, so that the cohort's
     few newborns bring enough of them to check."""

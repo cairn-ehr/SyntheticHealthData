@@ -344,3 +344,17 @@ def test_a_review_stay_inside_another_illness_the_gp_manages_is_kept() -> None:
     for seed in range(40):
         assert len(_reviews(_reviewed(other), seed)) == 1
         assert _reviews(_reviewed(other, call), seed) == []
+
+
+def test_route_3_takes_its_draws_for_a_note_reviewed_or_already_followed() -> None:
+    """#86: a note's attended review (`-ACU-nR`) and 4c's visit after it may each fall after
+    the as-of date, so whether the record holds them moves with it. A note dropped for either
+    still takes its draws: the stays after the other notes are the same with them or without."""
+    notes = [_note(n, "pneumonia") for n in range(100)]
+    plain = _advised(random.Random(7), _record(notes))
+    others = [s for s in plain if _n(s) != 0]
+    assert others
+    reviewed = _record([*notes, _note(0, "pneumonia", "R", not_settling=None)])
+    followed = _record(notes, _summary(notes[0]))
+    for record in (reviewed, followed):
+        assert _advised(random.Random(7), record) == others

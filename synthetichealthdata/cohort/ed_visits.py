@@ -344,10 +344,12 @@ def advised_notes(
     presentation does: a change here moves both.
 
     Eligible is a first note `<pid>-ACU-n` whose presentation's acute.toml `advice` names the
-    emergency department, with `safety_net` true (the plan gave the advice) and no review note
-    `-ACU-nR` (none planned, or not attended: an attended review would know of the visit). The
-    ED presentation is the GP's, but acute.toml's `asthma_flare` is ed.toml's `asthma`."""
-    ids = {d.id for d in record.documents}
+    emergency department, with `safety_net` true (the plan gave the advice). The ED
+    presentation is the GP's, but acute.toml's `asthma_flare` is ed.toml's `asthma`.
+
+    A note whose review was attended (`reviewed`) is given too: the review would know of the
+    visit, so the caller drops it, but only after taking its draws. The review may fall after
+    the as-of date, so whether the record holds it moves with that date (#86)."""
     for note in sorted(record.documents, key=lambda d: d.written):
         m = _ACU.search(note.id)
         if m is None or m[2] or note.kind != "progress_note":
@@ -355,8 +357,14 @@ def advised_notes(
         key = note.facts["presentation"]
         if "emergency department" not in acute["presentations"][key]["advice"]:
             continue
-        if note.facts["safety_net"] and f"{note.id}R" not in ids:
+        if note.facts["safety_net"]:
             yield note, m[1], {"asthma_flare": "asthma"}.get(key, key)
+
+
+def reviewed(record: PatientRecord, note: Document) -> bool:
+    """Whether the child came back for the review `note` asked for: its review note `-ACU-nR`
+    is in the record."""
+    return any(d.id == f"{note.id}R" for d in record.documents)
 
 
 def advised_visits(
@@ -373,7 +381,8 @@ def advised_visits(
 
     For each note `advised_notes` finds eligible, oldest first, always in this order: go
     (`after_advice`), days after the note (1 to 3), triage, stay, arrival hour and minute (as
-    route 1). Then it is dropped if not go; on or after the note's `review_due`; on or before
+    route 1). Then it is dropped if not go; if the review was attended (`reviewed`); on or
+    after the note's `review_due`; on or before
     the day of any later note of the illness (`-ACU-nC`, `-ACU-nT`, any suffix), which would
     not know of the visit; on a day with a practice encounter, or inside another illness's
     managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier route 3's), a
@@ -402,6 +411,7 @@ def advised_visits(
         days = {day, (arrival + stay).date()}  # a stay past midnight ends on the next day (#82)
         if (
             not go
+            or reviewed(record, note)
             or (due and day >= date.fromisoformat(due))
             or day <= later.get(n, date.min)
             or days & encounters
