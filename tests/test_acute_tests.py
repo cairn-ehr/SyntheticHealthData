@@ -453,8 +453,8 @@ def test_the_tests_draw_on_a_stream_of_their_own(monkeypatch: pytest.MonkeyPatch
     """What `tests_for` draws moves no other draw of the child (#75): it is handed the child's
     "tests" stream, fresh, and nothing drawn after it reads the same generator. Here a stand-in
     that sends no test: one that takes a draw from its stream leaves the same record as one
-    that takes none. Not held: a test that is sent brings a result visit or a call, which draw
-    on the "acute" stream (#94)."""
+    that takes none. What follows a test that is sent has a stream of its own too (#94:
+    test_acute_visits.py)."""
     from synthetichealthdata.cohort import children
     from synthetichealthdata.cohort.spec import stream
 

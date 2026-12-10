@@ -276,16 +276,30 @@ def test_a_review_stay_discharged_after_as_of_is_dropped() -> None:
         assert review_stays(rng, record, ZONE, as_of, ED, WARD, HOSPITAL, set()) == []
 
 
-def test_a_review_of_another_presentation_sends_no_one_in() -> None:
-    """Route 4 is pneumonia's: a review of a urinary tract infection whose facts say "hospital"
-    brings no stay."""
+def test_a_review_of_another_presentation_that_sends_in_is_refused() -> None:
+    """Route 4 is pneumonia's, the only presentation acute.toml sends to hospital at a review
+    (`hospital_under_months`). A review of another one whose facts say "hospital" (here a
+    urinary tract infection) is an error that names it: its note would say the child was sent
+    in, and ward.toml has no admission to follow (#86)."""
     record = _reviewed()
     review = record.documents[1]
     uti = replace(review, facts={**review.facts, "presentation": "uti"})
     record = replace(record, documents=(record.documents[0], uti))
-    for seed in range(20):
-        assert len(_reviews(_reviewed(), seed)) == 1
-        assert _reviews(record, seed) == []
+    assert len(_reviews(_reviewed(), 1)) == 1
+    with pytest.raises(ValueError, match=r"uti.*ward\.toml"):
+        _reviews(record, 1)
+
+
+def test_the_share_admitted_on_the_gp_s_advice_is_a_share() -> None:
+    """Route 3 admits `after_advice` x (1 - home) / home of the eligible notes: for every
+    presentation whose advice names the emergency department, ed.toml must leave that a share
+    (#86). A `home` under `after_advice` / (1 + `after_advice`) would not."""
+    advised = [
+        k for k, p in ACUTE["presentations"].items() if "emergency department" in p["advice"]
+    ]
+    assert advised
+    for key in advised:
+        assert 0 <= _share(key) <= 1, key
 
 
 def test_a_review_stay_inside_another_illness_the_gp_manages_is_kept() -> None:
