@@ -104,6 +104,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Second debt sweep (pull request 97): what follows a child's test on a stream of the illness's own (#94),
       `diabetes.toml` checked when it is read (#95), a department stay past midnight held to the day it departs
       (#82), a review of another presentation that sends a child in refused (#86, part).
+- [x] A child the GP sent to the department or the ward who is still there on the as-of date keeps the GP's
+      visit and referral note, with no summary yet (#96).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -235,8 +237,7 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 - [ ] After 4c, the emergency department: the GP visit a summary asks for, a GP's note that reads the summary,
       the department's results in the feed, the fracture clinic's letters after a fracture seen there,
       poisoning, foreign bodies, burns, dislocations and mental health, and a dropped visit moved rather than
-      lost; a referral whose stay ends on or after the as-of date keeps its GP visit and note (#96, the ward's
-      too). After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
+      lost. After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
       that loses position.
 - [ ] After 4d, the ward: injuries, fractures, head injury observed overnight and abdominal pain admitted;
       transfer, intensive care and readmission; the GP visit or test a summary asks for; the ward's results in the

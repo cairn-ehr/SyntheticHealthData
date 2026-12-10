@@ -1871,37 +1871,38 @@ an illness the GP is managing (its first visit to 7 days after, or to its last r
 contact or call), and a referral on a non-working day is dropped. A stay that runs past midnight
 (0.15 of departures) is held to the day it departs as to the day it arrives, on every route, and
 takes both days (issue 82, pull request 97: a GP's note of the day it ends would not know of the
-summary; about 0.2% of summaries were so). A child is seen at the state's children's hospital (0.25,
-Lim 2021, drawn once per child) or else the local general hospital. The summary (`-ED-n`, kind
-`discharge_summary`, specialty Emergency medicine, written at departure by a registrar, to the
-referring GP or else the usual GP) states the arrival, departure and triage category, who saw the
-child before, the carer's account, the examination with the temperature and weight, the tests in
-words, the treatment with doses by weight, the diagnosis, the medicine started or continued and then
-the usual medicines ("Usual medicines: none." where none), the allergies as the record has them
-("allergy status not recorded" where never asked), the advice, and the follow-up asked of the GP
-(NSW PD2014_025's content; each presentation's wording from its RCH guideline). Its facts hold
-`emergency` and no `admission`, so the hospital observations of `visits.py` and the repeat chest
-X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's, and the
-database format is unchanged. A course the department starts (prednisolone for asthma from 6, and
-for half of the under-6s for 1 to 3 days, given in the department too: the maintainer, 2026-12-09;
-amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a note
-`-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the maintainer,
-2026-12-08); a child already on that drug is told to continue it, with no second course and no note.
-The department has a stream of its own: the adults of a mixed cohort are unchanged, a child's other
-draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones are renumbered
-(as in 4a). The visits on the GP's advice draw on a stream drawn from it (#87, as the ward's do):
-they take draws for each eligible GP note, whose number moves with the as-of date, and the
-summaries' wording, weights and doctors are drawn after them. That change moved the same seed's
-cohort (pull request 93): most children with a summary have other draws in it (the wording, the
-weight and the doses by it, the temperature, the doctor, the course), since the draw that seeds the
-stream is taken for every child, and a child with an eligible GP note has other visits and ward
-stays on advice; a child with no department visit and no eligible note, and every adult, is
-unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,868 summaries: the
-visits straight there or sent are 0.93 of the rates' expectation (the rest dropped), sent by the GP
-0.076 of summaries and on advice 0.090 (169 visits, a high draw: before pull request 97 it was 173,
-where 40 other seeds of that stream gave 124 to 163, mean 141, about 0.077 of summaries), 0.415
-arrive from 18:00 to 05:59, and 0.36 of children have one in the 3 years. Every judgement waits on
-the maintainer, on the examples in `out/review/ed_summaries_examples.md`.
+summary; about 0.2% of summaries were so). A child the GP sent who is still in the department on the
+as-of date (a stay past midnight) has the GP's visit and note, and no summary yet (issue 96). A
+child is seen at the state's children's hospital (0.25, Lim 2021, drawn once per child) or else the
+local general hospital. The summary (`-ED-n`, kind `discharge_summary`, specialty Emergency
+medicine, written at departure by a registrar, to the referring GP or else the usual GP) states the
+arrival, departure and triage category, who saw the child before, the carer's account, the
+examination with the temperature and weight, the tests in words, the treatment with doses by weight,
+the diagnosis, the medicine started or continued and then the usual medicines ("Usual medicines:
+none." where none), the allergies as the record has them ("allergy status not recorded" where never
+asked), the advice, and the follow-up asked of the GP (NSW PD2014_025's content; each presentation's
+wording from its RCH guideline). Its facts hold `emergency` and no `admission`, so the hospital
+observations of `visits.py` and the repeat chest X-ray of `reports.py` pass it by; its REF^I12 and
+database rows are an adult summary's, and the database format is unchanged. A course the department
+starts (prednisolone for asthma from 6, and for half of the under-6s for 1 to 3 days, given in the
+department too: the maintainer, 2026-12-09; amoxicillin, cefalexin) joins the medicine list from the
+visit day, and the GP files it with a note `-EDF-n` ("Correspondence: emergency department") on the
+next working day at 08:00 (the maintainer, 2026-12-08); a child already on that drug is told to
+continue it, with no second course and no note. The department has a stream of its own: the adults
+of a mixed cohort are unchanged, a child's other draws are unchanged, and in `cohort.sqlite` the
+clinicians written after the new ones are renumbered (as in 4a). The visits on the GP's advice draw
+on a stream drawn from it (#87, as the ward's do): they take draws for each eligible GP note, whose
+number moves with the as-of date, and the summaries' wording, weights and doctors are drawn after
+them. That change moved the same seed's cohort (pull request 93): most children with a summary have
+other draws in it (the wording, the weight and the doses by it, the temperature, the doctor, the
+course), since the draw that seeds the stream is taken for every child, and a child with an eligible
+GP note has other visits and ward stays on advice; a child with no department visit and no eligible
+note, and every adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years)
+1,868 summaries: the visits straight there or sent are 0.93 of the rates' expectation (the rest
+dropped), sent by the GP 0.076 of summaries and on advice 0.090 (169 visits, a high draw: before
+pull request 97 it was 173, where 40 other seeds of that stream gave 124 to 163, mean 141, about
+0.077 of summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in the 3 years.
+Every judgement waits on the maintainer, on the examples in `out/review/ed_summaries_examples.md`.
 
 **The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
 draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
@@ -1920,8 +1921,12 @@ settling at the GP's review (`not_settling` "hospital"), always admitted. What t
 does (the course) is drawn first and the stay's hours from that course's rows, and the child goes
 home at that hour, day or night (the maintainer, 2026-12-09). A stay is dropped, not moved, if a day
 of it has a practice encounter, a department visit or another stay, or (routes 1 and 2) lies inside
-an illness the GP is managing, or if it ends on or after the as-of date. The summary (`-WARD-n`,
-kind `discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
+an illness the GP is managing, or if it ends on or after the as-of date; but a child the GP sent
+before that date who is still in hospital on it keeps the GP's visit and note (`-W{n:03d}`,
+`-WR-n`), with no summary yet: until it comes the record starts no course from the stay and stops
+none of the GP's (issue 96; that the GP's own course stays open is the builder's reading: the
+practice learns what the ward did from the summary). The summary (`-WARD-n`, kind
+`discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
 named consultant, to the referring GP on routes 2 and 4 and else the usual GP) follows the
 Commission's 2025 order: presentation details, problems and diagnoses, recommendations each "For
 action by" the GP or the hospital team, who saw the child before, the clinical summary with
@@ -2278,15 +2283,14 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD letters,
     the department's and the ward's courses and the diabetes clinic's thyroxine only, not yet to an
     adult's letters beyond `advice.py`;
-  - as built for the emergency department (4c): the GP visit a summary asks for (a wound check,
-    a review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests
-    are in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no
-    clinic letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn;
-    a visit that falls on a GP day or inside an illness the GP is managing is dropped, not moved
-    (the rate falls 6 to 7% short); a child sent in by the GP whose stay ends on or after the as-of
-    date has no GP visit or referral note either (issue 96; the ward's too); the visits on the GP's
-    advice are on top of the rate, so bronchiolitis, croup, asthma and pneumonia come about half as
-    often again as their weights say; its judgements are owed (ROADMAP, "Decisions owed");
+  - as built for the emergency department (4c): the GP visit a summary asks for (a wound check, a
+    review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests are
+    in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no clinic
+    letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn; a visit
+    that falls on a GP day or inside an illness the GP is managing is dropped, not moved (the rate
+    falls 6 to 7% short); the visits on the GP's advice are on top of the rate, so bronchiolitis,
+    croup, asthma and pneumonia come about half as often again as their weights say; its judgements
+    are owed (ROADMAP, "Decisions owed");
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
     visit or test a summary asks for (a review in days, a renal ultrasound if another infection

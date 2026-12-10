@@ -339,7 +339,9 @@ notes); the parameters and wording `data/ed.toml`; the research
   safety net named the department and whose review was not planned or not attended (0.25 of them),
   after any later note of that illness. A visit straight there is never on a day the GP saw the
   child, nor inside an illness the GP is managing; a visit on the GP's advice falls inside its own
-  illness, but never on a day the GP saw the child nor inside another illness.
+  illness, but never on a day the GP saw the child nor inside another illness. A child the GP sent
+  who is still in the department on the cohort's date has the GP's visit and note, and no summary
+  yet.
 - **The summary.** Every visit that ends in going home brings the GP a summary (the maintainer,
   2026-12-08), from the state's children's hospital for a quarter of children and otherwise the
   local hospital: arrival, departure and triage category, who saw the child before, the carer's
@@ -372,12 +374,14 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
   weight derived from FIDO's share of febrile infants who are 28 days or under). `home` stays
   Crilly 2024's broad category, about half of croup and asthma admitted (the maintainer's B,
   2026-12-09, chapter 10).
-- **Four routes.** Straight there; sent by the GP the same day, with the GP's referral note; on
-  the GP's advice after a safety net, as in 4c (a GP note a 4c visit already follows is skipped);
-  and the infant under 12 months whose pneumonia is not settling at the GP's review, whom the
-  review sends in, always admitted (rare: none in 20,000 patients at seed 3). Apart from the
-  GP visit or review that sends the child in, on the day of arrival (routes 2 and 4), a stay never
-  falls on a day the GP saw the child, a department visit or another stay.
+- **Four routes.** Straight there; sent by the GP the same day, with the GP's referral note; on the
+  GP's advice after a safety net, as in 4c (a GP note a 4c visit already follows is skipped); and
+  the infant under 12 months whose pneumonia is not settling at the GP's review, whom the review
+  sends in, always admitted (rare: none in 20,000 patients at seed 3). Apart from the GP visit or
+  review that sends the child in, on the day of arrival (routes 2 and 4), a stay never falls on a
+  day the GP saw the child, a department visit or another stay. A child the GP sent who is still in
+  hospital on the cohort's date has the GP's visit and note and no summary yet: the medicine list
+  changes when the summary comes.
 - **The stay.** What the ward finds and does (oxygen or nasogastric feeds for bronchiolitis,
   intravenous benzylpenicillin for pneumonia that cannot take oral, the newborn's septic work-up
   and what it finds) is drawn first, and the stay's length from that course's own hours, the
