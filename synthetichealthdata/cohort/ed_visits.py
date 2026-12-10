@@ -127,6 +127,8 @@ class EdVisit:
     """"direct" (straight there), "referred" (sent by the GP) or "advised" (on the GP's advice)."""
     arrived: datetime
     departed: datetime
+    """On or after the as-of date only for a child the GP sent before it who is still there
+    (#96): the GP's visit is told, and no summary yet."""
     triage: int
     """The Australasian Triage Scale category, 1 (most urgent) to 5."""
     hospital: str
@@ -222,9 +224,9 @@ def draw_ed_visits(
     acute: dict[str, Any],
 ) -> tuple[EdVisit, ...]:
     """Routes 1 and 2, then route 3 (`advised_visits`; `acute` is acute.toml), oldest first.
-    A visit departing on or after as_of is dropped. Route 3 draws on a stream of its own, seeded
-    by one draw from `rng` after routes 1 and 2, so that `rng` is left in the same place whatever
-    `as_of` is (#87).
+    A visit departing on or after as_of is dropped, but one the GP sent before it (#96, below).
+    Route 3 draws on a stream of its own, seeded by one draw from `rng` after routes 1 and 2, so
+    that `rng` is left in the same place whatever `as_of` is (#87).
 
     The hospital is drawn first, once for the child: the state's children's hospital for
     `childrens_hospital` of children, else the general hospital. Then for each year of age, from
@@ -239,7 +241,10 @@ def draw_ed_visits(
     that is not a working day. A stay that runs past midnight is held to its day of departure as
     to its day of arrival, and takes both (#82): a GP's note of that day would not know of the
     summary. A visit that departs on or after `as_of` is dropped last, so that it still takes
-    its days.
+    its days. A referral whose GP visit is before `as_of` is kept though the child is still in
+    the department then (#96): the GP's visit happened, so `ed_summaries.ed_record` writes it
+    and its note, and no summary. It is the last visit: its days are taken, and a later one
+    arrives on or after `as_of`.
     """
     v = cfg["visit"]
     birth = record.person.birth_date
@@ -312,7 +317,7 @@ def draw_ed_visits(
                         gp_seen=None,
                         follows=None,
                     )
-                if visit.departed < end:
+                if visit.departed < end or (referred and seen < end):
                     out.append(visit)
     # Seeded whether or not a note is eligible: the summaries are drawn after it on `rng`.
     advised = random.Random(rng.getrandbits(64))

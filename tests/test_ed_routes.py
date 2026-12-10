@@ -314,7 +314,12 @@ def test_moving_as_of_only_drops_later_visits(drawn) -> None:  # type: ignore[no
         )
         assert again == full
         assert cut == full[: len(cut)] and cut
-        assert all(v.departed < datetime.combine(as_of, time(), ZONE) for v in cut)
+        # But a child the GP sent before it who is still there (#96): the last visit, if any.
+        end = datetime.combine(as_of, time(), ZONE)
+        assert all(v.departed < end for v in cut[:-1])
+        last = cut[-1]
+        sent = last.route == "referred" and last.gp_seen is not None and last.gp_seen < end
+        assert last.departed < end or sent
         assert a.getstate() == b.getstate()
     assert checked > 20
 

@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -291,12 +291,17 @@ def ward_record(
     unless it already runs to the ward's end or past it: then it is kept, the summary says to
     continue it, and the ward adds no course and no filing note. The filing note is written on
     the next working day after discharge, if that is before `as_of`.
+
+    A child the GP sent who is still in hospital at `as_of` (#96) has the GP's encounter and
+    note alone: the summary is written at discharge, and until it comes the record starts no
+    course and stops none of the GP's.
     """
     person = record.person
     pid = person.id
     indigenous = person.indigenous_status in ("1", "2", "3")
     stays = draw_stays(rng, record, gps, zone, start, as_of, childrens, ed, ward, conditions,
                        usual_gp, acute)  # fmt: skip
+    end = datetime.combine(as_of, time(), zone)
     documents: list[Document] = []
     encounters: list[Encounter] = []
     observations: list[Observation] = []
@@ -315,6 +320,16 @@ def ward_record(
         if p["febrile"] == 0:
             reading = None
         doctors = _person(rng, stay.hospital), _person(rng, stay.hospital)
+        if stay.route == "referred":
+            note, encounter, taken = _referral(record, stay, n, p, words, reading, kg)
+            documents.append(note)
+            encounters.append(encounter)
+            observations += taken
+        if stay.discharged >= end:
+            # Sent by the GP and still in hospital at as_of (#96): the GP's visit is on record;
+            # the summary is not written yet, so no course is started or stopped by it. The
+            # last stay (`draw_stays`): the course's draw it skips moves no other.
+            continue
         continues = course.get("continues")
         entry = running = ward_end = None  # ward_end: the last day of the ward's course
         if continues:
@@ -348,11 +363,6 @@ def ward_record(
         taking = [m for m in (*held, *added) if m.active_on(home)]
         new = entry.line if entry else None
         usual = [m.line for m in taking if m.line not in (new, kept)]
-        if stay.route == "referred":
-            note, encounter, taken = _referral(record, stay, n, p, words, reading, kg)
-            documents.append(note)
-            encounters.append(encounter)
-            observations += taken
         age = (admitted - person.birth_date).days
         iv = iv_text(course["iv"], kg, age) if "iv" in course else None
         temperature = f"Temperature {reading:.1f} C. " if reading is not None else ""

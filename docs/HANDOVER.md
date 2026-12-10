@@ -176,7 +176,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   ward's too) and, of #86, a review of another presentation than pneumonia marked "hospital" is an error, with two tests
   it asked for. The examples of 4c and 4d in `out/review/` were drawn again: their examples are unchanged, their counts
   moved a little.
-- **Gates:** 951 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the
+  ward before the as-of date who is still there on it keeps the GP's visit and referral note (`-E{n:03d}` and
+  `-EDR-n`, or `-W{n:03d}` and `-WR-n`); the summary, the course it starts, its filing note and a GP course it
+  stops wait for the summary, which is written at departure. `draw_ed_visits` and `draw_stays` keep such a
+  referral (always the last of the child's), and `ed_record` and `ward_record` write the GP's part alone. Rare:
+  **the same seed gives one more GP note** at seed 3, 20,000 patients (a 7-month-old sent in with bronchiolitis
+  the day before), no other document changed; seed 13, 3,000 patients, is byte-identical to `main`. Three of
+  #86's untested points are now tested (route 4's drops for a department day and a day taken; a discharge at
+  exactly midnight of the as-of date is not before it).
+- **Gates:** 955 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -192,18 +201,20 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 1 to 4 wait on the maintainer; the earlier ones were
 all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again
-   by `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built:
-   the rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
-   prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
-   by course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays
-   now end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows,
-   about a fifth of the eligible notes (0.27 at seed 3, which draws high since #87: 169 visits on advice, 173
-   before pull request 97, where 40 other seeds of route 3's stream gave 124 to 163). Also #84 (4c's asthma
-   follow-up and febrile urinary infection) and #86 (what is left of it: a stay not checked against the fracture
-   clinic's, the paediatrician's and the diabetes clinic's visits or a collection; a GP note or course after a
-   stay that does not know of it; route 3's eligibility, which still reads a review that may fall after the as-of
-   date; and test debt from 4d's review, listed in its last comment).
+1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again by
+   `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built: the
+   rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
+   prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays by
+   course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now
+   end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a
+   fifth of the eligible notes (0.27 at seed 3, which draws high since #87: 169 visits on advice, 173 before pull
+   request 97, where 40 other seeds of route 3's stream gave 124 to 163). Also #84 (4c's asthma follow-up and
+   febrile urinary infection) and #86 (what is left of it: a stay not checked against the fracture clinic's, the
+   paediatrician's and the diabetes clinic's visits or a collection; a GP note or course after a stay that does not
+   know of it; route 3's eligibility, which still reads a review that may fall after the as-of date; and test debt
+   from 4d's review, listed in its last comment). And one reading of #96 to confirm: while a child the GP sent is
+   still in hospital, the GP's own course of a medicine the ward will take over stays open in the record (the
+   practice learns of the change from the summary).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
@@ -248,9 +259,8 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
-   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the rest of #86, #96 (a
-   referral whose stay ends on or after the as-of date loses its GP visit and note, in the department and on the
-   ward), and the narration's #78 and #83 (both want narrated examples from the recommended model before they land).
+   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the rest of #86, and
+   the narration's #78 and #83 (both want narrated examples from the recommended model before they land).
    Needing one: #90 (the letter's cut-offs against the laboratory's flag), #92 (a floor for HDL), and a subclinical
    TSH's `low` of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that
    the low end of its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third

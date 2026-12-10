@@ -9,14 +9,14 @@ from __future__ import annotations
 
 import random
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from math import sqrt
 from typing import Any
 from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import childdata, ward_stays
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -274,6 +274,38 @@ def test_a_review_stay_discharged_after_as_of_is_dropped() -> None:
     for seed in range(20):
         rng = random.Random(seed)
         assert review_stays(rng, record, ZONE, as_of, ED, WARD, HOSPITAL, set()) == []
+
+
+def test_a_review_stay_on_a_department_day_or_a_day_taken_is_dropped() -> None:
+    """Route 4's other two drops (#86): a department visit the day after the review (4c's
+    summary, whatever it follows), or that day taken by a stay already kept, crosses every stay
+    (at least 18 hours from a midday arrival)."""
+    plain = _reviewed()
+    review = plain.documents[1]
+    day_after = (FIRST + timedelta(days=3)).date()
+    for seed in range(40):
+        assert len(_reviews(plain, seed)) == 1
+        assert _reviews(_reviewed(_summary(review)), seed) == []
+        rng = random.Random(seed)
+        assert review_stays(rng, plain, ZONE, AS_OF, ED, WARD, HOSPITAL, {day_after}) == []
+
+
+def test_a_discharge_at_midnight_of_the_as_of_date_is_not_before_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The record holds what happened before the as-of date (#86): a summary written at 00:00 of
+    that date is not in it, and is in the next day's. The discharge is set, not drawn: one
+    falls on midnight once in 288."""
+    midnight = datetime.combine((FIRST + timedelta(days=4)).date(), time(), ZONE)
+    monkeypatch.setattr(ward_stays, "_discharge", lambda *_: midnight)
+    record = _reviewed()
+
+    def stays(as_of: date) -> list[WardStay]:
+        return review_stays(random.Random(1), record, ZONE, as_of, ED, WARD, HOSPITAL, set())
+
+    assert stays(midnight.date()) == []
+    (kept,) = stays(midnight.date() + timedelta(days=1))
+    assert kept.discharged == midnight
 
 
 def test_a_review_of_another_presentation_that_sends_in_is_refused() -> None:

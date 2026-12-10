@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import replace
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -280,11 +280,14 @@ def ed_record(
     and the course (when a medicine is chosen and the child is old enough for it, or
     `young_regimen` gave one). Only then is anything left out, so
     that moving `as_of` only drops what falls after it. A medicine the child is already taking
-    (as a route 3 child the GP started it for) is continued, not started again."""
+    (as a route 3 child the GP started it for) is continued, not started again. A child the GP
+    sent who is still in the department at `as_of` (#96) has the GP's encounter and note alone:
+    the summary is written when the child departs."""
     person = record.person
     pid = person.id
     indigenous = person.indigenous_status in ("1", "2", "3")
     visits = draw_ed_visits(rng, record, gps, zone, start, as_of, cfg, conditions, usual_gp, acute)
+    end = datetime.combine(as_of, time(), zone)
     documents: list[Document] = []
     encounters: list[Encounter] = []
     observations: list[Observation] = []
@@ -313,22 +316,6 @@ def ed_record(
         course = None
         if drug and regimen:
             course = _course(rng, drug, regimen, kg, years, day, indigenous, acute, uncoded)
-        taking = [m for m in (*record.medications, *medications) if m.active_on(day)]
-        already = next((m for m in taking if course and m.drug == course.drug), None)
-        if already:
-            medicines = f"Continue {already.line}, already started by the GP."
-            continued = already.line
-            course = None
-            # Stated on the "Medicines:" line, not again among the usual ones.
-            usual = [m.line for m in taking if m is not already]
-        elif course:
-            medicines, continued = f"Started {course.line}.", course.line
-            usual = [m.line for m in taking]
-            medications.append(course)
-            taking.append(course)
-        else:
-            medicines, continued = "no new medicines.", None
-            usual = [m.line for m in taking]
         if visit.route == "referred":
             note = referral_note(record, visit, n, p, words, reading, kg)
             assert visit.gp is not None and visit.gp_seen is not None
@@ -345,6 +332,26 @@ def ed_record(
                         Observation(visit.gp_seen, kind, value, unit, None, visit_id, note.id)
                     )
             documents.append(note)
+        if visit.departed >= end:
+            # Sent by the GP and still in the department at as_of (#96): the GP's visit is on
+            # record, and the summary, its course and its filing note are not written yet.
+            continue
+        taking = [m for m in (*record.medications, *medications) if m.active_on(day)]
+        already = next((m for m in taking if course and m.drug == course.drug), None)
+        if already:
+            medicines = f"Continue {already.line}, already started by the GP."
+            continued = already.line
+            course = None
+            # Stated on the "Medicines:" line, not again among the usual ones.
+            usual = [m.line for m in taking if m is not already]
+        elif course:
+            medicines, continued = f"Started {course.line}.", course.line
+            usual = [m.line for m in taking]
+            medications.append(course)
+            taking.append(course)
+        else:
+            medicines, continued = "no new medicines.", None
+            usual = [m.line for m in taking]
         given = department_line(p, words, kg, years, started=young is not None)
         allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])
