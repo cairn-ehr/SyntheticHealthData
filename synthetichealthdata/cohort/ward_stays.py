@@ -122,6 +122,8 @@ class WardStay:
     admitted: datetime
     """Arrival on the ward."""
     discharged: datetime
+    """On or after the as-of date only for a child the GP sent before it who is still in
+    hospital (#96): the GP's visit is told, and no summary yet."""
     triage: int
     """The Australasian Triage Scale category, 1 (most urgent) to 5."""
     hospital: str
@@ -177,7 +179,8 @@ def draw_stays(
 ) -> tuple[WardStay, ...]:
     """Routes 1 and 2, the newborn among them, then route 3 (`advised_stays`; `acute` is
     acute.toml) and route 4 (`review_stays`), oldest first, each on a stream seeded by a draw
-    of `rng` taken after routes 1 and 2. A stay discharged on or after as_of is dropped.
+    of `rng` taken after routes 1 and 2. A stay discharged on or after as_of is dropped, but
+    one the GP sent before it (#96, below).
 
     The hospital is the state's children's hospital if `childrens` (drawn by the caller with
     `childrens_hospital`, as the department did), else the general one.
@@ -197,7 +200,10 @@ def draw_stays(
     from arrival to discharge has a practice encounter, a department visit already in the record
     (`department_days`) or lies inside an illness the GP manages (`busy_days`), or is a day of a
     stay already kept; or a referral on a day that is not a working day. A stay discharged on or
-    after `as_of` is dropped last, so that it still takes its days.
+    after `as_of` is dropped last, so that it still takes its days. A referral whose GP visit is
+    before `as_of` is kept though the child is still in hospital then (#96): the GP's visit
+    happened, so `ward_summaries.ward_record` writes it and its note, and no summary. It is the
+    last stay: its days are taken, and a later one arrives on or after `as_of`.
     """
     v, w = ed["visit"], ward["ward"]
     birth = record.person.birth_date
@@ -248,7 +254,7 @@ def draw_stays(
                 ):
                     continue
                 taken |= days
-                if discharged >= end:
+                if discharged >= end and not (referred and seen < end):
                     continue
                 out.append(
                     WardStay(

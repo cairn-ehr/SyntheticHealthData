@@ -265,10 +265,18 @@ def test_no_stay_crosses_an_encounter_a_department_visit_or_another_stay(drawn) 
     assert seen > 200
 
 
-def test_no_stay_is_discharged_on_or_after_as_of(drawn) -> None:  # type: ignore[no-untyped-def]
+def _told_by(s: WardStay, end: datetime) -> bool:
+    """Whether the record at `end` (midnight of the as-of date) can tell of the stay: discharged
+    before it, or sent by the GP before it and still in hospital (#96; what the record then
+    holds is tests/test_referrals_in_progress.py's)."""
+    sent = s.route == "referred" and s.gp_seen is not None and s.gp_seen < end
+    return s.discharged < end or sent
+
+
+def test_no_stay_is_discharged_on_or_after_as_of_but_a_referral_s(drawn) -> None:  # type: ignore[no-untyped-def]
     end = datetime.combine(SPEC.as_of, time(), ZONE)
     for r, stays in drawn:
-        assert all(_start(r) <= s.arrived.date() and s.discharged < end for s in stays)
+        assert all(_start(r) <= s.arrived.date() and _told_by(s, end) for s in stays)
 
 
 def test_a_stay_follows_its_course(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -337,7 +345,7 @@ def test_a_newborn_stay_is_inside_its_days_and_the_history(drawn) -> None:  # ty
             low, high = PRESENTATIONS[s.presentation]["days"]
             assert low <= age < high, (s.presentation, age)
             assert _start(r) <= s.arrived.date()
-            assert s.discharged < datetime.combine(SPEC.as_of, time(), ZONE)
+            assert _told_by(s, datetime.combine(SPEC.as_of, time(), ZONE))
             counts[s.presentation] += 1
     assert all(counts[key] > 2 for key in keys), counts
 
@@ -359,7 +367,7 @@ def test_moving_as_of_only_drops_later_stays(drawn) -> None:  # type: ignore[no-
         again = draw_stays(b, r, (r.gp,), ZONE, *args[:1], SPEC.as_of, *args[2:])
         assert again == full
         assert cut == full[: len(cut)] and cut
-        assert all(s.discharged < datetime.combine(as_of, time(), ZONE) for s in cut)
+        assert all(_told_by(s, datetime.combine(as_of, time(), ZONE)) for s in cut)
         assert a.getstate() == b.getstate()
     assert checked > 10
 
