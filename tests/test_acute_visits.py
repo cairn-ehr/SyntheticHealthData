@@ -228,6 +228,7 @@ def _pneumonia_with_a_late_film(settling: bool) -> PatientRecord:
         1.0,
         0.0,
         [(Sent("chest_xray", finding, film.written, film, True),)],
+        lambda n: random.Random(n),
     )
 
 
@@ -246,3 +247,38 @@ def test_a_film_reported_after_the_review_starts_no_second_antibiotic() -> None:
         for told in ("C", "T"):
             if f"1{told}" in notes:
                 assert "lower lobe consolidation" in notes[f"1{told}"].text
+
+
+def _first_notes(record: PatientRecord) -> list[tuple[object, ...]]:
+    """Each first-visit note of the record (`-ACU-n`) without what a test adds to it: the plan
+    lines that send the tests, and the `tests` of its facts."""
+    asks = {f" - {t['plan']}" for t in CFG["tests"].values()}
+    return [
+        (
+            d.id,
+            d.written,
+            d.author,
+            [line for line in d.text.split("\n") if line not in asks],
+            {k: v for k, v in d.facts.items() if k != "tests"},
+        )
+        for d in record.documents
+        if re.fullmatch(r".*-ACU-\d+", d.id)
+    ]
+
+
+def test_what_follows_a_test_moves_no_first_visit(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Sending a test moves no first visit of the child (#94). What follows a test (the visit
+    or the telephone call that answers a result, the course a result starts at the review) is
+    drawn on a stream of the illness's own, so the first-visit notes of a child whose tests are
+    sent are those of the same child with none sent, apart from the lines that send them."""
+    spec = CohortSpec(seed=5, patients=150, child_share=1.0)
+    sent = [draw_child(spec, i) for i in range(1, 151)]
+    monkeypatch.setattr(
+        cohort_children, "tests_for", lambda _rng, _record, ill, *_: [() for _ in ill]
+    )
+    quiet = [draw_child(spec, i) for i in range(1, 151)]
+    # Enough children with a test sent (about a quarter of the 150), each followed by a draw at
+    # least: whether a result that changes nothing is told by telephone.
+    tested = [r for r in sent if any(d.facts.get("tests") for d in r.documents)]
+    assert len(tested) >= 20
+    assert [_first_notes(r) for r in sent] == [_first_notes(r) for r in quiet]

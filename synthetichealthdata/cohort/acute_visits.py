@@ -16,6 +16,7 @@ nowhere, and stays in the record for a reader to find.
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -115,13 +116,17 @@ def acute_visits(
     usual_gp: float,
     uncoded: float,
     sent: list[tuple[Sent, ...]],
+    after: Callable[[int], random.Random],
 ) -> PatientRecord:
     """The record with a visit and a note for each illness and each review attended, and the
     courses written at them; a course still running at `as_of` is left open. `cfg` is the whole
     of acute.toml; `usual_gp` the share of visits with the child's own GP, `uncoded` the share
     of medicines left without a drugref code ([encounters] and [coding] in cohort.toml).
     `sent` is the tests each illness sent (acute_tests.tests_for), one tuple for each of
-    `illnesses`: their reports join the record, and the notes follow them."""
+    `illnesses`: their reports join the record, and the notes follow them. `after(n)` is the
+    stream of what follows a test of the `n`-th illness (the visit or the telephone call that
+    answers a result, the course a result starts): a stream of the illness's own, so that
+    sending a test, or an as-of date that cuts off its answer, moves no other visit (#94)."""
     person = record.person
     indigenous = person.indigenous_status in ("1", "2", "3")
     others = [g for g in gps if g != record.gp]
@@ -165,7 +170,7 @@ def acute_visits(
         new = None
         if drug:
             regimen = p["treatments"][drug]
-            new = _course(rng, drug, regimen, kg, years, day, indigenous, cfg, uncoded)
+            new = _course(follow, drug, regimen, kg, years, day, indigenous, cfg, uncoded)
         if action == "switch" and first and first.stopped and first.stopped > day:
             stopped = replace(first, stopped=day, reason_stopped=RESISTANT)
             medications[medications.index(first)] = stopped
@@ -183,7 +188,9 @@ def acute_visits(
         the `n`-th illness (`first` is that visit's note, `course` what it wrote, `kg` and
         `years` the child's then), and its note; whether it wrote a medicine."""
         p, clinician = cfg["presentations"][ill.presentation], first.author
-        at = datetime.combine(day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
+        at = datetime.combine(
+            day, time(follow.randint(8, 17), follow.choice((0, 15, 30, 45))), zone
+        )
         acts, new = answer(s, action, p, course, day, kg, years)
         # The dose is the weight's: the child is weighed, and the note gives it.
         weighed = {"weight": kg} if new and _weight_based(new.drug, cfg) else {}
@@ -228,11 +235,13 @@ def acute_visits(
         while day in busy:
             day = working_day(day + timedelta(days=1))
         told = [s for s in quiet if not (back and s.issued < back and back.date() <= day)]
-        if not told or day >= as_of or rng.random() >= cfg["results"]["told_share"]:
+        if not told or day >= as_of or follow.random() >= cfg["results"]["told_share"]:
             return
         busy.add(day)
         p = cfg["presentations"][ill.presentation]
-        at = datetime.combine(day, time(rng.randint(8, 17), rng.choice((0, 15, 30, 45))), zone)
+        at = datetime.combine(
+            day, time(follow.randint(8, 17), follow.choice((0, 15, 30, 45))), zone
+        )
         lines = [f"Telephone call with a result: {p['label'].lower()}, seen {ill.day.day} "
                  f"{ill.day:%B %Y}.",
                  f"Results: {' '.join(says(s, cfg) for s in told)}",
@@ -258,6 +267,7 @@ def acute_visits(
         seen(at, first.author, "results review", note, {}, "telehealth")
 
     for n, ill in enumerate(illnesses, 1):
+        follow = after(n)  # read by `answer`, `results_visit` and `telephone` above
         p = cfg["presentations"][ill.presentation]
         months = (ill.day - person.birth_date).days / MONTH_DAYS
         years = _years(person.birth_date, ill.day)
@@ -370,11 +380,16 @@ def acute_visits(
                 results.append(says(s, cfg))
                 stated.append(report_id(s))
         plan, later = [], None
+        # A child sent home untreated and no better: the review starts the first treatment,
+        # unless a result has started one or starts one now.
+        untreated = ill.treatment is None and bool(p.get("treatments")) and not ill.settling
+        if untreated and (at_review or treated):
+            rng.random()  # the draw that course would take, so that a test moves no later visit
         if at_review:
             plan, later = answer(*at_review, p, course, back.date(), kg, years)
         elif ill.settling:
             plan.append("Settling as expected; no further review needed.")
-        elif ill.treatment is None and p.get("treatments") and not treated:
+        elif untreated and not treated:
             drug, regimen = next(iter(p["treatments"].items()))
             later = _course(rng, drug, regimen, kg, years, back.date(), indigenous, cfg, uncoded)
             if later:

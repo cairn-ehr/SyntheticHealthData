@@ -269,8 +269,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         acute,
     )
     ill = sorted([*flares, *illnesses], key=lambda i: i.day)
-    # The tests have a stream of their own: what they draw moves no other draw of the child
-    # (the visit or call that answers one still draws on "acute": #94).
+    # The tests have a stream of their own, and so has what follows the tests of each illness
+    # (a result's visit, call or course: #94): sending a test moves no other draw of the child.
     sent = tests_for(
         stream(spec.seed, "child", index, "tests"), record, ill, zone, spec.as_of, acute
     )
@@ -287,6 +287,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["encounters"]["usual_gp"],
         parameters()["coding"]["uncoded_medicines"],
         sent,
+        lambda n: stream(spec.seed, "child", index, "results", n),
     )
     # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
     letters = fracture_letters(
