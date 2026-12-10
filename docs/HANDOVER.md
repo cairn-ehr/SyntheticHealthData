@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-10)
+## State (2026-12-11)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -193,7 +193,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   review or visit after the as-of date no longer moves the draws of the later notes; **the same seed gives other
   route 3 draws** for a child with such a note (4 children at seed 13, 1,500 patients; adults unchanged). A
   referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
-- **Gates:** 958 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Third debt sweep (pull request 102, 2026-12-11):** #69 (a child diagnosed with asthma from the 2nd, 6th or 12th
+  birthday on, or given an adrenaline device from the 5th, has no review for that birthday: the diagnosis gave the
+  new age's medicine) and, found beside it, the device review now goes to the first allergy given a device before 5
+  and still current, so that a child whose first such allergy resolved no longer keeps the 150 microgram device for
+  years; **the same seed gives other condition visits** for a child with such a diagnosis or two allergies with a
+  device (15 of 4,047 children at seed 3, 20,000 patients; 1 of 625 at seed 13, 3,000), every other child and the
+  adults unchanged. #86: a stay spans no clinic visit and no collection (`ward_stays.elsewhere`; one on the day of
+  arrival before it is kept), and the rate the stays achieve is tested. #100: the department's route 3 drops a visit
+  past the as-of date last, as the ward does; it could not matter at `managed_days` 7, as two such visits never share
+  a day. #86 and #100 change nothing at either seed: the counts of 4c and 4d stand. Lodged: #101, below.
+- **Gates:** 964 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -210,22 +220,19 @@ Nothing below is blocked on code. The judgements of items 1 to 4 wait on the mai
 all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **The maintainer to judge the rest of 4d's examples** (`out/review/ward_summaries_examples.md`, drawn again by
-   `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built: the
-   rate stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour,
-   prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays by
-   course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now end
-   between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a
-   fifth of the notes `advised_notes` gives (seed 3: 164 of 915, or 0.26 of the 634 whose review was not attended).
-   Seed 3 draws high since #87: 164 visits on advice, 169 before pull request 99 and 173 before pull request 97,
-   where 40 other seeds of route 3's stream gave 124 to 163. Drawn again after pull request 99: 363 stays, 96 on
-   advice (were 358 and 91); one example, the escalated asthma on advice, is now another child's. Also #84 (4c's
-   asthma follow-up and febrile urinary infection) and #86 (what is left of it: a stay not checked against the
-   fracture clinic's, the paediatrician's and the diabetes clinic's visits or a collection; a GP note or course
-   after a stay that does not know of it; a department visit past midnight into the as-of date that leaves the ward
-   its day; and two untested points, listed in its last comment), and #100 (the department's route 3 drops a visit
-   past the as-of date before it takes its days). And one reading of #96 to confirm: while a child the GP sent is
-   still in hospital, the GP's own course of a medicine the ward will take over stays open in the record (the
-   practice learns of the change from the summary).
+   `out/review/ward_summaries_examples.py 20000`; ROADMAP, "Decisions owed"). Ruled on 2026-12-09 and built: the rate
+   stays B, no "1 day at home" floor (a course given in full sends none home), a discharge at any hour, prednisolone
+   at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays by course, the
+   ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays now end between 20:00
+   and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows, about a fifth of the notes
+   `advised_notes` gives (seed 3: 164 of 915, or 0.26 of the 634 whose review was not attended). Seed 3 draws high
+   since #87: 164 visits on advice, 169 before pull request 99 and 173 before pull request 97, where 40 other seeds of
+   route 3's stream gave 124 to 163. Drawn again after pull request 99: 363 stays, 96 on advice (were 358 and 91); one
+   example, the escalated asthma on advice, is now another child's. Also #84 (4c's asthma follow-up and febrile
+   urinary infection) and #101 (a GP's visit writes a second course of a medicine the child is already taking, most
+   often amoxicillin for a second illness within days; three examples in the issue). And one reading of #96 to
+   confirm: while a child the GP sent is still in hospital, the GP's own course of a medicine the ward will take over
+   stays open in the record (the practice learns of the change from the summary).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
@@ -262,20 +269,22 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
    and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
    whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
-   wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
-   review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
-   diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
+   wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). For the HbA1c
+   of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are
+   judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py`
    (498), `test_diabetes_course.py` (488), `test_adhd_letters.py` (487) and `test_database.py` (483) are
    close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
-   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the rest of #86, and
-   the narration's #78 and #83 (both want narrated examples from the recommended model before they land).
-   Needing one: #90 (the letter's cut-offs against the laboratory's flag), #92 (a floor for HDL), and a subclinical
-   TSH's `low` of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that
-   the low end of its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third
-   under 1 year (found by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed").
+   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the narration's #78 and #83
+   (both want narrated examples from the recommended model before they land). #86 is down to one known limit, written
+   at `ward_stays.department_days`, and #73 has been built since pull request 74: both can be closed once the
+   maintainer agrees. Needing one: #90 (the letter's cut-offs against the laboratory's flag), #92 (a floor for HDL),
+   and a subclinical TSH's `low` of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to
+   7.3), so that the low end of its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9
+   and a third under 1 year (found by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions
+   owed").
 
 ## Things to know
 

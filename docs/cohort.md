@@ -1742,23 +1742,25 @@ budesonide 200 micrograms, or montelukast 5 mg); from 12, budesonide with formot
 (0.6), as maintenance and reliever (0.2), or budesonide with salbutamol (0.2). Those shares are of
 all children with asthma: a fifth have it severe and take the regimen of severe asthma (below), and
 the others' shares are rescaled to keep them. The regimen is redrawn at a review within 90 days
-after the sixth and twelfth birthdays (before the history, on the day drawn, with no visit), the old
-medicines stopped with `reason_stopped` `changed at asthma review`. An inhaled steroid or
+after the sixth and twelfth birthdays (before the history, on the day drawn, with no visit; not for
+a child diagnosed from that birthday on, who was given the new age's regimen then: issue 69), the
+old medicines stopped with `reason_stopped` `changed at asthma review`. An inhaled steroid or
 montelukast started is reviewed in 4 to 6 weeks, or left open (`review_due`) where the child does
 not come back. A note records a written asthma action plan at 0.7 of asthma visits. Eczema is given
 a topical steroid at diagnosis (under 2 hydrocortisone 1% or methylprednisolone aceponate; later
 mostly methylprednisolone aceponate, judgements). A peanut or tree nut allergy brings an adrenaline
 device for 0.8, egg or milk for 0.2, whatever the reaction: 150 micrograms (300 from 5 years), then
 300 micrograms once the child is weighed at 20 kg or more at a food allergy review (one is drawn
-within 90 days after the fifth birthday; before the history the change is made that day). A resolved
-condition stops its medicines (`asthma in remission`, `eczema resolved`, `food allergy resolved`).
-Each medicine carries its PBS item and, where coded, its drugref moiety. A current food allergy is
-on the allergy list (category `food`, reaction anaphylaxis for 0.3 of peanut and tree nut entries
-and 0.1 of egg and milk, severity `severe` then; `documented` where the child has a device), and
-goes from it when the allergy resolves; a child with no entry has `allergy_status` `none_known`, or
-`not_asked` at cohort.toml's 0.05 (never one whose food allergy is on record as resolved). While
-asthma is current a child has flares at 0.5 a year among the acute illnesses (presentation
-`asthma_flare`: prednisolone 1 mg/kg for 3 days for half, a review in about a week for half).
+within 90 days after the fifth birthday, for the first allergy given a device before it and still
+current; before the history the change is made that day). A resolved condition stops its medicines
+(`asthma in remission`, `eczema resolved`, `food allergy resolved`). Each medicine carries its PBS
+item and, where coded, its drugref moiety. A current food allergy is on the allergy list (category
+`food`, reaction anaphylaxis for 0.3 of peanut and tree nut entries and 0.1 of egg and milk,
+severity `severe` then; `documented` where the child has a device), and goes from it when the
+allergy resolves; a child with no entry has `allergy_status` `none_known`, or `not_asked` at
+cohort.toml's 0.05 (never one whose food allergy is on record as resolved). While asthma is current
+a child has flares at 0.5 a year among the acute illnesses (presentation `asthma_flare`:
+prednisolone 1 mg/kg for 3 days for half, a review in about a week for half).
 
 **ADHD, anxiety and depression (pull request 2b, its second half).** ADHD is diagnosed from 4 years.
 Its onset is fitted so that the share on a medicine at 0 to 6, 7 to 12 and 13 to 18 is that of PBS
@@ -1924,31 +1926,32 @@ and the infant under 12 months whose pneumonia is not settling at the GP's revie
 "hospital"), always admitted. What the ward finds and does (the course) is drawn first and the
 stay's hours from that course's rows, and the child goes home at that hour, day or night (the
 maintainer, 2026-12-09). A stay is dropped, not moved, if a day of it has a practice encounter, a
-department visit or another stay, or (routes 1 and 2) lies inside an illness the GP is managing, or
-if it ends on or after the as-of date; but a child the GP sent before that date who is still in
-hospital on it keeps the GP's visit and note (`-W{n:03d}`, `-WR-n`), with no summary yet: until it
-comes the record starts no course from the stay and stops none of the GP's (issue 96; that the GP's
-own course stays open is the builder's reading: the practice learns what the ward did from the
-summary). The summary (`-WARD-n`, kind `discharge_summary`, specialty Paediatrics, written at
-discharge by a paediatric resident for a named consultant, to the referring GP on routes 2 and 4 and
-else the usual GP) follows the Commission's 2025 order: presentation details, problems and
-diagnoses, recommendations each "For action by" the GP or the hospital team, who saw the child
-before, the clinical summary with intravenous doses by weight, allergies, medicines on discharge
-(new, unchanged, ceased), information given, investigations. Its facts hold `ward` and no
-`admission`; `visits.py` and `reports.py` pass by a summary with `emergency` or `ward`. A course the
-ward sends home (prednisolone, amoxicillin, cefalexin) joins the medicine list from the discharge
-day with a GP's filing note `-WF-n`; a GP course of the same drug running on the day of admission
-stops that day ("changed in hospital"), unless it already runs as long, when the summary says to
-continue it. A course the ward has given in full sends none home ("New: none.", the advice its
-`information_done`; the maintainer, 2026-12-09), and a GP course it replaced is filed as ceased. The
-ward has a stream of its own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the
-notes they read (whose number moves with the as-of date) move nothing else: an adult cohort is
-byte-identical to `main`, and a mixed cohort (seed 13) differs from it by its ward documents and
-what they bring to the children who have them, and by 4c's summaries of the under-6s sent home with
-asthma (`young`) and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays:
-239 straight there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82
-of the rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the
-maintainer, 2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
+department visit or another stay, if a clinic visit or a laboratory's collection falls during it
+(issue 86), or (routes 1 and 2) lies inside an illness the GP is managing, or if it ends on or after
+the as-of date; but a child the GP sent before that date who is still in hospital on it keeps the
+GP's visit and note (`-W{n:03d}`, `-WR-n`), with no summary yet: until it comes the record starts no
+course from the stay and stops none of the GP's (issue 96; that the GP's own course stays open is
+the builder's reading: the practice learns what the ward did from the summary). The summary
+(`-WARD-n`, kind `discharge_summary`, specialty Paediatrics, written at discharge by a paediatric
+resident for a named consultant, to the referring GP on routes 2 and 4 and else the usual GP)
+follows the Commission's 2025 order: presentation details, problems and diagnoses, recommendations
+each "For action by" the GP or the hospital team, who saw the child before, the clinical summary
+with intravenous doses by weight, allergies, medicines on discharge (new, unchanged, ceased),
+information given, investigations. Its facts hold `ward` and no `admission`; `visits.py` and
+`reports.py` pass by a summary with `emergency` or `ward`. A course the ward sends home
+(prednisolone, amoxicillin, cefalexin) joins the medicine list from the discharge day with a GP's
+filing note `-WF-n`; a GP course of the same drug running on the day of admission stops that day
+("changed in hospital"), unless it already runs as long, when the summary says to continue it. A
+course the ward has given in full sends none home ("New: none.", the advice its `information_done`;
+the maintainer, 2026-12-09), and a GP course it replaced is filed as ceased. The ward has a stream
+of its own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the notes they read
+(whose number moves with the as-of date) move nothing else: an adult cohort is byte-identical to
+`main`, and a mixed cohort (seed 13) differs from it by its ward documents and what they bring to
+the children who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`)
+and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays: 239 straight
+there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82 of the
+rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
+2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
 `out/review/ward_summaries_examples.md`.
 
 **The diabetes team writes after each visit (pull request 4e)** (`cohort/diabetes_course.py` draws
@@ -2276,6 +2279,10 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     its strength with severity; there is no allergist's challenge, an ED visit for
     anaphylaxis or a specialist's letter; a child's food allergies are reviewed each on its
     own, and asthma flares add to a child's acute illnesses rather than replacing some;
+  - **decision owed:** a GP's acute visit does not look at what the child is taking, so a second
+    illness within days can write a second course of the same medicine while the first runs (about
+    1 child in 100 over the 3 years, mostly amoxicillin; a course the department started can be
+    overlapped too): continue, replace or change it is the maintainer's (issue 101);
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to

@@ -379,9 +379,9 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
   the infant under 12 months whose pneumonia is not settling at the GP's review, whom the review
   sends in, always admitted (rare: none in 20,000 patients at seed 3). Apart from the GP visit or
   review that sends the child in, on the day of arrival (routes 2 and 4), a stay never falls on a
-  day the GP saw the child, a department visit or another stay. A child the GP sent who is still in
-  hospital on the cohort's date has the GP's visit and note and no summary yet: the medicine list
-  changes when the summary comes.
+  day the GP saw the child, a department visit or another stay, nor spans a clinic visit or a
+  laboratory's collection. A child the GP sent who is still in hospital on the cohort's date has the
+  GP's visit and note and no summary yet: the medicine list changes when the summary comes.
 - **The stay.** What the ward finds and does (oxygen or nasogastric feeds for bronchiolitis,
   intravenous benzylpenicillin for pneumonia that cannot take oral, the newborn's septic work-up
   and what it finds) is drawn first, and the stay's length from that course's own hours, the

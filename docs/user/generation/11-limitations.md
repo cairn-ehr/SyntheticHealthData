@@ -120,8 +120,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **As built for acute illness**: no otitis externa, no delayed script, no Aboriginal and Torres
   Strait Islander otitis media regimen, no ondansetron under 15 kg; the season changes the mix of
   presentations, not their rate; the second review a note asks for is never drawn, no review
-  changes a medicine that is not working (issue 54), and an infant sent to hospital has no letter
-  from it.
+  changes a medicine that is not working (issue 54), an infant sent to hospital has no letter
+  from it, and a second illness within days can bring a second course of a medicine the child is
+  still taking (about 1 child in 100 over the 3 years: issue 101).
 - **Immunisation**: no catch-up schedules (a partly immunised child keeps the schedule's dose
   numbers), no birth-cohort catch-up programs, no infant RSV immunisation (nirsevimab, a state
   program), the 2008 schedule for anyone born earlier, no influenza seasons before 2019.

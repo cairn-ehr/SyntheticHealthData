@@ -110,6 +110,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (`sending.py`, `pbs_calibration.py`, four test files), byte-identical files; route 3 takes its draws
       for a reviewed or already-followed note before dropping it, so they no longer move with the as-of date,
       and a referral's GP is tested (#86, part).
+- [x] Third debt sweep (pull request 102): no asthma or device review for a birthday the diagnosis came after (#69);
+      the larger adrenaline device for the allergy still current at 5; a ward stay spans no clinic visit or
+      collection, and its rate is tested (#86); the department's route 3 drops at the as-of date last (#100).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -130,8 +133,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the brands at 5 to 17, the directions and the note wording; whether montelukast added to an
       inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer; the day and
       wording of the GP's first note for type 1 diabetes (#67); and insulin glargine under 2 years (#68).
-- [ ] A band or step review of asthma weeks after a diagnosis made just past the birthday draws the
-      regimen again, or changes nothing (#69).
+- [ ] **(decision)** A GP's acute visit writes a second course of a medicine the child is already taking (#101;
+      about 1 child in 100, mostly amoxicillin; examples in the issue): continue it, replace it, or change it.
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
