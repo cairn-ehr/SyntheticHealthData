@@ -243,6 +243,41 @@ def test_a_device_given_before_five_is_changed_for_the_larger_one(children) -> N
     assert [m.strength for m in record.taking(SPEC.as_of)] == ["300 micrograms"]
 
 
+def test_a_device_is_changed_for_the_allergy_still_current_at_five(children) -> None:  # type: ignore[no-untyped-def]
+    """The first allergy given a device may have resolved by the fifth birthday, or come after
+    it: the review is then drawn for the next one, and the small device is not kept for years."""
+    r = _child_born_by(children, SPEC.as_of - timedelta(days=9 * 365))
+    peanut = Course("peanut_allergy", _at(r, 1.5), None, True, "anaphylaxis")
+    gone = Course("egg_allergy", _at(r, 1.0), _at(r, 4.0), True, "anaphylaxis")
+    late = Course("tree_nut_allergy", _at(r, 5.02), None, True, "anaphylaxis")
+    for other in (gone, late):
+        record = _visits(r, [other, peanut], _at(r, 8.0), SPEC.as_of)
+        assert [m.strength for m in record.taking(_at(r, 8.0))] == ["300 micrograms"], other
+
+
+def test_a_diagnosis_past_the_birthday_brings_no_review_for_it(children, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """A child diagnosed just past a birthday that changes the regimen or the device was given
+    the new one at the diagnosis (#69): no review follows for the birthday. With no routine
+    reviews, every later visit is the one a preventer asked for, and no medicine is changed."""
+    none = {band: 0.0 for band in ("0-4", "5-9", "10-14", "15-17")}
+    for group in ("asthma", "food_allergy"):
+        monkeypatch.setitem(CFG["visits"]["reviews"], group, none)
+    r = _child_born_by(children, SPEC.as_of - timedelta(days=14 * 365))
+    cases = [
+        (2, Course("asthma", _at(r, 2.02), None, severe=True)),
+        (5, Course("peanut_allergy", _at(r, 5.02), None, True, "anaphylaxis")),
+        (6, Course("asthma", _at(r, 6.02), None)),
+        (12, Course("asthma", _at(r, 12.02), None)),
+    ]
+    for years, course in cases:
+        for seed in range(20):
+            record = _visits(r, [course], _at(r, years - 1), _at(r, years + 0.9), seed=seed)
+            first, *later = _notes(record)
+            asked = {d.facts["review_due"] for d in (first, *later)}
+            assert all(d.written.date().isoformat() in asked for d in later), (years, seed)
+            assert not [m for m in record.medications if m.reason_stopped], (years, seed)
+
+
 def test_no_preventer_review_comes_after_the_asthma_resolved(children) -> None:  # type: ignore[no-untyped-def]
     r = _child_born_by(children, date(2016, 1, 1))
     onset = date(2025, 3, 4)

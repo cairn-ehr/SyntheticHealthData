@@ -423,7 +423,8 @@ from_2 = { methylprednisolone_aceponate = 0.6, hydrocortisone = 0.2, mometasone 
 # ASCIA: 150 microgram device for 7.5-20 kg, 300 microgram over 20 kg (section 2). A child is
 # weighed at a food allergy review and moves to the larger device from 20 kg. A review is
 # drawn within `band_change_days` after the fifth birthday ("about 5 years and over") for the
-# first allergy given a device; before the history the change is made that day, unweighed.
+# first allergy given a device before it and still current; before the history the change is
+# made that day, unweighed.
 devices = ["adrenaline_150", "adrenaline_300"]
 larger_from_kg = 20
 

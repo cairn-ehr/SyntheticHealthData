@@ -141,7 +141,8 @@ def condition_visits(
     entries: list[ConditionEntry] = []
     uncoded = coding["uncoded_conditions"]
     device_review = False
-    """Whether a device review near the fifth birthday is drawn: for the first allergy given one."""
+    """Whether a device review near the fifth birthday is drawn: for the first allergy given a
+    device before that birthday and still current at the review."""
     plans: dict[str, Treatment] = {}
     """The treatment of each condition that has one, by condition."""
     others = [g for g in gps if g != record.gp]
@@ -200,11 +201,13 @@ def condition_visits(
                 # Montelukast is not given before 2 (`from_years`): it is added then.
                 forced.insert(0, (2, "step"))
         elif c.adrenaline and not device_review:
-            forced, device_review = [(5, "device")], True
+            forced = [(5, "device")]
         for years, reason in forced:
             day = _birthday(birth, years) + timedelta(days=rng.randint(*v["band_change_days"]))
-            if not onset < day < last:
+            # A child diagnosed from the birthday on was given the new age's medicine then (#69).
+            if _years(birth, onset) >= years or not onset < day < last:
                 continue
+            device_review = device_review or reason == "device"
             if day < start:
                 silent.append(Visit(day, c, "review", reason))
             elif (day := days.take(day)) < last:
