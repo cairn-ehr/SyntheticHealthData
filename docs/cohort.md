@@ -1638,6 +1638,16 @@ a negative culture"; every urinary infection of the cohort is symptomatic). A re
 stated by that day is not telephoned as well; a review that happens anyway states every such
 result that is in. A call that would fall on or after `--as-of` is not made yet.
 
+What follows a test is drawn on a stream of the illness's own (`"results"` and the illness's
+number; issue 94, pull request 97): the time of the visit that answers a result, whether a call is
+made and when, and the coding of a course a result starts. So sending a test, or an as-of date that
+cuts off its answer, moves no other visit of the child: the first-visit notes are those the child
+would have with no test sent, apart from the lines that send it (`tests/test_acute_visits.py`).
+That change moved the same seed's cohort for a child with a test sent (420 of 3,000 children, seed
+13, among them 33 calls where there were 22): the times of a result's visit and of a call, who is
+called, and the draws of the child's later first visits and reviews. A child with no test sent, and
+every adult, is unchanged.
+
 A urinary infection is always treated: cefalexin 20 mg/kg three times daily for 0.9, and
 trimethoprim with sulfamethoxazole 4 mg/kg of trimethoprim twice daily for 0.1, both for 5 days
 (RCH; the shares a judgement that gives cefalexin the shares of trimethoprim alone, which has no
@@ -1648,13 +1658,13 @@ combination has no single substance, so it is never given a drugref code
 "medical review in 24-48 hrs"; the share a judgement).
 
 In 5,000 patients (seed 1) the 992 children's visits send 230 tests: 100 urine cultures (of 106
-urinary infections; 48 grow an organism, 42 of them *E. coli*), 65 wrist and 41 ankle X-rays (19
-and 8 fractures), 3 chest X-rays (of 70 pneumonias) and 21 blood collections. 29 results need
-action and all 29 are answered, each at a visit of its own: 19 fractures referred, 8 splinted, 2
-antibiotics changed (with 1,500 children whose every illness sends its test, 0.93 are answered:
-`tests/test_acute_tests.py`). Of the results that need no action 6 are told by telephone and 46
-are stated at a review; the others are never told. 62 of the 230 tests were sent by another GP of
-the practice than the child's own. In 300 patients (seed 1) 14 tests are sent, 1 result is told by
+urinary infections; 48 grow an organism, 42 of them *E. coli*), 65 wrist and 41 ankle X-rays (19 and
+8 fractures), 3 chest X-rays (of 70 pneumonias) and 21 blood collections. 29 results need action and
+all 29 are answered, each at a visit of its own: 19 fractures referred, 8 splinted, 2 antibiotics
+changed (with 1,500 children whose every illness sends its test, 0.93 are answered:
+`tests/test_acute_tests.py`). Of the results that need no action 9 are told by telephone and 45 are
+stated at a review; the others are never told. 62 of the 230 tests were sent by another GP of the
+practice than the child's own. In 300 patients (seed 1) 14 tests are sent, no result is told by
 telephone, and the feed holds 14 messages about children among its 1,013.
 
 **Reference intervals and alert limits by age (pull request 3).** A laboratory prints the interval
@@ -1858,37 +1868,40 @@ names the department and whose review was not planned or not attended, 0.25 go 1
 before any review day and after any later note of the illness (a result contact or call), on top of
 the rate. A visit straight there or sent is dropped, not moved, on a day with a GP visit or inside
 an illness the GP is managing (its first visit to 7 days after, or to its last review, result
-contact or call), and a referral on a non-working day is dropped. A child is seen at the state's
-children's hospital (0.25, Lim 2021, drawn once per child) or else the local general hospital. The
-summary (`-ED-n`, kind `discharge_summary`, specialty Emergency medicine, written at departure by a
-registrar, to the referring GP or else the usual GP) states the arrival, departure and triage
-category, who saw the child before, the carer's account, the examination with the temperature and
-weight, the tests in words, the treatment with doses by weight, the diagnosis, the medicine started
-or continued and then the usual medicines ("Usual medicines: none." where none), the allergies as
-the record has them ("allergy status not recorded" where never asked), the advice, and the follow-up
-asked of the GP (NSW PD2014_025's content; each presentation's wording from its RCH guideline). Its
-facts hold `emergency` and no `admission`, so the hospital observations of `visits.py` and the
-repeat chest X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's,
-and the database format is unchanged. A course the department starts (prednisolone for asthma from
-6, and for half of the under-6s for 1 to 3 days, given in the department too: the maintainer,
-2026-12-09; amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a
-note `-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the
-maintainer, 2026-12-08); a child already on that drug is told to continue it, with no second course
-and no note. The department has a stream of its own: the adults of a mixed cohort are unchanged, a
-child's other draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones
-are renumbered (as in 4a). The visits on the GP's advice draw on a stream drawn from it (#87, as the
-ward's do): they take draws for each eligible GP note, whose number moves with the as-of date, and
-the summaries' wording, weights and doctors are drawn after them. That change moved the same seed's
+contact or call), and a referral on a non-working day is dropped. A stay that runs past midnight
+(0.15 of departures) is held to the day it departs as to the day it arrives, on every route, and
+takes both days (issue 82, pull request 97: a GP's note of the day it ends would not know of the
+summary; about 0.2% of summaries were so). A child is seen at the state's children's hospital (0.25,
+Lim 2021, drawn once per child) or else the local general hospital. The summary (`-ED-n`, kind
+`discharge_summary`, specialty Emergency medicine, written at departure by a registrar, to the
+referring GP or else the usual GP) states the arrival, departure and triage category, who saw the
+child before, the carer's account, the examination with the temperature and weight, the tests in
+words, the treatment with doses by weight, the diagnosis, the medicine started or continued and then
+the usual medicines ("Usual medicines: none." where none), the allergies as the record has them
+("allergy status not recorded" where never asked), the advice, and the follow-up asked of the GP
+(NSW PD2014_025's content; each presentation's wording from its RCH guideline). Its facts hold
+`emergency` and no `admission`, so the hospital observations of `visits.py` and the repeat chest
+X-ray of `reports.py` pass it by; its REF^I12 and database rows are an adult summary's, and the
+database format is unchanged. A course the department starts (prednisolone for asthma from 6, and
+for half of the under-6s for 1 to 3 days, given in the department too: the maintainer, 2026-12-09;
+amoxicillin, cefalexin) joins the medicine list from the visit day, and the GP files it with a note
+`-EDF-n` ("Correspondence: emergency department") on the next working day at 08:00 (the maintainer,
+2026-12-08); a child already on that drug is told to continue it, with no second course and no note.
+The department has a stream of its own: the adults of a mixed cohort are unchanged, a child's other
+draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones are renumbered
+(as in 4a). The visits on the GP's advice draw on a stream drawn from it (#87, as the ward's do):
+they take draws for each eligible GP note, whose number moves with the as-of date, and the
+summaries' wording, weights and doctors are drawn after them. That change moved the same seed's
 cohort (pull request 93): most children with a summary have other draws in it (the wording, the
 weight and the doses by it, the temperature, the doctor, the course), since the draw that seeds the
 stream is taken for every child, and a child with an eligible GP note has other visits and ward
 stays on advice; a child with no department visit and no eligible note, and every adult, is
-unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,876 summaries: the
-visits straight there or sent are 0.94 of the rates' expectation (the rest dropped), sent by the GP
-0.076 of summaries and on advice 0.092 (173 visits, a high draw: 40 other seeds of that stream give
-124 to 163, mean 141, about 0.077 of summaries), 0.416 arrive from 18:00 to 05:59, and 0.36 of
-children have one in the 3 years. Every judgement waits on the maintainer, on the examples in
-`out/review/ed_summaries_examples.md`.
+unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,868 summaries: the
+visits straight there or sent are 0.93 of the rates' expectation (the rest dropped), sent by the GP
+0.076 of summaries and on advice 0.090 (169 visits, a high draw: before pull request 97 it was 173,
+where 40 other seeds of that stream gave 124 to 163, mean 141, about 0.077 of summaries), 0.415
+arrive from 18:00 to 05:59, and 0.36 of children have one in the 3 years. Every judgement waits on
+the maintainer, on the examples in `out/review/ed_summaries_examples.md`.
 
 **The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
 draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
@@ -1905,10 +1918,10 @@ some). Four routes: straight there; sent by the GP the same day (a GP visit `-W{
 note a 4c visit already follows skipped; and the infant under 12 months whose pneumonia is not
 settling at the GP's review (`not_settling` "hospital"), always admitted. What the ward finds and
 does (the course) is drawn first and the stay's hours from that course's rows, and the child goes
-home at that hour, day or night (the maintainer, 2026-12-09). A stay is dropped, not moved, if a day of it has a practice
-encounter, a department visit or another stay, or (routes 1 and 2) lies inside an illness the GP is
-managing, or if it ends on or after the as-of date. The summary (`-WARD-n`, kind
-`discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
+home at that hour, day or night (the maintainer, 2026-12-09). A stay is dropped, not moved, if a day
+of it has a practice encounter, a department visit or another stay, or (routes 1 and 2) lies inside
+an illness the GP is managing, or if it ends on or after the as-of date. The summary (`-WARD-n`,
+kind `discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
 named consultant, to the referring GP on routes 2 and 4 and else the usual GP) follows the
 Commission's 2025 order: presentation details, problems and diagnoses, recommendations each "For
 action by" the GP or the hospital team, who saw the child before, the clinical summary with
@@ -1917,18 +1930,17 @@ given, investigations. Its facts hold `ward` and no `admission`; `visits.py` and
 by a summary with `emergency` or `ward`. A course the ward sends home (prednisolone, amoxicillin,
 cefalexin) joins the medicine list from the discharge day with a GP's filing note `-WF-n`; a GP
 course of the same drug running on the day of admission stops that day ("changed in hospital"),
-unless it already runs as long, when the summary says to continue it. A course the ward has given
-in full sends none home ("New: none.", the advice its `information_done`; the maintainer,
-2026-12-09), and a GP course it replaced is filed as ceased. The ward has a stream of its
-own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the notes they read (whose
-number moves with the as-of date) move nothing else: an adult cohort is byte-identical to `main`,
-and a mixed cohort (seed 13) differs from it by its ward documents and what they bring to the
-children who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`) and
-what follows in those children's draws. In 20,000 patients (seed 3) 359 stays: 239 straight there,
-28 sent by the GP, 92 on advice and none from a review; routes 1 and 2 keep 0.82 of the rate's
-expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
-2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
-`out/review/ward_summaries_examples.md`.
+unless it already runs as long, when the summary says to continue it. A course the ward has given in
+full sends none home ("New: none.", the advice its `information_done`; the maintainer, 2026-12-09),
+and a GP course it replaced is filed as ceased. The ward has a stream of its own (`"ward"`), routes
+3 and 4 each on a stream drawn from it, so that the notes they read (whose number moves with the
+as-of date) move nothing else: an adult cohort is byte-identical to `main`, and a mixed cohort (seed
+13) differs from it by its ward documents and what they bring to the children who have them, and by
+4c's summaries of the under-6s sent home with asthma (`young`) and what follows in those children's
+draws. In 20,000 patients (seed 3) 358 stays: 239 straight there, 28 sent by the GP, 91 on advice
+and none from a review; routes 1 and 2 keep 0.82 of the rate's expectation (the rest dropped). The
+admission rate keeps ed.toml's `home` (B, the maintainer, 2026-12-09); the values of `ward.toml`
+wait on the maintainer, on the examples in `out/review/ward_summaries_examples.md`.
 
 **The diabetes team writes after each visit (pull request 4e)** (`cohort/diabetes_course.py` draws
 the course, `cohort/diabetes_reports.py` writes the laboratory reports and
@@ -1936,50 +1948,53 @@ the course, `cohort/diabetes_reports.py` writes the laboratory reports and
 is `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md`, approved by the maintainer
 on 2026-12-09, the research `diabetes_care_routes.md` and `diabetes_screening.md` in
 `research_notes/Children, November 2026/`). A child with type 1 diabetes is under one route, drawn
-once on a stream of its own (`"diabetes"`): a hospital clinic 0.79 or a private specialist 0.21,
-the research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer, 2026-12-09:
+once on a stream of its own (`"diabetes"`): a hospital clinic 0.79 or a private specialist 0.21, the
+research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer, 2026-12-09:
 national shares, the GP route later). The hospital is the one the department names (4c): the
 children's hospital's diabetes service (a paediatric endocrinologist) or a general hospital's
 paediatric clinic (a paediatrician); private rooms are an endocrinologist's or a paediatrician's,
 half each (a judgement). The first visit is 14 to 42 days after the diagnosis, the next 107 days
 apart on average (3.4 a year, ADDN; SD 14 days, a judgement), each with an HbA1c (above). A
 community laboratory collects the blood 2 to 7 days before every private visit (a judgement) and
-before 0.2 of the hospital's, the rest measured at the point of care with the screen's bloods
-taken by the clinic. Its report (`-H00n`: the HbA1c and a panel for each blood test of the screen,
-`TFT`, `COELIAC` with tTG-IgA (LOINC 46128-5) and total IgA (2458-8), `LIPIDS`, `ACR` on urine) is
-requested by the team's doctor and copied to the GP: MSH-6 names the GP's practice, and OBR-28
-and PV1-9 the GP, wherever the requester's practice is another (both profiles; no new column,
-format 10 still). Blood collected before the as-of date for a visit on or after it is reported,
-though the visit's letter is not yet written.
-The ISPAD 2022 screen falls due at the first visit on or after its day: thyroid function and
-coeliac serology at diagnosis for 0.9 (McGee 2020), stated in the first letter as the hospital's;
-thyroid every 2 years, coeliac every 2 to 5 (a judgement within ISPAD); lipids from 11, every 3
-years; the urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years of diabetes, yearly,
-and the eyes every 2 years (a statement in the letter, never a report). Abnormal results come at
-researched rates (the maintainer, 2026-12-09: they are part of the letter): positive coeliac
-serology 1.4% at diagnosis and 7.7 per 1,000 a year after it (Pham-Short 2012), IgA deficiency
-0.5% (its tTG-IgA stays negative); hypothyroidism 0.3% at diagnosis and 0.5% a year (judgements
-on ISPAD's 0.3 to 1.1 per 100); an ACR of 3 mg/mmol or more in 3% of early screens and 7% from 4
-years (Downie 2011, ISPAD); an LDL over 2.6 mmol/L in 25% (Rodrigues 2026). Hypothyroidism starts
-levothyroxine (25 microgram, half a 50 microgram tablet, under 5; 50 microgram from 5; PBS 2174K;
-a judgement), which the GP files 3 to 10 days later (moved to a working day): the medicine list
-gains it that day, with a note `-DMF-n` ("as advised", 4b's way). Positive serology is referred for
-gastroscopy (no condition added); a raised ACR or LDL is repeated at the next visit with advice (no
-ACE inhibitor or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic letter",
-to the usual GP, dated the visit day) states the HbA1c in both units and where it was measured, the
-weight and height from the growth record, the blood pressure in words, the screen as printed, and
-the plan; abnormal is judged on the value drawn, so the letter says "raised", never "over" a limit
-its printed value may equal. A letter is in the record by 4b's rule (the thyroxine letter by its
-filing day). An adults-only cohort differs from `main` in two places only: a TSH, free T4, lipid or
-ACR an adult had collected under 18 carries the child's interval (the maintainer, 2026-12-09), by
-the age at collection (the rule of 2026-12-06); and the manifest's static "Contains LOINC codes"
-list gains 46128-5 and 2458-8, which moves its `content_digest`. No other child's documents change.
-In 60,000 children (seed 3, all children) 114 have type 1 diabetes, 19 at a children's hospital, 72
-at a general hospital, 10 with an endocrinologist and 13 with a paediatrician in rooms; their
-records hold 962 letters, 327 copied reports (325 when judged: two blood tests reported before the
-as-of date for a visit after it were added by the final review) and 1 filing note. The maintainer
-judged the examples (`out/review/diabetes_care_examples.md`) on 2026-12-09: "examples look
-realistic".
+before 0.2 of the hospital's, the rest measured at the point of care with the screen's bloods taken
+by the clinic. Its report (`-H00n`: the HbA1c and a panel for each blood test of the screen, `TFT`,
+`COELIAC` with tTG-IgA (LOINC 46128-5) and total IgA (2458-8), `LIPIDS`, `ACR` on urine) is
+requested by the team's doctor and copied to the GP: MSH-6 names the GP's practice, and OBR-28 and
+PV1-9 the GP, wherever the requester's practice is another (both profiles; no new column, format 10
+still). Blood collected before the as-of date for a visit on or after it is reported, though the
+visit's letter is not yet written. `diabetes.toml` is checked when it is read
+(`cohort/diabetes_checks.py`, issue 95): a value of `[abnormal.*]` or `[values.*]` that the screen
+cannot be drawn from (a range that does not ascend, a geometric SD of 1 or less, a raised TSH whose
+median is under the interval of some age) is refused with its table and key, where a redraw used to
+absorb it or a draw failed without naming it. The ISPAD 2022 screen falls due at the first visit on
+or after its day: thyroid function and coeliac serology at diagnosis for 0.9 (McGee 2020), stated in
+the first letter as the hospital's; thyroid every 2 years, coeliac every 2 to 5 (a judgement within
+ISPAD); lipids from 11, every 3 years; the urine albumin/creatinine ratio (ACR) from 11 after 2 to 5
+years of diabetes, yearly, and the eyes every 2 years (a statement in the letter, never a report).
+Abnormal results come at researched rates (the maintainer, 2026-12-09: they are part of the letter):
+positive coeliac serology 1.4% at diagnosis and 7.7 per 1,000 a year after it (Pham-Short 2012), IgA
+deficiency 0.5% (its tTG-IgA stays negative); hypothyroidism 0.3% at diagnosis and 0.5% a year
+(judgements on ISPAD's 0.3 to 1.1 per 100); an ACR of 3 mg/mmol or more in 3% of early screens and
+7% from 4 years (Downie 2011, ISPAD); an LDL over 2.6 mmol/L in 25% (Rodrigues 2026). Hypothyroidism
+starts levothyroxine (25 microgram, half a 50 microgram tablet, under 5; 50 microgram from 5; PBS
+2174K; a judgement), which the GP files 3 to 10 days later (moved to a working day): the medicine
+list gains it that day, with a note `-DMF-n` ("as advised", 4b's way). Positive serology is referred
+for gastroscopy (no condition added); a raised ACR or LDL is repeated at the next visit with advice
+(no ACE inhibitor or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic
+letter", to the usual GP, dated the visit day) states the HbA1c in both units and where it was
+measured, the weight and height from the growth record, the blood pressure in words, the screen as
+printed, and the plan; abnormal is judged on the value drawn, so the letter says "raised", never
+"over" a limit its printed value may equal. A letter is in the record by 4b's rule (the thyroxine
+letter by its filing day). An adults-only cohort differs from `main` in two places only: a TSH, free
+T4, lipid or ACR an adult had collected under 18 carries the child's interval (the maintainer,
+2026-12-09), by the age at collection (the rule of 2026-12-06); and the manifest's static "Contains
+LOINC codes" list gains 46128-5 and 2458-8, which moves its `content_digest`. No other child's
+documents change. In 60,000 children (seed 3, all children) 114 have type 1 diabetes, 19 at a
+children's hospital, 72 at a general hospital, 10 with an endocrinologist and 13 with a
+paediatrician in rooms; their records hold 962 letters, 327 copied reports (325 when judged: two
+blood tests reported before the as-of date for a visit after it were added by the final review) and
+1 filing note. The maintainer judged the examples (`out/review/diabetes_care_examples.md`) on
+2026-12-09: "examples look realistic".
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2263,14 +2278,15 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     2026-12-07 (a specialist's letter changes the treatment) is applied to children's ADHD letters,
     the department's and the ward's courses and the diabetes clinic's thyroxine only, not yet to an
     adult's letters beyond `advice.py`;
-  - as built for the emergency department (4c): the GP visit a summary asks for (a wound check, a
-    review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests are
-    in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no clinic
-    letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn; a visit
-    that falls on a GP day or inside an illness the GP is managing is dropped, not moved (the rate
-    falls about 6% short); the visits on the GP's advice are on top of the rate, so bronchiolitis,
-    croup, asthma and pneumonia come about half as often again as their weights say; its judgements
-    are owed (ROADMAP, "Decisions owed");
+  - as built for the emergency department (4c): the GP visit a summary asks for (a wound check,
+    a review in 24 hours) is not drawn, and no GP's note reads the summary; the department's tests
+    are in the summary's text, not the feed; a fracture it sends to the fracture clinic brings no
+    clinic letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn;
+    a visit that falls on a GP day or inside an illness the GP is managing is dropped, not moved
+    (the rate falls 6 to 7% short); a child sent in by the GP whose stay ends on or after the as-of
+    date has no GP visit or referral note either (issue 96; the ward's too); the visits on the GP's
+    advice are on top of the rate, so bronchiolitis, croup, asthma and pneumonia come about half as
+    often again as their weights say; its judgements are owed (ROADMAP, "Decisions owed");
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
     visit or test a summary asks for (a review in days, a renal ultrasound if another infection

@@ -101,6 +101,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Debt sweep after 4e: the department's route 3 on a stream of its own (#87), the diabetes screen's abnormal
       rates tested and its redraws capped (#91), a child's tests' stream and an adults-only cohort's files guarded
       (#75), dexamfetamine's doses stated in mg (#88, the maintainer's wording of 2026-12-09).
+- [x] Second debt sweep (pull request 97): what follows a child's test on a stream of the illness's own (#94),
+      `diabetes.toml` checked when it is read (#95), a department stay past midnight held to the day it departs
+      (#82), a review of another presentation that sends a child in refused (#86, part).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -159,6 +162,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
       flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
       by the final review of 4e, with #92 (HDL is drawn with no floor: the floor is a clinical value).
+- [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
+      `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
+      until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
+      young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
@@ -228,7 +235,8 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 - [ ] After 4c, the emergency department: the GP visit a summary asks for, a GP's note that reads the summary,
       the department's results in the feed, the fracture clinic's letters after a fracture seen there,
       poisoning, foreign bodies, burns, dislocations and mental health, and a dropped visit moved rather than
-      lost. After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
+      lost; a referral whose stay ends on or after the as-of date keeps its GP visit and note (#96, the ward's
+      too). After 4a: a GP's note that reads a fracture clinic letter, a child who does not attend, a fracture
       that loses position.
 - [ ] After 4d, the ward: injuries, fractures, head injury observed overnight and abdominal pain admitted;
       transfer, intensive care and readmission; the GP visit or test a summary asks for; the ward's results in the
