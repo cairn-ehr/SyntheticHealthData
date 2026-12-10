@@ -386,9 +386,9 @@ def advised_visits(
     (`-ACU-nC`, `-ACU-nT`, any suffix), which would not know of the visit; on a day with a
     practice encounter, or inside another illness's managed days; on a day in `taken` (a route
     1 or 2 visit's day, or an earlier route 3's), a stay past midnight being held to the day it
-    departs as well (#82); or if it departs on or after `as_of`. These visits are not counted
-    against the rate, and apply no age bound or condition: the GP has already seen the
-    illness."""
+    departs as well (#82). One that departs on or after `as_of` is dropped last, still taking
+    its days (#100). These visits are not counted against the rate, and apply no age bound or
+    condition: the GP has already seen the illness."""
     v = cfg["visit"]
     managed = managed_by_illness(record, v["managed_days"])
     encounters = {e.when.date() for e in record.encounters}
@@ -417,10 +417,11 @@ def advised_visits(
             or days & encounters
             or days & elsewhere
             or days & taken
-            or arrival + stay >= end
         ):
             continue
         taken |= days
+        if arrival + stay >= end:
+            continue
         out.append(
             EdVisit(
                 presentation=key,
