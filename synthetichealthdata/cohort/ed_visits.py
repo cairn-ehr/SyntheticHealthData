@@ -236,8 +236,10 @@ def draw_ed_visits(
     the child's own GP for `usual_gp` of visits) and the hours after it (`after_gp_hours`). Only
     then is it dropped: before `start`, outside its age span or condition, on a GP day or inside
     a managed illness (`busy_days`), on a day already taken by a visit, or a referral on a day
-    that is not a working day. A visit that departs on or after `as_of` is dropped last, so that
-    it still takes its day.
+    that is not a working day. A stay that runs past midnight is held to its day of departure as
+    to its day of arrival, and takes both (#82): a GP's note of that day would not know of the
+    summary. A visit that departs on or after `as_of` is dropped last, so that it still takes
+    its days.
     """
     v = cfg["visit"]
     birth = record.person.birth_date
@@ -273,21 +275,25 @@ def draw_ed_visits(
                 gp = record.gp
                 if others and rng.random() >= usual_gp:
                     gp = others[rng.randrange(len(others))]
+                arrived = seen + after if referred else arrival
+                # The day it arrives and the day it departs: a stay past midnight is checked
+                # on both, and takes both (#82).
+                days = {day, (arrived + stay).date()}
                 if (
                     day < start
-                    or day in closed
-                    or day in taken
+                    or days & closed
+                    or days & taken
                     or not _open_on(p, record, day)
                     or (referred and not is_working_day(day))
                 ):
                     continue
-                taken.add(day)
+                taken |= days
                 if referred:
                     visit = EdVisit(
                         presentation=key,
                         route="referred",
-                        arrived=seen + after,
-                        departed=seen + after + stay,
+                        arrived=arrived,
+                        departed=arrived + stay,
                         triage=triage,
                         hospital=hospital,
                         gp=gp,
@@ -298,8 +304,8 @@ def draw_ed_visits(
                     visit = EdVisit(
                         presentation=key,
                         route="direct",
-                        arrived=arrival,
-                        departed=arrival + stay,
+                        arrived=arrived,
+                        departed=arrived + stay,
                         triage=triage,
                         hospital=hospital,
                         gp=None,
@@ -365,8 +371,9 @@ def advised_visits(
     route 1). Then it is dropped if not go; on or after the note's `review_due`; on or before
     the day of any later note of the illness (`-ACU-nC`, `-ACU-nT`, any suffix), which would
     not know of the visit; on a day with a practice encounter, or inside another illness's
-    managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier route 3's); or
-    if it departs on or after `as_of`. These visits are not counted against the rate, and apply
+    managed days; on a day in `taken` (a route 1 or 2 visit's day, or an earlier route 3's), a
+    stay past midnight being held to the day it departs as well (#82); or if it departs on or
+    after `as_of`. These visits are not counted against the rate, and apply
     no age bound or condition: the GP has already seen the illness."""
     v = cfg["visit"]
     managed = managed_by_illness(record, v["managed_days"])
@@ -387,17 +394,18 @@ def advised_visits(
         arrival = datetime.combine(day, time(hour, rng.choice((0, 15, 30, 45))), zone)
         due = note.facts["review_due"]
         elsewhere = set().union(*(s for k, s in managed.items() if k != n))
+        days = {day, (arrival + stay).date()}  # a stay past midnight ends on the next day (#82)
         if (
             not go
             or (due and day >= date.fromisoformat(due))
             or day <= later.get(n, date.min)
-            or day in encounters
-            or day in elsewhere
-            or day in taken
+            or days & encounters
+            or days & elsewhere
+            or days & taken
             or arrival + stay >= end
         ):
             continue
-        taken.add(day)
+        taken |= days
         out.append(
             EdVisit(
                 presentation=key,

@@ -6,8 +6,10 @@ test_ed_visits.py, whose ed.toml checks stay there.
 from __future__ import annotations
 
 import copy
+import random
 import re
 from collections import defaultdict
+from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from math import sqrt
 from string import ascii_uppercase
@@ -22,12 +24,13 @@ from synthetichealthdata.cohort.acute import MONTH_DAYS
 from synthetichealthdata.cohort.ed_visits import (
     EdVisit,
     advised_notes,
+    advised_visits,
     busy_days,
     draw_ed_visits,
     managed_by_illness,
     presentation_rate,
 )
-from synthetichealthdata.cohort.model import Clinician, PatientRecord, _years_between
+from synthetichealthdata.cohort.model import Clinician, Encounter, PatientRecord, _years_between
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.workdays import is_working_day
 from tests.test_acute_tests import children_tested
@@ -79,11 +82,13 @@ def test_no_visit_on_a_gp_day_or_inside_a_managed_illness(drawn) -> None:  # typ
         gp_days, managed = busy_days(r, MANAGED)
         by_illness = managed_by_illness(r, MANAGED)
         for v in visits:
+            # The day it arrives and the day it departs: a stay may run past midnight (#82).
+            days = {v.arrived.date(), v.departed.date()}
             # Route 3 lies in its own illness's managed days, but not in a practice day.
-            assert v.arrived.date() not in (gp_days if v.route == "advised" else gp_days | managed)
+            assert not days & (gp_days if v.route == "advised" else gp_days | managed)
             if v.route == "advised":  # nor inside another illness the GP manages
                 own = v.follows.rsplit("-", 1)[1] if v.follows else ""
-                assert all(v.arrived.date() not in d for n, d in by_illness.items() if n != own)
+                assert all(not days & d for n, d in by_illness.items() if n != own)
             seen += 1
     assert seen > 100
 
@@ -105,10 +110,56 @@ def test_managed_days_run_from_the_first_note_to_the_last_contact(drawn) -> None
 
 
 def test_one_visit_a_day(drawn) -> None:  # type: ignore[no-untyped-def]
+    """No two visits share a day, the day a stay past midnight ends on among them (#82)."""
     for _, visits in drawn:
-        days = [v.arrived.date() for v in visits]
+        days = [day for v in visits for day in sorted({v.arrived.date(), v.departed.date()})]
         assert len(days) == len(set(days))
         assert list(visits) == sorted(visits, key=lambda v: v.arrived)
+
+
+def test_a_stay_past_midnight_keeps_clear_of_the_day_it_ends_on(drawn) -> None:  # type: ignore[no-untyped-def]
+    """A visit is checked on the day it departs as on the day it arrives (#82): were the child
+    seen by the GP on the day a stay past midnight ends, the note of that day would not know of
+    the summary, so the visit is not drawn. Here each such visit's child is given a GP visit
+    on the day the stay ends, and drawn again: the stream is the same, so only that visit, and
+    what its day had kept out, can differ."""
+    dropped: dict[str, int] = defaultdict(int)
+    for r, _ in drawn:
+        gps = (r.gp,)
+        for v in _draw(r, gps):
+            day = v.departed.date()
+            if day == v.arrived.date():
+                continue
+            at = datetime.combine(day, time(9, 0), ZONE)
+            seen = Encounter(f"{r.person.id}-X001", at, r.gp, "in_person", "review", None)
+            again = _draw(replace(r, encounters=(*r.encounters, seen)), gps)
+            assert all(day not in (x.arrived.date(), x.departed.date()) for x in again), v
+            dropped[v.route] += 1
+    assert dropped["direct"] > 10, dropped
+
+
+def test_an_advised_stay_past_midnight_keeps_clear_of_the_day_it_ends_on(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Route 3 holds a stay past midnight to the day it departs too (#82). Such a visit is rare
+    in one cohort, so route 3 is drawn here on 20 streams for each child, and each stay past
+    midnight drawn again, on the same stream, for the child seen by the GP on the day it ends."""
+    dropped = 0
+    for r, _ in drawn:
+        for seed in range(20):
+
+            def advised(record: PatientRecord, seed: int = seed) -> list[EdVisit]:
+                rng = random.Random(seed)
+                return advised_visits(rng, record, ZONE, SPEC.as_of, CFG, ACUTE, "H", set())
+
+            for v in advised(r):
+                day = v.departed.date()
+                if day == v.arrived.date():
+                    continue
+                at = datetime.combine(day, time(9, 0), ZONE)
+                seen = Encounter(f"{r.person.id}-X001", at, r.gp, "in_person", "review", None)
+                again = advised(replace(r, encounters=(*r.encounters, seen)))
+                assert all(day not in (x.arrived.date(), x.departed.date()) for x in again), v
+                dropped += 1
+    assert dropped > 10
 
 
 def test_each_visit_is_inside_its_age_bound_and_condition(drawn) -> None:  # type: ignore[no-untyped-def]
@@ -334,8 +385,6 @@ def test_route_3_draws_on_a_stream_of_its_own(drawn, monkeypatch) -> None:  # ty
     with the as-of date: it draws on a stream of its own, and leaves the child's stream (which
     the summaries draw on next) in the same place however many draws it takes (#87). The child
     is one with an eligible note."""
-    import random
-
     import synthetichealthdata.cohort.ed_visits as ed_visits
 
     r = next(r for r, _ in drawn if any(advised_notes(r, ACUTE)))
