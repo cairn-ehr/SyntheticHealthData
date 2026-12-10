@@ -8,6 +8,8 @@ from functools import cache
 from importlib.resources import files
 from typing import Any
 
+from synthetichealthdata.cohort.diabetes_checks import checked
+
 
 @cache
 def parameters() -> dict[str, Any]:
@@ -93,6 +95,7 @@ def ward() -> dict[str, Any]:
 
 @cache
 def diabetes() -> dict[str, Any]:
-    """diabetes.toml: who looks after a child's type 1 diabetes, the screen and what it finds."""
+    """diabetes.toml: who looks after a child's type 1 diabetes, the screen and what it finds.
+    Raises ValueError for a file the screen's values cannot be drawn from (diabetes_checks.py)."""
     text = files("synthetichealthdata.data").joinpath("diabetes.toml").read_text("utf-8")
-    return tomllib.loads(text)
+    return checked(tomllib.loads(text))  # a wrong edit is refused here, by table and key
