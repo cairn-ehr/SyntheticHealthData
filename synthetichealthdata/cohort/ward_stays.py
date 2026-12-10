@@ -375,8 +375,9 @@ def review_stays(
 ) -> list[WardStay]:
     """Route 4: the infant whose pneumonia is not settling at the GP's review, sent in by it.
 
-    Every review note `-ACU-nR` of a pneumonia whose facts say `not_settling` is "hospital"
-    (another presentation that one day sends a child in is not this route's), oldest first. For
+    Every review note `-ACU-nR` of a pneumonia whose facts say `not_settling` is "hospital",
+    oldest first; such a review of another presentation is a ValueError, as ward.toml has no
+    admission to follow it (only pneumonia has acute.toml's `hospital_under_months`). For
     each, always and in this order: triage (ward.toml's `pneumonia_not_settling`), course
     (`draw_course`), hours (`stay_hours`), the hours after the review (`after_gp_hours`), when
     the child arrives, and the hours to the ward (`ward_after_hours`). The GP is its author.
@@ -399,7 +400,12 @@ def review_stays(
         if m is None or m[2] != "R" or review.facts.get("not_settling") != "hospital":
             continue
         if review.facts.get("presentation") != "pneumonia":
-            continue
+            # Its note says the child was sent in: with no admission to draw, fail and say so.
+            raise ValueError(
+                f"{review.id}: a review of {review.facts.get('presentation')} sends the child to "
+                "hospital, and ward.toml has an admission from a review for pneumonia only "
+                "(pneumonia_not_settling)"
+            )
         triage = rng.choices([c for c, _ in own["triage"]], [s for _, s in own["triage"]])[0]
         course = draw_course(rng, own)
         stay = stay_hours(rng, own["courses"][course])

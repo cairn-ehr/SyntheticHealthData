@@ -282,3 +282,23 @@ def test_what_follows_a_test_moves_no_first_visit(monkeypatch: pytest.MonkeyPatc
     tested = [r for r in sent if any(d.facts.get("tests") for d in r.documents)]
     assert len(tested) >= 20
     assert [_first_notes(r) for r in sent] == [_first_notes(r) for r in quiet]
+
+
+def test_a_course_still_running_is_open_in_the_record() -> None:
+    """`MedicationEntry.recorded_on`: a course that has ended by the as-of date is as drawn; one
+    ending after it is open (no end, no reason), its drawn end kept in `planned_end`, which no
+    export writes."""
+    course = next(
+        m
+        for i in range(1, 40)
+        for m in draw_child(CohortSpec(seed=5, patients=40, child_share=1.0), i).medications
+        if m.reason_stopped == COURSE_DONE
+    )
+    assert course.stopped is not None and course.planned_end is None
+    assert course.recorded_on(course.stopped) == course
+    running = course.recorded_on(course.stopped - timedelta(days=1))
+    assert (running.stopped, running.reason_stopped) == (None, None)
+    assert running.planned_end == course.stopped
+    assert replace(
+        running, stopped=course.stopped, reason_stopped=COURSE_DONE, planned_end=None
+    ) == (course)
