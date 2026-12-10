@@ -176,7 +176,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   ward's too) and, of #86, a review of another presentation than pneumonia marked "hospital" is an error, with two tests
   it asked for. The examples of 4c and 4d in `out/review/` were drawn again: their examples are unchanged, their counts
   moved a little.
-- **Referrals in progress (#96, 2026-12-10, after pull request 97):** a child the GP sent to the department or the
+- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the
   ward before the as-of date who is still there on it keeps the GP's visit and referral note (`-E{n:03d}` and
   `-EDR-n`, or `-W{n:03d}` and `-WR-n`); the summary, the course it starts, its filing note and a GP course it
   stops wait for the summary, which is written at departure. `draw_ed_visits` and `draw_stays` keep such a
