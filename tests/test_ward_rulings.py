@@ -30,12 +30,11 @@ from tests.test_ward_summaries import (
     CONDITIONS,
     ED,
     GROWTH_CFG,
-    R4_AS_OF,
     UNCODED,
     WARD,
     ZONE,
-    _amoxicillin,
 )
+from tests.test_ward_takeover import R4_AS_OF, _amoxicillin
 
 ASTHMA = ED["presentations"]["asthma"]
 

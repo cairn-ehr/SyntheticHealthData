@@ -16,7 +16,6 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.identity import sent_under
 from synthetichealthdata.cohort.model import (
     Admission,
     AllergyEntry,
@@ -26,6 +25,7 @@ from synthetichealthdata.cohort.model import (
     Result,
 )
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
+from synthetichealthdata.cohort.sending import sent_under
 from synthetichealthdata.cohort.spec import name_pool
 
 

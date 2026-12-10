@@ -33,13 +33,10 @@ from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
 from synthetichealthdata.cohort.history import allergy_list, past_medicines
 from synthetichealthdata.cohort.identity import (
-    addressed,
     elsewhere,
-    known_to_hospital,
     misname,
     registrations,
     senders,
-    sent_under,
     unidentified,
 )
 from synthetichealthdata.cohort.medicines import (
@@ -55,6 +52,7 @@ from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
 from synthetichealthdata.cohort.reports import further_reports
+from synthetichealthdata.cohort.sending import addressed, known_to_hospital, sent_under
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,
     STREETS,
@@ -81,7 +79,7 @@ def _with_senders(
     named by the holder, so that none changes another or anything else of the patient.
 
     The imaging practice's and every clinic's are drawn here, before it is known which of
-    them the patient will attend: `identity.addressed` drops those that sent nothing. The
+    them the patient will attend: `sending.addressed` drops those that sent nothing. The
     hospital's is drawn for a patient who was admitted, and begins when the hospital knew
     who they were.
     """

@@ -263,3 +263,22 @@ def test_every_finding_the_gp_refers_has_its_clinic() -> None:
     """A finding referred to the fracture clinic without its table would have no letter, and
     nothing else would say so."""
     assert _refer_keys(childdata.acute()) == FRACTURES
+
+
+# The wording of the paediatrician's ADHD letters ([paediatrician] of child_letters.toml).
+
+
+def test_a_wording_for_no_medicine_names_no_drug() -> None:
+    """The assessment and an untreated review may have no medicine: their wording has no
+    `{drug}`, which would read "on ." for such a child."""
+    wording = childdata.letters()["paediatrician"]["wording"]
+    for kind in ("assessment", "untreated"):
+        assert all("{drug}" not in text for text in wording[kind]), kind
+
+
+def test_a_wording_names_the_child_once() -> None:
+    """A variant that says the child's name twice in a row reads badly ("Jack was seen today.
+    Jack has been ...")."""
+    for kind, variants in childdata.letters()["paediatrician"]["wording"].items():
+        for text in variants:
+            assert text.count("{called}") == 1, (kind, text)
