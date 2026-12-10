@@ -185,7 +185,15 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   the day before), no other document changed; seed 13, 3,000 patients, is byte-identical to `main`. Three of
   #86's untested points are now tested (route 4's drops for a department day and a day taken; a discharge at
   exactly midnight of the as-of date is not before it).
-- **Gates:** 955 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines are split by verbatim
+  moves (the same seed gives byte-identical files): `identity.py`'s sending to `sending.py`, `calibrate.py`'s
+  PBS calibration to `pbs_calibration.py`, and four test files (`test_sending.py`, `test_ward_takeover.py`,
+  `test_ed_cohort.py`, and two wording checks to `test_child_letters.py`). Of #86: route 3 (department and
+  ward) takes its draws for a note whose review was attended or that a 4c visit already follows, and then
+  drops it, so that a review or visit after the as-of date no longer moves the draws of the later notes;
+  **the same seed gives other route 3 draws** for a child with such a note (4 children at seed 13, 1,500
+  patients; adults unchanged). A referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
+- **Gates:** 958 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -211,8 +219,8 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    request 97, where 40 other seeds of route 3's stream gave 124 to 163). Also #84 (4c's asthma follow-up and
    febrile urinary infection) and #86 (what is left of it: a stay not checked against the fracture clinic's, the
    paediatrician's and the diabetes clinic's visits or a collection; a GP note or course after a stay that does not
-   know of it; route 3's eligibility, which still reads a review that may fall after the as-of date; and test debt
-   from 4d's review, listed in its last comment). And one reading of #96 to confirm: while a child the GP sent is
+   know of it; a department visit past midnight into the as-of date that leaves the ward its day; and two untested
+   points, listed in its last comment). And one reading of #96 to confirm: while a child the GP sent is
    still in hospital, the GP's own course of a medicine the ward will take over stays open in the record (the
    practice learns of the change from the summary).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
@@ -254,10 +262,10 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). A
    review of asthma weeks after a diagnosis made just past a band's birthday is #69. For the HbA1c of type 1
    diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are judgements.
-5. **Split a module over 500 lines before adding to it** (ROADMAP, "Housekeeping": `identity.py` is the
-   one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
-   first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
-   byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
+5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py`
+   (498), `test_diabetes_course.py` (488), `test_adhd_letters.py` (487) and `test_database.py` (483) are
+   close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
+   byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
    diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the rest of #86, and
    the narration's #78 and #83 (both want narrated examples from the recommended model before they land).
