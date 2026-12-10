@@ -485,19 +485,3 @@ def test_the_letters_are_in_the_feed_and_the_database(children, tmp_path: Path) 
         for d in _filing(r):
             assert stored[d.id] == "progress_note|" and d.id not in sent
             assert (tmp_path / "documents" / f"{d.id}.txt").read_text().endswith(d.text + "\n")
-
-
-def test_a_wording_for_no_medicine_names_no_drug() -> None:
-    """The assessment and an untreated review may have no medicine: their wording has no
-    `{drug}`, which would read "on ." for such a child."""
-    wording = childdata.letters()["paediatrician"]["wording"]
-    for kind in ("assessment", "untreated"):
-        assert all("{drug}" not in text for text in wording[kind]), kind
-
-
-def test_a_wording_names_the_child_once() -> None:
-    """A variant that says the child's name twice in a row reads badly ("Jack was seen today.
-    Jack has been ...")."""
-    for kind, variants in childdata.letters()["paediatrician"]["wording"].items():
-        for text in variants:
-            assert text.count("{called}") == 1, (kind, text)

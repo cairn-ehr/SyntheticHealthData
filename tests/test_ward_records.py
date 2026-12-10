@@ -23,19 +23,18 @@ from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, stream
 from synthetichealthdata.cohort.ward_summaries import TAKEN_OVER, ward_record
 from tests.test_acute_tests import children_tested
-from tests.test_ed_summaries import ED_DOC
+from tests.test_ed_cohort import ED_DOC
 from tests.test_ward_routes import FIRST, GP, _reviewed
 from tests.test_ward_summaries import (
     ACUTE,
     CONDITIONS,
     ED,
     GROWTH_CFG,
-    R4_AS_OF,
     UNCODED,
     WARD,
     ZONE,
-    _amoxicillin,
 )
+from tests.test_ward_takeover import R4_AS_OF, _amoxicillin
 
 SPEC = CohortSpec(seed=13, patients=1500)
 WARD_DOC = re.compile(r"-(WARD|WR|WF)-")

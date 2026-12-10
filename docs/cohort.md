@@ -1893,16 +1893,19 @@ of a mixed cohort are unchanged, a child's other draws are unchanged, and in `co
 clinicians written after the new ones are renumbered (as in 4a). The visits on the GP's advice draw
 on a stream drawn from it (#87, as the ward's do): they take draws for each eligible GP note, whose
 number moves with the as-of date, and the summaries' wording, weights and doctors are drawn after
-them. That change moved the same seed's cohort (pull request 93): most children with a summary have
-other draws in it (the wording, the weight and the doses by it, the temperature, the doctor, the
-course), since the draw that seeds the stream is taken for every child, and a child with an eligible
-GP note has other visits and ward stays on advice; a child with no department visit and no eligible
-note, and every adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years)
-1,868 summaries: the visits straight there or sent are 0.93 of the rates' expectation (the rest
-dropped), sent by the GP 0.076 of summaries and on advice 0.090 (169 visits, a high draw: before
-pull request 97 it was 173, where 40 other seeds of that stream gave 124 to 163, mean 141, about
-0.077 of summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in the 3 years.
-Every judgement waits on the maintainer, on the examples in `out/review/ed_summaries_examples.md`.
+them. A note whose review was attended takes its draws too, and its visit is then dropped, so that a
+review after the as-of date does not move the draws of the notes after it (issue 86). That change
+moved the same seed's cohort (pull request 93): most children with a summary have other draws in it
+(the wording, the weight and the doses by it, the temperature, the doctor, the course), since the
+draw that seeds the stream is taken for every child, and a child with an eligible GP note has other
+visits and ward stays on advice; a child with no department visit and no eligible note, and every
+adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,863
+summaries: the visits straight there or sent are 0.93 of the rates' expectation (the rest dropped),
+sent by the GP 0.076 of summaries and on advice 0.088 (164 visits, a high draw: 169 before pull
+request 99 and 173 before pull request 97, where 40 other seeds of that stream gave 124 to 163, mean
+141, about 0.077 of summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in
+the 3 years. Every judgement waits on the maintainer, on the examples in
+`out/review/ed_summaries_examples.md`.
 
 **The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
 draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
@@ -1916,36 +1919,37 @@ the presentation's weight. The febrile infant of 28 days or under is ward.toml's
 admitted (0 to 21 days a full septic work-up; 22 to 28 days observed without a lumbar puncture for
 some). Four routes: straight there; sent by the GP the same day (a GP visit `-W{n:03d}` and note
 `-WR-n`); on the GP's advice, from 4c's eligible notes at `after_advice` x (1 - `home`) / `home`, a
-note a 4c visit already follows skipped; and the infant under 12 months whose pneumonia is not
-settling at the GP's review (`not_settling` "hospital"), always admitted. What the ward finds and
-does (the course) is drawn first and the stay's hours from that course's rows, and the child goes
-home at that hour, day or night (the maintainer, 2026-12-09). A stay is dropped, not moved, if a day
-of it has a practice encounter, a department visit or another stay, or (routes 1 and 2) lies inside
-an illness the GP is managing, or if it ends on or after the as-of date; but a child the GP sent
-before that date who is still in hospital on it keeps the GP's visit and note (`-W{n:03d}`,
-`-WR-n`), with no summary yet: until it comes the record starts no course from the stay and stops
-none of the GP's (issue 96; that the GP's own course stays open is the builder's reading: the
-practice learns what the ward did from the summary). The summary (`-WARD-n`, kind
-`discharge_summary`, specialty Paediatrics, written at discharge by a paediatric resident for a
-named consultant, to the referring GP on routes 2 and 4 and else the usual GP) follows the
-Commission's 2025 order: presentation details, problems and diagnoses, recommendations each "For
-action by" the GP or the hospital team, who saw the child before, the clinical summary with
-intravenous doses by weight, allergies, medicines on discharge (new, unchanged, ceased), information
-given, investigations. Its facts hold `ward` and no `admission`; `visits.py` and `reports.py` pass
-by a summary with `emergency` or `ward`. A course the ward sends home (prednisolone, amoxicillin,
-cefalexin) joins the medicine list from the discharge day with a GP's filing note `-WF-n`; a GP
-course of the same drug running on the day of admission stops that day ("changed in hospital"),
-unless it already runs as long, when the summary says to continue it. A course the ward has given in
-full sends none home ("New: none.", the advice its `information_done`; the maintainer, 2026-12-09),
-and a GP course it replaced is filed as ceased. The ward has a stream of its own (`"ward"`), routes
-3 and 4 each on a stream drawn from it, so that the notes they read (whose number moves with the
-as-of date) move nothing else: an adult cohort is byte-identical to `main`, and a mixed cohort (seed
-13) differs from it by its ward documents and what they bring to the children who have them, and by
-4c's summaries of the under-6s sent home with asthma (`young`) and what follows in those children's
-draws. In 20,000 patients (seed 3) 358 stays: 239 straight there, 28 sent by the GP, 91 on advice
-and none from a review; routes 1 and 2 keep 0.82 of the rate's expectation (the rest dropped). The
-admission rate keeps ed.toml's `home` (B, the maintainer, 2026-12-09); the values of `ward.toml`
-wait on the maintainer, on the examples in `out/review/ward_summaries_examples.md`.
+note a 4c visit already follows, or whose review was attended, dropped after its draws (issue 86);
+and the infant under 12 months whose pneumonia is not settling at the GP's review (`not_settling`
+"hospital"), always admitted. What the ward finds and does (the course) is drawn first and the
+stay's hours from that course's rows, and the child goes home at that hour, day or night (the
+maintainer, 2026-12-09). A stay is dropped, not moved, if a day of it has a practice encounter, a
+department visit or another stay, or (routes 1 and 2) lies inside an illness the GP is managing, or
+if it ends on or after the as-of date; but a child the GP sent before that date who is still in
+hospital on it keeps the GP's visit and note (`-W{n:03d}`, `-WR-n`), with no summary yet: until it
+comes the record starts no course from the stay and stops none of the GP's (issue 96; that the GP's
+own course stays open is the builder's reading: the practice learns what the ward did from the
+summary). The summary (`-WARD-n`, kind `discharge_summary`, specialty Paediatrics, written at
+discharge by a paediatric resident for a named consultant, to the referring GP on routes 2 and 4 and
+else the usual GP) follows the Commission's 2025 order: presentation details, problems and
+diagnoses, recommendations each "For action by" the GP or the hospital team, who saw the child
+before, the clinical summary with intravenous doses by weight, allergies, medicines on discharge
+(new, unchanged, ceased), information given, investigations. Its facts hold `ward` and no
+`admission`; `visits.py` and `reports.py` pass by a summary with `emergency` or `ward`. A course the
+ward sends home (prednisolone, amoxicillin, cefalexin) joins the medicine list from the discharge
+day with a GP's filing note `-WF-n`; a GP course of the same drug running on the day of admission
+stops that day ("changed in hospital"), unless it already runs as long, when the summary says to
+continue it. A course the ward has given in full sends none home ("New: none.", the advice its
+`information_done`; the maintainer, 2026-12-09), and a GP course it replaced is filed as ceased. The
+ward has a stream of its own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the
+notes they read (whose number moves with the as-of date) move nothing else: an adult cohort is
+byte-identical to `main`, and a mixed cohort (seed 13) differs from it by its ward documents and
+what they bring to the children who have them, and by 4c's summaries of the under-6s sent home with
+asthma (`young`) and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays:
+239 straight there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82
+of the rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the
+maintainer, 2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
+`out/review/ward_summaries_examples.md`.
 
 **The diabetes team writes after each visit (pull request 4e)** (`cohort/diabetes_course.py` draws
 the course, `cohort/diabetes_reports.py` writes the laboratory reports and

@@ -35,6 +35,7 @@ from synthetichealthdata.cohort.spec import CohortSpec, parameters, stream
 from synthetichealthdata.cohort.workdays import is_working_day
 from tests.test_acute_tests import children_tested
 from tests.test_ed_visits import CFG, CONDITIONS, PRESENTATIONS
+from tests.test_ward_routes import AS_OF, _note, _record
 
 ACUTE = childdata.acute()
 # With adults, so that a practice has several GPs (as tests/test_child_letters.py draws it).
@@ -405,3 +406,21 @@ def test_route_3_draws_on_a_stream_of_its_own(drawn, monkeypatch) -> None:  # ty
     b = stream(SPEC.seed, "test", r.person.id, "ed")
     draw_ed_visits(b, *args)
     assert a.getstate() == b.getstate()
+
+
+def test_route_3_takes_its_draws_for_a_reviewed_note() -> None:
+    """#86: a note's attended review (`-ACU-nR`) may fall after the as-of date, so whether the
+    record holds it moves with it. A note dropped for it still takes its draws: the visits after
+    the other notes are the same with it or without (the ward's own is in test_ward_routes.py).
+    At this seed the child goes after note 0 when it was not reviewed."""
+    notes = [_note(n, "pneumonia") for n in range(100)]
+
+    def visits(record: PatientRecord) -> list[EdVisit]:
+        hospital = "Sydney Children's Hospital"
+        return advised_visits(random.Random(1), record, ZONE, AS_OF, CFG, ACUTE, hospital, set())
+
+    plain = visits(_record(notes))
+    others = [v for v in plain if not v.follows.endswith("-ACU-0")]
+    assert others and len(others) < len(plain)
+    reviewed = _record([*notes, _note(0, "pneumonia", "R", not_settling=None)])
+    assert visits(reviewed) == others

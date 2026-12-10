@@ -188,7 +188,7 @@ def test_a_row_wider_than_the_condition_is_scaled(tmp_path: Path) -> None:
 def test_a_listed_class_keeps_its_drugs_at_the_weights_given() -> None:
     from collections import Counter
 
-    from synthetichealthdata.cohort.calibrate import listed_shares, medicine_shares
+    from synthetichealthdata.cohort.pbs_calibration import listed_shares, medicine_shares
 
     # Aspirin is bought over the counter: 1% of the class's prescriptions, most of its users.
     counts = Counter({"0001A": 10, "0002B": 900, "0003C": 90})
@@ -214,7 +214,7 @@ def test_a_listed_class_keeps_its_drugs_at_the_weights_given() -> None:
 def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:
     from collections import Counter
 
-    from synthetichealthdata.cohort.calibrate import medicine_shares
+    from synthetichealthdata.cohort.pbs_calibration import medicine_shares
 
     counts = Counter({"009007C": 600, "01946K": 300, "02000X": 5, "08215J": 1000, "99999Z": 7})
     items = {
@@ -234,7 +234,7 @@ def test_medicine_shares_follow_prescriptions_and_drop_rare_drugs() -> None:
 def test_strengths_sum_items_of_one_form_and_drop_rare_ones() -> None:
     from collections import Counter
 
-    from synthetichealthdata.cohort.calibrate import medicine_shares
+    from synthetichealthdata.cohort.pbs_calibration import medicine_shares
 
     # Two items of apixaban 5 mg (different packs), one of 2.5 mg, and a rare oral liquid.
     counts = Counter({"0001A": 500, "0002B": 220, "0003C": 280, "0004D": 10})

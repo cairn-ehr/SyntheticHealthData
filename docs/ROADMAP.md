@@ -106,6 +106,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (#82), a review of another presentation that sends a child in refused (#86, part).
 - [x] A child the GP sent to the department or the ward who is still there on the as-of date keeps the GP's
       visit and referral note, with no summary yet (#96).
+- [x] Housekeeping (pull request 99): the six modules over 500 lines split by verbatim moves
+      (`sending.py`, `pbs_calibration.py`, four test files), byte-identical files; route 3 takes its draws
+      for a reviewed or already-followed note before dropping it, so they no longer move with the as-of date,
+      and a referral's GP is tested (#86, part).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -206,9 +210,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
       in particular, add children's letters as they land.
 
-- [ ] Split modules over 500 lines, verbatim moves, test count unchanged: `tests/test_registrations.py` (645),
-      `cohort/calibrate.py` (634), `cohort/identity.py` (539), `tests/test_ed_summaries.py` (552),
-      `tests/test_ward_summaries.py` (603), `tests/test_adhd_letters.py` (503).
+- [ ] Split a module before it passes 500 lines, by a verbatim move, test count unchanged: none is over;
+      `cohort/calibrate.py` (498) and three test files (483 to 488) are close.
 
 ## The record (#20)
 
