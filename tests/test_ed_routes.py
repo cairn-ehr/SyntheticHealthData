@@ -21,6 +21,7 @@ from synthetichealthdata.cohort import children as child_draw
 from synthetichealthdata.cohort.acute import MONTH_DAYS
 from synthetichealthdata.cohort.ed_visits import (
     EdVisit,
+    advised_notes,
     busy_days,
     draw_ed_visits,
     managed_by_illness,
@@ -317,5 +318,36 @@ def test_no_advised_visit_before_a_later_note_of_the_illness(drawn) -> None:  # 
     assert advised > 0
 
 
-def test_some_advised_visits_are_drawn(drawn) -> None:  # type: ignore[no-untyped-def]
-    assert sum(v.route == "advised" for _, visits in drawn for v in visits) > 0
+def test_advised_visits_are_at_most_after_advice_of_the_eligible_notes(drawn) -> None:  # type: ignore[no-untyped-def]
+    """Each eligible note sends the child with `after_advice`, and a visit may then be dropped:
+    over the cohort the visits on advice are some, and no more than that share of the notes
+    (within 4 standard errors). It holds route 3's seed to the child's stream: one seed for
+    every child would send them all, or none, after their first note."""
+    notes = sum(len(list(advised_notes(r, ACUTE))) for r, _ in drawn)
+    advised = sum(v.route == "advised" for _, visits in drawn for v in visits)
+    p = CFG["visit"]["after_advice"]
+    assert 0 < advised < notes * p + 4 * sqrt(notes * p * (1 - p))
+
+
+def test_route_3_draws_on_a_stream_of_its_own(drawn, monkeypatch) -> None:  # type: ignore[no-untyped-def]
+    """Route 3 takes a set of draws per eligible note of the record, so how many it takes moves
+    with the as-of date: it draws on a stream of its own, and leaves the child's stream (which
+    the summaries draw on next) in the same place however many draws it takes (#87). The child
+    is one with an eligible note."""
+    import random
+
+    import synthetichealthdata.cohort.ed_visits as ed_visits
+
+    r = next(r for r, _ in drawn if any(advised_notes(r, ACUTE)))
+    args = (r, (r.gp,), ZONE, _start(r), SPEC.as_of, CFG, CONDITIONS, USUAL_GP, ACUTE)
+    a = stream(SPEC.seed, "test", r.person.id, "ed")
+    draw_ed_visits(a, *args)
+
+    def greedy(rng: random.Random, *_: Any) -> list[EdVisit]:
+        rng.random()
+        return []
+
+    monkeypatch.setattr(ed_visits, "advised_visits", greedy)
+    b = stream(SPEC.seed, "test", r.person.id, "ed")
+    draw_ed_visits(b, *args)
+    assert a.getstate() == b.getstate()

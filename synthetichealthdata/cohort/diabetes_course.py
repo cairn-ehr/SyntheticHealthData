@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import math
 import random
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from itertools import pairwise
@@ -51,6 +52,10 @@ TESTS = ("tft", "coeliac", "lipids", "acr", "eyes")
 """The screen's tests, in the order a visit lists them."""
 REPEATED = ("acr", "lipids")
 """The tests repeated at the next visit when raised."""
+REDRAWS = 10_000
+"""The most draws `_until` takes for one value. A value wanted is drawn within a few; only a
+value the parameters have made impossible (diabetes.toml, or an interval of analytes.py) needs
+this many (#91)."""
 
 
 @dataclass(frozen=True)
@@ -143,13 +148,24 @@ def _flag(key: str, value: float, sex: str, age: float) -> str:
     return analyte.flag(round(value, analyte.decimals), sex, age)
 
 
+def _until(draw: Callable[[], float], key: str, flag: str, sex: str, age: float) -> float:
+    """`draw()`, called again until the laboratory would flag its value `flag` ("N", "H").
+    Raises ValueError after `REDRAWS` draws, so that an edit that leaves no draw able to carry
+    the flag fails and does not hang."""
+    for _ in range(REDRAWS):
+        value = draw()
+        if _flag(key, value, sex, age) == flag:
+            return value
+    raise ValueError(
+        f"no {key} flagged {flag} at {age:.1f} years in {REDRAWS} draws (the last {value:g}): "
+        "check diabetes.toml and the intervals of analytes.py"
+    )
+
+
 def _within(rng: random.Random, key: str, sex: str, age: float) -> float:
     """A value drawn as `child_results.healthy` draws it, and drawn again until it is inside the
     interval of the age: a well (or well-treated) child's value is never flagged."""
-    while True:
-        value = healthy(rng, key, sex, age)
-        if _flag(key, value, sex, age) == "N":
-            return value
+    return _until(lambda: healthy(rng, key, sex, age), key, "N", sex, age)
 
 
 def _lognormal(rng: random.Random, median: float, gsd: float) -> float:
@@ -208,12 +224,13 @@ def _tft(
         }
     if kind == "subclinical":
         s = cfg["subclinical_tsh"]
-        while True:
+
+        def raised() -> float:
             z = rng.gauss(0, 1)
             limit = s["high"] if z > 0 else s["low"]  # the curve is steeper below the median
-            tsh = s["median"] * (limit / s["median"]) ** (abs(z) / Z_95)
-            if _flag("tsh", tsh, sex, age) == "H":
-                break
+            return float(s["median"] * (limit / s["median"]) ** (abs(z) / Z_95))
+
+        tsh = _until(raised, "tsh", "H", sex, age)
     else:
         tsh = _within(rng, "tsh", sex, age)
     return {"tsh": tsh, "ft4": _within(rng, "ft4", sex, age)}
@@ -228,12 +245,8 @@ def _coeliac(
     IgA-deficient child, else inside the (adult) interval."""
     t = cfg["ttg_iga"]
     if positive:
-        while True:
-            ttg = _lognormal(
-                rng, t["positive"]["median_times_cutoff"] * t["cutoff"], t["positive"]["gsd"]
-            )
-            if _flag("ttg_iga", ttg, sex, age) == "H":
-                break
+        median, gsd = t["positive"]["median_times_cutoff"] * t["cutoff"], t["positive"]["gsd"]
+        ttg = _until(lambda: _lognormal(rng, median, gsd), "ttg_iga", "H", sex, age)
     else:
         ttg = rng.uniform(*t["negative"])
     iga = rng.uniform(*cfg["iga"]["deficient"]) if deficient else _within(rng, "iga", sex, age)

@@ -98,6 +98,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       an adults-only cohort differs from `main` only where an adult's TSH, free T4, lipid or ACR was collected under
       18 (the child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its
       `content_digest`.
+- [x] Debt sweep after 4e: the department's route 3 on a stream of its own (#87), the diabetes screen's abnormal
+      rates tested and its redraws capped (#91), a child's tests' stream and an adults-only cohort's files guarded
+      (#75), dexamfetamine's doses stated in mg (#88, the maintainer's wording of 2026-12-09).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -141,12 +144,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
       follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
       prednisolone `continues` 0.8 from 6 (under 6 ruled 2026-12-09), ondansetron by RCH's weight bands, the
       clavicle to the fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course;
-      a head injury in a non-mobile infant (no age floor); and the points the builder noticed (the
-      examples' section 3).
+      a head injury in a non-mobile infant (no age floor); a one-day course under 6 reading "once" after the
+      department's dose (first drawn after #87); and the points the builder noticed (the examples' section 3).
 - [ ] **(decision)** The ward's discharge summaries (4d), on the examples in `out/review/ward_summaries_examples.md`
       (the rate, B; no "1 day at home" floor; a discharge at any hour; prednisolone by age: ruled 2026-12-09): the
       stays by course, the ward's care and doses, the newborn's rate and findings, route 3's split and its skip of a
-      note 4c already follows (about a fifth of route 3), the 0.25 at a children's hospital, the wording and
+      note 4c already follows (about a fifth of the eligible notes), the 0.25 at a children's hospital, the wording and
       recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
       (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
       check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
@@ -155,7 +158,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       worker on a cohort with the clinic's reports, and its reading of the letters.
 - [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
       flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
-      by the final review of 4e, with #91 (the abnormal rates' tests) and #92 (HDL has no floor).
+      by the final review of 4e, with #92 (HDL is drawn with no floor: the floor is a clinical value).
 - [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
       before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
@@ -232,8 +235,7 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
       feed.
 - [ ] After 4b, the paediatrician's letters: a switch from one ADHD medicine to another or a second one added
       (guanfacine, clonidine), a dose lowered or a side effect that forces a change, blood pressure and pulse
-      as numbers (needs a model by age), and the GP's referral letter. #88: dexamfetamine's half-tablet step
-      prints the tablet's strength as its dose (levothyroxine's prints the dose since 4e).
+      as numbers (needs a model by age), and the GP's referral letter.
 - [ ] A child's other tests: throat swab, stool culture, blood glucose, and blood tests for another reason (iron
       deficiency; thyroid and coeliac outside the diabetes screen), with intervals by age for their analytes
       (#72); a missed result found later; the second review a not-settling review asks for; a history in the

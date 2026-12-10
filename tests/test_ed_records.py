@@ -45,8 +45,9 @@ def _visit_summaries(x: Drawn) -> list[tuple[EdVisit, Document]]:
 def test_an_asthma_course_under_6_is_given_in_the_department(drawn: list[Drawn]) -> None:
     """ed.toml's asthma, under 6 (`young`, test_ward_rulings.py): a child sent home on
     prednisolone, for 1 to 3 days, was given it in the department; one sent home on none was
-    given salbutamol alone, and no course is started or filed."""
-    young = 0
+    given salbutamol alone, and no course is started or filed. A course of one day reads
+    "once", as acute.py writes any single dose (test_acute.py holds the wording by days)."""
+    young = courses = 0
     for x in drawn:
         for v, s in _visit_summaries(x):
             day = v.arrived.date()
@@ -62,8 +63,9 @@ def test_an_asthma_course_under_6_is_given_in_the_department(drawn: list[Drawn])
                 assert not started, s.id
                 continue
             assert "Prednisolone" in e["given"] and e["continues"].startswith("prednisolone")
-            assert re.search(r"for [123] days?$", e["continues"]), s.id
-    assert young > 0
+            assert re.search(r" (once|once daily for [23] days)$", e["continues"]), s.id
+            courses += 1
+    assert young > courses > 0
 
 
 def test_moving_as_of_keeps_the_documents_written_before_it(drawn: list[Drawn]) -> None:

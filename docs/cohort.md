@@ -1796,43 +1796,45 @@ One paediatrician (Synthetic Paediatrics of the child's state) sees a child with
 assessment that diagnoses it. A medicine starts at the first step of its ladder, the product
 information's lowest start (methylphenidate 18 to 54 mg; lisdexamfetamine 20 to 70 mg, its "patients
 may begin treatment with 20 mg"; dexamfetamine 2.5 to 20 mg a day in half tablets, a cap below the
-PI's 40 mg that is a judgement; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at
-most 1.4 mg/kg or 100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than
-`max_mg_per_kg` at the visit's weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75
-mg/kg a day: NSW Health's criteria for continuation prescribers, November 2026, "In general, doses
-of more than ... are not required for children and young people", read as a ceiling), the top step,
-the adult dose, above it (the maintainer, 2026-12-08: "A per weight calculated paediatric dose
-usually has the full adult dose as the ceiling"); a first step over it is kept, and no dose is
-lowered. Titration visits every 14 to 28 days (`titration_days`) raise a stimulant one step until
-the child's settled step or its ceiling (drawn from `[paediatrician.settled]`: PBS dispensing by
-strength in 2025-26, all ages, for methylphenidate and lisdexamfetamine; a judgement for
-dexamfetamine), and take atomoxetine to its target dose by weight at the first; the next visit
-confirms the dose and, where the GP writes the scripts, hands them over. Reviews follow every 6
-months while the paediatrician writes the scripts and every 12 once the GP does; a review raises a
-stimulant one step at `growth_step` (0.3 a year) up to its ceiling, and re-doses atomoxetine by
-weight. An untreated child is reviewed yearly. The stop visit ends the medicine; no visit is drawn
-from 18. Each visit before `--as-of` brings a letter to the child's GP (`specialist_letter`,
-specialty Paediatrics, id `-PAED-n`): how the child is doing (a few variants by kind of visit),
-weight and height from the growth curve, "Blood pressure and pulse normal for age" while a medicine
-is in play (no model of either by age), and the plan (Start, Increase to, Continue or Stop; who
-writes the scripts; the next review). The GP files a letter `filed_days` (3 to 10) after the visit,
-moved to a working day, and the medicine list changes that day: the old entry stops
-(`changed on the paediatrician's advice`, or `stopped on the paediatrician's advice`), the new one
-starts, and a note (`-CON-n`, "Correspondence: paediatrician", no encounter) says so. The
-assessment's start is filed by the GP's diagnosis note, whose plan names the letter; for 0.05 of
-starts (`undosed`) the letter names no dose and the note says the lowest recommended starting dose
-was started. The assessment and stop visits are placed before the record's own diagnosis and stop
-days, so the calibration by age holds; a stop is filed on the next working day on or after the drawn
-stop day (a day or two later for about one stop in six, which a calibration in years does not see).
-A change before the history is silent; a letter is in the record where it was filed in the history
-(a letter not yet filed at `--as-of` is there, its change not yet made). The GP's ADHD reviews start
-after the hand-over. The course draws from a stream of its own; the GP's reviews are drawn as before
-and those before the hand-over dropped. In 30,000 patients (seed 3; 325 children with ADHD, 239
-given a medicine) the settled doses meet their shares within sampling where the ceiling allows (0.65
-of children on lisdexamfetamine settle on 20 mg, against 0.13 of all-ages dispensing), a child on a
-stimulant has 2.8 (methylphenidate) to 4.3 (dexamfetamine) titration visits (atomoxetine 2.0, in 3
-courses), 0.059 of starts are undosed, and filing comes 3 to 12 days after the visit. Every
-judgement above waits on the maintainer, on the examples in `out/review/adhd_letters_examples.md`.
+PI's 40 mg that is a judgement, each dose's mg stated after its tablets, "dexamfetamine 5 mg half a
+tablet (2.5 mg) in the morning", the 5 mg being the tablet: #88, the maintainer's wording of
+2026-12-09; atomoxetine by weight, 0.5 then 1.2 mg/kg to the nearest capsule, at most 1.4 mg/kg or
+100 mg, 40 then 80 mg over 70 kg). A stimulant is raised no higher than `max_mg_per_kg` at the
+visit's weight (methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day: NSW Health's
+criteria for continuation prescribers, November 2026, "In general, doses of more than ... are not
+required for children and young people", read as a ceiling), the top step, the adult dose, above it
+(the maintainer, 2026-12-08: "A per weight calculated paediatric dose usually has the full adult
+dose as the ceiling"); a first step over it is kept, and no dose is lowered. Titration visits every
+14 to 28 days (`titration_days`) raise a stimulant one step until the child's settled step or its
+ceiling (drawn from `[paediatrician.settled]`: PBS dispensing by strength in 2025-26, all ages, for
+methylphenidate and lisdexamfetamine; a judgement for dexamfetamine), and take atomoxetine to its
+target dose by weight at the first; the next visit confirms the dose and, where the GP writes the
+scripts, hands them over. Reviews follow every 6 months while the paediatrician writes the scripts
+and every 12 once the GP does; a review raises a stimulant one step at `growth_step` (0.3 a year) up
+to its ceiling, and re-doses atomoxetine by weight. An untreated child is reviewed yearly. The stop
+visit ends the medicine; no visit is drawn from 18. Each visit before `--as-of` brings a letter to
+the child's GP (`specialist_letter`, specialty Paediatrics, id `-PAED-n`): how the child is doing (a
+few variants by kind of visit), weight and height from the growth curve, "Blood pressure and pulse
+normal for age" while a medicine is in play (no model of either by age), and the plan (Start,
+Increase to, Continue or Stop; who writes the scripts; the next review). The GP files a letter
+`filed_days` (3 to 10) after the visit, moved to a working day, and the medicine list changes that
+day: the old entry stops (`changed on the paediatrician's advice`, or
+`stopped on the paediatrician's advice`), the new one starts, and a note (`-CON-n`, "Correspondence:
+paediatrician", no encounter) says so. The assessment's start is filed by the GP's diagnosis note,
+whose plan names the letter; for 0.05 of starts (`undosed`) the letter names no dose and the note
+says the lowest recommended starting dose was started. The assessment and stop visits are placed
+before the record's own diagnosis and stop days, so the calibration by age holds; a stop is filed on
+the next working day on or after the drawn stop day (a day or two later for about one stop in six,
+which a calibration in years does not see). A change before the history is silent; a letter is in
+the record where it was filed in the history (a letter not yet filed at `--as-of` is there, its
+change not yet made). The GP's ADHD reviews start after the hand-over. The course draws from a
+stream of its own; the GP's reviews are drawn as before and those before the hand-over dropped. In
+30,000 patients (seed 3; 325 children with ADHD, 239 given a medicine) the settled doses meet their
+shares within sampling where the ceiling allows (0.65 of children on lisdexamfetamine settle on 20
+mg, against 0.13 of all-ages dispensing), a child on a stimulant has 2.8 (methylphenidate) to 4.3
+(dexamfetamine) titration visits (atomoxetine 2.0, in 3 courses), 0.059 of starts are undosed, and
+filing comes 3 to 12 days after the visit. Every judgement above waits on the maintainer, on the
+examples in `out/review/adhd_letters_examples.md`.
 
 **The emergency department writes when it sends a child home (pull request 4c)**
 (`cohort/ed_visits.py` draws the visits, `cohort/ed_summaries.py` writes the summaries and the GP's
@@ -1874,9 +1876,17 @@ note `-EDF-n` ("Correspondence: emergency department") on the next working day a
 maintainer, 2026-12-08); a child already on that drug is told to continue it, with no second course
 and no note. The department has a stream of its own: the adults of a mixed cohort are unchanged, a
 child's other draws are unchanged, and in `cohort.sqlite` the clinicians written after the new ones
-are renumbered (as in 4a). In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,841
-summaries: the visits straight there or sent are 0.94 of the rates' expectation (the rest dropped),
-sent by the GP 0.077 of summaries and on advice 0.075, 0.413 arrive from 18:00 to 05:59, and 0.35 of
+are renumbered (as in 4a). The visits on the GP's advice draw on a stream drawn from it (#87, as the
+ward's do): they take draws for each eligible GP note, whose number moves with the as-of date, and
+the summaries' wording, weights and doctors are drawn after them. That change moved the same seed's
+cohort (pull request 93): most children with a summary have other draws in it (the wording, the
+weight and the doses by it, the temperature, the doctor, the course), since the draw that seeds the
+stream is taken for every child, and a child with an eligible GP note has other visits and ward
+stays on advice; a child with no department visit and no eligible note, and every adult, is
+unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,876 summaries: the
+visits straight there or sent are 0.94 of the rates' expectation (the rest dropped), sent by the GP
+0.076 of summaries and on advice 0.092 (173 visits, a high draw: 40 other seeds of that stream give
+124 to 163, mean 141, about 0.077 of summaries), 0.416 arrive from 18:00 to 05:59, and 0.36 of
 children have one in the 3 years. Every judgement waits on the maintainer, on the examples in
 `out/review/ed_summaries_examples.md`.
 
@@ -1914,8 +1924,8 @@ own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that the notes
 number moves with the as-of date) move nothing else: an adult cohort is byte-identical to `main`,
 and a mixed cohort (seed 13) differs from it by its ward documents and what they bring to the
 children who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`) and
-what follows in those children's draws. In 20,000 patients (seed 3) 373 stays: 239 straight there,
-28 sent by the GP, 106 on advice and none from a review; routes 1 and 2 keep 0.82 of the rate's
+what follows in those children's draws. In 20,000 patients (seed 3) 359 stays: 239 straight there,
+28 sent by the GP, 92 on advice and none from a review; routes 1 and 2 keep 0.82 of the rate's
 expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
 2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
 `out/review/ward_summaries_examples.md`.
@@ -2266,9 +2276,10 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     visit or test a summary asks for (a review in days, a renal ultrasound if another infection
     follows) is not drawn, and the ward's results are in the summary's text, not the feed; a stay
     is dropped, not moved (routes 1 and 2 keep about 0.82 of the rate); route 3 skips a GP note a
-    4c visit already follows, about a fifth of its admissions; route 4 (the infant whose pneumonia
-    is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its summary's facts, not in
-    `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP, "Decisions owed");
+    4c visit already follows, about a fifth of the eligible notes; route 4 (the infant whose
+    pneumonia is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its
+    summary's facts, not in `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP,
+    "Decisions owed");
   - as built for the diabetes clinic (4e): no GP route (a GP with a special interest managing the
     diabetes: rare, later, the maintainer, 2026-12-09), and a route never changes (no teenager who
     stops attending, no hand-over to adult services at 18); the shares are national, not by state

@@ -78,8 +78,8 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   GP's advice after a safety net that names the department. `cohort/ed_visits.py` draws the visits (17
   presentations at AIHW's rates by age and sex) and `cohort/ed_summaries.py` writes the summaries; a course the
   department starts joins the medicine list with a filing note `-EDF-n` (the maintainer, 2026-12-08). A stream of
-  its own (`"ed"`): adults unchanged, format 10 still; `visits.py` and `reports.py` skip a summary with `emergency`
-  or `ward`. Since pull request 4d (pull request 85; its design is
+  its own (`"ed"`), route 3 on a stream drawn from it (#87): adults unchanged, format 10 still; `visits.py` and
+  `reports.py` skip a summary with `emergency` or `ward`. Since pull request 4d (pull request 85; its design is
   `docs/superpowers/specs/2026-12-08-children-admissions-design.md`, approved 2026-12-08) a child admitted from the
   department brings the ward's discharge summary (`-WARD-n`, facts `ward`): nine of 4c's presentations at the share
   4c does not send home, x (1 - `home`), and the febrile infant of 28 days or under, always admitted; four routes,
@@ -154,7 +154,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
-- **Gates:** 921 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the
+  summaries no longer move with the as-of date; **the same seed gives other draws in the department's summaries of most
+  children who have one** (the wording, the weight and the doses by it, the temperature, the doctor and the course: the
+  draw that seeds route 3 moves the stream for every child), and other visits and ward stays on the GP's advice for a
+  child with an eligible GP note; a child with no department visit and no eligible note, and the adults, are unchanged),
+  #91 (the diabetes screen's abnormal rates tested against `diabetes.toml`; a redraw that cannot succeed raises), #75 (a
+  child's tests keep their stream, though the visit or call that answers one still draws on the acute stream: #94; the
+  `feed.hl7` and `documents.jsonl` of 120 adults are pinned in `tests/test_children.py`) and #88 (dexamfetamine's lines
+  state each dose's mg in brackets, the maintainer's wording of 2026-12-09). Its final review lodged #94 and #95
+  (`diabetes.toml`'s values are not checked when read).
+- **Gates:** 930 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them
   on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -176,15 +186,18 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    prednisolone at every age on the ward and for half of 4c's under-6s (chapter 10). Still to judge: the stays
    by course, the ward's care and doses, the newborn's findings, route 3's split and the wording; 0.54 of stays
    now end between 20:00 and 08:00 (evening arrivals). Route 3 skips a GP note a 4c visit home already follows,
-   about a fifth of its admissions (0.21 at seed 3). Also #84 (4c's asthma follow-up and febrile urinary
-   infection), #86 (overlaps and as-of dependences not yet checked, and test debt from 4d's review) and #87
-   (4c's summaries move with the as-of date, as the ward's did before #85's review).
+   about a fifth of the eligible notes (0.27 at seed 3, which draws high since #87: 173 visits on advice where 40
+   other seeds of route 3's stream give 124 to 163). Also #84 (4c's asthma follow-up and febrile urinary
+   infection) and #86 (overlaps and as-of dependences not yet checked, among them route 3's eligibility, which
+   still reads a review that may fall after the as-of date; and test debt from 4d's review).
 2. **The maintainer to judge 4c's examples** (`out/review/ed_summaries_examples.md`, drawn again by
    `out/review/ed_summaries_examples.py 20000`; ROADMAP, "Decisions owed"): the rates, the mix, the routes, the
    arrival hours, stays and triage, the medicines and the wording; their section 3 lists what the builder noticed
    and did not change (a head injury in a non-mobile infant, unrounded doses, route 3 adding
    about half again to four presentations). Also whether the febrile infant's `days` [29, 90) should take in day 90
-   (RCH says "29-90 days"), and #82 (a stay past midnight checked on its arrival day only). **And 4b's examples**
+   (RCH says "29-90 days"), and #82 (a stay past midnight checked on its arrival day only). New in the examples
+   since #87: an under-6 sent home on one day of prednisolone reads "Started prednisolone ... once" (acute.py's
+   wording of a single dose), after the dose given in the department. **And 4b's examples**
    (`out/review/adhd_letters_examples.md`, drawn again by `out/review/adhd_letters_examples.py`; ROADMAP,
    "Decisions owed"): the days to filing, titration and reviews, yearly reviews untreated, `growth_step`,
    `undosed`, the settled shares, lisdexamfetamine's 20 mg start, the hand-over at the settled dose, blood pressure
@@ -220,8 +233,10 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    one children's pull requests are likely to touch; `hl7.py` is split in pull request 71, which merges
    first). A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52 and 71).
-6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the
-   admission at diagnosis and a coeliac condition (ROADMAP, "Children"), and #88.
+6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
+   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: #82, #86, #94, #95, and the
+   narration's #78 and #83. Needing one: #90 (the letter's cut-offs against the laboratory's flag) and #92 (a floor for
+   HDL).
 
 ## Things to know
 
@@ -245,6 +260,10 @@ all given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   round number that the seed of the day happens to meet, and count enough for it to mean something. For a
   rare kind of identity noise, turn the noise up: `--identity-noise` is a multiplier, and
   `test_an_imprecise_date_of_birth_changes_no_measurement` draws at 40.
+- **A mutation check can leave stale bytecode.** A file changed to text of the same length and restored within
+  the same second keeps its `.pyc` (Python compares the source's size and its time to the second): tests then
+  fail on code that `git status` shows clean. Restore with `git checkout`, then delete `__pycache__`, or run the
+  check with `PYTHONDONTWRITEBYTECODE=1`.
 - **`Person.age_on` is the person's real age; `recorded_age_on` is the age by the recorded date of birth.**
   Use the second only for what a laboratory or another holder calculates from the date it was given. It is
   the practice's date: a laboratory's own registration can hold a mistyped one, which the message carries

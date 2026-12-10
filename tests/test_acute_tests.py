@@ -447,3 +447,30 @@ def test_a_childs_blood_results_carry_the_interval_and_the_flag_of_the_age(child
                 differing += interval != analyte.interval(person.sex, ADULT)
                 flagged += result.flag != "N"
     assert episodes > 200 and differing > episodes and flagged > 50
+
+
+def test_the_tests_draw_on_a_stream_of_their_own(monkeypatch: pytest.MonkeyPatch) -> None:
+    """What `tests_for` draws moves no other draw of the child (#75): it is handed the child's
+    "tests" stream, fresh, and nothing drawn after it reads the same generator. Here a stand-in
+    that sends no test: one that takes a draw from its stream leaves the same record as one
+    that takes none. Not held: a test that is sent brings a result visit or a call, which draw
+    on the "acute" stream (#94)."""
+    from synthetichealthdata.cohort import children
+    from synthetichealthdata.cohort.spec import stream
+
+    spec = CohortSpec(seed=5, patients=1, child_share=1.0)
+
+    def stand_in(draws: int) -> Any:
+        def sends_nothing(rng: random.Random, _record: Any, illnesses: list[Illness], *_: Any):  # type: ignore[no-untyped-def]
+            assert rng.getstate() == stream(spec.seed, "child", 1, "tests").getstate()
+            for _ in range(draws):
+                rng.random()
+            return [() for _ in illnesses]
+
+        return sends_nothing
+
+    monkeypatch.setattr(children, "tests_for", stand_in(0))
+    quiet = draw_child(spec, 1)
+    monkeypatch.setattr(children, "tests_for", stand_in(1))
+    assert draw_child(spec, 1) == quiet
+    assert any("-ACU-" in d.id for d in quiet.documents)  # the child has an acute visit to move
