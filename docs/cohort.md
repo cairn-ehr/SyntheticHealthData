@@ -2314,8 +2314,7 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     croup, asthma and pneumonia come about half as often again as their weights say; a head injury
     has no age floor (the maintainer, 2026-12-11: it "can happen at any age, for example
     non-accidental injuries"), but none is drawn as non-accidental and no summary raises the
-    question; asthma's follow-up is always "within a week", though it "depends on context" (owed:
-    ROADMAP, "Decisions owed");
+    question;
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
     visit or test a summary asks for (a review in days, a renal ultrasound if another infection

@@ -150,6 +150,7 @@ maintainer again.
 | **The febrile infant is 29 to 90 days old**, as RCH says ("yes - 89 or 90" days "makes no difference really"); it was 29 to 89. | [Ch. 7](07-children.md#the-emergency-departments-summaries-part-4c) |
 | **A urinary infection's cefalexin** (issue 84): "no change on Cefalexin dose if febrile": 20 mg/kg three times daily for 5 days, for a febrile child too. | [Ch. 7](07-children.md#the-emergency-departments-summaries-part-4c) |
 | **A stop drawn a day or two after an ADHD diagnosis** (issue 80): "fine as is". The paediatrician's stop visit can come before the GP's note of the diagnosis. | [Ch. 7](07-children.md#the-paediatricians-adhd-letters-part-4b) |
+| **When the GP reviews a child after asthma** (issue 84; the builder's proposal "Agreed", 2026-12-12): within 3 days for a child the department sends home on prednisolone, within a week for any other; "in severe cases, review always next day", which is the ward's severe attack (`escalated`), as the department sends none home. | [Ch. 7](07-children.md#the-emergency-departments-summaries-part-4c) |
 
 ## Standing rules of the project
 
@@ -177,7 +178,6 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, review rates, note wording; no boy diagnosed after 12 (the fit's output). |
-| **When the GP reviews a child after asthma** (part 4c, issue 84) | Every summary asks for a review "within a week"; the Asthma Handbook says "within 3 days". It "depends on context" (2026-12-11): which context asks for the earlier review is still to be said. |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
 | **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |

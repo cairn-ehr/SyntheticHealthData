@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-11)
+## State (2026-12-12)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -208,8 +208,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   it left says to consider a change; a department visit or ward stay whose course a GP's later visit would start again
   is dropped. The febrile infant is now 29 to 90 days old. In all 54 of those 4,047 children and 6 of the 625 differ
   from `main` before it; at seed 3 4c's summaries are 1,862 (were 1,863), and of 4d's 363 stays 240 came straight and
-  27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers.
-- **Gates:** 972 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers, and #84 by those of
+  2026-12-11 and 12: a GP's review after asthma is within 3 days of a department visit that sends the child home on
+  prednisolone, else a week, and the next day after the ward's severe attack.
+- **Gates:** 974 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -222,15 +224,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 1, 3 and 4 wait on the maintainer; the earlier ones were all
+Nothing below is blocked on code. The judgements of items 3 and 4 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Asthma's follow-up after the emergency department** (#84): always "within a week" today. The maintainer,
-   2026-12-11: it "depends on context"; ask which context brings the Asthma Handbook's "within 3 days" (the builder's
-   suggestion: a child sent home on prednisolone), then a toml edit and a small rule. The rest of 4b's, 4c's and 4d's
-   examples are judged ("appeared realistic"; chapter 10). The files in `out/review/` were last drawn before pull
-   request 102; their scripts beside them draw them again (`ward_summaries_examples.py 20000`,
-   `ed_summaries_examples.py 20000`, `adhd_letters_examples.py`).
+1. **ReportTriage's checks** of the ward's summaries in the feed, and of the diabetes clinic's reports and letters
+   (the `finalcheck` skill says how). Every ruling asked of 4b, 4c and 4d is given (chapter 10; the last, asthma's
+   review interval, on 2026-12-12). The files in `out/review/` were last drawn before pull request 102; their scripts
+   beside them draw them again (`ward_summaries_examples.py 20000`, `ed_summaries_examples.py 20000`,
+   `adhd_letters_examples.py`).
 2. **Which second medicine an illness is changed to** (#54): the notes only say to consider a change, at a review not
    settling after 2 days and, since #101, at a visit late in a course. To research before any is drawn.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on

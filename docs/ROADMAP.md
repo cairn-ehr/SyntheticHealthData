@@ -146,10 +146,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       ("not at this stage").
 - [x] **(decision)** Ruled on 2026-12-11: a head injury has no age floor, the febrile infant's `days` take in day 90,
       a febrile urinary infection keeps its cefalexin (#84), and an early ADHD stop stays as drawn (#80).
-- [ ] **(decision)** Asthma's follow-up after the department (#84): always "within a week" today (Asthma Handbook:
-      "within 3 days"); the maintainer, 2026-12-11: it "depends on context". Which context asks for the earlier
-      review. Also owed, not a decision: ReportTriage's check of the ward's summaries in the feed (the `finalcheck`
-      skill says how to run it).
+- [x] **(decision)** Asthma's follow-up (#84), ruled 2026-12-12 and built: within 3 days after the department for a
+      child sent home on prednisolone, else within a week; the ward's severe attack the next day. Also owed, not a
+      decision: ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
       worker on a cohort with the clinic's reports, and its reading of the letters.

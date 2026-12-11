@@ -14,6 +14,8 @@
 # serves every index. So alternative i of `findings` goes with alternative i of
 # `investigations`, `department`, `diagnosis` and `follow_up`, and a wound's site or a
 # fracture's kind is the same in every section of one summary.
+# `follow_up_course`, where a presentation has it, replaces `follow_up` for a child sent home on a
+# course, by the same index.
 #
 # Placeholders. The only one is "{dose}", in `department`: a presentation with `given` (one dose
 # in the department) has "{dose}" in every department line, written "N mg", where N is
@@ -598,16 +600,17 @@ gp = { history = ["Barking cough since last night; noisy breathing at rest this 
 # Plan" and "Follow-up with long term care provider"; after a moderate attack "Consider
 # prednisolone 1 mg/kg daily for next 2 days". A stay of 3 to 5 hours: "All other children
 # should be able to tolerate three hours without requiring salbutamol MDI", a judgement of the
-# hours. Prednisolone continued for 0.8 ("consider"): a judgement. GP review within a week: ED
-# notes, section 6.6, "Suggested, judgement"; the maintainer, 2026-12-11: it "depends on context",
-# and which context asks for the Asthma Handbook's "within 3 days" is still to rule (issue 84).
-# RCH's flowchart for 1-5 years: "Avoid steroids" at first in a moderate attack, and "Give oral
-# steroids" from 6 years: so prednisolone is given and continued from 6 (`from_years`), and a
-# younger child's department line is `department_young`'s. But for `young`: the maintainer's
-# ruling of 2026-12-09, "the 'avoid' is a rule to caution regarding unnecessary use. In practice,
-# about half of the under 6's are discharged on 1-3 days of prednisolone" after a moderate-severe
-# attack. So `young.share` 0.5 of the under-6s are given it in the department and sent home on it,
-# for 1 to 3 days drawn evenly (the even draw a judgement).
+# hours. Prednisolone continued for 0.8 ("consider"): a judgement. The GP's review (the
+# maintainer, 2026-12-11, issue 84): within 3 days for a child sent home on prednisolone
+# (`follow_up_course`; the Asthma Handbook's recheck "within 3 days"), within a week for any other
+# (ED notes, section 6.6, "Suggested, judgement"); a severe attack, reviewed the next day, is not
+# sent home from here (ward.toml). RCH's flowchart for 1-5 years: "Avoid steroids" at first in a
+# moderate attack, and "Give oral steroids" from 6 years: so prednisolone is given and continued
+# from 6 (`from_years`), and a younger child's department line is `department_young`'s. But for
+# `young`: the maintainer's ruling of 2026-12-09, "the 'avoid' is a rule to caution regarding
+# unnecessary use. In practice, about half of the under 6's are discharged on 1-3 days of
+# prednisolone" after a moderate-severe attack. So `young.share` 0.5 of the under-6s are given it
+# in the department and sent home on it, for 1 to 3 days drawn evenly (the even draw a judgement).
 [presentations.asthma]
 label = "Acute asthma"
 kind = "illness"
@@ -639,6 +642,7 @@ advice = [
   "Salbutamol via spacer as the asthma action plan says. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
 ]
 follow_up = ["Please review within a week, with the asthma action plan and preventer."]
+follow_up_course = ["Please review within 3 days, with the asthma action plan and preventer."]
 gp = { history = ["Wheeze with a cold; reliever every hour with little relief."], findings = ["Widespread wheeze, subcostal recession. Little response to salbutamol in the surgery."], reason = ["for moderate asthma not settling with salbutamol."] }
 
 [presentations.asthma.continues.prednisolone]

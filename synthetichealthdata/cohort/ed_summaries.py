@@ -44,7 +44,7 @@ from synthetichealthdata.cohort.workdays import working_day
 
 WORDING = (
     "history", "findings", "investigations", "department", "department_young", "diagnosis",
-    "advice", "follow_up",
+    "advice", "follow_up", "follow_up_course",
 )  # fmt: skip
 """A presentation's lists of wording in ed.toml; its `gp` table has three more."""
 
@@ -359,6 +359,8 @@ def ed_record(
         else:
             medicines, continued = "no new medicines.", None
             usual = [m.line for m in taking]
+        if continued and "follow_up_course" in words:  # sent home on a course: reviewed sooner
+            words["follow_up"] = words["follow_up_course"]
         given = department_line(p, words, kg, years, started=young is not None)
         allergies = Context(record, day).allergies()  # as discharge.py states them
         examined = examination(reading, kg, words["findings"])

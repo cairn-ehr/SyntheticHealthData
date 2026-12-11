@@ -68,6 +68,24 @@ def test_an_asthma_course_under_6_is_given_in_the_department(drawn: list[Drawn])
     assert young > courses > 0
 
 
+def test_an_asthma_review_is_sooner_after_a_course(drawn: list[Drawn]) -> None:
+    """The maintainer, 2026-12-11: a child sent home on prednisolone is reviewed within 3 days
+    (`follow_up_course`), any other within a week. None is a severe attack: that is the
+    ward's, reviewed the next day (test_ward_rulings.py)."""
+    p = ED["presentations"]["asthma"]
+    seen = set()
+    for x in drawn:
+        for v, s in _visit_summaries(x):
+            if v.presentation == "asthma":
+                e = s.facts["emergency"]
+                expected = p["follow_up_course"] if e["continues"] else p["follow_up"]
+                assert e["follow_up"] in expected and f"Follow-up: {e['follow_up']}" in s.text
+                seen.add(e["continues"] is None)
+    assert seen == {True, False}
+    assert all("3 days" in w for w in p["follow_up_course"])
+    assert all("a week" in w for w in p["follow_up"])
+
+
 def test_moving_as_of_keeps_the_documents_written_before_it(drawn: list[Drawn]) -> None:
     """Every draw is made before anything is left out (`ed_record`'s docstring): with an earlier
     as-of date, the department's documents are those of the full run written before it, word

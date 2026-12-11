@@ -76,6 +76,15 @@ def test_every_course_sent_home_says_what_to_do_when_none_is() -> None:
                 assert line and "finish" not in line.lower(), (key, name, line)
 
 
+def test_a_severe_attack_is_reviewed_the_next_day() -> None:
+    """The maintainer, 2026-12-11: "in severe cases, review always next day"; a moderate attack
+    admitted is reviewed within 3 days, as it goes home on prednisolone."""
+    asthma = WARD["presentations"]["asthma"]["courses"]
+    for name, review in (("escalated", "the next day"), ("weaned", "within 3 days")):
+        (rows,) = asthma[name]["recommendations"]
+        assert rows[0] == ["GP", f"Please review {review}."], name
+
+
 def _route4(seed: int) -> PatientRecord:
     """Route 4's infant (test_ward_routes.py), the GP's 6 days of amoxicillin before the ward's 7
     in all, counted from the GP's start (`counting_home`)."""
