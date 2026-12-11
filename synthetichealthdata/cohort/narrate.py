@@ -2,10 +2,11 @@
 
 The model only rewords. The facts come from the record and stay in the facts sidecar. A rewrite
 is accepted only if it keeps every number, name, medicine, allergy and problem the template
-states (and in a nurse's note each dose's brand, number, batch and site together, and every
-centile), and adds no number, no brand and no character the template does not use. Otherwise the
-template text is kept, and the document says why. That way a model can make the text read like a
-person wrote it, but it can never change a result, invent a code or drop an incidental finding.
+states (and a discharge summary's diagnosis, and in a nurse's note each dose's brand, number,
+batch and site together, and every centile), and adds no number, no brand and no character the
+template does not use. Otherwise the template text is kept, and the document says why. That way
+a model can make the text read like a person wrote it, but it can never change a result, invent a
+code or drop an incidental finding.
 
 Only local models are used here, through any OpenAI-compatible server (oMLX, ollama, LM
 Studio, llama.cpp, vLLM). The documents are synthetic, but keeping generation local means no
@@ -118,11 +119,12 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
         if finding["term"].lower() not in lowered:
             kind = "incidental finding" if finding["actionable"] else "decoy"
             problems.append(f"{kind} dropped: {finding['finding']}")
-    # A discharge summary's diagnosis, by its head: the rest may be reworded (#83).
+    # A discharge summary's diagnosis up to a comma, semicolon or bracket (most have none, so
+    # all of it), a hyphen read as a space (#83).
     for holder in ("emergency", "ward", "admission"):
         if diagnosis := doc.facts.get(holder, {}).get("diagnosis"):
-            head = re.split(r",|;| \(", diagnosis)[0].lower()
-            if head not in lowered:
+            head = re.split(r"[,;(]", diagnosis)[0].strip().lower()
+            if head.replace("-", " ") not in lowered.replace("-", " "):
                 problems.append(f"diagnosis dropped: {head}")
     if "immunisations" in doc.facts:
         problems += _vaccine_facts(doc, text)
@@ -173,7 +175,7 @@ AUTHORS = {
     "discharge_summary": "hospital resident medical officer",
 }
 # Who signs a document of this kind from this specialty, where AUTHORS is wrong for it: a
-# child's letters and summaries (#78). The adult clinics' letters keep AUTHORS.
+# child's letters and summaries (#78). The adults' letters and summaries keep AUTHORS.
 SIGNED_BY = {
     ("specialist_letter", "Orthopaedics"): "orthopaedic registrar",  # the fracture clinic
     ("specialist_letter", "Paediatrics"): "consultant paediatrician",

@@ -24,6 +24,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
     _years_between,
 )
+from synthetichealthdata.cohort.narrate import SIGNED_BY
 from synthetichealthdata.cohort.nurse_visits import age_in_words
 from synthetichealthdata.cohort.rendering import Context, _day, patient_named
 from synthetichealthdata.cohort.reports import further_reports
@@ -185,6 +186,7 @@ def test_every_visit_has_a_summary_to_the_right_gp(drawn: list[Drawn]) -> None:
             assert s.kind == "discharge_summary"
             assert s.title == "Emergency department discharge summary"
             assert s.specialty == "Emergency medicine"
+            assert (s.kind, s.specialty) in SIGNED_BY  # whom the narrator is told signs it
             assert s.written == visit.departed
             assert s.recipient == (visit.gp if visit.route == "referred" else x.before.gp)
             assert s.author.practice == visit.hospital

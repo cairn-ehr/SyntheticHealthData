@@ -2268,6 +2268,15 @@ after it), re-run the same day against ReportTriage's `main` (commit eba8963): t
 passed and the survey read all 3,997 messages of each cohort, none rejected; PV1-9 equals OBR-28
 on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 messages, all read).
 
+**On 2026-12-12, on `main` after pull request 102** (format 10 still), against ReportTriage's
+`main` (commit 72c022b): `tests/test_cohort_database.py` passed its 9 tests on 300 patients
+(seed 1) in each of the strict profile, the compatible profile and `--identity-noise 1`, on
+3,000 patients (seed 3) and on the child-heavy cohort of 4e; the survey read every message,
+none rejected (1,013, 11,430 and 3,997). Its worker stored and triaged 34,588 reports on the
+3,000 (IMMEDIATE 160, SOON 525) and 9,808 on the child-heavy cohort (IMMEDIATE 19, SOON 128,
+with its example site file), and a second run stored nothing. ReportTriage reads no letters
+(`letters.hl7`), so there is no check of them to run.
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -2335,8 +2344,8 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     ACR or LDL is only repeated (no ACE inhibitor or statin) and its repeat is drawn afresh; no
     thyroid recheck 6 to 8 weeks after thyroxine starts; no psychosocial screen; the GP's own
     reviews (0.5 a year) are as before and read no letter; the judgements of `diabetes.toml` and
-    the thyroxine start were judged on the examples (2026-12-09), and ReportTriage's worker and
-    its reading of the letters are owed (ROADMAP, "Decisions owed");
+    the thyroxine start were judged on the examples (2026-12-09); ReportTriage's worker ran on
+    2026-12-12 (Checked against ReportTriage), and it reads no letters;
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

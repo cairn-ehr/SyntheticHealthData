@@ -146,8 +146,8 @@ who signs the document (a child's letters and summaries by their specialty). A r
 - drops or adds any number, or changes a person's name;
 - adds a character the template does not use (markdown, `µ`, `≥`, typographic spaces);
 - drops a medicine, an allergy, a problem or a planted finding;
-- in a discharge summary: drops the diagnosis (its head, before a comma, semicolon or bracket;
-  the rest may be reworded);
+- in a discharge summary: drops the diagnosis up to a comma, semicolon or bracket (most have
+  none, so all of it; a hyphen may be written as a space);
 - in a nurse's note: parts a dose from its brand, dose number, batch or site, changes a dose
   number, drops or adds a centile, names a brand the note does not, drops a vaccine named as
   outstanding, or no longer says a dose is overdue or outstanding;

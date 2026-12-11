@@ -24,6 +24,7 @@ from synthetichealthdata.cohort.adhd_letters import (
 from synthetichealthdata.cohort.child_conditions import Course, Treatment
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.narrate import SIGNED_BY
 from synthetichealthdata.cohort.rendering import _day
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.workdays import is_working_day
@@ -223,6 +224,7 @@ def test_a_letter_states_its_facts(children) -> None:  # type: ignore[no-untyped
         for d in _letters(r):
             f = d.facts
             assert d.kind == "specialist_letter" and d.specialty == "Paediatrics"
+            assert (d.kind, d.specialty) in SIGNED_BY  # whom the narrator is told signs it
             assert d.recipient == r.gp and d.title == "Paediatrician's letter"
             assert f"Weight {f['weight_kg']:g} kg, height {f['height_cm']:g} cm." in d.text
             if f["medicine"]:
