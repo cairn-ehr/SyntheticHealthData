@@ -531,10 +531,12 @@ data, not guidance.
 
 **Optional rewriting by a local model.** `--narrate MODEL` asks a local model (any
 OpenAI-compatible server, `--narrate-url`) to reword each document in freer clinical
-prose. The model is told the patient's pronouns, from their gender. A rewrite is rejected,
+prose. The model is told the patient's pronouns, from their gender, and who signs the
+document (a child's letters and summaries by their specialty, #78). A rewrite is rejected,
 and the template kept, if it drops or adds any number, changes a person's name, adds a
 character the template does not use (markdown, `µ`, `≥`, typographic spaces), or drops a
-medicine, an allergy, a problem or a planted finding. In a nurse's note each dose given
+medicine, an allergy, a problem, a planted finding or a discharge summary's diagnosis (its
+head, before a comma, semicolon or bracket, #83). In a nurse's note each dose given
 must keep its brand, dose number, batch and site together in one line or sentence, and the
 rewrite is also rejected if it changes a dose number anywhere, drops or adds a centile, names
 a brand the note does not, drops a vaccine named as outstanding, or no longer says that a

@@ -118,6 +118,12 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
         if finding["term"].lower() not in lowered:
             kind = "incidental finding" if finding["actionable"] else "decoy"
             problems.append(f"{kind} dropped: {finding['finding']}")
+    # A discharge summary's diagnosis, by its head: the rest may be reworded (#83).
+    for holder in ("emergency", "ward", "admission"):
+        if diagnosis := doc.facts.get(holder, {}).get("diagnosis"):
+            head = re.split(r",|;| \(", diagnosis)[0].lower()
+            if head not in lowered:
+                problems.append(f"diagnosis dropped: {head}")
     if "immunisations" in doc.facts:
         problems += _vaccine_facts(doc, text)
     return problems
@@ -166,6 +172,15 @@ AUTHORS = {
     "pathology_report": "pathologist",
     "discharge_summary": "hospital resident medical officer",
 }
+# Who signs a document of this kind from this specialty, where AUTHORS is wrong for it: a
+# child's letters and summaries (#78). The adult clinics' letters keep AUTHORS.
+SIGNED_BY = {
+    ("specialist_letter", "Orthopaedics"): "orthopaedic registrar",  # the fracture clinic
+    ("specialist_letter", "Paediatrics"): "consultant paediatrician",
+    ("specialist_letter", "Paediatric Endocrinology"): "paediatric endocrinologist",
+    ("discharge_summary", "Paediatrics"): "paediatric resident",  # the ward
+    ("discharge_summary", "Emergency medicine"): "emergency medicine registrar",
+}
 
 
 PRONOUNS = {"male": "he/him", "female": "she/her"}
@@ -175,9 +190,7 @@ def narrate(doc: Document, rewrite: Rewriter, patient: Person | None = None) -> 
     """patient: whom the document is about, for the names to keep and the pronouns to use."""
     gender = patient and (patient.gender or patient.sex)
     nurse = doc.author.role == "practice_nurse"
-    author = AUTHORS.get(doc.kind, "clinician")
-    if doc.specialty == "Emergency medicine":  # an emergency department summary
-        author = "emergency medicine registrar"
+    author = SIGNED_BY.get((doc.kind, doc.specialty or ""), AUTHORS.get(doc.kind, "clinician"))
     prompt = INSTRUCTIONS.format(
         kind="immunisation note" if nurse else doc.title.lower(),
         author="practice nurse" if nurse else author,
