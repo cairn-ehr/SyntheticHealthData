@@ -112,7 +112,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       and a referral's GP is tested (#86, part).
 - [x] Third debt sweep (pull request 102): no asthma or device review for a birthday the diagnosis came after (#69);
       the larger adrenaline device for the allergy still current at 5; a ward stay spans no clinic visit or
-      collection, and its rate is tested (#86); the department's route 3 drops at the as-of date last (#100).
+      collection, and its rate is tested (#86); the department's route 3 drops at the as-of date last (#100); a
+      medicine the child is already taking is continued, not written twice (#101, ruled 2026-12-11).
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -133,38 +134,21 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the brands at 5 to 17, the directions and the note wording; whether montelukast added to an
       inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer; the day and
       wording of the GP's first note for type 1 diabetes (#67); and insulin glargine under 2 years (#68).
-- [ ] **(decision)** A GP's acute visit writes a second course of a medicine the child is already taking (#101;
-      about 1 child in 100, mostly amoxicillin; examples in the issue): continue it, replace it, or change it.
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
-- [ ] **(decision)** The paediatrician's ADHD letters (4b), on the examples in
-      `out/review/adhd_letters_examples.md`: `filed_days` 3-10, `titration_days` 14-28, `review_months` 6 and
-      12, yearly reviews untreated, `growth_step` 0.3, `undosed` 0.05 (`[paediatrician]` of
-      `child_letters.toml`); the settled shares (PBS dispensing for all ages, methylphenidate's skewed by the
-      2025-26 shortage; dexamfetamine's a judgement); lisdexamfetamine started at 20 mg (`steps` in
-      `child_conditions.toml`); the hand-over at the settled dose; blood pressure
-      and pulse in words; the wording.
+- [x] **(decision)** The letters of 4b, 4c and 4d: the maintainer judged their examples on 2026-12-11, "The example
+      documents appeared realistic"; the values and wording shown stand, but for the four points of 4c below.
 - [x] **(decision)** A per-kg ceiling on the ADHD stimulants (4b): ruled 2026-12-08, the adult dose as the
       ceiling of a dose by weight, and one by weight under it. Built from NSW Health (November 2026):
       methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day, read as a ceiling ("for the
       purpose of our synthetic health data generation, probably yes"); dexamfetamine stays capped at 20 mg
       ("not at this stage").
-- [ ] **(decision)** The emergency department's summaries (4c), on the examples in
-      `out/review/ed_summaries_examples.md`: the rates at 5-17, `home` by kind, the mix, `referred` (0.12 an
-      illness, 0.06 an injury, 0.5 the febrile infant), `after_advice` 0.25, the arrival curve, stays, triage, the
-      follow-up asked, the 0.25 at a children's hospital, a summary after every visit, the wording; asthma's
-      prednisolone `continues` 0.8 from 6 (under 6 ruled 2026-12-09), ondansetron by RCH's weight bands, the
-      clavicle to the fracture clinic, a heavy child's cefalexin 750 mg in the department and 500 mg capsule course;
-      a head injury in a non-mobile infant (no age floor); a one-day course under 6 reading "once" after the
-      department's dose (first drawn after #87); and the points the builder noticed (the examples' section 3).
-- [ ] **(decision)** The ward's discharge summaries (4d), on the examples in `out/review/ward_summaries_examples.md`
-      (the rate, B; no "1 day at home" floor; a discharge at any hour; prednisolone by age: ruled 2026-12-09): the
-      stays by course, the ward's care and doses, the newborn's rate and findings, route 3's split and its skip of a
-      note 4c already follows (about a fifth of the eligible notes), the 0.25 at a children's hospital, the wording and
-      recommendations, and the points the builder noticed (the examples' section 3). And #84, found by its research
-      (4c's asthma follow-up, a febrile urinary infection's cefalexin). Also owed, not a decision: ReportTriage's
-      check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
+- [ ] **(decision)** Four points of the emergency department's visits (4c) the examples do not settle: a head injury
+      in a non-mobile infant (no age floor: draw it or not); whether the febrile infant's `days` [29, 90) takes in day
+      90 (RCH: "29-90 days"); and #84's two, asthma's follow-up "within a week" (Asthma Handbook: "within 3 days") and
+      a febrile urinary infection sent home on cystitis's cefalexin dose and 5 days. Also owed, not a decision:
+      ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
       worker on a cohort with the clinic's reports, and its reading of the letters.

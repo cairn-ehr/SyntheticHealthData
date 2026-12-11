@@ -529,6 +529,16 @@ early = "Not settling yet: {care} continues. Review again in 1 to 2 days; sooner
 late = "Not improving after {days} days: diagnosis reviewed; {care} continues."
 hospital = "Not settling on {care}: referred to the emergency department."
 
+# A medicine a first visit would write that the child is already taking, from another illness or
+# an earlier visit for the same one (issue 101). The maintainer, 2026-12-11: "usually continue,
+# if residual symptoms late in the course, consider change". No second course is written.
+# `late` is added for the same presentation more than [unsettled].early_days into the course (a
+# reading of "late in the course", by the maintainer's rule above); the change itself is not
+# drawn, as the second choices are not researched (issue 54). `{day}` is the day of the course.
+[taking]
+continue = "Continue {line}, already started on {started}."
+late = "Day {day} of {drug} with symptoms still: consider a change of medicine if they persist."
+
 # Results that need action. A GP should answer every one, without exception; some are missed
 # regardless, and the share is not known (the maintainer, 2026-12-06). `missed` is a knob:
 # 0.07 is the share of abnormal results a patient was not told of in 23 United States primary

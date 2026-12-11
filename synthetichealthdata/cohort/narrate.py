@@ -98,7 +98,8 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
     if added := sorted(rewritten - original):
         problems.append("numbers added: " + ", ".join(added))
     lowered = text.lower()
-    for medicine in doc.facts.get("medications", []):
+    continued = [line for line in (doc.facts.get("continued"),) if line]
+    for medicine in [*doc.facts.get("medications", []), *continued]:
         drug = medicine.split(" ")[0].lower()
         if drug not in lowered:
             problems.append(f"medicine dropped: {drug}")

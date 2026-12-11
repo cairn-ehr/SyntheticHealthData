@@ -23,7 +23,8 @@ and the diabetes team (4e).
 immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06) but one, not shown: a
 neutrophil count over 30 in about 1 in 25 children with consolidation. Still owed: that one, those
 of `acute.toml` and `child_conditions.toml`, the influenza brands at 5 to 17 (`immunisation.toml`),
-and those of the letters of 4b to 4d ([chapter 10](10-rulings.md#decisions-owed)).
+and a few points of 4c's visits ([chapter 10](10-rulings.md#decisions-owed)). The examples of the
+letters of 4b to 4d were judged realistic on 2026-12-11.
 
 ## Who is a child, and how many
 
@@ -202,6 +203,11 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   diagnosis is reviewed. An infant under 12 months whose pneumonia is not settling on its
   antibiotic is sent to the emergency department. A review not attended, or due after the cohort's
   date, is left open.
+- **A medicine already being taken.** No medicine is written twice at once (the maintainer,
+  2026-12-11; issue 101): the note continues the course that is running and says when it started,
+  and for the same illness more than 2 days into the course it adds that a change of medicine is to
+  be considered if the symptoms persist. A department visit or ward stay whose course a GP's later
+  visit would start again is left out.
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
 

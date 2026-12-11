@@ -1491,6 +1491,15 @@ same day; RCH: consult the paediatric team when "outpatient therapy fails"). The
 `hospital`). A review not attended, or due after `--as-of`, is left open: the first note's
 `review_due` with no review note.
 
+No medicine is written twice at once (`cohort/courses.py`, issue 101): where the child is already
+taking what a first visit would write, the plan continues it ("Continue amoxicillin 250 mg/5 mL 8
+mL (400 mg) twice daily for 5 days, already started on 8 April 2024.") and the facts hold the line
+as `continued`. For the same presentation more than 2 days into the course the plan adds "consider
+a change of medicine if they persist" (the maintainer, 2026-12-11: "usually continue, if residual
+symptoms late in the course, consider change"; that the 2 days of the rule above are "late", and
+only for the same presentation, is the builder's reading). The change itself is not drawn. In
+20,000 patients (seed 3) 33 notes continue a course, 12 of them with that line.
+
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
 note; the rewrite must keep every number, the problem and each medicine. In 300 patients (seed
@@ -1845,8 +1854,9 @@ stream of its own; the GP's reviews are drawn as before and those before the han
 shares within sampling where the ceiling allows (0.65 of children on lisdexamfetamine settle on 20
 mg, against 0.13 of all-ages dispensing), a child on a stimulant has 2.8 (methylphenidate) to 4.3
 (dexamfetamine) titration visits (atomoxetine 2.0, in 3 courses), 0.059 of starts are undosed, and
-filing comes 3 to 12 days after the visit. Every judgement above waits on the maintainer, on the
-examples in `out/review/adhd_letters_examples.md`.
+filing comes 3 to 12 days after the visit. The maintainer judged the examples in
+`out/review/adhd_letters_examples.md` on 2026-12-11 ("The example documents appeared realistic"):
+the values and wording shown stand.
 
 **The emergency department writes when it sends a child home (pull request 4c)**
 (`cohort/ed_visits.py` draws the visits, `cohort/ed_summaries.py` writes the summaries and the GP's
@@ -1901,13 +1911,15 @@ moved the same seed's cohort (pull request 93): most children with a summary hav
 (the wording, the weight and the doses by it, the temperature, the doctor, the course), since the
 draw that seeds the stream is taken for every child, and a child with an eligible GP note has other
 visits and ward stays on advice; a child with no department visit and no eligible note, and every
-adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,863
+adult, is unchanged. In 20,000 patients (seed 3; 4,047 children, 11,149 child-years) 1,862
 summaries: the visits straight there or sent are 0.93 of the rates' expectation (the rest dropped),
 sent by the GP 0.076 of summaries and on advice 0.088 (164 visits, a high draw: 169 before pull
 request 99 and 173 before pull request 97, where 40 other seeds of that stream gave 124 to 163, mean
 141, about 0.077 of summaries), 0.415 arrive from 18:00 to 05:59, and 0.36 of children have one in
-the 3 years. Every judgement waits on the maintainer, on the examples in
-`out/review/ed_summaries_examples.md`.
+the 3 years. A visit that starts a course a GP's later visit starts again while it runs is dropped
+after its draws (issue 101; one of the 1,863 at that seed). The maintainer judged the examples in
+`out/review/ed_summaries_examples.md` on 2026-12-11 ("The example documents appeared realistic"):
+the values and wording shown stand, but for what is listed in ROADMAP, "Decisions owed".
 
 **The ward writes when it sends an admitted child home (pull request 4d)** (`cohort/ward_stays.py`
 draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's notes,
@@ -1951,8 +1963,10 @@ the children who have them, and by 4c's summaries of the under-6s sent home with
 and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays: 239 straight
 there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82 of the
 rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
-2026-12-09); the values of `ward.toml` wait on the maintainer, on the examples in
-`out/review/ward_summaries_examples.md`.
+2026-12-09); the values and wording of `ward.toml` stand as shown in the examples in
+`out/review/ward_summaries_examples.md` (the maintainer, 2026-12-11: "The example documents appeared
+realistic"). A stay is also dropped if a GP's later visit starts its course again while it runs, or
+continues a course the ward stopped (issue 101; none at that seed).
 
 **The diabetes team writes after each visit (pull request 4e)** (`cohort/diabetes_course.py` draws
 the course, `cohort/diabetes_reports.py` writes the laboratory reports and
@@ -2272,17 +2286,14 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     lowered and no side effect that forces a change, blood pressure and pulse in words only
     (no model by age), no weight at the GP's own ADHD review, no psychologist's letter, no
     referral letter to the paediatrician, no boy diagnosed with ADHD after 12, no anxiety or
-    depression before 15, and no remission; the paediatrician's judgements (4b) are owed
-    (ROADMAP, "Decisions owed"). As built
+    depression before 15, and no remission. As built
     for the others: no medicine for allergic rhinitis (not researched); no sesame or other
     food allergy; no penicillin allergy label; eczema's steroid is not changed with age, nor
     its strength with severity; there is no allergist's challenge, an ED visit for
     anaphylaxis or a specialist's letter; a child's food allergies are reviewed each on its
     own, and asthma flares add to a child's acute illnesses rather than replacing some;
-  - **decision owed:** a GP's acute visit does not look at what the child is taking, so a second
-    illness within days can write a second course of the same medicine while the first runs (about
-    1 child in 100 over the 3 years, mostly amoxicillin; a course the department started can be
-    overlapped too): continue, replace or change it is the maintainer's (issue 101);
+  - a course running when a child is seen again is continued, and a change only considered in the
+    note's words: no medicine is changed for another, as which one is not researched (issue 54);
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
@@ -2300,17 +2311,17 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     letters; poisoning, foreign bodies, burns, dislocations and mental health are not drawn; a visit
     that falls on a GP day or inside an illness the GP is managing is dropped, not moved (the rate
     falls 6 to 7% short); the visits on the GP's advice are on top of the rate, so bronchiolitis,
-    croup, asthma and pneumonia come about half as often again as their weights say; its judgements
-    are owed (ROADMAP, "Decisions owed");
+    croup, asthma and pneumonia come about half as often again as their weights say; a head injury
+    has no age floor, and the fever of 29 to 89 days stops short of RCH's day 90 (both owed:
+    ROADMAP, "Decisions owed");
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP
     visit or test a summary asks for (a review in days, a renal ultrasound if another infection
-    follows) is not drawn, and the ward's results are in the summary's text, not the feed; a stay
-    is dropped, not moved (routes 1 and 2 keep about 0.82 of the rate); route 3 skips a GP note a
-    4c visit already follows, about a fifth of the eligible notes; route 4 (the infant whose
-    pneumonia is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its
-    summary's facts, not in `record.admissions`; every judgement of `ward.toml` is owed (ROADMAP,
-    "Decisions owed");
+    follows) is not drawn, and the ward's results are in the summary's text, not the feed; a stay is
+    dropped, not moved (routes 1 and 2 keep about 0.82 of the rate); route 3 skips a GP note a 4c
+    visit already follows, about a fifth of the eligible notes; route 4 (the infant whose pneumonia
+    is not settling) is rare, none in 20,000 patients at seed 3; a child's stay is in its summary's
+    facts, not in `record.admissions`;
   - as built for the diabetes clinic (4e): no GP route (a GP with a special interest managing the
     diabetes: rare, later, the maintainer, 2026-12-09), and a route never changes (no teenager who
     stops attending, no hand-over to adult services at 18); the shares are national, not by state

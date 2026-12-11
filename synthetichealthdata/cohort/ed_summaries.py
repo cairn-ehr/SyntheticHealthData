@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years
 from synthetichealthdata.cohort.acute_visits import TEMPERATURE_UNIT, _course, _temperature
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
+from synthetichealthdata.cohort.courses import restarted
 from synthetichealthdata.cohort.ed_visits import EdVisit, draw_ed_visits, given_mg
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import (
@@ -280,7 +281,9 @@ def ed_record(
     and the course (when a medicine is chosen and the child is old enough for it, or
     `young_regimen` gave one). Only then is anything left out, so
     that moving `as_of` only drops what falls after it. A medicine the child is already taking
-    (as a route 3 child the GP started it for) is continued, not started again. A child the GP
+    (as a route 3 child the GP started it for) is continued, not started again. A visit whose
+    course a GP's later visit started again while it ran (`courses.restarted`) is left out, as the
+    GP's note does not know of it (#101). A child the GP
     sent who is still in the department at `as_of` (#96) has the GP's encounter and note alone:
     the summary is written when the child departs."""
     person = record.person
@@ -292,7 +295,8 @@ def ed_record(
     encounters: list[Encounter] = []
     observations: list[Observation] = []
     medications: list[MedicationEntry] = []
-    for n, visit in enumerate(visits, 1):
+    n = 0
+    for visit in visits:
         p = cfg["presentations"][visit.presentation]
         day = visit.arrived.date()
         years = _years(person.birth_date, day)
@@ -316,6 +320,9 @@ def ed_record(
         course = None
         if drug and regimen:
             course = _course(rng, drug, regimen, kg, years, day, indigenous, acute, uncoded)
+        if course and restarted(course, record.medications):
+            continue
+        n += 1
         if visit.route == "referred":
             note = referral_note(record, visit, n, p, words, reading, kg)
             assert visit.gp is not None and visit.gp_seen is not None

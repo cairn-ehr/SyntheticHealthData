@@ -27,6 +27,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years
 from synthetichealthdata.cohort.acute_visits import TEMPERATURE_UNIT, _course, _temperature
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
+from synthetichealthdata.cohort.courses import restarted
 from synthetichealthdata.cohort.ed_summaries import _doctor, merged, referral_note
 from synthetichealthdata.cohort.ed_visits import EdVisit
 from synthetichealthdata.cohort.growth import Growth, measure
@@ -289,7 +290,9 @@ def ward_record(
     The course sent home starts on the discharge day (`home_days`, `oral_regimen`). A GP course
     of the same medicine running on the day of admission is stopped that day (`TAKEN_OVER`),
     unless it already runs to the ward's end or past it: then it is kept, the summary says to
-    continue it, and the ward adds no course and no filing note. The filing note is written on
+    continue it, and the ward adds no course and no filing note. A stay is left out where a GP's
+    later note starts the medicine it sent home again while it runs, or continues the course it
+    stopped: the note does not know of the stay (#101). The filing note is written on
     the next working day after discharge, if that is before `as_of`.
 
     A child the GP sent who is still in hospital at `as_of` (#96) has the GP's encounter and
@@ -307,7 +310,8 @@ def ward_record(
     observations: list[Observation] = []
     held = list(record.medications)  # the record's, a GP course taken over stopped in place
     added: list[MedicationEntry] = []  # the ward's courses
-    for n, stay in enumerate(stays, 1):
+    n = 0
+    for stay in stays:
         p = ed["presentations"].get(stay.presentation) or ward["presentations"][stay.presentation]
         course = ward["presentations"][stay.presentation]["courses"][stay.course]
         day, admitted, home = stay.arrived.date(), stay.admitted.date(), stay.discharged.date()
@@ -320,17 +324,11 @@ def ward_record(
         if p["febrile"] == 0:
             reading = None
         doctors = _person(rng, stay.hospital), _person(rng, stay.hospital)
-        if stay.route == "referred":
-            note, encounter, taken = _referral(record, stay, n, p, words, reading, kg)
-            documents.append(note)
-            encounters.append(encounter)
-            observations += taken
-        if stay.discharged >= end:
-            # Sent by the GP and still in hospital at as_of (#96): the GP's visit is on record;
-            # the summary is not written yet, so no course is started or stopped by it. The
-            # last stay (`draw_stays`): the course's draw it skips moves no other.
-            continue
-        continues = course.get("continues")
+        # Sent by the GP and still in hospital at as_of (#96): the GP's visit is on record; the
+        # summary is not written yet, so no course is started or stopped by it. The last stay
+        # (`draw_stays`): the course's draw it skips moves no other.
+        in_hospital = stay.discharged >= end
+        continues = None if in_hospital else course.get("continues")
         entry = running = ward_end = None  # ward_end: the last day of the ward's course
         if continues:
             drug = continues["drug"]
@@ -345,6 +343,21 @@ def ward_record(
                 ward_end = (entry.stopped or date.max) if entry else None
             else:
                 ward_end = home  # the whole course given on the ward: none sent home
+        # A GP's later note that starts the ward's medicine again, or continues the course the
+        # ward stopped, does not know of the stay: it is left out (#101).
+        if entry and restarted(entry, record.medications):
+            continue
+        if running and any(d.facts.get("continued") == running.line and d.written > stay.admitted
+                           for d in record.documents):  # fmt: skip
+            continue
+        n += 1
+        if stay.route == "referred":
+            note, encounter, taken = _referral(record, stay, n, p, words, reading, kg)
+            documents.append(note)
+            encounters.append(encounter)
+            observations += taken
+        if in_hospital:
+            continue
         kept = stopped = None
         # A GP course still running at as_of is open in the record: planned_end is its drawn end.
         ends = (running.stopped or running.planned_end or date.max) if running else date.min
