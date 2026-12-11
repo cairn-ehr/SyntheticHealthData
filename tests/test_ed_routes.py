@@ -424,3 +424,28 @@ def test_route_3_takes_its_draws_for_a_reviewed_note() -> None:
     assert others and len(others) < len(plain)
     reviewed = _record([*notes, _note(0, "pneumonia", "R", not_settling=None)])
     assert visits(reviewed) == others
+
+
+def test_an_advised_visit_past_the_as_of_date_still_takes_its_days() -> None:
+    """#100: a visit that departs past midnight into the as-of date is not in the record, and
+    still keeps its days: a visit after a later note that shares one is dropped at this as-of
+    date as it is at a later one. At `managed_days` 7 the two cannot share a day (each lies
+    inside the other illness's managed days), so it is 0 here, and every child goes."""
+    cfg = copy.deepcopy(CFG)
+    cfg["visit"] |= {"managed_days": 0, "after_advice": 1.0}
+    first = _note(0, "pneumonia")
+    notes = [first, replace(_note(1, "croup"), written=first.written + timedelta(days=1))]
+    record = _record(notes)
+    as_of = first.written.date() + timedelta(days=3)
+    midnight = datetime.combine(as_of, time(), ZONE)
+
+    def visits(seed: int, as_of: date) -> list[EdVisit]:
+        rng = random.Random(seed)
+        return advised_visits(rng, record, ZONE, as_of, cfg, ACUTE, "H", set())
+
+    past = 0
+    for seed in range(1000):
+        later = visits(seed, AS_OF)
+        assert visits(seed, as_of) == [v for v in later if v.departed < midnight], seed
+        past += any(v.arrived < midnight <= v.departed for v in later)
+    assert past > 20

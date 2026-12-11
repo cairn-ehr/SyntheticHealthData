@@ -290,6 +290,28 @@ def test_a_review_stay_on_a_department_day_or_a_day_taken_is_dropped() -> None:
         assert review_stays(rng, plain, ZONE, AS_OF, ED, WARD, HOSPITAL, {day_after}) == []
 
 
+def _letter(when: datetime) -> Document:
+    """A letter a clinic wrote about the child at the visit `when`."""
+    return Document(
+        id=f"{PERSON.id}-FRX-1-1",
+        kind="specialist_letter",
+        written=when,
+        author=GP,
+        title="Fracture clinic letter",
+        text="",
+        facts={},
+    )
+
+
+def test_a_review_stay_crossing_a_clinic_visit_is_dropped() -> None:
+    """A clinic visit the day after the review crosses every stay (#86); one the morning of the
+    review, before it, does not."""
+    for seed in range(40):
+        assert _reviews(_reviewed(_letter(FIRST + timedelta(days=3))), seed) == []
+        before = FIRST + timedelta(days=2, hours=-1)
+        assert len(_reviews(_reviewed(_letter(before)), seed)) == 1
+
+
 def test_a_discharge_at_midnight_of_the_as_of_date_is_not_before_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

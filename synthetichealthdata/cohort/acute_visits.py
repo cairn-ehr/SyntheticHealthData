@@ -39,6 +39,7 @@ from synthetichealthdata.cohort.acute_tests import (
     requested_by,
     says,
 )
+from synthetichealthdata.cohort.courses import continued_lines, taking, to_be_written
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
@@ -126,7 +127,10 @@ def acute_visits(
     `illnesses`: their reports join the record, and the notes follow them. `after(n)` is the
     stream of what follows a test of the `n`-th illness (the visit or the telephone call that
     answers a result, the course a result starts): a stream of the illness's own, so that
-    sending a test, or an as-of date that cuts off its answer, moves no other visit (#94)."""
+    sending a test, or an as-of date that cuts off its answer, moves no other visit (#94).
+
+    A medicine the child is already taking is continued, not written again (#101): its draws
+    are taken all the same."""
     person = record.person
     indigenous = person.indigenous_status in ("1", "2", "3")
     others = [g for g in gps if g != record.gp]
@@ -137,6 +141,9 @@ def acute_visits(
     # The days the child is seen anyway: a result is not answered at a visit of its own on one.
     busy = {e.when.date() for e in record.encounters}
     busy |= {d for i in illnesses for d in (i.day, i.review) if d is not None}
+
+    of: dict[tuple[str, date], str] = {}
+    """The presentation each first visit's course was written for, by medicine and first day."""
 
     def seen(when: datetime, clinician: Clinician, reason: str, doc: Document,
              measured: dict[str, float], mode: str = "in_person") -> None:  # fmt: skip
@@ -289,11 +296,14 @@ def acute_visits(
         history = rng.choice(told).format(days=_count(ill.days_ill, "day"))
         findings, plan_line = rng.choice(p["findings"]), rng.choice(p["plan"])
         netted = rng.random() < cfg["visits"]["safety_net"]
-        course = None
+        course = running = None
         if ill.treatment:
             regimen = p["treatments"][ill.treatment]
             course = _course(rng, ill.treatment, regimen, kg, years, ill.day, indigenous, cfg,
                              uncoded)  # fmt: skip
+            running = taking(medications, ill.treatment, ill.day)
+            if running:
+                course = None
         examined = [f"Temperature {reading:.1f} C."] if taken else []
         if weighed:
             examined.append(f"Weight {kg:g} kg.")
@@ -301,7 +311,11 @@ def acute_visits(
         plan = [plan_line]
         if course:
             medications.append(course)
+            of[course.drug, course.started] = ill.presentation
             plan.append(f"{course.line}.")
+        if running:
+            residual = of.get((running.drug, running.started)) == ill.presentation
+            plan += continued_lines(running, residual, ill.day, cfg)
         tests = tuple(requested_by(s, clinician) for s in sent[n - 1])
         reports.extend(s.report for s in tests if s.report is not None)
         plan.extend(cfg["tests"][s.kind]["plan"] for s in tests)
@@ -327,12 +341,14 @@ def acute_visits(
                 "temperature_c": measured.get("temperature"),
                 "weight_kg": measured.get("weight"),
                 "medications": [course.line] if course else [],
+                **({"continued": running.line} if running else {}),
                 "tests": [s.kind for s in tests],
                 "safety_net": netted,
                 "review_due": ill.review.isoformat() if ill.review else None,
             },
         )
         seen(when, clinician, "acute illness", doc, measured)
+        course = course or running  # what the child is on for this illness from here
         # The review, with the GP who asked for it: when it is, if the child comes back.
         back = None
         if ill.review and ill.reviewed:
@@ -380,6 +396,7 @@ def acute_visits(
                 results.append(says(s, cfg))
                 stated.append(report_id(s))
         plan, later = [], None
+        continued = None  # the medicine the review would start, where the child is on it already
         # A child sent home untreated and no better: the review starts the first treatment,
         # unless a result has started one or starts one now.
         untreated = ill.treatment is None and bool(p.get("treatments")) and not ill.settling
@@ -392,19 +409,25 @@ def acute_visits(
         elif untreated and not treated:
             drug, regimen = next(iter(p["treatments"].items()))
             later = _course(rng, drug, regimen, kg, years, back.date(), indigenous, cfg, uncoded)
+            if later and (
+                taking(medications, drug, back.date())
+                or to_be_written(illnesses[n:], drug, back.date(), cfg)
+            ):
+                later, continued = None, drug
             if later:
                 medications.append(later)
                 plan.append(f"Not settling: {later.line}.")
         unsettled = None  # which line of [unsettled] the review writes, if it starts nothing
         if later is None and not ill.settling:
             day = back.date()
-            # What the child is still on for this illness: the first course, or a later one.
+            # What the child is still on that treats this illness, whichever visit wrote it.
             on = [
                 m.drug
                 for m in medications
-                if ill.day <= m.started <= day and (m.stopped is None or m.stopped > day)
-                if m.drug in p.get("treatments", {})
+                if m.active_on(day) and m.drug in p.get("treatments", {})
             ]
+            if continued and continued not in on:
+                on.append(continued)  # of an illness whose first visit is written next
             months = (day - person.birth_date).days / MONTH_DAYS
             care = " and ".join(on) or None
             line, unsettled = not_settling(p, care, (day - ill.day).days, months, cfg)

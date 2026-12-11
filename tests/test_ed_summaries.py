@@ -210,7 +210,7 @@ def test_a_summary_states_the_record(drawn: list[Drawn]) -> None:
             assert f"age {age_in_words(person.birth_date, day)}" in s.text
             assert e["diagnosis"] in p["diagnosis"]
             assert f"Diagnosis: {e['diagnosis']}" in s.text
-            assert e["follow_up"] in p["follow_up"]
+            assert e["follow_up"] in [*p["follow_up"], *p.get("follow_up_course", [])]
             kg = e["weight_kg"]
             assert f"Weight {kg:g} kg." in s.text
             assert s.facts["allergies"] == Context(x.before, day).allergies()

@@ -265,10 +265,12 @@ def _calls_for_action(first: Document, kind: str, report: Document | Episode) ->
     if isinstance(report, Episode):
         return False
     if kind == "urine_culture":
-        given = MEDICINES[_drug(first.facts["medications"][0])]["susceptibility"]
+        on = first.facts["medications"] or [first.facts.get("continued")]
+        given = MEDICINES[_drug(on[0])]["susceptibility"]
         return given in report.facts["resistant"]
     if kind == "chest_xray":
-        return report.facts["incidental"] is not None and not first.facts["medications"]
+        on = first.facts["medications"] or first.facts.get("continued")
+        return report.facts["incidental"] is not None and not on
     return report.facts["incidental"] is not None
 
 

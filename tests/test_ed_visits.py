@@ -29,7 +29,9 @@ REQUIRED = {
     "history", "findings", "investigations", "department", "diagnosis", "advice", "follow_up",
     "gp",
 }  # fmt: skip
-OPTIONAL = {"months", "days", "condition", "given", "continues", "department_young"}
+OPTIONAL = {
+    "months", "days", "condition", "given", "continues", "department_young", "follow_up_course",
+}  # fmt: skip
 GP = {"history", "findings", "reason"}
 # A `given` dose is by weight (mg_per_kg, at most max_mg) or by band (by_weight); either may
 # have `from_years`, as may a `continues` regimen, which may have `young` (test_ward_rulings.py).
@@ -111,7 +113,7 @@ def test_a_span_is_its_share_of_the_band() -> None:
     days to about a thirtieth of them; and neither to an older band."""
     assert open_share("bronchiolitis", "0-4", "female", CFG, CONDITIONS) == pytest.approx(0.4)
     fever = open_share("infant_fever", "0-4", "male", CFG, CONDITIONS)
-    assert fever == pytest.approx((90 - 29) / 30.4375 / 60)
+    assert fever == pytest.approx((91 - 29) / 30.4375 / 60)
     assert open_share("bronchiolitis", "5-9", "male", CFG, CONDITIONS) == 0.0
     assert presentation_rate("bronchiolitis", 6, "male", CFG, CONDITIONS) == 0.0
 
@@ -164,6 +166,7 @@ def test_every_wording_list_draws_with_one_index() -> None:
         young = p.get("department_young", [])
         lists = [p[name] for name in WORDING] + [p["gp"][name] for name in sorted(GP)]
         lists += [young] if young else []
+        lists += [p["follow_up_course"]] if "follow_up_course" in p else []
         lengths = {len(w) for w in lists} - {1}
         assert len(lengths) <= 1, (key, [len(w) for w in lists])
         for line in (line for w in lists for line in w):

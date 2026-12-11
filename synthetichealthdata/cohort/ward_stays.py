@@ -145,7 +145,11 @@ def _days(first: datetime, last: datetime) -> set[date]:
 
 def department_days(record: PatientRecord) -> set[date]:
     """The days of the department visits already in the record (4c's summaries, whose facts
-    carry `emergency`): every day from arrival to departure."""
+    carry `emergency`): every day from arrival to departure.
+
+    shortcut: a visit straight there that departs past midnight into the as-of date has no
+    summary yet, so its arrival day is not here, and a stay within that one day is kept which a
+    later as-of date drops (#86). Pass the days from `draw_ed_visits` if that is ever seen."""
     out: set[date] = set()
     for d in record.documents:
         if "emergency" in d.facts:
@@ -154,6 +158,17 @@ def department_days(record: PatientRecord) -> set[date]:
                 datetime.fromisoformat(e["arrived"]), datetime.fromisoformat(e["departed"])
             )
     return out
+
+
+def elsewhere(record: PatientRecord) -> list[datetime]:
+    """When the child was seen outside the practice and the hospital's wards: at a clinic (the
+    fracture clinic, the paediatrician, the diabetes team), whose letter is written at the visit,
+    or where a laboratory collected blood. No stay holds such a moment (#86). One on the day of
+    a stay but before the arrival or after the discharge is no contradiction."""
+    return [
+        *(d.written for d in record.documents if d.kind == "specialist_letter"),
+        *(e.collected for e in record.episodes),
+    ]
 
 
 def _discharge(arrived: datetime, admitted: datetime, hours: float) -> datetime:
@@ -197,14 +212,15 @@ def draw_stays(
     `_discharge`'s. `referred`, `triage`, the age span and condition are ed.toml's for a
     presentation it shares, else ward.toml's own.
 
-    Only then is a stay dropped: before `start`; outside its age span or condition; if a day
-    from arrival to discharge has a practice encounter, a department visit already in the record
+    Only then is a stay dropped: before `start`; outside its age span or condition; if a day from
+    arrival to discharge has a practice encounter, a department visit already in the record
     (`department_days`) or lies inside an illness the GP manages (`busy_days`), or is a day of a
-    stay already kept; or a referral on a day that is not a working day. A stay discharged on or
-    after `as_of` is dropped last, so that it still takes its days. A referral whose GP visit is
-    before `as_of` is kept though the child is still in hospital then (#96): the GP's visit
-    happened, so `ward_summaries.ward_record` writes it and its note, and no summary. It is the
-    last stay: its days are taken, and a later one arrives on or after `as_of`.
+    stay already kept; if the child was at a clinic or a collection during it (`elsewhere`); or a
+    referral on a day that is not a working day. A stay discharged on or after `as_of` is dropped
+    last, so that it still takes its days. A referral whose GP visit is before `as_of` is kept
+    though the child is still in hospital then (#96): the GP's visit happened, so
+    `ward_summaries.ward_record` writes it and its note, and no summary. It is the last stay: its
+    days are taken, and a later one arrives on or after `as_of`.
     """
     v, w = ed["visit"], ward["ward"]
     birth = record.person.birth_date
@@ -213,6 +229,7 @@ def draw_stays(
         return ()
     encounters, managed = busy_days(record, v["managed_days"])
     closed = encounters | managed | department_days(record)
+    away = elsewhere(record)
     others = [g for g in gps if g != record.gp]
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
@@ -251,6 +268,7 @@ def draw_stays(
                     day < start
                     or not _open_on(p, record, day)
                     or days & (closed | taken)
+                    or any(arrival <= when <= discharged for when in away)
                     or (referred and not is_working_day(day))
                 ):
                     continue
@@ -311,18 +329,20 @@ def advised_stays(
     the hours to the ward (`ward_after_hours`).
 
     Then it is dropped if not go; if the review was attended (`ed_visits.reviewed`) or a 4c
-    summary's `emergency` facts say it `follows` the note (4c already sent that child home),
-    either of which may fall after the as-of date, so that they are read after the draws (#86);
-    on or after the note's `review_due`; on or before the day of a later note of the illness,
-    which would not know of the stay; or if a day from arrival to discharge has a practice
-    encounter or a department visit (`department_days`), lies inside another illness the GP
-    manages, or is in `taken` (the days of the stays kept so far, which this adds to). One
-    discharged on or after `as_of` is dropped last, still taking its days. Not counted against
-    the rate; no age bound or condition: the GP has seen the illness."""
+    summary's `emergency` facts say it `follows` the note (4c already sent that child home), either
+    of which may fall after the as-of date, so that they are read after the draws (#86); on or
+    after the note's `review_due`; on or before the day of a later note of the illness, which would
+    not know of the stay; or if a day from arrival to discharge has a practice encounter or a
+    department visit (`department_days`), lies inside another illness the GP manages, or is in
+    `taken` (the days of the stays kept so far, which this adds to); or if the child was at a
+    clinic or a collection during it (`elsewhere`). One discharged on or after `as_of` is dropped
+    last, still taking its days. Not counted against the rate; no age bound or condition: the GP
+    has seen the illness."""
     v, w = ed["visit"], ward["ward"]
     followed = {d.facts["emergency"]["follows"] for d in record.documents if "emergency" in d.facts}
     managers = _managers(record, v["managed_days"])
     closed = {e.when.date() for e in record.encounters} | department_days(record)
+    away = elsewhere(record)
     later = {n: max(when).date() for n, when in later_notes(record).items()}
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
@@ -348,6 +368,7 @@ def advised_stays(
             or (due and day >= date.fromisoformat(due))
             or day <= later.get(n, date.min)
             or days & (closed | taken)
+            or any(arrival <= when <= discharged for when in away)
             or any(managers.get(d, set()) - {n} for d in days)
         ):
             continue
@@ -392,15 +413,16 @@ def review_stays(
     the child arrives, and the hours to the ward (`ward_after_hours`). The GP is its author.
 
     It is dropped if a day from arrival to discharge has a practice encounter other than the
-    review's own (one on the review's day at or before its time is not counted), a later note
-    of any illness written after the review (a result contact, a call), a department visit
-    (`department_days`), or a day in `taken` (which this adds to); not for a day inside another
-    illness the GP manages, as routes 1 to 3 are, for the GP sent the child in. One discharged
-    on or after `as_of` is dropped last, still taking its days. Rare, and not counted against
-    any rate."""
+    review's own (one on the review's day at or before its time is not counted), a later note of
+    any illness written after the review (a result contact, a call), a department visit
+    (`department_days`), or a day in `taken` (which this adds to); or if the child was at a clinic
+    or a collection during it (`elsewhere`); not for a day inside another illness the GP manages,
+    as routes 1 to 3 are, for the GP sent the child in. One discharged on or after `as_of` is
+    dropped last, still taking its days. Rare, and not counted against any rate."""
     v, w = ed["visit"], ward["ward"]
     own = ward["presentations"]["pneumonia_not_settling"]
     department = department_days(record)
+    away = elsewhere(record)
     later = [when for notes in later_notes(record).values() for when in notes]
     end = datetime.combine(as_of, time(), zone)
     out: list[WardStay] = []
@@ -425,7 +447,7 @@ def review_stays(
         # A visit or note before the review (its own visit among them) is before the stay.
         after = [e.when for e in record.encounters] + later
         crossed = {when.date() for when in after if when > review.written} | department
-        if days & (crossed | taken):
+        if days & (crossed | taken) or any(arrival <= when <= discharged for when in away):
             continue
         taken |= days
         if discharged >= end:

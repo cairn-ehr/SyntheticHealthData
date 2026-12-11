@@ -182,8 +182,10 @@ information = [
 # ward, where ed.toml gives it from 6 and to `young.share` of the younger: a judgement, as a child admitted has an attack too severe
 # for salbutamol alone (RCH's severe flowchart gives steroids at every age). Stays: the notes'
 # table, median 30 hours, 0.35 under 24, 0.2 over 48. Recommendations: the Handbook's recheck
-# "within 3 days" and "Comprehensive assessment in 2–4 weeks" (admission notes, section 6.2);
-# "'Weaning plans' are not recommended", so the reliever is "as needed" by the action plan.
+# "within 3 days" and "Comprehensive assessment in 2–4 weeks" (admission notes, section 6.2), but
+# after a severe attack (`escalated`) the next day (the maintainer, 2026-12-11: "in severe cases,
+# review always next day"); "'Weaning plans' are not recommended", so the reliever is "as needed"
+# by the action plan.
 [presentations.asthma.courses.weaned]
 share = 0.8
 stay_hours = [[8, 24, 0.42], [24, 48, 0.48], [48, 72, 0.1]]
@@ -213,7 +215,7 @@ course = [
 investigations = ["None."]
 diagnosis = ["Acute asthma, severe"]
 recommendations = [[
-  ["GP", "Please review within 3 days."],
+  ["GP", "Please review the next day."],
   ["GP", "Please review the asthma, preventer and action plan in 2 to 4 weeks."],
 ]]
 information = [
@@ -474,7 +476,7 @@ information = [
   "Febrile seizure handout and seizure first aid given, and the chance of another seizure with a fever discussed. If another seizure happens, lie the child on the side and call an ambulance if it lasts more than 5 minutes.",
 ]
 
-# Fever in an infant of 29 to 89 days (ed.toml's `infant_fever`). RCH "Febrile child", October
+# Fever in an infant of 29 to 90 days (ed.toml's `infant_fever`). RCH "Febrile child", October
 # 2026 (admission notes, section 2.9): discharge when "well-appearing, investigations normal",
 # with follow-up "within 24-48 hours with local GP"; "over 96% of blood cultures are positive
 # within 36 hours". What is found: FeBRILe3 (Mace et al. 2025, admission notes, section 3), of

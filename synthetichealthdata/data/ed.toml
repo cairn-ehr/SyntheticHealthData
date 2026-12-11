@@ -14,6 +14,8 @@
 # serves every index. So alternative i of `findings` goes with alternative i of
 # `investigations`, `department`, `diagnosis` and `follow_up`, and a wound's site or a
 # fracture's kind is the same in every section of one summary.
+# `follow_up_course`, where a presentation has it, replaces `follow_up` for a child sent home on a
+# course, by the same index.
 #
 # Placeholders. The only one is "{dose}", in `department`: a presentation with `given` (one dose
 # in the department) has "{dose}" in every department line, written "N mg", where N is
@@ -118,8 +120,10 @@ managed_days = 7
 # factors observed "up to 4 hours post injury", neurological observations half-hourly for 2
 # hours then hourly; most children sent home have no CT; a concussion action plan at discharge;
 # a mild head injury "should see a primary care clinician within 1 to 2 weeks". No age bound: a
-# judgement (infants fall from beds and change tables), so the wording suits every age, the
-# concussion action plan given to an older child: a judgement (the final review, 2026-12-08).
+# judgement (infants fall from beds and change tables), confirmed by the maintainer on 2026-12-11
+# ("head injury can happen at any age, for example non-accidental injuries"), so the wording suits
+# every age, the concussion action plan given to an older child: a judgement (the final review,
+# 2026-12-08). No injury is drawn as non-accidental, and no summary raises the question.
 [presentations.head_injury]
 label = "Minor head injury"
 kind = "injury"
@@ -415,21 +419,21 @@ follow_up = [
 ]
 gp = { history = ["Fever; quiet and off food today."], findings = ["Lethargic and miserable. No focus found on examination."], reason = ["for assessment of fever without a source in a lethargic child."] }
 
-# Fever in an infant of 29 to 89 days. RCH "Febrile child", October 2026, flowchart 1 (ED notes,
+# Fever in an infant of 29 to 90 days. RCH "Febrile child", October 2026, flowchart 1 (ED notes,
 # section 6.1): well and over 28 days, "Urine MCS + FBE CRP or PCT ± blood Mcs"; "Consider
 # admission"; discharge if well-appearing, investigations normal and senior review, with
 # "follow-up ... within 24-48 hours with local GP". An infant of 28 days or under is always
 # admitted, so not drawn. healthdirect tells parents to go straight to the department (ED notes,
-# section 6.1). `days` [29, 90): a judgement of "under 3 months". Its weight, 1 of the 0-4
-# viral illness's 9, `home` 0.5 ("Consider admission") and `referred` 0.5 (a GP sends every one
-# they see, but healthdirect sends parents straight there) are judgements. A blood culture for
-# half ("often"): a judgement. Triage 2 and 3, and a stay of 3 to 6 hours for the tests and a
-# senior review: judgements.
+# section 6.1). `days` [29, 91): RCH's "29-90 days", day 90 taken in (the maintainer, 2026-12-11).
+# Its weight, 1 of the 0-4 viral illness's 9, `home` 0.5 ("Consider admission") and `referred` 0.5
+# (a GP sends every one they see, but healthdirect sends parents straight there) are judgements. A
+# blood culture for half ("often"): a judgement. Triage 2 and 3, and a stay of 3 to 6 hours for
+# the tests and a senior review: judgements.
 [presentations.infant_fever]
 label = "Fever in an infant under 3 months"
 kind = "illness"
 weights = { "0-4" = 1 }
-days = [29, 90]
+days = [29, 91]
 home = 0.5
 referred = 0.5
 triage = [[2, 0.2], [3, 0.8]]
@@ -596,15 +600,17 @@ gp = { history = ["Barking cough since last night; noisy breathing at rest this 
 # Plan" and "Follow-up with long term care provider"; after a moderate attack "Consider
 # prednisolone 1 mg/kg daily for next 2 days". A stay of 3 to 5 hours: "All other children
 # should be able to tolerate three hours without requiring salbutamol MDI", a judgement of the
-# hours. Prednisolone continued for 0.8 ("consider"): a judgement. GP review within a week: ED
-# notes, section 6.6, "Suggested, judgement". RCH's flowchart for 1-5 years: "Avoid steroids"
-# at first in a moderate attack, and "Give oral steroids" from 6 years: so prednisolone is given
-# and continued from 6 (`from_years`), and a younger child's department line is
-# `department_young`'s. But for `young`: the maintainer's ruling of 2026-12-09, "the 'avoid' is
-# a rule to caution regarding unnecessary use. In practice, about half of the under 6's are
-# discharged on 1-3 days of prednisolone" after a moderate-severe attack. So `young.share` 0.5
-# of the under-6s are given it in the department and sent home on it, for 1 to 3 days drawn
-# evenly (the even draw a judgement).
+# hours. Prednisolone continued for 0.8 ("consider"): a judgement. The GP's review (the
+# maintainer, 2026-12-11, issue 84): within 3 days for a child sent home on prednisolone
+# (`follow_up_course`; the Asthma Handbook's recheck "within 3 days"), within a week for any other
+# (ED notes, section 6.6, "Suggested, judgement"); a severe attack, reviewed the next day, is not
+# sent home from here (ward.toml). RCH's flowchart for 1-5 years: "Avoid steroids" at first in a
+# moderate attack, and "Give oral steroids" from 6 years: so prednisolone is given and continued
+# from 6 (`from_years`), and a younger child's department line is `department_young`'s. But for
+# `young`: the maintainer's ruling of 2026-12-09, "the 'avoid' is a rule to caution regarding
+# unnecessary use. In practice, about half of the under 6's are discharged on 1-3 days of
+# prednisolone" after a moderate-severe attack. So `young.share` 0.5 of the under-6s are given it
+# in the department and sent home on it, for 1 to 3 days drawn evenly (the even draw a judgement).
 [presentations.asthma]
 label = "Acute asthma"
 kind = "illness"
@@ -636,6 +642,7 @@ advice = [
   "Salbutamol via spacer as the asthma action plan says. Return if salbutamol is needed more often than every 3 hours, breathing is hard, or speech is short.",
 ]
 follow_up = ["Please review within a week, with the asthma action plan and preventer."]
+follow_up_course = ["Please review within 3 days, with the asthma action plan and preventer."]
 gp = { history = ["Wheeze with a cold; reliever every hour with little relief."], findings = ["Widespread wheeze, subcostal recession. Little response to salbutamol in the surgery."], reason = ["for moderate asthma not settling with salbutamol."] }
 
 [presentations.asthma.continues.prednisolone]
@@ -767,7 +774,9 @@ days = 5
 # genitourinary chapter 1.8-2.2% (ED notes, section 3.3). Urine culture sent and cefalexin, the
 # GP to see the culture's result (the design, "Presentations"). Cefalexin as acute.toml's (20
 # mg/kg, at most 750 mg, three times daily for 5 days; RCH, Antimicrobial guidelines), the first
-# dose in the department and the course continued by every child: a judgement.
+# dose in the department and the course continued by every child: a judgement. RCH gives a febrile
+# child more, for 7 to 10 days; the dose and the days stay as they are for them too (the
+# maintainer, 2026-12-11; issue 84).
 [presentations.uti]
 label = "Urinary tract infection"
 kind = "illness"
