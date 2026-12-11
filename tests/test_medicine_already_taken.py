@@ -17,7 +17,7 @@ from synthetichealthdata.cohort import childdata
 from synthetichealthdata.cohort.acute import Illness
 from synthetichealthdata.cohort.acute_visits import acute_visits
 from synthetichealthdata.cohort.children import draw_child
-from synthetichealthdata.cohort.courses import restarted
+from synthetichealthdata.cohort.courses import late_in, restarted
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import Document, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
@@ -73,12 +73,26 @@ def test_another_illness_continues_the_course(child: PatientRecord) -> None:
 
 
 def test_the_same_illness_late_in_the_course_considers_a_change(child: PatientRecord) -> None:
-    """More than `early_days` of [unsettled] into the course, as a review not settling is judged."""
-    for after, late in ((2, False), (8, True)):
-        record, notes = _seen(child, _ill(TONSILLITIS, 0), _ill(TONSILLITIS, after))
-        assert len(record.medications) == 1
-        assert ("consider a change of medicine" in notes["2"].text) == late, after
-        assert f"Day {after + 1} of phenoxymethylpenicillin" in notes["2"].text or not late
+    """Late is less than 2 days or 25% of the course left (the maintainer, 2026-12-11): the last
+    day of a 5-day course, the last two of a 10-day one."""
+    for illness, after, late in (
+        (AOM, 3, False), (AOM, 4, True),
+        (TONSILLITIS, 2, False), (TONSILLITIS, 7, False), (TONSILLITIS, 8, True),
+    ):  # fmt: skip
+        record, notes = _seen(child, _ill(illness, 0), _ill(illness, after))
+        (course,) = record.medications
+        assert ("consider a change of medicine" in notes["2"].text) == late, (illness, after)
+        assert (f"Day {after + 1} of {course.drug}" in notes["2"].text) == late
+
+
+def test_late_is_the_same_whatever_the_as_of_date() -> None:
+    """A course still running on the as-of date is open in the record; its drawn end is kept."""
+    course = _course("amoxicillin", DAY, 5)
+    for days, late in ((3, False), (4, True)):
+        day = DAY + timedelta(days=days)
+        for entry in (course, course.recorded_on(day)):
+            assert late_in(entry, day, CFG) == late
+    assert not late_in(replace(course, stopped=None), DAY + timedelta(days=99), CFG)
 
 
 def test_a_course_that_has_ended_is_written_again(child: PatientRecord) -> None:

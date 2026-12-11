@@ -1494,11 +1494,11 @@ same day; RCH: consult the paediatric team when "outpatient therapy fails"). The
 No medicine is written twice at once (`cohort/courses.py`, issue 101): where the child is already
 taking what a first visit would write, the plan continues it ("Continue amoxicillin 250 mg/5 mL 8
 mL (400 mg) twice daily for 5 days, already started on 8 April 2024.") and the facts hold the line
-as `continued`. For the same presentation more than 2 days into the course the plan adds "consider
-a change of medicine if they persist" (the maintainer, 2026-12-11: "usually continue, if residual
-symptoms late in the course, consider change"; that the 2 days of the rule above are "late", and
-only for the same presentation, is the builder's reading). The change itself is not drawn. In
-20,000 patients (seed 3) 33 notes continue a course, 12 of them with that line.
+as `continued`. For the same presentation late in the course, with less than 2 days or 25% of it
+left (the maintainer, 2026-12-11; the day of the visit counts as left), the plan adds "consider a
+change of medicine if they persist" ("usually continue, if residual symptoms late in the course,
+consider change"). The change itself is not drawn. In 20,000 patients (seed 3) 33 notes continue a
+course, 6 of them with that line.
 
 The facts sidecar states the presentation, the problem, the temperature, the weight, each
 course as the note words it, the safety net and the review's date. `--narrate` may reword a
@@ -1870,7 +1870,7 @@ birthday by PREDICT's age shares; 5-9 and 10-14 a judgement between AIHW's 5-14 
 (under 1 and 1-4 apart) x its weight per 100 presentations x its share sent home (Crilly 2024's
 admitted share of its kind); one bounded by age or a condition is at the band's average rate
 instead, divided by the share of the band it is open to (among them bronchiolitis under 2, croup and
-febrile seizures from 6 months to 6 years, a fever of 29 to 89 days, asthma on record). Poisoning,
+febrile seizures from 6 months to 6 years, a fever of 29 to 90 days, asthma on record). Poisoning,
 foreign bodies, burns, dislocations and mental health are not drawn. There are three routes:
 **straight there** (`direct`); **sent by the GP** (`referred`; 0.12 of an illness's visits, 0.06 of
 an injury's, 0.5 of a febrile infant's): a GP visit `-E{n:03d}` with a note `-EDR-n` in practice
@@ -1927,7 +1927,7 @@ draws the stays, `cohort/ward_summaries.py` writes the summaries and the GP's no
 approved by the maintainer on 2026-12-08, the research
 `research_notes/Children, November 2026/admissions.md`). Nine of the department's presentations
 (bronchiolitis, croup, asthma, pneumonia, gastroenteritis, urinary infection, cellulitis, febrile
-seizure, a fever of 29 to 89 days) are admitted at the rate 4c's visits do not end in going home:
+seizure, a fever of 29 to 90 days) are admitted at the rate 4c's visits do not end in going home:
 the same Poisson process x (1 - `home`) where 4c takes x `home`, so that home and admitted add up to
 the presentation's weight. The febrile infant of 28 days or under is ward.toml's own and always
 admitted (0 to 21 days a full septic work-up; 22 to 28 days observed without a lumbar puncture for
@@ -1960,8 +1960,8 @@ of its own (`"ward"`), routes 3 and 4 each on a stream drawn from it, so that th
 (whose number moves with the as-of date) move nothing else: an adult cohort is byte-identical to
 `main`, and a mixed cohort (seed 13) differs from it by its ward documents and what they bring to
 the children who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`)
-and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays: 239 straight
-there, 28 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82 of the
+and what follows in those children's draws. In 20,000 patients (seed 3) 363 stays: 240 straight
+there, 27 sent by the GP, 96 on advice and none from a review; routes 1 and 2 keep 0.82 of the
 rate's expectation (the rest dropped). The admission rate keeps ed.toml's `home` (B, the maintainer,
 2026-12-09); the values and wording of `ward.toml` stand as shown in the examples in
 `out/review/ward_summaries_examples.md` (the maintainer, 2026-12-11: "The example documents appeared
@@ -2312,7 +2312,9 @@ on all 40 copied reports. The 300-patient cohort of seed 1 passed too (1,013 mes
     that falls on a GP day or inside an illness the GP is managing is dropped, not moved (the rate
     falls 6 to 7% short); the visits on the GP's advice are on top of the rate, so bronchiolitis,
     croup, asthma and pneumonia come about half as often again as their weights say; a head injury
-    has no age floor, and the fever of 29 to 89 days stops short of RCH's day 90 (both owed:
+    has no age floor (the maintainer, 2026-12-11: it "can happen at any age, for example
+    non-accidental injuries"), but none is drawn as non-accidental and no summary raises the
+    question; asthma's follow-up is always "within a week", though it "depends on context" (owed:
     ROADMAP, "Decisions owed");
   - as built for the ward (4d): medical admissions only (no injury, fracture, head injury observed
     overnight or abdominal pain), no transfer, intensive care or death, and no readmission; the GP

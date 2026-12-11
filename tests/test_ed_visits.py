@@ -111,7 +111,7 @@ def test_a_span_is_its_share_of_the_band() -> None:
     days to about a thirtieth of them; and neither to an older band."""
     assert open_share("bronchiolitis", "0-4", "female", CFG, CONDITIONS) == pytest.approx(0.4)
     fever = open_share("infant_fever", "0-4", "male", CFG, CONDITIONS)
-    assert fever == pytest.approx((90 - 29) / 30.4375 / 60)
+    assert fever == pytest.approx((91 - 29) / 30.4375 / 60)
     assert open_share("bronchiolitis", "5-9", "male", CFG, CONDITIONS) == 0.0
     assert presentation_rate("bronchiolitis", 6, "male", CFG, CONDITIONS) == 0.0
 

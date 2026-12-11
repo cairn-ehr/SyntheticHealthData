@@ -35,17 +35,28 @@ def to_be_written(later: Iterable[Illness], drug: str, day: date, cfg: dict[str,
     return False
 
 
+def late_in(course: MedicationEntry, day: date, cfg: dict[str, Any]) -> bool:
+    """Whether `day` is late in `course`: less than `late_days` days, or less than `late_share`
+    of the course, left ([taking] in acute.toml), `day` itself counted. A course opened by the
+    as-of date is judged by its drawn end; a medicine with no end is never late."""
+    end = course.stopped or course.planned_end
+    if end is None:
+        return False
+    words, left = cfg["taking"], (end - day).days
+    share: float = words["late_share"] * (end - course.started).days
+    return left < max(float(words["late_days"]), share)
+
+
 def continued_lines(
     running: MedicationEntry, residual: bool, day: date, cfg: dict[str, Any]
 ) -> list[str]:
     """The plan lines of a visit on `day` that continues `running` ([taking] in acute.toml).
-    `residual` is whether the visit is for the illness the course was written for: more than
-    [unsettled].early_days into it, the plan considers a change."""
+    `residual` is whether the visit is for the illness the course was written for: late in it,
+    the plan considers a change."""
     words, since = cfg["taking"], running.started
     lines = [words["continue"].format(line=running.line, started=f"{since.day} {since:%B %Y}")]
-    into = (day - since).days
-    if residual and into > cfg["unsettled"]["early_days"]:
-        lines.append(words["late"].format(day=into + 1, drug=running.drug))
+    if residual and late_in(running, day, cfg):
+        lines.append(words["late"].format(day=(day - since).days + 1, drug=running.drug))
     return lines
 
 

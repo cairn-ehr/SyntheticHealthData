@@ -153,6 +153,8 @@ def adhd_course(
     dose_stated = rng.random() >= cfg["undosed"]
     stop_delay = rng.randint(*cfg["filed_days"])
     stop_day = None
+    # A stop a day or two after the diagnosis puts this visit before the GP's note of the
+    # diagnosis: "fine as is" (the maintainer, 2026-12-11; issue 80).
     if medicine and plan.stops:
         stop_day = clinic_day_before(plan.stops - timedelta(days=stop_delay))
 

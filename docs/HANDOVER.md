@@ -204,11 +204,12 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   as-of date last, as the ward does; it could not matter at `managed_days` 7, as two such visits never share a day.
   #86 and #100 change nothing at either seed. #101 (lodged and ruled on the same day: "usually continue, if residual
   symptoms late in the course, consider change"): no medicine is written twice at once (`cohort/courses.py`,
-  `[taking]` of `acute.toml`): the note continues the course, and for the same illness more than 2 days into it (the
-  builder's reading of "late") says to consider a change; a department visit or ward stay whose course a GP's later
-  visit would start again is dropped. It changes 34 of those 4,047 children (49 with #69) and 3 of the 625, and 4c's
-  summaries at seed 3 are 1,862 (were 1,863); 4d's 363 stand. #73 and #86 are closed, with the maintainer's agreement.
-- **Gates:** 971 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  `[taking]` of `acute.toml`): the note continues the course, and for the same illness with less than 2 days or 25% of
+  it left says to consider a change; a department visit or ward stay whose course a GP's later visit would start again
+  is dropped. The febrile infant is now 29 to 90 days old. In all 54 of those 4,047 children and 6 of the 625 differ
+  from `main` before it; at seed 3 4c's summaries are 1,862 (were 1,863), and of 4d's 363 stays 240 came straight and
+  27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers.
+- **Gates:** 972 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -224,12 +225,11 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 1, 3 and 4 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **The examples of 4b, 4c and 4d are judged** (2026-12-11: "The example documents appeared realistic"): the values
-   and wording shown stand (chapter 10). What they do not settle is the maintainer's still: a head injury in a
-   non-mobile infant (no age floor); whether the febrile infant's `days` [29, 90) should take in day 90 (RCH says
-   "29-90 days"); #84 (4c's asthma follow-up and febrile urinary infection); and #80 (a stop drawn a day or two after
-   the diagnosis puts the paediatrician's stop visit before the GP's diagnosis note). The files in `out/review/` were
-   last drawn before pull request 102; their scripts beside them draw them again (`ward_summaries_examples.py 20000`,
+1. **Asthma's follow-up after the emergency department** (#84): always "within a week" today. The maintainer,
+   2026-12-11: it "depends on context"; ask which context brings the Asthma Handbook's "within 3 days" (the builder's
+   suggestion: a child sent home on prednisolone), then a toml edit and a small rule. The rest of 4b's, 4c's and 4d's
+   examples are judged ("appeared realistic"; chapter 10). The files in `out/review/` were last drawn before pull
+   request 102; their scripts beside them draw them again (`ward_summaries_examples.py 20000`,
    `ed_summaries_examples.py 20000`, `adhd_letters_examples.py`).
 2. **Which second medicine an illness is changed to** (#54): the notes only say to consider a change, at a review not
    settling after 2 days and, since #101, at a visit late in a course. To research before any is drawn.

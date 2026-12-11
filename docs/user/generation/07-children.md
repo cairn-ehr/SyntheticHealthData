@@ -23,7 +23,7 @@ and the diabetes team (4e).
 immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06) but one, not shown: a
 neutrophil count over 30 in about 1 in 25 children with consolidation. Still owed: that one, those
 of `acute.toml` and `child_conditions.toml`, the influenza brands at 5 to 17 (`immunisation.toml`),
-and a few points of 4c's visits ([chapter 10](10-rulings.md#decisions-owed)). The examples of the
+and one point of 4c's visits ([chapter 10](10-rulings.md#decisions-owed)). The examples of the
 letters of 4b to 4d were judged realistic on 2026-12-11.
 
 ## Who is a child, and how many
@@ -205,9 +205,9 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   date, is left open.
 - **A medicine already being taken.** No medicine is written twice at once (the maintainer,
   2026-12-11; issue 101): the note continues the course that is running and says when it started,
-  and for the same illness more than 2 days into the course it adds that a change of medicine is to
-  be considered if the symptoms persist. A department visit or ward stay whose course a GP's later
-  visit would start again is left out.
+  and for the same illness, with less than 2 days or 25% of the course left, it adds that a change
+  of medicine is to be considered if the symptoms persist. A department visit or ward stay whose
+  course a GP's later visit would start again is left out.
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
 
@@ -334,7 +334,7 @@ notes); the parameters and wording `data/ed.toml`; the research
 
 - **Who and how often.** A child goes at the rate of their age and sex (AIHW 2024-25; 5 to 17 a
   judgement on it), for 17 presentations: minor head injury, laceration, fracture, sprain,
-  gastroenteritis, viral illness, fever in an infant of 29 to 89 days, upper respiratory tract
+  gastroenteritis, viral illness, fever in an infant of 29 to 90 days, upper respiratory tract
   infection, otitis media, bronchiolitis, croup, asthma, pneumonia, abdominal pain, cellulitis,
   urinary tract infection and febrile seizure. Each presentation's share of the visits, and the
   share of its kind sent home, are judgements on AIHW, PREDICT and Crilly 2024. Only the visits
@@ -374,7 +374,7 @@ maintainer on 2026-12-08; the code `cohort/ward_stays.py` (the stays) and
 
 - **Who and how often.** Medical admissions only (the maintainer, 2026-12-08): bronchiolitis,
   croup, asthma, pneumonia, gastroenteritis, urinary tract infection, cellulitis, febrile seizure
-  and the fever of an infant of 29 to 89 days, each at the rate its department visits do not end
+  and the fever of an infant of 29 to 90 days, each at the rate its department visits do not end
   in going home (4c's rate x (1 - `home`) / `home`, so that home and admitted add up to the
   presentation's weight); and the fever of an infant of 28 days or under, every one admitted (its
   weight derived from FIDO's share of febrile infants who are 28 days or under). `home` stays

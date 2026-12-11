@@ -474,7 +474,7 @@ information = [
   "Febrile seizure handout and seizure first aid given, and the chance of another seizure with a fever discussed. If another seizure happens, lie the child on the side and call an ambulance if it lasts more than 5 minutes.",
 ]
 
-# Fever in an infant of 29 to 89 days (ed.toml's `infant_fever`). RCH "Febrile child", October
+# Fever in an infant of 29 to 90 days (ed.toml's `infant_fever`). RCH "Febrile child", October
 # 2026 (admission notes, section 2.9): discharge when "well-appearing, investigations normal",
 # with follow-up "within 24-48 hours with local GP"; "over 96% of blood cultures are positive
 # within 36 hours". What is found: FeBRILe3 (Mace et al. 2025, admission notes, section 3), of

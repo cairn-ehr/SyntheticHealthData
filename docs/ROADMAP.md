@@ -138,17 +138,18 @@ do yet". Items marked **(decision)** wait on the maintainer.
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
 - [x] **(decision)** The letters of 4b, 4c and 4d: the maintainer judged their examples on 2026-12-11, "The example
-      documents appeared realistic"; the values and wording shown stand, but for the four points of 4c below.
+      documents appeared realistic"; the values and wording shown stand.
 - [x] **(decision)** A per-kg ceiling on the ADHD stimulants (4b): ruled 2026-12-08, the adult dose as the
       ceiling of a dose by weight, and one by weight under it. Built from NSW Health (November 2026):
       methylphenidate 2, lisdexamfetamine 1, dexamfetamine 0.75 mg/kg a day, read as a ceiling ("for the
       purpose of our synthetic health data generation, probably yes"); dexamfetamine stays capped at 20 mg
       ("not at this stage").
-- [ ] **(decision)** Four points of the emergency department's visits (4c) the examples do not settle: a head injury
-      in a non-mobile infant (no age floor: draw it or not); whether the febrile infant's `days` [29, 90) takes in day
-      90 (RCH: "29-90 days"); and #84's two, asthma's follow-up "within a week" (Asthma Handbook: "within 3 days") and
-      a febrile urinary infection sent home on cystitis's cefalexin dose and 5 days. Also owed, not a decision:
-      ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
+- [x] **(decision)** Ruled on 2026-12-11: a head injury has no age floor, the febrile infant's `days` take in day 90,
+      a febrile urinary infection keeps its cefalexin (#84), and an early ADHD stop stays as drawn (#80).
+- [ ] **(decision)** Asthma's follow-up after the department (#84): always "within a week" today (Asthma Handbook:
+      "within 3 days"); the maintainer, 2026-12-11: it "depends on context". Which context asks for the earlier
+      review. Also owed, not a decision: ReportTriage's check of the ward's summaries in the feed (the `finalcheck`
+      skill says how to run it).
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
       worker on a cohort with the clinic's reports, and its reading of the letters.
@@ -159,8 +160,6 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
-- [ ] **(decision)** A stop drawn a day or two after an ADHD diagnosis puts the paediatrician's stop visit
-      before the GP's diagnosis note (#80): no early stop, the visit moved after the diagnosis, or as it is.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
