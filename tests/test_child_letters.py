@@ -23,6 +23,7 @@ from synthetichealthdata.cohort.child_letters import (
 )
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.narrate import SIGNED_BY
 from synthetichealthdata.cohort.rendering import _day
 from synthetichealthdata.cohort.spec import CohortSpec, stream
 from tests.test_acute_tests import children_tested
@@ -99,7 +100,8 @@ def test_a_letter_goes_to_the_gp_who_referred(referred) -> None:  # type: ignore
     for r, x in referred:
         for d in _of(_letters(r), x, r):
             assert d.recipient == x.referrer
-            assert d.kind == "specialist_letter"
+            assert (d.kind, d.specialty) == ("specialist_letter", "Orthopaedics")
+            assert (d.kind, d.specialty) in SIGNED_BY  # whom the narrator is told signs it
         other += x.referrer != r.gp
     assert other > 0
 

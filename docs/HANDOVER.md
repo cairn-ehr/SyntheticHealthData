@@ -150,8 +150,12 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   passed on a format 10 cohort, in both profiles and with noise. On 2026-12-09 (4e) its `main` (commit 27b730d)
   passed its 9 database tests and its survey read all 3,997 messages, none rejected, in both profiles and with
   noise, on 6,000 patients at `--child-share 0.9`, seed 5 (11 children with type 1 diabetes on both routes, 40
-  reports copied to the GP). Owed: its worker on that cohort, and its check of the letters (`letters.hl7`),
-  among them the department's, the ward's (discharge summaries without an admission) and the diabetes clinic's.
+  reports copied to the GP). **On 2026-12-12, on `main` after pull request 102** (ReportTriage at its commit
+  72c022b): its 9 database tests pass on 300 patients (seed 1) in both profiles and with noise, on 3,000 (seed 3)
+  and on that child-heavy cohort; its survey reads every message, none rejected (1,013, 11,430 and 3,997); its
+  worker stores and triages 34,588 reports on the 3,000 (IMMEDIATE 160, SOON 525) and 9,808 on the child-heavy
+  cohort (IMMEDIATE 19, SOON 128 with its example site file), and a second run stores nothing. ReportTriage
+  reads no letters (`letters.hl7`), so there is no check of them to run.
 - **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
   repository. The cohort needs none of it.
 - **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the
@@ -211,7 +215,13 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers, and #84 by those of
   2026-12-11 and 12: a GP's review after asthma is within 3 days of a department visit that sends the child home on
   prednisolone, else a week, and the next day after the ward's severe attack.
-- **Gates:** 974 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's
+  letter or summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
+  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the
+  adult clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma,
+  semicolon or bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28 letters and summaries of seed 5
+  were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged.
+- **Gates:** 990 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -227,11 +237,11 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 3 and 4 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **ReportTriage's checks** of the ward's summaries in the feed, and of the diabetes clinic's reports and letters
-   (the `finalcheck` skill says how). Every ruling asked of 4b, 4c and 4d is given (chapter 10; the last, asthma's
-   review interval, on 2026-12-12). The files in `out/review/` were last drawn before pull request 102; their scripts
-   beside them draw them again (`ward_summaries_examples.py 20000`, `ed_summaries_examples.py 20000`,
-   `adhd_letters_examples.py`).
+1. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
+   says how; last run 2026-12-12, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's,
+   the department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main`
+   after pull request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and
+   department, 30000 for ADHD, 60000 children for diabetes).
 2. **Which second medicine an illness is changed to** (#54): the notes only say to consider a change, at a review not
    settling after 2 days and, since #101, at a visit late in a course. To research before any is drawn.
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
@@ -261,8 +271,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give byte-identical
    files before and after (pull requests 40, 49, 51, 52, 71 and 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
-   diagnosis and a coeliac condition (ROADMAP, "Children"). Open and needing no judgement: the narration's #78 and #83
-   (both want narrated examples from the recommended model before they land). Needing one: #90 (the letter's cut-offs
+   diagnosis and a coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs
    against the laboratory's flag), #92 (a floor for HDL), and a subclinical TSH's `low` of 5.5 mIU/L, which is under
    the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of its curve is drawn again until
    the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found by #95's checks, which hold

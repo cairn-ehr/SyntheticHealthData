@@ -147,11 +147,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] **(decision)** Ruled on 2026-12-11: a head injury has no age floor, the febrile infant's `days` take in day 90,
       a febrile urinary infection keeps its cefalexin (#84), and an early ADHD stop stays as drawn (#80).
 - [x] **(decision)** Asthma's follow-up (#84), ruled 2026-12-12 and built: within 3 days after the department for a
-      child sent home on prednisolone, else within a week; the ward's severe attack the next day. Also owed, not a
-      decision: ReportTriage's check of the ward's summaries in the feed (the `finalcheck` skill says how to run it).
+      child sent home on prednisolone, else within a week; the ward's severe attack the next day. ReportTriage's check
+      ran on `main` after pull request 102 on 2026-12-12: every message read, none rejected (HANDOVER,
+      "ReportTriage").
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
-      look realistic"; the values and wording shown stand. Also owed, not a decision: ReportTriage's
-      worker on a cohort with the clinic's reports, and its reading of the letters.
+      look realistic"; the values and wording shown stand. ReportTriage's worker ran on the child-heavy cohort
+      (2026-12-12); it reads no letters, so there is no check of them to run.
 - [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
       flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
       by the final review of 4e, with #92 (HDL is drawn with no floor: the floor is a clinical value).

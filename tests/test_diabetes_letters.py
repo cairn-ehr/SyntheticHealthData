@@ -29,6 +29,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
     Person,
 )
+from synthetichealthdata.cohort.narrate import SIGNED_BY
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 from synthetichealthdata.cohort.workdays import is_working_day
@@ -90,6 +91,7 @@ def test_letter_states_its_visit() -> None:
             assert letter.id == f"{record.person.id}-DM-{v.n}"
             assert letter.kind == "specialist_letter" and letter.title == "Diabetes clinic letter"
             assert letter.specialty == course.specialty and letter.recipient == GP
+            assert (letter.kind, letter.specialty) in SIGNED_BY  # whom the narrator is told signs
             assert letter.author == course.team and letter.written.date() == v.day
             assert (letter.written.hour, letter.written.minute) == (v.hour, v.minute)
             assert f["route"] == course.route
