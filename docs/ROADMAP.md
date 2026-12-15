@@ -121,7 +121,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       under 2 (#68); food anaphylaxis always brings a device, peanut after 2016 0.84 (#59, part).
 
 - [x] The fit of the derived onset curves kept as `cohort/onset_fit.py`, with a test holding the file's curves to
-      it (#59, pull request 107); no curve changed.
+      it (#59, pull request 107); no curve changed. The narration's diagnosis check measured (#104): none of 108
+      summaries rejected for a reworded diagnosis.
 
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
@@ -136,12 +137,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1
       diabetes were read from Wikidata, not WHO's API: to be confirmed against WHO's.
 - [ ] **(decision)** Type 1 diabetes, severe asthma and influenza for children at risk, judgements in
-      `child_conditions.toml` and `immunisation.toml`: the prevalence by age band and the onset from 6
-      months, the pump share from 5, the GP's 0.5 reviews a year, a pump filled from cartridges (no vial
-      item was read), the 0.2 of asthma that is severe, the influenza uptake of 0.4 and 0.6 a season and
-      the brands at 5 to 17, the directions and the note wording; whether montelukast added to an
-      inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer; the day and
-      wording of the GP's first note for type 1 diabetes (#67).
+  `child_conditions.toml` and `immunisation.toml`: the prevalence by age band and the onset from 6 months, the pump
+  share from 5, the GP's 0.5 reviews a year, a pump filled from cartridges (no vial item was read), the 0.2 of asthma
+  that is severe, the influenza uptake of 0.4 and 0.6 a season and the brands at 5 to 17, the directions and the note
+  wording; whether montelukast added to an inhaled steroid carries its PBS item (8627C), which is restricted to a
+  single preventer. Ruled on 2026-12-16, to build with 5a: the GP's first note for type 1 diabetes is 2 to 7 days
+  after discharge and says "(started in hospital)" (#67), and a child drawn for a pump starts it 6 to 12 months after
+  diagnosis.
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
@@ -224,10 +226,15 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 `2026-12-09-diabetes-care-letters-design.md`).
 
 - [x] Pull request 4, the diabetes clinic's letters with their HbA1c (4e).
+- [ ] Pull request 5a, the admission at diagnosis of type 1 diabetes: researched
+      (`research_notes/Children, November 2026/diabetes_admission.md`), designed
+      (`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`) and approved on 2026-12-16 by four rulings
+      (injections on going home and a pump 6 to 12 months later; the GP's first visit within a week of discharge, #67;
+      the clinic's HbA1c falling from the value at diagnosis; glucagon on the medicine list). To build.
 - [ ] After 4e, the diabetes clinic: the GP route (a GP with a special interest managing the diabetes; rare,
       left for later by the maintainer, 2026-12-09); the shares by state and remoteness (the cohort has no
-      remoteness); the admission at diagnosis (often ketoacidosis) with its discharge summary, and later
-      admissions for ketoacidosis or severe hypoglycaemia; a change of regimen and a route that changes (a
+      remoteness); after 5a, later admissions for ketoacidosis or severe hypoglycaemia, a transfer between
+      hospitals, and the laboratory tests a GP orders before a delayed referral; a route that changes (a
       teenager who stops attending, the hand-over to adult services at 18); coeliac disease as a condition, with
       the gastroenterologist's letter and a gluten-free diet; a thyroid recheck after thyroxine starts; an ACE
       inhibitor or statin after a persistent raised ACR or LDL; the GP's own diabetes review reading the letters.
