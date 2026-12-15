@@ -15,6 +15,7 @@ from synthetichealthdata.cohort.acute import (
     first_visits_per_year,
     not_settling,
     prescription,
+    second_line,
 )
 from synthetichealthdata.cohort.acute_tests import weight_at
 from synthetichealthdata.cohort.spec import parameters
@@ -158,13 +159,22 @@ def test_a_single_dose_and_a_fixed_dose() -> None:
     assert prescription("chloramphenicol", drops, 12.0, 2, True, CFG)[3] == "11112W"
 
 
-def test_ondansetron_by_weight_and_none_under_15_kg() -> None:
+def test_ondansetron_is_half_the_hospital_dose_and_keeps_to_its_pack() -> None:
+    """The maintainer, 2026-12-15: 2 to 4 mg "every 8 hours prn for max 2 days (max 6 doses in
+    total)", half of RCH's dose by weight; a 4 mg wafer is half a wafer at 2 mg, and the PBS
+    pack of 4 wafers (5470X) holds 6 doses of 2 mg but only 4 of 4 mg. None under RCH's 8 kg."""
     gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
-    assert prescription("ondansetron", gastro, 12.0, 2, False, CFG) is None
-    assert prescription("ondansetron", gastro, 20.0, 6, False, CFG)[2].startswith("1 tablet (4 mg)")
-    assert prescription("ondansetron", gastro, 45.0, 13, False, CFG)[2].startswith(
-        "2 tablets (8 mg)"
-    )
+    assert prescription("ondansetron", gastro, 7.9, 0, False, CFG) is None
+    tail = "on the tongue every 8 hours if vomiting, up to {} doses in 2 days"
+    for kg, years, dose, doses in (
+        (8.0, 0, "half a tablet (2 mg)", 6),
+        (29.9, 9, "half a tablet (2 mg)", 6),
+        (30.0, 9, "1 tablet (4 mg)", 4),
+        (70.0, 16, "1 tablet (4 mg)", 4),
+    ):
+        form, _, directions, pbs = prescription("ondansetron", gastro, kg, years, False, CFG)
+        assert directions == f"{dose} {tail.format(doses)}", kg
+        assert (form, pbs) == ("Tablet (orally disintegrating) 4 mg", "5470X")
 
 
 def test_capsules_from_12_years_and_a_maximum_off_the_half_millilitre() -> None:
@@ -217,10 +227,43 @@ def test_a_review_not_settling_goes_by_its_timing_and_an_infant_to_hospital() ->
     assert "iagnosis reviewed" in words["late"]
 
 
-def test_ondansetron_at_the_edges_of_its_weights() -> None:
-    gastro = CFG["presentations"]["gastroenteritis"]["treatments"]["ondansetron"]
-    for kg, years, dose in ((15.0, 4, "1 tablet (4 mg)"), (30.0, 9, "2 tablets (8 mg)")):
-        assert prescription("ondansetron", gastro, kg, years, False, CFG)[2].startswith(dose)
+def test_a_late_review_not_improving_changes_otitis_and_adds_to_pneumonia() -> None:
+    """The maintainer, 2026-12-15: otitis media not improving on amoxicillin is switched to
+    amoxicillin with clavulanic acid (RCH's flowchart), pneumonia has azithromycin added
+    (Children's Health Queensland). Only at a late review (`late`, more than 2 days) on the
+    first medicine; an early review, one on no medicine and an infant sent to hospital, never."""
+    aom, pneumonia = CFG["presentations"]["aom"], CFG["presentations"]["pneumonia"]
+    words = CFG["unsettled"]
+    line, regimen, kind = second_line(aom, ["amoxicillin"], "late", 3, CFG)
+    assert (regimen["drug"], kind) == ("amoxicillin + clavulanic acid", "changed")
+    assert line == words["changed"].format(care="amoxicillin", drug=regimen["drug"], days=3)
+    line, regimen, kind = second_line(pneumonia, ["amoxicillin"], "late", 4, CFG)
+    assert (regimen["drug"], kind) == ("azithromycin", "added")
+    assert "iagnosis reviewed" in line and "azithromycin" in line
+    assert second_line(aom, ["amoxicillin"], "early", 2, CFG) is None
+    assert second_line(aom, [], "late", 3, CFG) is None
+    assert second_line(pneumonia, ["amoxicillin"], "hospital", 4, CFG) is None
+    assert second_line(CFG["presentations"]["urti"], ["amoxicillin"], "late", 4, CFG) is None
+
+
+def test_the_second_medicines_doses() -> None:
+    """Amoxicillin with clavulanic acid 22.5 mg/kg (max 875 mg) twice daily for 5 days: the 7:1
+    liquid (8319W) or the 875 mg tablet (8254K); azithromycin 10 mg/kg (max 500 mg) once daily
+    for 3 days: the liquid (8201P) or the 500 mg tablet (4115N)."""
+    p = CFG["presentations"]
+    coamox, azith = p["aom"]["second"], p["pneumonia"]["second"]
+    assert prescription(coamox["drug"], coamox, 20.0, 5, False, CFG)[2:] == (
+        "5.5 mL (440 mg) twice daily for 5 days", "8319W",
+    )  # fmt: skip
+    assert prescription(coamox["drug"], coamox, 55.0, 14, False, CFG)[2:] == (
+        "1 tablet (875 mg) twice daily for 5 days", "8254K",
+    )  # fmt: skip
+    assert prescription(azith["drug"], azith, 14.0, 3, False, CFG)[2:] == (
+        "3.5 mL (140 mg) once daily for 3 days", "8201P",
+    )  # fmt: skip
+    assert prescription(azith["drug"], azith, 50.0, 13, False, CFG)[2:] == (
+        "1 tablet (500 mg) once daily for 3 days", "4115N",
+    )  # fmt: skip
 
 
 def test_acute_toml_holds_together() -> None:

@@ -17,12 +17,13 @@ from synthetichealthdata.cohort import children as cohort_children
 from synthetichealthdata.cohort.acute import Illness
 from synthetichealthdata.cohort.acute_tests import Sent
 from synthetichealthdata.cohort.acute_visits import (
-    COURSE_DONE,
+    NOT_IMPROVING,
     RESISTANT,
     _weight_based,
     acute_visits,
 )
 from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.courses import COURSE_DONE
 from synthetichealthdata.cohort.growth import draw_growth
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
@@ -78,7 +79,8 @@ def test_every_course_is_in_one_note_and_every_note_course_in_the_record(childre
                 assert m.reason_stopped is None and m.started > SPEC.as_of - timedelta(days=10)
                 continue
             assert m.stopped <= SPEC.as_of
-            if m.reason_stopped == RESISTANT:  # changed after a urine culture, before its end
+            # Changed after a urine culture, or at a review not improving, before its end.
+            if m.reason_stopped in (RESISTANT, NOT_IMPROVING):
                 assert (m.stopped - m.started).days < 5
                 continue
             assert m.reason_stopped == COURSE_DONE
@@ -228,7 +230,7 @@ def _pneumonia_with_a_late_film(settling: bool) -> PatientRecord:
         1.0,
         0.0,
         [(Sent("chest_xray", finding, film.written, film, True),)],
-        lambda n: random.Random(n),
+        lambda n, *more: random.Random(str((n, *more))),
     )
 
 
@@ -302,3 +304,45 @@ def test_a_course_still_running_is_open_in_the_record() -> None:
     assert replace(
         running, stopped=course.stopped, reason_stopped=COURSE_DONE, planned_end=None
     ) == (course)
+
+
+def _late_review(presentation: str) -> PatientRecord:
+    """A child of 5 seen on a Monday with `presentation`, given amoxicillin, and reviewed not
+    settling on the Thursday, 3 days on: a late review ([unsettled] in acute.toml)."""
+    zone = ZoneInfo("Australia/Sydney")
+    record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)
+    record = replace(
+        record, encounters=(), medications=(), documents=(), episodes=(), observations=()
+    )
+    growth_cfg = childdata.parameters()["growth"]
+    day = record.person.birth_date + timedelta(days=5 * 365)
+    while day.weekday() != 0:
+        day += timedelta(days=1)
+    ill = Illness(day, presentation, 2, True, "amoxicillin", day + timedelta(days=3), True, False)
+    return acute_visits(
+        random.Random(3), record, [ill], draw_growth(random.Random(1), growth_cfg),
+        (record.gp,), zone, day + timedelta(days=60), CFG, growth_cfg, 1.0, 0.0, [()],
+        lambda n, *more: random.Random(str((n, *more))),
+    )  # fmt: skip
+
+
+def test_a_late_review_changes_otitis_and_adds_to_pneumonia() -> None:
+    """Otitis media not improving on amoxicillin at a late review: amoxicillin stops that day
+    and amoxicillin with clavulanic acid starts; pneumonia keeps its amoxicillin and adds
+    azithromycin (the maintainer, 2026-12-15). The note states both."""
+    for presentation, kind, second, stops in (
+        ("aom", "changed", "amoxicillin + clavulanic acid", True),
+        ("pneumonia", "added", "azithromycin", False),
+    ):
+        record = _late_review(presentation)
+        review = next(d for d in record.documents if d.id.endswith("R"))
+        assert review.facts["not_settling"] == kind
+        first, new = sorted(record.medications, key=lambda m: m.started)
+        day = review.written.date()
+        assert (new.drug, new.started) == (second, day)
+        assert review.facts["medications"] == [new.line] and new.line in review.text
+        if stops:
+            assert (first.stopped, first.reason_stopped) == (day, NOT_IMPROVING)
+        else:
+            assert first.stopped is not None and first.stopped > day
+            assert first.reason_stopped == COURSE_DONE

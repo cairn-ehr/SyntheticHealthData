@@ -200,8 +200,12 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
   presentation; the child comes back for 0.8 of reviews; 0.2 are not settling (judgements). A
   review not settling that starts nothing new goes by its timing (the maintainer, 2026-12-06):
   within 2 days the current approach continues, with a further review in 1 to 2 days; later the
-  diagnosis is reviewed. An infant under 12 months whose pneumonia is not settling on its
-  antibiotic is sent to the emergency department. A review not attended, or due after the cohort's
+  diagnosis is reviewed. Later still on amoxicillin (the maintainer, 2026-12-15, issue 54), otitis
+  media is switched to amoxicillin with clavulanic acid 22.5 mg/kg (max 875 mg) twice daily for 5
+  days (RCH), and pneumonia adds azithromycin 10 mg/kg (max 500 mg) once daily for 3 days
+  (Children's Health Queensland); no Australian source names a second medicine for the other
+  illnesses. An infant under 12 months whose pneumonia is not settling on its antibiotic is sent
+  to the emergency department. A review not attended, or due after the cohort's
   date, is left open.
 - **A medicine already being taken.** No medicine is written twice at once (the maintainer,
   2026-12-11; issue 101): the note continues the course that is running and says when it started,
@@ -427,8 +431,8 @@ meets the cited figures, and a test holds them within 15%:
 The remission curves are judgements from the research (eczema half remitted by 6, egg allergy
 89% resolved by 6, peanut 29%). A food allergy is drawn mostly in a child whose eczema began
 before 2 (SchoolNuts' adjusted odds ratio 14.1, taken as a risk ratio) and in boys (1.3 times
-girls); a child born from 2016 has peanut allergy 0.7 times as often (a news report of MCRI's
-study; low confidence).
+girls); a child born from 2016 has peanut allergy 0.84 times as often (2.6% against 3.1% at 12
+months, Soriano et al., JAMA 2022; the maintainer, 2026-12-15).
 
 - **The record.** A condition is a row from its diagnosis; one that resolves keeps its row, with
   the day it resolved (since database format 9). The GP's diagnosis, review and resolution visits
@@ -445,10 +449,11 @@ study; low confidence).
   12 budesonide with formoterol as maintenance and reliever, which only they take. The other
   children's shares are rescaled so that the figures above hold over all children with asthma.
 - **Eczema** is given a topical steroid at diagnosis (judgements on which).
-- **Food allergy** brings an adrenaline device for 0.8 of peanut or tree nut allergies and 0.2 of
-  egg or milk (150 micrograms, 300 from 5 years or once weighed at 20 kg or more), and goes on the
-  allergy list, with anaphylaxis recorded for 0.3 of peanut and tree nut entries and 0.1 of egg and
-  milk. Whether a recorded anaphylaxis should always bring a device is an open question (issue 59).
+- **Food allergy** goes on the allergy list, with anaphylaxis recorded for 0.3 of peanut and tree
+  nut entries and 0.1 of egg and milk. An allergy recorded as anaphylaxis always brings an
+  adrenaline device, as ASCIA recommends (the maintainer, 2026-12-15, issue 59); any other brings
+  one for 0.8 of peanut or tree nut allergies and 0.2 of egg or milk (150 micrograms, 300 from 5
+  years or once weighed at 20 kg or more).
 
 ### ADHD, anxiety and depression
 
@@ -481,9 +486,10 @@ it, from 6 months; it does not remit. This is the **true prevalence**, about one
 patients (the maintainer's choice of 2026-12-05): one in about 500 children.
 
 - **Insulin**, drawn at diagnosis by age and kept (the maintainer's choice of 2026-12-05): an
-  insulin pump with insulin aspart (0.4 of those diagnosed before 5, 0.5 from 5: Australasian
-  and international registry figures, the second a judgement), or pens of insulin glargine and
-  insulin aspart. No dose is written, as for an adult's insulin: it is the child's own, set by
+  insulin pump with insulin aspart (every child diagnosed before 2, as glargine is not studied
+  under 2 in its Australian product information: the maintainer, 2026-12-15, issue 68; 0.4 of
+  those diagnosed from 2 to 5, 0.5 from 5: Australasian and international registry figures, the
+  second a judgement), or pens of insulin glargine and insulin aspart. No dose is written, as for an adult's insulin: it is the child's own, set by
   the diabetes team.
 - **The GP** records the diagnosis, made in hospital, and reviews the diabetes 0.5 times a year
   (a judgement). Not yet: type 2 diabetes in very obese children from 10 (a roadmap candidate).

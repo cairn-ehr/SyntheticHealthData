@@ -1,22 +1,63 @@
-"""A child's short courses against each other: no medicine is taken in two courses at once.
+"""A child's short courses: how one is written, and no medicine taken in two at once.
 
-A visit that would write a medicine the child is already taking continues it (issue 101). The
-maintainer, 2026-12-11: "usually continue, if residual symptoms late in the course, consider
-change". The GP's visits are written first (acute_visits.py), so a course the department or the
-ward starts may meet one a GP's later visit wrote, whose note does not know of it: such a
-department visit or ward stay is dropped (`restarted`), as one is that crosses a GP's note.
+`_course` writes a course of a medicine (moved here from acute_visits.py, which had grown past
+500 lines). A visit that would write a medicine the child is already taking continues it (issue
+101). The maintainer, 2026-12-11: "usually continue, if residual symptoms late in the course,
+consider change". The GP's visits are written first (acute_visits.py), so a course the
+department or the ward starts may meet one a GP's later visit wrote, whose note does not know of
+it: such a department visit or ward stay is dropped (`restarted`), as one is that crosses a GP's
+note.
 
-Pure functions; `cfg` is the whole of acute.toml.
+Pure functions but `_course`, which takes one draw of its stream; `cfg` is the whole of
+acute.toml.
 """
 
 from __future__ import annotations
 
+import random
 from collections.abc import Iterable
 from datetime import date, timedelta
 from typing import Any
 
-from synthetichealthdata.cohort.acute import Illness
+from synthetichealthdata.cohort.acute import Illness, prescription
+from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import MedicationEntry
+
+COURSE_DONE = "course completed"
+"""The reason_stopped of a short course that ran its days."""
+
+
+def _course(
+    rng: random.Random,
+    drug: str,
+    regimen: dict[str, Any],
+    kg: float,
+    years: int,
+    day: date,
+    indigenous: bool,
+    cfg: dict[str, Any],
+    uncoded: float,
+) -> MedicationEntry | None:
+    """The course of `drug` written on `day`, or None where it is not given at this weight."""
+    coded = rng.random() >= uncoded  # taken whether or not the medicine is given
+    written = prescription(drug, regimen, kg, years, indigenous, cfg)
+    if written is None:
+        return None
+    form, strength, directions, pbs = written
+    drug_class = cfg["medicines"][drug]["drug_class"]
+    return MedicationEntry(
+        drug=drug,
+        drug_class=drug_class,
+        concepts=(drug_class,),
+        started=day,
+        stopped=day + timedelta(days=regimen["days"]),
+        drugref=moiety_of(drug) if coded else None,
+        pbs_code=pbs,
+        form=form,
+        strength=strength,
+        directions=directions,
+        reason_stopped=COURSE_DONE,
+    )
 
 
 def taking(medications: Iterable[MedicationEntry], drug: str, day: date) -> MedicationEntry | None:

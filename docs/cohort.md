@@ -1486,11 +1486,18 @@ within 2 days - continue current approach and review in 1-2 days unless worsenin
 review or ED). If > 2 days and not improving, review diagnosis and consider changing management
 (eg different antibiotic)"): up to 2 days after the first visit the medicine or supportive care
 continues and the child is to be reviewed again in 1 to 2 days; later the note says the diagnosis
-was reviewed, and what continues. An infant under 12 months whose pneumonia is not settling on its
-antibiotic is referred to the emergency department (`hospital_under_months`, the maintainer the
-same day; RCH: consult the paediatric team when "outpatient therapy fails"). The wording is in
-`[unsettled]`, and the review's facts say which line it wrote (`not_settling`: `early`, `late` or
-`hospital`). A review not attended, or due after `--as-of`, is left open: the first note's
+was reviewed, and what continues. At such a late review on amoxicillin, otitis media and pneumonia
+change it (the maintainer, 2026-12-15, issue 54; `second` of the presentation): otitis media is
+switched to amoxicillin with clavulanic acid 22.5 mg/kg (max 875 mg) twice daily for 5 days (RCH's
+flowchart; the 7:1 liquid 8319W or the 875 mg tablet 8254K), the amoxicillin stopping that day
+(`not improving on review`); pneumonia keeps its amoxicillin and adds azithromycin 10 mg/kg (max
+500 mg) once daily for 3 days (Children's Health Queensland; the liquid 8201P or the 500 mg tablet
+4115N). The course is drawn on a stream of its own. No Australian source names a second medicine
+for the other presentations, whose late review keeps its words. An infant under 12 months whose
+pneumonia is not settling on its antibiotic is referred to the emergency department
+(`hospital_under_months`, the maintainer, 2026-12-06; RCH: consult the paediatric team when
+"outpatient therapy fails"). The wording is in `[unsettled]`, and the review's facts say which line
+it wrote (`not_settling`: `early`, `late`, `changed`, `added` or `hospital`). A review not attended, or due after `--as-of`, is left open: the first note's
 `review_due` with no review note.
 
 No medicine is written twice at once (`cohort/courses.py`, issue 101): where the child is already
@@ -1731,8 +1738,8 @@ food allergy: HealthNuts and SchoolNuts, Melbourne; rhinitis: ABS 2022 and Healt
 holds them within 15%. The remission curves are judgements from the research (eczema half remitted
 by 6, egg allergy 89% resolved by 6, peanut 29%). A food allergy is drawn mostly in a child whose
 eczema began before 2 (SchoolNuts' adjusted odds ratio 14.1, taken as a risk ratio) and in boys
-(1.3 times girls), and a child born from 2016 has peanut allergy 0.7 times as often (a news report
-of MCRI's study; low confidence). The parameters are in
+(1.3 times girls), and a child born from 2016 has peanut allergy 0.84 times as often (2.6% against
+3.1% at 12 months, Soriano et al., JAMA 2022; the maintainer's choice of 2026-12-15). The parameters are in
 `synthetichealthdata/data/child_conditions.toml`, each with its source or marked a judgement; the
 research in `research_notes/Children, November 2026/childhood_conditions.md`; the draws in
 `cohort/child_conditions.py`, the record and visits in `cohort/condition_visits.py`.
@@ -1759,8 +1766,9 @@ old medicines stopped with `reason_stopped` `changed at asthma review`. An inhal
 montelukast started is reviewed in 4 to 6 weeks, or left open (`review_due`) where the child does
 not come back. A note records a written asthma action plan at 0.7 of asthma visits. Eczema is given
 a topical steroid at diagnosis (under 2 hydrocortisone 1% or methylprednisolone aceponate; later
-mostly methylprednisolone aceponate, judgements). A peanut or tree nut allergy brings an adrenaline
-device for 0.8, egg or milk for 0.2, whatever the reaction: 150 micrograms (300 from 5 years), then
+mostly methylprednisolone aceponate, judgements). An allergy recorded as anaphylaxis always brings
+an adrenaline device (ASCIA; the maintainer, 2026-12-15, issue 59); any other peanut or tree nut
+allergy brings one for 0.8, egg or milk for 0.2: 150 micrograms (300 from 5 years), then
 300 micrograms once the child is weighed at 20 kg or more at a food allergy review (one is drawn
 within 90 days after the fifth birthday, for the first allergy given a device before it and still
 current; before the history the change is made that day). A resolved condition stops its medicines
@@ -2034,8 +2042,10 @@ and 43 new diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside t
 true prevalence, so about one child in a cohort of 3,000 patients has it, and no knob raises it
 (the maintainer's choice of 2026-12-05).
 Its entity (5A10, 1651053999) was read from Wikidata. The regimen is drawn at diagnosis by age and
-kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (0.4 of those
-diagnosed before 5, the Australasian Diabetes Data Network's 39.2% under 6; 0.5 from 5, a
+kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (every child
+diagnosed before 2, as glargine "has not been studied in children below 2 years" in its Australian
+product information: the maintainer, 2026-12-15, issue 68; 0.4 of those diagnosed from 2 to 5, the
+Australasian Diabetes Data Network's 39.2% under 6; 0.5 from 5, a
 judgement below nine registries' 60.2%), or pens of insulin glargine and insulin aspart. The
 entries have the adults' class `insulin`, a PBS item (glargine 11815W, aspart 12254Y; a pump's
 aspart 8435Y, cartridges, as no vial item was read) and directions that leave the dose to the
@@ -2304,7 +2314,7 @@ with its example site file), and a second run stored nothing. ReportTriage reads
     anaphylaxis or a specialist's letter; a child's food allergies are reviewed each on its
     own, and asthma flares add to a child's acute illnesses rather than replacing some;
   - a course running when a child is seen again is continued, and a change only considered in the
-    note's words: no medicine is changed for another, as which one is not researched (issue 54);
+    note's words; only a late review of otitis media or pneumonia changes a medicine (issue 54);
   - **decision owed:** eczema meets HealthNuts' current eczema (20% at 1 year, 15% at 5 to 9,
     13% at 10 to 14) with the research's judged remission, which leaves about 13% of 15 to
     17-year-olds with it current against the ABS survey's 3% (a different measure). Which to
@@ -2375,11 +2385,11 @@ with its example site file), and a second run stored nothing. ReportTriage reads
     health or administrative visits;
   - as built for acute illness: no otitis externa (its drops were not researched); no delayed
     script; no Aboriginal and Torres Strait Islander otitis media regimen (amoxicillin 50 mg/kg a
-    day for 7 days, Leach 2021); no ondansetron under 15 kg; the season moves the mix of
+    day for 7 days, Leach 2021); no ondansetron under 8 kg; the season moves the mix of
     presentations, not their rate; a review is always with the GP of the first visit; the second
-    review a note asks for is never drawn, no review changes a medicine that is not working (the
-    second choices are not researched: issue 54), and an infant sent to hospital has no letter
-    from it; no prescription is checked against an allergy, as a child has no drug allergy yet.
+    review a note asks for is never drawn; only otitis media and pneumonia have a second medicine
+    (no Australian source names one for the others: issue 54); and an infant sent to hospital has
+    no letter from it; no prescription is checked against an allergy, as a child has no drug allergy yet.
 
   And as built, by decision:
   - no child dies, and no child is linked to a parent who died during the history:

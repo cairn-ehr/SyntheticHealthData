@@ -115,6 +115,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       collection, and its rate is tested (#86); the department's route 3 drops at the as-of date last (#100); a
       medicine the child is already taking is continued, not written twice (#101, ruled 2026-12-11).
 
+- [x] Medicine questions (pull request 106, ruled 2026-12-15 on researched sources): a late review not improving
+      switches otitis media to amoxicillin with clavulanic acid and adds azithromycin to pneumonia (#54); the GP's
+      ondansetron at half RCH's dose within its pack, the department's capped at 4 mg; cefalexin unchanged; a pump
+      under 2 (#68); food anaphylaxis always brings a device, peanut after 2016 0.84 (#59, part).
+
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
       limitations.
@@ -123,7 +128,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
-      a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
+      a year, the asthma regimen shares for 6-11, and the note wording; the script of the derived curves' fit
+      (#59). And eczema at 15-17: HealthNuts'
       figures with the judged remission leave about 13% current against the ABS survey's 3%.
 - [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1
       diabetes were read from Wikidata, not WHO's API: to be confirmed against WHO's.
@@ -133,7 +139,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       item was read), the 0.2 of asthma that is severe, the influenza uptake of 0.4 and 0.6 a season and
       the brands at 5 to 17, the directions and the note wording; whether montelukast added to an
       inhaled steroid carries its PBS item (8627C), which is restricted to a single preventer; the day and
-      wording of the GP's first note for type 1 diabetes (#67); and insulin glargine under 2 years (#68).
+      wording of the GP's first note for type 1 diabetes (#67).
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
@@ -153,6 +159,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. ReportTriage's worker ran on the child-heavy cohort
       (2026-12-12); it reads no letters, so there is no check of them to run.
+- [ ] **(decision)** An adult's food anaphylaxis brings no adrenaline device: the adult allergy model draws none
+      (#105).
 - [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
       flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
       by the final review of 4e, with #92 (HDL is drawn with no floor: the floor is a clinical value).
@@ -163,9 +171,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
-      age for capsules, the infant fever rule; and the dose questions of #54 (ondansetron's pack, an
-      adolescent's cefalexin; and, for a review not settling after 2 days, which second medicine each illness is
-      changed to: the maintainer's rule of 2026-12-06 is built as wording only).
+      age for capsules, the infant fever rule (#54's dose questions were ruled on 2026-12-15).
 - [x] **(decided 2026-12-07)** The fracture clinic's letters (4a): a letter after each visit, discharge after
       healing; the streams of letters may come in any order. On the examples, the same day: "Very good -
       matches my own experience" (the ankle discharged at 4 weeks, its return to sport over 2 weeks, the

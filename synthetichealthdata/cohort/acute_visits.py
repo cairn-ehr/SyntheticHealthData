@@ -29,7 +29,7 @@ from synthetichealthdata.cohort.acute import (
     _years,
     histories,
     not_settling,
-    prescription,
+    second_line,
 )
 from synthetichealthdata.cohort.acute_tests import (
     Sent,
@@ -39,9 +39,8 @@ from synthetichealthdata.cohort.acute_tests import (
     requested_by,
     says,
 )
-from synthetichealthdata.cohort.courses import continued_lines, taking, to_be_written
+from synthetichealthdata.cohort.courses import _course, continued_lines, taking, to_be_written
 from synthetichealthdata.cohort.growth import Growth, measure
-from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
     Clinician,
     Document,
@@ -54,44 +53,11 @@ from synthetichealthdata.cohort.model import (
 from synthetichealthdata.cohort.nurse_visits import age_in_words
 from synthetichealthdata.cohort.workdays import working_day
 
-COURSE_DONE = "course completed"
-"""The reason_stopped of a short course that ran its days."""
 RESISTANT = "resistant organism on culture"
 """The reason_stopped of an antibiotic changed after a urine culture."""
+NOT_IMPROVING = "not improving on review"
+"""The reason_stopped of a medicine a late review changes ([presentations] `second`)."""
 TEMPERATURE_UNIT = "Cel"
-
-
-def _course(
-    rng: random.Random,
-    drug: str,
-    regimen: dict[str, Any],
-    kg: float,
-    years: int,
-    day: date,
-    indigenous: bool,
-    cfg: dict[str, Any],
-    uncoded: float,
-) -> MedicationEntry | None:
-    """The course of `drug` written on `day`, or None where it is not given at this weight."""
-    coded = rng.random() >= uncoded  # taken whether or not the medicine is given
-    written = prescription(drug, regimen, kg, years, indigenous, cfg)
-    if written is None:
-        return None
-    form, strength, directions, pbs = written
-    drug_class = cfg["medicines"][drug]["drug_class"]
-    return MedicationEntry(
-        drug=drug,
-        drug_class=drug_class,
-        concepts=(drug_class,),
-        started=day,
-        stopped=day + timedelta(days=regimen["days"]),
-        drugref=moiety_of(drug) if coded else None,
-        pbs_code=pbs,
-        form=form,
-        strength=strength,
-        directions=directions,
-        reason_stopped=COURSE_DONE,
-    )
 
 
 def _temperature(rng: random.Random, febrile: bool, cfg: dict[str, Any]) -> float:
@@ -117,7 +83,7 @@ def acute_visits(
     usual_gp: float,
     uncoded: float,
     sent: list[tuple[Sent, ...]],
-    after: Callable[[int], random.Random],
+    after: Callable[..., random.Random],
 ) -> PatientRecord:
     """The record with a visit and a note for each illness and each review attended, and the
     courses written at them; a course still running at `as_of` is left open. `cfg` is the whole
@@ -127,7 +93,8 @@ def acute_visits(
     `illnesses`: their reports join the record, and the notes follow them. `after(n)` is the
     stream of what follows a test of the `n`-th illness (the visit or the telephone call that
     answers a result, the course a result starts): a stream of the illness's own, so that
-    sending a test, or an as-of date that cuts off its answer, moves no other visit (#94).
+    sending a test, or an as-of date that cuts off its answer, moves no other visit (#94);
+    `after(n, "second")` that of the second medicine a late review writes.
 
     A medicine the child is already taking is continued, not written again (#101): its draws
     are taken all the same."""
@@ -431,7 +398,19 @@ def acute_visits(
             months = (day - person.birth_date).days / MONTH_DAYS
             care = " and ".join(on) or None
             line, unsettled = not_settling(p, care, (day - ill.day).days, months, cfg)
-            plan.append(line)
+            second = second_line(p, on, unsettled, (day - ill.day).days, cfg)
+            if second:  # on a stream of its own: the change moves no other draw
+                line, regimen, unsettled = second
+                later = _course(after(n, "second"), regimen["drug"], regimen, kg, years, day,
+                                indigenous, cfg, uncoded)  # fmt: skip
+                assert later, regimen["drug"]  # a liquid is given at every weight
+                old = taking(medications, regimen["after"], day)
+                if regimen["replaces"] and old:
+                    medications[medications.index(old)] = replace(
+                        old, stopped=day, reason_stopped=NOT_IMPROVING
+                    )
+                medications.append(later)
+            plan += [line, *([f"{later.line}."] if later else [])]
             if unsettled != "hospital":
                 plan.append(p["advice"])
         if later and _weight_based(later.drug, cfg):  # the dose is the weight's: the note gives it

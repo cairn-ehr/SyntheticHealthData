@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import acute_visits, childdata, children, ward_stays
+from synthetichealthdata.cohort import childdata, children, courses, ward_stays
 from synthetichealthdata.cohort.acute import MONTH_DAYS
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
 from synthetichealthdata.cohort.ed_visits import childrens_hospital
@@ -384,7 +384,7 @@ def test_no_course_no_filing_note(
     admitted: list[Admitted], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A medicine not given at the child's weight: the summary starts none, and no note files it."""
-    monkeypatch.setattr(acute_visits, "prescription", lambda *args: None)
+    monkeypatch.setattr(courses, "prescription", lambda *args: None)
     with_course = [x for x in admitted if _started(x)][:20]
     assert with_course
     for x in with_course:

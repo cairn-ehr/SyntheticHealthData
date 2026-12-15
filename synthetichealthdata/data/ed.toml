@@ -342,7 +342,9 @@ gp = { history = [
 # solution at "10 mL/kg per hour"; ondansetron for vomiting that limits hydration, from 6 months
 # ("8-15 kg: 2 mg; 15-30 kg: 4 mg; over 30 kg: 8 mg"); discharge when "Vomiting reduced and
 # tolerating adequate oral fluids"; consult if under 6 months. Ondansetron by RCH's weight
-# bands; a child under 8 kg is given none, and the department line is `department_young`'s.
+# bands, capped at 4 mg: "In every ED I work in, I only give 8mg Ondansetron under exceptional
+# circumstances - even in adults. 4mg usually suffices" (the maintainer, 2026-12-15; issue 54). A
+# child under 8 kg is given none, and the department line is `department_young`'s.
 # From 6 months: a judgement (RCH's consult and ondansetron age). The fluid trial's length and
 # no GP review: ED notes, section 6.7, "Suggested, judgement".
 [presentations.gastroenteritis]
@@ -370,7 +372,7 @@ department = [
 department_young = [
   "Oral rehydration solution at 10 mL/kg per hour in small frequent amounts: vomiting settled and fluids tolerated.",
 ]
-given = { drug = "ondansetron", by_weight = [[8, 2], [15, 4], [30, 8]] }
+given = { drug = "ondansetron", by_weight = [[8, 2], [15, 4]] }
 diagnosis = ["Gastroenteritis with mild dehydration"]
 advice = [
   "Small frequent drinks of oral rehydration solution. Return if vomiting everything, passing much less urine, green vomit, blood in the stool, or drowsy.",

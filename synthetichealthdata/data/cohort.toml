@@ -928,6 +928,9 @@ phenoxymethylpenicillin = "Z61I075U2W"  # GSRS names it penicillin V
 ondansetron = "4AF302ESOS"
 chloramphenicol = "66974FR9Q1"
 mupirocin = "D0GX863OA5"
+# The second medicine of a child's pneumonia (acute.toml), read from GSRS on 2026-12-15 by an
+# exact root-name search: the anhydrous record, as for amoxicillin.
+azithromycin = "J2KLZ20U1M"
 # Medicines of a child's conditions (data/child_conditions.toml), read from GSRS on 2026-12-03
 # by an exact root-name search. An ester is the record of the name the PBS gives the drug, as
 # for fluticasone propionate. GSRS names adrenaline epinephrine.
@@ -966,6 +969,7 @@ uncoded_combinations = [
     "paracetamol + codeine",
     "oxycodone + naloxone",
     "trimethoprim + sulfamethoxazole",  # a child's (acute.toml)
+    "amoxicillin + clavulanic acid",  # a child's (acute.toml)
 ]
 # Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
 # prescribing software picks a medicine from its drug database, so a medicine is uncoded only

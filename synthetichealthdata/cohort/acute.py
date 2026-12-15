@@ -209,6 +209,22 @@ def not_settling(
     return words[key].format(care=care or "supportive care", days=days), key
 
 
+def second_line(
+    p: dict[str, Any], on: list[str], key: str, days: int, cfg: dict[str, Any]
+) -> tuple[str, dict[str, Any], str] | None:
+    """What a review not settling does with the presentation's `second` medicine (acute.toml),
+    where it has one: only at a `late` review (`key`, of `not_settling`) of a child still on the
+    medicine it follows (`on`, the medicines running). The plan line, the second medicine's
+    regimen, and which line of [unsettled] it is: `changed` stops the first, `added` keeps it.
+    None where the review starts nothing."""
+    second = p.get("second")
+    if key != "late" or not second or second["after"] not in on:
+        return None
+    kind = "changed" if second["replaces"] else "added"
+    words = cfg["unsettled"][kind]
+    return words.format(care=" and ".join(on), drug=second["drug"], days=days), second, kind
+
+
 def _count(n: int, unit: str) -> str:
     return f"{n} {unit}" + ("" if n == 1 else "s")
 
@@ -231,9 +247,14 @@ def prescription(
         mg = next((mg for low, mg in reversed(med["by_weight"]) if kg >= low), None)
         if mg is None:
             return None
-        tablets = _count(mg // med["unit_mg"], "tablet")
+        # Half a wafer where the dose is half of one; as many doses as the pack holds, at most
+        # `most_doses` (acute.toml, [medicines.ondansetron]).
+        unit = med["unit_mg"]
+        tablets = "half a tablet" if 2 * mg == unit else _count(mg // unit, "tablet")
+        doses = min(med["most_doses"], med["pack"] * unit // mg)
         directions = (
-            f"{tablets} ({mg} mg) on the tongue every 8 hours if vomiting, up to {days} days"
+            f"{tablets} ({mg} mg) on the tongue every 8 hours if vomiting,"
+            f" up to {doses} doses in {days} days"
         )
         return med["form"], med["strength"], directions, pbs
     if "directions" in med:

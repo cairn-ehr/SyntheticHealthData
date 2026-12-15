@@ -232,16 +232,36 @@ def test_only_adhd_stops_its_medicine() -> None:
 
 
 def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
-    """Every child is started on insulin at diagnosis and keeps it: by pump for 0.4 of those
-    diagnosed before 5 and 0.5 from 5 (child_conditions.toml, [treatment.type_1_diabetes])."""
+    """Every child is started on insulin at diagnosis and keeps it: by pump for every child
+    diagnosed before 2 (glargine is not studied under 2 in its Australian product information:
+    the maintainer, 2026-12-15, #68), 0.4 of those diagnosed from 2 to 5 and 0.5 from 5
+    (child_conditions.toml, [treatment.type_1_diabetes])."""
     rng, birth, n = random.Random(4), date(2012, 1, 1), 20_000
-    for years, share in ((4.9, 0.4), (5.1, 0.5)):
+    for years, share in ((0.6, 1.0), (1.9, 1.0), (2.1, 0.4), (4.9, 0.4), (5.1, 0.5)):
         course = Course("type_1_diabetes", birth + timedelta(days=round(years * 365.25)), None)
         drawn = [draw_treatment(rng, course, birth, "NSW", CFG) for _ in range(n)]
         assert all(t and t.medicine and t.stops is None and t.reviewed for t in drawn)
         pumps = sum(t.medicine == "insulin_pump" for t in drawn if t) / n
-        assert pumps == pytest.approx(share, abs=3 * (share * (1 - share) / n) ** 0.5)
-        assert {t.medicine for t in drawn if t} == {"insulin_pump", "insulin_glargine"}
+        assert pumps == pytest.approx(share, abs=3 * (share * (1 - share) / n) ** 0.5 + 1e-9)
+        both = {"insulin_pump", "insulin_glargine"}
+        assert {t.medicine for t in drawn if t} == ({"insulin_pump"} if share == 1 else both)
+
+
+def test_a_food_allergy_recorded_as_anaphylaxis_always_brings_a_device() -> None:
+    """ASCIA (2026) recommends a device for a "History of anaphylaxis", with no exception for
+    egg or milk: the maintainer, 2026-12-15 (#59). Other reactions keep the drawn share."""
+    birth, n = date(2015, 1, 1), 20_000
+    for key in ("egg_allergy", "milk_allergy", "peanut_allergy"):
+        c = CFG["conditions"][key]
+        rng = random.Random(9)
+        courses = [draw_course(rng, key, birth, c, "male", 50.0) for _ in range(n)]
+        drawn = [x for x in courses if x]
+        anaphylaxis = [x for x in drawn if x.reaction == "anaphylaxis"]
+        other = [x for x in drawn if x.reaction != "anaphylaxis"]
+        assert len(anaphylaxis) > 100 and all(x.adrenaline for x in anaphylaxis), key
+        share, k = c["adrenaline"], len(other)
+        devices = sum(x.adrenaline for x in other) / k
+        assert devices == pytest.approx(share, abs=3 * (share * (1 - share) / k) ** 0.5), key
 
 
 def test_a_fifth_of_children_with_asthma_have_it_severe() -> None:
