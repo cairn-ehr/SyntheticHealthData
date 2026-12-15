@@ -186,7 +186,7 @@ def summary(
     days = stay.intensive_care_days
     course = []
     if days:  # intensive care came first
-        course.append(words["intensive_care"].format(days=f"{days} day{'s' if days != 1 else ''}"))
+        course.append(words["intensive_care"].format(days="day" if days == 1 else f"{days} days"))
     course += [words["course"][stay.dka], words["regimen"]["pump" if pump else "injections"],
                words["taught"]]  # fmt: skip
     histories = words["history"]["dka" if in_dka else "none"]

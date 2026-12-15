@@ -245,8 +245,8 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   the 12 agree to the fourth decimal). Not eczema's and ADHD's, which have more steps than cited figures: eczema's
   shape is a judgement, and ADHD's was smoothed in a throwaway script that was not kept; both meet their figures.
   No curve changed, so a cohort is byte-identical to `main`. #59 is closed; the adult's device is #105.
-- **Children's pull request 5a is built (branch `diabetes-admission`, on pull request 107's branch): the admission at
-  the diagnosis of type 1 diabetes.** `cohort/diabetes_admission.py` draws the stay on a stream of its own before every
+- **Children's pull request 5a is built (pull request 109, stacked on 107: merge 107 first): the admission at the
+  diagnosis of type 1 diabetes.** `cohort/diabetes_admission.py` draws the stay on a stream of its own before every
   visit but the nurse's (how the child came: straight there, sent by a GP that day, or seen days before by a GP who did
   not make the diagnosis; ketoacidosis by age and its severity; the results on arrival; intensive care; the days in
   hospital), and `cohort/diabetes_admission_summary.py` writes the GP's note before (`-DMR-1`), the ward's discharge
@@ -262,9 +262,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   Format 10 still; an adults-only cohort and a child without type 1 diabetes are byte-identical; **the same seed gives
   another record to a child with type 1 diabetes**. The design's "As built" lists where the build differs from it.
   ReportTriage (its `main`, a968886, 2026-12-16): 9 database tests pass and its survey reads all 1,256 messages of 6,000
-  children (seed 3, child share 1.0; two admissions in its history), none rejected. **The maintainer has not yet judged
-  the examples** (`out/review/diabetes_admission_examples.md`, 60,000 children): the wording, intensive care by RCH's
-  rule (the builder's call), the triage categories and the spread of the results are his to judge.
+  children (seed 3, child share 1.0; two admissions in its history), none rejected. Inkling-2-Mini narrated two
+  documents of each new kind (16): every rewrite passed the fact check. **The maintainer has not yet judged the
+  examples** (`out/review/diabetes_admission_examples.md`, 60,000 children): the wording, intensive care by RCH's rule
+  (the builder's call), the triage categories and the spread of the results are his to judge.
 - **Gates:** 1051 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
