@@ -133,6 +133,19 @@ mg_per_kg = 30
 max_mg = 1000
 times = 2
 days = 5
+# Not improving at a late review on amoxicillin ([unsettled]): "Review. Consider alternative
+# diagnosis. If none, switch to Amoxicillin/clavulanic acid 22.5 mg/kg/dose BD for 5 days" (RCH,
+# AOM management flowchart, February 2025); the maximum 875 mg is RCH's for the same dose in
+# rhinosinusitis (October 2025), the 7:1 ratio Australian Prescriber's (Mostaghim et al. 2020).
+# The maintainer's choice of 2026-12-15 (issue 54; medicine_questions.md, section 1).
+[presentations.aom.second]
+after = "amoxicillin"
+drug = "amoxicillin + clavulanic acid"
+replaces = true
+mg_per_kg = 22.5
+max_mg = 875
+times = 2
+days = 5
 
 [presentations.viral_illness]
 label = "Viral illness"
@@ -240,8 +253,8 @@ advice = "Return if vomiting everything, fewer wet nappies or less urine, blood 
 settled = "Vomiting stopped, stools firming. Well hydrated."
 unsettled = "Still loose stools, drinking. Mucous membranes moist."
 # Ondansetron chosen for 0.3 of visits, a judgement (RCH gives it from 6 months with persistent
-# vomiting); the dose by weight is RCH's (Gastroenteritis, 2025): written only from 15 kg, as
-# the 2 mg dose below that is half a wafer, so the share written is below 0.3.
+# vomiting); the dose by weight is in [medicines.ondansetron], none under 8 kg, so the share
+# written is a little below 0.3.
 [presentations.gastroenteritis.treatments.ondansetron]
 share = 0.3
 days = 2
@@ -469,6 +482,21 @@ mg_per_kg = 30
 max_mg = 1000
 times = 3
 days = 5
+# Not improving at a late review on amoxicillin ([unsettled]), from 12 months (an infant is
+# sent to hospital): "reasonable to commence amoxicillin alone ... with a plan to add a macrolide
+# (i.e. roxithromycin or azithromycin) if symptoms are not improving after 48 hours" (Children's
+# Health Queensland, CHQ-GDL-00759, 2024). Azithromycin 10 mg/kg (max 500 mg) once daily (CHQ
+# Paediatric Antibiocard, 2026); 3 days from a CHQ communique read only as a search summary.
+# RCH (2023) would consult the paediatric team instead. The maintainer's choice of 2026-12-15
+# (issue 54; medicine_questions.md, section 1).
+[presentations.pneumonia.second]
+after = "amoxicillin"
+drug = "azithromycin"
+replaces = false
+mg_per_kg = 10
+max_mg = 500
+times = 1
+days = 3
 
 # Sprains and limb injuries: 0.3, 1, 3 and 3 per 100 encounters by age band (a third of
 # Henschke et al.'s limb rates taken as acute; acute_episodes.md, section 2), halved here
@@ -518,15 +546,19 @@ unsettled = "Still sore on lifting. No swelling or deformity."
 # unless worsening (then stat review or ED). If > 2 days and not improving, review diagnosis and
 # consider changing management (eg different antibiotic)". `{care}` is the medicine of the
 # illness the child is still on, or "supportive care"; `{days}` the days since the first visit.
-# The wording is "OK" (the maintainer, 2026-12-06). Two limits: the second review is asked for
-# and not drawn, and no review changes a medicine that is not working, as the second choices
-# are not researched (issue 54); a culture that finds a resistant organism does change it.
+# The wording is "OK" (the maintainer, 2026-12-06). The second review asked for is not drawn.
 # `hospital` is for a child on a medicine and younger than the presentation's
-# `hospital_under_months`.
+# `hospital_under_months`. A late review on the medicine a presentation's `second` follows
+# writes `changed` (the first stops) or `added` (it continues) with that course; `{drug}` is the
+# second medicine. Only otitis media and pneumonia have one (the maintainer, 2026-12-15): no
+# Australian source names a second medicine for tonsillitis, impetigo, conjunctivitis or
+# bronchitis (medicine_questions.md, section 1), so their late review keeps `late`.
 [unsettled]
 early_days = 2
 early = "Not settling yet: {care} continues. Review again in 1 to 2 days; sooner, or to the emergency department, if worse."
 late = "Not improving after {days} days: diagnosis reviewed; {care} continues."
+changed = "Not improving after {days} days: diagnosis reviewed; {care} changed to {drug}."
+added = "Not improving after {days} days: diagnosis reviewed; {care} continues, {drug} added."
 hospital = "Not settling on {care}: referred to the emergency department."
 
 # A medicine a first visit would write that the child is already taking, from another illness or
@@ -907,6 +939,9 @@ liquids = [
 ]
 capsule = [500, "2965C"]
 
+# An adolescent's dose stays RCH's 20 mg/kg (max 750 mg) three times daily, written as one 500 mg
+# capsule: the maintainer's choice of 2026-12-15 (issue 54), over TG's adult 500 mg twice daily
+# for cystitis and 1 g twice daily for impetigo (medicine_questions.md, section 6).
 [medicines.cefalexin]
 drug_class = "antibiotic"
 susceptibility = "cefalexin"
@@ -915,6 +950,26 @@ liquids = [
 ]
 capsule = [500, "3119E"]
 
+# The second medicines of a review not improving ([presentations] `second`), read on pbs.gov.au
+# on 2026-12-15 (medicine_questions.md, section 1). Amoxicillin with clavulanic acid 7:1: the
+# liquid 8319W and the tablet 8254K are Restricted Benefit, "Infection where resistance to
+# amoxicillin is suspected". Azithromycin: the liquid 8201P is unrestricted, the tablet 4115N
+# (3 tablets) Restricted Benefit, "Upper and lower respiratory tract infections". The dose of the
+# combination is given as its amoxicillin.
+[medicines."amoxicillin + clavulanic acid"]
+drug_class = "antibiotic"
+liquids = [
+  { per_5_ml = 400, pbs = "8319W", form = "Powder for oral liquid 400 mg-57 mg per 5 mL, 60 mL", strength = "400 mg + 57 mg/5 mL" },
+]
+tablet = { mg = 875, pbs = "8254K", form = "Tablet 875 mg-125 mg", strength = "875 mg + 125 mg" }
+
+[medicines.azithromycin]
+drug_class = "antibiotic"
+liquids = [
+  { per_5_ml = 200, pbs = "8201P", form = "Powder for oral liquid 200 mg per 5 mL, 15 mL", strength = "200 mg/5 mL" },
+]
+tablet = { mg = 500, pbs = "4115N", form = "Tablet 500 mg", strength = "500 mg" }
+
 # Prednisolone 5 mg/mL oral liquid at every age: a judgement, so that no tablet count is drawn.
 [medicines.prednisolone]
 drug_class = "corticosteroid"
@@ -922,14 +977,22 @@ liquids = [
   { per_5_ml = 25, pbs = "8285C", form = "Oral liquid 5 mg per mL, 30 mL", strength = "5 mg/mL" },
 ]
 
-# A 4 mg orally disintegrating tablet: 4 mg from 15 kg, 8 mg from 30 kg (RCH, Gastroenteritis).
+# A 4 mg orally disintegrating tablet. RCH (Gastroenteritis, 2025) gives 2 mg from 8 kg, 4 mg
+# from 15 kg and 8 mg from 30 kg; the maintainer, 2026-12-15: "in almost all paediatric cases,
+# half of the officially 'recommended' dose will yield the expected effect", "dosing up to 8
+# hourly prn for max 2 days (max 6 doses in total) at 2-4 mg, for which the script suffices":
+# half a wafer (2 mg) from RCH's 8 kg, one wafer from 30 kg. The PBS item (5470X, Restricted
+# Benefit "Nausea and vomiting", read 2026-12-15) is one pack of `pack` wafers with no repeats,
+# so the doses are as many as it holds, at most `most_doses` (medicine_questions.md, section 2).
 [medicines.ondansetron]
 drug_class = "antiemetic"
 form = "Tablet (orally disintegrating) 4 mg"
 strength = "4 mg"
 pbs = "5470X"
 unit_mg = 4
-by_weight = [[15, 4], [30, 8]]
+by_weight = [[8, 2], [30, 4]]
+pack = 4
+most_doses = 6
 
 # On the PBS only for Aboriginal and Torres Strait Islander patients; for any other child a
 # private script (acute_episodes.md, section 4).

@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-12)
+## State (2026-12-15)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -221,12 +221,26 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   adult clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma,
   semicolon or bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28 letters and summaries of seed 5
   were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged.
-- **Gates:** 990 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Medicine questions (#54, #59, #68, pull request 106, 2026-12-15):** the maintainer ruled on researched sources
+  (`research_notes/Children, November 2026/medicine_questions.md`; guide, chapter 10). A late review not improving on
+  amoxicillin switches otitis media to amoxicillin with clavulanic acid (RCH) and adds azithromycin to pneumonia
+  (Children's Health Queensland): a presentation's `second` in `acute.toml`, `second_line` in `acute.py`, drawn on a
+  stream of its own (`after(n, "second")`). The GP's ondansetron is half RCH's dose (2 mg under 30 kg, 4 mg from 30,
+  from 8 kg), as many doses as the 4-wafer pack holds; the department's is capped at 4 mg. Cefalexin stays. A child
+  diagnosed with type 1 diabetes under 2 is on a pump. A food allergy recorded as anaphylaxis always brings a device
+  (ASCIA). Peanut after 2016 is 0.84 (Soriano 2022). `_course` and `COURSE_DONE` moved verbatim from
+  `acute_visits.py` (which would have passed 500 lines) to `courses.py`. **The same seed gives other records for
+  children** with such a review, ondansetron, anaphylaxis, an early diagnosis or a peanut allergy born from 2016 (90
+  of 2,971 patients at seed 13, 3,000; the feed is unchanged); an adults-only cohort is byte-identical to `main`.
+  The examples (`out/review/medicine_questions_examples.md`, its script takes `<patients> <out.md>`, 16000 used) were
+  judged "Realistic as shown". ReportTriage (its `main`, a968886): 9 database tests pass and its survey reads every
+  message, none rejected, on seed 1 (300) and seed 13 (3,000).
+- **Gates:** 993 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 - **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's
-  rulings of 2026-12-11): eleven chapters explaining the pipeline, each domain's method and sources, a consolidated
+  rulings of 2026-12-15): eleven chapters explaining the pipeline, each domain's method and sources, a consolidated
   source list (ch. 9), a dated register of the maintainer's rulings and the decisions owed (ch. 10), and limitations
   (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and links to them. **Keep it in step**: a new
   ruling goes in chapter 10 as well as beside its parameter, and a change to what a cohort contains updates the
@@ -238,17 +252,17 @@ Nothing below is blocked on code. The judgements of items 3 and 4 wait on the ma
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-12, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's,
+   says how; last run 2026-12-15, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's,
    the department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main`
    after pull request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and
    department, 30000 for ADHD, 60000 children for diabetes).
-2. **Which second medicine an illness is changed to** (#54): the notes only say to consider a change, at a review not
-   settling after 2 days and, since #101, at a visit late in a course. To research before any is drawn.
+2. **The rest of #59** (documentation): the "derived" onset curves of `child_conditions.toml` were fitted by
+   non-negative least squares, but no script in the repository does the fit; add it or say where it was made.
+   And an adult's food anaphylaxis brings no adrenaline device (the adult allergy model has none: #105, a decision).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
-   there. The dose questions of #54 are theirs too (its third, a review not settling, was answered on 2026-12-06
-   and built as wording: which second medicine an illness is changed to after 2 days is still to research). **A
+   there. The dose questions of #54 were ruled on 2026-12-15 and built. **A
    child's tests are settled**: on 2026-12-06 the maintainer answered every question on them (guide, chapter
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
@@ -256,14 +270,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
-   read from WHO's API. Whether a food anaphylaxis always brings an adrenaline device, and three undocumented
-   judgements, are #59. For ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping
+   read from WHO's API. For ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping
    after 5 years, the GP's share of scripts, the forms and doses, the review rates and the note wording are
    judgements. For type 1 diabetes, severe asthma and the influenza of children at risk (ROADMAP, "Decisions
    owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
    and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
    whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
-   wording of the GP's first note for type 1 diabetes (#67) and insulin glargine under 2 years (#68). For the HbA1c
+   wording of the GP's first note for type 1 diabetes (#67). For the HbA1c
    of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are
    judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),

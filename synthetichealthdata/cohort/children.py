@@ -287,7 +287,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["encounters"]["usual_gp"],
         parameters()["coding"]["uncoded_medicines"],
         sent,
-        lambda n: stream(spec.seed, "child", index, "results", n),
+        lambda n, *more: stream(spec.seed, "child", index, "results", n, *more),
     )
     # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
     letters = fracture_letters(

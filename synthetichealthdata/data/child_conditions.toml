@@ -94,8 +94,12 @@ with_infant_eczema = 14.1
 # recorded are a judgement too.
 anaphylaxis = 0.1
 reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
-# Share given an adrenaline device, whatever the reaction recorded: 0.2, a judgement from the
-# research's 0.2 for egg or milk allergy without anaphylaxis (section 2, "Food allergy").
+# Share given an adrenaline device where the reaction recorded is not anaphylaxis: 0.2, a
+# judgement from the research's 0.2 for egg or milk allergy without anaphylaxis (section 2,
+# "Food allergy"). An allergy recorded as anaphylaxis always has one, for every food: ASCIA
+# recommends a device for a "History of anaphylaxis", naming no exception for egg or milk
+# (Adrenaline device prescription, 2026); the maintainer's choice of 2026-12-15 (#59;
+# "Children, November 2026/medicine_questions.md", section 4).
 adrenaline = 0.2
 
 [conditions.peanut_allergy]
@@ -112,12 +116,16 @@ onset = [[0.25, 0.0], [1, 0.0306], [3, 0.0306], [6, 0.0397]]
 remission = [[0, 0.0], [3, 0.22], [5, 0.29]]
 boys = 1.3
 with_infant_eczema = 14.1
-# Children born from 2016, after the advice to give peanut and egg in the first year: food
-# allergy at 6 fell 31% (a news report of MCRI's study, section 1; low confidence).
-born_from = [2016, 0.7]
+# Children born from 2016, after ASCIA's advice to give peanut and egg in the first year: peanut
+# allergy at 12 months 2.6% in 2018-19 against 3.1% in 2007-11 (Soriano et al., JAMA 2022,
+# EarlyNuts against HealthNuts; P = .26), so 2.6/3.1 = 0.84; the maintainer's choice of
+# 2026-12-15 over a news report's 31% fall at 6 (#59). Not applied to egg: EarlyNuts found egg
+# allergy at 9.0% against HealthNuts' 8.9% (medicine_questions.md, section 5).
+born_from = [2016, 0.84]
 anaphylaxis = 0.3
 reactions = { urticaria = 0.6, "facial swelling" = 0.2, vomiting = 0.2 }
-# Peanut or tree nut allergy: 0.8 hold a device, a judgement (section 2).
+# Peanut or tree nut allergy: 0.8 hold a device where the reaction is not anaphylaxis, a
+# judgement (section 2); anaphylaxis always has one, as for egg.
 adrenaline = 0.8
 
 [conditions.tree_nut_allergy]
@@ -156,7 +164,9 @@ label = "Allergic rhinitis"
 icd11_entity = "1711769234"  # CA08.0 Allergic rhinitis
 # 0-14: boys 14.0%, girls 11.5% (ABS NHS 2022), so boys 1.22 times girls; 15.1% at 6 and 25.0%
 # at 10 (HealthNuts); 15-17 25% (ABS NHS 2022, 15-24); before 3 not found, 0-4 3% a judgement
-# (section 1). No remission in childhood, a judgement.
+# (section 1). 10-14 0.22 is a judgement between HealthNuts' 25% at 10 and the 13% of all 0-14
+# (AIHW, Allergic rhinitis, 2026, from ABS NHS 2022; medicine_questions.md, section 5). No
+# remission in childhood, a judgement.
 prevalence = [[0, 5, 0.03], [5, 10, 0.15], [10, 15, 0.22], [15, 18, 0.25]]
 # Derived to meet `prevalence`, from 3 years.
 onset = [[3, 0.0], [5, 0.1484], [8, 0.1484], [10, 0.1669], [14, 0.2517]]
@@ -280,12 +290,16 @@ medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 # a rapid-acting one at meals (`insulin_glargine`, which is taken with `insulin_aspart`). Pump
 # use under 6 years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a
 # diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
-# so 0.5 from 5: a judgement below the pooled figure (section 2). Not drawn: a change from
+# so 0.5 from 5: a judgement below the pooled figure (section 2). A pump for every child
+# diagnosed before 2: "Optisulin has not been studied in children below 2 years" (Australian
+# product information, 2026), and a pump is "the preferred method ... in infants, toddlers, and
+# preschoolers" (ISPAD 2022); the maintainer's choice of 2026-12-15 (#68;
+# medicine_questions.md, section 3). Not drawn: a change from
 # injections to a pump, pump consumables (taken to come through the NDSS, not the PBS: not
 # checked), and who writes the script (the research suggests the hospital team for 0.7, a
 # judgement): the insulin is on the GP's medicine list either way.
 share = 1.0
-medicines = { "0" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
+medicines = { "0" = { insulin_pump = 1.0 }, "2" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
 
 # The HbA1c of a child with type 1 diabetes, at each visit of the diabetes course
 # (cohort/diabetes_course.py; `per_year` is kept for reference, no code reads it: the visits

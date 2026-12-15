@@ -10,6 +10,7 @@ from math import sqrt
 
 import pytest
 
+from synthetichealthdata.cohort.acute_visits import NOT_IMPROVING
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.ward_summaries import TAKEN_OVER
 from synthetichealthdata.cohort.workdays import is_working_day
@@ -94,8 +95,10 @@ def test_a_call_is_by_telehealth_states_its_results_and_changes_nothing(
 def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # type: ignore[no-untyped-def]
     """The maintainer, 2026-12-06: within 2 days the current approach continues and the child is
     reviewed again; later the diagnosis is reviewed; and an infant under 12 months whose
-    pneumonia is not settling on its antibiotic is sent to hospital."""
-    words, seen = CFG["unsettled"], {"early": 0, "late": 0, "hospital": 0}
+    pneumonia is not settling on its antibiotic is sent to hospital. The maintainer, 2026-12-15:
+    a late review changes otitis media's amoxicillin, and adds azithromycin to pneumonia's."""
+    words = CFG["unsettled"]
+    seen = {"early": 0, "late": 0, "hospital": 0, "changed": 0, "added": 0}
     for r in children:
         notes = _notes(r)
         for d in notes.values():
@@ -103,7 +106,9 @@ def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # 
                 continue
             key = d.facts["not_settling"]
             starts_something = d.facts["medications"] or d.facts["action"]
-            assert (key is not None) == (not d.facts["settling"] and not starts_something), d.id
+            second = key in ("changed", "added")  # the review's own second medicine
+            unsettled = not d.facts["settling"] and (second or not starts_something)
+            assert (key is not None) == unsettled, d.id
             if key is None:
                 continue
             seen[key] += 1
@@ -111,7 +116,11 @@ def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # 
             days = (d.written.date() - first.written.date()).days
             months = (d.written.date() - r.person.birth_date).days / 30.4375
             on = [m.drug for m in r.medications if m.started == first.written.date()]
-            if key == "hospital":
+            if second:
+                assert days > words["early_days"] and len(d.facts["medications"]) == 1, d.id
+                presentation = {"changed": "aom", "added": "pneumonia"}[key]
+                assert d.facts["presentation"] == presentation, d.id
+            elif key == "hospital":
                 assert d.facts["presentation"] == "pneumonia" and months < 12 and on, d.id
                 assert (
                     f" - Not settling on {on[0]}: referred to the emergency department." in d.text
@@ -124,9 +133,10 @@ def test_a_review_not_settling_says_what_is_done_about_it(children) -> None:  # 
                 infant = d.facts["presentation"] == "pneumonia" and months < 12
                 assert not (infant and first.facts["medications"]), d.id
             # A child still on a course is not said to have supportive care only. A course the
-            # ward took over ran until the admission, which is on or after the review.
+            # ward took over ran until the admission, which is on or after the review; one the
+            # review itself changed ran until it.
             running = [m.drug for m in r.medications if m.started == first.written.date()
                        and (m.stopped is None or m.stopped > d.written.date()
-                            or m.reason_stopped == TAKEN_OVER)]  # fmt: skip
+                            or m.reason_stopped in (TAKEN_OVER, NOT_IMPROVING))]  # fmt: skip
             assert ("supportive care" in d.text) == (not running), d.id
     assert min(seen.values()) > 0, seen

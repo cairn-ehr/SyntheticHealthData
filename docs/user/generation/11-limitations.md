@@ -119,10 +119,10 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **As built for the other conditions**: no medicine for allergic rhinitis, no sesame or other food
   allergy, no penicillin allergy label, no allergist's challenge or ED visit for anaphylaxis.
 - **As built for acute illness**: no otitis externa, no delayed script, no Aboriginal and Torres
-  Strait Islander otitis media regimen, no ondansetron under 15 kg; the season changes the mix of
-  presentations, not their rate; the second review a note asks for is never drawn, no visit changes
-  a medicine that is not working for another, though its note may say to consider it (issue 54), and
-  an infant sent to hospital has no letter from it.
+  Strait Islander otitis media regimen, no ondansetron under 8 kg; the season changes the mix of
+  presentations, not their rate; the second review a note asks for is never drawn; only a late
+  review of otitis media or pneumonia changes a medicine that is not working (issue 54), the other
+  notes only saying to consider it; and an infant sent to hospital has no letter from it.
 - **Immunisation**: no catch-up schedules (a partly immunised child keeps the schedule's dose
   numbers), no birth-cohort catch-up programs, no infant RSV immunisation (nirsevimab, a state
   program), the 2008 schedule for anyone born earlier, no influenza seasons before 2019.

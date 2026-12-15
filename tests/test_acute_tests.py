@@ -25,11 +25,12 @@ from synthetichealthdata.cohort.acute_tests import (
     says,
     weight_at,
 )
-from synthetichealthdata.cohort.acute_visits import COURSE_DONE, RESISTANT
+from synthetichealthdata.cohort.acute_visits import RESISTANT
 from synthetichealthdata.cohort.analytes import ADULT, ANALYTES
 from synthetichealthdata.cohort.child_reports import chest_xray
 from synthetichealthdata.cohort.child_results import years_old
 from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.courses import COURSE_DONE
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec

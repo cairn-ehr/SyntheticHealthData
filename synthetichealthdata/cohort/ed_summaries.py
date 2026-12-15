@@ -25,9 +25,9 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _years
-from synthetichealthdata.cohort.acute_visits import TEMPERATURE_UNIT, _course, _temperature
+from synthetichealthdata.cohort.acute_visits import TEMPERATURE_UNIT, _temperature
 from synthetichealthdata.cohort.adhd_letters import FILED_EARLY
-from synthetichealthdata.cohort.courses import restarted
+from synthetichealthdata.cohort.courses import _course, restarted
 from synthetichealthdata.cohort.ed_visits import EdVisit, draw_ed_visits, given_mg
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import (

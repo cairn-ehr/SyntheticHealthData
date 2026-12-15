@@ -152,6 +152,21 @@ maintainer again.
 | **A stop drawn a day or two after an ADHD diagnosis** (issue 80): "fine as is". The paediatrician's stop visit can come before the GP's note of the diagnosis. | [Ch. 7](07-children.md#the-paediatricians-adhd-letters-part-4b) |
 | **When the GP reviews a child after asthma** (issue 84; the builder's proposal "Agreed", 2026-12-12): within 3 days for a child the department sends home on prednisolone, within a week for any other; "in severe cases, review always next day", which is the ward's severe attack (`escalated`), as the department sends none home. | [Ch. 7](07-children.md#the-emergency-departments-summaries-part-4c) |
 
+### 2026-12-15
+
+Each ruling was given on the research in `research_notes/Children, November 2026/medicine_questions.md`.
+
+| Ruling | Where it applies |
+|---|---|
+| **A late review not improving changes the medicine** (issue 54): otitis media on amoxicillin is switched to amoxicillin with clavulanic acid 22.5 mg/kg (max 875 mg) twice daily for 5 days (RCH's flowchart); pneumonia from 12 months adds azithromycin 10 mg/kg (max 500 mg) once daily for 3 days (Children's Health Queensland). The other illnesses, for which no Australian source names a second medicine, keep the note's words. | [Ch. 7](07-children.md#acute-illnesses) |
+| **Ondansetron at half the hospital's dose** (issue 54): "half of the officially 'recommended' dose will yield the expected effect"; "dosing up to 8 hourly prn for max 2 days (max 6 doses in total) at 2-4 mg, for which the script suffices". Built: half a wafer (2 mg) from 8 kg, one wafer (4 mg) from 30 kg, as many doses as the PBS pack of 4 wafers holds (6 of 2 mg, 4 of 4 mg). | [Ch. 7](07-children.md#acute-illnesses) |
+| **The department's ondansetron is capped at 4 mg**: "In every ED I work in, I only give 8mg Ondansetron under exceptional circumstances - even in adults. 4mg usually suffices". RCH's 2 mg and 4 mg bands stay. | [Ch. 7](07-children.md#the-emergency-departments-summaries-part-4c) |
+| **The examples of these rulings** (`out/review/medicine_questions_examples.md`): "Realistic as shown". | [Ch. 7](07-children.md#acute-illnesses) |
+| **An adolescent's cefalexin** (issue 54): RCH's regimen stays, one 500 mg capsule three times daily. | [Ch. 7](07-children.md#acute-illnesses) |
+| **Type 1 diabetes diagnosed under 2 is on a pump** (issue 68): glargine "has not been studied in children below 2 years" (Australian product information). | [Ch. 7](07-children.md#type-1-diabetes) |
+| **A food allergy recorded as anaphylaxis always brings an adrenaline device** (issue 59), as ASCIA recommends; other reactions keep their shares. | [Ch. 7](07-children.md#long-term-conditions) |
+| **Peanut allergy after 2016 is 0.84 times as common** (issue 59): 2.6% against 3.1% at 12 months (Soriano et al., JAMA 2022), in place of a news report's 31% fall; egg is unchanged (9.0% against 8.9%). | [Ch. 7](07-children.md#long-term-conditions) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -174,13 +189,12 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
-| **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare; and the dose questions of issue 54 (ondansetron's pack, an adolescent's cefalexin; for a review not settling after 2 days, which second medicine each illness is changed to). |
+| **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
-| **A food anaphylaxis and an adrenaline device** (issue 59) | Whether a recorded anaphylaxis should always bring a device. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 
 Two more things are awaited from outside the project: **written PBS permission** (until it

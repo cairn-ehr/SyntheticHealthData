@@ -56,7 +56,7 @@ def _seen(child: PatientRecord, *ills: Illness) -> tuple[PatientRecord, dict[str
     record = acute_visits(
         random.Random(3), child, list(ills), draw_growth(random.Random(1), growth_cfg),
         (child.gp,), ZONE, DAY + timedelta(days=90), CFG, growth_cfg, 1.0, 0.0,
-        [()] * len(ills), lambda n: random.Random(n),
+        [()] * len(ills), lambda n, *more: random.Random(str((n, *more))),
     )  # fmt: skip
     return record, {d.id.split("-ACU-")[1]: d for d in record.documents}
 

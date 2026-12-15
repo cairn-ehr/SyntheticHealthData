@@ -129,7 +129,9 @@ def draw_course(
     resolved = None if after is None else onset + timedelta(days=max(1, round(after * YEAR_DAYS)))
     reaction = "anaphylaxis" if r < c.get("anaphylaxis", 0.0) else other
     # `w` decides the one yes-or-no a condition has: a food allergy's device, asthma's severity.
-    adrenaline, severe = w < c.get("adrenaline", 0.0), w < c.get("severe", 0.0)
+    # An allergy recorded as anaphylaxis always brings a device (ASCIA; the maintainer, #59).
+    adrenaline = w < c.get("adrenaline", 0.0) or reaction == "anaphylaxis"
+    severe = w < c.get("severe", 0.0)
     return Course(key, onset, resolved, adrenaline, reaction, severe)
 
 

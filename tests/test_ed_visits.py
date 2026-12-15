@@ -232,10 +232,12 @@ def test_a_dose_by_weight_is_rounded_and_capped() -> None:
 
 
 def test_a_dose_by_band_is_the_heaviest_band_reached() -> None:
-    """Ondansetron by RCH's bands: none under 8 kg, 2 mg to 15 kg, 4 mg to 30, then 8 mg."""
+    """Ondansetron by RCH's bands, none under 8 kg, 2 mg to 15 kg, then 4 mg: RCH's 8 mg over
+    30 kg is capped at 4 mg (the maintainer, 2026-12-15: 8 mg "only under exceptional
+    circumstances", "4mg usually suffices")."""
     ondansetron = PRESENTATIONS["gastroenteritis"]["given"]
     doses = [given_mg(ondansetron, kg, 3) for kg in (7.9, 8.0, 14.9, 15.0, 29.9, 30.0, 70.0)]
-    assert doses == [None, 2.0, 2.0, 4.0, 4.0, 8.0, 8.0]
+    assert doses == [None, 2.0, 2.0, 4.0, 4.0, 4.0, 4.0]
 
 
 def test_no_steroid_for_asthma_under_6() -> None:
