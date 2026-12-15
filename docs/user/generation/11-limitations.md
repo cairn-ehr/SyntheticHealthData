@@ -77,19 +77,19 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Children
 
-- **Of type 1 diabetes**: insulin doses, pump consumables, a glucose monitoring device.
-  **As built for the admission at diagnosis** (5a): every child is admitted and none transferred;
-  no cerebral injury or death; the hospital's results are in the summary, not in the feed; a GP
-  who did not refer orders no test; ketoacidosis is no likelier after a delayed referral; the
-  rule for intensive care, the triage categories and the wording are still to be judged; a
-  fracture clinic's or a paediatrician's visit can fall inside the stay (issue 108).
-  **As built for the diabetes clinic** (4e): no GP-managed route and no change of route, national
-  shares only, no later admission for ketoacidosis or hypoglycaemia, no coeliac disease
-  as a condition (a positive serology is only referred), no thyroid recheck after thyroxine
-  starts, and a raised ACR or LDL only repeated, its repeat drawn afresh. **Of severe asthma**:
-  treatment levels 4 and 5, more flares than other asthma, a severity that changes. **Of
-  immunisation for children at risk**: the unfunded pneumococcal dose, influenza seasons before
-  2019, and the program's own brands for ages 5 to 17.
+- **Of type 1 diabetes**: insulin doses, pump consumables, a glucose monitoring device. **As built
+  for the admission at diagnosis** (5a): every child is admitted and none transferred; no cerebral
+  injury or death; the hospital's results are in the summary, not in the feed; a GP who did not
+  refer orders no test; ketoacidosis is no likelier after a delayed referral; no remote hospital
+  without intensive care, where the child is managed in the emergency department until stabilised; a
+  fracture clinic's or a paediatrician's visit can fall inside the stay (issue 108). **As built for
+  the diabetes clinic** (4e): no GP-managed route and no change of route, national shares only, no
+  later admission for ketoacidosis or hypoglycaemia, no coeliac disease as a condition (a positive
+  serology is only referred), no thyroid recheck after thyroxine starts, and a raised ACR or LDL
+  only repeated, its repeat drawn afresh. **Of severe asthma**: treatment levels 4 and 5, more
+  flares than other asthma, a severity that changes. **Of immunisation for children at risk**: the
+  unfunded pneumococcal dose, influenza seasons before 2019, and the program's own brands for ages 5
+  to 17.
 - **As built for a child's tests** (part 3): no throat swab, stool culture or blood glucose, and
   no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
   screen); intervals by age only for the full blood count, sodium, potassium, urea, creatinine and

@@ -2056,10 +2056,12 @@ drawn inside their class's limits (ISPAD 2022 and RCH: a pH under 7.3, 7.2 and 7
 under 18, 10 and 5 mmol/L; blood ketones of 3 mmol/L or more), with a glucose of about 29 mmol/L in
 ketoacidosis and 26 without, and an HbA1c of about 100 mmol/mol (11.3%); where a value lies inside
 its class is a judgement. A severe ketoacidosis, and any under 2, has 1 or 2 days in intensive care
-first (RCH's rule, which gives about a third of ketoacidosis against the 19% of New South Wales: the
-builder's call, for the maintainer to check on the examples). The child is in hospital a median of 5
-days with ketoacidosis (quartiles 2 and 7) and 4 without (2 and 6) (Bell 2025). `diabetes_checks.py`
-refuses severities that do not sum to one and classes whose limits overlap.
+first (RCH's rule, which gives about a third of ketoacidosis against the 19% of New South Wales; the
+maintainer, 2026-12-16: it "matches reality where available", and a remote hospital that manages the
+child in its emergency department until stabilised "is the exception", which is not drawn). The
+child is in hospital a median of 5 days with ketoacidosis (quartiles 2 and 7) and 4 without (2 and
+6) (Bell 2025). `diabetes_checks.py` refuses severities that do not sum to one and classes whose
+limits overlap.
 
 The record gains three documents, each where its own day is in the history and before the as-of
 date. The GP's note of the visit before (`-DMR-1`, encounter `-DA001`): a same-day referral's states
@@ -2101,8 +2103,8 @@ glucose); 53 were in ketoacidosis (24 mild, 12 moderate, 17 severe), more than t
 give, by chance (over 6,000 draws at each age the shares are met, and the days in hospital have
 their quartiles); 19 were in intensive care; the letters of 19 change them to a pump. Not one
 document, encounter or collection of another source falls inside a stay there, though a fracture
-clinic's or a paediatrician's visit could (issue 108). The examples are
-`out/review/diabetes_admission_examples.md`, for the maintainer to judge.
+clinic's or a paediatrician's visit could (issue 108). The maintainer judged the examples
+(`out/review/diabetes_admission_examples.md`) on 2026-12-16: they "appear realistic".
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2434,10 +2436,12 @@ with its example site file), and a second run stored nothing. ReportTriage reads
     injury and no death; the hospital's results are in the summary's text and facts, not in the
     feed, and the summary is not in `record.admissions`; a GP who did not refer orders no test and
     records no glucose (41 and 24 of 73 did: Rodrigues 2021); ketoacidosis is no likelier after a
-    delayed referral, and the rise of 2020 and 2021 is not drawn; no autoantibodies or C-peptide;
-    intensive care by RCH's rule, the triage categories, the spread of the results inside a class
-    and all the wording are judgements the maintainer has yet to see on the examples; a fracture
-    clinic's or a paediatrician's visit is not kept off the days of the stay (issue 108);
+    delayed referral, and the rise of 2020 and 2021 is not drawn; no autoantibodies or C-peptide; no
+    remote hospital without intensive care, where the child is managed in the emergency department
+    until stabilised (the exception: the maintainer, 2026-12-16; the cohort has no remoteness); the
+    triage categories, the spread of the results inside a class and the wording are judgements that
+    stand as shown in the examples (judged 2026-12-16); a fracture clinic's or a paediatrician's
+    visit is not kept off the days of the stay (issue 108);
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

@@ -3,7 +3,8 @@
 Status: approved by the maintainer on 2026-12-16, by four rulings ("Ruled by the maintainer"): a child drawn for a
 pump goes home on injections and changes to the pump 6 to 12 months later; the GP's first visit is within a week of
 discharge; the clinic's HbA1c falls from the value at diagnosis over 6 months; glucagon is on the medicine list.
-Intensive care (point 5) was not asked and is my call, to check on the examples, as the shares and wording are.
+Intensive care (point 5) was not asked before the build; the maintainer judged it and the examples on 2026-12-16
+("As built").
 
 ## Intent
 
@@ -77,7 +78,8 @@ The research is `research_notes/Children, November 2026/diabetes_admission.md` (
 4. **Glucagon** (GlucaGen HypoKit; research, section 6.3) joins the medicine list as the adrenaline device does,
    its PBS item read from the Schedule, so that the summary's medicines are the record's.
 
-Not asked, my call for the maintainer to check on the examples:
+Not asked before the build; judged by the maintainer on the examples on 2026-12-16 (it "matches reality where
+available"):
 
 5. **Intensive care.** RCH: every severe ketoacidosis and every ketoacidosis under 2. With the severity split above
    that is about 0.33 of ketoacidosis, against 0.19 in New South Wales (Bell 2025). Built to RCH's rule, with the
@@ -178,3 +180,8 @@ The build follows the design, with these differences, each for a reason found wh
   thyroxine and the pump is filed once, on the pump's day.
 - **The checks** of `[admission]` are in `diabetes_checks.py` as designed: the severities sum to one, and the classes
   of pH, bicarbonate and ketones do not overlap.
+
+**Judged on 2026-12-16.** The maintainer saw the examples (`out/review/diabetes_admission_examples.md`): "They appear
+realistic. Intensive care admission matches reality where available", and a remote hospital that has to manage the
+child in its emergency department until stabilised "is the exception". That exception is not drawn: the cohort has no
+remoteness.

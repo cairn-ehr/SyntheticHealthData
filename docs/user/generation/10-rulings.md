@@ -179,6 +179,8 @@ Each ruling was given on the research in
 | **The GP first sees the child within a week of discharge** (issue 67): the note of the diagnosis is that visit's, drawn 2 to 7 days after the discharge, and it words each medicine "(started in hospital)". | [Ch. 7](07-children.md#type-1-diabetes) |
 | **The HbA1c falls over 6 months** from the value at diagnosis to the child's own level. | [Ch. 7](07-children.md#type-1-diabetes) |
 | **Glucagon is on the medicine list** of every child with type 1 diabetes, from the diagnosis. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The examples of the admission at diagnosis** (`out/review/diabetes_admission_examples.md`): "They appear realistic." The triage categories, the days in hospital, the results and the wording stand as shown. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **Intensive care for every severe ketoacidosis and any under 2** (RCH's rule): "Intensive care admission matches reality where available"; in remote hospitals the child is managed in the emergency department until stabilised, "but that is the exception". The exception is not drawn (the cohort has no remoteness). | [Ch. 7](07-children.md#type-1-diabetes) |
 
 ## Standing rules of the project
 

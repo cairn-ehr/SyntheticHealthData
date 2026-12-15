@@ -263,9 +263,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   another record to a child with type 1 diabetes**. The design's "As built" lists where the build differs from it.
   ReportTriage (its `main`, a968886, 2026-12-16): 9 database tests pass and its survey reads all 1,256 messages of 6,000
   children (seed 3, child share 1.0; two admissions in its history), none rejected. Inkling-2-Mini narrated two
-  documents of each new kind (16): every rewrite passed the fact check. **The maintainer has not yet judged the
-  examples** (`out/review/diabetes_admission_examples.md`, 60,000 children): the wording, intensive care by RCH's rule
-  (the builder's call), the triage categories and the spread of the results are his to judge.
+  documents of each new kind (16): every rewrite passed the fact check. **The maintainer judged the examples on
+  2026-12-16** (`out/review/diabetes_admission_examples.md`, 60,000 children): they "appear realistic", and intensive
+  care by RCH's rule "matches reality where available" (a remote hospital manages the child in its emergency department
+  until stabilised: the exception, not drawn).
 - **Gates:** 1051 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
@@ -282,11 +283,9 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 4 and 5 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Show the maintainer the examples of 5a** (`out/review/diabetes_admission_examples.md`; the script beside it takes
-   `60000 <out.md>`) and build what he rules: the wording of the three documents, intensive care for every severe
-   ketoacidosis and any under 2 (about a third of ketoacidosis; New South Wales records 19%), the triage categories, the
-   1 to 10 days in hospital, the pump's letter line. Then #108 (keep the fracture clinic, the paediatrician and a
-   collection off the days of the stay).
+1. **#108**: keep the fracture clinic, the paediatrician and a collection off the days of the admission at the diagnosis
+   of type 1 diabetes (pass `record.kept_free` to the three draws). 5a's examples are judged (2026-12-16, above); the
+   script beside them takes `60000 <out.md>`.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-16, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull

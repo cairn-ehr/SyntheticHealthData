@@ -150,8 +150,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the note wording; whether montelukast added to an inhaled steroid carries its PBS item (8627C), which is
       restricted to a single preventer. Ruled on 2026-12-16 and built with 5a: the GP's first note for type 1 diabetes
       is 2 to 7 days after discharge and says "(started in hospital)" (#67), and a child drawn for a pump starts it 6 to
-      12 months after diagnosis. Of 5a, still to judge on its examples: intensive care by RCH's rule, the triage
-      categories, the spread of the results inside a class and the wording.
+      12 months after diagnosis. 5a's examples were judged on 2026-12-16 ("appear realistic"; intensive care by RCH's
+      rule "matches reality where available").
 - [ ] **(decision)** ADHD and mood, judgements in `child_conditions.toml`: the 0.75 and 0.4 treated, the
       stopping after 5 years (at the rate of the first 5), the GP's share of ADHD scripts, forms, review rates,
       note wording; no boy diagnosed after 12 (the fit's output).
@@ -241,8 +241,11 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
       the discharge summary and its filing note; injections on going home and a pump 6 to 12 months later; the GP's
       first visit within a week of discharge (#67); the clinic's HbA1c falling from the value at diagnosis; glucagon on
       the medicine list.
-- [ ] 5a's examples to be judged by the maintainer (`out/review/diabetes_admission_examples.md`), and #108: a fracture
-      clinic's or a paediatrician's visit, or a collection, can fall on a day of the stay.
+- [x] 5a's examples judged by the maintainer on 2026-12-16 (`out/review/diabetes_admission_examples.md`): they "appear
+      realistic".
+- [ ] #108: a fracture clinic's or a paediatrician's visit, or a collection, can fall on a day of the admission at
+      diagnosis. A remote hospital without intensive care (the child managed in its emergency department until
+      stabilised) waits on remoteness, which the cohort does not have.
 - [ ] After 4e, the diabetes clinic: the GP route (a GP with a special interest managing the diabetes; rare,
       left for later by the maintainer, 2026-12-09); the shares by state and remoteness (the cohort has no
       remoteness); after 5a, later admissions for ketoacidosis or severe hypoglycaemia, a transfer between

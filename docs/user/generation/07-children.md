@@ -531,7 +531,7 @@ the as-of date has the GP's note alone.
 | How the child came | 0.75 saw a GP first; 0.53 of those were sent in the same day, the others seen a median of 2 days before (1 to 31, 27% over 5) by a GP who did not make the diagnosis. A same-day note records a fingerprick glucose for 0.83 ("HI" over 33.3 mmol/L) | Rodrigues et al. 2021 (Melbourne); the meter's limit a knob |
 | Ketoacidosis | 0.64 under 2, 0.35 at 2 to 4, 0.33 at 5 to 9, 0.36 from 10; mild 0.45, moderate 0.25, severe 0.30 | Bell et al. 2025 (New South Wales 2002 to 2019; 16 and 17 as 10 to 15, a judgement); two Melbourne series pooled (a judgement) |
 | Results on arrival | Inside the class's limits: pH under 7.3, 7.2, 7.1 or bicarbonate under 18, 10, 5 mmol/L; ketones 3 mmol/L or more; glucose about 29 mmol/L in ketoacidosis and 26 without; HbA1c about 100 mmol/mol (11.3%) | ISPAD 2022 and RCH for the limits; the values inside them judgements |
-| Intensive care | Every severe ketoacidosis and any under 2, for 1 or 2 days | RCH's rule (about a third of ketoacidosis; New South Wales records 19%): the builder's call, to be judged |
+| Intensive care | Every severe ketoacidosis and any under 2, for 1 or 2 days | RCH's rule (about a third of ketoacidosis; New South Wales records 19%); it "matches reality where available" (the maintainer, 2026-12-16) |
 | Days in hospital | Median 5 with ketoacidosis (quartiles 2 and 7), 4 without (2 and 6) | Bell et al. 2025; the ends judgements |
 | On discharge | Insulin glargine with insulin aspart (a pump under 2) and a glucagon kit, dated the day of arrival | RCH; the rulings of 2026-12-15 and 2026-12-16 |
 | The GP's first visit | 2 to 7 days after the discharge; it continues each medicine "(started in hospital)" | The ruling on issue 67: "within a week of discharge" |
@@ -540,7 +540,9 @@ the as-of date has the GP's note alone.
 
 The days of the stay, and of the GP's visit before, are kept free of every other GP visit,
 department visit, ward stay and collection (not yet of a fracture clinic's or a paediatrician's
-visit: issue 108). **To be judged:** the examples (`out/review/diabetes_admission_examples.md`).
+visit: issue 108). **Judged:** the examples (`out/review/diabetes_admission_examples.md`) "appear
+realistic" (2026-12-16). Not drawn: a remote hospital without intensive care, which manages the
+child in its emergency department until stabilised (the exception).
 
 ## Coding of children's conditions
 

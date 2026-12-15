@@ -249,8 +249,9 @@ severity = { mild = 0.45, moderate = 0.25, severe = 0.30 }
 # Intensive care: every severe ketoacidosis, and every ketoacidosis under this age in years (RCH,
 # "Diabetic ketoacidosis", July 2025; admission, section 3.2). With the split above that is
 # about a third of ketoacidosis, against 19% in New South Wales (Bell 2025): the two sources
-# disagree, and RCH's rule is followed (my call, for the maintainer to check). The days there
-# are a judgement.
+# disagree, and RCH's rule is followed: it "matches reality where available" (the maintainer,
+# 2026-12-16; a remote hospital manages the child in its emergency department until stabilised,
+# the exception, not drawn). The days there are a judgement.
 intensive_care_under = 2
 intensive_care_days = [1, 2]
 # Days in hospital, as quantiles [share, days]: with ketoacidosis a median of 5 (quartiles 2 and
@@ -261,7 +262,8 @@ stay_days = { dka = [[0.0, 2], [0.25, 2], [0.5, 5], [0.75, 7], [1.0, 10]], none 
 # The hour of discharge, drawn evenly from the first to the last: daytime, after the last
 # teaching: judgement.
 discharge_hours = [10, 17]
-# The Australasian Triage Scale category on arrival: judgement, for the maintainer to check.
+# The Australasian Triage Scale category on arrival: judgement, as shown in the examples the
+# maintainer judged on 2026-12-16.
 triage = { none = 3, mild = 3, moderate = 2, severe = 2 }
 # Days from the discharge to the GP's first visit, drawn evenly: "within a week of discharge"
 # (the maintainer's ruling of 2026-12-16, #67); no source gives a figure (admission, section 7).
