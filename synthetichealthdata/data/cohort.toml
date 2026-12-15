@@ -939,6 +939,10 @@ montelukast = "MHM278SD3E"
 "methylprednisolone aceponate" = "ET54W9J4U2"
 "mometasone furoate" = "04201GDN4R"
 adrenaline = "YKH834O4BH"
+# Glucagon, sent home with a child's insulin (data/child_conditions.toml): read from GSRS on
+# 2026-12-16 by an exact root-name search of its API (substance class "protein", as the
+# insulins are).
+glucagon = "76LA80IG2G"
 # Medicines of a child's ADHD (data/child_conditions.toml), read from GSRS on 2026-12-04 by
 # an exact root-name search (through a page summariser): the free base, as for a salt above.
 # GSRS names dexamfetamine dextroamphetamine. The antidepressants are the adults'.

@@ -42,7 +42,9 @@ def _for(c: Course, m: MedicationEntry, cfg: dict[str, Any]) -> bool:
     group = _group(c)
     if treatment := cfg["conditions"][c.condition].get("treatment"):
         tables = cfg["treatment"][treatment]["medicines"].values()
-        return m.drug_class in {cfg["medicines"][k]["drug_class"] for t in tables for k in t}
+        # A medicine's own, and those it is taken `with` (insulin's glucagon kit).
+        keys = {x for t in tables for k in t for x in (k, *cfg["medicines"][k].get("with", ()))}
+        return m.drug_class in {cfg["medicines"][k]["drug_class"] for k in keys}
     if group == "asthma":
         return m.drug_class in ("saba", "ics", "ltra", "ics_laba")
     if group == "eczema":

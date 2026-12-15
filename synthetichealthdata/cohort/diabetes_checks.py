@@ -6,9 +6,11 @@ still gives values, from the wrong curve), or fail deep in a draw with an error 
 parameter ("math domain error" for a geometric SD of 0). `problems` finds such an edit when
 the file is read and names its table and key; `checked` refuses the file.
 
-Only [abnormal.*] and [values.*] are checked: the numbers the values of the screen are drawn
-from. The checks hold the file together (a range ascends, a spread is a spread, a value meant
-to be flagged can be); none of them judges a clinical value.
+[abnormal.*] and [values.*] are checked, the numbers the values of the screen are drawn from,
+and of [admission] the severities' shares and the classes of the results on arrival, which a
+summary's diagnosis is read against. The checks hold the file together (a range ascends, a
+spread is a spread, a value meant to be flagged can be, shares sum to one, classes do not
+overlap); none of them judges a clinical value.
 """
 
 from __future__ import annotations
@@ -115,6 +117,32 @@ def problems(cfg: dict[str, Any]) -> list[str]:
             "negative",
             f"its high end {max(t['negative']):g} must be under the cut-off {t['cutoff']:g}",
         )
+    found += _admission(cfg["admission"])
+    return found
+
+
+def _admission(a: dict[str, Any]) -> list[str]:
+    """What is wrong with [admission]: the severities of a ketoacidosis are shares of one
+    whole, and a result on arrival lies in one class only, each class under the one before
+    (a summary says "moderate" of a pH no other class holds)."""
+    found = []
+    total = sum(a["severity"].values())
+    if abs(total - 1) > 1e-9:
+        found.append(f"[admission] severity: the shares sum to {total:g}, not 1")
+    r = a["results"]
+    order = {"ph": ("none", "mild", "moderate", "severe"),
+             "bicarbonate": ("none", "mild", "moderate", "severe"),
+             "ketones": ("dka", "none")}  # fmt: skip
+    for key, classes in order.items():
+        above = float("inf")
+        for name in classes:
+            low, high = r[key][name]
+            if not low < high < above:
+                found.append(
+                    f"[admission.results] {key}.{name}: {low:g} to {high:g} must ascend and "
+                    "lie under the class before it"
+                )
+            above = low
     return found
 
 

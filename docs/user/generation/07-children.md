@@ -488,14 +488,16 @@ A child may have type 1 diabetes at the prevalence of the National Diabetes Regi
 it, from 6 months; it does not remit. This is the **true prevalence**, about one child in 3,000
 patients (the maintainer's choice of 2026-12-05): one in about 500 children.
 
-- **Insulin**, drawn at diagnosis by age and kept (the maintainer's choice of 2026-12-05): an
-  insulin pump with insulin aspart (every child diagnosed before 2, as glargine is not studied
-  under 2 in its Australian product information: the maintainer, 2026-12-15, issue 68; 0.4 of
-  those diagnosed from 2 to 5, 0.5 from 5: Australasian and international registry figures, the
-  second a judgement), or pens of insulin glargine and insulin aspart. No dose is written, as for an adult's insulin: it is the child's own, set by
-  the diabetes team.
-- **The GP** records the diagnosis, made in hospital, and reviews the diabetes 0.5 times a year
-  (a judgement). Not yet: type 2 diabetes in very obese children from 10 (a roadmap candidate).
+- **Insulin**, by age at diagnosis: an insulin pump with insulin aspart for every child diagnosed
+  before 2, as glargine is not studied under 2 in its Australian product information (the
+  maintainer, 2026-12-15, issue 68); pens of insulin glargine and insulin aspart for every other
+  child, of whom some change to a pump 6 to 12 months later (the maintainer, 2026-12-16; part 5a,
+  below). No dose is written, as for an adult's insulin: it is the child's own, set by the diabetes
+  team. Every child has a glucagon kit on the medicine list (1 mg, PBS 1449G; the maintainer,
+  2026-12-16).
+- **The GP** records the diagnosis, made at a hospital admission (part 5a), at the first visit after
+  the discharge, and reviews the diabetes 0.5 times a year (a judgement). Not yet: type 2 diabetes
+  in very obese children from 10 (a roadmap candidate).
 
 **The diabetes team (part 4e).** Design
 `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md` (approved 2026-12-09; rulings
@@ -506,12 +508,39 @@ where it was measured, weight, height, blood pressure in words, the screen as pr
 | What | Value | Basis |
 |---|---|---|
 | Route, drawn once | Hospital clinic 0.79 (the department's hospital: a children's hospital's diabetes service, or a general hospital's paediatric clinic); private rooms 0.21 (an endocrinologist's or a paediatrician's, half each) | The research's national 0.75 and 0.20 with the GP's 0.05 shared out in proportion (a judgement; the maintainer, 2026-12-09: national shares, the GP route later); the half a judgement |
-| Visits, HbA1c and reports | First 2 to 6 weeks after diagnosis, then 3.4 a year, each with an HbA1c (58, 62 and 66 mmol/mol under 10, at 10–14 and at 15–17, with the child's own and the visit's spread). A laboratory collects the blood before every private visit and 0.2 of the hospital's (the rest at the point of care); the report is requested by the team and copied to the GP (OBR-28), in both units with no interval, so no flag | ADDN; the spacing, means and shares judgements. A child's HbA1c reported by a laboratory is rare and stays so: the maintainer, 2026-12-06 |
+| Visits, HbA1c and reports | First 2 to 6 weeks after the discharge from the admission at diagnosis (5a), then 3.4 a year, each with an HbA1c (58, 62 and 66 mmol/mol under 10, at 10–14 and at 15–17, with the child's own and the visit's spread). A laboratory collects the blood before every private visit and 0.2 of the hospital's (the rest at the point of care); the report is requested by the team and copied to the GP (OBR-28), in both units with no interval, so no flag | ADDN; the spacing, means and shares judgements. A child's HbA1c reported by a laboratory is rare and stays so: the maintainer, 2026-12-06 |
 | The screen | Thyroid function and coeliac serology at diagnosis for 0.9, then every 2 and every 2 to 5 years; lipids from 11, 3-yearly; urine albumin/creatinine ratio (ACR) from 11 after 2 to 5 years, yearly; eyes 2-yearly (letter only) | ISPAD 2022 (Limbert); McGee 2020; intervals by age for TSH, free T4, lipids and ACR (SA Pathology), the adult's for tTG-IgA and total IgA (the maintainer, 2026-12-09) |
 | Abnormal results | Coeliac serology positive 1.4% at diagnosis, 7.7 per 1,000 a year after: gastroscopy. Hypothyroid 0.3% and 0.5% a year: levothyroxine 25 microgram under 5, 50 from 5, filed by the GP with a note. ACR 3 mg/mmol or more 3% early, 7% from 4 years; LDL over 2.6 mmol/L 25%: repeated with advice | Pham-Short 2012; ISPAD; Downie 2011; Rodrigues 2026; the thyroid rates and doses judgements. That abnormal results are part of the letter: the maintainer, 2026-12-09 |
 
-**Judged:** the examples (`out/review/diabetes_care_examples.md`) "look realistic" (2026-12-09). Not yet: the
-GP route, shares by state, the admission at diagnosis, ketoacidosis, a coeliac condition.
+**Judged:** the examples (`out/review/diabetes_care_examples.md`) "look realistic" (2026-12-09). Not
+yet: the GP route, shares by state, a later admission for ketoacidosis or hypoglycaemia, a coeliac
+condition.
+
+**The admission at diagnosis (part 5a).** Design
+`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md` (approved by four rulings on
+2026-12-16, chapter 10); research `research_notes/Children, November 2026/diabetes_admission.md`;
+code `cohort/diabetes_admission.py` (the stay) and `diabetes_admission_summary.py` (its documents);
+parameters `[admission]` and `[pump]` of `data/diabetes.toml`. Every child with type 1 diabetes is
+admitted on the day of the diagnosis, to the hospital the department names. The record gains the
+GP's note of the visit before (`-DMR-1`), the ward's discharge summary (`-DMA-1`, laid out as part
+4d's) and the GP's note filing it (`-DMAF-1`), each from its own day; a child still in hospital on
+the as-of date has the GP's note alone.
+
+| What | Value | Basis |
+|---|---|---|
+| How the child came | 0.75 saw a GP first; 0.53 of those were sent in the same day, the others seen a median of 2 days before (1 to 31, 27% over 5) by a GP who did not make the diagnosis. A same-day note records a fingerprick glucose for 0.83 ("HI" over 33.3 mmol/L) | Rodrigues et al. 2021 (Melbourne); the meter's limit a knob |
+| Ketoacidosis | 0.64 under 2, 0.35 at 2 to 4, 0.33 at 5 to 9, 0.36 from 10; mild 0.45, moderate 0.25, severe 0.30 | Bell et al. 2025 (New South Wales 2002 to 2019; 16 and 17 as 10 to 15, a judgement); two Melbourne series pooled (a judgement) |
+| Results on arrival | Inside the class's limits: pH under 7.3, 7.2, 7.1 or bicarbonate under 18, 10, 5 mmol/L; ketones 3 mmol/L or more; glucose about 29 mmol/L in ketoacidosis and 26 without; HbA1c about 100 mmol/mol (11.3%) | ISPAD 2022 and RCH for the limits; the values inside them judgements |
+| Intensive care | Every severe ketoacidosis and any under 2, for 1 or 2 days | RCH's rule (about a third of ketoacidosis; New South Wales records 19%): the builder's call, to be judged |
+| Days in hospital | Median 5 with ketoacidosis (quartiles 2 and 7), 4 without (2 and 6) | Bell et al. 2025; the ends judgements |
+| On discharge | Insulin glargine with insulin aspart (a pump under 2) and a glucagon kit, dated the day of arrival | RCH; the rulings of 2026-12-15 and 2026-12-16 |
+| The GP's first visit | 2 to 7 days after the discharge; it continues each medicine "(started in hospital)" | The ruling on issue 67: "within a week of discharge" |
+| HbA1c after it | Falls in a straight line from the value at diagnosis to the child's own over 183 days | The ruling of 2026-12-16; the shape a judgement |
+| The pump | 0.4 of those diagnosed from 2 to 5 and 0.5 from 5 change at the first clinic visit 183 to 365 days after the diagnosis; the letter says so and the GP files it 3 to 10 days later (`-DMF-n`) | The ruling of 2026-12-16; RCH's wait "approximately 6-12 months"; the shares as before (ADDN; a judgement) |
+
+The days of the stay, and of the GP's visit before, are kept free of every other GP visit,
+department visit, ward stay and collection (not yet of a fracture clinic's or a paediatrician's
+visit: issue 108). **To be judged:** the examples (`out/review/diabetes_admission_examples.md`).
 
 ## Coding of children's conditions
 

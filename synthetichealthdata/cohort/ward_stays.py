@@ -149,8 +149,10 @@ def department_days(record: PatientRecord) -> set[date]:
 
     shortcut: a visit straight there that departs past midnight into the as-of date has no
     summary yet, so its arrival day is not here, and a stay within that one day is kept which a
-    later as-of date drops (#86). Pass the days from `draw_ed_visits` if that is ever seen."""
-    out: set[date] = set()
+    later as-of date drops (#86). Pass the days from `draw_ed_visits` if that is ever seen.
+
+    The record's `kept_free` days are among them: the child is in hospital already."""
+    out: set[date] = set(record.kept_free)
     for d in record.documents:
         if "emergency" in d.facts:
             e = d.facts["emergency"]

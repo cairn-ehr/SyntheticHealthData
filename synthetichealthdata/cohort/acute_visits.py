@@ -106,7 +106,7 @@ def acute_visits(
     medications: list[MedicationEntry] = []
     visit = 0
     # The days the child is seen anyway: a result is not answered at a visit of its own on one.
-    busy = {e.when.date() for e in record.encounters}
+    busy = {e.when.date() for e in record.encounters} | record.kept_free
     busy |= {d for i in illnesses for d in (i.day, i.review) if d is not None}
 
     of: dict[tuple[str, date], str] = {}

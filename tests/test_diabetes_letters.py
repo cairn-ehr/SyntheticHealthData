@@ -56,10 +56,12 @@ def _person(seed: int) -> Person:
 @cache
 def _course(seed: int) -> DiabetesCourse:
     person = _person(seed)
-    return diabetes_course(
+    course = diabetes_course(
         random.Random(seed), person, STEADY, DIAGNOSED, FAR, seed % 3 != 0, "NSW", CFG,
         CONDITIONS["hba1c"], childdata.parameters()["growth"], ZONE,
     )  # fmt: skip
+    # These records hold no insulin, so no change to a pump (tests/test_diabetes_pump.py).
+    return replace(course, pump_visit=None, pump_filed=None)
 
 
 def _record(seed: int, start: date = START, as_of: date = FAR) -> PatientRecord:
@@ -314,7 +316,8 @@ def test_a_later_hospital_summary_lists_the_thyroxine(monkeypatch: pytest.Monkey
     found = 0
     for index in range(1, 60):
         record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), index)
-        filed = [d.written for d in record.documents if "-DMF-" in d.id]
+        # A filing note may file a change to a pump alone: its `medicine` is then None.
+        filed = [d.written for d in record.documents if "-DMF-" in d.id and d.facts["medicine"]]
         for d in record.documents:
             if filed and d.kind == "discharge_summary" and d.written > filed[0]:
                 found += 1
@@ -376,14 +379,17 @@ def test_letters_straddling_the_start() -> None:
 
 
 # repr(draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)), a child without type 1
-# diabetes, before the diabetes clinic's letters were added (2026-12-09).
+# diabetes, before the diabetes clinic's letters were added (2026-12-09), and so before the
+# record's `kept_free` (2026-12-16), which the test leaves out of the repr.
 FROZEN = "1ddd31de718914f0976bb7741cf7221b5ba89b717f8c591bce28513b8d5347cd"
 
 
 def test_child_without_diabetes_unchanged() -> None:
     record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)
     assert not any(c.concept == "type_1_diabetes" for c in record.conditions)
-    assert hashlib.sha256(repr(record).encode()).hexdigest() == FROZEN
+    assert record.kept_free == frozenset()
+    text = repr(record).replace(", kept_free=frozenset()", "")
+    assert hashlib.sha256(text.encode()).hexdigest() == FROZEN
 
 
 def test_only_a_child_with_type_1_diabetes_has_its_documents() -> None:

@@ -245,16 +245,27 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   the 12 agree to the fourth decimal). Not eczema's and ADHD's, which have more steps than cited figures: eczema's
   shape is a judgement, and ADHD's was smoothed in a throwaway script that was not kept; both meet their figures.
   No curve changed, so a cohort is byte-identical to `main`. #59 is closed; the adult's device is #105.
-- **Designed, not built (pull request 107): the admission at diagnosis of type 1 diabetes** (children's pull request
-  5a). The research is `research_notes/Children, November 2026/diabetes_admission.md` (2026-12-15: ketoacidosis at
-  diagnosis 36% in New South Wales, 64% under 2; 75% saw a GP first, 47% of them not referred the same day; a median
-  stay of 5 days with ketoacidosis and 4 without). The design,
-  `docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`, was approved on 2026-12-16 by four rulings: a
-  child drawn for a pump goes home on injections and changes to the pump at a clinic visit 6 to 12 months later (under
-  2 a pump from diagnosis); the GP's first visit is 2 to 7 days after discharge and its plan says "(started in
-  hospital)" (#67); the clinic's HbA1c falls from the value at diagnosis over 6 months; glucagon joins the medicine
-  list.
-- **Gates:** 1012 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Children's pull request 5a is built (branch `diabetes-admission`, on pull request 107's branch): the admission at
+  the diagnosis of type 1 diabetes.** `cohort/diabetes_admission.py` draws the stay on a stream of its own before every
+  visit but the nurse's (how the child came: straight there, sent by a GP that day, or seen days before by a GP who did
+  not make the diagnosis; ketoacidosis by age and its severity; the results on arrival; intensive care; the days in
+  hospital), and `cohort/diabetes_admission_summary.py` writes the GP's note before (`-DMR-1`), the ward's discharge
+  summary (`-DMA-1`, facts `ward`, laid out as 4d's) and the GP's note filing it (`-DMAF-1`), each from its own day;
+  `[admission]` and `[pump]` of `data/diabetes.toml`, checked by `diabetes_checks.py`. The condition is dated the day of
+  arrival with its medicines (glargine and aspart from 2, a pump under 2, and a glucagon kit, PBS 1449G); the GP's
+  "diagnosis" note is the first visit 2 to 7 days after the discharge and says "(started in hospital)" (#67); the
+  clinic's first visit counts from the discharge and its HbA1c falls from the value at diagnosis over 183 days; a child
+  drawn for a pump changes at the first clinic visit 183 to 365 days after the diagnosis, the medicine list on the day
+  the GP files the letter (`-DMF-n`). The days of the stay and of the GP's visit before are `PatientRecord.kept_free`
+  (not written out), read by the GP's, the department's and the ward's draws; a fracture clinic's or a paediatrician's
+  visit and a collection do not read it yet (#108). A child still in hospital on the as-of date has the GP's note alone.
+  Format 10 still; an adults-only cohort and a child without type 1 diabetes are byte-identical; **the same seed gives
+  another record to a child with type 1 diabetes**. The design's "As built" lists where the build differs from it.
+  ReportTriage (its `main`, a968886, 2026-12-16): 9 database tests pass and its survey reads all 1,256 messages of 6,000
+  children (seed 3, child share 1.0; two admissions in its history), none rejected. **The maintainer has not yet judged
+  the examples** (`out/review/diabetes_admission_examples.md`, 60,000 children): the wording, intensive care by RCH's
+  rule (the builder's call), the triage categories and the spread of the results are his to judge.
+- **Gates:** 1051 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -270,14 +281,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 Nothing below is blocked on code. The judgements of items 4 and 5 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Build children's pull request 5a, the admission at diagnosis of type 1 diabetes**: the design is approved
-   (`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`, with the maintainer's four rulings of
-   2026-12-16); check first that no branch or pull request has built it. Its examples need about 60,000 children.
-2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-15, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's,
-   the department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main`
-   after pull request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and
-   department, 30000 for ADHD, 60000 children for diabetes).
+1. **Show the maintainer the examples of 5a** (`out/review/diabetes_admission_examples.md`; the script beside it takes
+   `60000 <out.md>`) and build what he rules: the wording of the three documents, intensive care for every severe
+   ketoacidosis and any under 2 (about a third of ketoacidosis; New South Wales records 19%), the triage categories, the
+   1 to 10 days in hospital, the pump's letter line. Then #108 (keep the fracture clinic, the paediatrician and a
+   collection off the days of the stay).
+2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
+   how; last run 2026-12-16, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
+   department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
+   request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
+   60000 children for diabetes).
 3. **An adult's food anaphylaxis brings no adrenaline device** (the adult allergy model has none: #105, a decision).
 4. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
@@ -287,28 +300,28 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
    `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
-5. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
-   eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
-   ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
-   read from WHO's API. For ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping
-   after 5 years, the GP's share of scripts, the forms and doses, the review rates and the note wording are
-   judgements. For type 1 diabetes, severe asthma and the influenza of children at risk (ROADMAP, "Decisions
-   owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
-   and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
-   whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
-   wording of the GP's first note for type 1 diabetes (#67: ruled 2026-12-16, built with 5a). For the HbA1c
-   of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are
-   judgements.
+5. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and eczema at
+   15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The ICD-11 entities of
+   eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be read from WHO's API. For
+   ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping after 5 years, the GP's share of
+   scripts, the forms and doses, the review rates and the note wording are judgements. For type 1 diabetes, severe
+   asthma and the influenza of children at risk (ROADMAP, "Decisions owed"): the prevalence by band, the pump share from
+   5, the reviews, the 0.2 severe, the uptake of 0.4 and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's
+   ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide
+   (the day and wording of the GP's first note for type 1 diabetes, #67, were ruled on 2026-12-16 and built with 5a).
+   For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
+   are judgements.
 6. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
-   `acute_visits.py` (490), `test_diabetes_course.py` (488), `test_adhd_letters.py` (487) and `test_database.py` (483)
-   are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give byte-identical
-   files before and after (pull requests 40, 49, 51, 52, 71 and 99).
-7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis, the diabetes
-   clinic's GP route and a coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs
-   against the laboratory's flag), #92 (a floor for HDL), and a subclinical TSH's `low` of 5.5 mIU/L, which is under
-   the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of its curve is drawn again until
-   the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found by #95's checks, which hold
-   only the median over that limit; ROADMAP, "Decisions owed").
+   `test_adhd_letters.py` (489), `test_diabetes_course.py` (488), `test_database.py` (483) and `diabetes_course.py`
+   (475) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
+   byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
+7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
+   hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
+   coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs against the laboratory's
+   flag), #92 (a floor for HDL), and a subclinical TSH's `low` of 5.5 mIU/L, which is under the upper limit of the
+   interval before 14 years (5.8 to 7.3), so that the low end of its curve is drawn again until the laboratory flags it:
+   about 7% of draws at 5 to 9 and a third under 1 year (found by #95's checks, which hold only the median over that
+   limit; ROADMAP, "Decisions owed").
 
 ## Things to know
 

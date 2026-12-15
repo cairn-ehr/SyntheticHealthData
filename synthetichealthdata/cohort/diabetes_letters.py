@@ -25,6 +25,7 @@ docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md, "The letters"
 from __future__ import annotations
 
 import random
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -36,6 +37,7 @@ from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_monitoring import ngsp
 from synthetichealthdata.cohort.child_results import years_old
 from synthetichealthdata.cohort.condition_notes import _medicine
+from synthetichealthdata.cohort.condition_visits import TO_PUMP
 from synthetichealthdata.cohort.diabetes_course import (
     ENDOCRINOLOGY,
     DiabetesCourse,
@@ -182,6 +184,11 @@ def diabetes_letter(
 
     when = "at the next visit" if visit.next_day else "by the adult diabetes service"
     plan = [_pick(wording["insulin"], day)]
+    pump = None
+    if visit.n == course.pump_visit:  # the change from injections, in place of "no change"
+        key = conditions["treatment"]["type_1_diabetes"]["pump"]
+        pump = _medicine(key, day, True, conditions).line
+        plan = [_pick(wording["pump"], day).format(called=called, pump=pump)]
     thyroxine = None
     if visit.starts_thyroxine:
         thyroxine = thyroxine_entry(record, day, day, cfg, conditions, True).line
@@ -244,6 +251,7 @@ def diabetes_letter(
             "weight_kg": visit.weight,
             "height_cm": visit.height,
             "thyroxine": thyroxine,
+            "pump": pump,
             "next_visit": visit.next_day.isoformat() if visit.next_day else None,
         },
         recipient=gp,
@@ -252,15 +260,23 @@ def diabetes_letter(
 
 
 def filing_note(
-    letter: Document, entry: MedicationEntry, author: Clinician, filed: date, zone: ZoneInfo
+    letter: Document,
+    entry: MedicationEntry | None,
+    author: Clinician,
+    filed: date,
+    zone: ZoneInfo,
+    changed: Sequence[MedicationEntry] = (),
 ) -> Document:
-    """The GP's note filing the thyroxine `letter` started, on the filing day at
-    `FILED_EARLY`, as ed_summaries.filing_note files a department's start."""
+    """The GP's note filing what `letter` changed, on the filing day at `FILED_EARLY`, as
+    ed_summaries.filing_note files a department's start: the thyroxine started (`entry`), and
+    the change to a pump (`changed`: the entries stopped that day, and the one started)."""
     doctor = letter.author
+    started = [m for m in (*changed, entry) if m is not None and m.stopped != filed]
     lines = [
         f"Correspondence: diabetes clinic letter from Dr {doctor.given} {doctor.family}"
         f" of {_day(letter.written)}, {doctor.practice}.",
-        f"Started {entry.line}, as advised.",
+        *(f"Stopped {m.line}: changed to an insulin pump." for m in changed if m.stopped == filed),
+        *(f"Started {m.line}, as advised." for m in started),
         "Medication list updated.",
     ]
     return Document(
@@ -274,7 +290,8 @@ def filing_note(
             "condition": "type_1_diabetes",
             "visit": "correspondence",
             "letter": letter.id,
-            "medicine": entry.drug,
+            "medicine": entry.drug if entry else None,
+            "pump": bool(changed),
         },
     )
 
@@ -304,7 +321,13 @@ def diabetes_record(
     [thyroxine].filed_days after the visit (moved to the next working day where it is not one),
     if that is before `as_of`, with the GP's note where the filing day is on or after `start`;
     filed before it, the thyroxine is on the list with neither the letter nor the note. `rng`
-    draws, for the one visit that starts thyroxine, the days to filing and then who files."""
+    draws, for the one visit that starts thyroxine, the days to filing and then who files.
+
+    The letter of the visit that changes the child to a pump (`course.pump_visit`) is filed on
+    `course.pump_filed`, the day `condition_visits` changed the medicine list, with a note of
+    the insulin stopped and started read from the record; `rng` draws who files. Where that
+    visit starts thyroxine too, both are filed that day in one note (the thyroxine's own days
+    are drawn and not used)."""
     documents: list[Document] = []
     medications: list[MedicationEntry] = []
     others = [g for g in gps if g != record.gp]
@@ -312,20 +335,33 @@ def diabetes_record(
         if visit.day >= as_of:
             break
         letter = diabetes_letter(record, course, visit, zone, cfg, conditions)
-        if not visit.starts_thyroxine:
+        pumped = visit.n == course.pump_visit and course.pump_filed is not None
+        if not (visit.starts_thyroxine or pumped):
             if visit.day >= start:
                 documents.append(letter)
             continue
-        days = rng.randint(*cfg["thyroxine"]["filed_days"])
-        filed = working_day(visit.day + timedelta(days=days))
+        if visit.starts_thyroxine:
+            days = rng.randint(*cfg["thyroxine"]["filed_days"])
+            filed = working_day(visit.day + timedelta(days=days))
+        if pumped and course.pump_filed is not None:
+            filed = course.pump_filed
         author = (record.gp, *others)[_filer(rng, len(others) + 1, usual_gp)]
         if filed >= start:
             documents.append(letter)
         if filed >= as_of:
             continue  # not yet filed
-        medications.append(thyroxine_entry(record, visit.day, filed, cfg, conditions, coded))
+        entry = None
+        if visit.starts_thyroxine:
+            entry = thyroxine_entry(record, visit.day, filed, cfg, conditions, coded)
+            medications.append(entry)
+        # The pump's change is in the record already: the pens stopped, the pump started.
+        changed = [m for m in record.medications if pumped and m.drug_class == "insulin"
+                   and (m.started == filed or (m.stopped, m.reason_stopped) == (filed, TO_PUMP))
+                   ]  # fmt: skip
+        if pumped and not changed:
+            raise ValueError(f"{letter.id} changes to a pump the medicine list does not have")
         if filed >= start:
-            documents.append(filing_note(letter, medications[-1], author, filed, zone))
+            documents.append(filing_note(letter, entry, author, filed, zone, changed))
     episodes = diabetes_episodes(course, record.person, start, as_of, zone)
     out = merged(record, medications, [], [], documents, as_of)
     episodes = tuple(sorted((*out.episodes, *episodes), key=lambda e: e.collected))

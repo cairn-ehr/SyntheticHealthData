@@ -291,21 +291,24 @@ share = 0.4
 medicines = { "0" = { fluoxetine = 0.5, sertraline = 0.3, escitalopram = 0.2 } }
 
 [treatment.type_1_diabetes]
-# Every child is on insulin from diagnosis. The regimen is drawn then, by age, and kept (the
-# maintainer's choice of 2026-12-05): an insulin pump, or injections of a basal insulin with
-# a rapid-acting one at meals (`insulin_glargine`, which is taken with `insulin_aspart`). Pump
-# use under 6 years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a
-# diagnosis before 5; 60.2% across nine registries in 2022, the Australian share not found,
-# so 0.5 from 5: a judgement below the pooled figure (section 2). A pump for every child
-# diagnosed before 2: "Optisulin has not been studied in children below 2 years" (Australian
-# product information, 2026), and a pump is "the preferred method ... in infants, toddlers, and
-# preschoolers" (ISPAD 2022); the maintainer's choice of 2026-12-15 (#68;
-# medicine_questions.md, section 3). Not drawn: a change from
-# injections to a pump, pump consumables (taken to come through the NDSS, not the PBS: not
-# checked), and who writes the script (the research suggests the hospital team for 0.7, a
-# judgement): the insulin is on the GP's medicine list either way.
+# Every child is on insulin from diagnosis, and goes home from the admission at diagnosis on
+# injections of a basal insulin with a rapid-acting one at meals (`insulin_glargine`, which is
+# taken with `insulin_aspart`): nearly all Australian children do (RCH; Selvakumar et al. 2017;
+# "Children, November 2026/diabetes_admission.md", section 6.1). A child drawn for a pump
+# changes to it 6 to 12 months later, at a visit of the diabetes course (the maintainer's ruling
+# of 2026-12-16, in place of the pump from the day of diagnosis chosen on 2026-12-05; the
+# shares are [pump] of diabetes.toml). A pump from diagnosis for every child diagnosed before
+# 2: "Optisulin has not been studied in children below 2 years" (Australian product
+# information, 2026), and a pump is "the preferred method ... in infants, toddlers, and
+# preschoolers" (ISPAD 2022); the maintainer's choice of 2026-12-15 (#68; medicine_questions.md,
+# section 3). Every regimen comes with a glucagon kit (`glucagon`). Not drawn: pump consumables
+# (taken to come through the NDSS, not the PBS: not checked), and who writes the script (the
+# research suggests the hospital team for 0.7, a judgement): the insulin is on the GP's
+# medicine list either way.
 share = 1.0
-medicines = { "0" = { insulin_pump = 1.0 }, "2" = { insulin_pump = 0.4, insulin_glargine = 0.6 }, "5" = { insulin_pump = 0.5, insulin_glargine = 0.5 } }
+medicines = { "0" = { insulin_pump = 1.0 }, "2" = { insulin_glargine = 1.0 } }
+# The medicine a child on injections changes to.
+pump = "insulin_pump"
 
 # The HbA1c of a child with type 1 diabetes, at each visit of the diabetes course
 # (cohort/diabetes_course.py; `per_year` is kept for reference, no code reads it: the visits
@@ -712,7 +715,7 @@ drug_class = "insulin"
 form = "Injection 100 units per mL, 5 x 3 mL pen devices"
 pbs = "11815W"
 directions = "subcutaneously once daily, dose as directed by the diabetes team"
-with = ["insulin_aspart"]
+with = ["insulin_aspart", "glucagon"]
 
 [medicines.insulin_aspart]
 drug = "insulin aspart"
@@ -727,6 +730,21 @@ drug_class = "insulin"
 form = "Injection 100 units per mL, 5 x 3 mL cartridges"
 pbs = "8435Y"
 directions = "by insulin pump, as directed by the diabetes team"
+with = ["glucagon"]
+
+# Glucagon for a severe low glucose, sent home with every child at diagnosis: "GlucaGen HypoKit",
+# "<25 kg: give 0.5 mg", ">25 kg: give 1 mg" (RCH; the same in ISPAD 2022;
+# diabetes_admission.md, section 6.3); on the medicine list by the maintainer's ruling of
+# 2026-12-16. PBS item 1449G, an unrestricted benefit, "glucagon hydrochloride 1 mg injection
+# [1 vial] (&) inert substance diluent [1 mL syringe], 1 pack" (read on pbs.gov.au on
+# 2026-12-16). The directions give both doses, so that they stay true as the child grows.
+[medicines.glucagon]
+drug = "glucagon"
+drug_class = "glucagon"
+form = "Injection kit 1 mg with diluent in a syringe"
+strength = "1 mg"
+pbs = "1449G"
+directions = "into the muscle for a severe low glucose: half (0.5 mg) under 25 kg, all of it (1 mg) from 25 kg"
 
 # What a note says, by condition (a food allergy's is [notes.food_allergy]) and visit:
 # diagnosis, review or resolved. One of each list's alternatives is chosen; "{allergen}" is
@@ -800,7 +818,7 @@ plan = ["Continue psychology sessions; review the treatment plan."]
 # Worded to fit either route, a hospital clinic or a private specialist, because the note is
 # written before the route is known (all of it a judgement).
 [notes.type_1_diabetes.diagnosis]
-history = ["Seen after discharge from hospital: admitted after weeks of thirst, passing urine often and weight loss; type 1 diabetes diagnosed there and insulin started.", "Seen after discharge from hospital: sent there with thirst, tiredness and weight loss; type 1 diabetes diagnosed and insulin started there."]
+history = ["Seen after discharge from hospital, where type 1 diabetes was diagnosed and insulin started.", "First visit since the admission at which type 1 diabetes was diagnosed; insulin started there."]
 findings = ["Well today.", "Well, no abnormality on examination."]
 plan = ["Type 1 diabetes, under the diabetes team; their plan recorded."]
 [notes.type_1_diabetes.review]

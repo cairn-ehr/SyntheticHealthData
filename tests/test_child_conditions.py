@@ -197,7 +197,10 @@ def test_the_condition_parameters_are_whole() -> None:
     treatments = CFG["treatment"]
     assert {c["treatment"] for c in conditions.values() if "treatment" in c} == set(treatments)
     for t in treatments.values():
-        assert set(t) <= {"share", "medicines", "stops", "gp_scripts", "reviewed_while_scripted"}
+        assert set(t) <= {
+            "share", "medicines", "stops", "gp_scripts", "reviewed_while_scripted", "pump",
+        }  # fmt: skip
+        assert t.get("pump", "insulin_pump") in medicines
         for table in t["medicines"].values():
             assert set(table) <= medicines and sum(table.values()) == pytest.approx(1.0)
         assert 0 <= t["share"] <= 1 and "0" in t["medicines"] and "0" in t.get("stops", {"0": 0})
@@ -234,17 +237,20 @@ def test_only_adhd_stops_its_medicine() -> None:
 def test_type_1_diabetes_is_treated_with_insulin_by_age_at_diagnosis() -> None:
     """Every child is started on insulin at diagnosis and keeps it: by pump for every child
     diagnosed before 2 (glargine is not studied under 2 in its Australian product information:
-    the maintainer, 2026-12-15, #68), 0.4 of those diagnosed from 2 to 5 and 0.5 from 5
-    (child_conditions.toml, [treatment.type_1_diabetes])."""
-    rng, birth, n = random.Random(4), date(2012, 1, 1), 20_000
-    for years, share in ((0.6, 1.0), (1.9, 1.0), (2.1, 0.4), (4.9, 0.4), (5.1, 0.5)):
+    the maintainer, 2026-12-15, #68), by injections for every child diagnosed from 2 (the
+    maintainer, 2026-12-16: a pump comes later, tests/test_diabetes_pump.py), and each with a
+    glucagon kit (child_conditions.toml, [treatment.type_1_diabetes])."""
+    rng, birth, n = random.Random(4), date(2012, 1, 1), 2_000
+    for years, medicine in (
+        (0.6, "insulin_pump"), (1.9, "insulin_pump"), (2.1, "insulin_glargine"),
+        (4.9, "insulin_glargine"), (5.1, "insulin_glargine"),
+    ):  # fmt: skip
         course = Course("type_1_diabetes", birth + timedelta(days=round(years * 365.25)), None)
         drawn = [draw_treatment(rng, course, birth, "NSW", CFG) for _ in range(n)]
-        assert all(t and t.medicine and t.stops is None and t.reviewed for t in drawn)
-        pumps = sum(t.medicine == "insulin_pump" for t in drawn if t) / n
-        assert pumps == pytest.approx(share, abs=3 * (share * (1 - share) / n) ** 0.5 + 1e-9)
-        both = {"insulin_pump", "insulin_glargine"}
-        assert {t.medicine for t in drawn if t} == ({"insulin_pump"} if share == 1 else both)
+        assert all(t and t.stops is None and t.reviewed for t in drawn)
+        assert {t.medicine for t in drawn if t} == {medicine}
+        assert "glucagon" in CFG["medicines"][medicine]["with"]
+    assert CFG["treatment"]["type_1_diabetes"]["pump"] == "insulin_pump"
 
 
 def test_a_food_allergy_recorded_as_anaphylaxis_always_brings_a_device() -> None:

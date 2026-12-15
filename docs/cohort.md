@@ -1993,7 +1993,8 @@ research's national 0.75 and 0.20 with the GP's 0.05 shared out (the maintainer,
 national shares, the GP route later). The hospital is the one the department names (4c): the
 children's hospital's diabetes service (a paediatric endocrinologist) or a general hospital's
 paediatric clinic (a paediatrician); private rooms are an endocrinologist's or a paediatrician's,
-half each (a judgement). The first visit is 14 to 42 days after the diagnosis, the next 107 days
+half each (a judgement). The first visit is 14 to 42 days after the discharge from the admission at
+diagnosis (5a, below), the next 107 days
 apart on average (3.4 a year, ADDN; SD 14 days, a judgement), each with an HbA1c (above). A
 community laboratory collects the blood 2 to 7 days before every private visit (a judgement) and
 before 0.2 of the hospital's, the rest measured at the point of care with the screen's bloods taken
@@ -2036,27 +2037,95 @@ blood tests reported before the as-of date for a visit after it were added by th
 1 filing note. The maintainer judged the examples (`out/review/diabetes_care_examples.md`) on
 2026-12-09: "examples look realistic".
 
+**The admission at the diagnosis of type 1 diabetes (pull request 5a)**
+(`cohort/diabetes_admission.py` draws the stay and `cohort/diabetes_admission_summary.py` writes its
+documents; `[admission]` and `[pump]` of `data/diabetes.toml`; the design is
+`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`, approved by four rulings of the
+maintainer on 2026-12-16; the research is `diabetes_admission.md` in
+`research_notes/Children, November 2026/`). Every child with type 1 diabetes is admitted on the day
+of the diagnosis ("In most centres these children need to be admitted", RCH 2025; the share started
+on insulin with no admission was not found, so none is: a judgement), to the hospital the department
+names (4c). The stay is drawn on a stream of its own (`"diabetes", "admission"`) before every visit
+but the nurse's, each draw taken whatever the route and the severity. 0.75 saw a GP first, and 0.53
+of those were sent in the same day (Rodrigues 2021, Melbourne); the others were seen a median of 2
+days before (1 to 31; 27% over 5) by a GP who did not make the diagnosis. Diabetic ketoacidosis at
+diagnosis is drawn by age: 0.64 under 2, 0.35 at 2 to 4, 0.33 at 5 to 9 and 0.36 from 10 (Bell 2025,
+New South Wales 2002 to 2019; 16 and 17 as 10 to 15, a judgement), mild, moderate or severe for
+0.45, 0.25 and 0.30 of those (two Melbourne series pooled: a judgement). The results on arrival are
+drawn inside their class's limits (ISPAD 2022 and RCH: a pH under 7.3, 7.2 and 7.1 or a bicarbonate
+under 18, 10 and 5 mmol/L; blood ketones of 3 mmol/L or more), with a glucose of about 29 mmol/L in
+ketoacidosis and 26 without, and an HbA1c of about 100 mmol/mol (11.3%); where a value lies inside
+its class is a judgement. A severe ketoacidosis, and any under 2, has 1 or 2 days in intensive care
+first (RCH's rule, which gives about a third of ketoacidosis against the 19% of New South Wales: the
+builder's call, for the maintainer to check on the examples). The child is in hospital a median of 5
+days with ketoacidosis (quartiles 2 and 7) and 4 without (2 and 6) (Bell 2025). `diabetes_checks.py`
+refuses severities that do not sum to one and classes whose limits overlap.
+
+The record gains three documents, each where its own day is in the history and before the as-of
+date. The GP's note of the visit before (`-DMR-1`, encounter `-DA001`): a same-day referral's states
+the weight, the fingerprick glucose where one was recorded (0.83 of them; "HI" over 33.3 mmol/L, a
+meter's limit) and that the child was sent to the emergency department; an earlier visit's names
+another cause, and states no weight and no test. The ward's discharge summary (`-DMA-1`, kind
+`discharge_summary`, facts `ward`, laid out as 4d's, to the GP who sent the child that day or else
+the usual GP): the results on arrival, the course by severity, the days in intensive care, the
+regimen, and the medicines on discharge read from the record. The GP's note filing it on the next
+working day (`-DMAF-1`). The condition is dated the day of arrival, and its medicines start that
+day: insulin glargine with insulin aspart for every child diagnosed from 2 (a pump under 2, ruled
+2026-12-15), each with a glucagon kit (1 mg, PBS 1449G, half of it under 25 kg: RCH; on the medicine
+list by the ruling of 2026-12-16). The GP's "diagnosis" note is the first visit after the discharge,
+2 to 7 days after it ("within a week of discharge": the ruling on issue 67), and continues each
+medicine "(started in hospital)". A child still in hospital on the as-of date has the GP's note
+alone: no condition, no medicine and no summary yet (as issue 96 rules for any stay). The days from
+the arrival to the discharge, and the day of the GP's visit before, are kept free
+(`PatientRecord.kept_free`, not written out): no other GP visit, department visit, ward stay or
+collection is drawn on them, and the stay itself begins on the first day from which it is clear of
+the nurse's visits.
+
+The diabetes team's first visit is 14 to 42 days after the discharge. Each HbA1c in the 183 days
+after the diagnosis lies between the value at diagnosis and the child's own, on a straight line from
+the one to the other (ruling 3). A child drawn for a pump (0.4 of those diagnosed from 2 to 5 and
+0.5 from 5: the shares that were a pump from the day of diagnosis until 2026-12-16) changes to it at
+the first clinic visit 183 to 365 days after the diagnosis, the days drawn evenly (ruling 1; RCH's
+wait for a pump is "approximately 6-12 months"). That visit's letter says so in place of "no change
+to the prescriptions", and the GP files it 3 to 10 days later with a note (`-DMF-n`) of the pens
+stopped and the pump's insulin started; the glucagon stays. A visit that also starts thyroxine is
+filed once, on the pump's day.
+
+Same seed: an adults-only cohort is byte-identical, and so is a child without type 1 diabetes. A
+child with it changes: the diagnosis day may move past a nurse's visit, the first GP visit is days
+later, glucagon is on the list, a pump comes later or not at all, the first HbA1c values are higher,
+and the clinic's visits count from the discharge. No column is new (format 10 still). In 60,000
+children (seed 3, all children) 114 have type 1 diabetes and the admission of 42 is in the history.
+Of the 114, 85 saw a GP first and 42 of those were sent in the same day (35 with a fingerprick
+glucose); 53 were in ketoacidosis (24 mild, 12 moderate, 17 severe), more than the 41 the shares
+give, by chance (over 6,000 draws at each age the shares are met, and the days in hospital have
+their quartiles); 19 were in intensive care; the letters of 19 change them to a pump. Not one
+document, encounter or collection of another source falls inside a stay there, though a fracture
+clinic's or a paediatrician's visit could (issue 108). The examples are
+`out/review/diabetes_admission_examples.md`, for the maintainer to judge.
+
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
 2021 (AIHW: 27 per 100,000 at 0 to 4, 416 per 100,000 at 15 to 19; by the cohort's bands 0.03%,
-0.12%, 0.28% and 0.40%, a judgement between the published bands), boys 1.05 times girls. The
-onset curve is derived to meet it, from 6 months (a judgement of shape), and gives about 13, 21
-and 43 new diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside the Register's 12,
-20 and 38 in 2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the
-true prevalence, so about one child in a cohort of 3,000 patients has it, and no knob raises it
-(the maintainer's choice of 2026-12-05).
-Its entity (5A10, 1651053999) was read from Wikidata. The regimen is drawn at diagnosis by age and
-kept (the maintainer's choice of 2026-12-05): an insulin pump with insulin aspart (every child
-diagnosed before 2, as glargine "has not been studied in children below 2 years" in its Australian
-product information: the maintainer, 2026-12-15, issue 68; 0.4 of those diagnosed from 2 to 5, the
-Australasian Diabetes Data Network's 39.2% under 6; 0.5 from 5, a
-judgement below nine registries' 60.2%), or pens of insulin glargine and insulin aspart. The
-entries have the adults' class `insulin`, a PBS item (glargine 11815W, aspart 12254Y; a pump's
-aspart 8435Y, cartridges, as no vial item was read) and directions that leave the dose to the
-diabetes team: no strength and no dose is written, as for an adult's insulin. The diagnosis is
-made in hospital and the GP's note records it; the GP then reviews the diabetes 0.5 times a year
-(a judgement), each note continuing the insulin. The diabetes team's visits, letters and reports
-are pull request 4e's (above).
+0.12%, 0.28% and 0.40%, a judgement between the published bands), boys 1.05 times girls. The onset
+curve is derived to meet it, from 6 months (a judgement of shape), and gives about 13, 21 and 43 new
+diagnoses per 100,000 a year at 0 to 4, 5 to 9 and 10 to 14, beside the Register's 12, 20 and 38 in
+2000-11 (and 9 at 15 to 17, which no source checks); it does not remit. This is the true prevalence,
+so about one child in a cohort of 3,000 patients has it, and no knob raises it (the maintainer's
+choice of 2026-12-05). Its entity (5A10, 1651053999) was read from Wikidata. The regimen at
+diagnosis is by age: an insulin pump with insulin aspart for every child diagnosed before 2, as
+glargine "has not been studied in children below 2 years" in its Australian product information (the
+maintainer, 2026-12-15, issue 68), and pens of insulin glargine and insulin aspart for every other
+child, of whom some change to a pump 6 to 12 months later (the maintainer, 2026-12-16, in place of
+the pump from diagnosis chosen on 2026-12-05: 0.4 of those diagnosed from 2 to 5, the Australasian
+Diabetes Data Network's 39.2% under 6; 0.5 from 5, a judgement below nine registries' 60.2%; pull
+request 5a, above). The entries have the adults' class `insulin`, a PBS item (glargine 11815W,
+aspart 12254Y; a pump's aspart 8435Y, cartridges, as no vial item was read) and directions that
+leave the dose to the diabetes team: no strength and no dose is written, as for an adult's insulin.
+The diagnosis is made at a hospital admission (pull request 5a, above) and the GP's first note after
+it records it; the GP then reviews the diabetes 0.5 times a year (a judgement), each note continuing
+the insulin and the glucagon. The diabetes team's visits, letters and reports are pull request 4e's
+(above).
 
 A fifth of children with asthma have it **severe** for as long as it lasts (`severe = 0.2`, the
 research's judgement: asthma on an inhaled steroid with a long-acting beta agonist, a
@@ -2301,7 +2370,7 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   - the childhood conditions are drawn (pull request 2b): asthma, severe in some, eczema,
     food allergy, allergic rhinitis, ADHD, a teenager's anxiety and depression, type 1
     diabetes, and the influenza doses of children medically at risk. As built for type 1
-    diabetes: no insulin dose, no change from pens to a pump, no pump consumables, and the
+    diabetes: no insulin dose, no pump consumables, no glucose monitoring device, and the
     insulin is on the GP's list whoever writes the script. As built for severe asthma:
     treatment levels 4 and 5 are not drawn, a severe child has no more flares than another,
     and severity never changes. As built for the children at risk: no unfunded pneumococcal
@@ -2351,15 +2420,24 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   - as built for the diabetes clinic (4e): no GP route (a GP with a special interest managing the
     diabetes: rare, later, the maintainer, 2026-12-09), and a route never changes (no teenager who
     stops attending, no hand-over to adult services at 18); the shares are national, not by state
-    or remoteness; no admission at diagnosis (often ketoacidosis) and its discharge summary, no
-    later admission for ketoacidosis or severe hypoglycaemia, no hypoglycaemia as an event; no
-    change of regimen, no insulin dose and no glucose monitoring device; a positive coeliac
+    or remoteness; no later admission for ketoacidosis or severe hypoglycaemia, no hypoglycaemia as
+    an event; no change of regimen but the one to a pump (5a), no insulin dose and no glucose
+    monitoring device; a positive coeliac
     serology adds no condition, no gastroenterologist's letter and no gluten-free diet; a raised
     ACR or LDL is only repeated (no ACE inhibitor or statin) and its repeat is drawn afresh; no
     thyroid recheck 6 to 8 weeks after thyroxine starts; no psychosocial screen; the GP's own
     reviews (0.5 a year) are as before and read no letter; the judgements of `diabetes.toml` and
     the thyroxine start were judged on the examples (2026-12-09); ReportTriage's worker ran on
     2026-12-12 (Checked against ReportTriage), and it reads no letters;
+  - as built for the admission at the diagnosis of type 1 diabetes (5a): every child is admitted
+    (none starts insulin as an outpatient) and none is transferred between hospitals; no cerebral
+    injury and no death; the hospital's results are in the summary's text and facts, not in the
+    feed, and the summary is not in `record.admissions`; a GP who did not refer orders no test and
+    records no glucose (41 and 24 of 73 did: Rodrigues 2021); ketoacidosis is no likelier after a
+    delayed referral, and the rise of 2020 and 2021 is not drawn; no autoantibodies or C-peptide;
+    intensive care by RCH's rule, the triage categories, the spread of the results inside a class
+    and all the wording are judgements the maintainer has yet to see on the examples; a fracture
+    clinic's or a paediatrician's visit is not kept off the days of the stay (issue 108);
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

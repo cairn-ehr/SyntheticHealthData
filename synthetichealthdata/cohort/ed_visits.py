@@ -149,8 +149,9 @@ contact `-ACU-nC`, a telephone call `-ACU-nT`."""
 def busy_days(record: PatientRecord, managed_days: int) -> tuple[set[date], set[date]]:
     """(days with a GP encounter, days inside an acute illness the GP manages). An encounter is
     any practice visit already in the record; see `managed_by_illness`. A child seen in the
-    department on such a day would be in the GP's notes ("Routes", route 1)."""
-    encounters = {e.when.date() for e in record.encounters}
+    department on such a day would be in the GP's notes ("Routes", route 1). The record's
+    `kept_free` days count as encounter days."""
+    encounters = {e.when.date() for e in record.encounters} | record.kept_free
     return encounters, set().union(*managed_by_illness(record, managed_days).values())
 
 
@@ -391,7 +392,7 @@ def advised_visits(
     condition: the GP has already seen the illness."""
     v = cfg["visit"]
     managed = managed_by_illness(record, v["managed_days"])
-    encounters = {e.when.date() for e in record.encounters}
+    encounters = {e.when.date() for e in record.encounters} | record.kept_free
     hours = [range(low, high) for low, high, _ in v["arrival"]]
     hour_shares = [share for _, _, share in v["arrival"]]
     end = datetime.combine(as_of, time(), zone)

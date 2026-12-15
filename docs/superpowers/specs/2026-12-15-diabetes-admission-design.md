@@ -153,3 +153,28 @@ The severity split, the length of stay (the research suggests a day shorter by 2
 distributions of the results, the delayed GP note's wording and its share with a fingerprick glucose, the summary's
 wording, intensive care (point 5), the shape of the HbA1c's fall and the pump's 6 to 12 months. Type 1 diabetes is
 rare: the examples need about 60,000 children, as 4e's.
+
+## As built (2026-12-16)
+
+The build follows the design, with these differences, each for a reason found while building:
+
+- **Ids of its own.** The summary is `-DMA-1`, its filing note `-DMAF-1`, the GP's note before `-DMR-1` and its
+  encounter `-DA001`, not `-WARD-n` and `-WF-n`: `ward_record` numbers its summaries from 1, and the admission's
+  documents must be in the record before it draws. The summary keeps the facts holder `ward` and
+  `ward_summaries.summary_lines` lays it out.
+- **Every child with type 1 diabetes has the stay drawn**, also one diagnosed before the history, so that the
+  clinic's first visit counts from its discharge for all; the documents are written only from their own day. A child
+  still in hospital on the as-of date has no condition, no medicine and no clinic course yet.
+- **The day of diagnosis is the arrival**, which is the course's onset or the first day after it from which the whole
+  stay is clear of the nurse's visits. The days of the stay and of the GP's visit before are `PatientRecord.kept_free`
+  (not written out), read by the GP's, the department's and the ward's draws. A fracture clinic's or a
+  paediatrician's visit, and a collection for a test sent just before, do not read it yet (issue 108).
+- **A delayed referral's note records no fingerprick glucose and no weight.** The 0.33 of delayed visits with a
+  glucose is not drawn (it would belong with the laboratory tests those GPs ordered, a non-goal), and a weight days
+  before the admission could disagree with the weight the history says was lost.
+- **The pump** is drawn at the end of the diabetes course's stream (no other draw of the course moves), and the
+  medicine list changes in `condition_visits` on the day the GP files the letter, so that the GP's later reviews
+  continue the right insulin; `diabetes_letters` writes the letter's line and the filing note. A visit that starts
+  thyroxine and the pump is filed once, on the pump's day.
+- **The checks** of `[admission]` are in `diabetes_checks.py` as designed: the severities sum to one, and the classes
+  of pH, bicarbonate and ketones do not overlap.
