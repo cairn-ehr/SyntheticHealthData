@@ -14,7 +14,11 @@
 # - `onset`: the cumulative share of children diagnosed by each age in years, [[age, share]],
 #   linear between the points; one curve, or one for each sex. Derived: drawn so that, with
 #   `remission`, the share with the condition current meets `prevalence`. No source gives the
-#   age at diagnosis, so the shape between the cited figures is a judgement.
+#   age at diagnosis, so the shape between the cited figures is a judgement: the ages of a
+#   curve's points are chosen by hand, and the shares at them are fitted (non-negative least
+#   squares on the steps between them). cohort/onset_fit.py is the fit and prints each curve
+#   beside it; a test holds the curves to it, but for eczema's and ADHD's, which have more
+#   steps than cited figures, so that many curves meet them.
 # - `remission`: of those diagnosed, the cumulative share in remission by the years since
 #   diagnosis. Absent: it does not remit in childhood.
 # - `prevalence`: the cited figures, [[from, to, share]], the share with it current averaged
@@ -182,7 +186,9 @@ icd11_entity = "821852937"
 # 26.5 (the maintainer's choice of 2026-12-05, issue 63). With the 0.75 starting a medicine
 # at diagnosis and the stopping of [treatment.adhd] held, `onset` is fitted to those six
 # figures (non-negative least squares on yearly increments, smoothed; all within 1.1%); a
-# test holds the share on a medicine to them (`treated_at`). The share diagnosed is the
+# test holds the share on a medicine to them (`treated_at`). The smoothing was done in a
+# throwaway script of 2026-12-05 that was not kept: cohort/onset_fit.py gives the fit before
+# it, which meets the figures as well with a less even rise. The share diagnosed is the
 # fit's output, derived: about 14% of boys and 6% of girls by 13, held to 17 (a diagnosis
 # stays on record), beside the 9.8% of boys and 2.7% of girls aged 12-17 with ADHD in Young
 # Minds Matter (2013-14, current symptoms; section 1). The fit diagnoses no boy after 12:

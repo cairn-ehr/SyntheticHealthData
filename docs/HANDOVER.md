@@ -235,7 +235,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   The examples (`out/review/medicine_questions_examples.md`, its script takes `<patients> <out.md>`, 16000 used) were
   judged "Realistic as shown". ReportTriage (its `main`, a968886): 9 database tests pass and its survey reads every
   message, none rejected, on seed 1 (300) and seed 13 (3,000).
-- **Gates:** 993 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **The onset curves' fit (#59, pull request 107, 2026-12-15):** `cohort/onset_fit.py` makes a "derived" onset curve
+  again: non-negative least squares on the steps between the ages of a curve's points (chosen by hand), each cited
+  figure counted by its relative miss. `uv run python -m synthetichealthdata.cohort.onset_fit` prints each curve of
+  `child_conditions.toml` beside its fit, and a test holds the file's curves to it (within 2% of each share; 10 of
+  the 12 agree to the fourth decimal). Not eczema's and ADHD's, which have more steps than cited figures: eczema's
+  shape is a judgement, and ADHD's was smoothed in a throwaway script that was not kept; both meet their figures.
+  No curve changed, so a cohort is byte-identical to `main`. #59 is closed; the adult's device is #105.
+- **Gates:** 1012 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -256,9 +263,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main`
    after pull request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and
    department, 30000 for ADHD, 60000 children for diabetes).
-2. **The rest of #59** (documentation): the "derived" onset curves of `child_conditions.toml` were fitted by
-   non-negative least squares, but no script in the repository does the fit; add it or say where it was made.
-   And an adult's food anaphylaxis brings no adrenaline device (the adult allergy model has none: #105, a decision).
+2. **An adult's food anaphylaxis brings no adrenaline device** (the adult allergy model has none: #105, a decision).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
@@ -299,7 +304,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`,
   `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml` cites a source or is marked a judgement or knob. Never
   tune one to pass a test. A curve marked "derived" in `child_conditions.toml` is fitted to cited figures
-  (non-negative least squares on the onset increments); a test holds it to them.
+  (non-negative least squares on the onset increments: `cohort/onset_fit.py`); a test holds it to them, and
+  another holds it to the fit.
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later

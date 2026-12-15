@@ -24,6 +24,7 @@ from synthetichealthdata.cohort.child_conditions import (
     treated_at,
 )
 from synthetichealthdata.cohort.model import PatientRecord
+from synthetichealthdata.cohort.onset_fit import ADHD_DISPENSING
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec
 
@@ -61,18 +62,12 @@ def test_treated_at_follows_onset_share_and_stopping() -> None:
     assert treated_at(c, t, "male", 10.0) == pytest.approx(0.1 * 0.5 * 0.5, rel=0.01)
 
 
-WOOD = {  # per child on a stimulant, 2021 (Wood et al., Med J Aust 2023, Box 1 and 2)
-    "male": [(0, 7, 0.0073), (7, 13, 0.0726), (13, 19, 0.0572)],
-    "female": [(0, 7, 0.00215), (7, 13, 0.0259), (13, 19, 0.0265)],
-}
-
-
 @pytest.mark.parametrize("sex", ["male", "female"])
 def test_adhd_medicine_meets_dispensing_by_age(sex: str) -> None:
     """Issue 63: the share on an ADHD medicine at 0-6, 7-12 and 13-18 is dispensing's, within
     the 15% of the other derived curves."""
     c, t = CFG["conditions"]["adhd"], CFG["treatment"]["adhd"]
-    for low, high, rate in WOOD[sex]:
+    for low, high, rate in ADHD_DISPENSING[sex]:
         ages = [low + (high - low) * (i + 0.5) / 60 for i in range(60)]
         mean = sum(treated_at(c, t, sex, a) for a in ages) / len(ages)
         assert mean == pytest.approx(rate, rel=0.15), (low, high)

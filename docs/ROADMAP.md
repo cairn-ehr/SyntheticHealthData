@@ -120,6 +120,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       ondansetron at half RCH's dose within its pack, the department's capped at 4 mg; cefalexin unchanged; a pump
       under 2 (#68); food anaphylaxis always brings a device, peanut after 2016 0.84 (#59, part).
 
+- [x] The fit of the derived onset curves kept as `cohort/onset_fit.py`, with a test holding the file's curves to
+      it (#59, pull request 107); no curve changed.
+
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
       limitations.
@@ -128,8 +131,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
-      a year, the asthma regimen shares for 6-11, and the note wording; the script of the derived curves' fit
-      (#59). And eczema at 15-17: HealthNuts'
+      a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
       figures with the judged remission leave about 13% current against the ABS survey's 3%.
 - [ ] **(decision)** The ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1
       diabetes were read from Wikidata, not WHO's API: to be confirmed against WHO's.
