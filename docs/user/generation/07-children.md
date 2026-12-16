@@ -422,7 +422,10 @@ A child may have **asthma, atopic eczema, a food allergy** (egg, peanut, tree nu
 **or allergic rhinitis**. Each has a course: an age at diagnosis, drawn from a curve of the share
 diagnosed by each age, and (all but rhinitis) an age at remission. The onset curves are
 **derived**: fitted by non-negative least squares so that the share with the condition current
-meets the cited figures, and a test holds them within 15%:
+meets the cited figures, and a test holds them within 15%. The fit can be made again:
+`uv run python -m synthetichealthdata.cohort.onset_fit` prints each curve beside its fit. The
+ages of a curve's points are chosen by hand and the shares at them are fitted, so a curve with
+more points than cited figures (eczema, ADHD) has a shape the figures do not settle. The figures:
 
 - asthma: ABS National Health Survey 2022 and AIHW (boys 13.1% at 5–9);
 - eczema and food allergy: HealthNuts and SchoolNuts (Melbourne);

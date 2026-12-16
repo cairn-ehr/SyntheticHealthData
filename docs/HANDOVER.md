@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-15)
+## State (2026-12-16)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -220,7 +220,10 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the
   adult clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma,
   semicolon or bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28 letters and summaries of seed 5
-  were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged.
+  were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged. Measured on
+  2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct discharge diagnoses of seed 5 (6,000
+  patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash and none for a reworded diagnosis
+  (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of #83 needs no loosening.
 - **Medicine questions (#54, #59, #68, pull request 106, 2026-12-15):** the maintainer ruled on researched sources
   (`research_notes/Children, November 2026/medicine_questions.md`; guide, chapter 10). A late review not improving on
   amoxicillin switches otitis media to amoxicillin with clavulanic acid (RCH) and adds azithromycin to pneumonia
@@ -235,7 +238,23 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   The examples (`out/review/medicine_questions_examples.md`, its script takes `<patients> <out.md>`, 16000 used) were
   judged "Realistic as shown". ReportTriage (its `main`, a968886): 9 database tests pass and its survey reads every
   message, none rejected, on seed 1 (300) and seed 13 (3,000).
-- **Gates:** 993 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **The onset curves' fit (#59, pull request 107, 2026-12-15):** `cohort/onset_fit.py` makes a "derived" onset curve
+  again: non-negative least squares on the steps between the ages of a curve's points (chosen by hand), each cited
+  figure counted by its relative miss. `uv run python -m synthetichealthdata.cohort.onset_fit` prints each curve of
+  `child_conditions.toml` beside its fit, and a test holds the file's curves to it (within 2% of each share; 10 of
+  the 12 agree to the fourth decimal). Not eczema's and ADHD's, which have more steps than cited figures: eczema's
+  shape is a judgement, and ADHD's was smoothed in a throwaway script that was not kept; both meet their figures.
+  No curve changed, so a cohort is byte-identical to `main`. #59 is closed; the adult's device is #105.
+- **Designed, not built (pull request 107): the admission at diagnosis of type 1 diabetes** (children's pull request
+  5a). The research is `research_notes/Children, November 2026/diabetes_admission.md` (2026-12-15: ketoacidosis at
+  diagnosis 36% in New South Wales, 64% under 2; 75% saw a GP first, 47% of them not referred the same day; a median
+  stay of 5 days with ketoacidosis and 4 without). The design,
+  `docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`, was approved on 2026-12-16 by four rulings: a
+  child drawn for a pump goes home on injections and changes to the pump at a clinic visit 6 to 12 months later (under
+  2 a pump from diagnosis); the GP's first visit is 2 to 7 days after discharge and its plan says "(started in
+  hospital)" (#67); the clinic's HbA1c falls from the value at diagnosis over 6 months; glucagon joins the medicine
+  list.
+- **Gates:** 1012 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -248,18 +267,19 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 3 and 4 wait on the maintainer; the earlier ones were all
+Nothing below is blocked on code. The judgements of items 4 and 5 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
+1. **Build children's pull request 5a, the admission at diagnosis of type 1 diabetes**: the design is approved
+   (`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md`, with the maintainer's four rulings of
+   2026-12-16); check first that no branch or pull request has built it. Its examples need about 60,000 children.
+2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
    says how; last run 2026-12-15, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's,
    the department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main`
    after pull request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and
    department, 30000 for ADHD, 60000 children for diabetes).
-2. **The rest of #59** (documentation): the "derived" onset curves of `child_conditions.toml` were fitted by
-   non-negative least squares, but no script in the repository does the fit; add it or say where it was made.
-   And an adult's food anaphylaxis brings no adrenaline device (the adult allergy model has none: #105, a decision).
-3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
+3. **An adult's food anaphylaxis brings no adrenaline device** (the adult allergy model has none: #105, a decision).
+4. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
    there. The dose questions of #54 were ruled on 2026-12-15 and built. **A
@@ -267,7 +287,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
    `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
-4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
+5. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and
    eczema at 15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The
    ICD-11 entities of eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be
    read from WHO's API. For ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping
@@ -276,15 +296,15 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    owed"): the prevalence by band, the pump share from 5, the reviews, the 0.2 severe, the uptake of 0.4
    and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's ICD-11 entity is from Wikidata too;
    whether montelukast added to an inhaled steroid carries its PBS item is to decide, as are the day and
-   wording of the GP's first note for type 1 diabetes (#67). For the HbA1c
+   wording of the GP's first note for type 1 diabetes (#67: ruled 2026-12-16, built with 5a). For the HbA1c
    of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread are
    judgements.
-5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
+6. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
    `acute_visits.py` (490), `test_diabetes_course.py` (488), `test_adhd_letters.py` (487) and `test_database.py` (483)
    are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give byte-identical
    files before and after (pull requests 40, 49, 51, 52, 71 and 99).
-6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 4e, the diabetes clinic's GP route, the admission at
-   diagnosis and a coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs
+7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis, the diabetes
+   clinic's GP route and a coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs
    against the laboratory's flag), #92 (a floor for HDL), and a subclinical TSH's `low` of 5.5 mIU/L, which is under
    the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of its curve is drawn again until
    the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found by #95's checks, which hold
@@ -299,7 +319,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   `data/immunisation.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`,
   `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml` cites a source or is marked a judgement or knob. Never
   tune one to pass a test. A curve marked "derived" in `child_conditions.toml` is fitted to cited figures
-  (non-negative least squares on the onset increments); a test holds it to them.
+  (non-negative least squares on the onset increments: `cohort/onset_fit.py`); a test holds it to them, and
+  another holds it to the fit.
 - **Not in CI:** ReportTriage's check and the `network` tests.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later

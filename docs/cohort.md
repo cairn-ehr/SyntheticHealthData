@@ -1735,13 +1735,17 @@ but rhinitis the age it remits at, from a curve of the share in remission by the
 diagnosis. The onset curves are derived so that the share with the condition current meets the
 cited figures (asthma: ABS National Health Survey 2022 and AIHW, boys 13.1% at 5 to 9; eczema and
 food allergy: HealthNuts and SchoolNuts, Melbourne; rhinitis: ABS 2022 and HealthNuts); a test
-holds them within 15%. The remission curves are judgements from the research (eczema half remitted
-by 6, egg allergy 89% resolved by 6, peanut 29%). A food allergy is drawn mostly in a child whose
-eczema began before 2 (SchoolNuts' adjusted odds ratio 14.1, taken as a risk ratio) and in boys
-(1.3 times girls), and a child born from 2016 has peanut allergy 0.84 times as often (2.6% against
-3.1% at 12 months, Soriano et al., JAMA 2022; the maintainer's choice of 2026-12-15). The parameters are in
-`synthetichealthdata/data/child_conditions.toml`, each with its source or marked a judgement; the
-research in `research_notes/Children, November 2026/childhood_conditions.md`; the draws in
+holds them within 15%. The fit is `cohort/onset_fit.py` (non-negative least squares on the steps
+between the ages of a curve's points, which are chosen by hand; run it as a module to see each
+curve beside its fit), and a second test holds each curve to it, but for eczema's and ADHD's,
+which have more points than cited figures. The remission curves are judgements from the research
+(eczema half remitted by 6, egg allergy 89% resolved by 6, peanut 29%). A food allergy is drawn
+mostly in a child whose eczema began before 2 (SchoolNuts' adjusted odds ratio 14.1, taken as a
+risk ratio) and in boys (1.3 times girls), and a child born from 2016 has peanut allergy 0.84
+times as often (2.6% against 3.1% at 12 months, Soriano et al., JAMA 2022; the maintainer's choice
+of 2026-12-15). The parameters are in `synthetichealthdata/data/child_conditions.toml`, each with
+its source or marked a judgement; the research in
+`research_notes/Children, November 2026/childhood_conditions.md`; the draws in
 `cohort/child_conditions.py`, the record and visits in `cohort/condition_visits.py`.
 
 A condition is a `condition` row from its diagnosis; one that resolves keeps its row, with the day
