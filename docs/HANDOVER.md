@@ -307,8 +307,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes first: its research and design are in the draft pull request of branch `adult-onsets` and wait on the
-   maintainer's five rulings ("To rule" in the design); nothing is built. Children's later admissions for ketoacidosis
-   or severe hypoglycaemia follow.
+   maintainer's rulings 6 and 7 (1 to 5 were given on 2026-12-17); nothing is built. Children's later
+   admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-16, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
