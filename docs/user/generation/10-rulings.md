@@ -182,6 +182,13 @@ Each ruling was given on the research in
 | **The examples of the admission at diagnosis** (`out/review/diabetes_admission_examples.md`): "They appear realistic." The triage categories, the days in hospital, the results and the wording stand as shown. | [Ch. 7](07-children.md#type-1-diabetes) |
 | **Intensive care for every severe ketoacidosis and any under 2** (RCH's rule): "Intensive care admission matches reality where available"; in remote hospitals the child is managed in the emergency department until stabilised, "but that is the exception". The exception is not drawn (the cohort has no remoteness). | [Ch. 7](07-children.md#type-1-diabetes) |
 
+Two rulings on open issues, the same day:
+
+| Ruling | Where it applies |
+|---|---|
+| **The diabetes letter keeps ISPAD's cut-offs** for the urine albumin/creatinine ratio and LDL cholesterol (issue 90), though the copied report flags by the laboratory's interval of the age and sex: the two may disagree. The ratio is judged as printed (3.0 is raised), and an LDL is "above the target", not "raised". | [Ch. 7](07-children.md#type-1-diabetes) |
+| **An adult with food anaphylaxis always has an adrenaline device**, 300 microgram (issue 105), as a child has one (issue 59). | [Ch. 4](04-medicines.md#allergies-and-adverse-reactions) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

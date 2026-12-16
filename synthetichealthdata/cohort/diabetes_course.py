@@ -70,7 +70,7 @@ class Screen:
     """Analyte key (analytes.py) to value, as drawn (not yet rounded); {} for the eyes, which
     are a statement in the letter only."""
     abnormal: bool
-    """Hypothyroid and not yet treated; positive coeliac serology; an ACR at or over the
+    """Hypothyroid and not yet treated; positive coeliac serology; an ACR printed at or over the
     threshold; an LDL over it. Never for the eyes."""
     repeat: bool
     """A repeat of the last visit's raised ACR or LDL."""
@@ -429,7 +429,9 @@ def diabetes_course(
                 u = cfg["values"]["uacr"]
                 late = (sampled - diagnosed).days / 365.25 >= a["acr"]["late_from_years"]
                 values = {"uacr": _lognormal(rng, **u["late" if late else "early"])}
-                abnormal = values["uacr"] >= a["acr"]["threshold"]
+                # As the letter prints it, so that "3.0" is never left without "raised".
+                printed = round(values["uacr"], ANALYTES["uacr"].decimals)
+                abnormal = printed >= a["acr"]["threshold"]
             screen.append(Screen(test, values, abnormal, again))
             due[test] = None if test == "coeliac" and abnormal else _after(day, every[test])
         repeat = {x.test for x in screen if x.abnormal and x.test in REPEATED}

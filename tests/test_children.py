@@ -59,10 +59,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # 2026-12-09 (children's pull request 4e): the TSH, free T4, lipids and urine albumin/
     # creatinine ratio collected under 18 carry the interval of that age. One result of the
     # 120, SHD000079's TSH collected at 17, differs, in its interval and nothing else; with that
-    # interval left out the digest is the one pinned before.
+    # interval left out the digest is the one pinned before. And on 2026-12-16 (issue 105): an
+    # adult with food anaphylaxis has an adrenaline device. SHD000001 and SHD000079 gain one;
+    # with it left out the digest is the one pinned before.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "550f6d0ddc4761b46d6847cafe57cc3836c96fafa1b930aaa32061b77cc725db"
+        _adult_digest(records) == "944c14787a83a891d69e1662f4c52c94034d0c112be0534ba8c3f787be37c939"
     )
 
 
@@ -407,12 +409,13 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     """The messages and documents of an adults-only cohort, as written (#75):
     `test_without_children_the_cohort_is_what_it_was` holds the records, this the writers,
     which a change for a child's report also passes through. Pinned on 2026-12-09, on `main`
-    after children's pull request 4e. Not pinned: `context.jsonl`, `cohort.sqlite` and the
-    manifest, which gain a field or a code when a child's record does."""
+    after children's pull request 4e, and again on 2026-12-16 (issue 105: the adrenaline device of
+    two adults, in their documents; `feed.hl7` did not change). Not pinned: `context.jsonl`,
+    `cohort.sqlite` and the manifest, which gain a field or a code when a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "7f198b60f25e9c20c939fac682225d8f88d69f778f3b1a0c3552646a51679f79"
+    assert digest == "e65a537ff7bfc22cc69865b98d72dd98e62e46ee78e04711b295d62ef75199d4"

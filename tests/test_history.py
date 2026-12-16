@@ -3,13 +3,24 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from datetime import date
 
 import pytest
 
-from synthetichealthdata.cohort.history import adverse_effects
+from synthetichealthdata.cohort.history import (
+    ANAPHYLAXIS,
+    adverse_effects,
+    with_adrenaline_device,
+)
 from synthetichealthdata.cohort.medicines import substance_moiety
-from synthetichealthdata.cohort.model import CEASED, WITHHELD, AllergyEntry, Document
+from synthetichealthdata.cohort.model import (
+    CEASED,
+    WITHHELD,
+    AllergyEntry,
+    Document,
+    MedicationEntry,
+)
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.rendering import allergy_line
 from synthetichealthdata.cohort.simulate import draw_cohort
@@ -140,6 +151,42 @@ def test_the_allergy_list_follows_its_parameters(cohort) -> None:  # type: ignor
     assert substance_moiety("amoxicillin") and substance_moiety("penicillin") is None
     # No WHO INN in GSRS, and a drugref moiety all the same since its gate was widened.
     assert substance_moiety("morphine") == "300238c2-d957-56ad-98e0-0c5b93204fef"
+
+
+def test_an_adult_with_food_anaphylaxis_holds_an_adrenaline_device(cohort) -> None:  # type: ignore[no-untyped-def]
+    """Every adult whose food allergy is recorded as anaphylaxis has one 300 microgram device,
+    from the day the first such entry was recorded (the maintainer, 2026-12-16, #105), and
+    nobody else has one."""
+    held = coded = 0
+    for r in cohort:
+        days = [a.recorded for a in r.allergies if a.group == "foods" and a.reaction == ANAPHYLAXIS]
+        devices = [m for m in r.medications if m.drug_class == "adrenaline_autoinjector"]
+        assert [(m.started, m.stopped) for m in devices] == ([(min(days), None)] if days else [])
+        assert r.medications == tuple(sorted(r.medications, key=lambda m: (m.started, m.drug)))
+        for m in devices:
+            assert (m.drug, m.strength, m.pbs_code) == ("adrenaline", "300 micrograms", "8698T")
+            coded += m.drugref is not None
+        held += len(devices)
+    assert held > 5 and coded
+
+
+def test_two_food_anaphylaxes_bring_one_device_and_a_drug_brings_none(cohort) -> None:  # type: ignore[no-untyped-def]
+    def entry(substance: str, group: str, reaction: str, day: date) -> AllergyEntry:
+        return AllergyEntry(substance, "food", group, "allergy", reaction, "documented", day)
+
+    def device(day: date) -> MedicationEntry:
+        return MedicationEntry("adrenaline", "adrenaline_autoinjector", (), day)
+
+    plain = replace(cohort[0], medications=())
+    peanut = entry("peanut", "foods", ANAPHYLAXIS, date(2020, 5, 1))
+    nuts = entry("tree nuts", "foods", ANAPHYLAXIS, date(2019, 5, 1))
+    both = with_adrenaline_device(replace(plain, allergies=(nuts, peanut)), device)
+    assert both.medications == (device(date(2019, 5, 1)),)
+    for other in (
+        entry("penicillin", "penicillins", ANAPHYLAXIS, date(2020, 5, 1)),
+        entry("peanut", "foods", "urticaria", date(2020, 5, 1)),
+    ):
+        assert with_adrenaline_device(replace(plain, allergies=(other,)), device).medications == ()
 
 
 def test_a_medicine_stopped_for_an_adverse_effect_is_on_the_allergy_list(cohort) -> None:  # type: ignore[no-untyped-def]
