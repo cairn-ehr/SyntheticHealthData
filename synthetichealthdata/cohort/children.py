@@ -244,7 +244,8 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
             stream(spec.seed, "child", index, "diabetes", "admission"),
             person.born,
             diabetes.onset,
-            {e.when.date() for e in record.encounters},
+            # A dose given at school or by another provider has no encounter.
+            {e.when.date() for e in record.encounters} | {i.given for i in record.immunisations},
             zone,
             childdata.diabetes(),
             childdata.ed(),

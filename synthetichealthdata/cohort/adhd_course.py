@@ -144,7 +144,7 @@ def adhd_course(
     `plan`, as far as the first visit on or after `as_of`. `cfg` is [paediatrician] of
     child_letters.toml, `conditions` the whole of child_conditions.toml, `growth_cfg` [growth] of
     children.toml; `gps` is the number of the practice's GPs, of whom the child's own files a
-    letter with `usual_gp`. No visit is on a day of `away`, when the child is in hospital."""
+    letter with `usual_gp`. No visit is on a day of `away` (`PatientRecord.kept_free`)."""
     paediatrician = _person(rng, cfg["clinic"].format(state=person.state))
     medicine = plan.medicine
     med = conditions["medicines"][medicine] if medicine else {}
@@ -178,7 +178,8 @@ def adhd_course(
         else:
             last = drawn[-1].day
             wait = gap if titrating else round(months * MONTH_DAYS)
-            day = clinic_day(last + timedelta(days=wait), away)
+            # Never before the diagnosis, though a long stay moved the assessment well before it.
+            day = clinic_day(max(last + timedelta(days=wait), onset), away)
             kind, filed = (
                 ("titration" if titrating else "review"),
                 working_day(day + timedelta(days=delay)),

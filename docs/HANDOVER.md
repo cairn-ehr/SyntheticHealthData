@@ -257,22 +257,29 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   counts from the discharge and its HbA1c falls from the value at diagnosis over 183 days; a child drawn for a pump
   changes at the first clinic visit 183 to 365 days after the diagnosis, the medicine list on the day the GP files the
   letter (`-DMF-n`). The days of the stay and of the GP's visit before are `PatientRecord.kept_free` (not written out),
-  read by every draw that places the child somewhere (the clinics, collections and X-rays since #108). A child still in
-  hospital on the as-of date has the GP's note alone. Format 10 still; an adults-only cohort and a child without type 1
-  diabetes are byte-identical; **the same seed gives another record to a child with type 1 diabetes**. The design's "As
-  built" lists where the build differs from it. ReportTriage (its `main`, a968886, 2026-12-16): 9 database tests pass
-  and its survey reads all 1,256 messages of 6,000 children (seed 3, child share 1.0; two admissions in its history),
-  none rejected. Inkling-2-Mini narrated two documents of each new kind (16): every rewrite passed the fact check. **The
-  maintainer judged the examples on 2026-12-16** (`out/review/diabetes_admission_examples.md`, 60,000 children): they
-  "appear realistic", and intensive care by RCH's rule "matches reality where available" (a remote hospital manages the
-  child in its emergency department until stabilised: the exception, not drawn).
-- **Clinics off the admission (#108, 2026-12-16):** a fracture clinic's or a paediatrician's visit, a blood collection
-  or an X-ray due on a day of `kept_free` moves to the next day that suits; the paediatrician's assessment and the visit
-  that stops a medicine move to before it (`working_day`, `clinic_day` and `clinic_day_before` take the days `away`).
-  The X-ray was not in the issue: its message dates it by its report, so one reported during the stay read as taken
-  then. The same draws are taken, so only such a child changes: every record is identical to `main`'s at seed 3 (20,000
-  children, 33 admissions) and seed 13 (3,000 patients). ReportTriage's check was not run again: the feed is the same.
-- **Gates:** 1059 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  read by the GP's, the department's and the ward's draws, and since #108 by the fracture clinic's, the paediatrician's
+  and an acute illness's tests (the stay is itself placed clear of the vaccinations, and the diabetes team's begin
+  14 days or more after it). A child still in hospital on the as-of date has the GP's note alone. Format 10 still; an
+  adults-only cohort and a child without type 1 diabetes are byte-identical; **the same seed gives another record to a
+  child with type 1 diabetes**. The design's "As built" lists where the build differs from it. ReportTriage (its `main`,
+  a968886, 2026-12-16): 9 database tests pass and its survey reads all 1,256 messages of 6,000 children (seed 3, child
+  share 1.0; two admissions in its history), none rejected. Inkling-2-Mini narrated two documents of each new kind (16):
+  every rewrite passed the fact check. **The maintainer judged the examples on 2026-12-16**
+  (`out/review/diabetes_admission_examples.md`, 60,000 children): they "appear realistic", and intensive care by RCH's
+  rule "matches reality where available" (a remote hospital manages the child in its emergency department until
+  stabilised: the exception, not drawn).
+- **Clinics off the admission (#108, pull request 110, 2026-12-16):** a fracture clinic's or a paediatrician's visit, or
+  a blood collection, due on a day of `kept_free` moves to the next day that suits, and an X-ray's working days to its
+  report are counted without those days; the paediatrician's assessment and the visit that stops a medicine move to the
+  last clinic day before (the stop to a later one if none is left after the visit before it). `working_day`,
+  `clinic_day` and `clinic_day_before` take the days `away`. The X-ray was not in the issue: its message dates it by its
+  report, so one reported during the stay read as taken then. The review added two things: the visit after the
+  assessment is never before the ADHD diagnosis (a long stay moved the assessment so far back that a dose could be
+  raised before the medicine was in the record, a KeyError), and the stay is placed clear of doses given at school or
+  elsewhere, not only of the nurse's visits. Every record is identical to `main`'s at seed 3 (20,000 children, 33 with
+  an admission drawn) and seed 13 (3,000 patients): no such meeting falls in them, so the rules rest on
+  `tests/test_kept_free_days.py`.
+- **Gates:** 1063 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.

@@ -2081,10 +2081,13 @@ alone: no condition, no medicine and no summary yet (as issue 96 rules for any s
 the arrival to the discharge, and the day of the GP's visit before, are kept free
 (`PatientRecord.kept_free`, not written out): no other GP visit, department visit or ward stay is
 drawn on them, and the stay itself begins on the first day from which it is clear of the nurse's
-visits. A fracture clinic's or a paediatrician's visit, a blood collection or an X-ray due on one of
-them moves to the next suitable day (issue 108). Two of the paediatrician's visits move to an
-earlier day instead: the assessment, whose letter the GP files on the day of the ADHD diagnosis, and
-the visit that stops a medicine, unless no day is left after the visit before it.
+visits and of every dose given elsewhere (at school, say). A fracture clinic's or a paediatrician's
+visit, or a blood collection, due on one of them moves to the next suitable day, and the one or two
+working days to an X-ray's report are counted without them (issue 108). Two of the paediatrician's
+visits move to an earlier day instead: the assessment, whose letter the GP files on the day of the
+ADHD diagnosis, and the visit that stops a medicine, unless no day is left after the visit before
+it. The visit after the assessment is never before the diagnosis. A urine culture is unchanged: its
+specimen is taken at the GP's visit, and its report may be dated during the stay.
 
 The diabetes team's first visit is 14 to 42 days after the discharge. Each HbA1c in the 183 days
 after the diagnosis lies between the value at diagnosis and the child's own, on a straight line from

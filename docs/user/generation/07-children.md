@@ -540,7 +540,8 @@ the as-of date has the GP's note alone.
 
 The days of the stay, and of the GP's visit before, are kept free of every other GP visit,
 department visit and ward stay, and of every fracture clinic's or paediatrician's visit, collection
-and X-ray: one due then is moved to a day outside the stay. **Judged:** the examples
+and X-ray: one due then is moved to a day outside the stay. The stay itself is placed clear of the
+days of the child's vaccinations, at the practice, at school or elsewhere. **Judged:** the examples
 (`out/review/diabetes_admission_examples.md`) "appear realistic" (2026-12-16). Not drawn: a remote
 hospital without intensive care, which manages the child in its emergency department until
 stabilised (the exception).

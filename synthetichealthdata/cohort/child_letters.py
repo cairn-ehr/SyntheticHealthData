@@ -88,7 +88,7 @@ def fracture_letters(
 ) -> tuple[Document, ...]:
     """The fracture clinic's letters about the child of `record`, one after each visit before
     `as_of`, oldest first. `cfg` is the whole of child_letters.toml. A visit due on a day the
-    record keeps free (`kept_free`: the child is in hospital) is on the next clinic day after."""
+    record keeps free (`kept_free`) is on the next clinic day after."""
     clinic_cfg = cfg["fracture_clinic"]
     # The clinic of the children's hospital of the child's state. It is not one of
     # identity.senders(), whose order fixes an adult's registrations: a child has no

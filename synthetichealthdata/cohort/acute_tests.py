@@ -85,10 +85,11 @@ def _bloods(
     number: int,
     values: dict[str, list[float]],
 ) -> Episode:
-    """A full blood count and CRP requested on `day`: collected the next working morning and
-    issued 4 to 30 hours later, as an adult's collection is (monitoring.py). The neutrophils
-    and the CRP are drawn from `values` (median and quartiles); the other counts are a healthy
-    child's. Every result carries the interval and the flag of the child's age."""
+    """A full blood count and CRP requested on `day`: collected the next working morning the
+    record does not keep free, and issued 4 to 30 hours later, as an adult's collection is
+    (monitoring.py). The neutrophils and the CRP are drawn from `values` (median and quartiles);
+    the other counts are a healthy child's. Every result carries the interval and the flag of the
+    child's age."""
     person = record.person
     morning = working_day(day + timedelta(days=1), record.kept_free)
     at = time(rng.randint(7, 11), rng.choice((0, 15, 30, 45)))
@@ -122,7 +123,7 @@ def tests_for(
     (`Sent.report` is None). Reports are numbered by their illness, which sends at most one of
     each kind: the n-th illness's are -IMG-n, -PATH-n and the collection -B00n. No blood is
     collected and no film taken (its message dates it by its report) on a day the record keeps
-    free, when the child is in hospital: it waits for the next working day."""
+    free (`kept_free`): it waits for the next working day."""
     tests, person = cfg["tests"], record.person
     out = []
     for n, ill in enumerate(illnesses, 1):
