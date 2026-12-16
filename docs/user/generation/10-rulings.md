@@ -167,6 +167,21 @@ Each ruling was given on the research in `research_notes/Children, November 2026
 | **A food allergy recorded as anaphylaxis always brings an adrenaline device** (issue 59), as ASCIA recommends; other reactions keep their shares. | [Ch. 7](07-children.md#long-term-conditions) |
 | **Peanut allergy after 2016 is 0.84 times as common** (issue 59): 2.6% against 3.1% at 12 months (Soriano et al., JAMA 2022), in place of a news report's 31% fall; egg is unchanged (9.0% against 8.9%). | [Ch. 7](07-children.md#long-term-conditions) |
 
+### 2026-12-16
+
+Each ruling was given on the research in
+`research_notes/Children, November 2026/diabetes_admission.md` and the design
+`docs/superpowers/specs/2026-12-15-diabetes-admission-design.md` (children's pull request 5a).
+
+| Ruling | Where it applies |
+|---|---|
+| **A child goes home from the diagnosis of type 1 diabetes on injections, and a pump comes later**: one drawn for a pump changes to it at a clinic visit 6 to 12 months after the diagnosis. It replaces the pump from the day of diagnosis chosen on 2026-12-05; a child diagnosed under 2 keeps the pump from diagnosis (2026-12-15). | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The GP first sees the child within a week of discharge** (issue 67): the note of the diagnosis is that visit's, drawn 2 to 7 days after the discharge, and it words each medicine "(started in hospital)". | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The HbA1c falls over 6 months** from the value at diagnosis to the child's own level. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **Glucagon is on the medicine list** of every child with type 1 diabetes, from the diagnosis. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **The examples of the admission at diagnosis** (`out/review/diabetes_admission_examples.md`): "They appear realistic." The triage categories, the days in hospital, the results and the wording stand as shown. | [Ch. 7](07-children.md#type-1-diabetes) |
+| **Intensive care for every severe ketoacidosis and any under 2** (RCH's rule): "Intensive care admission matches reality where available"; in remote hospitals the child is managed in the emergency department until stabilised, "but that is the exception". The exception is not drawn (the cohort has no remoteness). | [Ch. 7](07-children.md#type-1-diabetes) |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

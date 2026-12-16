@@ -257,6 +257,17 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   *Diabet Med* 2026 (LDL); SA Pathology, *Reference Intervals, Core Labs - MILLENNIUM*, PUB-0816
   v5, 30 July 2026 (TSH, free T4, lipids and ACR by age); PBS item 2174K (levothyroxine 50
   microgram, read 2026-12-09); RCH Melbourne's diabetes clinic and complications screening pages.
+- The admission at the diagnosis of type 1 diabetes (part 5a; each as read in
+  `diabetes_admission.md`): Bell et al., *Pediatr Diabetes* 2025 (New South Wales 2002 to 2019:
+  ketoacidosis by age, days in hospital, intensive care); Rodrigues et al., *Aust J Gen Pract*
+  2021;50:246-51 (Melbourne 2015-16: the GP visit before, the delay, the fingerprick glucose,
+  severity); Atlas et al., *J Paediatr Child Health* 2020 (severity); Usher-Smith et al. 2015
+  (the presenting symptoms); King et al. 2012 and Korula et al. 2025 (glucose and HbA1c at
+  diagnosis); the ISPAD Clinical Practice Consensus Guidelines 2022 (the classes of ketoacidosis,
+  glucagon) and RCH Melbourne's guidelines "Diabetes mellitus" and "Diabetic ketoacidosis" (July
+  2025: admission, the classes, intensive care, insulin by severity, glucagon, the wait for a
+  pump); PBS item 1449G (glucagon 1 mg, read on pbs.gov.au 2026-12-16); the GSRS record of
+  glucagon (UNII 76LA80IG2G, read 2026-12-16).
 
 ## Terminology and codes
 

@@ -1,23 +1,25 @@
 """What a child's conditions put in the record: the condition list, the medicines, the allergy
 list, and the GP's visits with their notes.
 
-Each course of child_conditions.py is a condition entry. A diagnosis during the history is a
-visit with a note on the day; a resolution, a visit that records it; and while the condition is
-current the child is reviewed at the rates of child_conditions.toml. An asthma regimen changes
-at a review drawn within `band_change_days` after the birthday that changes the Asthma
-Handbook's band (and after the second birthday of a child with severe asthma, who is then
-given montelukast), and an inhaled steroid or montelukast started (for a child with severe
-asthma, a combination inhaler too) is reviewed in 4 to 6 weeks, or left open where the child
-does not come back. A food allergy is on the allergy list while it
-lasts. A child given an adrenaline device is given the larger one from 5 years; one on the
-smaller moves to the larger when weighed at 20 kg or more, or near the fifth birthday. ADHD,
-anxiety, depression and type 1 diabetes bring the medicine of their `Treatment` at diagnosis
-(one antidepressant serves anxiety and depression; insulin glargine comes with insulin
-aspart). ADHD's medicine follows the paediatrician's letters (adhd_course.py, adhd_letters.py):
-each change is made on the day the GP files its letter, with a note in the history, and the
-letters of the history join the record. The GP reviews ADHD only once writing its scripts, and
-not after the medicine stops. Every medicine, weight and height a note states is in the record
-and in its `facts`.
+Each course of child_conditions.py is a condition entry. A diagnosis during the history is a visit
+with a note on the day; a resolution, a visit that records it; and while the condition is current
+the child is reviewed at the rates of child_conditions.toml. An asthma regimen changes at a review
+drawn within `band_change_days` after the birthday that changes the Asthma Handbook's band (and
+after the second birthday of a child with severe asthma, who is then given montelukast), and an
+inhaled steroid or montelukast started (for a child with severe asthma, a combination inhaler too)
+is reviewed in 4 to 6 weeks, or left open where the child does not come back. A food allergy is on
+the allergy list while it lasts. A child given an adrenaline device is given the larger one from 5
+years; one on the smaller moves to the larger when weighed at 20 kg or more, or near the fifth
+birthday. ADHD, anxiety, depression and type 1 diabetes bring the medicine of their `Treatment` at
+diagnosis (one antidepressant serves anxiety and depression; insulin glargine comes with insulin
+aspart and a glucagon kit). Type 1 diabetes is diagnosed in hospital (diabetes_admission.py): its
+day is the arrival's, its medicines start there, its "diagnosis" visit is the GP's first after the
+discharge, and a child drawn for a pump changes to it on the day the GP files the diabetes team's
+letter (diabetes_letters.py writes that day's note). ADHD's medicine follows the paediatrician's
+letters (adhd_course.py, adhd_letters.py): each change is made on the day the GP files its letter,
+with a note in the history, and the letters of the history join the record. The GP reviews ADHD only
+once writing its scripts, and not after the medicine stops. Every medicine, weight and height a note
+states is in the record and in its `facts`.
 """
 
 from __future__ import annotations
@@ -51,6 +53,7 @@ from synthetichealthdata.cohort.child_conditions import (
     eczema_steroid,
 )
 from synthetichealthdata.cohort.condition_notes import _for, _group, _medicine, _write
+from synthetichealthdata.cohort.diabetes_admission import DiabetesAdmission
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import (
     AllergyEntry,
@@ -73,6 +76,8 @@ STOPPED_ON_RESOLUTION = {
     "food_allergy": "food allergy resolved",
 }
 LARGER_DEVICE = "changed to the larger device for weight"
+TO_PUMP = "changed to an insulin pump on the diabetes team's advice"
+"""The reason_stopped of the insulin pens of a child who changes to a pump."""
 
 
 @dataclass
@@ -126,12 +131,16 @@ def condition_visits(
     coding: dict[str, Any],
     not_asked: float,
     paediatrician: random.Random,
+    admission: DiabetesAdmission | None = None,
+    pump: date | None = None,
 ) -> tuple[PatientRecord, list[tuple[date, date]]]:
     """The record with the child's conditions, medicines, allergy list and the visits
     for them, and the periods within the history in which asthma is current (for its flares).
     `busy` holds the days already taken by other visits; `coding` is cohort.toml's [coding],
     `not_asked` its share of patients never asked about allergies; `paediatrician` is the stream
-    of a child's course with the paediatrician, for ADHD."""
+    of a child's course with the paediatrician, for ADHD. `admission` is the stay at which a
+    child's type 1 diabetes is diagnosed (the caller keeps its days in `busy`), and `pump` the
+    day the GP files the letter that changes the child to a pump (`DiabetesCourse.pump_filed`)."""
     person = record.person
     birth, v = person.birth_date, cfg["visits"]
     days = _Days(busy)
@@ -154,6 +163,15 @@ def condition_visits(
         # A diagnosis or a resolution in the history is on the day of the visit for it; one
         # moved onto the end of the history is not made yet.
         onset = days.take(c.onset) if c.onset >= start else c.onset
+        # Type 1 diabetes is diagnosed in hospital, on the day of arrival, and is not in the
+        # GP's record while the child is still there; the GP's first visit follows the discharge.
+        stay = admission if c.condition == "type_1_diabetes" else None
+        seen = onset
+        if stay:
+            onset = stay.arrived.date()
+            seen = days.take(stay.gp_visit) if stay.gp_visit >= start else stay.gp_visit
+            if stay.home >= as_of:
+                continue
         if onset >= as_of:
             continue
         resolved = c.resolved
@@ -168,8 +186,8 @@ def condition_visits(
             )
         )
         c = replace(c, onset=onset, resolved=resolved)
-        if onset >= start:
-            visits.append(Visit(onset, c, "diagnosis"))
+        if start <= seen < as_of:
+            visits.append(Visit(seen, c, "diagnosis"))
         if resolved is not None and resolved >= start:
             visits.append(Visit(resolved, c, "resolved"))
         rates = v["reviews"].get(_group(c))
@@ -181,7 +199,7 @@ def condition_visits(
             if c.condition == "adhd":
                 course = adhd_course(paediatrician, onset, plan, person, growth, len(others) + 1,
                                      usual_gp, as_of, paed_cfg, cfg, growth_cfg)  # fmt: skip
-        block = max(start, onset + timedelta(days=1))
+        block = max(start, seen + timedelta(days=1))
         while rates and block < last:
             length = min(30, (last - block).days)
             rate = rates[band_of(_years(birth, block))]
@@ -264,6 +282,8 @@ def condition_visits(
             events.append((e.resolved, n, "end", c))
         if c.condition == "asthma" and (e.resolved or as_of) > start:
             periods.append((max(start, e.onset), e.resolved or as_of))
+        if c.condition == "type_1_diabetes" and pump and pump < as_of:
+            events.append((pump, -1, "pump", c))  # before any visit of that day, as a letter's
     for n, visit in enumerate([*silent, *visits], len(courses)):
         events.append((visit.day, n, "silent" if visit.day < start else "visit", visit))
     # A letter's change is made on its filing day before any visit of that day (keys below 0);
@@ -299,6 +319,14 @@ def condition_visits(
         if isinstance(item, Course):
             if what == "end":
                 _resolve(item, day, current, stop, entry_of, devices, cfg)
+            elif what == "pump":
+                # The pens stop and the pump starts; what both come with (glucagon) stays.
+                new = cfg["treatment"]["type_1_diabetes"]["pump"]
+                keep = (new, *cfg["medicines"][new].get("with", ()))
+                for key in [k for k, m in current.items() if _for(item, m, cfg) and k not in keep]:
+                    stop(key, day, TO_PUMP)
+                if new not in current:
+                    begin(new, day)
             elif item.condition == "asthma":
                 regimen(day, years)
             elif item.condition == "eczema":
@@ -328,6 +356,9 @@ def condition_visits(
         if visit.kind == "diagnosis":
             lines = [f"Start {m.line}." for m in current.values()
                      if m.started == day and _for(c, m, cfg)]  # fmt: skip
+            if stay:  # in hospital, days before: the GP records them, and starts none
+                lines = [f"Continue {m.line} (started in hospital)." for m in current.values()
+                         if _for(c, m, cfg)]  # fmt: skip
             if course and c.condition == "adhd":  # the start names the assessment's letter
                 lines = [start_line(m, letters[1], course.visits[0].dose_stated) for m in
                          current.values() if m.started == day and _for(c, m, cfg)]  # fmt: skip

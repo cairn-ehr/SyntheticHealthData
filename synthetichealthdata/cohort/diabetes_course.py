@@ -42,9 +42,11 @@ from synthetichealthdata.cohort.adhd_course import clinic_day_before
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_letters import clinic_day
 from synthetichealthdata.cohort.child_results import Z_95, healthy, years_old
+from synthetichealthdata.cohort.diabetes_admission import DiabetesAdmission
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import Clinician, Person
 from synthetichealthdata.cohort.rendering import _person
+from synthetichealthdata.cohort.workdays import working_day
 
 ENDOCRINOLOGY = "Paediatric Endocrinology"
 PAEDIATRICS = "Paediatrics"
@@ -127,6 +129,12 @@ class DiabetesCourse:
     """The visits whose samples were taken before the as-of date (on the visit day where none
     was collected), oldest first. A visit on or after the as-of date may be among them: its
     blood was collected, and may have been reported, before it; its letter is not written."""
+    pump_visit: int | None = None
+    """The number of the visit at which a child on injections changes to a pump; None for a
+    child who stays on them, and for one on a pump from the diagnosis (diagnosed under 2). It
+    may be a visit not yet in `visits`."""
+    pump_filed: date | None = None
+    """The day the GP files that visit's letter, and the medicine list changes."""
 
 
 def _after(day: date, years: float) -> date:
@@ -278,13 +286,22 @@ def diabetes_course(
     hba1c: dict[str, Any],
     growth_cfg: dict[str, Any],
     zone: ZoneInfo,
+    admission: DiabetesAdmission | None = None,
 ) -> DiabetesCourse:
     """The course of `person`, diagnosed with type 1 diabetes on `diagnosed`, with the visits whose
     samples were taken before `as_of` (`DiabetesCourse.visits`). `childrens` is whether the child's
     hospital is the state's children's hospital (`ed_visits.childrens_hospital`, drawn elsewhere);
     `state` names the hospital and rooms. `cfg` is diabetes.toml, `hba1c` [hba1c] of
     child_conditions.toml, `growth_cfg` [growth] of children.toml; `zone` is the collection times'
-    time zone."""
+    time zone.
+
+    `admission` is the stay at which the diabetes was diagnosed. The first visit counts from its
+    discharge, and each HbA1c of the first [visits].hba1c_fall_days lies between the value at
+    diagnosis and the child's own, nearer the child's own as the days pass (a value at diagnosis
+    under the child's own changes nothing). Without one (a test's course) the first visit counts
+    from `diagnosed` and no HbA1c is raised.
+
+    The change to a pump ([pump]) is drawn after every visit, so that it moves no other draw."""
     # The route and the team.
     hospital = rng.random() < cfg["routes"]["hospital"]
     if hospital:
@@ -357,7 +374,8 @@ def diabetes_course(
 
     # Every visit to the 18th birthday.
     v, a = cfg["visits"], cfg["abnormal"]
-    planned = diagnosed + timedelta(days=rng.randint(*v["first_visit_days"]))
+    home = admission.home if admission else diagnosed
+    planned = home + timedelta(days=rng.randint(*v["first_visit_days"]))
     treated = False
     repeat: set[str] = set()
     drawn: list[DiabetesVisit] = []
@@ -381,6 +399,9 @@ def diabetes_course(
         age = years_old(person.birth_date, sampled)
         mean = next(m for y, m in reversed(hba1c["mean_by_age"]) if age >= y)
         ifcc = max(hba1c["floor"], mean + own + rng.gauss(0, hba1c["within_sd"]))
+        if admission:  # still falling from the value at diagnosis
+            left = max(0.0, 1 - (sampled - diagnosed).days / v["hba1c_fall_days"])
+            ifcc += max(0.0, admission.hba1c - ifcc) * left
         size = measure(growth, person.sex, (day - person.born).days / MONTH_DAYS, rng, growth_cfg)
         hour, minute = rng.randint(9, 16), rng.choice((0, 15, 30, 45))
 
@@ -431,6 +452,14 @@ def diabetes_course(
         planned += timedelta(days=round(rng.gauss(365.25 / v["per_year"], v["spread"])))
 
     linked = [replace(x, next_day=y.day) for x, y in pairwise(drawn)] + drawn[-1:]
+    # The change to a pump, at the first visit late enough after the diagnosis. A child
+    # diagnosed under the first age of [pump].share_by_age has a pump from the diagnosis.
+    p = cfg["pump"]
+    years = (diagnosed - person.born).days / 365.25
+    share = next((s for age, s in reversed(p["share_by_age"]) if years >= age), 0.0)
+    wanted, after = rng.random() < share, rng.randint(*p["after_days"])
+    filed = rng.randint(*p["filed_days"])
+    pump = next((x for x in linked if wanted and (x.day - diagnosed).days >= after), None)
     return DiabetesCourse(
         route="hospital" if hospital else "private",
         clinic=clinic,
@@ -441,4 +470,6 @@ def diabetes_course(
         hypothyroid_from=hypothyroid_from,
         coeliac_from=coeliac_from,
         visits=tuple(x for x in linked if (x.collected.date() if x.collected else x.day) < as_of),
+        pump_visit=pump.n if pump else None,
+        pump_filed=working_day(pump.day + timedelta(days=filed)) if pump else None,
     )

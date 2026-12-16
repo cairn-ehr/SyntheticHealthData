@@ -6,8 +6,14 @@
 # above it naming its source, or `judgement` (no source gave it) or `knob` (a setting of the
 # generator, not a finding). The wording is illustrative, for test data, and for clinical review.
 #
-# cohort/diabetes_course.py reads [routes].hospital, [private], [visits], [screen], [abnormal.*]
-# and [values.*]; cohort/diabetes_letters.py reads [thyroxine] and [letters]. The `raised*`
+# The admission at diagnosis is [admission] (design
+# docs/superpowers/specs/2026-12-15-diabetes-admission-design.md; research `diabetes_admission.md`,
+# cited "admission, section n"), and the later change to a pump [pump].
+#
+# cohort/diabetes_course.py reads [routes].hospital, [private], [visits], [screen], [abnormal.*],
+# [values.*] and [pump]; cohort/diabetes_letters.py reads [thyroxine], [pump] and [letters];
+# cohort/diabetes_admission.py reads [admission] and cohort/diabetes_admission_summary.py its
+# wording. The `raised*`
 # shares of [abnormal.acr] and [abnormal.ldl] are targets the tests hold [values.*] to, and
 # `private` and [abnormal.coeliac].per_year are kept for reference: no code reads them. The
 # values of the screen's analytes are drawn from [values.*] and [abnormal.*] here, not by
@@ -34,8 +40,14 @@ per_year = 3.4
 # The standard deviation in days of the gap between visits, which is drawn about 365.25 /
 # per_year days: judgement.
 spread = 14
-# Days from the diagnosis to the first visit, drawn evenly: judgement (a few weeks).
+# Days from the discharge after the diagnosis to the first visit, drawn evenly: judgement (a few
+# weeks; RCH's first doctor's clinic is "about one-two months after diagnosis": admission,
+# section 6.4).
 first_visit_days = [14, 42]
+# Days over which the HbA1c falls from its value at diagnosis ([admission.results]) to the
+# child's own level, in a straight line: 6 months (the maintainer's ruling of 2026-12-16); the
+# shape is a judgement.
+hba1c_fall_days = 183
 # Days before a visit that a laboratory collects the blood, drawn evenly: judgement.
 collected_days_before = [2, 7]
 
@@ -183,6 +195,141 @@ from_age = 5
 # judgement, as the ADHD letters' (child_letters.toml).
 filed_days = [3, 10]
 
+# The change from injections to a pump (the maintainer's ruling of 2026-12-16): a child goes home
+# from the diagnosis on injections, and one drawn for a pump changes to it at a clinic visit 6 to
+# 12 months later; the clinic's letter says so and the GP files it. A child diagnosed under 2 is
+# on a pump from the diagnosis (ruled 2026-12-15: [treatment.type_1_diabetes] of
+# child_conditions.toml).
+[pump]
+# The share who change to a pump: (from this age at diagnosis in years, share). Pump use under 6
+# years 39.2% (Australasian Diabetes Data Network, 2019-21), taken as 0.4 for a diagnosis before
+# 5; 60.2% across nine registries in 2022, the Australian share not found, so 0.5 from 5: a
+# judgement below the pooled figure (childhood_conditions.md, section 2). Until 2026-12-16 these
+# were the shares on a pump from the day of diagnosis.
+share_by_age = [[2, 0.4], [5, 0.5]]
+# The pump starts at the first clinic visit this many days or more after the diagnosis, drawn
+# evenly: 6 to 12 months (the ruling; RCH's wait for a pump is "approximately 6-12 months":
+# admission, section 6.1).
+after_days = [183, 365]
+# Days from that visit's letter to the day the GP files it, as thyroxine's: judgement.
+filed_days = [3, 10]
+
+# The admission at diagnosis (admission, sections 1 to 6). Every child is admitted: "In most
+# centres these children need to be admitted" (RCH, July 2025); the share started on insulin
+# with no admission was not found, so none is: judgement.
+[admission]
+# Saw a GP before the emergency department: 155 of 206 (Rodrigues et al., Aust J Gen Pract
+# 2021;50:246-51, Melbourne 2015-16; admission, section 2.1).
+gp_first = 0.75
+# Of those, sent to the department the same day: 82 of 155 (Rodrigues 2021; admission,
+# section 2.1).
+same_day = 0.53
+# Days from a GP visit that did not refer to the arrival, as quantiles [share, days]: median
+# "two days (1-31 days)", and 27% over five days (Rodrigues 2021); the line between the points
+# is a judgement.
+delay_days = [[0.0, 1], [0.5, 2], [0.73, 5], [1.0, 31]]
+# The share of same-day referrals whose GP recorded a fingerprick glucose: 68 of 82 (Rodrigues
+# 2021, Table 3; admission, section 2.1). A GP who did not refer recorded one in 24 of 73: not
+# drawn, nor are the laboratory tests 41 of those 73 had first (a result in the feed, a later
+# step).
+fingerprick = 0.83
+# A meter reads "HI" above this (mmol/L): the usual limit of a glucose meter, a knob.
+meter_high = 33.3
+# Diabetic ketoacidosis at diagnosis: (from this age in years, share). New South Wales
+# 2002-2019, under 16: 148 of 233 under 2, 321 of 908 at 2-4, 644 of 1941 at 5-9, 984 of 2750
+# at 10-15 (Bell et al., Pediatr Diabetes 2025, Table 1, derived; admission, section 1.3); 16
+# and 17 as 10-15, a judgement (not found). No difference by sex. Not drawn: the rise of 2020
+# and 2021, and more ketoacidosis after a delayed referral (Rodrigues 2021's table gives 0.45
+# against 0.35, its text other figures; combining them with the shares by age is not sourced).
+dka_by_age = [[0, 0.64], [2, 0.35], [5, 0.33], [10, 0.36]]
+# Mild, moderate and severe, of children in ketoacidosis: two Melbourne series pooled, 74, 44 and
+# 50 of 168 (Rodrigues 2021; Atlas et al., J Paediatr Child Health 2020; admission, section
+# 1.5), rounded. Judgement: both are tertiary hospitals, and no national split was read.
+severity = { mild = 0.45, moderate = 0.25, severe = 0.30 }
+# Intensive care: every severe ketoacidosis, and every ketoacidosis under this age in years (RCH,
+# "Diabetic ketoacidosis", July 2025; admission, section 3.2). With the split above that is
+# about a third of ketoacidosis, against 19% in New South Wales (Bell 2025): the two sources
+# disagree, and RCH's rule is followed: it "matches reality where available" (the maintainer,
+# 2026-12-16; a remote hospital manages the child in its emergency department until stabilised,
+# the exception, not drawn). The days there are a judgement.
+intensive_care_under = 2
+intensive_care_days = [1, 2]
+# Days in hospital, as quantiles [share, days]: with ketoacidosis a median of 5 (quartiles 2 and
+# 7), without it 4 (2 and 6) (Bell 2025, New South Wales 2002-2019; admission, section 3.2).
+# The shortest and the longest are judgements. The research suggests a day less by 2025 (a mean
+# of 3.65 days in Melbourne, 2015-16): not taken.
+stay_days = { dka = [[0.0, 2], [0.25, 2], [0.5, 5], [0.75, 7], [1.0, 10]], none = [[0.0, 1], [0.25, 2], [0.5, 4], [0.75, 6], [1.0, 9]] }
+# The hour of discharge, drawn evenly from the first to the last: daytime, after the last
+# teaching: judgement.
+discharge_hours = [10, 17]
+# The Australasian Triage Scale category on arrival: judgement, as shown in the examples the
+# maintainer judged on 2026-12-16.
+triage = { none = 3, mild = 3, moderate = 2, severe = 2 }
+# Days from the discharge to the GP's first visit, drawn evenly: "within a week of discharge"
+# (the maintainer's ruling of 2026-12-16, #67); no source gives a figure (admission, section 7).
+gp_visit_days = [2, 7]
+
+# The results on arrival. The cut-offs of each class are sourced (ISPAD 2022 and RCH: mild pH
+# under 7.3 or bicarbonate under 18 mmol/L, moderate under 7.2 or under 10, severe under 7.1 or
+# under 5; admission, section 1.1); how the values lie inside a class is a judgement, as no
+# Australian distribution was read (admission, section 4.3). The pH and the bicarbonate are
+# drawn at about the same place in their class's range, so that both give the class.
+[admission.results]
+# Glucose in mmol/L: a mean of about 27, and about 29 in ketoacidosis (King et al. 2012, an
+# abstract; Korula et al. 2025), so 26 without it (derived). The spread and the limits are
+# judgements; the low limit is the diagnostic threshold of 11.1 (RCH).
+glucose = { dka = 29.0, none = 26.0, sd = 7.0, low = 11.1, high = 55.0 }
+ph = { none = [7.32, 7.42], mild = [7.20, 7.29], moderate = [7.10, 7.19], severe = [6.85, 7.09] }
+bicarbonate = { none = [19, 26], mild = [10, 17], moderate = [5, 9], severe = [2, 4] }
+# Blood ketones (beta-hydroxybutyrate) in mmol/L: 3 or more in ketoacidosis (the criterion:
+# admission, section 1.1), under it otherwise; the ends of each range are judgements.
+ketones = { dka = [3.0, 7.5], none = [0.2, 2.9] }
+# HbA1c at diagnosis in mmol/mol: a mean of 100 (11.3%), a judgement guided by ADDN at one month
+# (97 mmol/mol), the DPV registry (11.21%) and Korula 2025 (12.55% in ketoacidosis); the spread
+# (about 2%) and the limits are judgements, the low limit the diagnostic 48 (6.5%).
+hba1c = { mean = 100.0, sd = 20.0, low = 48.0, high = 150.0 }
+
+# The wording of the admission's documents (illustrative, a judgement). The discharge summary is
+# in the layout of the ward's (ward.toml). One draw of 60 chooses among each list's alternatives,
+# so every list's length divides 60; a delayed visit's history, findings, assessment and plan
+# are one alternative, read across the four lists.
+[admission.wording]
+label = "New-onset type 1 diabetes"
+diagnosis = { none = "Type 1 diabetes mellitus, new diagnosis, without ketoacidosis", mild = "Type 1 diabetes mellitus, new diagnosis, with mild diabetic ketoacidosis", moderate = "Type 1 diabetes mellitus, new diagnosis, with moderate diabetic ketoacidosis", severe = "Type 1 diabetes mellitus, new diagnosis, with severe diabetic ketoacidosis" }
+# The presenting problem: symptoms for 2 to 3 weeks, with vomiting and fast breathing in the last
+# day or two in ketoacidosis (Usher-Smith et al. 2015, England; admission, section 2.2).
+history = { none = ["Two to three weeks of thirst, passing urine often and weight loss.", "Drinking far more than usual and passing urine often for about three weeks, with weight loss.", "Tired, thirsty and losing weight for two weeks."], dka = ["Two to three weeks of thirst, passing urine often and weight loss; vomiting and fast breathing since yesterday.", "Thirsty and losing weight for about three weeks; vomiting and abdominal pain for a day.", "Tired, thirsty and passing urine often for two weeks; vomiting and drowsy today."] }
+examined = { none = "Alert, well perfused, not dehydrated.", mild = "Alert, mildly dehydrated.", moderate = "Tired, dehydrated, breathing deep and fast.", severe = "Drowsy, dehydrated, breathing deep and fast." }
+# The course: insulin under the skin from the start without ketoacidosis and in mild
+# ketoacidosis, an insulin infusion after the first hour of fluids otherwise (RCH, PCH, CHQ and
+# SCHN; admission, section 5.2).
+course = { none = "Insulin under the skin started on the day of arrival.", mild = "Mild ketoacidosis treated with fluids and insulin under the skin every 2 hours until the ketones cleared.", moderate = "Ketoacidosis treated with intravenous fluids and an insulin infusion, changed to insulin under the skin once the acidosis had resolved.", severe = "Ketoacidosis treated with intravenous fluids and an insulin infusion, changed to insulin under the skin once the acidosis had resolved." }
+intensive_care = "In the intensive care unit for the first {days}, with hourly neurological observations; no cerebral injury."
+regimen = { injections = "Started on insulin glargine once daily with insulin aspart at meals.", pump = "Started on an insulin pump." }
+taught = "The family was taught insulin, glucose and ketone testing, the treatment of low glucose and the sick day plan by the diabetes educator and the dietitian."
+screened = "Thyroid function and coeliac serology taken: the diabetes clinic will report them."
+information = "Hypoglycaemia plan and sick day plan given, with the diabetes team's 24-hour telephone number. Glucagon for a severe low glucose explained. To return or telephone if vomiting, ketones or a high glucose that does not come down."
+# Each recommendation: who is to act, then what (wording, a judgement).
+recommendations = [["GP", "Please review within a week of discharge: care plan, repeat prescriptions when needed, and influenza vaccine in season."], ["diabetes team", "The diabetes educator will telephone daily at first; the diabetes clinic will send an appointment."]]
+# The GP's note that sent the child in the same day (wording, a judgement).
+[admission.wording.referred]
+history = ["Thirsty and passing urine often for two to three weeks, losing weight.", "Tired, thirsty and losing weight for some weeks; passing urine often, day and night.", "Drinking a great deal and passing a lot of urine for two weeks; thinner."]
+findings = ["Looks tired and thinner.", "Dry lips, tired.", "Thin, alert."]
+glucose = "Fingerprick glucose {value} mmol/L."
+glucose_high = "Fingerprick glucose HI (above {limit:g} mmol/L)."
+assessment = "New-onset diabetes likely."
+plan = "Sent to the emergency department now; the hospital telephoned."
+# The GP's note of a visit that did not refer: the diagnosis was not made (wording, a judgement).
+# The four lists are read across: one alternative is a history with its findings, assessment and
+# plan, for a child of `from_years` or older (a judgement: bed-wetting "again" and school are
+# not a toddler's).
+[admission.wording.delayed]
+from_years = [0, 5, 5]
+history = ["Tired and off food for some days, drinking a lot.", "Wetting the bed again for a week; more thirsty than usual.", "Tired for two weeks and thinner; a busy term at school."]
+findings = ["Afebrile, chest clear, abdomen soft.", "Looks well, abdomen soft.", "Looks well, no fever."]
+assessment = ["Viral illness likely.", "Secondary enuresis.", "Tiredness, no cause found."]
+plan = ["Fluids and rest; to come back if not better in a few days.", "Advice given; review in two weeks if it goes on.", "To come back in two weeks if no better."]
+
 # The letterheads and signatures (illustrative, a judgement): `{state}` is the child's state.
 # The hospital route is the Diabetes Service of the state's children's hospital, or the
 # paediatric clinic of the general hospital (`general`; the hospitals are those of ed.toml's
@@ -219,6 +366,12 @@ insulin = [
   "Insulin doses adjusted with the family; no change to the prescriptions.",
   "Insulin doses reviewed and adjusted; no change to the prescriptions.",
   "No change to the insulin prescriptions; doses adjusted with the family.",
+]
+# The plan's line at the visit that changes a child from injections to a pump, in place of the
+# line above: judgement. `{pump}` is the pump's insulin as the medicine list gives it.
+pump = [
+  "Insulin pump started today in place of the injections: {pump}. The insulin pens are no longer needed; the glucagon kit stays.",
+  "{called} changed from injections to an insulin pump today ({pump}). Please update the medicine list: the insulin pens stop, the glucagon kit stays.",
 ]
 # The eye screen's result, in the screen's paragraph: judgement.
 eyes = [

@@ -47,6 +47,11 @@ def test_the_file_as_it_stands_has_no_problem() -> None:
         ("values.uacr.late.gsd", 1, "[values.uacr] late.gsd"),
         ("values.triglycerides.median", 0, "[values.triglycerides] median"),
         ("values.ttg_iga.cutoff", 0, "[values.ttg_iga] cutoff"),
+        # The admission at diagnosis: severities that are not one whole, classes that overlap.
+        ("admission.severity.mild", 0.5, "[admission] severity"),
+        ("admission.results.ph.mild", [7.20, 7.35], "[admission.results] ph.mild"),
+        ("admission.results.bicarbonate.severe", [2, 6], "[admission.results] bicarbonate.severe"),
+        ("admission.results.ketones.none", [0.2, 3.5], "[admission.results] ketones.none"),
         ("values.ttg_iga.positive.gsd", 0.9, "[values.ttg_iga] positive.gsd"),
         # A positive serology's median at the cut-off: half the draws would be redrawn.
         ("values.ttg_iga.positive.median_times_cutoff", 1, "[values.ttg_iga] positive"),
