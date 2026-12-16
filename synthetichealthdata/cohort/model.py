@@ -435,9 +435,9 @@ class PatientRecord:
     """recorded (there are entries), none_recorded, declined; not_applicable for an adult,
     whose immunisations are not drawn."""
     kept_free: frozenset[date] = frozenset()
-    """Days on which no other visit, department visit or stay is drawn, because a child's stay
-    drawn before them holds the day: the admission at the diagnosis of type 1 diabetes
-    (diabetes_admission.py), and the GP visit before it. Not written out."""
+    """Days on which no other visit, clinic visit, collection, film, department visit or stay is
+    drawn, because a child's stay drawn before them holds the day: the admission at the diagnosis
+    of type 1 diabetes (diabetes_admission.py), and the GP visit before it. Not written out."""
 
     def allergic_to(self, group: str) -> bool:
         """Whether any entry, of either kind, names this group of substances."""

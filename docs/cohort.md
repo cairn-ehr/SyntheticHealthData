@@ -2079,9 +2079,15 @@ list by the ruling of 2026-12-16). The GP's "diagnosis" note is the first visit 
 medicine "(started in hospital)". A child still in hospital on the as-of date has the GP's note
 alone: no condition, no medicine and no summary yet (as issue 96 rules for any stay). The days from
 the arrival to the discharge, and the day of the GP's visit before, are kept free
-(`PatientRecord.kept_free`, not written out): no other GP visit, department visit, ward stay or
-collection is drawn on them, and the stay itself begins on the first day from which it is clear of
-the nurse's visits.
+(`PatientRecord.kept_free`, not written out): no other GP visit, department visit or ward stay is
+drawn on them, and the stay itself begins on the first day from which it is clear of the nurse's
+visits and of every dose given elsewhere (at school, say). A fracture clinic's or a paediatrician's
+visit, or a blood collection, due on one of them moves to the next suitable day, and the one or two
+working days to an X-ray's report are counted without them (issue 108). Two of the paediatrician's
+visits move to an earlier day instead: the assessment, whose letter the GP files on the day of the
+ADHD diagnosis, and the visit that stops a medicine, unless no day is left after the visit before
+it. The visit after the assessment is never before the diagnosis. A urine culture is unchanged: its
+specimen is taken at the GP's visit, and its report may be dated during the stay.
 
 The diabetes team's first visit is 14 to 42 days after the discharge. Each HbA1c in the 183 days
 after the diagnosis lies between the value at diagnosis and the child's own, on a straight line from
@@ -2102,9 +2108,8 @@ Of the 114, 85 saw a GP first and 42 of those were sent in the same day (35 with
 glucose); 53 were in ketoacidosis (24 mild, 12 moderate, 17 severe), more than the 41 the shares
 give, by chance (over 6,000 draws at each age the shares are met, and the days in hospital have
 their quartiles); 19 were in intensive care; the letters of 19 change them to a pump. Not one
-document, encounter or collection of another source falls inside a stay there, though a fracture
-clinic's or a paediatrician's visit could (issue 108). The maintainer judged the examples
-(`out/review/diabetes_admission_examples.md`) on 2026-12-16: they "appear realistic".
+document, encounter or collection of another source falls inside a stay there. The maintainer judged
+the examples (`out/review/diabetes_admission_examples.md`) on 2026-12-16: they "appear realistic".
 
 **Type 1 diabetes, severe asthma and influenza for children at risk (pull request 2b, its last
 part).** A child may have type 1 diabetes at the prevalence of the National Diabetes Register in
@@ -2440,8 +2445,7 @@ with its example site file), and a second run stored nothing. ReportTriage reads
     remote hospital without intensive care, where the child is managed in the emergency department
     until stabilised (the exception: the maintainer, 2026-12-16; the cohort has no remoteness); the
     triage categories, the spread of the results inside a class and the wording are judgements that
-    stand as shown in the examples (judged 2026-12-16); a fracture clinic's or a paediatrician's
-    visit is not kept off the days of the stay (issue 108);
+    stand as shown in the examples (judged 2026-12-16);
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

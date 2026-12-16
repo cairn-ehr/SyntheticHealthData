@@ -94,7 +94,7 @@ def draw_admission(
     ward: dict[str, Any],
 ) -> DiabetesAdmission:
     """The admission of a child born on `born` whose diabetes begins on `onset` (the day drawn
-    from the onset curve). `busy` holds the days the child is already seen at the practice;
+    from the onset curve). `busy` holds the days the child is already seen or vaccinated;
     `cfg` is diabetes.toml, `ed` ed.toml (the hours of arrival, and from a GP to the department)
     and `ward` ward.toml (the hours to the ward).
 

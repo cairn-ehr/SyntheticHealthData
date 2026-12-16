@@ -243,9 +243,10 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
       the medicine list.
 - [x] 5a's examples judged by the maintainer on 2026-12-16 (`out/review/diabetes_admission_examples.md`): they "appear
       realistic".
-- [ ] #108: a fracture clinic's or a paediatrician's visit, or a collection, can fall on a day of the admission at
-      diagnosis. A remote hospital without intensive care (the child managed in its emergency department until
-      stabilised) waits on remoteness, which the cohort does not have.
+- [x] A fracture clinic's or a paediatrician's visit, a collection or an X-ray keeps off the days of the admission at
+      diagnosis (#108).
+- [ ] A remote hospital without intensive care (the child managed in its emergency department until stabilised) waits
+      on remoteness, which the cohort does not have.
 - [ ] After 4e, the diabetes clinic: the GP route (a GP with a special interest managing the diabetes; rare,
       left for later by the maintainer, 2026-12-09); the shares by state and remoteness (the cohort has no
       remoteness); after 5a, later admissions for ketoacidosis or severe hypoglycaemia, a transfer between

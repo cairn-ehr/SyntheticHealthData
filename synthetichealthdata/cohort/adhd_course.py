@@ -22,6 +22,7 @@ The design is docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-desig
 from __future__ import annotations
 
 import random
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from itertools import pairwise
@@ -91,10 +92,11 @@ class AdhdCourse:
     scripts by the last visit returned."""
 
 
-def clinic_day_before(day: date) -> date:
-    """`day`, or the last day before it on which a clinic runs: Monday to Friday, and not a fixed
-    national holiday. The backward twin of `clinic_day`."""
-    while not is_working_day(day) or day.weekday() == 5:
+def clinic_day_before(day: date, away: Collection[date] = ()) -> date:
+    """`day`, or the last day before it on which a clinic runs (Monday to Friday, and not a fixed
+    national holiday) and the child can come: not one of `away`. The backward twin of
+    `clinic_day`."""
+    while not is_working_day(day) or day.weekday() == 5 or day in away:
         day -= timedelta(days=1)
     return day
 
@@ -136,12 +138,13 @@ def adhd_course(
     cfg: dict[str, Any],
     conditions: dict[str, Any],
     growth_cfg: dict[str, Any],
+    away: Collection[date] = (),
 ) -> AdhdCourse:
     """The course of `person`, diagnosed with ADHD on `onset` (a day the GP is free) and given
     `plan`, as far as the first visit on or after `as_of`. `cfg` is [paediatrician] of
     child_letters.toml, `conditions` the whole of child_conditions.toml, `growth_cfg` [growth] of
     children.toml; `gps` is the number of the practice's GPs, of whom the child's own files a
-    letter with `usual_gp`."""
+    letter with `usual_gp`. No visit is on a day of `away` (`PatientRecord.kept_free`)."""
     paediatrician = _person(rng, cfg["clinic"].format(state=person.state))
     medicine = plan.medicine
     med = conditions["medicines"][medicine] if medicine else {}
@@ -156,7 +159,7 @@ def adhd_course(
     # A stop a day or two after the diagnosis puts this visit before the GP's note of the
     # diagnosis: "fine as is" (the maintainer, 2026-12-11; issue 80).
     if medicine and plan.stops:
-        stop_day = clinic_day_before(plan.stops - timedelta(days=stop_delay))
+        stop_day = clinic_day_before(plan.stops - timedelta(days=stop_delay), away)
 
     step: int | None = None
     scripts_by, titrating = "paediatrician", medicine is not None
@@ -171,11 +174,12 @@ def adhd_course(
         )
         if not drawn:
             kind, filed = "assessment", onset
-            day = clinic_day_before(onset - timedelta(days=delay))
+            day = clinic_day_before(onset - timedelta(days=delay), away)
         else:
             last = drawn[-1].day
             wait = gap if titrating else round(months * MONTH_DAYS)
-            day = clinic_day(last + timedelta(days=wait))
+            # Never before the diagnosis, though a long stay moved the assessment well before it.
+            day = clinic_day(max(last + timedelta(days=wait), onset), away)
             kind, filed = (
                 ("titration" if titrating else "review"),
                 working_day(day + timedelta(days=delay)),
@@ -189,7 +193,7 @@ def adhd_course(
                 # filed on or after the stop's, so that visits and filing days stay in order.
                 # Only the assessment comes before the stop without both being before it.
                 kind = "stop"
-                day = stop_day if stop_day > last else clinic_day(last + timedelta(days=1))
+                day = stop_day if stop_day > last else clinic_day(last + timedelta(days=1), away)
                 # A stop drawn on a Sunday or a holiday is filed on the next working day.
                 filed = working_day(max(plan.stops, day))
             if person.age_on(day) >= 18:

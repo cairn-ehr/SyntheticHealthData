@@ -539,10 +539,12 @@ the as-of date has the GP's note alone.
 | The pump | 0.4 of those diagnosed from 2 to 5 and 0.5 from 5 change at the first clinic visit 183 to 365 days after the diagnosis; the letter says so and the GP files it 3 to 10 days later (`-DMF-n`) | The ruling of 2026-12-16; RCH's wait "approximately 6-12 months"; the shares as before (ADDN; a judgement) |
 
 The days of the stay, and of the GP's visit before, are kept free of every other GP visit,
-department visit, ward stay and collection (not yet of a fracture clinic's or a paediatrician's
-visit: issue 108). **Judged:** the examples (`out/review/diabetes_admission_examples.md`) "appear
-realistic" (2026-12-16). Not drawn: a remote hospital without intensive care, which manages the
-child in its emergency department until stabilised (the exception).
+department visit and ward stay, and of every fracture clinic's or paediatrician's visit, collection
+and X-ray: one due then is moved to a day outside the stay. The stay itself is placed clear of the
+days of the child's vaccinations, at the practice, at school or elsewhere. **Judged:** the examples
+(`out/review/diabetes_admission_examples.md`) "appear realistic" (2026-12-16). Not drawn: a remote
+hospital without intensive care, which manages the child in its emergency department until
+stabilised (the exception).
 
 ## Coding of children's conditions
 

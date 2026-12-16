@@ -13,6 +13,7 @@ tests move no other draw of the child. The research is in
 from __future__ import annotations
 
 import random
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from datetime import date, datetime, time, timedelta
 from typing import Any
@@ -69,9 +70,10 @@ def draw_finding(rng: random.Random, test: dict[str, Any], age: float) -> dict[s
     return rng.choices(rows, weights=[weight_at(f, age) for f in rows])[0]
 
 
-def _working_days_on(day: date, n: int) -> date:
+def _working_days_on(day: date, n: int, away: Collection[date]) -> date:
+    """The `n`-th working day after `day`, not counting the days of `away`."""
     for _ in range(n):
-        day = working_day(day + timedelta(days=1))
+        day = working_day(day + timedelta(days=1), away)
     return day
 
 
@@ -83,12 +85,13 @@ def _bloods(
     number: int,
     values: dict[str, list[float]],
 ) -> Episode:
-    """A full blood count and CRP requested on `day`: collected the next working morning and
-    issued 4 to 30 hours later, as an adult's collection is (monitoring.py). The neutrophils
-    and the CRP are drawn from `values` (median and quartiles); the other counts are a healthy
-    child's. Every result carries the interval and the flag of the child's age."""
+    """A full blood count and CRP requested on `day`: collected the next working morning the
+    record does not keep free, and issued 4 to 30 hours later, as an adult's collection is
+    (monitoring.py). The neutrophils and the CRP are drawn from `values` (median and quartiles);
+    the other counts are a healthy child's. Every result carries the interval and the flag of the
+    child's age."""
     person = record.person
-    morning = working_day(day + timedelta(days=1))
+    morning = working_day(day + timedelta(days=1), record.kept_free)
     at = time(rng.randint(7, 11), rng.choice((0, 15, 30, 45)))
     collected = datetime.combine(morning, at, zone)
     issued = collected + timedelta(hours=rng.uniform(4, 30))
@@ -118,7 +121,9 @@ def tests_for(
     """The tests each of `illnesses` sends at its first visit, in their order: one tuple for
     each illness, empty for most. A report issued on or after `as_of` is not yet in the record
     (`Sent.report` is None). Reports are numbered by their illness, which sends at most one of
-    each kind: the n-th illness's are -IMG-n, -PATH-n and the collection -B00n."""
+    each kind: the n-th illness's are -IMG-n, -PATH-n and the collection -B00n. No blood is
+    collected and no film taken (its message dates it by its report) on a day the record keeps
+    free (`kept_free`): it waits for the next working day."""
     tests, person = cfg["tests"], record.person
     out = []
     for n, ill in enumerate(illnesses, 1):
@@ -154,7 +159,9 @@ def tests_for(
             else:
                 finding = film if kind == FILM else draw_finding(rng, test, age)
                 assert finding is not None
-                day = _working_days_on(ill.day, rng.randint(*test["reported_days"]))
+                day = _working_days_on(
+                    ill.day, rng.randint(*test["reported_days"]), record.kept_free
+                )
                 if kind == FILM:
                     report = child_reports.chest_xray(record, rng, zone, day, n, test, finding)
                 else:

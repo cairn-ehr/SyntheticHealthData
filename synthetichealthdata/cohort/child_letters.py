@@ -74,11 +74,12 @@ def referrals(record: PatientRecord, fractures: Collection[str]) -> list[Referra
     return sorted(found, key=lambda x: x.referred)
 
 
-def clinic_day(day: date) -> date:
-    """`day`, or the next day a hospital clinic runs: a working day that is not a Saturday."""
-    day = working_day(day)
+def clinic_day(day: date, away: Collection[date] = ()) -> date:
+    """`day`, or the next day a hospital clinic runs, a working day that is not a Saturday, and
+    the child can come: not one of `away`."""
+    day = working_day(day, away)
     while day.weekday() == 5:
-        day = working_day(day + timedelta(days=1))
+        day = working_day(day + timedelta(days=1), away)
     return day
 
 
@@ -86,7 +87,8 @@ def fracture_letters(
     rng: random.Random, record: PatientRecord, zone: ZoneInfo, as_of: date, cfg: dict[str, Any]
 ) -> tuple[Document, ...]:
     """The fracture clinic's letters about the child of `record`, one after each visit before
-    `as_of`, oldest first. `cfg` is the whole of child_letters.toml."""
+    `as_of`, oldest first. `cfg` is the whole of child_letters.toml. A visit due on a day the
+    record keeps free (`kept_free`) is on the next clinic day after."""
     clinic_cfg = cfg["fracture_clinic"]
     # The clinic of the children's hospital of the child's state. It is not one of
     # identity.senders(), whose order fixes an adult's registrations: a child has no
@@ -100,7 +102,10 @@ def fracture_letters(
         # Everything is drawn whether or not a visit falls before `as_of`, so that moving the
         # as-of date changes which letters are written and nothing else.
         doctor = _person(rng, clinic)
-        days = [clinic_day(x.referred + timedelta(rng.randint(*v["days"]))) for v in visits]
+        days = [
+            clinic_day(x.referred + timedelta(rng.randint(*v["days"])), record.kept_free)
+            for v in visits
+        ]
         moments = [_moment(rng, day, zone) for day in days]
         for i, (visit, day, written) in enumerate(zip(visits, days, moments, strict=True)):
             if day >= as_of:
