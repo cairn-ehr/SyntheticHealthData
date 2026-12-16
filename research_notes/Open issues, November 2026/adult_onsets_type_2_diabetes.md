@@ -135,6 +135,27 @@ waist, BP; feet; CVD risk; diagnosis; plan (diet and activity, metformin or revi
 dietitian or educator, ACR and lipids if outstanding, management plan, recall). A maintainer check of drawn
 examples is needed.
 
+## 7. Red cell causes of a wrong HbA1c, and remission (added 17 December 2026)
+
+Added after the maintainer's first ruling: the first raised HbA1c makes the diagnosis, red cell causes excluded. The
+parameters suggested above for a second test (its interval, the share never confirmed) are therefore not used.
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| Why a second test: HbA1c has "a small coefficient of variation even in the best laboratories. Additionally, sample handling errors can occur." | AU, May 2023 | ADS HbA1c guidance [7] | Full text | None: the maintainer rules otherwise | High for the rule |
+| Medicare "recognises a single elevated HbA1c measurement as establishing a diabetes diagnosis; this entitles the patient to four monitoring HbA1c tests in each subsequent 12-month period" | AU, May 2023 | ADS [7] | Full text | HbA1c every 3 months in the first year | High |
+| People with several typical symptoms "should have diabetes confirmed by measurement of blood glucose" | AU, May 2023 | ADS [7] | Full text | Not followed: the cohort's laboratory reports no glucose | High for the rule |
+| "HbA1c may not be the appropriate test in patients with any significant chronic medical disease, any anaemia or any abnormality of red blood cell structure or turnover"; a normal full blood count "does not exclude the possibility". The Society's main concern is a result falsely **low** | AU, May 2023 | ADS [7] | Full text | Haemoglobin checked with the HbA1c | High for the rule |
+| Iron deficiency, with or without anaemia, **raises** HbA1c with no rise in glucose; other anaemias may lower it | Systematic review, 12 studies, 1990-2014 | English 2015 [27] | Abstract | Ferritin checked too. Size of the rise: **not found** (not given in the abstract) | High for direction |
+| Remission: HbA1c under 48 mmol/mol (6.5%) at least 3 months after stopping glucose-lowering medicine | International consensus, 2021 | Riddle 2021 [28] | Abstract | The definition to compare with the maintainer's four normal results | High |
+| Remission at 12 months 56% (86 of 155) | AU general practice, 13-week total diet replacement; age 20-65, up to 6 years' diabetes, BMI over 27, no insulin | DiRECT-Aus 2024 [29] | Abstract | Upper bound: selected people on a programme | High for that programme |
+| Remission in routine care: 20.2% with 10% weight loss or more against 5.5% (cohort 1); 13.2% against 4.1% (cohort 2) | Italy, newly diagnosed, 1,934 and 13,277 people, up to 25 and 10 years | Morieri 2025 [30] | Abstract | About 0.05 in three years (**judgement**) | Medium. Not Australian, follow-up much longer |
+| Remission at 5 years 30% (257 of 867) | England, found by screening, age 40-69, 2002-06 | ADDITION-Cambridge 2020 [31] | Abstract | Shows how much the early, mild end matters | Medium. One HbA1c at 5 years |
+| First remission 3.4% at 1 year, 8.3% at 5; 38% relapse within a year | Thailand, one hospital, 29,706 people on medicine | BMJ Open 2026 [32] | Abstract | Supports a low share and a common return | Low for AU |
+
+**The threshold decides the share.** Zheng's untreated patients averaged 6.4% and stayed there [11], so many of them
+are under 6.5% at every test without having changed. Under 6.0% few are.
+
 ## Weakest figures
 
 1. **Route to diagnosis, gap to the second test and share never confirmed.** No Australian figure. The shares rest
@@ -180,3 +201,11 @@ Articles marked (PubMed) were found or read through PubMed.
 24. Cox, et al. Aust J Prim Health 2026;32(2). PMID 41954516. https://doi.org/10.1071/PY25240 (PubMed)
 25. MBS Online, items 965 and 967. https://www9.health.gov.au/mbs
 26. Waikato. Diabetes: a guide for general practice, 3rd edition, September 2024. https://www.pinnacle.co.nz
+27. English E, et al. Diabetologia 2015;58(7):1409-21. PMID 25994072. https://doi.org/10.1007/s00125-015-3599-3 (PubMed)
+28. Riddle MC, et al. Diabetologia 2021;64(11):2359-66. PMID 34458934. https://doi.org/10.1007/s00125-021-05542-z
+   (PubMed)
+29. Hocking SL, et al. Diabetes Care 2024;47(1):66-70. PMID 37840461. https://doi.org/10.2337/dc23-0781 (PubMed)
+30. Morieri ML, et al. Diabetologia 2025;68(6):1115-25. PMID 40119903. https://doi.org/10.1007/s00125-025-06402-w
+   (PubMed)
+31. Dambha-Miller H, et al. Diabet Med 2020;37(4):681-8. PMID 31479535. https://doi.org/10.1111/dme.14122 (PubMed)
+32. Janram A, et al. BMJ Open 2026;16(10):e119475. PMID 42880799. https://doi.org/10.1136/bmjopen-2026-119475 (PubMed)

@@ -1,6 +1,7 @@
 # Adult onsets, part 1: type 2 diabetes diagnosed during the history
 
-Status: **draft, waiting on the maintainer's rulings** ("To rule", below). Nothing is built.
+Status: **draft**. Rulings 1 to 5 were given on 2026-12-17 ("Ruled"); 6 and 7, which follow from the first, wait ("To
+rule"). Nothing is built.
 
 ## Intent
 
@@ -10,8 +11,7 @@ describes the event a diagnosis begins with" ([cohort.md](../../cohort.md)). So 
 software most needs to read rightly: a result that makes a diagnosis, in a patient whose record does not have it yet.
 
 The maintainer chose this part on 2026-12-16. The five are built one at a time, type 2 diabetes first: the GP finds it
-on a blood test and confirms it on a second, so the whole event is in the feed and the GP's notes, with no letter or
-admission to design.
+on a blood test, so the whole event is in the feed and the GP's notes, with no letter or admission to design.
 
 The research is `research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md`, cited below as "research"
 with its section. The incidence of the other four conditions is in `record_gaps.md`, section 3, of the same folder.
@@ -23,7 +23,7 @@ with its section. The incidence of the other four conditions is in `record_gaps.
   the as-of date does not change; only when it began.
 - **Their HbA1c rises to the diagnosis**: normal or intermediate before, at the diagnosis a value from the published
   bands, then the course of their treatment.
-- **The event is in the record**: the test that finds it, the confirming test, the GP's note of the diagnosis, the
+- **The event is in the record**: the test that finds it, the red cell check, the GP's note of the diagnosis, the
   medicine if one is started, the 3-month HbA1c and the routine cycle from there.
 - **An unfinished event stays unfinished**: where the as-of date falls between the first raised result and the
   diagnosis, the feed has the result and the record has no diabetes.
@@ -40,7 +40,11 @@ the 2,584 adults of two test cohorts). That is about 1 in 10 of the people with 
   diagnoses made that way in Australia was not found.
 - Prediabetes as a condition on the problem list, and gestational diabetes.
 - Reports from an optometrist, podiatrist, dietitian or educator. The note may refer; nothing comes back.
-- Remission, and a dose that is titrated: an adult's doses never change yet (ROADMAP).
+- A dose that is titrated: an adult's doses never change yet (ROADMAP).
+- Haemoglobin variants and haemolysis. No patient has either, and the cohort's full blood count reports no MCV, film or
+  reticulocytes, so a note may not say they were looked for.
+- A raised HbA1c in a patient who only has iron deficiency. It is a false alarm worth having, and a step of its own: the
+  size of the rise was not found.
 
 ## Anti-goals
 
@@ -50,20 +54,30 @@ the 2,584 adults of two test cohorts). That is about 1 in 10 of the people with 
 - A change to an adult whose diabetes predates the history, to an adult without diabetes, or to a child: their records
   stay byte-identical for the same seed.
 
-## To rule
+## Ruled by the maintainer (2026-12-17)
 
-Each has a recommendation. The figures are in the research.
+1. **The first raised HbA1c makes the diagnosis**, with or without symptoms: "I would always take the first abnormal
+   HbA1c (as opposed to elevated BGL) as evidence of diagnosis". It averages the glucose over weeks, so it is not one
+   spike, and early action matters because most early type 2 diabetes appears reversible. Lifestyle change starts at
+   once.
+   - **Red cell causes are excluded**: "for all those patients we need to exclude confounding factors such as red cell
+     pathologies that would affect HbA1c".
+   - **The diagnosis stands until the HbA1c has stayed normal** "for at least 4 consecutive readings each at least 3
+     months apart before considering taking them off the diagnosis again".
 
-1. **Is the diagnosis always confirmed by a second HbA1c?** The Australian Diabetes Society asks for a confirming test
-   on another day in a person without symptoms; Medicare accepts a single raised result. The share never confirmed in
-   Australia was not found; in one London subgroup 36% had no symptoms and no repeat test documented. *Recommended:*
-   always confirmed without symptoms, one test enough with symptoms.
-2. **What share of first raised results is overlooked?** No Australian figure was found. In two US clinics 6% and 14%
-   had no diagnosis a year after the first HbA1c of 6.5% or more. *Recommended:* 0.1, found at the next routine
-   collection. It is the case a reader of results most needs to catch. (For a child's results the ruling of 2026-12-06
-   was 0.07.)
-3. **Who starts metformin, and when?** Australian general practice: 38.8% within 3 months and 48.9% within 12 (Zheng
-   2024). The split by HbA1c is a judgement that gives 37.8% and 48.3% over the published bands:
+   The maintainer calls this "not standard Australian practice (yet)" and rests it on what HbA1c measures and on 17
+   years of running a practice. The Australian Diabetes Society asks for a second test on another day, because of the
+   laboratory's own variation and sample handling errors (2023). Medicare accepts one raised result, and pays for four
+   monitoring tests a year after it. The guide's rulings chapter will say that the cohort departs from the guideline
+   here.
+
+   What follows for the cohort: about 62% of new patients are at 6.5 to 6.9%, so some read under 6.5% at 3 months, by
+   improvement or by chance. The record cannot tell which, and the diagnosis stays either way.
+2. **Overlooked: 0.1 of first raised results**, found at the next routine collection. No Australian figure was found; in
+   two US clinics 6% and 14% had no diagnosis a year after the first HbA1c of 6.5% or more. It is the case a reader of
+   results most needs to catch. (For a child's results the ruling of 2026-12-06 was 0.07.)
+3. **Metformin by HbA1c at diagnosis.** Australian general practice starts 38.8% within 3 months and 48.9% within 12
+   (Zheng 2024). The split is a judgement that gives 37.8% and 48.3% over the published bands:
 
    | HbA1c at diagnosis | Started by 3 months | Started by 12 months |
    |---|---|---|
@@ -71,48 +85,68 @@ Each has a recommendation. The figures are in the research.
    | 7.0 to 7.9% | 0.55 | 0.70 |
    | 8.0% or more | 0.85 | 0.90 |
 
-   *Recommended:* as in the table; "by 3 months" means at the note of the diagnosis or at the 3-month review, half each
-   under 8.0%, and always at the diagnosis from 8.0%.
-4. **How complete is the first year's care?** The RACGP asks for an HbA1c every 3 months after a new diagnosis. In the
-   calendar year after it, 39.2% had an HbA1c on record and 13.5% a urine albumin/creatinine ratio. The cohort today
-   monitors every patient on schedule. *Recommended:* the cohort's own convention, so every new patient has the
-   baseline tests and the 3-month HbA1c. Missed monitoring would be a change for all conditions, not this one.
-5. **Do the example notes below read as a GP would write them?**
+   "By 3 months" means at the note of the diagnosis or at the 3-month review, half each under 8.0%, and always at the
+   diagnosis from 8.0%.
+4. **The first year's care is complete**, as for every condition in the cohort: the baseline tests, and an HbA1c every 3
+   months as the RACGP asks. In real practice 39.2% had an HbA1c on record in the calendar year after the diagnosis and
+   13.5% a urine albumin/creatinine ratio; missed monitoring would be a change for all conditions, not this one.
+5. **The example notes "read OK"**: GPs "have very variable documentation habits", and these are in line with good
+   practice. The maintainer had notes A, B and C of the first draft to read. A to C have since changed only as ruling 1
+   asks; D and E are new, and go with 6 and 7.
+
+## To rule
+
+Each has a recommendation. The figures are in the research, section 7.
+
+6. **Which HbA1c counts as "normal", and how many patients get there?** This decides who comes off the diagnosis. The
+   consensus definition of remission is under 6.5% at least 3 months after stopping medicine (Riddle 2021). But the
+   Australian patients left off metformin averaged 6.4% at diagnosis and stayed there (Zheng 2024): under 6.5% many of
+   them would be "normal" at once, under 6.0% few. Published remission: 56% at 12 months on a meal-replacement programme
+   in Australian general practice (DiRECT-Aus, 155 people chosen for it), and in routine care in Italy 4 to 6% of those
+   who lost under 10% of their weight and 13 to 20% of those who lost more, over up to 10 and 25 years. *Recommended:*
+   under 6.0% (42 mmol/mol) without medicine, reached by 0.05 of new patients within the history, with a note that
+   records remission and keeps yearly tests: about one patient in a default cohort. A higher share from the maintainer's
+   own practice would go in as their judgement.
+7. **What does the GP do when the red cell check is abnormal?** Iron deficiency raises HbA1c falsely; other anaemias
+   tend to lower it (English 2015). The Society advises a glucose test instead, which the cohort's laboratory does not
+   report. *Recommended:* with a ferritin under 30 ug/L or a low haemoglobin, the diagnosis waits: the cause is treated
+   and the HbA1c repeated after 3 months. About one patient in a default cohort (estimated by hand).
 
 ### Example notes
 
 Written by hand for this design, not drawn. The names of the sections are those of today's review note. What is fixed
 is the order and the facts; the wording is for the maintainer.
 
-**A. No symptoms, confirmed, no medicine yet**
+**A. No symptoms, no medicine yet**
 
 > New diagnosis: type 2 diabetes
 >
-> S: Attends for the result of the repeat HbA1c. No polyuria, polydipsia or weight loss.
+> S: Attends for results. No polyuria, polydipsia or weight loss.
 >
-> Results: HbA1c 6.8% (51 mmol/mol) on 3 March 2025, 6.7% (50 mmol/mol) on 18 March 2025.
+> Results: HbA1c 6.8% (51 mmol/mol) on 3 March 2025. Haemoglobin 142 g/L, ferritin 95 ug/L: no anaemia or iron
+> deficiency to explain it.
 >
 > O: BP 138/84, HR 72 regular.
 >
 > A/P:
-> - Type 2 diabetes, confirmed on two results. Diagnosis discussed.
-> - Diet and activity advice; no medicine for now.
+> - Type 2 diabetes on HbA1c. Diagnosis discussed, and that early change can reverse it.
+> - Diet, activity and weight plan started today; no medicine for now.
 > - uACR, EUC and lipids requested. Referred for an eye check.
 > - Registered with the NDSS.
 > - HbA1c in 3 months, then decide on metformin.
 
-**B. Symptoms, one result, metformin started**
+**B. Symptoms, metformin started**
 
 > New diagnosis: type 2 diabetes
 >
 > S: Thirst and passing urine often for some weeks, some weight loss. Attends for the result.
 >
-> Results: HbA1c 9.4% (79 mmol/mol) on 12 August 2025.
+> Results: HbA1c 9.4% (79 mmol/mol) on 12 August 2025. Haemoglobin 151 g/L, ferritin 180 ug/L.
 >
 > O: BP 146/88, HR 80 regular.
 >
 > A/P:
-> - Type 2 diabetes with symptoms; one result is enough.
+> - Type 2 diabetes with symptoms. Diet and activity plan started today.
 > - Start metformin 500 mg, one tablet with the evening meal.
 > - uACR, EUC and lipids requested. Referred for an eye check and to a diabetes educator.
 > - Registered with the NDSS.
@@ -123,7 +157,28 @@ is the order and the facts; the wording is for the maintainer.
 > S: Attends to review results. HbA1c 6.9% (52 mmol/mol) today; 6.6% (49 mmol/mol) on 9 April 2024 was not followed up.
 >
 > A/P:
-> - Two raised results on different days: type 2 diabetes. The delay explained to the patient.
+> - Type 2 diabetes, present since the 2024 result. The delay explained to the patient.
+
+**D. Red cell check abnormal**
+
+> S: Attends for results. Tired. No polyuria or polydipsia.
+>
+> Results: HbA1c 6.6% (49 mmol/mol) and ferritin 9 ug/L on 6 May 2025.
+>
+> A/P:
+> - HbA1c not reliable while iron deficient: no diagnosis of diabetes yet.
+> - Iron deficiency: cause discussed, oral iron started.
+> - Diet and activity advice. Repeat HbA1c with iron studies in 3 months.
+
+**E. Off the diagnosis** (if ruling 6 is given)
+
+> S: Attends for results. Weight down 11 kg since diagnosis and steady. No diabetes medicine.
+>
+> Results: HbA1c 5.8%, 5.7%, 5.8% and 5.7% at four tests, each 3 months or more apart.
+>
+> A/P:
+> - Type 2 diabetes in remission. Diet and activity to continue: it often returns when they stop.
+> - HbA1c every 12 months.
 
 ## Design
 
@@ -161,11 +216,16 @@ A pure function from the record, the drawn onset and the stream to the days of t
 1. **The finding test.** With symptoms: a GP visit, and a collection within 3 days. Without: an HbA1c added to the
    first routine collection on or after the drawn onset. Symptoms in 0.9 of those at 8.0% or more and 0.3 of the rest,
    which gives 0.39 (a judgement: about 42% had symptoms in London, 2008 to 2012, and they go with a higher HbA1c).
-2. **Overlooked** (ruling 2): nothing happens until the next routine collection, which carries an HbA1c.
-3. **The confirming test** (ruling 1), without symptoms: a collection 3 days to 6 weeks later, median 2 weeks (a
-   judgement; no Australian figure).
-4. **The diagnosis**: a visit within a week of the deciding result. The condition's `onset` is this day.
-5. **The 3-month review**: HbA1c 80 to 100 days after, then every 180 days as now.
+2. **The red cell check**: a full blood count and iron studies in the same collection, so that the note can state them
+   (the added iron studies have a stream of their own, as the other added tests do).
+3. **Overlooked** (ruling 2): nothing happens until the next routine collection, which carries an HbA1c.
+4. **The diagnosis**: a visit within a week of the raised result, or of the repeat where the check was abnormal (ruling
+   7). The condition's `onset` is this day.
+5. **The follow-up**: four HbA1c tests, each 92 to 100 days after the last (never under 3 months, so that all can
+   count for ruling 1), then every 180 days as now.
+6. **Remission** (ruling 6): after the fourth normal result in a row, each 3 months or more after the last and without a
+   glucose-lowering medicine, the GP records it and the condition gets its `resolved` date. The column is there since
+   format 9 for a child's conditions. The adult readers do not follow it yet (HANDOVER), so they must first.
 
 The order of the steps follows `kidney_failure.py`, which already records stage 5 once the results confirm it.
 
@@ -181,12 +241,15 @@ Every reader that asks whether the patient has diabetes must ask whether they ha
 | `medicines._medicines` | metformin and the second-line classes from any day after the onset | metformin by ruling 3; a second class not before 6 months |
 | `advice._advised` | starts a medicine after the letter | follows the letter, so no change expected; a test holds it |
 | `letters`, `note_plans`, `reports`, database, exports | already follow the date | none; tests hold them |
+| every reader above | no adult condition resolves | must follow `resolved` too, if ruling 6 is given |
 
 ### Tests, first
 
 - The new diagnoses per 1,000 at risk match the table within 3 standard errors, by age band and sex.
 - Nobody has a diabetes review, a glucose-lowering medicine, a letter or a problem-list line before the diagnosis.
-- Every diagnosis has its deciding results in the feed, and the note states them as printed.
+- Every diagnosis has its raised HbA1c, haemoglobin and ferritin in the feed, and the note states them as printed.
+- Nobody is diagnosed on an HbA1c collected with a low ferritin or haemoglobin.
+- Nobody comes off the diagnosis with fewer than four normal results in a row, or two of them under 3 months apart.
 - Metformin shares at 3 and 12 months, and the overlooked share, are the parameters'.
 - An event cut by the as-of date leaves results and no condition.
 - Every patient whose diabetes predates the history, or who has none, is byte-identical to `main`.
