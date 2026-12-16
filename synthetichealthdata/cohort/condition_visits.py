@@ -198,7 +198,8 @@ def condition_visits(
             last = min(last, plan.stops or last)
             if c.condition == "adhd":
                 course = adhd_course(paediatrician, onset, plan, person, growth, len(others) + 1,
-                                     usual_gp, as_of, paed_cfg, cfg, growth_cfg)  # fmt: skip
+                                     usual_gp, as_of, paed_cfg, cfg, growth_cfg,
+                                     record.kept_free)  # fmt: skip
         block = max(start, seen + timedelta(days=1))
         while rates and block < last:
             length = min(30, (last - block).days)

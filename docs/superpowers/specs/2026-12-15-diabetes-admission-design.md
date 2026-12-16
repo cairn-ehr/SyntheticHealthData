@@ -169,8 +169,8 @@ The build follows the design, with these differences, each for a reason found wh
   still in hospital on the as-of date has no condition, no medicine and no clinic course yet.
 - **The day of diagnosis is the arrival**, which is the course's onset or the first day after it from which the whole
   stay is clear of the nurse's visits. The days of the stay and of the GP's visit before are `PatientRecord.kept_free`
-  (not written out), read by the GP's, the department's and the ward's draws. A fracture clinic's or a
-  paediatrician's visit, and a collection for a test sent just before, do not read it yet (issue 108).
+  (not written out), read by the GP's, the department's and the ward's draws. Since issue 108 a fracture clinic's and a
+  paediatrician's visit, and a collection or a film for a test sent just before, read it too.
 - **A delayed referral's note records no fingerprick glucose and no weight.** The 0.33 of delayed visits with a
   glucose is not drawn (it would belong with the laboratory tests those GPs ordered, a non-goal), and a weight days
   before the admission could disagree with the weight the history says was lost.
