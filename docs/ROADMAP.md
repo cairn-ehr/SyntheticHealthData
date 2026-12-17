@@ -173,6 +173,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (2026-12-12); it reads no letters, so there is no check of them to run.
 - [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
       diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
+- [ ] **(decision)** Chronic kidney disease found during the history: the seven rulings of its design ("To rule"):
+      the rule, how often a GP acts and records, the rate, the tests and medicines at the diagnosis, the notes.
+- [ ] **(decision)** The albuminuria cut-offs follow the handbook's 4th edition (2.5 and 3.5, 25 and 35 mg/mmol by
+      sex) though `cohort.toml` cites the 5th, which has 3.0 and 30 for everyone (#116).
 - [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
@@ -220,7 +224,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] Gender and preferred name, next of kin.
 - [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
 - [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
-      note of their own. Next (the maintainer, 2026-12-16), in that order.
+      note of their own. Next (the maintainer, 2026-12-16), in that order. CKD is researched and designed
+      (`docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`, a draft): to rule, then to build.
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
@@ -296,4 +301,6 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 
 - [ ] LDL below 2.0 in diabetes is about twice NHMS's share; cause unknown.
 - [ ] Lipids outside diabetes not checked against NHMS.
+- [ ] eGFR falls by a mean of 2.5 a year in chronic kidney disease, a value in `physiology.py` with no source;
+      published figures for stage 3 are near 1 (#117).
 - [ ] Treatment shares are 2025 estimates; weakest listed in cohort.md, "Treatment in 2025".
