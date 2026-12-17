@@ -24,14 +24,19 @@ from dataclasses import replace
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import childdata, kidney_failure
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort import kidney_failure
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import ADVISING, _advised, _started_on_advice
 from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
-from synthetichealthdata.cohort.history import allergy_list, past_medicines
+from synthetichealthdata.cohort.history import (
+    allergy_list,
+    past_medicines,
+    with_adrenaline_device,
+)
 from synthetichealthdata.cohort.identity import (
     elsewhere,
     misname,
@@ -294,6 +299,14 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         parameters()["past_medicines"],
         substance_moiety,
         end,
+    )
+    # The device's code is left off as any medicine's may be, on a stream of its own.
+    coded = (
+        stream(spec.seed, "adrenaline device", person.id).random()
+        >= parameters()["coding"]["uncoded_medicines"]
+    )
+    record = with_adrenaline_device(
+        record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
     )
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 

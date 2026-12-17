@@ -214,6 +214,21 @@ def test_last_letter_hands_over_to_adult_services() -> None:
     assert raised > 3
 
 
+def test_the_letter_judges_by_ispad_and_the_flag_is_the_laboratorys() -> None:
+    """The two may disagree on an ACR or an LDL, and that is intended (the maintainer,
+    2026-12-16, #90): the clinic acts on ISPAD's cut-off, the report flags by age and sex."""
+    unflagged = {"uacr": 0, "ldl": 0}
+    for seed in SEEDS:
+        for letter in _letters(_record(seed)):
+            assert "raised ldl" not in letter.text.lower()
+            for s in letter.facts["screen"]:
+                if s["test"] == "acr":
+                    assert s["abnormal"] == (s["values"]["uacr"] >= 3)
+                for key in unflagged.keys() & s["values"].keys():
+                    unflagged[key] += s["abnormal"] and s["flags"][key] == "N"
+    assert all(unflagged.values()), unflagged
+
+
 def test_abnormal_wording() -> None:
     seen = {"tft": 0, "coeliac": 0, "acr": 0, "ldl": 0, "iga": 0}
     for seed in SEEDS:

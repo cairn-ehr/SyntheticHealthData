@@ -119,7 +119,10 @@ overt_ft4 = { low = 6, high = 10 }
 
 # A raised urine albumin/creatinine ratio (screening, section 3).
 [abnormal.acr]
-# The threshold, 3 mg/mmol for both sexes (ISPAD 2022: Bjornstad et al., doi:10.1111/pedi.13444).
+# The threshold, 3 mg/mmol for both sexes (ISPAD 2022: Bjornstad et al., doi:10.1111/pedi.13444),
+# on the value as printed. The letter goes by it, and by [abnormal.ldl]'s, though the copied
+# report flags by the laboratory's interval: the clinic acts on ISPAD's cut-off (the maintainer,
+# 2026-12-16, #90).
 threshold = 3
 # The shares over it: 3% in the early screen (Downie et al. 2011, doi:10.2337/dc11-0102) and 7%
 # at 4 to 8 years' duration (ISPAD 2022 gives 4-9%), the same for both sexes: judgement. The
@@ -392,8 +395,9 @@ acr = [
   "The raised urine albumin/creatinine ratio is to be repeated {when}, on first-morning urine; advice given on glucose control.",
   "Urine albumin/creatinine ratio raised: to be repeated {when} on an early-morning sample; we discussed glucose control and not smoking.",
 ]
-# The plan's line after a raised LDL cholesterol: judgement.
+# The plan's line after an LDL cholesterol above ISPAD's target, never "raised", as the
+# report may not flag it (#90): judgement.
 ldl = [
-  "The raised LDL cholesterol is to be repeated {when}; dietary advice given (less saturated fat).",
+  "The LDL cholesterol above the target is to be repeated {when}; dietary advice given (less saturated fat).",
   "LDL cholesterol above the target: to be repeated {when}; advice given on diet and activity.",
 ]

@@ -225,6 +225,8 @@ Rules that keep the record consistent:
   reader's allergy check with a contraindicated prescription.
 - The hospital's antibiotic for pneumonia respects the list: doxycycline, not amoxicillin, for a
   patient with a penicillin entry.
+- An adult whose food allergy is recorded as anaphylaxis has one 300 microgram adrenaline device on
+  the medicine list, from the day the entry was recorded (the maintainer, 2026-12-16, issue 105).
 
 ## Medicines that act on results
 

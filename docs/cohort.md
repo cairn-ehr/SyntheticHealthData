@@ -854,6 +854,11 @@ other patients since the name lists were replaced (see Names below).
   The hospital's antibiotic for pneumonia respects it: doxycycline, not amoxicillin, for a
   patient with a penicillin entry.
 
+  An adult whose food allergy (shellfish, peanut, tree nuts) is recorded as anaphylaxis has one
+  300 microgram adrenaline device (PBS 8698T) on the medicine list from the day the first such
+  entry was recorded, as ASCIA recommends and as a child has (the maintainer, 2026-12-16, issue
+  105). Other reactions, and an anaphylaxis to a drug, bring none.
+
   An entry is not drawn against what the record says the patient takes: no opioid entry for
   a patient with an opioid, no NSAID or aspirin entry for a patient with an NSAID or aspirin
   (`not_with_classes`, `not_with_drugs`). Morphine, codeine and aspirin entries are coded
@@ -2024,8 +2029,11 @@ for gastroscopy (no condition added); a raised ACR or LDL is repeated at the nex
 (no ACE inhibitor or statin). The letter (`-DM-n`, kind `specialist_letter`, "Diabetes clinic
 letter", to the usual GP, dated the visit day) states the HbA1c in both units and where it was
 measured, the weight and height from the growth record, the blood pressure in words, the screen as
-printed, and the plan; abnormal is judged on the value drawn, so the letter says "raised", never
-"over" a limit its printed value may equal. A letter is in the record by 4b's rule (the thyroxine
+printed, and the plan. Abnormal is judged on the value drawn, so the letter says "raised" or "above
+the target", never "over" a limit its printed value may equal; the ACR is judged as printed, so 3.0
+is raised. The letter goes by ISPAD's cut-offs and the copied report by the laboratory's interval of
+the age and sex, so the two may disagree on an ACR or LDL, as they do in practice (the maintainer,
+2026-12-16, issue 90). A letter is in the record by 4b's rule (the thyroxine
 letter by its filing day). An adults-only cohort differs from `main` in two places only: a TSH, free
 T4, lipid or ACR an adult had collected under 18 carries the child's interval (the maintainer,
 2026-12-09), by the age at collection (the rule of 2026-12-06); and the manifest's static "Contains
