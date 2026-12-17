@@ -91,7 +91,7 @@ def test_medicines_that_are_not_taken_together_or_below_their_limit(drawn) -> No
     reviewed = 0
     for r, _ in drawn:
         for d in r.documents:
-            if d.kind != "progress_note":
+            if not d.id.endswith("-NOTE-1"):
                 continue
             on_nsaid = any(m.drug_class == "nsaid" for m in r.taking(d.written.date()))
             assert ("NSAID use to be reviewed" in d.text) <= on_nsaid
@@ -195,7 +195,7 @@ def test_the_note_has_a_plan_for_each_condition_naming_its_medicines(drawn) -> N
     }
     seen: Counter[str] = Counter()
     for r, _ in drawn:
-        note = next((d for d in r.documents if d.kind == "progress_note"), None)
+        note = next((d for d in r.documents if d.id.endswith("-NOTE-1")), None)
         if note is None:
             continue
         day = note.written.date()
@@ -234,7 +234,7 @@ def test_findings_of_the_review_stay_fixed(drawn) -> None:  # type: ignore[no-un
         assert current.get("antiplatelet") != "ticagrelor"
         assert not any("Nebuliser" in (m.form or "") for m in r.medications)
         for d in r.documents:
-            if d.kind != "progress_note":
+            if not d.id.endswith("-NOTE-1"):
                 continue
             taking = {m.drug_class for m in r.taking(d.written.date())}
             if "TSH" in d.facts["results"] or "tsh" in d.facts["results"]:

@@ -44,8 +44,10 @@ def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode |
     return None
 
 
-def _first_above(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+def _first_above(record: PatientRecord, analyte: str, limit: float, since: date) -> Episode | None:
     for e in record.episodes:
+        if e.collected.date() < since:
+            continue
         for p in e.panels:
             for r in p.results:
                 if r.analyte == analyte and r.value > limit:
@@ -54,9 +56,15 @@ def _first_above(record: PatientRecord, analyte: str, limit: float) -> Episode |
 
 
 def documents_for(
-    record: PatientRecord, rng: random.Random, zone: ZoneInfo, as_of: date
+    record: PatientRecord,
+    rng: random.Random,
+    zone: ZoneInfo,
+    as_of: date,
+    diabetes_letter_from: date = date.min,
 ) -> tuple[Document, ...]:
-    """Every document the record calls for, oldest first."""
+    """Every document the record calls for, oldest first. No endocrinologist is written to
+    about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
+    has its first months with the GP."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -113,7 +121,11 @@ def documents_for(
         docs.append(_nephrology_letter(Context(record, renal_day), rng, zone, next_number))
 
     # Endocrinology once HbA1c first rises above 64 mmol/mol.
-    high_hba1c = _first_above(record, "hba1c_ifcc", 64) if record.has("type_2_diabetes") else None
+    high_hba1c = (
+        _first_above(record, "hba1c_ifcc", 64, diabetes_letter_from)
+        if record.has("type_2_diabetes")
+        else None
+    )
     diabetes_day = after(high_hba1c, 30, 90) if high_hba1c is not None else None
     if diabetes_day is not None:
         docs.append(

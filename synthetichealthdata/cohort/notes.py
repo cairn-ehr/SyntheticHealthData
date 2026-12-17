@@ -83,7 +83,14 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
                 f"eGFR {results['egfr'][0].value:g}{trend}, no CKD recorded: repeat EUC with "
                 f"uACR to confirm, CKD if it persists beyond 3 months; {nsaids}."
             )
-    if record.has("type_2_diabetes") and "hba1c_ifcc" in results:
+    diabetes = next((c for c in record.conditions if c.concept == "type_2_diabetes"), None)
+    if diabetes and diabetes.resolved and diabetes.resolved <= ctx.day:
+        plan.append(
+            f"Type 2 diabetes in remission since {_day(diabetes.resolved)}: HbA1c every 12 months."
+        )
+    elif diabetes and diabetes.active_on(ctx.day) and "hba1c_ifcc" in results:
+        # With no diabetes on record, a raised HbA1c that nobody has followed up passes without
+        # a word: that is the fault a reader is to find.
         hba1c = results["hba1c_ifcc"][0].value
         if hba1c <= 53:
             plan.append("Type 2 diabetes: HbA1c at target; continue current management.")

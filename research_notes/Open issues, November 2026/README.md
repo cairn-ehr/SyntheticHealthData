@@ -10,7 +10,7 @@ how each figure was read (full text, data cube, abstract, or a search result onl
 | `demographics.md` | Issue 27: who attends, practices, status, cards, deaths, places, names | Most of it: `[population]` and `[practice]` in `cohort.toml` |
 | `conditions_and_treatment.md` | Issue 27: the conditions, medicines, pathology and imaging the cohort lacks | Most of it, on 29 November 2026: the ten further conditions, their medicines and treatment shares (sections 1 to 3 and 5), the added blood tests (6) and the imaging rates (7). Not used: ezetimibe, H2 antagonists, tricyclics, the first year after a coronary event, and routine pathology by condition (4) apart from TSH |
 | `record_gaps.md` | Issue 20: allergies, stopped medicines, incidence, encounters, gender, next of kin | See `docs/cohort.md`. Section 5 (gender, preferred name, next of kin) and the hypertension incidence of section 3 were used on 29 November 2026 |
-| `adult_onsets_type_2_diabetes.md` | Issue 20: type 2 diabetes newly diagnosed (added 2026-12-16): rates by age, how it is found, HbA1c at diagnosis, first treatment, first-year care | Design `docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`; nothing built yet |
+| `adult_onsets_type_2_diabetes.md` | Issue 20: type 2 diabetes newly diagnosed (added 2026-12-16): rates by age, how it is found, HbA1c at diagnosis, first treatment, first-year care | Design `docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`; built 2026-12-17 |
 | `identity.md` | Issue 19: duplicates, errors in names and dates, missing identifiers | See `docs/cohort.md` |
 
 They are working notes, kept because the parameters cite them. Where a note and

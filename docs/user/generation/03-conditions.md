@@ -141,11 +141,39 @@ the patient was an adult.
   of adults against a quarter who have it. For the others no incidence was looked up. Such a
   condition is in the record from its onset: problem lists, plans, medicines, imaging and the
   conditions linked to each collection all follow the date.
-- **Five never begin during the history**: type 2 diabetes, CKD, AF, heart failure and ischaemic
-  heart disease. Their tests, staging and letters run from the first day of the history, and
-  nothing yet describes the event a diagnosis begins with (a first HbA1c above the threshold, a
-  heart attack). Their onset is pushed back before the history.
-- **No adult condition resolves.** (A child's may: see [chapter 7](07-children.md).)
+- **Type 2 diabetes is found during the history in a few**, with the event in the record (next
+  section).
+- **Four never begin during the history**: CKD, AF, heart failure and ischaemic heart disease.
+  Their tests, staging and letters run from the first day of the history, and nothing yet
+  describes the event a diagnosis begins with (a heart attack, an ECG). Their onset is pushed back
+  before the history.
+- **No other adult condition resolves.** (A child's may: see [chapter 7](07-children.md).)
+
+## Type 2 diabetes found during the history
+
+About 25 of the 2,400 adults of a default cohort are diagnosed in the three years (315 of 30,000,
+seed 4). The parameters are in `[onset.type_2_diabetes]`, the code in `cohort/adult_onset.py`, and
+the rulings of 2026-12-17 in [chapter 10](10-rulings.md).
+
+1. **Who.** A person with type 2 diabetes was diagnosed in the history with the chance *years × new
+   diagnoses a year among people at risk × (1 − prevalence) / prevalence*, at the AIHW's 2021
+   rates by age and sex (a peak of 6.1 per 1,000 men and 4.3 per 1,000 women at 65–69).
+2. **The HbA1c that finds it** is drawn from the bands of an emergency department's screening at
+   Blacktown (6.5–6.9% in 62% of 157 people), the weakest figure here. 39% have symptoms and are
+   tested for them; for the rest it comes with a routine collection.
+3. **The first raised HbA1c makes the diagnosis.** The Australian Diabetes Society advises a second
+   test; the maintainer ruled otherwise, and Medicare accepts one.
+4. **The red cell check.** A full blood count and iron studies come with that HbA1c. A low ferritin
+   or haemoglobin (9% of new patients) is named in the note and followed up, and does not hold up
+   the diagnosis: an anaemia lowers HbA1c, so it cannot explain a high one, and iron deficiency
+   raises it by only about 0.1 percentage points (Ford et al. 2011).
+5. **Overlooked.** A tenth of first raised results wait for the next routine collection. If the
+   history ends first, the raised HbA1c is in the feed and diabetes is not on record.
+6. **After the diagnosis**: tests of the kidneys, urine and lipids not done in the last 90 days, an
+   HbA1c every 3 months for a year and then every 6, and metformin by the HbA1c (38% within 3 months
+   and 48% within 12, against 38.8% and 48.9% in Australian general practice).
+7. **Remission.** For 1 in 20, HbA1c returns to normal without medicine. After four results in a row
+   under 6.0%, each 3 months or more after the last, the GP takes it off the current problem list.
 
 ## How conditions are coded
 

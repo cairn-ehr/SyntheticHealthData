@@ -38,11 +38,17 @@ def _classes(record: PatientRecord) -> set[str]:
 
 def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: ignore[no-untyped-def]
     """The share of patients with a condition who take a class, whatever it was prescribed
-    for, against [treatment_targets]: within 5 points, or sampling error if that is wider."""
+    for, against [treatment_targets]: within 5 points, or sampling error if that is wider.
+    Diabetes diagnosed during the history is left out: it has metformin or nothing yet. With
+    it the shares among 2,037 people with diabetes were still within 5 points (2026-12-17)."""
     targets = parameters()["treatment_targets"]
     assert set(targets) == set(parameters()["treatment"])
     for condition, wanted in targets.items():
-        patients = [r for r, _ in drawn if _has(r, condition)]
+        patients = [
+            r
+            for r, b in drawn
+            if _has(r, condition) and not (condition == "type_2_diabetes" and b.diabetes)
+        ]
         taking = Counter(c for r in patients for c in _classes(r))
         assert set(wanted) >= set(parameters()["treatment"][condition]), condition
         for drug_class, share in wanted.items():
@@ -81,7 +87,7 @@ def test_heart_failure_is_treated_by_its_ejection_fraction(drawn) -> None:  # ty
 
 def test_second_line_diabetes_medicines_follow_the_untreated_hba1c(drawn) -> None:  # type: ignore[no-untyped-def]
     graded = set(parameters()["treatment_intensity"]["type_2_diabetes"]["classes"])
-    diabetic = [(r, b) for r, b in drawn if r.has("type_2_diabetes")]
+    diabetic = [(r, b) for r, b in drawn if r.has("type_2_diabetes") and not b.diabetes]
     factors = [intensity(b.chemistry.hba1c) for _, b in diabetic if b.chemistry]
     assert sum(factors) / len(factors) == pytest.approx(1.0, abs=0.06)
     ranked = sorted(diabetic, key=lambda rb: rb[1].chemistry.hba1c if rb[1].chemistry else 0)

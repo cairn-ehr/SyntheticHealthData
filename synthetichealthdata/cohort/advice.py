@@ -152,3 +152,24 @@ def _started_on_advice(record: PatientRecord, entry: MedicationEntry) -> Patient
         admissions[i] = replace(admissions[i], withheld=(*a.withheld, entry.drug_class))
     both = sorted((*record.medications, *entries), key=lambda m: (m.started, m.drug))
     return replace(record, medications=tuple(both), admissions=tuple(admissions))
+
+
+def _started_on_metformin(
+    rng: random.Random, record: PatientRecord, day: date, egfr_now: float
+) -> PatientRecord:
+    """The record with metformin started by the GP on `day`, for diabetes found during the
+    history (adult_onset.py). Unchanged where the kidney function at the end of the history
+    does not allow it. It starts at 500 mg, the usual first dose, and stays there: an adult's
+    doses do not change yet.
+    """
+    found = _choose_drug(rng, "metformin", frozenset(), egfr_now)
+    if found is None:
+        return record
+    entry = _entry(found[0], "metformin", day, found[1])
+    while not (dosed := _dosed(entry, rng.random())).strength or "500 mg" not in str(
+        dosed.strength
+    ):
+        pass
+    if rng.random() < parameters()["coding"]["uncoded_medicines"]:
+        dosed = replace(dosed, drugref=None)
+    return _started_on_advice(record, dosed)

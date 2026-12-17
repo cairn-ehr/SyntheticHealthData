@@ -11,7 +11,7 @@ import math
 import random
 from dataclasses import dataclass
 from datetime import date
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from synthetichealthdata.cohort.analytes import ANALYTES, EGFR_FROM_AGE, EGFR_REPORT_CAP
 from synthetichealthdata.cohort.equations import (
@@ -22,6 +22,9 @@ from synthetichealthdata.cohort.equations import (
     stage_of,
 )
 from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
+
+if TYPE_CHECKING:
+    from synthetichealthdata.cohort.adult_onset import Course
 
 STAGE_RANGES = {"G3a": (45, 59), "G3b": (30, 44), "G4": (15, 29), "G5": (6, 14)}
 NON_CKD_FLOOR = 70.0
@@ -53,6 +56,9 @@ class Baseline:
     them changed nothing already drawn."""
     extras: Extras | None = None
     """Usual values of the tests a GP adds to a routine collection, likewise."""
+    diabetes: Course | None = None
+    """The course of type 2 diabetes found during the history; None where it predates the
+    history, and for everyone without it."""
 
 
 @dataclass(frozen=True)

@@ -351,7 +351,7 @@ def test_withheld_medicines_are_restarted_for_most(injured: list[PatientRecord])
                 or (spec_end - a.restarted).days < 16
             )
         # The summary still asks for it, and a later note lists the medicines again.
-        note = next((d for d in r.documents if d.kind == "progress_note"), None)
+        note = next((d for d in r.documents if d.id.endswith("-NOTE-1")), None)
         if note and note.written.date() > a.restarted:
             assert all(m.line in note.facts["medications"] for m in again)
 
@@ -365,7 +365,7 @@ def test_a_resolving_injury_is_not_staged_or_referred(injured: list[PatientRecor
         if letters:
             assert r.has("ckd")
         for d in r.documents:
-            if d.kind != "progress_note":
+            if not d.id.endswith("-NOTE-1"):
                 continue
             since = (d.written.date() - a.discharged).days
             recovering = 0 <= since <= 60

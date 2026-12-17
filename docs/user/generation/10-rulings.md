@@ -189,6 +189,25 @@ Two rulings on open issues, the same day:
 | **The diabetes letter keeps ISPAD's cut-offs** for the urine albumin/creatinine ratio and LDL cholesterol (issue 90), though the copied report flags by the laboratory's interval of the age and sex: the two may disagree. The ratio is judged as printed (3.0 is raised), and an LDL is "above the target", not "raised". | [Ch. 7](07-children.md#type-1-diabetes) |
 | **An adult with food anaphylaxis always has an adrenaline device**, 300 microgram (issue 105), as a child has one (issue 59). | [Ch. 4](04-medicines.md#allergies-and-adverse-reactions) |
 
+### 2026-12-17
+
+Type 2 diabetes found during an adult's history (issue 20). Each was given on the research in
+`research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md` and the design
+`docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`, which quotes them. All apply in
+[chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history).
+
+| Ruling | Note |
+|---|---|
+| **The first raised HbA1c makes the diagnosis**, with or without symptoms. Red cell causes are excluded in every such patient, and the diagnosis stands until four normal results in a row, each at least 3 months apart. | **Departs from the Australian Diabetes Society**, which asks for a second test on another day. The maintainer calls it "not standard Australian practice (yet)" and rests it on what HbA1c measures and on 17 years of running a practice. |
+| **A tenth of first raised results is overlooked** until the next routine collection. | No Australian figure; two US clinics had 6% and 14% undiagnosed after a year. |
+| **Metformin by the HbA1c at diagnosis**: by 3 and 12 months 0.20 and 0.30 under 7.0%, 0.55 and 0.70 at 7.0–7.9%, 0.85 and 0.90 from 8.0%. | The split is a judgement that meets the Australian totals. |
+| **The first year's care is complete**, as for every condition. | |
+| **The example notes "read OK"**: GPs are diverse "and have very variable documentation habits". | The notes as drawn are in `out/review/`, not yet judged. |
+| **Normal is an HbA1c under 6.0% without medicine**, and the share who reach it is the published one, 0.05. | About 50% in the maintainer's own practice, "probably not representative". |
+| **An abnormal red cell check does not hold up the diagnosis.** Anaemia makes HbA1c "falsely low" and "will not falsely elevate a HbA1c - so diagnosis can be made if HbA1c high". | Replaces, for the diagnosis, an earlier answer of the same day, that with red cell anomalies only the trend counts. Iron deficiency is the exception to the direction: it raises HbA1c, but by about 0.1 percentage points and with no more results of 6.5% or over (two US national surveys), so the ruling holds there too. |
+| **Where HbA1c is unsuitable, a fasting glucose or a glucose tolerance test makes the diagnosis**: "the standard approach". | Not built: it is for an HbA1c that is *not* raised in a patient with anaemia, and only a raised one is ever measured before a diagnosis (issue 114). |
+| **One medicine is started at a time**, the others staggered "based on priorities / urgency". | Holds for the new patients: none of 315 starts two on one day. For the statin and the blood pressure medicine of issue 113. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

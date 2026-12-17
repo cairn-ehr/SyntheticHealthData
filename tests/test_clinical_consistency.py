@@ -40,12 +40,13 @@ def _latest(record: PatientRecord, analyte: str) -> float | None:
 def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  # type: ignore[no-untyped-def]
     """Issue 20: conditions never developed during the history. Those with no tests or
     letters of their own now may; the rest still predate it, but for stage 5 kidney disease,
-    which goes on record once the results confirm it (issue 41)."""
+    which goes on record once the results confirm it (issue 41), and type 2 diabetes, which
+    is diagnosed during it in a few (adult_onset.py, whose tests say when)."""
     may = set(parameters()["may_begin_in_history"])
     assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
     dialysis = followed = 0
     began: list[bool] = []
-    for r, _ in drawn:
+    for r, b in drawn:
         onset = {c.concept: c.onset for c in r.conditions}
         end = r.person.death_date or SPEC.as_of
         for concept, day in onset.items():
@@ -56,6 +57,8 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
                 # Not at stage 5 at entry: recorded once the results confirmed it, which is
                 # in the history.
                 followed += 1
+                assert day >= START, (r.person.id, concept)
+            elif concept == "type_2_diabetes" and b.diabetes:
                 assert day >= START, (r.person.id, concept)
             else:
                 assert day < START, (r.person.id, concept)
@@ -85,7 +88,7 @@ def test_medicines_reports_and_plans_follow_the_diagnosis(drawn) -> None:  # typ
                 assert onset["osteoarthritis"] <= day
             if d.title == "CT lumbar spine":
                 assert onset["chronic_back_pain"] <= day
-            if d.kind == "progress_note":
+            if d.id.endswith("-NOTE-1"):
                 for concept, opening in (("depression", "Depression:"), ("gord", "Reflux:")):
                     known = concept in onset and onset[concept] <= day
                     assert (f" - {opening}" in d.text) == known, r.person.id
@@ -174,11 +177,11 @@ def test_a_care_plan_item_is_claimed_only_with_a_chronic_condition(drawn) -> Non
     titles = set()
     for r, _ in drawn:
         for d in r.documents:
-            if d.kind != "progress_note":
-                continue
+            if not d.id.endswith("-NOTE-1"):
+                continue  # the yearly review; the notes of a new diabetes claim no item
             titles.add(d.title)
             # A condition counts from the day it was diagnosed.
-            held = [c for c in r.conditions if c.onset <= d.written.date()]
+            held = [c for c in r.conditions if c.active_on(d.written.date())]
             assert ("MBS item" in d.text) == bool(held), d.id
             assert (d.title == "Results review") == (not held)
             if "no CKD recorded" in d.text:
@@ -239,10 +242,10 @@ def test_dose_is_in_the_record_and_follows_pbs_strength_shares() -> None:
     # The PBS item is the one for the strength taken.
     for m in apixaban:
         assert m.pbs_code in {s["code"] for s in _strengths()["apixaban"] if s["form"] == m.form}
-    # Every note lists the medicines as the record has them.
+    # Every review lists the medicines as the record has them.
     for r in records[:200]:
         for d in r.documents:
-            if d.kind == "progress_note":
+            if d.id.endswith("-NOTE-1"):
                 day = d.written.date()
                 assert d.facts["medications"] == [m.line for m in r.taking(day)]
 
