@@ -345,8 +345,11 @@ ANALYTES: dict[str, Analyte] = {
             decimals=1,
             by_age=_bands((18, 4.0, 5.9)),
         ),
-        # Kidney Health Australia: albuminuria from 2.5 mg/mmol in men, 3.5 in women. Under
-        # 18, SA Pathology's (as the lipids): under 12 boys 2.9 and girls 3.3, then 2.4 and 3.4.
+        # The laboratory's interval: albuminuria from 2.5 mg/mmol in men, 3.5 in women, the
+        # ranges by sex that laboratories were asked to report (Johnson et al., Med J Aust
+        # 2012;197:224, Box 3). The GP stages by the handbook's 3.0 for both ([monitoring]
+        # albuminuria_a2). Under 18, SA Pathology's (as the lipids): under 12 boys 2.9 and
+        # girls 3.3, then 2.4 and 3.4.
         Analyte(
             "uacr",
             "Urine albumin/creatinine ratio",

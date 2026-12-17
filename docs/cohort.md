@@ -999,7 +999,11 @@ other patients since the name lists were replaced (see Names below).
   and the albuminuria category of the patient's usual uACR at the start of the history:
   yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
   months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
-  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28).
+  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28). A2 is a
+  uACR from 3.0 mg/mmol and A3 one above 30, for men and women alike, as the 5th edition has
+  them; until 2026-12-17 the cohort used the 4th edition's cut-offs by sex (2.5 and 3.5, 25 and
+  35; issue 116, the maintainer's ruling). The laboratory's flag keeps the ranges by sex of its
+  2012 position statement.
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
 

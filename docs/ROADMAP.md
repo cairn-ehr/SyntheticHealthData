@@ -173,6 +173,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (2026-12-12); it reads no letters, so there is no check of them to run.
 - [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
       diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
+- [x] **(decided 2026-12-17)** Albuminuria is staged by the handbook's 5th edition: A2 from 3.0 mg/mmol, A3 above
+      30, for both sexes (#116). Built.
 - [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
