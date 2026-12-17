@@ -1,6 +1,7 @@
 # Adult onsets, part 2: chronic kidney disease found during the history
 
-Status: **draft, not approved**. Seven rulings are asked of the maintainer ("To rule"). Nothing is built.
+Status: **ruled on 1 to 6** by the maintainer on 2026-12-17 ("Ruled"); the wording of the example notes (7) and four
+small points ("Still to confirm") are open. Nothing is built.
 
 ## Intent
 
@@ -50,8 +51,10 @@ the build.
 - Kidney disease shown by albuminuria alone, at an eGFR of 60 or more (stages 1 and 2). The cohort has none.
 - A cause for the kidney disease. The handbook asks for one ("CKD stage 3b with microalbuminuria in the presence of
   type 2 diabetes"); the cohort records none, and the note names the conditions the patient has.
-- The tests of the handbook's work-up that the cohort cannot report: urine microscopy for dysmorphic red cells, uric
-  acid, ESR and fasting glucose. A note may not say a test was requested whose result never comes.
+- The tests of the handbook's work-up that the cohort cannot report: uric acid, ESR and fasting glucose. A note may
+  not say a test was requested whose result never comes.
+- Casts, dysmorphic red cells or an infection in the urine sent at the diagnosis. They would point to another
+  disease and a referral; every such urine is reported as unremarkable.
 - An HbA1c at the diagnosis for a patient without diabetes. It belongs to screening (#114).
 - A possible acute kidney injury at the 7-day repeat (a fall of 20% or more). From variation alone that is about one
   pair of results in 400; the cohort's acute injuries are those of its admissions. Such a repeat counts as any other
@@ -62,6 +65,7 @@ the build.
   follows the first eGFR below 30.
 - A new GP chronic condition management plan (MBS item 965) at the diagnosis.
 - A statin or an SGLT2 inhibitor started at the diagnosis (ruling 5 says why).
+- A medicine in place of a stopped NSAID. The note advises paracetamol; no medicine is added.
 
 ## Anti-goals
 
@@ -88,18 +92,17 @@ same seed. Not worth it for 17 patients in 6,000.
 **C. Move the onset date only.** Date the condition inside the history and change nothing else. Rejected: the
 results would not show it, which is the point of the part.
 
-## To rule
+## Ruled by the maintainer (2026-12-17)
 
-Each has the published figures and what I would build. Clinical judgements are the maintainer's.
+1. **The handbook's 5th edition makes the diagnosis** ("yes, the 5th edition's"): repeat the eGFR within 7 days, then
+   again within 3 months; kidney disease "if minimum of two eGFRs <60 mL/min/1.73m2 over 3 months" (guidelines, 1).
+   The 4th edition asked for three. It is counted as stage 5 is counted now (`kidney_failure.confirmed_on`): the
+   first result below 60 that comes 90 days or more after an earlier one, with every result between them below 60
+   too. A result of an acute admission or the 60 days after it does not count. A repeat of 60 or more ends the
+   episode, and the next low result starts a new one.
 
-1. **The rule that makes the diagnosis.** The handbook's 5th edition: repeat the eGFR within 7 days, then again
-   within 3 months; kidney disease "if minimum of two eGFRs <60 mL/min/1.73m2 over 3 months" (guidelines, 1). The
-   4th edition asked for three. **Proposed:** the 5th edition's, counted as stage 5 is counted now
-   (`kidney_failure.confirmed_on`): the first result below 60 that comes 90 days or more after an earlier one, with
-   every result between them below 60 too. A result of an acute admission or the 60 days after it does not count.
-   A repeat of 60 or more ends the episode, and the next low result starts a new one.
-
-2. **How often the GP acts.** This is the largest choice, and the figures are far from the handbook:
+2. **Most first low results are not followed up by the handbook**: "I have the impression that your suggestion sadly
+   matches reality". The suggestion, from the published figures:
 
    | | Published (Australian general practice) |
    |---|---|
@@ -108,68 +111,67 @@ Each has the published figures and what I would build. Clinical judgements are t
    | Days to the repeat, of those repeated within a year | median 73, middle half 17 to 173 |
    | Diagnosis on record, of patients with two low results 90 days apart | 23.2%; stage 3a 16%, 3b 33%, stage 4 52% (Kitsos 2019) |
 
-   Three kinds of response follow from them. The shares are mine, for you to change:
-
-   | What the GP does with a first low result | Suggested share | Why |
+   | What the GP does with a first low result | Share | Why |
    |---|---|---|
    | By the handbook: repeat within 7 days, again at 3 months | 0.15 | a quarter of repeats come within 17 days |
    | Notes it and repeats once, at about 3 months | 0.40 | with the row above, the 55% repeated within 6 months |
    | Nothing until the next routine collection | 0.45 | the 45% not repeated within 6 months |
 
-   And once the GP has two low results 90 days apart in front of them:
+   Once the GP has two low results 90 days apart in front of them, the diagnosis is recorded, but for 0.1 overlooked
+   and found at the next routine collection (the share ruled for a first raised HbA1c). The published 16% recorded at
+   stage 3a is not built: every patient whose kidney disease predates the history has it on record, so new patients
+   alone would be unlike them. Under-recording would be a change for every patient.
 
-   - **(a) Always recorded**, as every measured kidney disease in the cohort is today.
-   - **(b) Recorded but for a share overlooked**, found at the next routine collection: 0.1 was your ruling for a
-     first raised HbA1c.
-   - **(c) The published share**: recorded for 16% at stage 3a. The rest keep results that meet the rule and a
-     record without the diagnosis, for good.
-
-   **Proposed:** the three responses at the shares above, and (b) at 0.1. I would not build (c): the cohort's
-   patients whose kidney disease predates the history are all recorded, so new patients alone would be unlike them.
-   Under-recording would be a change for every patient, as missed monitoring was for diabetes (its ruling 4).
-
-3. **The rate.** AusDiab's, per 1,000 people at risk a year, men / women: 25 to 34: 0 / 1; 35 to 44: 1 / 1; 45 to
+3. **AusDiab's rate** ("yes"), per 1,000 people at risk a year, men / women: 25 to 34: 0 / 1; 35 to 44: 1 / 1; 45 to
    54: 2 / 3; 55 to 64: 4 / 7; 65 to 74: 17 / 17; 75 and over: 39 / 36 (`record_gaps.md`, section 3). It is the only
-   Australian table by age and sex. It counts one measurement below 60, by the older MDRD equation, in 1999 to 2012.
-   Confirmed rates agree where they overlap: Tasmania 13.7 at 55 to 74, Alberta 23.6 at 65 to 79 and 37.7 from 80
-   (figures, 1). **Proposed:** AusDiab's as it stands. One measurement is the right count here: the drawn day is when
-   the usual eGFR crosses 60, and the results then confirm it or not. It makes more than half of the cohort's stage
-   3a new in three years. That is high but follows from how fast prevalence rises with age (about 4% at 60 to 69 and
-   15% at 70 to 79: Radford 2019), and the cohort's own kidney function agrees: 134 of its 336 patients at stage 3a
-   were at 60 or more three years before the history, at their mean fall of 2.5 a year.
+   Australian table by age and sex. It counts one measurement below 60, by the older MDRD equation, in 1999 to 2012;
+   confirmed rates agree where they overlap (Tasmania 13.7 at 55 to 74, Alberta 23.6 at 65 to 79 and 37.7 from 80:
+   figures, 1). One measurement is the right count here: the drawn day is when the usual eGFR crosses 60, and the
+   results then confirm it or not. It makes more than half of the cohort's stage 3a new in three years. That is high
+   but follows from how fast prevalence rises with age (about 4% at 60 to 69 and 15% at 70 to 79: Radford 2019), and
+   the cohort's own kidney function agrees: 134 of its 336 patients at stage 3a were at 60 or more three years
+   before the history, at their mean fall of 2.5 a year.
 
-4. **The tests at the diagnosis.** The handbook's "always indicated" list is: urine microscopy, full blood count,
-   fasting lipids, glucose, HbA1c, uric acid, liver function, CRP, ESR, and an ultrasound of the kidneys, ureters
-   and bladder "at least once" (guidelines, 3). In practice 41.1% have a uACR within 18 months of meeting the rule,
-   and "just over half" of patients with a recorded diagnosis had an ultrasound in 5 years (2008, the only figure).
-   **Proposed:** a uACR with the first repeat test (the handbook's Kidney Health Check is eGFR, uACR and blood
-   pressure) and again at 3 months if the first is raised; at the diagnosis a full blood count and lipids unless done
-   in the last 90 days, and a kidney ultrasound for everyone. Today's ultrasound report is used, which reads "mildly
-   echogenic kidneys in keeping with chronic medical renal disease". Is that right for every new stage 3a, or should
-   most read as normal?
+4. **The tests at the diagnosis include a midstream urine, and the ultrasound is mostly normal**: "ultrasound mostly
+   normal. Tests should include msu m/c/s, ?casts". The handbook's "always indicated" list is urine microscopy, full
+   blood count, fasting lipids, glucose, HbA1c, uric acid, liver function, CRP, ESR and an ultrasound of the kidneys,
+   ureters and bladder "at least once" (guidelines, 3). Built from it:
+   - a uACR with the first repeat test (the handbook's Kidney Health Check is eGFR, uACR and blood pressure), and
+     again at 3 months if the first is raised;
+   - at the diagnosis a midstream urine for microscopy, culture and sensitivities, asking for casts (the cohort's
+     urine report, with a line for casts), a full blood count and lipids unless done in the last 90 days, and a
+     kidney ultrasound;
+   - the ultrasound reads as normal for most and as today's report ("mildly echogenic kidneys in keeping with chronic
+     medical renal disease") for the rest. The share is under "Still to confirm".
 
-5. **Medicines at the diagnosis.** The handbook calls an ACE inhibitor or ARB "first-line treatment for all people
+5. **An NSAID is stopped at the diagnosis**: "most definitely stop NSAID". The medicine ends that day with the reason
+   "stopped at diagnosis of chronic kidney disease", and the note says so. 16.8% of patients with kidney disease are
+   prescribed one (figures, 5).
+
+   The rest of the proposal was not objected to and is built as proposed (see "Still to confirm"): an ACE inhibitor
+   or ARB is started at the diagnosis where the uACR is A2 or above, the potassium is below 5.0 and the patient takes
+   neither, with electrolytes checked 1 to 2 weeks later. It is the rule confirmed on 2026-12-01 for the
+   nephrologist's advice, now applied by the GP. The handbook calls the medicine "first-line treatment for all people
    with CKD" on one page and ties it to raised blood pressure or proteinuria on three others; KDIGO starts one for
-   albuminuria (guidelines, 4). In practice 65.2% are prescribed one within 18 months, most of them for hypertension
-   (figures, 5). **Proposed:** the rule you confirmed on 2026-12-01 for the nephrologist's advice, now applied by the
-   GP: an ACE inhibitor or ARB is started at the diagnosis where the uACR is A2 or above, the potassium is below 5.0
-   and the patient takes neither, with electrolytes checked 1 to 2 weeks later. Nothing else is started: a statin
-   needs a cardiovascular risk the cohort does not calculate (the handbook: risk of 10% or more; no longer "50 and
-   over"), and the PBS wants 4 weeks on an ACE inhibitor or ARB before an SGLT2 inhibitor. Both are follow-ups, as
-   #113 is for diabetes.
+   albuminuria (guidelines, 4); 65.2% are prescribed one within 18 months, most of them for hypertension (figures,
+   5). Nothing else is started: a statin needs a cardiovascular risk the cohort does not calculate (the handbook:
+   risk of 10% or more; no longer "50 and over"), and the PBS wants 4 weeks on an ACE inhibitor or ARB before an
+   SGLT2 inhibitor. Both are follow-ups, as #113 is for diabetes.
 
-   **An NSAID** is taken by 16.8% of patients with kidney disease, and no figure says how often one is stopped.
-   Today the note says "on ibuprofen: NSAID use to be reviewed" and the medicine stays. Should the diagnosis stop it?
+6. **The albuminuria cut-offs are the 5th edition's** ("use the 5th's"): A2 from 3.0 mg/mmol and A3 above 30, for
+   everyone. `cohort.toml` had the 4th edition's (2.5 and 3.5, 25 and 35 by sex) under a citation of the 5th (#116).
+   They decide the colour of the plan, and so the interval between collections, and the ACE inhibitor of ruling 5.
+   Built on its own, before this part: it moves the monitoring of patients between the two sets of cut-offs.
 
-6. **The albuminuria cut-offs** (an error found on the way, #116). `cohort.toml` cites the handbook's 5th edition
-   for A2 from 2.5 mg/mmol in men and 3.5 in women, and A3 above 25 and 35. Those are the 4th edition's. The 5th has
-   3.0 and 30 for everyone. The sex-specific ones live on in the 2023 cardiovascular risk guideline and in the
-   laboratories' 2012 statement, and the PBS uses 22.6. The cut-offs decide the colour of the plan (and so the
-   interval between collections) and the ACE inhibitor of ruling 5. **Proposed:** the 5th edition's for what the GP
-   does, as the plans are the 5th edition's. It moves the monitoring of patients between the two sets of cut-offs,
-   so it is a change of its own, outside this part.
+## Still to confirm
 
-7. **The notes.** Written by hand, not drawn. The sections are those of the diabetes notes.
+- **7. The wording of the three notes below.** Written by hand, not drawn. The sections are those of the diabetes
+  notes.
+- **The share of normal ultrasounds.** "Mostly" needs a number: 0.8 is proposed.
+- **The urine at the diagnosis is always unremarkable**: no casts, no red cells, no growth. Anything else would point
+  to another disease and a referral, which this part does not have.
+- **Nothing replaces a stopped NSAID**: the note advises paracetamol and no medicine is added.
+- **The ACE inhibitor or ARB of ruling 5**, as proposed.
 
    **A. Diagnosis by the handbook, no albuminuria**
 
@@ -184,9 +186,9 @@ Each has the published figures and what I would build. Clinical judgements are t
    >
    > A/P:
    > - CKD stage 3a, no albuminuria (A1), with hypertension. Diagnosis discussed.
-   > - Kidney ultrasound, FBC and lipids requested.
+   > - Kidney ultrasound, urine M/C/S (?casts), FBC and lipids requested.
    > - Already on perindopril. BP target below 130/80.
-   > - Avoid NSAIDs; sick day plan explained.
+   > - Stop ibuprofen: NSAIDs to be avoided from now on. Paracetamol for pain. Sick day plan explained.
    > - Yellow action plan: review with eGFR and uACR every 12 months.
 
    **B. Albuminuria, an ACE inhibitor started**
@@ -197,7 +199,8 @@ Each has the published figures and what I would build. Clinical judgements are t
    > A/P:
    > - CKD stage 3a with microalbuminuria (A2), with type 2 diabetes. Diagnosis discussed.
    > - Start perindopril 2.5 mg daily. EUC in 1 to 2 weeks.
-   > - Kidney ultrasound and FBC requested.
+   > - Kidney ultrasound, urine M/C/S (?casts) and FBC requested.
+   > - Avoid NSAIDs; sick day plan explained.
    > - Orange action plan: review every 3 to 6 months.
 
    **C. Left to the next routine collection**
@@ -251,7 +254,8 @@ does:
 4. **The diagnosis**: a visit within a week of the result that meets the rule, unless overlooked (ruling 2), and
    then at the next routine collection. The condition's `onset` is this day. Its row is coded or not as any kidney
    disease row is (23% uncoded).
-5. **At the diagnosis**: the tests of ruling 4, the medicine of ruling 5.
+5. **At the diagnosis**: the tests of ruling 4 (the urine report and the ultrasound are documents, drawn from a
+   stream of their own); an NSAID stops and an ACE inhibitor or ARB may start (ruling 5).
 6. **From the diagnosis**: routine collections at the interval of the handbook's plan for the stage and albuminuria
    of that day, with a uACR every year.
 
@@ -279,6 +283,9 @@ Stage 5 and the nephrologist's letter need no change: both already follow the re
 - The shares of the three responses, and of the overlooked, are the parameters'.
 - An ACE inhibitor or ARB starts at the diagnosis only with a uACR of A2 or above and a potassium below 5.0, and has
   its check.
+- Nobody takes an NSAID from the day of the diagnosis on, and the note names the one it stops.
+- Every diagnosis has its urine report, with no casts, and its ultrasound; the share of normal ultrasounds is the
+  parameter's.
 - Every patient whose kidney disease predates the history, or who has none, and every child, is byte-identical to
   `main`.
 
