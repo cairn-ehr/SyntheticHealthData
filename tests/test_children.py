@@ -66,7 +66,7 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # of the 120; the other 119 were compared one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "55d451521fad8530742cbeb469f9ab3ada4f18edaa10e0bcdcf2c719d68cbffb"
+        _adult_digest(records) == "552afefa24fb5c75fa533ac905a516819f84c90316c4ddbc1d26cb494ec6cfc1"
     )
 
 
@@ -421,4 +421,4 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "5b9973ee8f10c50a98c1f113c9591b64611123988b1e6d071fc242a3057b67ed"
+    assert digest == "c7c37fc3fbc8863a78479c4701856892839026f9634fe82acf04dcc6bd7028f9"

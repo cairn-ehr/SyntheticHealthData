@@ -114,8 +114,8 @@ people who fasted and may be calculated another way. Total cholesterol, measured
 matched. Sampson lowers the cohort's share only to 54%, so the gap's cause is not known; the
 maintainer had no data on it either (2026-11-28).
 
-With the patients diagnosed during the history counted (since 2026-12-17), 52.8% of people with
-diabetes are at or below 53 mmol/mol (20,000 adults, seed 4): 50.1% of the others and 80% of these.
+With the patients diagnosed during the history counted (since 2026-12-17), 52.5% of people with
+diabetes are at or below 53 mmol/mol (20,000 adults, seed 4): 50.1% of the others and 76% of these.
 
 **Australian norms, not American ones.** Well-controlled patients below 42 mmol/mol occur, as
 they do in Australian practice with intensive treatment; an earlier floor at 42 was removed on the

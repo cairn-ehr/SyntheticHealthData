@@ -288,17 +288,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   seed 13). A child with type 1 diabetes may have another letter (the LDL's wording, or an ACR that prints as 3.0);
   none of 4,000 children at seed 3 differs. Format 10 still. ReportTriage (a968886): 9 database tests pass and its
   survey reads all 2,454 messages of 600 patients (seed 13), none rejected, in both profiles and with noise.
-- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 24
+- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 25
   of 2,400 adults, at AIHW's rates. `adult_onset.py` draws the course (`draw`) and plays it out step by step
-  (`unfold`); `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The seven
-  rulings are in the guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a
+  (`unfold`); `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The rulings
+  are in the guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a
   patient is measured from a stream of its own day and panel, so that a later step never moves an earlier result:
   **keep it so**, as the steps rest on it. Readers of an adult's diabetes follow its dates (`ConditionEntry.active_on`),
   as it can go into remission; `has()` does not. **The same seed gives another record to these patients only** (15 of
   2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
-  ReportTriage (its `main`, 672fbd5): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
+  ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
   (seed 1), none rejected, in both profiles and with noise.
-- **Gates:** 1080 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1079 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -318,7 +318,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes is built (2026-12-17). Chronic kidney disease is next, with research and a design of its own for approval
    first (the order and what each needs: "After this part" in the diabetes design). The maintainer has yet to judge
-   `out/review/adult_diabetes_onset_examples.md` and the question of an anaemia that does not pass (guide, chapter 10).
+   `out/review/adult_diabetes_onset_examples.md`.
    Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the

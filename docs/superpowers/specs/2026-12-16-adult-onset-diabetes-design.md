@@ -26,7 +26,7 @@ with its section. The incidence of the other four conditions is in `record_gaps.
 - **An unfinished event stays unfinished**: where the as-of date falls between the first raised result and the
   diagnosis, the feed has the result and the record has no diabetes.
 
-About 24 of the 2,400 adults in a default cohort of 3,000 patients are diagnosed in the three years (306 of 30,000 as
+About 25 of the 2,400 adults in a default cohort of 3,000 patients are diagnosed in the three years (315 of 30,000 as
 built; the first estimate was 19). That is about 1 in 10 of the people with diabetes under 75, and 1 in 25 from 75.
 
 ## Non-goals
@@ -34,8 +34,8 @@ built; the first estimate was 19). That is about 1 in 10 of the people with diab
 - The other four conditions (their order is under "After this part").
 - Diagnosis in hospital: the Australian share was not found. Insulin from the first day: about 2% in one London study,
   no Australian figure.
-- Diagnosis by fasting glucose or a glucose tolerance test. The cohort's laboratory reports no glucose, and the share of
-  diagnoses made that way in Australia was not found.
+- Diagnosis by fasting glucose or a glucose tolerance test, the standard where HbA1c is unsuitable (the maintainer,
+  2026-12-17). That is an anaemic patient whose HbA1c is not raised, and no such HbA1c is measured yet (#114).
 - Prediabetes as a condition on the problem list, and gestational diabetes.
 - An HbA1c before the one that finds it. No adult without diabetes has one in the cohort, so one given only to patients
   about to be diagnosed would give them away. It needs screening for everyone at risk, a part of its own (#114).
@@ -44,8 +44,7 @@ built; the first estimate was 19). That is about 1 in 10 of the people with diab
 - A dose that is titrated: an adult's doses never change yet (ROADMAP).
 - Haemoglobin variants and haemolysis. No patient has either, and the cohort's full blood count reports no MCV, film or
   reticulocytes, so a note may not say they were looked for.
-- A raised HbA1c in a patient who only has iron deficiency. It is a false alarm worth having, and a step of its own: the
-  size of the rise was not found.
+- A raised HbA1c in a patient who only has iron deficiency. The rise is small (about 0.1 percentage points).
 
 ## Anti-goals
 
@@ -102,16 +101,16 @@ built; the first estimate was 19). That is about 1 in 10 of the people with diab
    155 people chosen for it); in routine care 3.4% at 1 year (Bangkok) and in Italy 4 to 6% of those who lost under 10%
    of their weight, 13 to 20% of those who lost more. So 0.05 of new patients take that course, and it is on record for
    those whose history goes on long enough for four normal results.
-7. **With an abnormal red cell check the HbA1c itself decides nothing, its trend does**: "the absolute HbA1c reading is
-   not taken for decision making, but the trend is still valuable for decision making". Iron deficiency raises HbA1c
-   falsely; other anaemias tend to lower it (English 2015).
+7. **An abnormal red cell check does not hold up the diagnosis.** Anaemia makes HbA1c falsely low, as red cells that
+   live shorter are glycated less: "It will not falsely elevate a HbA1c - so diagnosis can be made if HbA1c high". This
+   replaces, for the diagnosis, the first answer of the same day ("the absolute HbA1c reading is not taken for decision
+   making, but the trend is still valuable"), which as first built left a patient with a lasting anaemia undiagnosed at
+   an HbA1c near 8% for two years.
 
-   How it is built: with a ferritin or haemoglobin below the laboratory's interval no diagnosis is made on that HbA1c.
-   The GP treats an iron deficiency, starts the diet and activity plan, and repeats all three tests every 3 months. Each
-   note gives the readings so far and whether they rise, are steady or fall. The first raised HbA1c with a normal check
-   makes the diagnosis. That a rising trend leads to care but not to the diagnosis is this design's reading of the
-   ruling. It concerns about two patients in a default cohort.
+   Iron deficiency is the exception to the direction, not to the ruling: it raises HbA1c (English 2015), but by about
+   0.1 percentage points (5.56% against 5.46%, Ford 2011), and gives no more results of 6.5% or over (Kim 2010).
 
+   How it is built: the note of the diagnosis names the low ferritin or haemoglobin and what is done about it.
 ### Example notes
 
 Written by hand for this design, not drawn. The names of the sections are those of today's review note. What is fixed
@@ -159,18 +158,14 @@ is the order and the facts; the wording is for the maintainer.
 > A/P:
 > - Type 2 diabetes, present since the 2024 result. The delay explained to the patient.
 
-**D. Red cell check abnormal**, here at the second test
+**D. Red cell check abnormal** (changed with ruling 7; the maintainer has not read it)
 
-> S: Attends for results. No polyuria, polydipsia or weight loss.
->
-> Results: HbA1c 7.1% (54 mmol/mol) on 12 August 2025. Haemoglobin 118 g/L, ferritin 24 ug/L. Earlier HbA1c 6.6% on 6
-> May 2025.
+> Results: HbA1c 7.8% (62 mmol/mol) on 28 October 2024. Haemoglobin 101 g/L, ferritin 219 ug/L: anaemia, which lowers
+> HbA1c and does not explain it.
 >
 > A/P:
-> - HbA1c not reliable with iron deficiency: the figure is not used, and no diagnosis of diabetes is made on it.
-> - HbA1c trend: rising.
-> - Ferritin low: iron deficiency; cause discussed, oral iron advised.
-> - Diet and activity plan. HbA1c, full blood count and iron studies in 3 months.
+> - Type 2 diabetes with symptoms. Diagnosis discussed.
+> - Anaemia with normal iron stores, cause to be established.
 
 **E. Off the diagnosis**
 
@@ -206,7 +201,7 @@ A patient diagnosed in the history has, from a stream of their own:
 
 - a value at diagnosis from the bands of an Australian emergency department's screening (6.5-6.9% 0.618, 7.0-7.9% 0.236,
   8.0-8.9% 0.045, 9.0% or more 0.102; 157 people, the weakest figure used);
-- until the diagnosis is made, a rise of about 0.1 percentage points a year;
+- until the diagnosis is made, where the result is overlooked, a rise of about 0.1 percentage points a year;
 - for the 0.05 of ruling 6, a fall to about 5.5% over 3 months, the length of DiRECT-Aus's diet, and no medicine;
 - for the others no change without medicine, and on metformin a fall from 7.6% to 6.5% on average by 3 to 6 months
   (Zheng 2024). The cohort's metformin lowers HbA1c by 8 mmol/mol; the published fall is 12, so 4 more are given to diet
@@ -228,9 +223,8 @@ A pure function from the record, the drawn onset and the stream to the days of t
 2. **The red cell check**: a full blood count and iron studies in the same collection, so that the note can state them
    (the added iron studies have a stream of their own, as the other added tests do).
 3. **Overlooked** (ruling 2): nothing happens until the next routine collection, which carries an HbA1c. Only a patient
-   without symptoms and with a normal check is overlooked, at 0.16, which makes 0.1 of all.
-4. **The diagnosis**: a visit within a week of the raised result, or of the repeat where the check was abnormal (ruling
-   7). The condition's `onset` is this day.
+   without symptoms is overlooked, at 0.16, which makes 0.1 of all.
+4. **The diagnosis**: a visit within a week of the raised result. The condition's `onset` is this day.
 5. **The follow-up**: four HbA1c tests, each 96 to 104 days after the last (never under 3 months, so that all can
    count for ruling 1), then every 180 days as now.
 6. **Remission** (ruling 6): after the fourth normal result in a row, each 3 months or more after the last and without a
@@ -258,7 +252,7 @@ Every reader that asks whether the patient has diabetes must ask whether they ha
 - The share of people with diabetes diagnosed in the history matches the table within 3 standard errors.
 - Nobody has a diabetes review, a glucose-lowering medicine, a letter or a problem-list line before the diagnosis.
 - Every diagnosis has its raised HbA1c, haemoglobin and ferritin in the feed, and the note states them as printed.
-- Nobody is diagnosed on an HbA1c collected with a low ferritin or haemoglobin.
+- A low ferritin or haemoglobin is named in the note of the diagnosis, with what is done about it.
 - Nobody comes off the diagnosis with fewer than four normal results in a row, or two of them under 3 months apart.
 - Metformin shares at 3 and 12 months, and the overlooked share, are the parameters'.
 - An event cut by the as-of date leaves results and no condition.
@@ -266,19 +260,16 @@ Every reader that asks whether the patient has diabetes must ask whether they ha
 
 ### As built (2026-12-17)
 
-Measured on 30,000 adults (seed 4): 318 found, 306 diagnosed, 33 overlooked, 29 with an abnormal red cell check at
-first, 20 whose HbA1c returns to normal and 13 in remission on record. HbA1c of those who started metformin falls by
-about 11 mmol/mol by 3 to 6 months. With the new patients counted, 52.8% of people with diabetes are at or below 53
-mmol/mol (NHMS 50.9%) and each treatment share stays within 5 points of its target (20,000 adults).
+Measured on 30,000 adults (seed 4): 318 found, 315 diagnosed, 37 overlooked, 28 with an abnormal red cell check, 20
+whose HbA1c returns to normal and 13 in remission on record. HbA1c of those who started metformin falls by about 11
+mmol/mol by 3 to 6 months. With the new patients counted, 52.5% of people with diabetes are at or below 53 mmol/mol
+(NHMS 50.9%) and each treatment share stays within 5 points of its target (20,000 adults).
 
 What the draft did not say:
 
 - The yearly review is not written beside a note of the same results.
 - Metformin starts at 500 mg, the usual first dose, and stays there.
 - A test requested at the diagnosis is left out if it was done in the 90 days before.
-- **An anaemia that does not pass keeps the diagnosis open for good**: a patient with stage 4 kidney disease, symptoms
-  and an HbA1c near 8% at eight tests over two years has none. That follows ruling 7, and the laboratory reports no
-  glucose.
 - No statin or blood pressure medicine is started at the diagnosis: no share was found (#113).
 
 ### Files

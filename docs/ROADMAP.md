@@ -221,9 +221,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
 - [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
       note of their own. Next (the maintainer, 2026-12-16), in that order.
-- [ ] After type 2 diabetes: a statin or blood pressure medicine at the diagnosis (#113); HbA1c screening of people at
-      risk, a false alarm in iron deficiency and a relapse after remission (#114); a route to the diagnosis for an
-      anaemia that does not pass (the maintainer's to decide).
+- [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
+      HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
+      and a relapse after remission (#114).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
 

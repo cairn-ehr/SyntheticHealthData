@@ -18,7 +18,7 @@ are in `[reports]`, `[admissions]` and `[advice]` of `cohort.toml`, and in
 | Document | When | Content |
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names the GP Chronic Condition Management Plan item 967 from 1 July 2025, and GP Management Plan item 732 before that. A patient with no chronic condition has a plain "Results review" with no item |
-| GP's notes of a new type 2 diabetes | After each result, when it is found during the history ([chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history)) | The diagnosis, with the HbA1c, haemoglobin and ferritin that it rests on, what is started and what is requested; an HbA1c that is not relied on, and its trend; remission |
+| GP's notes of a new type 2 diabetes | At the diagnosis and at remission, when it is found during the history ([chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history)) | The diagnosis, with the HbA1c, haemoglobin and ferritin that it rests on, what is started and what is requested; remission |
 | Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF) |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, recommendations |

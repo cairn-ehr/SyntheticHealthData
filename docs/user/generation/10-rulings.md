@@ -204,7 +204,9 @@ Type 2 diabetes found during an adult's history (issue 20). Each was given on th
 | **The first year's care is complete**, as for every condition. | |
 | **The example notes "read OK"**: GPs are diverse "and have very variable documentation habits". | The notes as drawn are in `out/review/`, not yet judged. |
 | **Normal is an HbA1c under 6.0% without medicine**, and the share who reach it is the published one, 0.05. | About 50% in the maintainer's own practice, "probably not representative". |
-| **With an abnormal red cell check the HbA1c itself decides nothing; its trend is still valuable.** | Built so that a rising trend leads to care and a repeat, not to the diagnosis: the design's reading. |
+| **An abnormal red cell check does not hold up the diagnosis.** Anaemia makes HbA1c "falsely low" and "will not falsely elevate a HbA1c - so diagnosis can be made if HbA1c high". | Replaces, for the diagnosis, an earlier answer of the same day, that with red cell anomalies only the trend counts. Iron deficiency is the exception to the direction: it raises HbA1c, but by about 0.1 percentage points and with no more results of 6.5% or over (two US national surveys), so the ruling holds there too. |
+| **Where HbA1c is unsuitable, a fasting glucose or a glucose tolerance test makes the diagnosis**: "the standard approach". | Not built: it is for an HbA1c that is *not* raised in a patient with anaemia, and only a raised one is ever measured before a diagnosis (issue 114). |
+| **One medicine is started at a time**, the others staggered "based on priorities / urgency". | Holds for the new patients: none of 315 starts two on one day. For the statin and the blood pressure medicine of issue 113. |
 
 ## Standing rules of the project
 
@@ -234,7 +236,6 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
-| **Diabetes with an anaemia that does not pass** | As built, a patient whose haemoglobin stays low is never diagnosed, however high the HbA1c and whatever the symptoms (about 1 new patient in 35). Whether a second route is wanted, such as a fasting glucose, which the laboratory does not report. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 
 Two more things are awaited from outside the project: **written PBS permission** (until it

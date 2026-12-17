@@ -1,5 +1,5 @@
-"""The GP's notes of type 2 diabetes found during an adult's history: the diagnosis, a result
-that cannot be relied on, a repeat that is not raised, and the day the diagnosis is lifted.
+"""The GP's notes of type 2 diabetes found during an adult's history: the diagnosis, and the day
+it is lifted.
 
 Rendered from the record and its course (adult_onset.py), after the example notes the
 maintainer read on 2026-12-17 (docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md).
@@ -13,7 +13,7 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.adult_onset import Course, Visit, red_cell_doubt, results, trend
+from synthetichealthdata.cohort.adult_onset import Course, Visit, results
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
 from synthetichealthdata.cohort.note_plans import result_plans
 from synthetichealthdata.cohort.rendering import Context, _day, _moment
@@ -21,7 +21,6 @@ from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.visits import blood_pressure
 
 DENIED = "No polyuria, polydipsia or weight loss."
-DOUBT = {"ferritin": "iron deficiency", "haemoglobin": "anaemia"}
 TEST_NAMES = {"ACR": "uACR", "EUC": "EUC", "LIPIDS": "lipids"}
 
 
@@ -50,24 +49,30 @@ def _listed(names: list[str]) -> str:
     return names[0] if len(names) == 1 else f"{', '.join(names[:-1])} and {names[-1]}"
 
 
-def _checked(record: PatientRecord, visit: Visit) -> tuple[str, str | None, dict[str, str]]:
-    """(the red cell check in words, what it found wrong, the values as facts)."""
-    assert visit.checked is not None
-    found = results(_on(record, visit.checked))
+def _red_cells(record: PatientRecord, day: date) -> tuple[str, list[str], dict[str, str]]:
+    """The red cell check of a collection: (what the results line says, what the plan does about
+    it, the values as facts). An abnormal one is named and followed up but does not hold up the
+    diagnosis: anaemia lowers HbA1c, and iron deficiency raises it by about 0.1 percentage
+    points (Ford 2011, doi:10.1111/j.1753-0407.2010.00100.x)."""
+    found = results(_on(record, day))
     facts = {a: f"{found[a].value:.0f}" for a in ("haemoglobin", "ferritin")}
-    doubt = red_cell_doubt(found, parameters()["onset"]["type_2_diabetes"]["checked"])
-    words = f"Haemoglobin {facts['haemoglobin']} g/L, ferritin {facts['ferritin']} ug/L"
-    return words, DOUBT.get(doubt or ""), facts
+    words = f"Haemoglobin {facts['haemoglobin']} g/L, ferritin {facts['ferritin']} ug/L: "
+    if found["ferritin"].flag.startswith("L"):
+        plan = result_plans(record, day, {"ferritin": found["ferritin"]})
+        return f"{words}iron deficiency, which raises HbA1c only slightly.", plan, facts
+    if found["haemoglobin"].flag.startswith("L"):
+        advanced = Context(record, day).ckd_stage() in ("G4", "G5", "G5D")
+        cause = "likely of chronic kidney disease" if advanced else "cause to be established"
+        plan = [f"Anaemia with normal iron stores, {cause}."]
+        return f"{words}anaemia, which lowers HbA1c and does not explain it.", plan, facts
+    return f"{words}no anaemia or iron deficiency to explain it.", [], facts
 
 
 def _note(
     record: PatientRecord, course: Course, visit: Visit, n: int, rng: random.Random, zone: ZoneInfo
 ) -> Document:
-    title = {
-        "diagnosis": "New diagnosis: type 2 diabetes",
-        "overlooked": "New diagnosis: type 2 diabetes",
-        "remission": "Diabetes review: remission",
-    }.get(visit.kind, "Results review: HbA1c")
+    over = visit.kind == "remission"
+    title = "Diabetes review: remission" if over else "New diagnosis: type 2 diabetes"
     systolic, diastolic = blood_pressure(record, visit.day, rng, parameters()["blood_pressure"])
     pulse = round(rng.gauss(72, 9))
     fibrillation = any(
@@ -76,15 +81,12 @@ def _note(
     latest = visit.tests[-1]
     pct, ifcc = _hba1c(record, latest)
     facts: dict[str, Any] = {"hba1c_ngsp": pct, "hba1c_ifcc": ifcc}
-    if visit.kind == "remission":
+    if over:
         subjective, shown, plan = _remission(record, visit)
     else:
-        check, doubt, values = _checked(record, visit)
+        check, about_it, values = _red_cells(record, latest)
         facts |= values
-        if visit.kind in ("diagnosis", "overlooked"):
-            subjective, shown, plan = _diagnosis(record, course, visit, check)
-        else:
-            subjective, shown, plan = _undecided(record, course, visit, check, doubt)
+        subjective, shown, plan = _diagnosis(record, course, visit, check, about_it)
     text = "\n".join(
         [
             title,
@@ -107,10 +109,7 @@ def _note(
     )
 
 
-def _complaint(course: Course, again: bool) -> str:
-    if again:
-        symptoms = "Symptoms continue." if course.onset.symptoms else DENIED
-        return f"Attends for the repeat results. {symptoms}"
+def _complaint(course: Course) -> str:
     if not course.onset.symptoms:
         return f"Attends for results. {DENIED}"
     return (
@@ -121,30 +120,26 @@ def _complaint(course: Course, again: bool) -> str:
 
 
 def _diagnosis(
-    record: PatientRecord, course: Course, visit: Visit, check: str
+    record: PatientRecord, course: Course, visit: Visit, check: str, about_it: list[str]
 ) -> tuple[str, str, list[str]]:
     late = visit.kind == "overlooked"
     first, latest = visit.tests[0], visit.tests[-1]
     started = next(
         (m for m in record.medications if m.drug == "metformin" and m.started == visit.day), None
     )
-    sound = "no anaemia or iron deficiency to explain it."
     if late:
         year = first.year
         subjective = "Attends to review results."
         shown = (
             f"{_both(record, latest)} on {_day(latest)}; {_both(record, first)} on {_day(first)} "
-            f"was not followed up. {check} on {_day(first)}: {sound}"
+            f"was not followed up. {check}"
         )
         opening = (
             f"Type 2 diabetes, present since the {year} result. The delay explained to the patient."
         )
     else:
-        subjective = _complaint(course, len(visit.tests) > 1)
-        shown = f"{_both(record, latest)} on {_day(latest)}. {check}: {sound}"
-        if len(visit.tests) > 1:
-            pct = _hba1c(record, first)[0]
-            shown += f" Earlier HbA1c {pct}% on {_day(first)} was not relied on."
+        subjective = _complaint(course)
+        shown = f"{_both(record, latest)} on {_day(latest)}. {check}"
         opening = (
             "Type 2 diabetes with symptoms. Diagnosis discussed."
             if course.onset.symptoms
@@ -152,13 +147,12 @@ def _diagnosis(
             "it."
         )
     plan = [opening]
-    # After a result that was not relied on, the plan was started at that visit.
-    going = len(visit.tests) > 1 and not late
-    lifestyle = f"Diet, activity and weight plan {'to continue' if going else 'started today'}"
+    lifestyle = "Diet, activity and weight plan started today"
     if started:
         plan += [f"{lifestyle}.", f"Start {started.line}."]
     else:
         plan.append(f"{lifestyle}; no new medicine for now.")
+    plan += about_it
     asked = [TEST_NAMES[p] for p in course.first_tests[1]] if course.first_tests else []
     educator = " and to a diabetes educator" if course.onset.symptoms else ""
     tests = (
@@ -174,43 +168,6 @@ def _diagnosis(
         else "HbA1c in 3 months, then decide on medicine.",
     ]
     return subjective, shown, plan
-
-
-def _undecided(
-    record: PatientRecord, course: Course, visit: Visit, check: str, doubt: str | None
-) -> tuple[str, str, list[str]]:
-    """An HbA1c on which no diagnosis is made: the red cell check is abnormal (ruling 7), or a
-    repeat is not raised."""
-    latest, earlier = visit.tests[-1], visit.tests[:-1]
-    shown = f"{_both(record, latest)} on {_day(latest)}. {check}."
-    if earlier:
-        shown += " Earlier HbA1c " + ", ".join(
-            f"{_hba1c(record, d)[0]}% on {_day(d)}" for d in earlier
-        )
-        shown += "."
-    if doubt:
-        plan = [
-            f"HbA1c not reliable with {doubt}: the figure is not used, and no diagnosis of "
-            "diabetes is made on it."
-        ]
-    else:
-        plan = ["Red cell check normal and HbA1c below 6.5%: no diagnosis of diabetes."]
-    if earlier:
-        readings = [results(_on(record, d))["hba1c_ifcc"].value for d in visit.tests]
-        plan.append(f"HbA1c trend: {trend(readings, course.cfg['trend_change'])}.")
-    found = results(_on(record, latest))
-    if doubt == DOUBT["ferritin"]:
-        plan += result_plans(record, visit.day, {"ferritin": found["ferritin"]})
-    elif doubt:
-        advanced = Context(record, visit.day).ckd_stage() in ("G4", "G5", "G5D")
-        plan.append(
-            "Anaemia with normal iron stores, "
-            + ("likely of chronic kidney disease." if advanced else "cause to be established.")
-        )
-    plan.append(
-        "Diet, activity and weight plan. HbA1c, full blood count and iron studies in 3 months."
-    )
-    return _complaint(course, bool(earlier)), shown, plan
 
 
 def _remission(record: PatientRecord, visit: Visit) -> tuple[str, str, list[str]]:

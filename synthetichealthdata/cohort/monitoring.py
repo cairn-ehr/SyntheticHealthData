@@ -189,14 +189,10 @@ def _collection_times(
 def _plan_course(course: Course, plan: Callable[[date, str, str], None]) -> None:
     """The collections that find type 2 diabetes during the history and follow it for its
     first year (adult_onset.py)."""
-    for n, day in enumerate(course.tests):
-        reason = "diabetes screening"
-        if n == 0 and course.onset.symptoms:
-            reason = "symptoms of diabetes"
-            plan(day, "EUC", reason)
-        elif n and not course.overlooked:
-            reason = "repeat HbA1c"
-        for panel in ("HBA1C", "FBC", "IRON"):
+    reason = "symptoms of diabetes" if course.onset.symptoms else "diabetes screening"
+    panels = ("HBA1C", "FBC", "IRON", *(("EUC",) if course.onset.symptoms else ()))
+    for day in course.tests:
+        for panel in panels:
             plan(day, panel, reason)
     if course.first_tests:
         for panel in course.first_tests[1]:

@@ -151,7 +151,7 @@ the patient was an adult.
 
 ## Type 2 diabetes found during the history
 
-About 24 of the 2,400 adults of a default cohort are diagnosed in the three years (306 of 30,000,
+About 25 of the 2,400 adults of a default cohort are diagnosed in the three years (315 of 30,000,
 seed 4). The parameters are in `[onset.type_2_diabetes]`, the code in `cohort/adult_onset.py`, and
 the rulings of 2026-12-17 in [chapter 10](10-rulings.md).
 
@@ -163,9 +163,10 @@ the rulings of 2026-12-17 in [chapter 10](10-rulings.md).
    tested for them; for the rest it comes with a routine collection.
 3. **The first raised HbA1c makes the diagnosis.** The Australian Diabetes Society advises a second
    test; the maintainer ruled otherwise, and Medicare accepts one.
-4. **The red cell check.** A full blood count and iron studies come with that HbA1c. With a low
-   ferritin or haemoglobin (9% of new patients) no diagnosis is made on it: the note says so and
-   gives the trend, iron deficiency is treated, and all three tests are repeated every 3 months.
+4. **The red cell check.** A full blood count and iron studies come with that HbA1c. A low ferritin
+   or haemoglobin (9% of new patients) is named in the note and followed up, and does not hold up
+   the diagnosis: an anaemia lowers HbA1c, so it cannot explain a high one, and iron deficiency
+   raises it by only about 0.1 percentage points (Ford et al. 2011).
 5. **Overlooked.** A tenth of first raised results wait for the next routine collection. If the
    history ends first, the raised HbA1c is in the feed and diabetes is not on record.
 6. **After the diagnosis**: tests of the kidneys, urine and lipids not done in the last 90 days, an

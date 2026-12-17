@@ -120,31 +120,31 @@ def test_nothing_treats_the_patient_as_diabetic_before_the_diagnosis(
     assert diagnosed > 50 and open_ > 0
 
 
-def test_the_first_raised_hba1c_with_a_sound_red_cell_check_makes_the_diagnosis(
+def test_the_first_raised_hba1c_makes_the_diagnosis(
     new: list[tuple[PatientRecord, Course]],
 ) -> None:
-    overlooked, doubted = 0, 0
+    """Whatever the red cell check shows: an anaemia lowers HbA1c and does not explain a high
+    one (the maintainer, 2026-12-17)."""
+    overlooked = abnormal = 0
     for r, c in new:
         readings = _hba1c(r)
         if not readings:
             continue  # collected on the last day
-        first, value, _ = readings[0]
+        first, value, e = readings[0]
         assert value == c.onset.level >= 48
         assert first >= START
-        deciding = next(((d, e) for d, v, e in readings if v >= 48 and _sound(e)), None)
-        doubted += not _sound(readings[0][2])
+        assert {"haemoglobin", "ferritin"} <= set(_results(e))
         if c.diagnosed is None:
             continue
-        assert deciding is not None
-        day, e = deciding
+        abnormal += not _sound(e)
+        assert e.issued.date() <= c.diagnosed
         if c.overlooked:
             overlooked += 1
-            assert day == first and len(c.tests) == 2 and not c.onset.symptoms
+            assert len(c.tests) == 2 and not c.onset.symptoms
             assert (c.diagnosed - c.tests[1]).days <= 14
         else:
-            assert 0 < (c.diagnosed - day).days <= 14
-        assert e.issued.date() <= c.diagnosed
-    assert overlooked and doubted
+            assert 0 < (c.diagnosed - first).days <= 14
+    assert overlooked and abnormal
 
 
 def test_a_note_states_each_result_as_printed(new: list[tuple[PatientRecord, Course]]) -> None:
@@ -158,15 +158,14 @@ def test_a_note_states_each_result_as_printed(new: list[tuple[PatientRecord, Cou
             pct = _results(e)["hba1c_ngsp"].value
             assert f"{pct:.1f}%" in note.text
             if visit.kind != "remission":
-                basis = next(e for e in r.episodes if e.collected.date() == visit.checked)
                 for analyte, unit in (("haemoglobin", "g/L"), ("ferritin", "ug/L")):
-                    assert f"{_results(basis)[analyte].value:.0f} {unit}" in note.text
+                    assert f"{_results(e)[analyte].value:.0f} {unit}" in note.text
             for m in r.medications:
                 if m.drug == "metformin" and m.started == visit.day == c.diagnosed:
                     assert f"Start {m.line}." in note.text
             visits = [x for x in r.encounters if x.document_id == note.id]
             assert len(visits) == 1 and visits[0].when == note.written
-    assert kinds["diagnosis"] > 50 and kinds["doubt"] and kinds["overlooked"]
+    assert kinds["diagnosis"] > 50 and kinds["overlooked"] and kinds["remission"]
 
 
 def test_one_review_of_the_results_that_made_the_diagnosis(
@@ -249,25 +248,24 @@ def test_metformin_remission_and_overlooked_shares_are_the_parameters() -> None:
         assert mean(low <= o.level <= high for o in drawn) == pytest.approx(share, abs=0.01)
 
 
-def test_an_abnormal_check_leads_to_care_and_not_to_a_diagnosis(
+def test_the_note_of_the_diagnosis_names_an_abnormal_red_cell_check(
     new: list[tuple[PatientRecord, Course]],
 ) -> None:
-    doubts = 0
+    """What was found is said, and something is done about it."""
+    said: Counter[str] = Counter()
     for r, c in new:
         for note, visit in zip(_notes(r, c), c.visits, strict=True):
-            if visit.kind != "doubt":
+            if visit.kind == "remission":
                 continue
-            doubts += 1
-            assert c.diagnosed is None or c.diagnosed > visit.day
-            assert "not reliable" in note.text and "3 months" in note.text
-            assert ("trend: " in note.text) == (len(visit.tests) > 1)
-    assert doubts
-
-
-def test_the_trend_is_read_from_first_to_last() -> None:
-    assert adult_onset.trend([49, 54], 5) == "rising"
-    assert adult_onset.trend([49, 54, 53], 5) == "steady"
-    assert adult_onset.trend([54, 49], 5) == "falling"
+            found = _results(next(e for e in r.episodes if e.collected.date() == visit.tests[-1]))
+            low = {a: found[a].flag.startswith("L") for a in ("haemoglobin", "ferritin")}
+            assert ("no anaemia or iron deficiency" in note.text) == (not any(low.values()))
+            assert ("Ferritin low: iron deficiency;" in note.text) == low["ferritin"]
+            assert ("Anaemia with normal iron stores" in note.text) == (
+                low["haemoglobin"] and not low["ferritin"]
+            )
+            said.update(a for a in low if low[a])
+    assert said["haemoglobin"] and said["ferritin"]
 
 
 def test_metformin_brings_the_hba1c_down_as_in_general_practice(
@@ -292,8 +290,8 @@ def test_the_same_seed_gives_the_same_course(new: list[tuple[PatientRecord, Cour
 
 
 def test_the_yearly_review_follows_the_course(new: list[tuple[PatientRecord, Course]]) -> None:
-    """It says remission once the diagnosis is lifted, says an HbA1c taken with an abnormal
-    red cell check was not relied on, and is silent about a raised one nobody followed up."""
+    """It says remission once the diagnosis is lifted, and is silent about a raised HbA1c
+    nobody followed up."""
     said: Counter[str] = Counter()
     for r, c in new:
         for d in r.documents:
@@ -306,6 +304,5 @@ def test_the_yearly_review_follows_the_course(new: list[tuple[PatientRecord, Cou
             assert ("Type 2 diabetes in remission since" in d.text) == over
             assert ("Type 2 diabetes: HbA1c" in d.text) == (held and quoted), d.id
             said["remission"] += over
-            said["not relied on"] += "not relied on" in d.text
-            said["silent"] += quoted and not held and not over and "not relied on" not in d.text
+            said["silent"] += quoted and not held and not over
     assert all(said[k] for k in ("remission", "silent")), said

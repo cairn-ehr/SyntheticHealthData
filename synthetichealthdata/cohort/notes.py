@@ -9,8 +9,6 @@ import random
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.adult_onset import red_cell_doubt
-from synthetichealthdata.cohort.adult_onset import results as facts_of
 from synthetichealthdata.cohort.model import WITHHELD, Document
 from synthetichealthdata.cohort.note_plans import GPCCMP_START, condition_plans, result_plans
 from synthetichealthdata.cohort.rendering import (
@@ -90,21 +88,11 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         plan.append(
             f"Type 2 diabetes in remission since {_day(diabetes.resolved)}: HbA1c every 12 months."
         )
-    elif "hba1c_ifcc" in results:
-        latest, episode = results["hba1c_ifcc"]
-        hba1c = latest.value
-        if diabetes is None or not diabetes.active_on(ctx.day):
-            # No diabetes on record. A raised HbA1c that nobody has followed up passes without
-            # a word: that is the fault a reader is to find. One taken with an abnormal red
-            # cell check is known to be unreliable.
-            doubt = red_cell_doubt(facts_of(episode), ("ferritin", "haemoglobin"))
-            if doubt:
-                why = "iron deficiency" if doubt == "ferritin" else "anaemia"
-                plan.append(
-                    f"HbA1c taken with {why}: not relied on; trend to be followed, repeat in "
-                    "3 months."
-                )
-        elif hba1c <= 53:
+    elif diabetes and diabetes.active_on(ctx.day) and "hba1c_ifcc" in results:
+        # With no diabetes on record, a raised HbA1c that nobody has followed up passes without
+        # a word: that is the fault a reader is to find.
+        hba1c = results["hba1c_ifcc"][0].value
+        if hba1c <= 53:
             plan.append("Type 2 diabetes: HbA1c at target; continue current management.")
         else:
             plan.append(

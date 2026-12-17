@@ -23,9 +23,7 @@ from synthetichealthdata.cohort.model import (
 )
 from synthetichealthdata.cohort.workdays import working_day
 
-REQUESTED_AT_A_VISIT = frozenset(
-    {"routine monitoring", "diabetes review", "symptoms of diabetes", "repeat HbA1c"}
-)
+REQUESTED_AT_A_VISIT = frozenset({"routine monitoring", "diabetes review", "symptoms of diabetes"})
 """The reasons of a collection that a GP requested at a visit up to a week before it."""
 
 BP_UNIT, RATE_UNIT = "mm[Hg]", "/min"

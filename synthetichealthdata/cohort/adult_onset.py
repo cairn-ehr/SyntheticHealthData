@@ -60,12 +60,10 @@ class Visit:
 
     day: date
     kind: str
-    """diagnosis, overlooked (a diagnosis made late), doubt (an abnormal red cell check),
-    below (a repeat test that is not raised) or remission."""
+    """diagnosis, overlooked (a diagnosis made late) or remission."""
     tests: tuple[date, ...]
-    """The collections whose HbA1c the note states, oldest first."""
-    checked: date | None = None
-    """The collection whose red cell check the note states."""
+    """The collections whose HbA1c the note states, oldest first. The red cell check of a
+    diagnosis is in the last."""
 
 
 @dataclass(frozen=True)
@@ -75,9 +73,9 @@ class Course:
     onset: Onset
     cfg: dict[str, Any]
     tests: tuple[date, ...] = ()
-    """The collections with an HbA1c and a red cell check, until the diagnosis."""
+    """The collections with an HbA1c and a red cell check: the one that finds it, and where that
+    is overlooked the next routine one."""
     visits: tuple[Visit, ...] = ()
-    iron_from: date | None = None
     diagnosed: date | None = None
     overlooked: bool = False
     first_tests: tuple[date, tuple[str, ...]] | None = None
@@ -90,10 +88,9 @@ class Course:
         self, baseline: Baseline, record: PatientRecord, day: date, falls: dict[str, float]
     ) -> Baseline:
         """The patient's usual values on `day`: the HbA1c this course gives them, before any
-        medicine started since it was found, and the iron stores and haemoglobin of one who
-        is treated for iron deficiency. `falls` is cohort.toml's [effects.hba1c]."""
+        medicine started since it was found. `falls` is cohort.toml's [effects.hba1c]."""
         cfg = self.cfg
-        assert baseline.chemistry is not None and baseline.extras is not None
+        assert baseline.chemistry is not None
         level = float(self.onset.level)
         if self.tests:
             untreated = min(day, self.diagnosed or day) - self.tests[0]
@@ -110,18 +107,7 @@ class Course:
             else:
                 gone = min(1.0, since / cfg["diet_days"])
                 level -= gone * cfg["diet_share"] * max(0.0, level - cfg["diet_target"])
-        ferritin, haemoglobin = baseline.extras.ferritin, baseline.haemoglobin
-        if self.iron_from and day > self.iron_from:
-            gone = min(1.0, (day - self.iron_from).days / cfg["iron_days"])
-            ferritin += gone * max(0.0, cfg["replete_ferritin"] - ferritin)
-            full = cfg["replete_haemoglobin"][record.person.sex]
-            haemoglobin += gone * max(0.0, full - haemoglobin)
-        return replace(
-            baseline,
-            haemoglobin=haemoglobin,
-            chemistry=replace(baseline.chemistry, hba1c=level),
-            extras=replace(baseline.extras, ferritin=ferritin),
-        )
+        return replace(baseline, chemistry=replace(baseline.chemistry, hba1c=level))
 
     def settled_on(self, day: date) -> bool:
         """Whether the 3-monthly tests of the first year are over, and the routine ones due."""
@@ -175,18 +161,6 @@ def results(e: Episode) -> dict[str, Result]:
     return {r.analyte: r for p in e.panels for r in p.results}
 
 
-def red_cell_doubt(found: dict[str, Result], checked: Sequence[str]) -> str | None:
-    """What makes an HbA1c unreliable: the first of `checked` that is below its interval."""
-    return next((a for a in checked if a in found and found[a].flag.startswith("L")), None)
-
-
-def trend(readings: Sequence[float], change: float) -> str:
-    """rising, steady or falling, from the first HbA1c to the last: less than `change` is
-    taken for the variation from test to test."""
-    moved = readings[-1] - readings[0]
-    return "rising" if moved >= change else "falling" if moved <= -change else "steady"
-
-
 def _collected(episodes: Sequence[Episode], day: date) -> Episode | None:
     return next((e for e in episodes if e.collected.date() == day), None)
 
@@ -207,9 +181,9 @@ def unfold(
     `measured` gives the collections of a record and a course so far, `entry` is the condition
     as it is recorded (its onset is set here), and `metformin` adds it to a record from a day.
     """
-    # A fixed number of draws, so that no step depends on how many came before it.
-    waits = [draws.random() for _ in range(40)]
-    gaps = [draws.randint(*cfg["three_monthly_days"]) for _ in range(40)]
+    # Every draw is taken here, so that no step depends on how many came before it.
+    waits = [draws.random() for _ in range(6)]
+    gaps = [draws.randint(*cfg["three_monthly_days"]) for _ in range(4)]
 
     def free(day: date) -> date:
         """The next working day on which the patient is not in hospital."""
@@ -232,41 +206,21 @@ def unfold(
         # At or last before the day it can be found, so that waiting for the next routine
         # collection does not lose the diagnoses at the end of the history.
         found = max((d for d in routine if d <= onset.due), default=routine[0])
-    course = replace(course, tests=(found,))
-    while course.diagnosed is None:
-        n = len(course.tests) - 1
-        e = _collected(measured(record, course), course.tests[-1])
-        if e is None:
-            return record, course  # after the end of the history
-        values = results(e)
-        doubt = red_cell_doubt(values, cfg["checked"])
-        if onset.overlooked and n == 0 and doubt is None:
-            later = [d for d in routine if d > found]
-            if not later:
-                return record, course
-            course = replace(course, tests=(found, later[0]), overlooked=True)
-            continue
-        day = seen(e.issued, n)
-        if day >= end:
-            return record, course
-        if course.overlooked:
-            visit = Visit(day, "overlooked", course.tests, found)
-        elif doubt is not None:
-            visit = Visit(day, "doubt", course.tests, course.tests[-1])
-        elif values["hba1c_ifcc"].value >= cfg["raised"]:
-            visit = Visit(day, "diagnosis", course.tests, course.tests[-1])
-        else:
-            visit = Visit(day, "below", course.tests, course.tests[-1])
-        course = replace(course, visits=(*course.visits, visit))
-        if visit.kind in ("diagnosis", "overlooked"):
-            course = replace(course, diagnosed=day)
-        else:
-            if doubt == "ferritin" and course.iron_from is None:
-                course = replace(course, iron_from=day)
-            again = free(course.tests[-1] + timedelta(days=gaps[n]))
-            course = replace(course, tests=(*course.tests, again))
+    later = [d for d in routine if d > found]
+    tests = (found, *later[:1]) if onset.overlooked else (found,)
+    course = replace(course, tests=tests, overlooked=onset.overlooked)
+    if onset.overlooked and not later:
+        return record, course
+    e = _collected(measured(record, course), tests[-1])
+    if e is None:
+        return record, course  # after the end of the history
+    day = seen(e.issued, 0)
+    if day >= end:
+        return record, course
+    visit = Visit(day, "overlooked" if onset.overlooked else "diagnosis", tests)
+    course = replace(course, visits=(visit,), diagnosed=day)
     return _after_diagnosis(
-        record, course, end, measured, seen, free, gaps[-4:], waits[-2], entry, metformin
+        record, course, end, measured, seen, free, gaps, waits[4], entry, metformin
     )
 
 
@@ -316,7 +270,7 @@ def _after_diagnosis(
             record = metformin(record, start)
     normal = _normal_results(record, measured(record, course), day, cfg)
     if len(normal) == cfg["normal_results"]:
-        off = seen(normal[-1].issued, -1)
+        off = seen(normal[-1].issued, 5)
         if off < end:
             tests = tuple(e.collected.date() for e in normal)
             course = replace(
