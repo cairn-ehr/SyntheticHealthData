@@ -178,10 +178,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
-- [ ] **(decision)** Chronic kidney disease found during the history: rulings 1 to 6 of its design were given on
-      2026-12-17. Still to confirm ("Still to confirm" in the design): the wording of three example notes, the share
-      of normal ultrasounds, the urine always unremarkable, nothing in place of a stopped NSAID, the ACE inhibitor
-      or ARB with albuminuria.
+- [ ] **(decision)** Chronic kidney disease found during the history: ruled on 2026-12-17 and 18 (its design). Owed
+      after the build: the wording of its notes and the pain management review, on drawn examples.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
@@ -229,6 +227,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
+- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and
+      above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
+      a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Research and design first.
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
 

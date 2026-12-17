@@ -1,7 +1,7 @@
 # Adult onsets, part 2: chronic kidney disease found during the history
 
-Status: **ruled on 1 to 6** by the maintainer on 2026-12-17 ("Ruled"); the wording of the example notes (7) and four
-small points ("Still to confirm") are open. Nothing is built.
+Status: **ruled**. The maintainer ruled on 1 to 6 on 2026-12-17 ("Ruled") and confirmed four further points on
+2026-12-18 ("Confirmed"). The wording of the notes is judged on drawn examples after the build. Nothing is built.
 
 ## Intent
 
@@ -53,8 +53,9 @@ the build.
   type 2 diabetes"); the cohort records none, and the note names the conditions the patient has.
 - The tests of the handbook's work-up that the cohort cannot report: uric acid, ESR and fasting glucose. A note may
   not say a test was requested whose result never comes.
-- Casts, dysmorphic red cells or an infection in the urine sent at the diagnosis. They would point to another
-  disease and a referral; every such urine is reported as unremarkable.
+- A cause for the kidney disease in the urine sent at the diagnosis: casts, dysmorphic red cells, an infection.
+  The diseases that lead to kidney failure are a part of their own (#120); until then every such urine is reported
+  as unremarkable.
 - An HbA1c at the diagnosis for a patient without diabetes. It belongs to screening (#114).
 - A possible acute kidney injury at the 7-day repeat (a fall of 20% or more). From variation alone that is about one
   pair of results in 400; the cohort's acute injuries are those of its admissions. Such a repeat counts as any other
@@ -65,7 +66,6 @@ the build.
   follows the first eGFR below 30.
 - A new GP chronic condition management plan (MBS item 965) at the diagnosis.
 - A statin or an SGLT2 inhibitor started at the diagnosis (ruling 5 says why).
-- A medicine in place of a stopped NSAID. The note advises paracetamol; no medicine is added.
 
 ## Anti-goals
 
@@ -141,14 +141,16 @@ results would not show it, which is the point of the part.
    - at the diagnosis a midstream urine for microscopy, culture and sensitivities, asking for casts (the cohort's
      urine report, with a line for casts), a full blood count and lipids unless done in the last 90 days, and a
      kidney ultrasound;
-   - the ultrasound reads as normal for most and as today's report ("mildly echogenic kidneys in keeping with chronic
-     medical renal disease") for the rest. The share is under "Still to confirm".
+   - the ultrasound reads as normal for 0.8 and as today's report ("mildly echogenic kidneys in keeping with chronic
+     medical renal disease") for the rest (confirmed 2026-12-18).
 
 5. **An NSAID is stopped at the diagnosis**: "most definitely stop NSAID". The medicine ends that day with the reason
    "stopped at diagnosis of chronic kidney disease", and the note says so. 16.8% of patients with kidney disease are
    prescribed one (figures, 5).
 
-   The rest of the proposal was not objected to and is built as proposed (see "Still to confirm"): an ACE inhibitor
+   A pain management review follows the cessation ("Confirmed", below).
+
+   The rest of the proposal was confirmed on 2026-12-18: an ACE inhibitor
    or ARB is started at the diagnosis where the uACR is A2 or above, the potassium is below 5.0 and the patient takes
    neither, with electrolytes checked 1 to 2 weeks later. It is the rule confirmed on 2026-12-01 for the
    nephrologist's advice, now applied by the GP. The handbook calls the medicine "first-line treatment for all people
@@ -163,15 +165,27 @@ results would not show it, which is the point of the part.
    They decide the colour of the plan, and so the interval between collections, and the ACE inhibitor of ruling 5.
    Built on its own, before this part: it moves the monitoring of patients between the two sets of cut-offs.
 
-## Still to confirm
+## Confirmed by the maintainer (2026-12-18)
 
-- **7. The wording of the three notes below.** Written by hand, not drawn. The sections are those of the diabetes
-  notes.
-- **The share of normal ultrasounds.** "Mostly" needs a number: 0.8 is proposed.
-- **The urine at the diagnosis is always unremarkable**: no casts, no red cells, no growth. Anything else would point
-  to another disease and a referral, which this part does not have.
-- **Nothing replaces a stopped NSAID**: the note advises paracetamol and no medicine is added.
-- **The ACE inhibitor or ARB of ruling 5**, as proposed.
+- **0.8 of the ultrasounds at the diagnosis read as normal** ("0.8 will do"); the rest read as today's report does.
+- **The ACE inhibitor or ARB of ruling 5** ("yes").
+- **Nothing replaces a stopped NSAID on the day, and a pain management review follows**: "that is OK - there should
+  always be a pain management review after cessation, where alternatives and ongoing needs get explored". Built: a
+  GP visit 2 to 4 weeks after the diagnosis with a note of its own, which names what the NSAID was taken for, how
+  the pain has been since, and the alternatives discussed. Regular paracetamol is started there where the patient
+  takes none (the handbook: "Regular paracetamol is safe in kidney failure"). The interval, the paracetamol and the
+  wording are proposals, to be judged on drawn examples.
+- **The unremarkable urine is a stopgap.** Asked whether the urine at the diagnosis is always unremarkable: "we will
+  have to model disease processes that lead to renal failure, such as the various types of glomerulonephritis, and
+  especially APSGN which is very common in all indigenous communities in Australia". That is a part of its own, with
+  research and a design first (#120). Until it is built, every urine sent at the diagnosis has no casts, no red
+  cells and no growth.
+
+## Still to judge
+
+**7. The wording of the notes.** The three below were written by hand, not drawn; the sections are those of the
+diabetes notes. They, and the pain management review, are judged on examples drawn after the build
+(`out/review/`), as the diabetes notes are.
 
    **A. Diagnosis by the handbook, no albuminuria**
 
@@ -188,7 +202,8 @@ results would not show it, which is the point of the part.
    > - CKD stage 3a, no albuminuria (A1), with hypertension. Diagnosis discussed.
    > - Kidney ultrasound, urine M/C/S (?casts), FBC and lipids requested.
    > - Already on perindopril. BP target below 130/80.
-   > - Stop ibuprofen: NSAIDs to be avoided from now on. Paracetamol for pain. Sick day plan explained.
+   > - Stop ibuprofen: NSAIDs to be avoided from now on. Pain management review in 2 to 4 weeks.
+   > - Sick day plan explained.
    > - Yellow action plan: review with eGFR and uACR every 12 months.
 
    **B. Albuminuria, an ACE inhibitor started**
@@ -256,7 +271,9 @@ does:
    disease row is (23% uncoded).
 5. **At the diagnosis**: the tests of ruling 4 (the urine report and the ultrasound are documents, drawn from a
    stream of their own); an NSAID stops and an ACE inhibitor or ARB may start (ruling 5).
-6. **From the diagnosis**: routine collections at the interval of the handbook's plan for the stage and albuminuria
+6. **The pain management review**, where an NSAID was stopped: a visit 14 to 28 days after the diagnosis, with its
+   note; paracetamol starts there where none is taken.
+7. **From the diagnosis**: routine collections at the interval of the handbook's plan for the stage and albuminuria
    of that day, with a uACR every year.
 
 Stage 5 and the nephrologist's letter need no change: both already follow the results.
@@ -284,6 +301,7 @@ Stage 5 and the nephrologist's letter need no change: both already follow the re
 - An ACE inhibitor or ARB starts at the diagnosis only with a uACR of A2 or above and a potassium below 5.0, and has
   its check.
 - Nobody takes an NSAID from the day of the diagnosis on, and the note names the one it stops.
+- Every stopped NSAID has its pain management review, 14 to 28 days later, unless the history ends first.
 - Every diagnosis has its urine report, with no casts, and its ultrasound; the share of normal ultrasounds is the
   parameter's.
 - Every patient whose kidney disease predates the history, or who has none, and every child, is byte-identical to
