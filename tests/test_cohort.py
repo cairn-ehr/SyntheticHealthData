@@ -303,6 +303,34 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     assert 0.5 <= sum(statin) / len(statin) <= 0.75  # 62% in 2025 ([treatment_targets])
 
 
+def test_albuminuria_is_staged_by_the_handbooks_fifth_edition() -> None:
+    """A2 from 3.0 mg/mmol and A3 above 30, for men and women alike (issue 116): the 4th
+    edition's cut-offs by sex (2.5 and 3.5, 25 and 35) are no longer the handbook's."""
+    from dataclasses import replace
+    from datetime import date
+
+    from synthetichealthdata.cohort.monitoring import albuminuria
+
+    spec = CohortSpec(seed=2, patients=40, child_share=0.0)
+    seen = set()
+    for i in range(1, 41):
+        record, baseline = draw_patient(spec, i)
+        seen.add(record.person.sex)
+
+        assert baseline.chemistry is not None
+        categories = [
+            # A day before any medicine was started: nothing lowers the uACR.
+            albuminuria(
+                record,
+                replace(baseline, chemistry=replace(baseline.chemistry, uacr=uacr)),
+                date(1900, 1, 1),
+            )
+            for uacr in (2.9, 3.0, 30.0, 30.1)
+        ]
+        assert categories == ["A1", "A2", "A2", "A3"]
+    assert seen == {"male", "female"}
+
+
 def test_ckd_review_follows_the_kha_action_plans() -> None:
     from itertools import pairwise
     from statistics import median
