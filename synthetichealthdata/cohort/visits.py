@@ -23,6 +23,11 @@ from synthetichealthdata.cohort.model import (
 )
 from synthetichealthdata.cohort.workdays import working_day
 
+REQUESTED_AT_A_VISIT = frozenset(
+    {"routine monitoring", "diabetes review", "symptoms of diabetes", "repeat HbA1c"}
+)
+"""The reasons of a collection that a GP requested at a visit up to a week before it."""
+
 BP_UNIT, RATE_UNIT = "mm[Hg]", "/min"
 
 
@@ -112,7 +117,7 @@ def visits(
     """
     planned: list[tuple[datetime, str, str | None]] = []
     for e in record.episodes:
-        if {"routine monitoring", "diabetes review"} & set(e.reasons):
+        if REQUESTED_AT_A_VISIT & set(e.reasons):
             day = working_day(e.collected.date() - timedelta(days=rng.randint(0, 7)))
             if day > e.collected.date() or day < history_start:
                 day = e.collected.date()  # requested and collected on the one day

@@ -220,7 +220,7 @@ def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> No
     notes = given = 0
     for r in cohort:
         for d in r.documents:
-            if d.kind in ("progress_note", "discharge_summary"):
+            if d.kind == "discharge_summary" or d.id.endswith("-NOTE-1"):
                 assert "Allergies and adverse reactions:" in d.text
                 day = d.written.date()
                 known = [a for a in r.allergies if a.recorded <= day]

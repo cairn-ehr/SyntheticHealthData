@@ -13,10 +13,11 @@ check never changes the results already there.
 from __future__ import annotations
 
 import random
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.analytes import PANELS, REQUESTED
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
@@ -53,11 +54,19 @@ def ckd_plan(stage: str, category: str) -> str:
     return "yellow"
 
 
-def _interval(record: PatientRecord, stage: str | None, category: str = "A1") -> int:
+def _interval(
+    record: PatientRecord, stage: str | None, category: str = "A1", diabetic: bool = False
+) -> int:
+    """Days between routine collections. `diabetic`: whether diabetes is one of the reasons
+    for them on the day."""
     m = parameters()["monitoring"]
     candidates = [m["default"]]
-    for concept in ("hypertension", "type_2_diabetes", "heart_failure"):
-        if record.has(concept):
+    for concept, held in (
+        ("hypertension", record.has("hypertension")),
+        ("type_2_diabetes", diabetic),
+        ("heart_failure", record.has("heart_failure")),
+    ):
+        if held:
             candidates.append(m[concept])
     if stage == "G5":
         candidates.append(m["G5"])
@@ -73,10 +82,16 @@ def _collection_times(
     as_of: date,
     category: str = "A1",
     requests: random.Random | None = None,
+    course: Course | None = None,
+    routine: random.Random | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...], bool]]:
     """(day, panels, reasons, own) of every collection, oldest first. `requests` is the
     stream the added tests are drawn from ([requests]); without it none is added. `own` marks
-    the check after a medicine started on advice, which is measured from its own stream."""
+    the check after a medicine started on advice, which is measured from its own stream.
+
+    `course` is that of a patient whose diabetes is found during the history: it plans the
+    tests that find and follow it. `routine` is then the stream the routine collections are
+    drawn from, so that those after the diagnosis take nothing from `rng`."""
     m = parameters()["monitoring"]
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
@@ -87,12 +102,18 @@ def _collection_times(
             panels.add(panel)
             reasons.add(reason)
 
-    interval = _interval(record, record.ckd_stage, category)
-    day = history_start + timedelta(days=rng.randint(0, interval))
-    diabetic = record.has("type_2_diabetes")
+    def diabetic(day: date) -> bool:
+        return any(c.concept == "type_2_diabetes" and c.active_on(day) for c in record.conditions)
+
+    def reviewed(day: date) -> bool:
+        """Whether diabetes is reviewed with the routine collections of `day`: not in the
+        first year after it is found, whose 3-monthly tests are the course's own."""
+        return diabetic(day) and (course is None or course.settled_on(day))
+
+    walk = routine or rng
+    interval = _interval(record, record.ckd_stage, category, reviewed(history_start))
+    day = history_start + timedelta(days=walk.randint(0, interval))
     on_statin = any(x.drug_class == "statin" for x in record.medications)
-    lipids_due = record.has("dyslipidaemia") or diabetic or on_statin
-    acr_due = diabetic or record.ckd_stage is not None
     fbc_every = m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
     yearly = m["fbc_every"]
     last: dict[str, date] = {}
@@ -100,7 +121,14 @@ def _collection_times(
     def due(panel: str, every: int) -> bool:
         return panel not in last or (day - last[panel]).days >= every - 30
 
+    if course is not None:
+        _plan_course(course, plan)
     while day < as_of:
+        if course is not None and course.first_tests and day >= course.first_tests[0]:
+            for panel in course.first_tests[1]:
+                last[panel] = max(last.get(panel, date.min), course.first_tests[0])
+        lipids_due = record.has("dyslipidaemia") or diabetic(day) or on_statin
+        acr_due = diabetic(day) or record.ckd_stage is not None
         plan(day, "EUC", "routine monitoring")
         for panel, every, wanted in (
             ("FBC", fbc_every, True),
@@ -111,9 +139,20 @@ def _collection_times(
             if wanted and due(panel, every):
                 plan(day, panel, "routine monitoring")
                 last[panel] = day
-        if diabetic:
+        if reviewed(day):
             plan(day, "HBA1C", "diabetes review")
-        day += timedelta(days=max(14, round(interval * rng.uniform(0.8, 1.2))))
+        elif course is not None and course.remission and day >= course.remission:
+            last.setdefault("HBA1C", course.visits[-1].tests[-1])
+            if due("HBA1C", yearly):
+                plan(day, "HBA1C", "HbA1c after remission")
+                last["HBA1C"] = day
+        interval = _interval(record, record.ckd_stage, category, reviewed(day))
+        following = day + timedelta(days=max(14, round(interval * walk.uniform(0.8, 1.2))))
+        if course is not None and course.follow_ups and not course.settled_on(day):
+            # The first routine review after the 3-monthly tests, at the interval of diabetes.
+            review = course.follow_ups[-1] + timedelta(days=m["type_2_diabetes"])
+            following = min(following, review)
+        day = following
     low, high = parameters()["admissions"]["discharge_euc_days"]
     for a in record.admissions:
         plan(
@@ -145,6 +184,25 @@ def _collection_times(
     for day in sorted(planned):
         panels, reasons = planned[day]
         yield day, tuple(sorted(panels)), tuple(sorted(reasons)), day in own
+
+
+def _plan_course(course: Course, plan: Callable[[date, str, str], None]) -> None:
+    """The collections that find type 2 diabetes during the history and follow it for its
+    first year (adult_onset.py)."""
+    for n, day in enumerate(course.tests):
+        reason = "diabetes screening"
+        if n == 0 and course.onset.symptoms:
+            reason = "symptoms of diabetes"
+            plan(day, "EUC", reason)
+        elif n and not course.overlooked:
+            reason = "repeat HbA1c"
+        for panel in ("HBA1C", "FBC", "IRON"):
+            plan(day, panel, reason)
+    if course.first_tests:
+        for panel in course.first_tests[1]:
+            plan(course.first_tests[0], panel, "new diagnosis of type 2 diabetes")
+    for day in course.follow_ups:
+        plan(day, "HBA1C", "diabetes review")
 
 
 def _request(
@@ -194,6 +252,13 @@ def _request(
                 planned[later[0]][1].add(f"after starting {med.drug}")
 
 
+class _Exact(random.Random):
+    """A stream without variation: every normal draw is its mean."""
+
+    def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+        return mu
+
+
 def _episodes(
     seed: int, record: PatientRecord, baseline: Baseline, history_start: date, as_of: date
 ) -> tuple[Episode, ...]:
@@ -203,6 +268,7 @@ def _episodes(
     zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
     effects = parameters()["effects"]
     laboratory = parameters().get("laboratory")
+    course = baseline.diabetes
     out = []
     for n, (day, panel_codes, reasons, own) in enumerate(
         _collection_times(
@@ -212,13 +278,21 @@ def _episodes(
             as_of,
             albuminuria(record, baseline, history_start),
             stream(seed, "requests", record.person.id),
+            course,
+            stream(seed, "diabetes routine", record.person.id) if course else None,
         ),
         1,
     ):
         # The tests' stream, or for a check after a medicine started on advice a stream of
         # its own: that collection is not there when the advice is not followed, and must
-        # not move the draws of the collections after it.
-        source = stream(seed, "advised check", record.person.id, day.isoformat()) if own else rng
+        # not move the draws of the collections after it. Likewise every collection of a
+        # patient whose diabetes is found during the history, and there each panel: the
+        # course is played out step by step, and a step must not move an earlier result.
+        alone = ("advised check", record.person.id, day.isoformat())
+        source = stream(seed, *alone) if own or course else rng
+        usual = baseline
+        if course is not None:
+            usual = course.usual(baseline, record, day, effects["hba1c"])
         collected = datetime.combine(
             day, time(source.randint(7, 11), source.choice((0, 15, 30, 45))), zone
         )
@@ -226,16 +300,20 @@ def _episodes(
         panels = []
         for code in panel_codes:
             title, section, analytes = PANELS[code]
+            if course is not None:
+                source = added = stream(seed, *alone, code)
+                if code == "HBA1C" and day == course.tests[0]:
+                    source = _Exact()  # the HbA1c that was drawn to find it
             if code in REQUESTED:
-                assert baseline.extras is not None
+                assert usual.extras is not None
                 results = measure_extras(
-                    record, baseline.extras, history_start, day, analytes, effects, added
+                    record, usual.extras, history_start, day, analytes, effects, added
                 )
                 if not results:
                     continue  # PSA requested for a woman: never, but nothing to report
             else:
                 results = measure(
-                    record, baseline, history_start, day, analytes, effects, source, laboratory
+                    record, usual, history_start, day, analytes, effects, source, laboratory
                 )
             specimen = "Urine" if code == "ACR" else "Blood"
             panels.append(

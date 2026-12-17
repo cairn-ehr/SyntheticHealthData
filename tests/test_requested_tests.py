@@ -54,6 +54,8 @@ def test_added_tests_ride_on_routine_collections_and_change_nothing_else(drawn) 
     history_start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
     seen = 0
     for record, baseline in drawn[:300]:
+        if baseline.diabetes:
+            continue  # its collections follow the course of a new diabetes (adult_onset.py)
         end = record.person.death_date or SPEC.as_of
         plain = list(
             _collection_times(
@@ -229,7 +231,7 @@ def test_messages_carry_the_added_tests_with_their_codes_and_units(drawn) -> Non
 def test_the_review_quotes_recent_added_tests_and_acts_on_abnormal_ones(drawn) -> None:  # type: ignore[no-untyped-def]
     quoted = acted = thyroid = 0
     for r, _ in drawn:
-        note = next((d for d in r.documents if d.kind == "progress_note"), None)
+        note = next((d for d in r.documents if d.id.endswith("-NOTE-1")), None)
         if note is None:
             continue
         day = note.written.date()

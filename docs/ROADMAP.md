@@ -218,9 +218,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## The record (#20)
 
 - [ ] Gender and preferred name, next of kin.
-- [ ] Conditions that begin during the history (diabetes, CKD, AF, heart failure, IHD never do), with a
-      consultation and note of their own; conditions that resolve. Next (the maintainer, 2026-12-16), in that order;
-      type 2 diabetes is researched and designed (draft pull request, branch `adult-onsets`), waiting on rulings.
+- [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
+- [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
+      note of their own. Next (the maintainer, 2026-12-16), in that order.
+- [ ] After type 2 diabetes: a statin or blood pressure medicine at the diagnosis (#113); HbA1c screening of people at
+      risk, a false alarm in iron deficiency and a relapse after remission (#114); a route to the diagnosis for an
+      anaemia that does not pass (the maintainer's to decide).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
 

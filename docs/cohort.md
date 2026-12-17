@@ -676,11 +676,30 @@ other patients since the name lists were replaced (see Names below).
   a quarter who have it, a mean duration of about 12 years. For the others no incidence was
   looked up. Such a condition is in the record from its onset: the problem list of a
   document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's
-  conditions in `collection_condition` all follow the date. Type 2 diabetes, chronic kidney
-  disease, atrial fibrillation, heart failure and ischaemic heart disease still predate the
-  history: their tests, staging and letters run from its first day, and nothing yet
-  describes the event a diagnosis begins with. The
-  concept keys of the further conditions and of their medicine classes are this project's
+  conditions in `collection_condition` all follow the date. Chronic kidney disease, atrial
+  fibrillation, heart failure and ischaemic heart disease still predate the history: their
+  tests, staging and letters run from its first day, and nothing yet describes the event a
+  diagnosis begins with.
+
+  **Type 2 diabetes can be found during the history** (2026-12-17; `cohort/adult_onset.py`,
+  `[onset.type_2_diabetes]`): about 24 of the 2,400 adults of a default cohort, at the new
+  diagnoses by age and sex of AIHW 2021. An HbA1c finds it, after symptoms or with a routine
+  collection, and the first one of 6.5% (48 mmol/mol) or more makes the diagnosis, which is
+  the maintainer's ruling and not the Australian Diabetes Society's advice (a second test). A
+  full blood count and iron studies come with it: with a low ferritin or haemoglobin no
+  diagnosis is made on that HbA1c, its trend is followed, and all three tests are repeated
+  every 3 months. A tenth of first raised results are overlooked until the next routine
+  collection; where the history ends first, the feed holds a raised HbA1c, the review quotes
+  it without a word, and no diabetes is on record. The GP's notes are `-NOTE-DM1` and on. After
+  the diagnosis come the first tests, four HbA1c tests 3 months apart, and metformin for
+  38% within 3 months and 48% within 12, by the HbA1c. One new patient in 20 returns to
+  normal without medicine: after four results in a row under 6.0%, each 3 months or more after
+  the last, the condition gets its `resolved` date and the HbA1c becomes yearly. Such a
+  patient's collections are measured each from a stream of its own, and every other patient is
+  what they were. The design, with the rulings and what was measured, is
+  `docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`.
+
+  The concept keys of the further conditions and of their medicine classes are this project's
   own. ReportTriage's terminology was read on 2026-11-29: it knows none of them and passes
   over them, and it knows an SSRI or SNRI as `ssri_snri`, a cause it weighs for a low
   sodium, so those eight antidepressants carry that key beside `antidepressant`

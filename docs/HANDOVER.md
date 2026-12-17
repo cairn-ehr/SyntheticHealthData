@@ -5,7 +5,7 @@ is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its know
 [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
 is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
 
-## State (2026-12-16)
+## State (2026-12-17)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -288,7 +288,17 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   seed 13). A child with type 1 diabetes may have another letter (the LDL's wording, or an ACR that prints as 3.0);
   none of 4,000 children at seed 3 differs. Format 10 still. ReportTriage (a968886): 9 database tests pass and its
   survey reads all 2,454 messages of 600 patients (seed 13), none rejected, in both profiles and with noise.
-- **Gates:** 1066 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 24
+  of 2,400 adults, at AIHW's rates. `adult_onset.py` draws the course (`draw`) and plays it out step by step
+  (`unfold`); `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The seven
+  rulings are in the guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a
+  patient is measured from a stream of its own day and panel, so that a later step never moves an earlier result:
+  **keep it so**, as the steps rest on it. Readers of an adult's diabetes follow its dates (`ConditionEntry.active_on`),
+  as it can go into remission; `has()` does not. **The same seed gives another record to these patients only** (15 of
+  2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
+  ReportTriage (its `main`, 672fbd5): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
+  (seed 1), none rejected, in both profiles and with noise.
+- **Gates:** 1080 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -306,11 +316,12 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes first: its research and design are in the draft pull request of branch `adult-onsets` and wait on the
-   maintainer's rulings 6 and 7 (1 to 5 were given on 2026-12-17); nothing is built. Children's later
-   admissions for ketoacidosis or severe hypoglycaemia follow.
+   diabetes is built (2026-12-17). Chronic kidney disease is next, with research and a design of its own for approval
+   first (the order and what each needs: "After this part" in the diabetes design). The maintainer has yet to judge
+   `out/review/adult_diabetes_onset_examples.md` and the question of an anaemia that does not pass (guide, chapter 10).
+   Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-16, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
+   how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
    request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
    60000 children for diabetes).

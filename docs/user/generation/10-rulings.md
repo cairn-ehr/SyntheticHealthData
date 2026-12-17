@@ -189,6 +189,23 @@ Two rulings on open issues, the same day:
 | **The diabetes letter keeps ISPAD's cut-offs** for the urine albumin/creatinine ratio and LDL cholesterol (issue 90), though the copied report flags by the laboratory's interval of the age and sex: the two may disagree. The ratio is judged as printed (3.0 is raised), and an LDL is "above the target", not "raised". | [Ch. 7](07-children.md#type-1-diabetes) |
 | **An adult with food anaphylaxis always has an adrenaline device**, 300 microgram (issue 105), as a child has one (issue 59). | [Ch. 4](04-medicines.md#allergies-and-adverse-reactions) |
 
+### 2026-12-17
+
+Type 2 diabetes found during an adult's history (issue 20). Each was given on the research in
+`research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md` and the design
+`docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`, which quotes them. All apply in
+[chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history).
+
+| Ruling | Note |
+|---|---|
+| **The first raised HbA1c makes the diagnosis**, with or without symptoms. Red cell causes are excluded in every such patient, and the diagnosis stands until four normal results in a row, each at least 3 months apart. | **Departs from the Australian Diabetes Society**, which asks for a second test on another day. The maintainer calls it "not standard Australian practice (yet)" and rests it on what HbA1c measures and on 17 years of running a practice. |
+| **A tenth of first raised results is overlooked** until the next routine collection. | No Australian figure; two US clinics had 6% and 14% undiagnosed after a year. |
+| **Metformin by the HbA1c at diagnosis**: by 3 and 12 months 0.20 and 0.30 under 7.0%, 0.55 and 0.70 at 7.0–7.9%, 0.85 and 0.90 from 8.0%. | The split is a judgement that meets the Australian totals. |
+| **The first year's care is complete**, as for every condition. | |
+| **The example notes "read OK"**: GPs are diverse "and have very variable documentation habits". | The notes as drawn are in `out/review/`, not yet judged. |
+| **Normal is an HbA1c under 6.0% without medicine**, and the share who reach it is the published one, 0.05. | About 50% in the maintainer's own practice, "probably not representative". |
+| **With an abnormal red cell check the HbA1c itself decides nothing; its trend is still valuable.** | Built so that a rising trend leads to care and a repeat, not to the diagnosis: the design's reading. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -217,6 +234,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 | **ADHD and mood** | The 0.75 of children with ADHD and the 0.4 of teenagers with anxiety or depression who are treated, the stopping after 5 years, the GP's share of ADHD scripts, forms, review rates, note wording; no boy diagnosed after 12 (the fit's output). |
 | **Type 1 diabetes, severe asthma and influenza for children at risk** | The prevalence by age band and the onset from 6 months; the pump share from 5; the GP's 0.5 reviews a year; a pump filled from cartridges (no vial item was read); the 0.2 of asthma that is severe; the influenza uptake of 0.4 and 0.6 a season, and the brands at 5 to 17; the directions and note wording; whether montelukast added to an inhaled steroid carries its PBS item, which is restricted to a single preventer. |
 | **A child's tests** (part 3) | Confirmed on 2026-12-06 (above), but for one thing not shown: a log-normal fitted to the quartiles gives a neutrophil count above 30 to about 1 in 25 children with consolidation. |
+| **Diabetes with an anaemia that does not pass** | As built, a patient whose haemoglobin stays low is never diagnosed, however high the HbA1c and whatever the symptoms (about 1 new patient in 35). Whether a second route is wanted, such as a fasting glucose, which the laboratory does not report. |
 | **ICD-11 entities from Wikidata** | Eczema, allergic rhinitis, food hypersensitivity, ADHD and type 1 diabetes: to be confirmed against WHO's API. |
 
 Two more things are awaited from outside the project: **written PBS permission** (until it

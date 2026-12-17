@@ -26,8 +26,8 @@ with its section. The incidence of the other four conditions is in `record_gaps.
 - **An unfinished event stays unfinished**: where the as-of date falls between the first raised result and the
   diagnosis, the feed has the result and the record has no diabetes.
 
-About 19 of the 2,400 adults in a default cohort of 3,000 patients would be diagnosed in the three years (estimated on
-the 2,584 adults of two test cohorts). That is about 1 in 10 of the people with diabetes under 75, and 1 in 25 from 75.
+About 24 of the 2,400 adults in a default cohort of 3,000 patients are diagnosed in the three years (306 of 30,000 as
+built; the first estimate was 19). That is about 1 in 10 of the people with diabetes under 75, and 1 in 25 from 75.
 
 ## Non-goals
 
@@ -38,7 +38,7 @@ the 2,584 adults of two test cohorts). That is about 1 in 10 of the people with 
   diagnoses made that way in Australia was not found.
 - Prediabetes as a condition on the problem list, and gestational diabetes.
 - An HbA1c before the one that finds it. No adult without diabetes has one in the cohort, so one given only to patients
-  about to be diagnosed would give them away. It needs screening for everyone at risk, a part of its own.
+  about to be diagnosed would give them away. It needs screening for everyone at risk, a part of its own (#114).
 - A relapse after remission. It is common (38% within a year in Bangkok), but few histories are long enough to hold it.
 - Reports from an optometrist, podiatrist, dietitian or educator. The note may refer; nothing comes back.
 - A dose that is titrated: an adult's doses never change yet (ROADMAP).
@@ -110,7 +110,7 @@ the 2,584 adults of two test cohorts). That is about 1 in 10 of the people with 
    The GP treats an iron deficiency, starts the diet and activity plan, and repeats all three tests every 3 months. Each
    note gives the readings so far and whether they rise, are steady or fall. The first raised HbA1c with a normal check
    makes the diagnosis. That a rising trend leads to care but not to the diagnosis is this design's reading of the
-   ruling. It concerns about one patient in a default cohort.
+   ruling. It concerns about two patients in a default cohort.
 
 ### Example notes
 
@@ -162,7 +162,8 @@ is the order and the facts; the wording is for the maintainer.
 **D. Red cell check abnormal**, here at the second test
 
 > S: Attends for results. No polyuria, polydipsia or weight loss.
->  Results: HbA1c 6.9% (52 mmol/mol) on 12 August 2025. Haemoglobin 118 g/L, ferritin 24 ug/L. Earlier HbA1c 6.6% on 6
+>
+> Results: HbA1c 7.1% (54 mmol/mol) on 12 August 2025. Haemoglobin 118 g/L, ferritin 24 ug/L. Earlier HbA1c 6.6% on 6
 > May 2025.
 >
 > A/P:
@@ -262,6 +263,23 @@ Every reader that asks whether the patient has diabetes must ask whether they ha
 - Metformin shares at 3 and 12 months, and the overlooked share, are the parameters'.
 - An event cut by the as-of date leaves results and no condition.
 - Every patient whose diabetes predates the history, or who has none, is byte-identical to `main`.
+
+### As built (2026-12-17)
+
+Measured on 30,000 adults (seed 4): 318 found, 306 diagnosed, 33 overlooked, 29 with an abnormal red cell check at
+first, 20 whose HbA1c returns to normal and 13 in remission on record. HbA1c of those who started metformin falls by
+about 11 mmol/mol by 3 to 6 months. With the new patients counted, 52.8% of people with diabetes are at or below 53
+mmol/mol (NHMS 50.9%) and each treatment share stays within 5 points of its target (20,000 adults).
+
+What the draft did not say:
+
+- The yearly review is not written beside a note of the same results.
+- Metformin starts at 500 mg, the usual first dose, and stays there.
+- A test requested at the diagnosis is left out if it was done in the 90 days before.
+- **An anaemia that does not pass keeps the diagnosis open for good**: a patient with stage 4 kidney disease, symptoms
+  and an HbA1c near 8% at eight tests over two years has none. That follows ruling 7, and the laboratory reports no
+  glucose.
+- No statin or blood pressure medicine is started at the diagnosis: no share was found (#113).
 
 ### Files
 

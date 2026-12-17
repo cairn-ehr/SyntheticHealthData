@@ -75,7 +75,7 @@ def test_a_note_states_the_reading_of_its_own_visit(cohort) -> None:  # type: ig
             assert f"BP {d.facts['bp']}, HR {pulse.value:g}" in d.text
             assert pressure.encounter_id == visit.id
             at_target = "BP at target." in d.text
-            if r.has("hypertension"):
+            if r.has("hypertension") and d.id.endswith("-NOTE-1"):
                 assert at_target == (pressure.value < 140 and pressure.value2 < 90)
         for o in r.observations:
             assert o.encounter_id is None or o.encounter_id in visits

@@ -77,6 +77,14 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   ischaemic heart disease.
 - PBS post-market review of COPD medicines, 2017: asthma with COPD; COPD treatment in 2016.
 - AusDiab (1999–2012): incidence of hypertension.
+- AIHW, *Type 2 diabetes* (2021): new diagnoses by age and sex. The rest of what a new diabetes
+  rests on, with how each source was read, is in `research_notes/Open issues, November 2026/
+  adult_onsets_type_2_diabetes.md`; the main ones are Zheng et al. 2024,
+  doi:10.1016/j.clinthera.2024.03.001 (metformin in general practice), the Australian Diabetes
+  Society's HbA1c guidance of May 2023, English et al. 2015, doi:10.1007/s00125-015-3599-3 (iron
+  deficiency and HbA1c), and for remission Riddle et al. 2021, doi:10.1007/s00125-021-05542-z, and
+  Hocking et al. 2024, doi:10.2337/dc23-0781 (DiRECT-Aus). The papers were found through PubMed and
+  most read as abstracts.
 - KDIGO 2024: definition of CKD stage 5.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.

@@ -18,11 +18,12 @@ are in `[reports]`, `[admissions]` and `[advice]` of `cohort.toml`, and in
 | Document | When | Content |
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names the GP Chronic Condition Management Plan item 967 from 1 July 2025, and GP Management Plan item 732 before that. A patient with no chronic condition has a plain "Results review" with no item |
+| GP's notes of a new type 2 diabetes | After each result, when it is found during the history ([chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history)) | The diagnosis, with the HbA1c, haemoglobin and ferritin that it rests on, what is started and what is requested; an HbA1c that is not relied on, and its trend; remission |
 | Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF) |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, recommendations |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations that depend on the record (continue or consider an ACE inhibitor or ARB; suggest an SGLT2 inhibitor if not on one) |
-| Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring |
+| Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol (not for a result of the first 6 months after a new diagnosis) | Intensification, education, monitoring |
 | Fracture clinic letter (a child) | After each clinic visit, until the fracture has healed (see [chapter 7](07-children.md#letters)) | The fracture, the clinic's X-ray, the cast, advice, the next visit or the discharge; to the GP who referred |
 | Paediatrician's letter (a child with ADHD) | After each visit, from the assessment that diagnoses ADHD (see [chapter 7](07-children.md#the-paediatricians-adhd-letters-part-4b)) | Progress, weight and height, the medicine plan (start, increase, continue or stop), who writes the scripts, the next review; to the child's GP, who files a change with a note "Correspondence: paediatrician" and changes the medicine list |
 | Discharge summary | On the day of discharge after an admission | Diagnoses, presenting complaint, clinical course, investigations, medicines with what changed, follow-up and GP actions |

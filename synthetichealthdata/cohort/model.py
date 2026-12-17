@@ -445,8 +445,9 @@ class PatientRecord:
 
     def has(self, concept: str) -> bool:
         """Whether the condition is on record at all, resolved or not. Its callers ask about
-        adults' conditions, which never resolve; whether one is current on a day is
-        `ConditionEntry.active_on` (issue 58)."""
+        adults' conditions that predate the history and never resolve. Type 2 diabetes may
+        begin in it and may go into remission (issue 20): whether a condition is current on a
+        day is `ConditionEntry.active_on` (issue 58)."""
         return any(c.concept == concept for c in self.conditions)
 
     def taking(self, day: date) -> list[MedicationEntry]:

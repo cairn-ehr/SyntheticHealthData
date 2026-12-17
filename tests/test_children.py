@@ -61,10 +61,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # 120, SHD000079's TSH collected at 17, differs, in its interval and nothing else; with that
     # interval left out the digest is the one pinned before. And on 2026-12-16 (issue 105): an
     # adult with food anaphylaxis has an adrenaline device. SHD000001 and SHD000079 gain one;
-    # with it left out the digest is the one pinned before.
+    # with it left out the digest is the one pinned before. And on 2026-12-17 (issue 20): a few
+    # adults are diagnosed with type 2 diabetes during the history. SHD000100 is the only one
+    # of the 120; the other 119 were compared one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "944c14787a83a891d69e1662f4c52c94034d0c112be0534ba8c3f787be37c939"
+        _adult_digest(records) == "55d451521fad8530742cbeb469f9ab3ada4f18edaa10e0bcdcf2c719d68cbffb"
     )
 
 
@@ -410,7 +412,8 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     `test_without_children_the_cohort_is_what_it_was` holds the records, this the writers,
     which a change for a child's report also passes through. Pinned on 2026-12-09, on `main`
     after children's pull request 4e, and again on 2026-12-16 (issue 105: the adrenaline device of
-    two adults, in their documents; `feed.hl7` did not change). Not pinned: `context.jsonl`,
+    two adults, in their documents; `feed.hl7` did not change), and on 2026-12-17 (issue 20: the new
+    type 2 diabetes of SHD000100). Not pinned: `context.jsonl`,
     `cohort.sqlite` and the manifest, which gain a field or a code when a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
@@ -418,4 +421,4 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "e65a537ff7bfc22cc69865b98d72dd98e62e46ee78e04711b295d62ef75199d4"
+    assert digest == "5b9973ee8f10c50a98c1f113c9591b64611123988b1e6d071fc242a3057b67ed"
