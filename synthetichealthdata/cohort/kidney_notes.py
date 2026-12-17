@@ -1,0 +1,261 @@
+"""The documents of chronic kidney disease found during an adult's history: the GP's note of
+the diagnosis, the pain management review after an NSAID is stopped, and the urine report and
+ultrasound requested at the diagnosis.
+
+Rendered from the record and its course (kidney_onset.py), after the example notes of the
+design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The wording is still to
+be judged by the maintainer on drawn examples (ruling 7). Wording for test data, not clinical
+guidance (see documents.py).
+"""
+
+from __future__ import annotations
+
+import random
+from datetime import date
+from typing import Any
+from zoneinfo import ZoneInfo
+
+from synthetichealthdata.cohort.analytes import ANALYTES
+from synthetichealthdata.cohort.kidney_onset import NEW, Course, Visit
+from synthetichealthdata.cohort.model import Document, PatientRecord, Result
+from synthetichealthdata.cohort.monitoring import ckd_plan
+from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
+from synthetichealthdata.cohort.onset_notes import _listed, beside_the_notes
+from synthetichealthdata.cohort.rendering import Context, _day, _moment
+from synthetichealthdata.cohort.reports import urine_culture
+from synthetichealthdata.cohort.scans import renal_ultrasound
+from synthetichealthdata.cohort.spec import parameters
+from synthetichealthdata.cohort.visits import blood_pressure
+
+ALBUMINURIA = {
+    "A1": ", no albuminuria (A1)",
+    "A2": " with microalbuminuria (A2)",
+    "A3": " with macroalbuminuria (A3)",
+    None: ", albuminuria not yet known",
+}
+PLANS = {
+    "yellow": "Yellow action plan: review with eGFR and uACR every 12 months.",
+    "orange": "Orange action plan: review every 3 to 6 months.",
+    "red": "Red action plan: review every 1 to 3 months.",
+}
+"""The handbook's action plans, as the note names them; the intervals between collections
+are [monitoring] `ckd_plan` in cohort.toml."""
+TEST_NAMES = {"ACR": "uACR", "FBC": "FBC", "LIPIDS": "lipids"}
+
+
+def printed(r: Result) -> str:
+    """A result's value as the laboratory prints it."""
+    return f"{r.value:.{ANALYTES[r.analyte].decimals}f}"
+
+
+def kidney_documents(
+    record: PatientRecord,
+    course: Course,
+    written: tuple[Document, ...],
+    rng: random.Random,
+    zone: ZoneInfo,
+    end: date,
+) -> tuple[Document, ...]:
+    """`written` with the documents of the course that are written before `end`, and without
+    the yearly review of the results that the note of the diagnosis is already about."""
+    if course.diagnosed is None:
+        return written
+    assert course.urine is not None and course.ultrasound is not None
+    # Each from a stream of its own, so that none moves the draws of another.
+    for_notes, for_urine, for_scan = (random.Random(rng.random()) for _ in range(3))
+    notes = [
+        _diagnosis(record, course, v, for_notes, zone)
+        if v.tests
+        else _pain_review(record, course, v, for_notes, zone)
+        for v in course.visits
+    ]
+    lasts = {v.tests[-1] for v in course.visits if v.tests}
+    out = [*beside_the_notes(written, record, lasts), *notes]
+    # The urine of the diagnosis: no casts, no red cells and no growth, until the diseases
+    # that lead to kidney failure are modelled (issue 120).
+    cfg = parameters()["reports"]["urine_culture"]
+    urine = urine_culture(
+        record,
+        for_urine,
+        zone,
+        course.urine,
+        1 + sum(d.kind == "pathology_report" for d in out),
+        {"results": [o for o in cfg["results"] if o["key"] == "no_growth"]},
+        notes="New diagnosis of chronic kidney disease. ?casts.",
+        casts="none seen",
+    )
+    if urine.written.date() < end:
+        out.append(urine)
+    day, normal = course.ultrasound
+    if day < end:
+        number = 1 + sum(d.kind == "imaging_report" for d in out)
+        out.append(
+            renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
+        )
+    return tuple(sorted(out, key=lambda d: d.written))
+
+
+def _note(
+    record: PatientRecord,
+    n: int,
+    day: date,
+    title: str,
+    subjective: str,
+    shown: str | None,
+    plan: list[str],
+    facts: dict[str, Any],
+    rng: random.Random,
+    zone: ZoneInfo,
+) -> Document:
+    """A note of the course, with the reading of its own visit."""
+    systolic, diastolic = blood_pressure(record, day, rng, parameters()["blood_pressure"])
+    pulse = round(rng.gauss(72, 9))
+    fibrillation = any(
+        c.concept == "atrial_fibrillation" and c.active_on(day) for c in record.conditions
+    )
+    text = "\n".join(
+        [
+            title,
+            f"S: {subjective}",
+            *([f"Results: {shown}"] if shown else []),
+            f"O: BP {systolic}/{diastolic}, HR {pulse} "
+            f"{'irregularly irregular' if fibrillation else 'regular'}.",
+            "A/P:",
+            *(f" - {line}" for line in plan),
+        ]
+    )
+    return Document(
+        id=f"{record.person.id}-NOTE-CKD{n}",
+        kind="progress_note",
+        written=_moment(rng, day, zone),
+        author=record.gp,
+        title=title,
+        text=text,
+        facts={"bp": f"{systolic}/{diastolic}", "pulse": pulse, "plan": plan, **facts},
+    )
+
+
+def _diagnosis(
+    record: PatientRecord, course: Course, visit: Visit, rng: random.Random, zone: ZoneInfo
+) -> Document:
+    day = visit.day
+    assert course.stage is not None
+    on = {e.collected.date(): e for e in record.episodes}
+    known = Context(record, day).results()
+
+    def egfr(at: date) -> str:
+        found = next(r for p in on[at].panels for r in p.results if r.analyte == "egfr")
+        return f"{printed(found)} on {_day(at)}"
+
+    values = [egfr(at) for at in visit.tests]
+    if visit.kind == "diagnosis":
+        shown = f"eGFR {_listed(values)}: below 60 for 3 months."
+    else:
+        verb = "was" if len(values) == 2 else "were"
+        fault = "acted on" if visit.kind == "overlooked" else "repeated at the time"
+        shown = f"eGFR {values[-1]}; {_listed(values[:-1])} {verb} not {fault}."
+    # Each as the note states it: "57 on 03/03/2025".
+    facts: dict[str, Any] = {f"egfr_{n}": v for n, v in enumerate(values, 1)}
+    if course.category is None:
+        shown += " No uACR in the last 12 months."
+    else:
+        uacr, collected = known["uacr"]
+        facts["uacr"] = printed(uacr)
+        shown += f" uACR {printed(uacr)} mg/mmol on {_day(collected.collected)}."
+    potassium = known["potassium"][0]
+    albuminuric = course.category in ("A2", "A3")
+    if albuminuric:
+        facts["potassium"] = printed(potassium)
+        shown += f" Potassium {printed(potassium)} mmol/L."
+    beside = [
+        CONDITION_NAMES.get(c.concept, c.label).lower()
+        for c in record.conditions
+        if c.concept in ("hypertension", "type_2_diabetes") and c.active_on(day)
+    ]
+    opening = f"CKD stage {course.stage[1:]}{ALBUMINURIA[course.category]}"
+    opening += f", with {_listed(beside)}." if beside else "."
+    opening += (
+        " Diagnosis discussed, and the delay explained."
+        if visit.kind == "overlooked"
+        else " Diagnosis discussed."
+    )
+    panels = next((p for _, p, reason in course.collections if reason == NEW), ())
+    asked = ["Kidney ultrasound", "urine M/C/S (?casts)", *(TEST_NAMES[p] for p in panels)]
+    target = "BP target below 130/80."
+    taken = [m for m in record.taking(day) if m.drug_class == "acei_arb"]
+    limit = parameters()["advice"]["acei_arb_potassium_below"]
+    if taken and taken[0].started == day:
+        pressure = f"Start {taken[0].line}. EUC in 1 to 2 weeks. {target}"
+    elif taken:
+        pressure = f"Already on {taken[0].drug}. {target}"
+    elif albuminuric and potassium.value >= limit:
+        pressure = f"Potassium {printed(potassium)}: no ACE inhibitor or ARB for now. {target}"
+    else:
+        pressure = target
+    colour = ckd_plan(course.stage, course.category) if course.category else None
+    plan = [
+        opening,
+        f"{_listed(asked)} requested.",
+        pressure,
+        f"Stop {course.stopped}: NSAIDs to be avoided from now on. Pain management review in "
+        "2 to 4 weeks."
+        if course.stopped
+        else "Avoid NSAIDs.",
+        "Sick day plan explained.",
+        PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
+    ]
+    late = visit.kind != "diagnosis"
+    return _note(
+        record,
+        1,
+        day,
+        "New diagnosis: chronic kidney disease",
+        f"Attends {'to review' if late else 'for'} results. Well. No urinary symptoms.",
+        shown,
+        plan,
+        {"results": facts},
+        rng,
+        zone,
+    )
+
+
+def _pain_review(
+    record: PatientRecord, course: Course, visit: Visit, rng: random.Random, zone: ZoneInfo
+) -> Document:
+    """The review that follows a stopped NSAID (confirmed 2026-12-18): what it was taken for,
+    and the alternatives. Regular paracetamol starts here where the patient takes none."""
+    day = visit.day
+    assert course.diagnosed is not None and course.stopped is not None
+    # What an NSAID is prescribed for in the cohort: the conditions whose treatment has one.
+    treatment = parameters()["treatment"]
+    for_ = [
+        CONDITION_NAMES.get(c.concept, c.label).lower()
+        for c in record.conditions
+        if c.active_on(day) and "nsaid" in treatment.get(c.concept, {})
+    ]
+    paracetamol = next((m for m in record.taking(day) if "paracetamol" in m.drug), None)
+    plan = ["No NSAIDs from now on, including those bought without a prescription."]
+    if paracetamol is not None and paracetamol.started == day:
+        plan.append(f"Start {paracetamol.line}.")
+    elif paracetamol is not None:
+        plan.append(f"Continue {paracetamol.line}.")
+    plan += [
+        "Exercise, heat and pacing of activity discussed; physiotherapy offered.",
+        "Review if the pain is not controlled.",
+    ]
+    return _note(
+        record,
+        2,
+        day,
+        "Pain management review",
+        f"{course.stopped.capitalize()} stopped on {_day(course.diagnosed)} at the diagnosis of "
+        "chronic kidney disease"
+        + (f"; was taking it for {_listed(for_)}. " if for_ else ". ")
+        + "Pain since then, and what it limits, discussed.",
+        None,
+        plan,
+        # Not a review of results: `visits` gives the encounter this reason.
+        {"visit": "consultation", "stopped": course.stopped, "results": {}},
+        rng,
+        zone,
+    )

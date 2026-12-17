@@ -75,7 +75,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         # medicine it lists without a word.
         nsaid = next((m.drug for m in record.taking(ctx.day) if m.drug_class == "nsaid"), None)
         nsaids = f"on {nsaid}: NSAID use to be reviewed" if nsaid else "avoid NSAIDs"
-        if record.has("ckd"):
+        if any(c.concept == "ckd" and c.active_on(ctx.day) for c in record.conditions):
             plan.append(f"CKD {stage}{trend}: repeat EUC and uACR at next review; {nsaids}.")
         else:
             # One eGFR below 60 is not yet CKD: it has to persist for three months.

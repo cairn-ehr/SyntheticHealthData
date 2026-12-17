@@ -307,11 +307,14 @@ def urine_culture(
     cfg: dict[str, Any],
     specimen: str = "Midstream urine",
     notes: str = "Dysuria and frequency.",
+    casts: str | None = None,
 ) -> Document:
     """Urine microscopy and culture, reported two or three days after collection. The outcome
     is one of [[reports.urine_culture.results]]: no growth, a contaminated specimen, or an
     organism with its susceptibilities. A culture with a significant organism is the
-    report's actionable finding. `specimen` and `notes` are a child's (acute_tests.py)."""
+    report's actionable finding. `specimen` and `notes` are a child's (acute_tests.py).
+    `casts` is what the microscopy says of casts where the request asks for them ("none
+    seen"): the urine sent at a new diagnosis of kidney disease (kidney_notes.py)."""
     outcomes = {o["key"]: o for o in cfg["results"]}
     outcome = outcomes[_pick(rng, {k: float(o["weight"]) for k, o in outcomes.items()})]
     organism = outcome.get("organism")
@@ -330,6 +333,8 @@ def urine_culture(
             "Leucocytes <10 x10^6/L. Erythrocytes <10 x10^6/L. Squamous epithelial cells <10 "
             "x10^6/L."
         )
+    if casts is not None:
+        microscopy += f" Casts: {casts}."
     lines = [f"Microscopy: {microscopy}", f"Culture: {outcome['culture']}"]
     susceptible, resistant = outcome.get("susceptible", []), outcome.get("resistant", [])
     if susceptible:
@@ -396,7 +401,7 @@ def further_reports(
     span = (as_of - history_start).days
     numbers = {
         "imaging": sum(d.kind == "imaging_report" for d in record.documents),
-        "pathology": 0,
+        "pathology": sum(d.kind == "pathology_report" for d in record.documents),
     }
     out: list[Document] = []
 

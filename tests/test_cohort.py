@@ -14,6 +14,7 @@ from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import encode_episode, encode_feed, escape
 from synthetichealthdata.cohort.hl7_codes import LOINC, NARRATIVE_KINDS, SYNTHETIC_NOTE
+from synthetichealthdata.cohort.kidney_onset import REPEAT
 from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
 from synthetichealthdata.cohort.people import _draw_self, _relative
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
@@ -197,7 +198,9 @@ def test_panels_are_ordered_for_the_right_patients(cohort) -> None:  # type: ign
         if "HBA1C" in codes:
             assert r.has("type_2_diabetes")
         if "ACR" in codes:
-            assert r.has("type_2_diabetes") or r.ckd_stage is not None
+            # With diabetes or kidney disease, or to repeat a first low eGFR (kidney_onset.py).
+            repeated = any(REPEAT in e.reasons for e in r.episodes)
+            assert r.has("type_2_diabetes") or r.ckd_stage or r.has("ckd") or repeated
         if "LIPIDS" in codes:
             assert (
                 r.has("dyslipidaemia")

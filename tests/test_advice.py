@@ -156,7 +156,9 @@ def test_results_and_notes_follow_the_new_medicine(pairs: list[Pair]) -> None:
                             lower += xa.value < xb.value
                             higher += xa.value > xb.value
         for d in with_advice.documents:
-            if d.kind == "progress_note":
+            # The note of a course (diabetes or kidney disease found in the history) lists
+            # no medicines.
+            if d.kind == "progress_note" and "medications" in d.facts:
                 for m in new:
                     # Taken on the day of the note: one withheld in hospital since is not.
                     if m.active_on(d.written.date()):

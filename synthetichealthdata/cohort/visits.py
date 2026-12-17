@@ -23,8 +23,14 @@ from synthetichealthdata.cohort.model import (
 )
 from synthetichealthdata.cohort.workdays import working_day
 
-REQUESTED_AT_A_VISIT = frozenset({"routine monitoring", "diabetes review", "symptoms of diabetes"})
-"""The reasons of a collection that a GP requested at a visit up to a week before it."""
+REPEAT = "repeat of a low eGFR"
+"""The reason of a repeat that the GP asked for a few days before it (kidney_onset.py)."""
+
+REQUESTED_AT_A_VISIT = frozenset(
+    {"routine monitoring", "diabetes review", "symptoms of diabetes", REPEAT}
+)
+"""The reasons of a collection that a GP requested at a visit up to a week before it; a
+repeat of a low eGFR up to 3 days before, so that the visit is after the result it repeats."""
 
 BP_UNIT, RATE_UNIT = "mm[Hg]", "/min"
 
@@ -116,7 +122,8 @@ def visits(
     planned: list[tuple[datetime, str, str | None]] = []
     for e in record.episodes:
         if REQUESTED_AT_A_VISIT & set(e.reasons):
-            day = working_day(e.collected.date() - timedelta(days=rng.randint(0, 7)))
+            latest = 3 if REPEAT in e.reasons else 7
+            day = working_day(e.collected.date() - timedelta(days=rng.randint(0, latest)))
             if day > e.collected.date() or day < history_start:
                 day = e.collected.date()  # requested and collected on the one day
             hour, minute = rng.randint(9, 16), rng.choice((0, 15, 30, 45))
@@ -125,7 +132,8 @@ def visits(
     noted: dict[str, Any] = {}
     for d in record.documents:
         if d.kind == "progress_note":
-            planned.append((d.written, "results review", d.id))
+            # A note says so where its visit was not about results.
+            planned.append((d.written, d.facts.get("visit", "results review"), d.id))
             noted[d.id] = d.facts
     years = max(0.1, (end - history_start).days / 365.25)
     i = max(0, sum(age >= low for low in cfg["ages"]) - 1)
@@ -142,9 +150,11 @@ def visits(
     for n, (when, reason, document_id) in enumerate(sorted(planned, key=lambda x: x[0]), 1):
         draws = [rng.random() for _ in range(3)]
         clinician = record.gp
-        if others and reason == "consultation" and draws[0] >= cfg["usual_gp"]:
+        # A visit with a note is with its author, in person: the note states an examination.
+        walk_in = reason == "consultation" and document_id is None
+        if others and walk_in and draws[0] >= cfg["usual_gp"]:
             clinician = others[rng.randrange(len(others))]
-        remote = reason == "consultation" and draws[1] < cfg["telehealth"]
+        remote = walk_in and draws[1] < cfg["telehealth"]
         encounter = Encounter(
             id=f"{record.person.id}-V{n:03d}",
             when=when,
