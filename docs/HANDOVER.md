@@ -298,7 +298,15 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
   ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
   (seed 1), none rejected, in both profiles and with noise.
-- **Gates:** 1079 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Albuminuria by the handbook's 5th edition (#116, 2026-12-17):** A2 is a uACR from 3.0 mg/mmol and A3 one above
+  30, for men and women alike (`[monitoring]` of `cohort.toml`; the maintainer: "use the 5th's"). The 4th edition's
+  cut-offs by sex stood there under a citation of the 5th. They decide the colour of the kidney action plan, and so
+  the days between collections, and the ACE inhibitor or ARB a GP starts on a nephrologist's advice; the laboratory's
+  flag keeps the ranges by sex. **The same seed gives other collections to a patient with kidney disease whose usual
+  uACR lies between the two sets** (14 of 321 at seed 13, 3,000 patients; 36 of 596 at seed 4, 6,000 adults); nobody
+  else changes. Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass and its survey reads all
+  1,021 messages of 300 patients (seed 1), none rejected.
+- **Gates:** 1080 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.

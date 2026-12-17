@@ -208,6 +208,12 @@ Type 2 diabetes found during an adult's history (issue 20). Each was given on th
 | **Where HbA1c is unsuitable, a fasting glucose or a glucose tolerance test makes the diagnosis**: "the standard approach". | Not built: it is for an HbA1c that is *not* raised in a patient with anaemia, and only a raised one is ever measured before a diagnosis (issue 114). |
 | **One medicine is started at a time**, the others staggered "based on priorities / urgency". | Holds for the new patients: none of 315 starts two on one day. For the statin and the blood pressure medicine of issue 113. |
 
+Chronic kidney disease, the same day (issue 116; the research is `adult_onsets_ckd_guidelines.md` in the same folder):
+
+| Ruling | Note |
+|---|---|
+| **Albuminuria is staged by the 5th edition of Kidney Health Australia's handbook**: "use the 5th's". A2 from 3.0 mg/mmol, A3 above 30, for men and women alike. | `cohort.toml` had the 4th edition's cut-offs by sex (2.5 and 3.5, 25 and 35) under a citation of the 5th. They decide the action plan's colour, and so the days between collections, and whether a GP starts an ACE inhibitor or ARB on a nephrologist's advice. The laboratory's flag keeps the ranges by sex. Applies in [chapter 5](05-pathology.md#which-tests-are-done-when-monitoring). |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
