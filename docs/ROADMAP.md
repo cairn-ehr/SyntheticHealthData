@@ -173,10 +173,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (2026-12-12); it reads no letters, so there is no check of them to run.
 - [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
       diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
-- [ ] **(decision)** Chronic kidney disease found during the history: the seven rulings of its design ("To rule"):
-      the rule, how often a GP acts and records, the rate, the tests and medicines at the diagnosis, the notes.
-- [ ] **(decision)** The albuminuria cut-offs follow the handbook's 4th edition (2.5 and 3.5, 25 and 35 mg/mmol by
-      sex) though `cohort.toml` cites the 5th, which has 3.0 and 30 for everyone (#116).
+- [ ] **(decision)** Chronic kidney disease found during the history: rulings 1 to 6 of its design were given on
+      2026-12-17. Still to confirm ("Still to confirm" in the design): the wording of three example notes, the share
+      of normal ultrasounds, the urine always unremarkable, nothing in place of a stopped NSAID, the ACE inhibitor
+      or ARB with albuminuria.
 - [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
@@ -225,7 +225,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
 - [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
       note of their own. Next (the maintainer, 2026-12-16), in that order. CKD is researched and designed
-      (`docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`, a draft): to rule, then to build.
+      (`docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`) and ruled on (2026-12-17): to build.
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).

@@ -317,16 +317,19 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17). **Chronic kidney disease is researched and designed, not built**
-   (draft pull request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is
-   `adult_onsets_ckd.md` and
-   `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). **It waits on seven rulings**
-   ("To rule" in the design): the rule that makes the diagnosis (the handbook's 5th edition asks for two eGFRs below
-   60 over 3 months, no longer three); how often a GP acts on a first low result and records the diagnosis (55%
-   repeat within 6 months and 23% record it, against the cohort's every patient); the rate (AusDiab's, which makes
-   about 75 of 2,400 adults new in three years); the tests and the medicines at the diagnosis; the albuminuria
-   cut-offs (#116); and the wording of three example notes. Once ruled: the design's "Tests, first", then the build
-   on a branch of its own, then examples in `out/review/` for the maintainer. Atrial fibrillation follows. The
+   diabetes is built (2026-12-17). **Chronic kidney disease is researched, designed and ruled on, not built** (pull
+   request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is `adult_onsets_ckd.md`
+   and `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). The maintainer ruled on 1
+   to 6 on 2026-12-17 ("Ruled" in the design): the handbook's 5th edition makes the diagnosis (two eGFRs below 60
+   over 3 months); a first low result is followed by the handbook for 0.15, repeated once at 3 months for 0.40 and
+   left to the next routine collection for 0.45, and 0.1 of diagnoses are overlooked; AusDiab's rate (about 75 of
+   2,400 adults new in three years); a midstream urine and a mostly normal ultrasound at the diagnosis; an NSAID is
+   stopped; the 5th edition's albuminuria cut-offs (#116, built in pull request 119). **Still to confirm** (the
+   design lists them): the wording of three example notes, the share of normal ultrasounds (0.8 proposed), that the
+   urine is always unremarkable, that nothing replaces the NSAID, and the ACE inhibitor or ARB started with
+   albuminuria. **Next: the build**, tests first ("Tests, first" in the design), on a branch of its own off `main`
+   once pull requests 118 and 119 are merged; then examples in `out/review/` for the maintainer, and the rulings into
+   the guide's chapter 10. Atrial fibrillation follows. The
    maintainer has yet to judge `out/review/adult_diabetes_onset_examples.md`.
    Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
@@ -363,9 +366,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of
    its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found
    by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed"). Found with the kidney
-   research (2026-12-17): the albuminuria cut-offs in `cohort.toml` are the handbook's 4th edition's though the 5th is
-   cited (#116), and eGFR falls by a mean of 2.5 a year in kidney disease, uncited, where published figures are near
-   1 (#117).
+   research (2026-12-17): eGFR falls by a mean of 2.5 a year in kidney disease, uncited, where published figures are
+   near 1 (#117).
 
 ## Things to know
 
