@@ -173,15 +173,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (2026-12-12); it reads no letters, so there is no check of them to run.
 - [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
       diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
-- [ ] **(decision)** Chronic kidney disease found during the history: rulings 1 to 6 of its design were given on
-      2026-12-17. Still to confirm ("Still to confirm" in the design): the wording of three example notes, the share
-      of normal ultrasounds, the urine always unremarkable, nothing in place of a stopped NSAID, the ACE inhibitor
-      or ARB with albuminuria.
 - [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
+- [ ] **(decision)** Chronic kidney disease found during the history: rulings 1 to 6 of its design were given on
+      2026-12-17. Still to confirm ("Still to confirm" in the design): the wording of three example notes, the share
+      of normal ultrasounds, the urine always unremarkable, nothing in place of a stopped NSAID, the ACE inhibitor
+      or ARB with albuminuria.
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
