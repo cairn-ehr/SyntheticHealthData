@@ -318,7 +318,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes is built (2026-12-17). **Chronic kidney disease is researched and designed, not built**
-   (draft pull request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`, a draft; the research is `adult_onsets_ckd.md` and
+   (draft pull request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is
+   `adult_onsets_ckd.md` and
    `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). **It waits on seven rulings**
    ("To rule" in the design): the rule that makes the diagnosis (the handbook's 5th edition asks for two eGFRs below
    60 over 3 months, no longer three); how often a GP acts on a first low result and records the diagnosis (55%
