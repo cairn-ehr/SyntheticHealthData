@@ -9,13 +9,15 @@ record must not say one without the other.
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from typing import Any
 
 from synthetichealthdata.cohort.model import AllergyEntry, MedicationEntry, PatientRecord
 
-SEVERE = frozenset({"anaphylaxis", "severe skin reaction"})
+ANAPHYLAXIS = "anaphylaxis"
+SEVERE = frozenset({ANAPHYLAXIS, "severe skin reaction"})
 MODERATE = frozenset({"urticaria", "facial swelling", "wheeze"})
 
 
@@ -203,3 +205,22 @@ def allergy_list(
         allergies=tuple(sorted(entries, key=lambda a: (a.recorded, a.substance))),
         allergy_status=status,
     )
+
+
+def with_adrenaline_device(
+    record: PatientRecord, device: Callable[[date], MedicationEntry]
+) -> PatientRecord:
+    """Add one adrenaline device for an adult whose allergy list has a food anaphylaxis.
+
+    ASCIA recommends a device for a history of anaphylaxis at continuing risk, and a food may
+    be met again (the maintainer, 2026-12-16, #105; a child's is in child_conditions.py). It
+    starts on the day the first such entry was recorded: `device(day)` makes the medicine. An
+    anaphylaxis to a drug brings none, as the drug is avoided.
+    """
+    days = [
+        a.recorded for a in record.allergies if a.group == "foods" and a.reaction == ANAPHYLAXIS
+    ]
+    if not days:
+        return record
+    held = (*record.medications, device(min(days)))
+    return replace(record, medications=tuple(sorted(held, key=lambda m: (m.started, m.drug))))

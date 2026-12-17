@@ -171,11 +171,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] **(decision)** The diabetes clinic (4e): the maintainer judged its examples on 2026-12-09, "examples
       look realistic"; the values and wording shown stand. ReportTriage's worker ran on the child-heavy cohort
       (2026-12-12); it reads no letters, so there is no check of them to run.
-- [ ] **(decision)** An adult's food anaphylaxis brings no adrenaline device: the adult allergy model draws none
-      (#105).
-- [ ] **(decision)** The diabetes letter calls an ACR or LDL raised by ISPAD's cut-off, while the copied report
-      flags it by the laboratory's interval of the age and sex, so the two disagree for some results (#90). Found
-      by the final review of 4e, with #92 (HDL is drawn with no floor: the floor is a clinical value).
+- [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
+      diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
+- [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
@@ -221,7 +219,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] Gender and preferred name, next of kin.
 - [ ] Conditions that begin during the history (diabetes, CKD, AF, heart failure, IHD never do), with a
-      consultation and note of their own; conditions that resolve.
+      consultation and note of their own; conditions that resolve. Next (the maintainer, 2026-12-16), in that order;
+      type 2 diabetes is researched and designed (draft pull request, branch `adult-onsets`), waiting on rulings.
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
 

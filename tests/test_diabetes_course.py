@@ -363,7 +363,9 @@ def test_raised_acr_or_ldl_repeats(many: list[tuple[Person, date, DiabetesCourse
         for v in c.visits:
             for x in v.screen:
                 if x.test == "acr":
-                    assert x.abnormal == (x.values["uacr"] >= CFG["abnormal"]["acr"]["threshold"])
+                    # As printed (#90): 2.96 prints as 3.0, which the letter calls raised.
+                    printed = round(x.values["uacr"], ANALYTES["uacr"].decimals)
+                    assert x.abnormal == (printed >= CFG["abnormal"]["acr"]["threshold"])
                 elif x.test == "lipids":
                     assert x.abnormal == (x.values["ldl"] > CFG["abnormal"]["ldl"]["threshold"])
 

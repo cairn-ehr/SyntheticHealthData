@@ -279,7 +279,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   elsewhere, not only of the nurse's visits. Every record is identical to `main`'s at seed 3 (20,000 children, 33 with
   an admission drawn) and seed 13 (3,000 patients): no such meeting falls in them, so the rules rest on
   `tests/test_kept_free_days.py`.
-- **Gates:** 1063 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Two rulings (#90, #105, 2026-12-16):** an adult whose food allergy is recorded as anaphylaxis has one 300
+  microgram adrenaline device (PBS 8698T) from the day the first such entry was recorded (`with_adrenaline_device` in
+  `history.py`; its code is left off as any medicine's may be, on a stream of its own). The diabetes letter keeps
+  ISPAD's cut-offs for the ACR and LDL whatever the laboratory's flag on the copied report; the ACR is judged as
+  printed, and an LDL is "above the target", never "raised". **The same seed gives another medicine list, and the
+  documents that state it, to an adult with food anaphylaxis** (9 of 1,000 adults at seed 2; 14 of 2,000 patients at
+  seed 13). A child with type 1 diabetes may have another letter (the LDL's wording, or an ACR that prints as 3.0);
+  none of 4,000 children at seed 3 differs. Format 10 still. ReportTriage (a968886): 9 database tests pass and its
+  survey reads all 2,454 messages of 600 patients (seed 13), none rejected, in both profiles and with noise.
+- **Gates:** 1066 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -292,18 +301,20 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
 
 ## Next
 
-Nothing below is blocked on code. The judgements of items 4 and 5 wait on the maintainer; the earlier ones were all
+Nothing below is blocked on code. The judgements of items 3 and 4 wait on the maintainer; the earlier ones were all
 given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
-1. **Choose the next part of item 7 with the maintainer.** First in ROADMAP's order ("Children", after 5a): later
-   admissions for ketoacidosis or severe hypoglycaemia. It needs rates, so research and a design come first, as for 5a.
+1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
+   CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
+   diabetes first: its research and design are in the draft pull request of branch `adult-onsets` and wait on the
+   maintainer's rulings 6 and 7 (1 to 5 were given on 2026-12-17); nothing is built. Children's later
+   admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-16, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
    request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
    60000 children for diabetes).
-3. **An adult's food anaphylaxis brings no adrenaline device** (the adult allergy model has none: #105, a decision).
-4. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
+3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
    there. The dose questions of #54 were ruled on 2026-12-15 and built. **A
@@ -311,7 +322,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
    notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
    `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
-5. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and eczema at
+4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and eczema at
    15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The ICD-11 entities of
    eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be read from WHO's API. For
    ADHD and mood (ROADMAP, "Decisions owed"): the 0.75 and 0.4 treated, the stopping after 5 years, the GP's share of
@@ -322,17 +333,16 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (the day and wording of the GP's first note for type 1 diabetes, #67, were ruled on 2026-12-16 and built with 5a).
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
-6. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
-   `test_adhd_letters.py` (489), `test_diabetes_course.py` (488), `test_database.py` (483) and `diabetes_course.py`
+5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
+   `test_adhd_letters.py` (489), `test_diabetes_course.py` (490), `test_database.py` (483) and `diabetes_course.py`
    (475) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
-7. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
+6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
-   coeliac condition (ROADMAP, "Children"). Needing a judgement: #90 (the letter's cut-offs against the laboratory's
-   flag), #92 (a floor for HDL), and a subclinical TSH's `low` of 5.5 mIU/L, which is under the upper limit of the
-   interval before 14 years (5.8 to 7.3), so that the low end of its curve is drawn again until the laboratory flags it:
-   about 7% of draws at 5 to 9 and a third under 1 year (found by #95's checks, which hold only the median over that
-   limit; ROADMAP, "Decisions owed").
+   coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
+   of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of
+   its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found
+   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed").
 
 ## Things to know
 
