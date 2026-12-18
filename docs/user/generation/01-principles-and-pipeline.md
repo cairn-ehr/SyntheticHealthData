@@ -169,14 +169,23 @@ digest. A child is put together in this order ([chapter 7](07-children.md)):
 6. every immunisation since birth, under the schedule in force on the day each fell due;
 7. the practice nurse's visits at which the practice gave doses during the history, with
    measurements and notes;
-8. the GP's diagnosis, review and resolution visits for the conditions, with their medicines
-   and the allergy list;
-9. asthma flares, then acute illnesses at the rate of the child's age;
-10. the tests those illnesses send, what each finds and its report, on a stream of their own;
-11. the GP's note of each illness, with a short course where one is given, a review, and the
+8. for a child with type 1 diabetes, the admission at diagnosis (placed clear of the
+   vaccinations; its days are then kept free of every later visit, collection and X-ray) and
+   the diabetes team's course of clinic visits, each on a stream of its own;
+9. the GP's diagnosis, review and resolution visits for the conditions, with their medicines
+   and the allergy list, and for ADHD the paediatrician's visits, whose letters change the
+   medicine;
+10. asthma flares, then acute illnesses at the rate of the child's age;
+11. the tests those illnesses send, what each finds and its report, on a stream of their own;
+12. the GP's note of each illness, with a short course where one is given, a review, and the
     visit that answers a result needing action (what follows a test on a stream of the illness's
     own, so that sending a test moves no other visit);
-12. for a child with type 1 diabetes, the HbA1c a laboratory reports to the GP.
+13. the fracture clinic's letters after a fracture the GP referred;
+14. the documents of the admission at diagnosis of type 1 diabetes, then the diabetes team's
+    letters and the laboratory reports copied to the GP;
+15. the emergency department's summaries of the child's visits there, then the ward's of the
+    child's admissions from it, each on a stream of its own, with the GP's notes that send the
+    child or file a course started there.
 
 ## Writing the cohort
 
