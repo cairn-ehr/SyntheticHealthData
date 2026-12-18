@@ -495,7 +495,9 @@ later (`[advice]` in `cohort.toml`; knobs):
   judgement the maintainer confirmed on 2026-12-01 as the level below which one is
   started), and the latest potassium on the day it is started still does; otherwise an
   SGLT2 inhibitor, where the letter suggested one. It is an ACE inhibitor or an ARB, never
-  sacubitril with valsartan. One medicine for a letter: where both are advised the ACE
+  sacubitril with valsartan, and it starts at the lowest strength the PBS lists for it
+  (ruled 2026-12-18; one started in hospital does not yet: issue 123). One medicine for a
+  letter: where both are advised the ACE
   inhibitor or ARB comes first, as Kidney Health Australia puts it (an order the maintainer
   confirmed on 2026-12-01).
 
@@ -703,7 +705,7 @@ other patients since the name lists were replaced (see Names below).
 
   **Chronic kidney disease can be found during the history** (2026-12-18;
   `cohort/kidney_onset.py`, `cohort/kidney_notes.py`, `[onset.ckd]`). About 70 of the 2,400
-  adults of a default cohort (357 of 12,000, seed 4), each drawn at stage 3a, have a usual
+  adults of a default cohort (365 of 12,000, seed 4), each drawn at stage 3a, have a usual
   eGFR that crosses 60 during it, at AusDiab's rate by age and sex. It is 60 on the drawn day
   as a laboratory would measure it on the medicines of that day, so the results hover around
   60. The record follows what the GP does with a first result below 60: by the handbook for
@@ -714,22 +716,26 @@ other patients since the name lists were replaced (see Names below).
   (the handbook's 5th edition), at a visit within a week; 0.1 are passed over until the next
   low routine result. A repeat of 60 or more starts the count again.
 
-  About half are diagnosed before the history ends (184 of the 357). The others have low
+  About half are diagnosed before the history ends (188 of the 365). The others have low
   results, or none yet, and no kidney disease on record: results that a reader is to notice.
-  So about 15% fewer adults have kidney disease on record than before (1,007 against 1,180;
+  So about 15% fewer adults have kidney disease on record than before (1,003 against 1,180;
   issue 121). At the diagnosis come the note (`-NOTE-CKD1`), which states the results it
   rests on; a midstream urine for microscopy and culture that asks for casts (no casts, red
   cells or growth until issue 120 is built); a full blood count, lipids and uACR where not
   recent; and a kidney ultrasound, normal for 0.8. An NSAID is stopped, and a pain management
   review follows 2 to 4 weeks later (`-NOTE-CKD2`), where paracetamol starts if none is
   taken. An ACE inhibitor or ARB starts where the uACR of the last year is A2 or above, the
-  potassium is below 5.0 and the patient has had neither (38 of the 184), with its check of
-  electrolytes. From the diagnosis the routine collections follow the action plan of that
-  day; before it the patient is monitored and treated as one without kidney disease, and
-  `ckd_stage_at_start` is empty. A patient whose diabetes is found during the history is not
-  also drawn: one course at a time. The days in `[onset.ckd]` that are marked as judgements,
-  and the wording of the two notes, await the maintainer. Such a patient's collections are
-  measured each from a stream of its own, and every other patient is what they were. The
+  potassium is below 5.0 and the patient has had neither (40 of the 188), at the lowest
+  strength the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
+  electrolytes. The note advises to stay well hydrated and to restrict salt (ruled the same
+  day). From the diagnosis the routine collections follow the action plan of that day;
+  before it the patient is monitored and treated as one without kidney disease, and
+  `ckd_stage_at_start` is empty. A patient whose type 2 diabetes is found in the same
+  history has both managed (ruled 2026-12-18; 8 of the 12,000): each course is played until
+  it has read what the other did, and the day the diabetes is found on is chosen beside the
+  kidney course as it would be without it. The days in `[onset.ckd]` that are marked as
+  judgements await the maintainer. Such a patient's collections are measured each from a
+  stream of its own, so that no step moves an earlier result. The
   design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
 
@@ -2673,8 +2679,7 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   diagnosis has no consultation or note of its own: it is a date in the record.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin or SGLT2
   inhibitor follows the diagnosis, no ACE inhibitor or ARB once a uACR requested at the
-  diagnosis comes back raised, and its urine never shows casts or blood (issue 120). It is
-  not found in a patient whose diabetes is found in the same history.
+  diagnosis comes back raised, and its urine never shows casts or blood (issue 120).
   A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.

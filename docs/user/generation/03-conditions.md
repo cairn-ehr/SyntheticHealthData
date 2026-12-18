@@ -178,7 +178,7 @@ the rulings of 2026-12-17 in [chapter 10](10-rulings.md).
 ## Chronic kidney disease found during the history
 
 About 70 of the 2,400 adults of a default cohort have an eGFR that crosses 60 in the three years
-(357 of 12,000, seed 4), and about half of them are diagnosed in it (184). The parameters are in
+(365 of 12,000, seed 4), and about half of them are diagnosed in it (188). The parameters are in
 `[onset.ckd]`, the code in `cohort/kidney_onset.py` and `cohort/kidney_notes.py`, and the rulings
 of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
 
@@ -202,14 +202,19 @@ of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
    unremarkable, until the diseases that lead to kidney failure are modelled); a full blood count,
    lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An ACE
    inhibitor or ARB starts where the uACR is A2 or above, the potassium is below 5.0 and the patient
-   has had neither, with electrolytes checked 1 to 2 weeks later.
+   has had neither, at the lowest strength the PBS lists for it (irbesartan at 75 mg), with
+   electrolytes checked 1 to 2 weeks later. The note advises to stay well hydrated and to restrict
+   salt.
 6. **The pain management review** follows a stopped NSAID 2 to 4 weeks later: what it was taken
    for, and the alternatives. Paracetamol starts there where the patient takes none.
 7. **After the diagnosis** the routine collections follow the action plan of that day's stage and
    albuminuria ([chapter 5](05-pathology.md#which-tests-are-done-when-monitoring)). Before it the
    patient is monitored and treated as one without kidney disease.
 
-A patient whose type 2 diabetes is found during the history is not also drawn: one course at a time.
+A patient whose type 2 diabetes is found in the same history has both managed (8 of the 12,000).
+Each course is played until it has read what the other did. The day the diabetes is found on is
+chosen beside the kidney course as it would be without the diabetes, so that nothing which follows
+from finding it can move the routine collection it is found at.
 
 ## How conditions are coded
 

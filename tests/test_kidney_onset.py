@@ -10,9 +10,10 @@ from itertools import pairwise
 
 import pytest
 
-from synthetichealthdata.cohort import adult_onset, kidney_failure, kidney_onset
+from synthetichealthdata.cohort import adult_onset, kidney_failure, kidney_notes, kidney_onset
 from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.kidney_onset import Course
+from synthetichealthdata.cohort.medicines import _dosed, _entry, _strengths, strength_of
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.physiology import Baseline
@@ -282,6 +283,7 @@ def test_an_ace_inhibitor_starts_only_with_albuminuria_and_a_potassium_that_allo
         assert not any(m.drug_class == "acei_arb" for m in r.taking(before))
         note = _note(r, 1)
         assert f"Start {new_ones[0].line}" in note.text, note.text
+        assert new_ones[0].strength == _lowest(new_ones[0].drug), r.person.id
         low, high = MONITORING["after_start_days"]
         if c.diagnosed + timedelta(days=high + 7) < _end(r):
             checks = [
@@ -291,6 +293,60 @@ def test_an_ace_inhibitor_starts_only_with_albuminuria_and_a_potassium_that_allo
             ]
             assert checks and low <= checks[0] <= high + 7, (r.person.id, checks)
     assert started > 5
+
+
+def _lowest(drug: str) -> str:
+    """The lowest strength the PBS lists for `drug`, as a record states it: "75 mg"."""
+    stated = [strength_of(o["form"], drug) for o in _strengths()[drug]]
+    return min((s for s in stated if s), key=lambda s: float(s.split()[0]))
+
+
+@pytest.mark.parametrize("u", [0.0, 0.5, 0.999])
+def test_a_medicine_started_low_has_its_lowest_strength_whatever_the_draw(u: float) -> None:
+    """Ruled 2026-12-18: an ACE inhibitor or ARB starts low, irbesartan at 75 mg."""
+    entry = _entry("irbesartan", "acei_arb", date(2025, 3, 3), None)
+    assert _dosed(entry, u, lowest=True).strength == "75 mg"
+    assert {_dosed(entry, x / 10).strength for x in range(10)} == {"75 mg", "150 mg", "300 mg"}
+
+
+def test_the_note_of_the_diagnosis_advises_on_fluids_and_salt(diagnosed: New) -> None:
+    """Ruled 2026-12-18: the advice to stay well hydrated and to restrict salt."""
+    for r, _ in diagnosed:
+        assert kidney_notes.ADVICE in _note(r, 1).facts["plan"], r.person.id
+
+
+def test_kidney_disease_is_found_beside_diabetes_found_in_the_same_history(
+    everyone: list[tuple[PatientRecord, Baseline]],
+) -> None:
+    """Ruled 2026-12-18. Each course reads what the other did: every collection either states
+    is in the record, with the result it is about."""
+    both = [(r, b) for r, b in everyone if b.kidney is not None and b.diabetes is not None]
+    assert both
+    for r, b in both:
+        assert b.kidney is not None and b.diabetes is not None
+        on = {e.collected.date(): _results(e) for e in r.episodes}
+        for seen in b.diabetes.visits:
+            assert all("hba1c_ifcc" in on[day] for day in seen.tests), r.person.id
+        for visit in b.kidney.visits:
+            assert all("egfr" in on[day] for day in visit.tests), r.person.id
+        planned = [day for day, _, _ in b.kidney.collections]
+        planned += [*b.diabetes.tests, *b.diabetes.follow_ups]
+        if b.diabetes.first_tests and b.diabetes.first_tests[1]:
+            planned.append(b.diabetes.first_tests[0])
+        assert all(day in on for day in planned if day < _end(r)), r.person.id
+    assert any(b.kidney and b.kidney.diagnosed for _, b in both)
+
+
+def test_the_two_courses_settle_where_finding_diabetes_changes_the_kidney_plan() -> None:
+    """This patient's did not: diabetes found in November made the uACR A2 and the plan
+    orange, whose July collection was then where the diabetes was found, and so on in turn.
+    The day diabetes is found on is chosen beside the kidney course without it, and is a
+    routine collection whatever follows."""
+    record, usual = draw_patient(CohortSpec(seed=9, patients=2500, child_share=0.0), 220)
+    assert usual.diabetes is not None and usual.kidney is not None
+    assert usual.diabetes.diagnosed and usual.kidney.diagnosed
+    found = next(e for e in record.episodes if e.collected.date() == usual.diabetes.tests[0])
+    assert "routine monitoring" in found.reasons
 
 
 def test_nobody_takes_an_nsaid_from_the_diagnosis_on(diagnosed: New) -> None:

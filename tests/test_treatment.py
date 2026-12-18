@@ -31,7 +31,8 @@ OUTLIERS = {("copd", "saba"): 0.10}
 is taken by 183 of the 264 patients with COPD here (0.693, 3.1 standard errors above the 0.60
 it is fitted to) and by 0.606 of 487 and 0.605 of 473 at seeds 4 and 3 with 9,000 adults
 (2026-12-18). It was 182 before kidney disease could be found in the history
-(kidney_onset.py), which gave one of these patients other draws."""
+(kidney_onset.py), which gave one of these patients other draws. Accepted by the maintainer
+that day, as the project's rules require of a widened tolerance."""
 
 
 def _classes(record: PatientRecord) -> set[str]:

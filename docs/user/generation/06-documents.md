@@ -131,7 +131,8 @@ GP starts it two to six weeks later (`[advice]`, knobs):
   potassium **below 5.0 mmol/L**, a level the maintainer confirmed on 2026-12-01); otherwise an
   SGLT2 inhibitor where the letter suggested one. Where both are advised, the ACE inhibitor or ARB
   comes first, as Kidney Health Australia puts it (an order the maintainer confirmed on
-  2026-12-01).
+  2026-12-01). The ACE inhibitor or ARB starts at the lowest strength the PBS lists for it (ruled
+  2026-12-18).
 
 The medicine is in the record from that day, so the results after it follow it. Everything before
 its first day is exactly as it would have been, and a test holds that. Every patient whose HbA1c

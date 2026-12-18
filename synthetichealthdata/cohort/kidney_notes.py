@@ -3,9 +3,9 @@ the diagnosis, the pain management review after an NSAID is stopped, and the uri
 ultrasound requested at the diagnosis.
 
 Rendered from the record and its course (kidney_onset.py), after the example notes of the
-design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The wording is still to
-be judged by the maintainer on drawn examples (ruling 7). Wording for test data, not clinical
-guidance (see documents.py).
+design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The maintainer judged
+the wording on drawn examples on 2026-12-18, and had the advice on fluids and salt added.
+Wording for test data, not clinical guidance (see documents.py).
 """
 
 from __future__ import annotations
@@ -41,6 +41,8 @@ PLANS = {
 """The handbook's action plans, as the note names them; the intervals between collections
 are [monitoring] `ckd_plan` in cohort.toml."""
 TEST_NAMES = {"ACR": "uACR", "FBC": "FBC", "LIPIDS": "lipids"}
+ADVICE = "Advised to stay well hydrated and to restrict salt in the diet."
+"""The advice every note of a diagnosis gives (ruled 2026-12-18)."""
 
 
 def printed(r: Result) -> str:
@@ -201,6 +203,7 @@ def _diagnosis(
         "2 to 4 weeks."
         if course.stopped
         else "Avoid NSAIDs.",
+        ADVICE,
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]

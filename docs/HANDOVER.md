@@ -316,16 +316,21 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   `kidney_notes.py` writes the notes (`-NOTE-CKDn`), the urine report (`reports.urine_culture`, with `casts`) and the
   ultrasound (`scans.renal_ultrasound`, with `normal`); `monitoring._collection_times` takes the course's collections
   and, from the diagnosis, its action plan. Every collection of such a patient is measured from a stream of its own
-  day and panel, as for diabetes: **keep it so**. A patient whose diabetes is found in the history is not also drawn
-  (the two courses read each other's collections). `PatientRecord.ckd_stage` is None for a drawn patient; readers
+  day and panel, as for diabetes: **keep it so**. A patient whose diabetes is found in the same history has both
+  managed (ruled 2026-12-18): `kidney_onset.beside` plays the two courses in turn until the kidney course is the one
+  the diabetes course read, and raises an error if they do not settle (the day diabetes is found on is chosen beside
+  the kidney course without it: the design's "As built" says why). An ACE inhibitor or ARB a GP starts in the
+  history, here or on a nephrologist's advice, starts at its lowest strength (`_dosed(..., lowest=True)`; #123 for
+  what does not). `PatientRecord.ckd_stage` is None for a drawn patient; readers
   of kidney disease on a day use `active_on`. **The same seed gives another record to these patients only** (148 of
   5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3 of the 120 pinned adults), **and about 15% fewer adults
   have kidney disease on record** (#121). Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass
   and its survey reads all 2,096 messages of 600 patients (seed 1), none rejected; not run in the compatible profile
-  or with identity noise. One test's tolerance was widened for one share and **needs the maintainer's word**:
-  `OUTLIERS` in `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606
-  against a target of 0.60 at two other seeds).
-- **Gates:** 1099 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  or with identity noise (run again after the rulings of the examples were built, with the same counts). One test's
+  tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
+  `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
+  of 0.60 at two other seeds).
+- **Gates:** 1105 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -346,10 +351,10 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the
    design `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the
    guide's chapter 10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two
-   first, or this one alone. **Owed by the maintainer**: the wording of the two notes, on
-   `out/review/adult_ckd_onset_examples.md` (drawn by `out/review/adult_ckd_onset_examples.py`, neither committed);
-   the judgements listed in chapter 10's "Decisions owed"; a word on `OUTLIERS` in `tests/test_treatment.py`; and
-   `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: atrial fibrillation**, with research and a
+   first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
+   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`; whether a patient
+   with heart failure is told to stay well hydrated too); and `out/review/adult_diabetes_onset_examples.md`, still to
+   judge. **Next: atrial fibrillation**, with research and a
    design of its own for approval first; or, if the maintainer puts it first, the diseases that lead to kidney
    failure (glomerulonephritis, above all APSGN in Indigenous communities: #120, research and design first). What
    the kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.

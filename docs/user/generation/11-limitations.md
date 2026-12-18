@@ -61,10 +61,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   disease; no other adult condition resolves.
 - **Around a new chronic kidney disease** (issue 121): no statin or SGLT2 inhibitor follows it, no ACE
   inhibitor or ARB once a uACR requested at the diagnosis comes back raised, and its urine never
-  shows casts or blood, as the diseases that lead to kidney failure are not modelled (issue 120). It
-  is not found in a patient whose diabetes is found in the same history. About half of the patients
-  whose eGFR crosses 60 are diagnosed before the history ends, so about 15% fewer adults have
-  kidney disease on record than its measured prevalence.
+  shows casts or blood, as the diseases that lead to kidney failure are not modelled (issue 120).
+  About half of the patients whose eGFR crosses 60 are diagnosed before the history ends, so about
+  15% fewer adults have kidney disease on record than its measured prevalence (accepted on
+  2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose
+  is titrated (issue 123).
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no

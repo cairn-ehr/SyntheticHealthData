@@ -60,7 +60,13 @@ from synthetichealthdata.cohort.medicines import (
     class_drugs,
     substance_moiety,
 )
-from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord, Person, Registration
+from synthetichealthdata.cohort.model import (
+    ConditionEntry,
+    Episode,
+    PatientRecord,
+    Person,
+    Registration,
+)
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
@@ -201,8 +207,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     if "haemodialysis" in onsets:
         onsets["haemodialysis"] = max(onsets["esrf"], onsets["haemodialysis"])
     # Kidney disease that crosses 60 in the history is put on record by its course
-    # (kidney_onset), but not beside diabetes found in it: one course at a time.
-    crosses = None if found is not None else crosses
+    # (kidney_onset).
     if crosses:
         del onsets[kidney_onset.CONCEPT]
     conditions = [
@@ -353,10 +358,26 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
-    def with_diabetes(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
-        """The record and usual values of a patient whose diabetes is found in the history."""
+    def with_diabetes(
+        record: PatientRecord,
+        alone: kidney_onset.Course | None,
+        kidney: kidney_onset.Course | None,
+    ) -> tuple[PatientRecord, Baseline]:
+        """The record and usual values of a patient whose diabetes is found in the history.
+        `kidney`: the course of kidney disease found in it too, whose tests and changes to
+        the record the course of diabetes reads; `alone`: that course as it would be were
+        the diabetes not found."""
         if found is None:
             return record, baseline
+
+        def measured(r: PatientRecord, c: adult_onset.Course) -> tuple[Episode, ...]:
+            # The day the diabetes is found on is chosen beside `alone`: nothing that follows
+            # from finding it can then move the routine collection it is found at.
+            k = kidney if c.tests else alone
+            r = kidney_onset.applied(r, k) if k is not None else r
+            usual = replace(baseline, diabetes=c, kidney=k)
+            return _episodes(spec.seed, r, usual, history_start, end)
+
         rare = stream(spec.seed, "diabetes course", person.id)
         row = cfg[adult_onset.CONCEPT]
         uncoded = parameters()["coding"]["uncoded_conditions"][adult_onset.CONCEPT]
@@ -366,7 +387,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             record,
             found_cfg,
             end,
-            lambda r, c: _episodes(spec.seed, r, replace(baseline, diabetes=c), history_start, end),
+            measured,
             rare,
             ConditionEntry(adult_onset.CONCEPT, row["label"], entity, found.due),
             lambda r, day: _started_on_metformin(
@@ -378,11 +399,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
         values they were measured from."""
-        record, usual = with_diabetes(record)
-        if usual.kidney is not None:
-            record, usual = kidney_onset.played(
-                spec.seed, record, usual, history_start, end, egfr_now
-            )
+        # Diabetes and kidney disease found in one history (the diabetes not yet, at first).
+        record, usual = kidney_onset.beside(
+            lambda alone, k: with_diabetes(record, alone, k),
+            lambda r, u: kidney_onset.played(spec.seed, r, u, history_start, end, egfr_now),
+            record,
+            replace(baseline, diabetes=adult_onset.Course(found, found_cfg) if found else None),
+        )
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         # Each collection is sent under the laboratory's registration of the day, if any.
