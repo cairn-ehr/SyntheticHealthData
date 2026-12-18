@@ -1,11 +1,13 @@
 # HANDOVER — SyntheticHealthData
 
 Read this at the start of every session (the `nextsession` skill). It is true of `main` only. All planned work
-is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
-[cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
-is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
+is in [ROADMAP.md](ROADMAP.md). The project's rules, the map of the code, random streams and which documents a
+change updates are in the [developer guide](developer/README.md). What a cohort contains, its sources and its
+known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md);
+how the data is generated and what it rests on, for users and reviewers, is in
+[user/generation/](user/generation/README.md).
 
-## State (2026-12-17)
+## State (2026-12-18)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -298,10 +300,15 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
   ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
   (seed 1), none rejected, in both profiles and with noise.
-- **Gates:** 1079 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
-  holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
+- **Gates:** 1079 tests, of which 1076 pass and the 3 LOINC release tests skip where `seed_data/LOINC/` holds no
+  release, as in CI (2 `network` tests deselected; about 10 minutes, 2026-12-18); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
+- **Documentation refresh (2026-12-18):** the README, the runbook (counts at seed 1, every kind of document,
+  the HL7 details of the strict profile, the practices and GPs, every parameter file), the generation guide's
+  index and chapter 1's order for a child were brought in step with `main`; the
+  [developer guide](developer/README.md) is new, with a code map of every module. **Keep its code map in step**
+  when a module is added, split or renamed.
 - **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's
   rulings of 2026-12-15): eleven chapters explaining the pipeline, each domain's method and sources, a consolidated
   source list (ch. 9), a dated register of the maintainer's rulings and the decisions owed (ch. 10), and limitations
@@ -345,8 +352,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
-   `test_adhd_letters.py` (489), `test_diabetes_course.py` (490), `test_database.py` (483) and `diabetes_course.py`
-   (475) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
+   `test_diabetes_course.py` (490), `test_adhd_letters.py` (489), `test_database.py` (483), `test_acute_tests.py`
+   and `test_immunisation.py` (479) and `diabetes_course.py` (477) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
    byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
