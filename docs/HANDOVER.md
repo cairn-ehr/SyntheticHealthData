@@ -355,10 +355,15 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
    (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the
-   memory is fresh, lets continue with kidney"), with research and a design of its own for approval first. Atrial
-   fibrillation follows, likewise. A medicine a GP starts in a history starts low ("Unless there is a very good
-   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the
-   kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   memory is fresh, lets continue with kidney"). **Researched and proposed, awaiting rulings**: the design
+   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts, six rulings to give; nothing built), on
+   the notes `research_notes/Open issues, November 2026/kidney_causes*.md`. Its main question: at published rates a
+   practice in a city has almost no APSGN, and the generator cannot place a practice in a remote community. After the
+   rulings each part gets a design of its own, with drawn examples. Found on the way: #124 (kidney disease is tied to
+   hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine a GP starts
+   in a history starts low ("Unless there is a very good reason, always starting with a low dose is good practice",
+   2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121. Children's later admissions for
+   ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
