@@ -727,8 +727,10 @@ other patients since the name lists were replaced (see Names below).
   taken. An ACE inhibitor or ARB starts where the uACR of the last year is A2 or above, the
   potassium is below 5.0 and the patient has had neither (40 of the 188), at the lowest
   strength the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
-  electrolytes. The note advises to stay well hydrated and to restrict salt (ruled the same
-  day). From the diagnosis the routine collections follow the action plan of that day;
+  electrolytes. The note advises to stay well hydrated and to restrict salt; a patient with
+  heart failure has the fluid restriction reinforced instead, with the signs of dehydration
+  (darker urine, dry mucous membranes, reduced skin turgor), and the salt restriction
+  emphasised (both ruled the same day). From the diagnosis the routine collections follow the action plan of that day;
   before it the patient is monitored and treated as one without kidney disease, and
   `ckd_stage_at_start` is empty. A patient whose type 2 diabetes is found in the same
   history has both managed (ruled 2026-12-18; 8 of the 12,000): each course is played until

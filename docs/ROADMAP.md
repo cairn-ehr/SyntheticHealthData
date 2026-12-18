@@ -181,8 +181,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
 - [ ] **(decision)** Chronic kidney disease found during the history: ruled on 2026-12-17 and 18 and built, its
-      examples judged on 2026-12-18. Owed: the days marked as judgements in `[onset.ckd]`, and whether a patient with
-      heart failure is told to stay well hydrated too (the guide's chapter 10, "Decisions owed").
+      examples judged on 2026-12-18. Owed: the days marked as judgements in `[onset.ckd]` (the guide's chapter 10,
+      "Decisions owed").
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the

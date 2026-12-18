@@ -42,7 +42,12 @@ PLANS = {
 are [monitoring] `ckd_plan` in cohort.toml."""
 TEST_NAMES = {"ACR": "uACR", "FBC": "FBC", "LIPIDS": "lipids"}
 ADVICE = "Advised to stay well hydrated and to restrict salt in the diet."
-"""The advice every note of a diagnosis gives (ruled 2026-12-18)."""
+"""The advice the note of a diagnosis gives (ruled 2026-12-18)."""
+ADVICE_IN_HEART_FAILURE = (
+    "Fluid restriction reinforced, and the signs of dehydration explained (darker urine, dry "
+    "mucous membranes, reduced skin turgor). Salt restriction emphasised."
+)
+"""And to a patient with heart failure, who is not told to drink more (ruled 2026-12-18)."""
 
 
 def printed(r: Result) -> str:
@@ -195,6 +200,7 @@ def _diagnosis(
     else:
         pressure = target
     colour = ckd_plan(course.stage, course.category) if course.category else None
+    failing = any(c.concept == "heart_failure" and c.active_on(day) for c in record.conditions)
     plan = [
         opening,
         f"{_listed(asked)} requested.",
@@ -203,7 +209,7 @@ def _diagnosis(
         "2 to 4 weeks."
         if course.stopped
         else "Avoid NSAIDs.",
-        ADVICE,
+        ADVICE_IN_HEART_FAILURE if failing else ADVICE,
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]

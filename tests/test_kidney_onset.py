@@ -310,9 +310,22 @@ def test_a_medicine_started_low_has_its_lowest_strength_whatever_the_draw(u: flo
 
 
 def test_the_note_of_the_diagnosis_advises_on_fluids_and_salt(diagnosed: New) -> None:
-    """Ruled 2026-12-18: the advice to stay well hydrated and to restrict salt."""
-    for r, _ in diagnosed:
-        assert kidney_notes.ADVICE in _note(r, 1).facts["plan"], r.person.id
+    """Ruled 2026-12-18: the advice to stay well hydrated and to restrict salt. A patient with
+    heart failure has their fluid restriction reinforced instead, with the signs of
+    dehydration, and the salt restriction emphasised."""
+    failing = 0
+    for r, c in diagnosed:
+        assert c.diagnosed is not None
+        plan = _note(r, 1).facts["plan"]
+        heart = any(x.concept == "heart_failure" and x.active_on(c.diagnosed) for x in r.conditions)
+        failing += heart
+        given, other = kidney_notes.ADVICE_IN_HEART_FAILURE, kidney_notes.ADVICE
+        if not heart:
+            given, other = other, given
+        assert given in plan and other not in plan, r.person.id
+    assert failing
+    for words in ("Fluid restriction", "darker urine", "mucous membranes", "skin turgor", "Salt"):
+        assert words in kidney_notes.ADVICE_IN_HEART_FAILURE
 
 
 def test_kidney_disease_is_found_beside_diabetes_found_in_the_same_history(

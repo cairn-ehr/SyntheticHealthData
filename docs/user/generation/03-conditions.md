@@ -204,7 +204,8 @@ of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
    inhibitor or ARB starts where the uACR is A2 or above, the potassium is below 5.0 and the patient
    has had neither, at the lowest strength the PBS lists for it (irbesartan at 75 mg), with
    electrolytes checked 1 to 2 weeks later. The note advises to stay well hydrated and to restrict
-   salt.
+   salt. A patient with heart failure has the fluid restriction reinforced instead, with the signs
+   of dehydration to recognise, and the salt restriction emphasised.
 6. **The pain management review** follows a stopped NSAID 2 to 4 weeks later: what it was taken
    for, and the alternatives. Paracetamol starts there where the patient takes none.
 7. **After the diagnosis** the routine collections follow the action plan of that day's stage and

@@ -352,12 +352,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    design `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the
    guide's chapter 10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two
    first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
-   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`; whether a patient
-   with heart failure is told to stay well hydrated too); and `out/review/adult_diabetes_onset_examples.md`, still to
-   judge. **Next: atrial fibrillation**, with research and a
-   design of its own for approval first; or, if the maintainer puts it first, the diseases that lead to kidney
-   failure (glomerulonephritis, above all APSGN in Indigenous communities: #120, research and design first). What
-   the kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the
+   memory is fresh, lets continue with kidney"), with research and a design of its own for approval first. Atrial
+   fibrillation follows, likewise. A medicine a GP starts in a history starts low ("Unless there is a very good
+   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the
+   kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull

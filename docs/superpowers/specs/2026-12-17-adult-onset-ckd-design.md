@@ -356,11 +356,13 @@ Where the build went beyond the design, each the builder's call for the maintain
 
 The maintainer judged the drawn examples on 2026-12-18, and three things were built on it:
 
-- **The note of the diagnosis advises** to stay well hydrated and to restrict salt (`kidney_notes.ADVICE`), for
-  every patient. Whether a patient with heart failure is told the same is asked of the maintainer.
+- **The note of the diagnosis advises** to stay well hydrated and to restrict salt (`kidney_notes.ADVICE`). A
+  patient with heart failure has the fluid restriction reinforced instead, with the signs of dehydration to
+  recognise, and the salt restriction emphasised (`ADVICE_IN_HEART_FAILURE`; ruled the same day, when asked).
 - **An ACE inhibitor or ARB starts at the lowest strength the PBS lists for it** ("no higher than 150 mg
   (typically 75 mg even)" for irbesartan; `medicines._dosed(..., lowest=True)`): at the diagnosis and on a
-  nephrologist's advice. One started in hospital does not, and no adult dose is titrated (#123).
+  nephrologist's advice. One started in hospital does not, and no adult dose is titrated (#123). The maintainer
+  confirmed the reading: "Unless there is a very good reason, always starting with a low dose is good practice".
 - **Diabetes and kidney disease found in the same history are both managed** (8 of the 12,000). Each course reads
   the other's collections and changes to the record, so `kidney_onset.beside` plays them in turn until the kidney
   course is the one the diabetes course read (`kidney_onset.applied` gives a record with a course's changes). One

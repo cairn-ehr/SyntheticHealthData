@@ -240,9 +240,10 @@ On the build and its drawn examples, the same day. All apply in
 
 | Ruling | Note |
 |---|---|
-| **The notes are acceptable, with one addition**: "what seems to be missing in the notes re CKD is the advice on staying well hydrated as well as salt restricted diet". | The note of the diagnosis now gives that advice, for every patient. |
+| **The notes are acceptable, with one addition**: "what seems to be missing in the notes re CKD is the advice on staying well hydrated as well as salt restricted diet". | The note of the diagnosis now gives that advice. |
+| **A patient with heart failure** "should get their fluid restriction advice reinforced along with advice on how to recognize signs of dehydration (darker urine, dry mucosal membranes, reduced skin turgor), as well as the salt restriction emphasized". | Their note says that in place of the advice to stay well hydrated. |
 | **Diabetes and kidney disease found in the same history are both managed**: "A patient whose diabetes is also found in the same history should have his CKD managed as well." | Built: each course is played until it has read what the other did. |
-| **An ACE inhibitor or ARB starts low**: "ACEi and ARAs should be started at low doses - for Irbesartan no higher than 150 mg (typically 75 mg even)". | Built as the lowest strength the PBS lists for the drug (irbesartan 75 mg), the builder's reading, for one a GP starts during the history: at the diagnosis and on a nephrologist's advice. Not yet for one started in hospital, and no adult dose is titrated (issue 123). |
+| **An ACE inhibitor or ARB starts low**: "ACEi and ARAs should be started at low doses - for Irbesartan no higher than 150 mg (typically 75 mg even)". | Built as the lowest strength the PBS lists for the drug (irbesartan 75 mg), a reading the maintainer confirmed ("Unless there is a very good reason, always starting with a low dose is good practice"), for one a GP starts during the history: at the diagnosis and on a nephrologist's advice. Not yet for one started in hospital, and no adult dose is titrated (issue 123). |
 | **About 15% fewer adults with kidney disease on record is acceptable.** | About half of those whose eGFR crosses 60 are not diagnosed before the history ends. |
 | **The widened tolerance of one test is acceptable.** | `OUTLIERS` in `tests/test_treatment.py`: a short-acting beta agonist with COPD at seed 11, a sampling outlier. The permission the project's rules require for it. |
 
@@ -268,7 +269,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
-| **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. Whether the advice on fluids is given to a patient with heart failure too. |
+| **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. |
 | **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |
