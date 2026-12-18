@@ -208,6 +208,45 @@ Type 2 diabetes found during an adult's history (issue 20). Each was given on th
 | **Where HbA1c is unsuitable, a fasting glucose or a glucose tolerance test makes the diagnosis**: "the standard approach". | Not built: it is for an HbA1c that is *not* raised in a patient with anaemia, and only a raised one is ever measured before a diagnosis (issue 114). |
 | **One medicine is started at a time**, the others staggered "based on priorities / urgency". | Holds for the new patients: none of 315 starts two on one day. For the statin and the blood pressure medicine of issue 113. |
 
+Chronic kidney disease, the same day (issues 20 and 116; the research is `adult_onsets_ckd.md` and
+`adult_onsets_ckd_guidelines.md` in the same folder, the design
+`docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`). But for the last row, all apply in
+[chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history):
+
+| Ruling | Note |
+|---|---|
+| **The handbook's 5th edition makes the diagnosis** ("yes, the 5th edition's"): two eGFRs below 60 over 3 months. | The 4th edition asked for three. |
+| **Most first low results are not followed up by the handbook**: 0.15 by the handbook, 0.40 one repeat at about 3 months, 0.45 nothing until the next routine collection; 0.1 of confirmed results are overlooked. "I have the impression that your suggestion sadly matches reality." | From Li et al. 2025: 55.0% of 220,841 first low results repeated within 6 months, a quarter of repeats within 17 days. |
+| **AusDiab's rate of new cases** ("yes"). | The only Australian table by age and sex; it makes more than half of the cohort's stage 3a new in three years. |
+| **The tests at the diagnosis include a midstream urine for microscopy, culture and sensitivities that asks for casts, and the ultrasound is mostly normal.** | With a full blood count and lipids, from the handbook's "always indicated" list. |
+| **An NSAID is stopped at the diagnosis**: "most definitely stop NSAID". | |
+| **Albuminuria is staged by the 5th edition of Kidney Health Australia's handbook**: "use the 5th's". A2 from 3.0 mg/mmol, A3 above 30, for men and women alike. | `cohort.toml` had the 4th edition's cut-offs by sex (2.5 and 3.5, 25 and 35) under a citation of the 5th. They decide the action plan's colour, and so the days between collections, and whether a GP starts an ACE inhibitor or ARB on a nephrologist's advice. The laboratory's flag keeps the ranges by sex. Applies in [chapter 5](05-pathology.md#which-tests-are-done-when-monitoring). |
+
+### 2026-12-18
+
+Chronic kidney disease found during an adult's history (issue 20), on the four points the design
+still asked about. All apply in
+[chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history).
+
+| Ruling | Note |
+|---|---|
+| **0.8 of the ultrasounds at the diagnosis read as normal**: "0.8 will do". | The rest read as the cohort's report of chronic kidney disease does. |
+| **An ACE inhibitor or ARB starts at the diagnosis** where the uACR is A2 or above, the potassium is below 5.0 and the patient takes neither, with electrolytes checked 1 to 2 weeks later ("yes"). | The rule confirmed on 2026-12-01 for a nephrologist's advice, now applied by the GP. |
+| **A pain management review always follows a stopped NSAID**, "where alternatives and ongoing needs get explored". Nothing replaces the NSAID on the day. | Built as a visit 2 to 4 weeks later, at which paracetamol starts where none is taken: the interval, the paracetamol and the wording are the builder's, to be judged on drawn examples (`out/review/`). |
+| **The diseases that lead to kidney failure are to be modelled**: "the various types of glomerulonephritis, and especially APSGN which is very common in all indigenous communities in Australia". | A part of its own (issue 120). Until then the urine at the diagnosis shows no casts, no red cells and no growth. |
+
+On the build and its drawn examples, the same day. All apply in
+[chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history).
+
+| Ruling | Note |
+|---|---|
+| **The notes are acceptable, with one addition**: "what seems to be missing in the notes re CKD is the advice on staying well hydrated as well as salt restricted diet". | The note of the diagnosis now gives that advice. |
+| **A patient with heart failure** "should get their fluid restriction advice reinforced along with advice on how to recognize signs of dehydration (darker urine, dry mucosal membranes, reduced skin turgor), as well as the salt restriction emphasized". | Their note says that in place of the advice to stay well hydrated. |
+| **Diabetes and kidney disease found in the same history are both managed**: "A patient whose diabetes is also found in the same history should have his CKD managed as well." | Built: each course is played until it has read what the other did. |
+| **An ACE inhibitor or ARB starts low**: "ACEi and ARAs should be started at low doses - for Irbesartan no higher than 150 mg (typically 75 mg even)". | Built as the lowest strength the PBS lists for the drug (irbesartan 75 mg), a reading the maintainer confirmed ("Unless there is a very good reason, always starting with a low dose is good practice"), for one a GP starts during the history: at the diagnosis and on a nephrologist's advice. Not yet for one started in hospital, and no adult dose is titrated (issue 123). |
+| **About 15% fewer adults with kidney disease on record is acceptable.** | About half of those whose eGFR crosses 60 are not diagnosed before the history ends. |
+| **The widened tolerance of one test is acceptable.** | `OUTLIERS` in `tests/test_treatment.py`: a short-acting beta agonist with COPD at seed 11, a sampling outlier. The permission the project's rules require for it. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -230,6 +269,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
+| **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. |
 | **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |
 | **Eczema at 15–17** | HealthNuts' figures with the judged remission leave about 13% with eczema current, against the ABS survey's 3% (a different measure). Which to follow. |

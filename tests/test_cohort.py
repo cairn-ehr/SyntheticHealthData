@@ -14,6 +14,7 @@ from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import encode_episode, encode_feed, escape
 from synthetichealthdata.cohort.hl7_codes import LOINC, NARRATIVE_KINDS, SYNTHETIC_NOTE
+from synthetichealthdata.cohort.kidney_onset import REPEAT
 from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
 from synthetichealthdata.cohort.people import _draw_self, _relative
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
@@ -197,7 +198,9 @@ def test_panels_are_ordered_for_the_right_patients(cohort) -> None:  # type: ign
         if "HBA1C" in codes:
             assert r.has("type_2_diabetes")
         if "ACR" in codes:
-            assert r.has("type_2_diabetes") or r.ckd_stage is not None
+            # With diabetes or kidney disease, or to repeat a first low eGFR (kidney_onset.py).
+            repeated = any(REPEAT in e.reasons for e in r.episodes)
+            assert r.has("type_2_diabetes") or r.ckd_stage or r.has("ckd") or repeated
         if "LIPIDS" in codes:
             assert (
                 r.has("dyslipidaemia")
@@ -301,6 +304,34 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     # LDL < 2.0 is held between that figure and the band a statin-treated cohort gives.
     assert goals["ldl_below_2_fasting"] <= share["ldl"] <= 0.75
     assert 0.5 <= sum(statin) / len(statin) <= 0.75  # 62% in 2025 ([treatment_targets])
+
+
+def test_albuminuria_is_staged_by_the_handbooks_fifth_edition() -> None:
+    """A2 from 3.0 mg/mmol and A3 above 30, for men and women alike (issue 116): the 4th
+    edition's cut-offs by sex (2.5 and 3.5, 25 and 35) are no longer the handbook's."""
+    from dataclasses import replace
+    from datetime import date
+
+    from synthetichealthdata.cohort.monitoring import albuminuria
+
+    spec = CohortSpec(seed=2, patients=40, child_share=0.0)
+    seen = set()
+    for i in range(1, 41):
+        record, baseline = draw_patient(spec, i)
+        seen.add(record.person.sex)
+
+        assert baseline.chemistry is not None
+        categories = [
+            # A day before any medicine was started: nothing lowers the uACR.
+            albuminuria(
+                record,
+                replace(baseline, chemistry=replace(baseline.chemistry, uacr=uacr)),
+                date(1900, 1, 1),
+            )
+            for uacr in (2.9, 3.0, 30.0, 30.1)
+        ]
+        assert categories == ["A1", "A2", "A2", "A3"]
+    assert seen == {"male", "female"}
 
 
 def test_ckd_review_follows_the_kha_action_plans() -> None:
