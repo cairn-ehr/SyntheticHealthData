@@ -1075,25 +1075,26 @@ found_years_before = [5, 25]
 
 # Kidney failure: the primary kidney disease of the 3,374 people who started dialysis or
 # were transplanted in Australia in 2025 (ANZDATA 49th Report, 2026, Chapter 1, Table 1.11;
-# causes 1). Half of them had diabetes (the chapter's summary), so of those with diabetes
-# the cause was diabetic in 0.36 / 0.50 = 0.72. Polycystic disease and reflux nephropathy
-# lost their rows in 2022: they are those of 2020, the last report with them (44th Report,
-# Table 1.10: 177 and 53 of 3,259).
+# causes 1). 1,701 of them had diabetes (Table 1.10 of that chapter: type 2 1,516, type 1
+# 185), and 1,211 a diabetic cause, so of those with diabetes the cause was diabetic in
+# 1,211 / 1,701 = 0.71. Polycystic disease and reflux nephropathy lost their rows in 2022:
+# they are those of 2020, the last report with them (44th Report, Table 1.10: 177 and 53 of
+# 3,259). The tables were read a second time on 2026-12-19 (kidney_causes_advanced.md).
 [kidney_cause.failure]
 diabetic = 0.36
-diabetic_given_diabetes = 0.72
+diabetic_given_diabetes = 0.71
 glomerular = 0.19
 polycystic_kidney_disease = 0.05
 reflux_nephropathy = 0.02
 
 # The same for an Aboriginal or Torres Strait Islander patient: the 1,804 who started in
 # 2020 to 2024 (ANZDATA 48th Report, 2025, Chapter 10, Table 10.2), and for the two diseases
-# without a row since 2022 the 1,704 of 2016 to 2020 (44th Report, Chapter 10, Table 10.2:
-# 8 and 21). No figure for the share with diabetes was read: the chance of a diabetic cause
-# with diabetes is taken from all patients, above.
+# without a row since 2022 the 1,707 of 2016 to 2020 (44th Report, Chapter 10, Table 10.2:
+# 8 and 21). The chapter has no table of diabetes at the start: the chance of a diabetic
+# cause with diabetes is taken from all patients, above.
 [kidney_cause.failure_first_nations]
 diabetic = 0.69
-diabetic_given_diabetes = 0.72
+diabetic_given_diabetes = 0.71
 glomerular = 0.11
 polycystic_kidney_disease = 0.005
 reflux_nephropathy = 0.01
@@ -1114,17 +1115,18 @@ reflux_nephropathy = 0.0
 
 # Which glomerular disease: the 625 new patients of 2025 with one (ANZDATA 49th Report,
 # Table 1.12; causes 1). IgA nephropathy 204, every row of focal segmental
-# glomerulosclerosis 135, ANCA-positive and other systemic vasculitis 56, lupus 33,
-# membranous nephropathy 26; the other 171, of rows too small to name or not further
-# specified, are "Chronic glomerulonephritis". The five named were proven by biopsy (three
-# quarters of the registry's glomerular patients had one).
+# glomerulosclerosis 135, ANCA-positive vasculitis with granulomatosis with polyangiitis
+# and microscopic polyangiitis 53, lupus 33, every row of membranous nephropathy 26; the
+# other 174, of rows too small to name or not further specified, are "Chronic
+# glomerulonephritis". The five named were proven by biopsy (three quarters of the
+# registry's glomerular patients had one).
 [kidney_cause.glomerular]
 iga_nephropathy = 0.326
 fsgs = 0.216
-anca_vasculitis = 0.090
+anca_vasculitis = 0.085
 lupus_nephritis = 0.053
 membranous_nephropathy = 0.042
-glomerulonephritis = 0.273
+glomerulonephritis = 0.278
 
 # What the renal ultrasound shows of a structural cause, as kidney lengths in centimetres.
 # Judgements, for the maintainer to confirm on the drawn examples: no source was read for

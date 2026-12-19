@@ -233,14 +233,14 @@ them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause
 | Reflux nephropathy | 2% | 1% | no figure: not drawn |
 | Source | ANZDATA, new patients of 2025 (2020 for the last two rows) | ANZDATA, 2020–24 (2016–20) | CKD.QLD, nine Queensland kidney clinics |
 
-1. **With diabetes** the cause is diabetic in 0.72 of those with kidney failure and 0.54 of the
+1. **With diabetes** the cause is diabetic in 0.71 of those with kidney failure and 0.54 of the
    others: the share of diabetic causes over the share of patients with diabetes in each source.
 2. **Otherwise**, and for everyone without diabetes, each named cause has its share of the causes
    that are not diabetic (a glomerular disease 19 in 64 at kidney failure). What is left is
    hypertensive, other or uncertain.
 3. **Which glomerular disease**, by the registry's new patients of 2025: IgA nephropathy 0.326,
-   focal segmental glomerulosclerosis 0.216, ANCA-associated vasculitis 0.090, lupus nephritis
-   0.053, membranous nephropathy 0.042, and "Chronic glomerulonephritis" for the other 0.273.
+   focal segmental glomerulosclerosis 0.216, ANCA-associated vasculitis 0.085, lupus nephritis
+   0.053, membranous nephropathy 0.042, and "Chronic glomerulonephritis" for the other 0.278.
 4. **On the record.** The named cause is a condition of its own, dated 5 to 25 years before the
    history, never before the 18th birthday nor after the kidney disease was recorded, and coded
    where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the

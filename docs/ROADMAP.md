@@ -139,8 +139,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] **(decision)** The cause of known kidney disease (#120, part A): judge the drawn examples of the cause
       (`out/review/kidney_cause_examples.md`: the letter's wording, the two ultrasounds, whether the cause should
-      depend on age or sex), and rule on who is on an immunosuppressant once the research is in
-      (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, ruling 1).
+      depend on age or sex), and rule on who is on an immunosuppressant: the research is in and proposes lupus
+      nephritis only, hydroxychloroquine and low-dose prednisolone
+      (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "A2, the medicines").
 - [ ] **(decision)** A remote practice (#120): the hospital each discrete community sends its patients to, and
       which way and how far back pain differs from the national rate
       (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`; everything else is ruled).

@@ -746,13 +746,13 @@ other patients since the name lists were replaced (see Names below).
   disease was on record before the history and who has kidney failure or an eGFR below 30,
   the patients the nephrologist writes about: about 78 of the 2,400 adults of a default
   cohort (391 of 12,000, seed 4). About one in five of them has a named cause (87 of the
-  391): a glomerular disease (IgA nephropathy 22, focal segmental glomerulosclerosis 14,
-  lupus nephritis 5, ANCA-associated vasculitis 4, membranous nephropathy 2, and "Chronic
+  391): a glomerular disease (IgA nephropathy 22, focal segmental glomerulosclerosis 15,
+  lupus nephritis 5, ANCA-associated vasculitis 3, membranous nephropathy 2, and "Chronic
   glomerulonephritis" 17 for the rest), polycystic kidney disease (19) or reflux nephropathy
   (4). The shares are those of people starting dialysis or transplanted (ANZDATA 2025, with
   its column for Aboriginal and Torres Strait Islander patients) for kidney failure, and of
   Queensland's public kidney clinics (CKD.QLD) for the others. A patient with diabetes has a
-  diabetic cause in 0.72 and 0.54 of the two groups, and the named causes share what is left.
+  diabetic cause in 0.71 and 0.54 of the two groups, and the named causes share what is left.
   The named cause is one more line of the problem list, dated 5 to 25 years before the
   history (a judgement), in adult life and not after the kidney disease. The nephrologist's
   letter states it ("due to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of
@@ -2469,13 +2469,14 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   written by a clinician, as in ReportTriage's own cohort.
 - **The named cause of advanced kidney disease is a line of the problem list and nothing
   more yet** (issue 120). No immunosuppressive medicine is on a medicine list (ruled
-  2026-12-19 that one prescribed must be; the research into who still takes one comes
-  first). The urine of a glomerular disease shows no red cells or casts, and no C3, ANCA or
-  other test of its work-up exists. The cause is drawn without regard to age or sex, so the
-  patients are as old as the cohort's others with advanced kidney disease (median 77) and
-  lupus nephritis is as likely in a man: awaiting the maintainer's judgement of the drawn
-  examples. Nobody with an eGFR of 30 or more has a cause, nobody is found to have a
-  glomerular disease during the history, and nobody has a kidney transplant (issue 127).
+  2026-12-19 that one prescribed must be; who still takes one has been researched and
+  awaits a ruling). The urine of a glomerular disease shows no red cells or casts, and no
+  C3, ANCA or other test of its work-up exists. The cause is drawn without regard to age or
+  sex, so the patients are as old as the cohort's others with advanced kidney disease
+  (median 77) and lupus nephritis is as likely in a man: awaiting the maintainer's
+  judgement of the drawn examples. Nobody with an eGFR of 30 or more has a cause, nobody is
+  found to have a glomerular disease during the history, and nobody has a kidney transplant
+  (issue 127).
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

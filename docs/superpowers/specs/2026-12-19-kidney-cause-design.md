@@ -130,9 +130,10 @@ any other condition. Set aside: part D writes this for a disease found *during* 
 
 The maintainer ruled on 2026-12-19:
 
-1. **Who is on an immunosuppressant, and which?** *Ruled:* "run some background research". The table above stays a
-   proposal until that research is in (`kidney_causes_advanced.md`, under way) and the maintainer has seen it. So
-   the part is built in two: **A1, the cause** (problem list, letter, ultrasound), and **A2, its medicines**.
+1. **Who is on an immunosuppressant, and which?** *Ruled:* "run some background research". That research is in
+   (`kidney_causes_advanced.md`) and does not support the table above; what replaces it is under "A2, the
+   medicines" below and awaits the maintainer's ruling. So the part is built in two: **A1, the cause** (problem
+   list, letter, ultrasound), and **A2, its medicines**.
 2. **What goes with it?** *Ruled as proposed:* "that's quite common". Trimethoprim with sulfamethoxazole, and calcium
    with vitamin D on long-term prednisolone; their doses at an eGFR below 30 are part of the research.
 3. **Rituximab on the list.** *Ruled as proposed.*
@@ -167,16 +168,59 @@ The session's own calls, to correct if wrong:
   unchanged; the pinned cohort of 120 moved only where a patient has a cause.
 - Drawn examples in `out/review/` of each cause: problem list, letter, ultrasound, medicine list.
 
+## A2, the medicines: what the research found, and a proposal to rule on
+
+The research the maintainer asked for is `kidney_causes_advanced.md` ("advanced"). It does not support the table
+proposed under ruling 1, which is withdrawn.
+
+- **No Australian data on medicines, and none anywhere for an eGFR below 30 off dialysis.** What exists describes
+  people on dialysis in the United States and France.
+- **Lupus nephritis on dialysis** (United States, 2,654 people starting dialysis; advanced 1.1b): 27.5% on
+  hydroxychloroquine and 51% on a corticosteroid at the start; 25% and 39% stay on them (last dose a median of
+  10 mg of prednisone a day); 15% on mycophenolate, azathioprine or a calcineurin inhibitor. In France a third were
+  on more than 5 mg of prednisone or an immunosuppressant at the start and a sixth after three years. One centre
+  gave hydroxychloroquine as 200 mg daily to 76% and 400 mg to 24%. KDIGO has no rule for stopping; EULAR: on
+  dialysis, immunosuppression "guided by extra-renal manifestations".
+- **ANCA vasculitis on dialysis** (France, 229 people; advanced 1.2b): off treatment 23% at the start, 42% at one
+  year, 53% at three, 62% at five. KDIGO 2024: consider stopping after three months on dialysis without disease
+  outside the kidney. Maintenance runs 18 months to 4 years in any case, and the cohort's causes were found 5 to
+  25 years ago.
+- **IgA nephropathy, focal segmental glomerulosclerosis, membranous nephropathy**: guidelines avoid
+  immunosuppression at an eGFR below 30 (advanced 1.3 to 1.5). The 11%, 33% and 25% still treated are of patients
+  at every stage.
+- **Doses at an eGFR below 30** (advanced 1.6): hydroxychloroquine cut by a quarter to a half (200 mg daily);
+  trimethoprim with sulfamethoxazole one 160/800 mg tablet daily at a creatinine clearance of 15 to 25 and not
+  below 15, with care for the potassium beside an ACE inhibitor or ARB; calcitriol, not calcium with
+  colecalciferol, where the calcium is low.
+
+So among the patients of A1 an immunosuppressant is rare. Proposed, as a judgement for the maintainer:
+
+| Disease | On the medicine list | Share |
+|---|---|---|
+| Lupus nephritis, not on dialysis | hydroxychloroquine 200 mg daily | all (the guideline; no figure) |
+| | prednisolone 5 mg daily | a half (no figure off dialysis; 39% to 51% on dialysis) |
+| Lupus nephritis, on dialysis | hydroxychloroquine 200 mg daily | a quarter |
+| | prednisolone 5 mg daily | two fifths |
+| ANCA vasculitis, the kidney-limited diseases | none | found 5 to 25 years ago; avoided below an eGFR of 30 |
+
+No mycophenolate or azathioprine (15% on dialysis in one registry, and no figure off it), so no prophylaxis with
+them; no SGLT2 inhibitor with lupus nephritis. That is about one patient in a default cohort, a woman or a man
+alike until the cause depends on sex. The immunosuppressed kidney patients a GP sees more often are those with a
+transplant (issue 127) and those newly diagnosed (part D), where the ruling on the medicine list will bite.
+
 ## As built: A1, the cause (2026-12-19)
 
 `cohort/kidney_cause.py`, `[kidney_cause]` and eight `[conditions.*]` in `cohort.toml`, 13 tests in
 `tests/test_kidney_cause.py`. Measured on 12,000 adults (seed 4): 391 are eligible (103 with kidney failure, 288
 with an eGFR below 30 and none), and 87 have a named cause: IgA nephropathy 22, polycystic kidney disease 19,
-chronic glomerulonephritis 17, focal segmental glomerulosclerosis 14, lupus nephritis 5, ANCA-associated vasculitis
-4, reflux nephropathy 4, membranous nephropathy 2. That is about 78 and 17 in a default cohort.
+chronic glomerulonephritis 17, focal segmental glomerulosclerosis 15, lupus nephritis 5, reflux nephropathy 4,
+ANCA-associated vasculitis 3, membranous nephropathy 2. That is about 78 and 17 in a default cohort.
 
 Where the build differs from the calls listed above, each time towards the source:
 
+- **The source tables were read a second time** (`kidney_causes_advanced.md`, part 2), which changed two figures:
+  1,701 of the registry's 3,374 new patients had diabetes (not "half"), so a diabetic cause with diabetes is 0.71,
+  not 0.72; and ANCA-associated vasculitis is 53 of the 625 (8.5%), three of the 56 being ANCA-negative.
 - **Only the named causes are drawn.** Hypertensive, other and uncertain causes are what is left, and the letter
   reads them off the problem list as before. So nothing new is stored: a named cause is a condition, and the
   database keeps format 10.

@@ -330,7 +330,7 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
   `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
   of 0.60 at two other seeds).
-- **Advanced kidney disease may have a named cause (#120, part A1; built 2026-12-19, on `kidney-cause-build`).**
+- **Advanced kidney disease may have a named cause (#120, part A1; built 2026-12-19, draft pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
   eGFR below 30 (about 78 of 2,400 adults; about 17 get a named cause): a glomerular disease, polycystic kidney disease
   or reflux nephropathy, at ANZDATA's and CKD.QLD's shares (`[kidney_cause]`). It is a condition of its own, read by
@@ -367,8 +367,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and two designs after it, both ruled the
    same day. `2026-12-19-kidney-cause-design.md` (part A): **A1, the cause, is built** (the State entry above; its
    examples `out/review/kidney_cause_examples.md` await judgement, above all whether the cause should depend on age or
-   sex); **A2, its medicines, waits** on the research the maintainer asked for into who is still on an
-   immunosuppressant (`kidney_causes_advanced.md`) and their ruling on it. `2026-12-19-remote-practice-design.md`
+   sex); **A2, its medicines, waits on a ruling**: the research the maintainer asked for is in
+   (`kidney_causes_advanced.md`) and the design's section "A2, the medicines" proposes lupus nephritis only
+   (hydroxychloroquine, low-dose prednisolone), about one patient a cohort. `2026-12-19-remote-practice-design.md`
    (`--remote`, a remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place
    and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN); **nothing built**. Owed for R1: the
    hospital each discrete community sends its patients to (the session proposes a list); for R2: which way back
