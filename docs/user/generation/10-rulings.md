@@ -247,6 +247,20 @@ On the build and its drawn examples, the same day. All apply in
 | **About 15% fewer adults with kidney disease on record is acceptable.** | About half of those whose eGFR crosses 60 are not diagnosed before the history ends. |
 | **The widened tolerance of one test is acceptable.** | `OUTLIERS` in `tests/test_treatment.py`: a short-acting beta agonist with COPD at seed 11, a sampling outlier. The permission the project's rules require for it. |
 
+### 2026-12-19
+
+On the causes of kidney disease (issue 120): the six questions of
+`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`. Nothing is built yet; each part gets a design of its own.
+
+| Ruling | Note |
+|---|---|
+| **A remote practice is an option**: "Having the option (as CLI flag for example) to choose a remote area / predominant aboriginal population would be most helpful. It will require research regarding frequency." | Acute post-streptococcal glomerulonephritis belongs to such a practice; at published rates a city practice has almost none. The maintainer adds that their own experience leans to Cape York, the Kimberley and the Pilbara, so the figures come from sources. A design of its own. |
+| **The order of the parts does not matter**: "whatever suits the background research and coding workflow best". | Taken: a cause for known kidney disease first, the remote practice researched beside it. |
+| **A cause is drawn for those with kidney failure and those a nephrologist has seen.** | The patients ANZDATA and CKD.QLD describe. No source gives a cause for stage 3 in general practice. |
+| **A glomerular disease with an eGFR of 60 or more comes in with the part that finds one in an adult.** | As kidney disease stage 1 or 2 by albuminuria, for those patients only. |
+| **Post-streptococcal glomerulonephritis is managed by the protocol of the practice's state**: "the practice's state protocol makes it most realistic". | Where it is not notifiable, the child is sent to hospital and no contact is traced. |
+| **An immunosuppressive medicine is on the medicine list**: "if immunosuppressive medication is prescribed, it needs to be mentioned in the medication list". | Proposed otherwise (the nephrologist's letter only); ruled against. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -269,6 +283,8 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
+| **A remote practice** (issue 120) | The six questions of `docs/superpowers/specs/2026-12-19-remote-practice-design.md`: how far to go, which communities, whether a remote problem list holds less asthma, arthritis, back pain, depression and anxiety, whose ages, albuminuria with a normal eGFR, patients on dialysis. Nothing is built. |
+| **The cause of known kidney disease** (issue 120, part A) | The five questions of `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`: who is on an immunosuppressant and which, what goes with it, rituximab on the list, a diabetic or hypertensive cause on the problem list, the cause by age. Nothing is built. |
 | **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. |
 | **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |

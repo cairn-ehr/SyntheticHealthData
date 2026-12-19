@@ -1,6 +1,6 @@
 # The causes of kidney disease: glomerulonephritis and APSGN
 
-Status: **proposal, for the maintainer's rulings** (2026-12-18). Nothing is built. Issue 120.
+Status: **ruled on 2026-12-19** (see Rulings). Nothing is built: each part gets its own design. Issue 120.
 
 ## Intent
 
@@ -92,11 +92,8 @@ The session's arithmetic, for a default cohort of 2,400 adults and 600 children 
 
 ## Non-goals
 
-- A remote community practice as a whole: its diabetes, kidney disease, rheumatic heart disease and scabies are not
-  at national rates either. Ruling 1 asks how far to go.
+- A remote community practice as a whole is not part of these five parts: ruling 1 gives it a design of its own.
 - A cause for stage 3 kidney disease that no nephrologist has seen. The GP's record says what it says today.
-- The immunosuppression a nephrologist gives, as medicines with doses and monitoring. The letter names it; ruling 6
-  asks whether it joins the medicine list.
 - Rheumatic fever and rheumatic heart disease, which share the streptococcus and the communities.
 
 ## Anti-goals
@@ -136,34 +133,30 @@ Considered and set aside: one cause for every patient with kidney disease by ANZ
 of kidney failure, not of an eGFR of 52 at 78 years); planting glomerular disease at a share chosen for test data
 without saying so.
 
-## To rule
+## Rulings
 
-1. **Where do APSGN cases come from?** At published rates a practice in a city has almost none.
-   - (a) *A remote practice*: an option that places the practice in a remote community of the Northern Territory,
-     the Kimberley or Cape York and the Torres Strait, with that community's share of Aboriginal and Torres Strait
-     Islander patients and APSGN at its published rate (parts C and E). Everything else stays at national rates,
-     which is wrong for such a community and would be said so.
-   - (b) *Published rates wherever the practice is*, by status and state. True to the figures; most cohorts have no
-     case. A knob multiplies the rate for test data.
-   - (c) *Both.*
+The maintainer ruled on 2026-12-19. The six questions are kept as they were asked, each with its ruling.
 
-   Proposed: (c), the remote practice as an option and never by default. It is the only way a cohort shows what the
-   maintainer described.
-2. **The order.** Proposed: A, then B with C, then D, then E. Or APSGN first (B with C), if that matters most.
-3. **Who gets a cause (part A)?** Proposed: those with kidney failure and those a nephrologist has seen, because
-   those are the patients the two sources describe. Or every patient with kidney disease, with "uncertain" and
-   "hypertensive" common, on shares that would be the maintainer's judgement.
-4. **A glomerular disease with an eGFR of 60 or more.** Most IgA nephropathy is found there, by haematuria and
-   albuminuria. The cohort has no kidney disease above 60. Proposed: part D brings it in as kidney disease stage 1
-   or 2 by albuminuria, for those patients only; part A stays below 60.
-5. **Which protocol for APSGN (part C)?** The Territory gives penicillin to every household contact aged 12 months
-   to 14 years; the Kimberley only to those with sores. Proposed: the protocol of the practice's state, and in a
-   state where it is not notifiable the child is sent to hospital and no contact is traced.
-6. **Immunosuppression on the medicine list (part D)?** Proposed: named in the nephrologist's letter only, as
-   "managed by the renal unit", until medicines given by a hospital are modelled.
+1. **Where do APSGN cases come from?** At published rates a practice in a city has almost none. Asked: a remote
+   practice as an option, published rates wherever the practice is with a knob for test data, or both.
 
-After the rulings each part gets its own design, with drawn examples of every note and report for the maintainer to
-judge before it is built.
+   *Ruled:* an option, a flag on the command line for example, that makes the practice one of a remote area with a
+   predominantly Aboriginal and Torres Strait Islander population. It needs research into how often each thing
+   occurs there. The maintainer's own last decade was almost wholly in Cape York, the Kimberley and the Pilbara, and
+   the two before it rural and remote, so their impressions lean to those regions: the figures come from sources.
+   The option gets a design of its own (`2026-12-19-remote-practice-design.md`).
+2. **The order.** *Ruled:* it does not matter; whatever suits the research and the building. Taken: A first (its
+   research is done and it reaches every cohort), the remote practice researched beside it, then B with C, D, E.
+3. **Who gets a cause (part A)?** *Ruled as proposed:* those with kidney failure and those a nephrologist has seen.
+4. **A glomerular disease with an eGFR of 60 or more.** *Ruled as proposed:* part D brings it in as kidney disease
+   stage 1 or 2 by albuminuria, for those patients only; part A stays below 60.
+5. **Which protocol for APSGN (part C)?** *Ruled as proposed:* the protocol of the practice's state, which is the
+   most realistic; in a state where it is not notifiable the child is sent to hospital and no contact is traced.
+6. **Immunosuppression on the medicine list?** Proposed: named in the nephrologist's letter only. *Ruled otherwise:*
+   an immunosuppressive medicine that is prescribed is on the medicine list. This reaches part A as well as D: a
+   patient whose glomerular disease is treated has the medicine on the list, whoever supplies it.
+
+Each part gets its own design, with drawn examples of every note and report for the maintainer to judge.
 
 ## What a builder would need (parts A and B, in outline)
 

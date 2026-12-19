@@ -1,0 +1,165 @@
+# The cause of known kidney disease (part A of the kidney causes)
+
+Status: **proposal, for the maintainer's rulings** (2026-12-19). Nothing is built. Issue 120.
+
+## Intent
+
+Part A of `2026-12-18-kidney-causes-design.md`, whose rulings of 2026-12-19 settle who gets a cause (those with
+kidney failure and those a nephrologist has seen) and that an immunosuppressive medicine which is prescribed is on
+the medicine list. Today the nephrologist's letter makes its cause up from the problem list ("most likely related to
+diabetes and hypertension", or "of uncertain cause"), and nobody has a glomerular or an inherited disease. After
+this part such a patient has a cause, drawn at published shares, and the record agrees with it: the problem list,
+the letter, the ultrasound, the medicines.
+
+The research is in `research_notes/Open issues, November 2026/`: `kidney_causes.md` ("causes", with its section)
+and `kidney_causes_immunosuppression.md` ("medicines"). Each figure there says how it was read.
+
+## What the cohort holds today
+
+- **Kidney failure** (`esrf`): every patient at G5, half of them on dialysis (`haemodialysis`). About 15 adults in a
+  default cohort of 2,400. No patient has a transplant.
+- **Seen by a nephrologist**: `documents.py` writes the letter once an eGFR is first below 30, which is also the
+  handbook's criterion for referral. About 75 adults in a default cohort have such a letter.
+- **The letter's cause** (`letters._nephrology_letter`): diabetes, hypertension, both, or uncertain, read off the
+  problem list on the day.
+- **The ultrasound** (`scans.renal_ultrasound`): small echogenic kidneys at G4 and G5, nothing else.
+- **A medicine** is a class with drugs at PBS shares; no class is an immunosuppressant.
+
+## What the research found
+
+The cause of kidney failure (those starting dialysis or transplanted, Australia; "causes" 1) and of kidney disease
+in a kidney clinic (CKD.QLD, nine Queensland public clinics, median eGFR 37; "causes" 3):
+
+| Cause | Kidney failure, 2025 | The same, First Nations, 2020-24 | Kidney clinic |
+|---|---:|---:|---:|
+| Diabetic kidney disease | 36% | 69% | 24.6% |
+| Glomerular disease | 19% | 11% | 12.2% |
+| Hypertension or renovascular disease | 11% | 6% | 30.1% |
+| Inherited (polycystic disease above all) | 8% | 2% | 5.4% |
+| Tubulointerstitial (reflux nephropathy among them) | 6% | 3% | within "other" |
+| Other and miscellaneous | 17% | 9% | 16.7% |
+| Uncertain or not reported | 4% | 1% | 11.1% |
+
+- Half of those starting dialysis have diabetes, and 45.4% of the clinic's patients. So of the patients *with*
+  diabetes, the cause is diabetic in 72% (36 of 50) at kidney failure and 54% (24.6 of 45.4) in the clinic.
+- **The glomerular diseases** among those starting dialysis in 2025: IgA nephropathy 33%, focal segmental
+  glomerulosclerosis 22%, glomerulonephritis not further named 11%, ANCA vasculitis 9%, lupus nephritis 5%,
+  membranous nephropathy 4%, the rest 16% between them. Three quarters had a biopsy.
+- **Who is still on an immunosuppressant** more than five years after the biopsy ("medicines" 1.2, 2.2, 5.2; North
+  American clinics): 11% with IgA nephropathy, 33% with focal segmental glomerulosclerosis, 25% with membranous
+  nephropathy. In lupus nephritis most are still on a glucocorticoid and another agent at ten years. In ANCA
+  vasculitis maintenance runs 18 months to 4 years and a glucocorticoid 40 months on average. No Australian figure.
+- **What the PBS lists** ("medicines" 8.2, read on pbs.gov.au on 2026-12-19): prednisolone, azathioprine,
+  mycophenolate, tacrolimus, ciclosporin and hydroxychloroquine are on the general schedule without restriction, so
+  a GP can prescribe them and a pharmacy dispenses them. Rituximab is given in hospital and never dispensed.
+- **An SGLT2 inhibitor** is not subsidised for kidney disease in lupus nephritis, ANCA vasculitis, or anyone on an
+  immunosuppressant for their kidneys ("medicines" 8.4).
+- **Recording**: the RACGP's Standards ask a practice to record the medicines others prescribe ("medicines" 10).
+
+Not found: a cause by age (only that glomerular and inherited disease dominate in the young, diabetic disease at 55
+to 75 and renovascular disease after 65); who is still treated once the eGFR is below 30 or on dialysis; an
+Australian share on any agent in a given year.
+
+## Goals
+
+- **Every adult with kidney failure, and every adult with an eGFR below 30, has a cause**, at the shares above.
+- **The cause agrees with the record**: a diabetic cause only in a patient with diabetes, a hypertensive one only
+  with hypertension.
+- **A named disease is on the problem list**, with the year it was found: "IgA nephropathy" from the year of the
+  biopsy, "Polycystic kidney disease", "Reflux nephropathy".
+- **The letter and the ultrasound say the same**: the letter names the cause and the biopsy; the kidneys of
+  polycystic disease are large and full of cysts, those of reflux nephropathy scarred and unequal.
+- **An immunosuppressant that is prescribed is on the medicine list**, whoever supplies it, with what goes with it.
+
+## Non-goals
+
+- A cause for kidney disease with an eGFR of 30 or more (the kidney design's ruling 3).
+- Red cells and casts in the urine, and the blood tests of a glomerular disease: part B.
+- A glomerular disease found during the history, with its course of treatment: part D.
+- **A kidney transplant.** Half of the non-Indigenous people living with kidney failure have one, and they are the
+  immunosuppressed kidney patients a GP sees most. The cohort has none. A part of its own (issue 127).
+- A dose that changes. A patient is on the maintenance dose throughout the history (as issue 123 for every adult).
+
+## Anti-goals
+
+- A cause the record contradicts: diabetic kidney disease without diabetes.
+- An immunosuppressant on the list of a disease that is not treated with one.
+- An SGLT2 inhibitor beside an immunosuppressant.
+- Any other patient changed. The cause is drawn from a stream of its own.
+
+## Approaches
+
+**1. The letter only.** The drawn cause replaces the made-up one in the letter. Nothing else changes. Smallest; but
+the ruling on immunosuppression then has nothing to act on, and the problem list contradicts the letter.
+
+**2. The cause in the record** (proposed). The goals above: problem list, letter, ultrasound, medicines. No new
+test and no new message, so ReportTriage's reading does not change; the database keeps format 10.
+
+**3. The cause with its history.** As 2, and with the past written out: the biopsy report, the letters of the years
+before, the course of treatment. Much of it lies before the history starts, where the cohort writes nothing for
+any other condition. Set aside: part D writes this for a disease found *during* the history.
+
+## To rule
+
+1. **Who is on an immunosuppressant, and which?** These patients have long-standing disease and an eGFR below 30;
+   the figures are for all patients more than five years after their biopsy. Proposed, as a judgement to correct:
+
+   | Disease | On the list | Share |
+   |---|---|---|
+   | Lupus nephritis | hydroxychloroquine 200 mg daily | all |
+   | | mycophenolate with prednisolone 5 mg daily | two thirds, and none on dialysis |
+   | ANCA vasculitis | azathioprine with prednisolone 5 mg daily, or rituximab six-monthly at the hospital | one half if found in the last four years, and none on dialysis |
+   | Focal segmental glomerulosclerosis | prednisolone | none below an eGFR of 30 |
+   | Membranous nephropathy | rituximab, tacrolimus | none below an eGFR of 30 |
+   | IgA nephropathy | prednisolone, a course of 6 to 9 months | none below an eGFR of 30 |
+
+   The reasoning: once the eGFR is below 30 the damage is scarring, and treatment is stopped in the diseases
+   confined to the kidney; lupus and vasculitis are diseases of the whole body and stay treated. That reasoning is
+   the session's, not a source's. With it a default cohort has one patient on an immunosuppressant, or none.
+2. **What goes with it?** Proposed: trimethoprim with sulfamethoxazole 160/800 mg three times a week while on
+   azathioprine or mycophenolate with prednisolone, or within six months of rituximab; calcium and vitamin D with
+   long-term prednisolone. No proton pump inhibitor added for it (no source gave one).
+3. **Rituximab on the list.** It is infused in hospital every six months and never dispensed. Proposed: on the
+   medicine list as "rituximab 500 mg intravenous infusion, six-monthly, renal unit", with no PBS item of the
+   practice's, as the Standards ask for a medicine others give.
+4. **A diabetic or hypertensive cause on the problem list?** The letter names it. Proposed: no new line ("Type 2
+   diabetes" and "Chronic kidney disease" are there already); only a glomerular, inherited or reflux cause is a
+   line of its own. Or "Diabetic kidney disease" as a line, if that is how the maintainer's lists read.
+5. **Does the cause depend on age?** No source gives a figure. Proposed: no, until the drawn examples show whether
+   an 85-year-old with polycystic disease and an eGFR of 25 reads wrongly; then a tilt of the maintainer's judging.
+
+The session's own calls, to correct if wrong:
+
+- "Seen by a nephrologist" is an eGFR below 30 at any time in the history: the cohort's rule for the letter.
+- A patient with kidney failure takes the registry's shares (the First Nations column for an Aboriginal or Torres
+  Strait Islander patient); every other takes the clinic's, which has no such column.
+- A patient with diabetes has a diabetic cause in 72% (kidney failure) or 54% (clinic); the rest, and everyone
+  without diabetes, take the other causes in proportion. A hypertensive cause is drawn only with hypertension.
+- A glomerular cause is named for the three quarters who had a biopsy, by the registry's shares of type; the other
+  quarter is "Glomerulonephritis" with no biopsy. The types outside the five named are "Glomerulonephritis" too.
+- Inherited is polycystic kidney disease; tubulointerstitial is reflux nephropathy; "other" and "uncertain" read
+  "of uncertain cause" in the letter, as now.
+- The year a disease was found is drawn 5 to 25 years before the history starts; the registry gives no distribution.
+- No SGLT2 inhibitor with lupus nephritis, ANCA vasculitis or an immunosuppressant.
+
+## What a builder would need
+
+- A module of its own (`kidney_cause.py`): `drawn(seed, record) -> Cause | None`, pure, from
+  `stream(seed, "kidney cause", id)`. `simulate.py` is at 499 lines and takes one call at most.
+- `[conditions.*]` entries for the six named diseases and the two structural ones, each with an ICD-11 entity read
+  from WHO's API, and `[kidney_cause]` in `cohort.toml` with the shares and their tables.
+- `[medicines.*]` classes for hydroxychloroquine, mycophenolate, azathioprine, prednisolone, trimethoprim with
+  sulfamethoxazole, calcium with vitamin D, each with its UNII; `medicines._dosed` finds the PBS item.
+- `letters._nephrology_letter` reads the cause from the record; `scans.renal_ultrasound` takes it.
+- `note_plans.py` and `rendering.py` name the new conditions where they name the others.
+- Tests first: the shares on 20,000 adults; no diabetic cause without diabetes; every other patient's digest
+  unchanged; the pinned cohort of 120 moved only where a patient has a cause.
+- Drawn examples in `out/review/` of each cause: problem list, letter, ultrasound, medicine list.
+
+## Risks
+
+- **The table of ruling 1 is a judgement with thin support.** The shares of those still treated come from North
+  American clinics and from all stages of disease.
+- **Shares of those starting dialysis are applied to all with kidney failure**, half of whom are not on dialysis.
+- **The clinic's shares are one state's**, and its clinics differed widely (diabetic 13.5% to 32%).
+- **Few patients.** About ten adults in a default cohort have a glomerular cause; a test of a share needs 20,000.

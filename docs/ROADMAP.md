@@ -137,10 +137,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** The causes of kidney disease (#120): the six rulings of
-      `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, "To rule". The first decides most: where APSGN
-      cases come from, since a practice in a city has almost none at published rates (a remote practice as an
-      option, published rates everywhere with a knob, or both).
+- [ ] **(decision)** A remote practice (#120, the maintainer's ruling of 2026-12-19): the six questions of
+      `docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "To rule". The first decides most: how far to
+      go (the place only; the place, its people and what a source gives; or a remote clinic as a whole).
+- [ ] **(decision)** The cause of known kidney disease (#120, part A): the five questions of
+      `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "To rule". The first is who is on an
+      immunosuppressant and which, a table proposed as a judgement to correct.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -240,8 +242,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       and a relapse after remission (#114).
 - [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and
       above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
-      a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Researched and proposed
-      on 2026-12-18 (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts, awaiting six rulings.
+      a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
+      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
+      each with a design of its own. Two are proposed and await rulings (Decisions owed, above).
+- [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
+      (#127).
 - [ ] Kidney disease is tied to hypertension too loosely: 52% of patients with it have hypertension, 80% in general
       practice (#124).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
