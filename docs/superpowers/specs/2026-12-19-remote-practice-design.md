@@ -142,6 +142,31 @@ The session's own calls, to correct if wrong:
 - One practice: `--practices` with `--remote` is refused.
 - Status "not stated" stays the knob it is (20%), though a community clinic probably records it better.
 
+## R1: the hospital of each discrete community (a list to correct)
+
+Ruling 2 leaves the hospital each discrete community sends its patients to for the maintainer to name. This list is
+the session's own recall, **checked against no source**, put here to be corrected; each hospital's town is already in
+`data/localities.csv`. A patient needing a city hospital goes on from there as the cohort's others do.
+
+| Community | Hospital (first) | Then |
+|---|---|---|
+| Looma (WA) | Derby | Broome, Perth |
+| Bidyadanga (WA) | Broome | Perth |
+| Kalumburu (WA) | Kununurra | Darwin or Perth |
+| Balgo (WA) | Halls Creek (unsure: by air to Derby or Broome?) | Perth |
+| Jigalong (WA) | Newman | Hedland (South Hedland), Perth |
+| Aurukun (QLD) | Weipa | Cairns |
+| Kowanyama, Pormpuraaw, Lockhart River (QLD) | Cairns (by air) | |
+| Hope Vale (QLD) | Cooktown | Cairns |
+| Maningrida, Wadeye (NT) | Royal Darwin (Tiwi) | |
+| Galiwinku (NT) | Gove (Nhulunbuy) | Royal Darwin |
+| Yuendumu (NT) | Alice Springs | |
+
+For the towns the generator knows, the first hospital is the town's own; the session takes the next to be Broome
+for Halls Creek, Fitzroy Crossing and Derby; Kununurra for Wyndham; Karratha for Roebourne; Mount Isa for Doomadgee,
+Mornington Island and Normanton; Thursday Island then Cairns for Bamaga; Townsville for Palm Island; Alice Springs
+for Tennant Creek.
+
 ## What a builder would need (R1, in outline)
 
 - `data/remote.toml`: each community with its state, region, postcode, people, share and the source table; the
