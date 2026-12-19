@@ -354,10 +354,10 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
    maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the
-   memory is fresh, lets continue with kidney"). **Researched and proposed, awaiting rulings**: the design
-   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts, six rulings to give; nothing built), on
-   the notes `research_notes/Open issues, November 2026/kidney_causes*.md`. Its main question: at published rates a
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
+   is fresh, lets continue with kidney"). **Researched and proposed, awaiting rulings** (draft pull request 126): the
+   design `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts, six rulings to give; nothing built),
+   on the notes `research_notes/Open issues, November 2026/kidney_causes*.md`. Its main question: at published rates a
    practice in a city has almost no APSGN, and the generator cannot place a practice in a remote community. After the
    rulings each part gets a design of its own, with drawn examples. Found on the way: #124 (kidney disease is tied to
    hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine a GP starts
