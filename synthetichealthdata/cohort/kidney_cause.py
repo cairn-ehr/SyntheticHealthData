@@ -1,0 +1,139 @@
+"""The cause of known kidney disease (issue 120, part A1).
+
+A patient with kidney failure, or with an eGFR below 30 (whom the cohort's nephrologist
+writes about), may have a named cause: a glomerular disease, polycystic kidney disease or
+reflux nephropathy. It is one more line of the problem list, found years before the history
+started, and the nephrologist's letter and the renal ultrasound read it from there.
+
+A diabetic or hypertensive cause is not a line of its own (the maintainer's ruling of
+2026-12-19): the letter reads it off the problem list, as it always did. So this module only
+decides whether a patient has a named cause, and which.
+
+The shares and their sources are in cohort.toml, `[kidney_cause]`. The design is
+docs/superpowers/specs/2026-12-19-kidney-cause-design.md.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import replace
+from datetime import date, timedelta
+from typing import Any
+
+from synthetichealthdata.cohort import kidney_failure
+from synthetichealthdata.cohort.kidney_failure import egfr_results
+from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord
+from synthetichealthdata.cohort.spec import parameters, stream, weighted
+
+PHRASES = {
+    "iga_nephropathy": "due to IgA nephropathy, biopsy-proven in {year}",
+    "fsgs": "due to focal segmental glomerulosclerosis, biopsy-proven in {year}",
+    "anca_vasculitis": "due to ANCA-associated vasculitis, biopsy-proven in {year}",
+    "lupus_nephritis": "due to lupus nephritis, biopsy-proven in {year}",
+    "membranous_nephropathy": "due to membranous nephropathy, biopsy-proven in {year}",
+    "glomerulonephritis": "due to chronic glomerulonephritis, diagnosed in {year}",
+    "polycystic_kidney_disease": "due to autosomal dominant polycystic kidney disease",
+    "reflux_nephropathy": "due to reflux nephropathy",
+}
+"""How the nephrologist's letter states each named cause. `{year}` is the year it was found:
+the condition's onset."""
+
+CONCEPTS = tuple(PHRASES)
+"""The concept keys of the named causes. Each is a condition of cohort.toml."""
+
+STRUCTURAL = ("polycystic_kidney_disease", "reflux_nephropathy")
+"""The named causes that are not glomerular: each has a share of its own in a table."""
+
+
+def table_for(failure: bool, first_nations: bool, cfg: dict[str, Any]) -> dict[str, float]:
+    """The shares that describe this patient: the registry of kidney failure, with its
+    column for Aboriginal and Torres Strait Islander patients, or the kidney clinics'."""
+    if not failure:
+        return cfg["clinic"]  # type: ignore[no-any-return]
+    key = "failure_first_nations" if first_nations else "failure"
+    return cfg[key]  # type: ignore[no-any-return]
+
+
+def cause_of(
+    rng: random.Random, table: dict[str, float], diabetes: bool, cfg: dict[str, Any]
+) -> str | None:
+    """The concept key of a named cause, or None for a cause that is not named (diabetic,
+    hypertensive, other or uncertain).
+
+    With diabetes the cause is diabetic with the chance `diabetic_given_diabetes`. Otherwise
+    each named cause has its share of the causes that are not diabetic. Two numbers are
+    always drawn, and a third only for a glomerular cause, to say which.
+    """
+    diabetic, among_others = rng.random(), rng.random() * (1 - table["diabetic"])
+    if diabetes and diabetic < table["diabetic_given_diabetes"]:
+        return None
+    if among_others < table["glomerular"]:
+        return weighted(rng, cfg["glomerular"])
+    among_others -= table["glomerular"]
+    for cause in STRUCTURAL:
+        if among_others < table[cause]:
+            return cause
+        among_others -= table[cause]
+    return None
+
+
+def eligible(record: PatientRecord, start: date, cfg: dict[str, Any]) -> bool:
+    """Whether the patient is one a cause is drawn for: kidney disease on record before the
+    history started (on `start`), and kidney failure or an eGFR below `seen_below`.
+
+    The eGFRs are those `documents.py` reads when it decides that the nephrologist writes:
+    one of an acute illness is left out (`kidney_failure.egfr_results`).
+    """
+    if not any(c.concept == "ckd" and c.onset < start for c in record.conditions):
+        return False
+    return record.has("esrf") or any(v < cfg["seen_below"] for _, v in egfr_results(record))
+
+
+def _found(rng: random.Random, record: PatientRecord, start: date, cfg: dict[str, Any]) -> date:
+    """The day the cause was found: some years before the history, in adult life, and not
+    after the kidney disease was recorded."""
+    low, high = cfg["found_years_before"]
+    drawn = start - timedelta(days=round(rng.uniform(low, high) * 365.25))
+    born = record.person.true_birth_date or record.person.birth_date
+    adult = date(born.year + 18, born.month, min(born.day, 28))
+    ckd = next(c.onset for c in record.conditions if c.concept == "ckd")
+    return min(max(drawn, adult), ckd)
+
+
+def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
+    """The record with its named cause of kidney disease as a condition, if it has one.
+
+    `start` is the first day of the history. The draw comes from a stream of the patient's
+    own, so no other patient and nothing else about this one moves. The row is coded where
+    the kidney disease's row is: the same clinician recorded both (as `kidney_failure`).
+    """
+    cfg = parameters()["kidney_cause"]
+    if not eligible(record, start, cfg):
+        return record
+    rng = stream(seed, "kidney cause", record.person.id)
+    table = table_for(record.has("esrf"), record.person.indigenous_status in ("1", "2", "3"), cfg)
+    diabetes = any(c.concept == "type_2_diabetes" and c.onset < start for c in record.conditions)
+    cause = cause_of(rng, table, diabetes, cfg)
+    if cause is None:
+        return record
+    row = parameters()["conditions"][cause]
+    coded = next(c for c in record.conditions if c.concept == "ckd").icd11_entity is not None
+    entry = ConditionEntry(
+        cause, row["label"], row["icd11_entity"] if coded else None, _found(rng, record, start, cfg)
+    )
+    conditions = sorted((*record.conditions, entry), key=lambda c: (c.onset, c.concept))
+    return replace(record, conditions=tuple(conditions))
+
+
+def on_record(record: PatientRecord, seed: int, start: date, end: date) -> PatientRecord:
+    """The record once its results are known, with what they add to the problem list: stage 5
+    kidney disease where they confirm it before `end` (`kidney_failure.recorded`), then the
+    named cause of advanced kidney disease (`recorded`). In that order: a patient whose
+    kidney failure the results confirm takes the registry's shares of kidney failure."""
+    record = kidney_failure.recorded(record, parameters()["conditions"]["esrf"], end)
+    return recorded(record, seed, start)
+
+
+def named(record: PatientRecord, day: date) -> ConditionEntry | None:
+    """The patient's named cause of kidney disease as the record has it on `day`, if any."""
+    return next((c for c in record.conditions if c.concept in CONCEPTS and c.active_on(day)), None)

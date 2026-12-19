@@ -345,10 +345,12 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Document | When | Content |
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
-| Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). |
+| Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. Large kidneys full of cysts where the record has polycystic kidney disease (no planted finding among them), small unequal scarred ones where it has reflux nephropathy. |
+| GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history, and 2 to 4 weeks later where an NSAID was stopped | The eGFRs the diagnosis rests on and the uACR, as printed; the stage, the tests requested, what is stopped and started, the action plan. The pain management review: what the NSAID was taken for, and the alternatives. |
+| Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no red cells, no growth (until issue 120). |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
-| Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
+| Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
 | Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
 | Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
@@ -493,7 +495,9 @@ later (`[advice]` in `cohort.toml`; knobs):
   judgement the maintainer confirmed on 2026-12-01 as the level below which one is
   started), and the latest potassium on the day it is started still does; otherwise an
   SGLT2 inhibitor, where the letter suggested one. It is an ACE inhibitor or an ARB, never
-  sacubitril with valsartan. One medicine for a letter: where both are advised the ACE
+  sacubitril with valsartan, and it starts at the lowest strength the PBS lists for it
+  (ruled 2026-12-18; one started in hospital does not yet: issue 123). One medicine for a
+  letter: where both are advised the ACE
   inhibitor or ARB comes first, as Kidney Health Australia puts it (an order the maintainer
   confirmed on 2026-12-01).
 
@@ -676,10 +680,10 @@ other patients since the name lists were replaced (see Names below).
   a quarter who have it, a mean duration of about 12 years. For the others no incidence was
   looked up. Such a condition is in the record from its onset: the problem list of a
   document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's
-  conditions in `collection_condition` all follow the date. Chronic kidney disease, atrial
-  fibrillation, heart failure and ischaemic heart disease still predate the history: their
-  tests, staging and letters run from its first day, and nothing yet describes the event a
-  diagnosis begins with.
+  conditions in `collection_condition` all follow the date. Atrial fibrillation, heart
+  failure and ischaemic heart disease still predate the history: their tests, staging and
+  letters run from its first day, and nothing yet describes the event a diagnosis begins
+  with.
 
   **Type 2 diabetes can be found during the history** (2026-12-17; `cohort/adult_onset.py`,
   `[onset.type_2_diabetes]`): about 25 of the 2,400 adults of a default cohort, at the new
@@ -698,6 +702,66 @@ other patients since the name lists were replaced (see Names below).
   becomes yearly. Such a patient's collections are measured each from a stream of its own,
   and every other patient is what they were. The design, with the rulings and what was
   measured, is `docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md`.
+
+  **Chronic kidney disease can be found during the history** (2026-12-18;
+  `cohort/kidney_onset.py`, `cohort/kidney_notes.py`, `[onset.ckd]`). About 70 of the 2,400
+  adults of a default cohort (365 of 12,000, seed 4), each drawn at stage 3a, have a usual
+  eGFR that crosses 60 during it, at AusDiab's rate by age and sex. It is 60 on the drawn day
+  as a laboratory would measure it on the medicines of that day, so the results hover around
+  60. The record follows what the GP does with a first result below 60: by the handbook for
+  0.15 (an EUC and uACR within 7 days, an EUC at 3 months), one repeat at 3 months for 0.40,
+  nothing until the next routine collection for 0.45 (Li 2025: 55% are repeated within 6
+  months). Two results below 60 that are 90 days or more apart, with none of 60 or more
+  between them and none of an acute admission or the 60 days after it, make the diagnosis
+  (the handbook's 5th edition), at a visit within a week; 0.1 are passed over until the next
+  low routine result. A repeat of 60 or more starts the count again.
+
+  About half are diagnosed before the history ends (188 of the 365). The others have low
+  results, or none yet, and no kidney disease on record: results that a reader is to notice.
+  So about 15% fewer adults have kidney disease on record than before (1,003 against 1,180;
+  issue 121). At the diagnosis come the note (`-NOTE-CKD1`), which states the results it
+  rests on; a midstream urine for microscopy and culture that asks for casts (no casts, red
+  cells or growth until issue 120 is built); a full blood count, lipids and uACR where not
+  recent; and a kidney ultrasound, normal for 0.8. An NSAID is stopped, and a pain management
+  review follows 2 to 4 weeks later (`-NOTE-CKD2`), where paracetamol starts if none is
+  taken. An ACE inhibitor or ARB starts where the uACR of the last year is A2 or above, the
+  potassium is below 5.0 and the patient has had neither (40 of the 188), at the lowest
+  strength the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
+  electrolytes. The note advises to stay well hydrated and to restrict salt; a patient with
+  heart failure has the fluid restriction reinforced instead, with the signs of dehydration
+  (darker urine, dry mucous membranes, reduced skin turgor), and the salt restriction
+  emphasised (both ruled the same day). From the diagnosis the routine collections follow the action plan of that day;
+  before it the patient is monitored and treated as one without kidney disease, and
+  `ckd_stage_at_start` is empty. A patient whose type 2 diabetes is found in the same
+  history has both managed (ruled 2026-12-18; 8 of the 12,000): each course is played until
+  it has read what the other did, and the day the diabetes is found on is chosen beside the
+  kidney course as it would be without it. The days in `[onset.ckd]` that are marked as
+  judgements await the maintainer. Such a patient's collections are measured each from a
+  stream of its own, so that no step moves an earlier result. The
+  design, with the rulings and what was built, is
+  `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
+
+  **Advanced kidney disease may have a named cause** (2026-12-19, issue 120;
+  `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
+  disease was on record before the history and who has kidney failure or an eGFR below 30,
+  the patients the nephrologist writes about: about 78 of the 2,400 adults of a default
+  cohort (391 of 12,000, seed 4). About one in five of them has a named cause (87 of the
+  391): a glomerular disease (IgA nephropathy 22, focal segmental glomerulosclerosis 15,
+  lupus nephritis 5, ANCA-associated vasculitis 3, membranous nephropathy 2, and "Chronic
+  glomerulonephritis" 17 for the rest), polycystic kidney disease (19) or reflux nephropathy
+  (4). The shares are those of people starting dialysis or transplanted (ANZDATA 2025, with
+  its column for Aboriginal and Torres Strait Islander patients) for kidney failure, and of
+  Queensland's public kidney clinics (CKD.QLD) for the others. A patient with diabetes has a
+  diabetic cause in 0.71 and 0.54 of the two groups, and the named causes share what is left.
+  The named cause is one more line of the problem list, dated 5 to 25 years before the
+  history (a judgement), in adult life and not after the kidney disease. The nephrologist's
+  letter states it ("due to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of
+  polycystic disease shows large kidneys full of cysts, and that of reflux nephropathy small,
+  unequal, scarred ones (the lengths are judgements). A diabetic, hypertensive or uncertain
+  cause is not a line of its own (ruled 2026-12-19): the letter reads it off the problem
+  list, as before. The cause is drawn from a stream of its own, so every other patient is
+  what they were. The design, with the rulings, is
+  `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`.
 
   The concept keys of the further conditions and of their medicine classes are this project's
   own. ReportTriage's terminology was read on 2026-11-29: it knows none of them and passes
@@ -996,10 +1060,15 @@ other patients since the name lists were replaced (see Names below).
   diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
   for diabetes, 3-monthly for heart failure. CKD follows Kidney Health Australia's colour-coded
   clinical action plans (*CKD Management in Primary Care*, 5th edition, 2024), by eGFR category
-  and the albuminuria category of the patient's usual uACR at the start of the history:
+  and the albuminuria category of the patient's usual uACR at the start of the history (for
+  kidney disease found during the history, from the diagnosis and by its eGFR and uACR):
   yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
   months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
-  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28).
+  The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28). A2 is a
+  uACR from 3.0 mg/mmol and A3 one above 30, for men and women alike, as the 5th edition has
+  them; until 2026-12-17 the cohort used the 4th edition's cut-offs by sex (2.5 and 3.5, 25 and
+  35; issue 116, the maintainer's ruling). The laboratory's flag keeps the ranges by sex of its
+  2012 position statement.
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
 
@@ -2398,6 +2467,16 @@ with its example site file), and a second run stored nothing. ReportTriage reads
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
+- **The named cause of advanced kidney disease is a line of the problem list and nothing
+  more yet** (issue 120). No immunosuppressive medicine is on a medicine list (ruled
+  2026-12-19 that one prescribed must be; who still takes one has been researched and
+  awaits a ruling). The urine of a glomerular disease shows no red cells or casts, and no
+  C3, ANCA or other test of its work-up exists. The cause is drawn without regard to age or
+  sex, so the patients are as old as the cohort's others with advanced kidney disease
+  (median 77) and lupus nephritis is as likely in a man: awaiting the maintainer's
+  judgement of the drawn examples. Nobody with an eGFR of 30 or more has a cause, nobody is
+  found to have a glomerular disease during the history, and nobody has a kidney transplant
+  (issue 127).
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
@@ -2594,9 +2673,10 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   it.** Few practices are that prompt, and no patient starts dialysis during the history
   or is referred for it. A patient whose eGFR is below 15 has stage 5 on record only after
   90 days of such results, so their first results below 15 are still those of a patient
-  without it. Chronic kidney disease itself never begins during the history (issue 20):
-  over a history of decades (`--years`), a patient with no kidney disease on record can
-  come to have stage 5 on record with no row for chronic kidney disease.
+  without it. Chronic kidney disease itself begins during the history only in the patients
+  drawn for it (issue 20): over a history of decades (`--years`), another patient with no
+  kidney disease on record can come to have stage 5 on record with no row for chronic kidney
+  disease.
 - **DVA cards are not modelled.** The number of holders was read from a search result
   only, and the file number's format was not verified.
 - **Indigenous status and concession cards are in the record only**, not in a message's
@@ -2628,9 +2708,12 @@ with its example site file), and a second run stored nothing. ReportTriage reads
 - **The compatible profile differs from the ADRM** on the NTE and the display segment in
   results, and on the SNOMED CT-AU document type in letters. The default, strict, follows
   it (see `feed.hl7`); what both profiles decide against the standard is in the table there.
-- **Five conditions never develop during the history** (diabetes, chronic kidney disease,
-  atrial fibrillation, heart failure and ischaemic heart disease), no condition resolves,
-  and a new diagnosis has no consultation or note of its own: it is a date in the record.
+- **Three conditions never develop during the history** (atrial fibrillation, heart failure
+  and ischaemic heart disease), and but for type 2 diabetes and chronic kidney disease a new
+  diagnosis has no consultation or note of its own: it is a date in the record.
+- **A new chronic kidney disease is not treated further** (issue 121): no statin or SGLT2
+  inhibitor follows the diagnosis, no ACE inhibitor or ARB once a uACR requested at the
+  diagnosis comes back raised, and its urine never shows casts or blood (issue 120).
   A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.

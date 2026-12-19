@@ -19,10 +19,12 @@ are in `[reports]`, `[admissions]` and `[advice]` of `cohort.toml`, and in
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names the GP Chronic Condition Management Plan item 967 from 1 July 2025, and GP Management Plan item 732 before that. A patient with no chronic condition has a plain "Results review" with no item |
 | GP's notes of a new type 2 diabetes | At the diagnosis and at remission, when it is found during the history ([chapter 3](03-conditions.md#type-2-diabetes-found-during-the-history)) | The diagnosis, with the HbA1c, haemoglobin and ferritin that it rests on, what is started and what is requested; remission |
-| Renal ultrasound | Early in the history, for CKD G3b and worse | Kidney lengths, echogenicity, obstruction |
+| GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history ([chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history)), and 2 to 4 weeks later where an NSAID was stopped | The diagnosis, with the eGFRs and uACR it rests on, the tests requested, what is stopped and started and the action plan; the pain management review |
+| Urine microscopy and culture | With the tests of a new chronic kidney disease (and now and then for symptoms: below) | For the new diagnosis the request asks for casts: none seen, no red cells, no growth |
+| Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history, when 0.8 read as normal | Kidney lengths, echogenicity, obstruction. Kidneys of 14 to 22 cm full of cysts with polycystic kidney disease on record; with reflux nephropathy, scarred kidneys, the smaller 6.5 to 8.0 cm and the other 1 to 2 cm longer (the lengths are judgements) |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF) |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, recommendations |
-| Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations that depend on the record (continue or consider an ACE inhibitor or ARB; suggest an SGLT2 inhibitor if not on one) |
+| Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list ("due to IgA nephropathy, biopsy-proven in 2007"), or else read off it (diabetes, hypertension, uncertain). Recommendations that depend on the record (continue or consider an ACE inhibitor or ARB; suggest an SGLT2 inhibitor if not on one) |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol (not for a result of the first 6 months after a new diagnosis) | Intensification, education, monitoring |
 | Fracture clinic letter (a child) | After each clinic visit, until the fracture has healed (see [chapter 7](07-children.md#letters)) | The fracture, the clinic's X-ray, the cast, advice, the next visit or the discharge; to the GP who referred |
 | Paediatrician's letter (a child with ADHD) | After each visit, from the assessment that diagnoses ADHD (see [chapter 7](07-children.md#the-paediatricians-adhd-letters-part-4b)) | Progress, weight and height, the medicine plan (start, increase, continue or stop), who writes the scripts, the next review; to the child's GP, who files a change with a note "Correspondence: paediatrician" and changes the medicine list |
@@ -129,7 +131,8 @@ GP starts it two to six weeks later (`[advice]`, knobs):
   potassium **below 5.0 mmol/L**, a level the maintainer confirmed on 2026-12-01); otherwise an
   SGLT2 inhibitor where the letter suggested one. Where both are advised, the ACE inhibitor or ARB
   comes first, as Kidney Health Australia puts it (an order the maintainer confirmed on
-  2026-12-01).
+  2026-12-01). The ACE inhibitor or ARB starts at the lowest strength the PBS lists for it (ruled
+  2026-12-18).
 
 The medicine is in the record from that day, so the results after it follow it. Everything before
 its first day is exactly as it would have been, and a test holds that. Every patient whose HbA1c

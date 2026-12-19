@@ -215,15 +215,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers, and #84 by those of
   2026-12-11 and 12: a GP's review after asthma is within 3 days of a department visit that sends the child home on
   prednisolone, else a week, and the next day after the ward's severe attack.
-- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's
-  letter or summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
-  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the
-  adult clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma,
-  semicolon or bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28 letters and summaries of seed 5
-  were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged. Measured on
-  2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct discharge diagnoses of seed 5 (6,000
-  patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash and none for a reworded diagnosis
-  (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of #83 needs no loosening.
+- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's letter or
+  summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
+  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the adult
+  clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma, semicolon or
+  bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28
+  letters and summaries of seed 5 were accepted (`out/review/narration_authors_examples.md`). A cohort without
+  `--narrate` is unchanged. Measured on 2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct
+  discharge diagnoses of seed 5 (6,000 patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash
+  and none for a reworded diagnosis (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of
+  #83 needs no loosening.
 - **Medicine questions (#54, #59, #68, pull request 106, 2026-12-15):** the maintainer ruled on researched sources
   (`research_notes/Children, November 2026/medicine_questions.md`; guide, chapter 10). A late review not improving on
   amoxicillin switches otitis media to amoxicillin with clavulanic acid (RCH) and adds azithromycin to pneumonia
@@ -298,7 +299,46 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
   ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
   (seed 1), none rejected, in both profiles and with noise.
-- **Gates:** 1079 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Albuminuria by the handbook's 5th edition (#116, 2026-12-17):** A2 is a uACR from 3.0 mg/mmol and A3 one above
+  30, for men and women alike (`[monitoring]` of `cohort.toml`; the maintainer: "use the 5th's"). The 4th edition's
+  cut-offs by sex stood there under a citation of the 5th. They decide the colour of the kidney action plan, and so
+  the days between collections, and the ACE inhibitor or ARB a GP starts on a nephrologist's advice; the laboratory's
+  flag keeps the ranges by sex. **The same seed gives other collections to a patient with kidney disease whose usual
+  uACR lies between the two sets** (14 of 321 at seed 13, 3,000 patients; 36 of 596 at seed 4, 6,000 adults); nobody
+  else changes. Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass and its survey reads all
+  1,021 messages of 300 patients (seed 1), none rejected.
+- **Chronic kidney disease found during an adult's history (#20, 2026-12-18)**, the second of the five: about 70 of
+  2,400 adults at stage 3a have an eGFR that crosses 60 during it (AusDiab's rate), and about half are diagnosed in
+  it. `kidney_onset.py` draws the day (`day_drawn`, `crossing`: 60 as measured on the medicines of that day) and
+  plays the course step by step (`played`): each first low result is answered (handbook, one repeat, nothing) before
+  the results after it are read; two low results 90 days apart make the diagnosis (`kidney_failure.confirmed_on`);
+  then the tests, the stopped NSAID and its pain management review, and an ACE inhibitor or ARB for albuminuria.
+  `kidney_notes.py` writes the notes (`-NOTE-CKDn`), the urine report (`reports.urine_culture`, with `casts`) and the
+  ultrasound (`scans.renal_ultrasound`, with `normal`); `monitoring._collection_times` takes the course's collections
+  and, from the diagnosis, its action plan. Every collection of such a patient is measured from a stream of its own
+  day and panel, as for diabetes: **keep it so**. A patient whose diabetes is found in the same history has both
+  managed (ruled 2026-12-18): `kidney_onset.beside` plays the two courses in turn until the kidney course is the one
+  the diabetes course read, and raises an error if they do not settle (the day diabetes is found on is chosen beside
+  the kidney course without it: the design's "As built" says why). An ACE inhibitor or ARB a GP starts in the
+  history, here or on a nephrologist's advice, starts at its lowest strength (`_dosed(..., lowest=True)`; #123 for
+  what does not). `PatientRecord.ckd_stage` is None for a drawn patient; readers
+  of kidney disease on a day use `active_on`. **The same seed gives another record to these patients only** (148 of
+  5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3 of the 120 pinned adults), **and about 15% fewer adults
+  have kidney disease on record** (#121). Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass
+  and its survey reads all 2,096 messages of 600 patients (seed 1), none rejected; not run in the compatible profile
+  or with identity noise (run again after the rulings of the examples were built, with the same counts). One test's
+  tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
+  `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
+  of 0.60 at two other seeds).
+- **Advanced kidney disease may have a named cause (#120, part A1; built 2026-12-19, draft pull request 128).**
+  `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
+  eGFR below 30 (about 78 of 2,400 adults; about 17 get a named cause): a glomerular disease, polycystic kidney disease
+  or reflux nephropathy, at ANZDATA's and CKD.QLD's shares (`[kidney_cause]`). It is a condition of its own, read by
+  the nephrologist's letter and the renal ultrasound; a diabetic, hypertensive or uncertain cause is still read off
+  the problem list. `simulate.py` (499 lines) reaches it through `kidney_cause.on_record`, which also records stage 5.
+  **The same seed gives another record to these patients only** (51 of 5,000 adults at seed 11; one of the 120 pinned).
+  Format 10 still; ReportTriage's check run again with the same counts. No medicine yet (A2).
+- **Gates:** 1118 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -316,10 +356,30 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17). Chronic kidney disease is next, with research and a design of its own for approval
-   first (the order and what each needs: "After this part" in the diabetes design). The maintainer has yet to judge
-   `out/review/adult_diabetes_onset_examples.md`.
-   Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the
+   design `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the
+   guide's chapter 10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two
+   first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
+   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
+   is fresh, lets continue with kidney"). **Ruled on 2026-12-19** (draft pull request 126; chapter 10): the design
+   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and two designs after it, both ruled the
+   same day. `2026-12-19-kidney-cause-design.md` (part A): **A1, the cause, is built** (the State entry above; its
+   examples `out/review/kidney_cause_examples.md` await judgement, above all whether the cause should depend on age or
+   sex); **A2, its medicines, waits on a ruling**: the research the maintainer asked for is in
+   (`kidney_causes_advanced.md`) and the design's section "A2, the medicines" proposes lupus nephritis only
+   (hydroxychloroquine, low-dose prednisolone), about one patient a cohort. `2026-12-19-remote-practice-design.md`
+   (`--remote`, a remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place
+   and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN); **nothing built**. Owed for R1: the
+   hospital each discrete community sends its patients to (the design holds a list to correct, from the session's
+   recall and checked against no source); for R2: which way back pain differs. Order: A2 when ruled, R1, R2, then
+   APSGN (parts B, C, E), then D. Every figure of `remote_practice.md` is checked at its source before it becomes a
+   parameter (its agent transcribed after a context reset). Found on the way: #127 (no patient has a kidney
+   transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with research
+   and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good reason, always
+   starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out
+   is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
@@ -353,7 +413,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
    of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of
    its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found
-   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed").
+   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed"). Found with the kidney
+   research (2026-12-17): eGFR falls by a mean of 2.5 a year in kidney disease, uncited, where published figures are
+   near 1 (#117).
 
 ## Things to know
 

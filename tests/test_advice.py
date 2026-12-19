@@ -7,7 +7,7 @@ from datetime import timedelta
 import pytest
 
 from synthetichealthdata.cohort import simulate
-from synthetichealthdata.cohort.medicines import min_egfr
+from synthetichealthdata.cohort.medicines import _strengths, min_egfr, strength_of
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -156,7 +156,9 @@ def test_results_and_notes_follow_the_new_medicine(pairs: list[Pair]) -> None:
                             lower += xa.value < xb.value
                             higher += xa.value > xb.value
         for d in with_advice.documents:
-            if d.kind == "progress_note":
+            # The note of a course (diabetes or kidney disease found in the history) lists
+            # no medicines.
+            if d.kind == "progress_note" and "medications" in d.facts:
                 for m in new:
                     # Taken on the day of the note: one withheld in hospital since is not.
                     if m.active_on(d.written.date()):
@@ -193,7 +195,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
     allows". The GP starts one only where the results the letter quotes say both, and checks
     electrolytes one to two weeks after, as after any start."""
     cfg = parameters()["advice"]
-    limits = parameters()["monitoring"]["albuminuria_a2"]
+    limit = parameters()["monitoring"]["albuminuria_a2"]
     low, high = parameters()["monitoring"]["after_start_days"]
     started = [
         (r, m)
@@ -206,6 +208,9 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
         # An ACE inhibitor or ARB as the letter meant it: never sacubitril with valsartan,
         # which is a cardiologist's to start.
         assert "sacubitril" not in m.drug
+        # It starts low (ruled 2026-12-18): the lowest strength the PBS lists for it.
+        stated = [strength_of(o["form"], m.drug) for o in _strengths()[m.drug]]
+        assert m.strength == min((x for x in stated if x), key=lambda x: float(x.split()[0]))
         # The potassium still allows it on the day it is started: the GP looks at the
         # latest result, which may be later than the one the letter quotes.
         latest = Context(r, m.started - timedelta(days=1)).results()["potassium"][0]
@@ -214,7 +219,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
         assert any("Consider an ACE inhibitor or ARB" in x for x in letter.facts["recommendations"])
         potassium, uacr = _quoted(letter, "K"), _quoted(letter, "uACR")
         assert potassium is not None and potassium < cfg["acei_arb_potassium_below"]
-        assert uacr is not None and uacr >= limits[r.person.sex]
+        assert uacr is not None and uacr >= limit
         # The check after starting it is in the feed, unless the history ends first.
         checks = [
             e
@@ -234,7 +239,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
                 potassium is not None
                 and potassium < cfg["acei_arb_potassium_below"]
                 and uacr is not None
-                and uacr >= limits[r.person.sex]
+                and uacr >= limit
             )
             if not allowed:
                 assert not any(m.drug_class == "acei_arb" for m in new), r.person.id

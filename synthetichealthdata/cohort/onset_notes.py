@@ -9,6 +9,7 @@ Wording for test data, not clinical guidance (see documents.py).
 from __future__ import annotations
 
 import random
+from collections.abc import Collection
 from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -186,14 +187,15 @@ def _remission(record: PatientRecord, visit: Visit) -> tuple[str, str, list[str]
 
 
 def beside_the_notes(
-    documents: tuple[Document, ...], record: PatientRecord, course: Course
+    documents: tuple[Document, ...], record: PatientRecord, lasts: Collection[date]
 ) -> tuple[Document, ...]:
-    """`documents` without the yearly review of results that one of the course's notes is
-    already about: the GP writes one note of them, not two."""
+    """`documents` without the yearly review of results that one of a course's notes is
+    already about: the GP writes one note of them, not two. `lasts` are the collections
+    those notes are about, the latest of each."""
     routine = [e for e in record.episodes if "routine monitoring" in e.reasons]
     if not routine:
         return documents
     last = routine[-1].collected.date()
-    if not any(v.tests[-1] == last for v in course.visits):
+    if last not in lasts:
         return documents
     return tuple(d for d in documents if d.id != f"{record.person.id}-NOTE-1")

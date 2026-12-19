@@ -141,9 +141,9 @@ the patient was an adult.
   of adults against a quarter who have it. For the others no incidence was looked up. Such a
   condition is in the record from its onset: problem lists, plans, medicines, imaging and the
   conditions linked to each collection all follow the date.
-- **Type 2 diabetes is found during the history in a few**, with the event in the record (next
-  section).
-- **Four never begin during the history**: CKD, AF, heart failure and ischaemic heart disease.
+- **Type 2 diabetes and chronic kidney disease are found during the history in a few**, with the
+  event in the record (the next two sections).
+- **Three never begin during the history**: AF, heart failure and ischaemic heart disease.
   Their tests, staging and letters run from the first day of the history, and nothing yet
   describes the event a diagnosis begins with (a heart attack, an ECG). Their onset is pushed back
   before the history.
@@ -174,6 +174,83 @@ the rulings of 2026-12-17 in [chapter 10](10-rulings.md).
    and 48% within 12, against 38.8% and 48.9% in Australian general practice).
 7. **Remission.** For 1 in 20, HbA1c returns to normal without medicine. After four results in a row
    under 6.0%, each 3 months or more after the last, the GP takes it off the current problem list.
+
+## Chronic kidney disease found during the history
+
+About 70 of the 2,400 adults of a default cohort have an eGFR that crosses 60 in the three years
+(365 of 12,000, seed 4), and about half of them are diagnosed in it (188). The parameters are in
+`[onset.ckd]`, the code in `cohort/kidney_onset.py` and `cohort/kidney_notes.py`, and the rulings
+of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
+
+1. **Who.** A person with kidney disease at stage 3a crossed 60 in the history with the chance
+   *years × new cases a year among people at risk × (1 − prevalence) / prevalence / share at stage
+   3a*, at AusDiab's rates by age and sex (17 per 1,000 a year at 65–74, 39 for men and 36 for
+   women from 75). A patient at stage 3b or worse cannot have been above 60 three years earlier.
+2. **The eGFR.** The usual eGFR is 60 on the drawn day, as a laboratory would measure it on the
+   medicines of that day, and falls at the patient's own rate (at least 1 a year). With 5%
+   variation in creatinine the results hover: some read below 60 before the day, and many
+   repeats come back at 60 or more.
+3. **A first result below 60** is followed by the handbook for 0.15 (an EUC and uACR within 7 days,
+   an EUC at 3 months), repeated once at 3 months for 0.40, and left to the next routine collection
+   for 0.45. In Australian general practice 55% are repeated within 6 months (Li et al. 2025).
+4. **The diagnosis** is the handbook's 5th edition's: two eGFRs below 60 that are 3 months or more
+   apart, with none of 60 or more between them. A result of an acute admission or the 60 days after
+   it does not count. The GP records it at a visit within a week; 0.1 are passed over until the
+   next low routine result. If the history ends first, the low results are in the feed and kidney
+   disease is not on record.
+5. **At the diagnosis**: a midstream urine for microscopy and culture that asks for casts (always
+   unremarkable, until the diseases that lead to kidney failure are modelled); a full blood count,
+   lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An ACE
+   inhibitor or ARB starts where the uACR is A2 or above, the potassium is below 5.0 and the patient
+   has had neither, at the lowest strength the PBS lists for it (irbesartan at 75 mg), with
+   electrolytes checked 1 to 2 weeks later. The note advises to stay well hydrated and to restrict
+   salt. A patient with heart failure has the fluid restriction reinforced instead, with the signs
+   of dehydration to recognise, and the salt restriction emphasised.
+6. **The pain management review** follows a stopped NSAID 2 to 4 weeks later: what it was taken
+   for, and the alternatives. Paracetamol starts there where the patient takes none.
+7. **After the diagnosis** the routine collections follow the action plan of that day's stage and
+   albuminuria ([chapter 5](05-pathology.md#which-tests-are-done-when-monitoring)). Before it the
+   patient is monitored and treated as one without kidney disease.
+
+A patient whose type 2 diabetes is found in the same history has both managed (8 of the 12,000).
+Each course is played until it has read what the other did. The day the diabetes is found on is
+chosen beside the kidney course as it would be without the diabetes, so that nothing which follows
+from finding it can move the routine collection it is found at.
+
+## The cause of advanced kidney disease
+
+About 78 of the 2,400 adults of a default cohort have kidney disease on record before the history
+and either kidney failure or an eGFR below 30 (391 of 12,000, seed 4). These are the patients the
+cohort's nephrologist writes about, and the ones a source gives causes for. About one in five of
+them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause]`, the code in
+`cohort/kidney_cause.py`, and the rulings of 2026-12-19 in [chapter 10](10-rulings.md).
+
+| Cause | Kidney failure | The same, Aboriginal and Torres Strait Islander | eGFR below 30 |
+|---|---:|---:|---:|
+| Diabetic (not named) | 36% | 69% | 24.6% |
+| A glomerular disease | 19% | 11% | 12.2% |
+| Polycystic kidney disease | 5% | 0.5% | 5.4% |
+| Reflux nephropathy | 2% | 1% | no figure: not drawn |
+| Source | ANZDATA, new patients of 2025 (2020 for the last two rows) | ANZDATA, 2020–24 (2016–20) | CKD.QLD, nine Queensland kidney clinics |
+
+1. **With diabetes** the cause is diabetic in 0.71 of those with kidney failure and 0.54 of the
+   others: the share of diabetic causes over the share of patients with diabetes in each source.
+2. **Otherwise**, and for everyone without diabetes, each named cause has its share of the causes
+   that are not diabetic (a glomerular disease 19 in 64 at kidney failure). What is left is
+   hypertensive, other or uncertain.
+3. **Which glomerular disease**, by the registry's new patients of 2025: IgA nephropathy 0.326,
+   focal segmental glomerulosclerosis 0.216, ANCA-associated vasculitis 0.085, lupus nephritis
+   0.053, membranous nephropathy 0.042, and "Chronic glomerulonephritis" for the other 0.278.
+4. **On the record.** The named cause is a condition of its own, dated 5 to 25 years before the
+   history, never before the 18th birthday nor after the kidney disease was recorded, and coded
+   where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
+   nephrologist's letter reads it off the problem list, as it did before (ruled 2026-12-19).
+5. **In the documents.** The letter states the named cause ([chapter 6](06-documents.md)), and the
+   ultrasound of polycystic disease and of reflux nephropathy shows it.
+
+The patients are as old as the cohort's others with advanced kidney disease (median 77 years),
+and the cause is drawn without regard to sex. Whether either should change is the maintainer's to
+judge on the drawn examples (`out/review/kidney_cause_examples.md`).
 
 ## How conditions are coded
 

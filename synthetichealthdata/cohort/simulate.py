@@ -13,7 +13,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `admissions`: a hospital admission and its medicine changes;
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
-- `kidney_failure`: stage 5 kidney disease, on record once those results confirm it;
+- `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
+- `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 
 Children are drawn in `children`.
@@ -25,7 +26,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import adult_onset, childdata, kidney_failure
+from synthetichealthdata.cohort import adult_onset, childdata, kidney_cause, kidney_onset
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import (
@@ -50,6 +51,7 @@ from synthetichealthdata.cohort.identity import (
     senders,
     unidentified,
 )
+from synthetichealthdata.cohort.kidney_notes import kidney_documents
 from synthetichealthdata.cohort.medicines import (
     _dose,
     _leave_uncoded,
@@ -58,7 +60,13 @@ from synthetichealthdata.cohort.medicines import (
     class_drugs,
     substance_moiety,
 )
-from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord, Person, Registration
+from synthetichealthdata.cohort.model import (
+    ConditionEntry,
+    Episode,
+    PatientRecord,
+    Person,
+    Registration,
+)
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
@@ -153,6 +161,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     cfg = parameters()["conditions"]
     found_cfg = parameters()["onset"]["type_2_diabetes"]
     found: adult_onset.Onset | None = None
+    crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
     for concept, present in has.items():
         if not present:
@@ -167,10 +176,14 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         room = max(1.0, longest - spec.history_years)
         drawn = rng.uniform(0.1, room)
         years_before = spec.history_years + drawn
+        place = (drawn - 0.1) / (room - 0.1) if room > 0.1 else 1.0
+        if concept == kidney_onset.CONCEPT and stage == "G3a":
+            crosses = kidney_onset.day_drawn(
+                place, age, sex, history_start, end, marginal(concept, sex, _band(age))
+            )
         if concept == adult_onset.CONCEPT:
             # A few are diagnosed during the history, at the published rate: the same draw
             # says whether and when. The course puts the condition on record (adult_onset).
-            place = (drawn - 0.1) / (room - 0.1) if room > 0.1 else 1.0
             likely = adult_onset.chance(
                 age,
                 sex,
@@ -193,11 +206,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         onsets["esrf"] = max(onsets["ckd"], onsets["esrf"])
     if "haemodialysis" in onsets:
         onsets["haemodialysis"] = max(onsets["esrf"], onsets["haemodialysis"])
+    # Kidney disease that crosses 60 in the history is put on record by its course
+    # (kidney_onset).
+    if crosses:
+        del onsets[kidney_onset.CONCEPT]
     conditions = [
         ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
         for concept, onset in onsets.items()
     ]
     baseline = draw_baseline(rng, sex, age, stage, has.get("type_2_diabetes", False))
+    if crosses:
+        baseline = kidney_onset.crossing(baseline, history_start, crosses)
     chemistry = draw_chemistry(
         stream(spec.seed, "chemistry", index),
         sex,
@@ -232,8 +251,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         if has.get("heart_failure")
         else ()
     )
-    # What is taken from the start: nothing for a diabetes that is yet to be found.
-    treated = has | {adult_onset.CONCEPT: False} if found else has
+    # What is taken from the start: nothing for a condition that is yet to be found.
+    unfound = {adult_onset.CONCEPT: found is not None, kidney_onset.CONCEPT: crosses is not None}
+    treated = {c: present and not unfound.get(c, False) for c, present in has.items()}
     medications = _medicines(
         rng,
         treated,
@@ -276,7 +296,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         ),
         conditions=tuple(sorted(conditions, key=lambda c: (c.onset, c.concept))),
         medications=medications,
-        ckd_stage=stage,
+        ckd_stage=None if crosses else stage,
     )
     record = past_medicines(
         stream(spec.seed, "past medicines", person.id),
@@ -338,10 +358,26 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
-    def with_diabetes(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
-        """The record and usual values of a patient whose diabetes is found in the history."""
+    def with_diabetes(
+        record: PatientRecord,
+        alone: kidney_onset.Course | None,
+        kidney: kidney_onset.Course | None,
+    ) -> tuple[PatientRecord, Baseline]:
+        """The record and usual values of a patient whose diabetes is found in the history.
+        `kidney`: the course of kidney disease found in it too, whose tests and changes to
+        the record the course of diabetes reads; `alone`: that course as it would be were
+        the diabetes not found."""
         if found is None:
             return record, baseline
+
+        def measured(r: PatientRecord, c: adult_onset.Course) -> tuple[Episode, ...]:
+            # The day the diabetes is found on is chosen beside `alone`: nothing that follows
+            # from finding it can then move the routine collection it is found at.
+            k = kidney if c.tests else alone
+            r = kidney_onset.applied(r, k) if k is not None else r
+            usual = replace(baseline, diabetes=c, kidney=k)
+            return _episodes(spec.seed, r, usual, history_start, end)
+
         rare = stream(spec.seed, "diabetes course", person.id)
         row = cfg[adult_onset.CONCEPT]
         uncoded = parameters()["coding"]["uncoded_conditions"][adult_onset.CONCEPT]
@@ -351,7 +387,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             record,
             found_cfg,
             end,
-            lambda r, c: _episodes(spec.seed, r, replace(baseline, diabetes=c), history_start, end),
+            measured,
             rare,
             ConditionEntry(adult_onset.CONCEPT, row["label"], entity, found.due),
             lambda r, day: _started_on_metformin(
@@ -363,7 +399,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
         values they were measured from."""
-        record, usual = with_diabetes(record)
+        # Diabetes and kidney disease found in one history (the diabetes not yet, at first).
+        record, usual = kidney_onset.beside(
+            lambda alone, k: with_diabetes(record, alone, k),
+            lambda r, u: kidney_onset.played(spec.seed, r, u, history_start, end, egfr_now),
+            record,
+            replace(baseline, diabetes=adult_onset.Course(found, found_cfg) if found else None),
+        )
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         # Each collection is sent under the laboratory's registration of the day, if any.
@@ -374,9 +416,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
                 for e in episodes
             ),
         )
-        # Stage 5 kidney disease goes on record once these results confirm it, before the
-        # documents, so that a note written afterwards lists it.
-        record = kidney_failure.recorded(record, cfg["esrf"], end)
+        # Stage 5 kidney disease goes on record once these results confirm it, and the named
+        # cause of advanced kidney disease with it: before the documents, which state both.
+        record = kidney_cause.on_record(record, spec.seed, history_start, end)
         letters_from = date.min
         if diabetes is not None and diabetes.diagnosed:
             letters_from = diabetes.diagnosed + timedelta(days=found_cfg["no_letter_days"])
@@ -387,7 +429,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone
             )
-            written = (*beside_the_notes(written, record, diabetes), *notes)
+            lasts = {v.tests[-1] for v in diabetes.visits}
+            written = (*beside_the_notes(written, record, lasts), *notes)
+        if usual.kidney is not None:
+            for_these = stream(spec.seed, "kidney notes", person.id)
+            written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
         record = replace(record, documents=written)
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.
@@ -408,6 +454,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         # those who sent nothing are dropped.
         return addressed(record), usual
 
+    if crosses:
+        # Now that the medicines are known: 60 as measured on those of the day.
+        baseline = kidney_onset.crossing(baseline, history_start, crosses, record)
     first, usual = course(record)
     # What a specialist advised and the GP then started. Letters are weighed oldest first,
     # and after each medicine the history is run again, so that a later letter is the one

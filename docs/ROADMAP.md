@@ -137,6 +137,14 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
+- [ ] **(decision)** The cause of known kidney disease (#120, part A): judge the drawn examples of the cause
+      (`out/review/kidney_cause_examples.md`: the letter's wording, the two ultrasounds, whether the cause should
+      depend on age or sex), and rule on who is on an immunosuppressant: the research is in and proposes lupus
+      nephritis only, hydroxychloroquine and low-dose prednisolone
+      (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "A2, the medicines").
+- [ ] **(decision)** A remote practice (#120): the hospital each discrete community sends its patients to, and
+      which way and how far back pain differs from the national rate
+      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`; everything else is ruled).
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -173,11 +181,16 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (2026-12-12); it reads no letters, so there is no check of them to run.
 - [x] **(decided 2026-12-16)** An adult's food anaphylaxis brings a 300 microgram adrenaline device (#105); the
       diabetes letter keeps ISPAD's cut-offs for the ACR and LDL, whatever the laboratory's flag (#90). Built.
+- [x] **(decided 2026-12-17)** Albuminuria is staged by the handbook's 5th edition: A2 from 3.0 mg/mmol, A3 above
+      30, for both sexes (#116). Built.
 - [ ] **(decision)** HDL is drawn with no floor in the diabetes screen (#92): the floor is a clinical value.
 - [ ] **(decision)** A subclinical TSH is drawn between `low` 5.5 and `high` 15 mIU/L (`[abnormal.thyroid]` of
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
+- [ ] **(decision)** Chronic kidney disease found during the history: ruled on 2026-12-17 and 18 and built, its
+      examples judged on 2026-12-18. Owed: the days marked as judgements in `[onset.ckd]` (the guide's chapter 10,
+      "Decisions owed").
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
@@ -219,11 +232,28 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] Gender and preferred name, next of kin.
 - [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
-- [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
+- [x] Chronic kidney disease found during the history: the repeats of a first low eGFR, the diagnosis by the
+      handbook's 5th edition, its tests, notes and medicine changes (2026-12-18).
+- [ ] The other conditions that never begin during the history (AF, heart failure, IHD), with a consultation and
       note of their own. Next (the maintainer, 2026-12-16), in that order.
+- [ ] After a new chronic kidney disease: a statin, an SGLT2 inhibitor and the ACE inhibitor or ARB that waits for a
+      uACR (#121). An ACE inhibitor or ARB started in hospital does not start low, and no adult dose is titrated
+      (#123).
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
+- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and
+      above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
+      a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
+      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
+      each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19).
+      Next: its medicines (A2, after a ruling), the remote practice (`--remote`: R1 the place and its people, R2
+      diabetes, kidney disease and blood pressure, R3 APSGN), the results of a glomerular disease (B), one found
+      in an adult (D). Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
+- [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
+      (#127).
+- [ ] Kidney disease is tied to hypertension too loosely: 52% of patients with it have hypertension, 80% in general
+      practice (#124).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).
 - [ ] An allergy that conflicts with a prescription, to test a reader's allergy check.
 
@@ -296,4 +326,6 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 
 - [ ] LDL below 2.0 in diabetes is about twice NHMS's share; cause unknown.
 - [ ] Lipids outside diabetes not checked against NHMS.
+- [ ] eGFR falls by a mean of 2.5 a year in chronic kidney disease, a value in `physiology.py` with no source;
+      published figures for stage 3 are near 1 (#117).
 - [ ] Treatment shares are 2025 estimates; weakest listed in cohort.md, "Treatment in 2025".

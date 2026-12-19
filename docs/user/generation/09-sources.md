@@ -76,7 +76,14 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Emerging Risk Factors Collaboration, *Lancet* 2010; INTERHEART, *Lancet* 2004: risk factors for
   ischaemic heart disease.
 - PBS post-market review of COPD medicines, 2017: asthma with COPD; COPD treatment in 2016.
-- AusDiab (1999–2012): incidence of hypertension.
+- AusDiab (1999–2012): incidence of hypertension, and of an eGFR below 60 by age and sex.
+- Kidney Health Australia, *Chronic Kidney Disease (CKD) Management in Primary Care*, 5th edition
+  (2024): the diagnosis of kidney disease, its tests and its action plans. What a new kidney disease
+  rests on, with how each source was read, is in `adult_onsets_ckd.md` and
+  `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`; the main ones
+  are Li et al. 2025, doi:10.1136/bmjopen-2024-096730 (repeats of a first low eGFR in general
+  practice), Kitsos et al. 2019, doi:10.1177/2150132719833298 (kidney disease on record) and
+  Wallace et al. 2025, doi:10.1016/j.lanwpc.2025.101541 (tests and medicines after it).
 - AIHW, *Type 2 diabetes* (2021): new diagnoses by age and sex. The rest of what a new diabetes
   rests on, with how each source was read, is in
   `research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md`; the main ones are
@@ -87,6 +94,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   Riddle et al. 2021, doi:10.1007/s00125-021-05542-z, and Hocking et al. 2024, doi:10.2337/dc23-0781
   (DiRECT-Aus). The papers were found through PubMed and most read as abstracts.
 - KDIGO 2024: definition of CKD stage 5.
+- ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
+  Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables
+  1.10 and 10.2: the primary kidney disease of people starting dialysis or transplanted, for all
+  and for Aboriginal and Torres Strait Islander patients, and the glomerular diseases among them.
+- Hoy et al., *Nephrology (Carlton)* 2022;27:934, doi:10.1111/nep.14111 (the CKD.QLD registry):
+  the primary renal diagnosis of adults in Queensland's public kidney clinics. How each was read
+  is in `kidney_causes.md` in `research_notes/Open issues, November 2026/`.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

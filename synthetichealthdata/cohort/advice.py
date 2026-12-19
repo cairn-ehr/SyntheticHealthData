@@ -40,7 +40,7 @@ def _nephrologist_advises(record: PatientRecord, letter: Document) -> list[str]:
     day = letter.written.date()
     # The latest result of each on that day: what the letter quotes.
     latest = Context(record, day).results()
-    limit = parameters()["monitoring"]["albuminuria_a2"][record.person.sex]
+    limit = parameters()["monitoring"]["albuminuria_a2"]
     albuminuric = "uacr" in latest and latest["uacr"][0].value >= limit
     allowed = (
         "potassium" in latest and latest["potassium"][0].value < cfg["acei_arb_potassium_below"]
@@ -113,7 +113,8 @@ def _advised(
         )
         if found is None:
             continue
-        entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
+        low = drug_class == "acei_arb"  # started low (ruled 2026-12-18)
+        entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength, lowest=low)
         if drug_class in CHECKED_AFTER_START:
             checked = parameters()["monitoring"]["after_start_days"]
             entry = replace(entry, check_after=choice.randint(*checked))

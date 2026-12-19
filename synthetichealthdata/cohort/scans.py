@@ -5,18 +5,32 @@ disease, and the echocardiogram for heart failure. The other imaging reports are
 from __future__ import annotations
 
 import random
+from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import kidney_cause
 from synthetichealthdata.cohort.findings import plant
 from synthetichealthdata.cohort.identity import HEART_CLINIC, IMAGING
 from synthetichealthdata.cohort.model import Document
 from synthetichealthdata.cohort.rendering import Context, _moment, _person, _planted_facts
+from synthetichealthdata.cohort.spec import parameters
 
 
-def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
+def renal_ultrasound(
+    ctx: Context,
+    rng: random.Random,
+    zone: ZoneInfo,
+    number: int,
+    stage: str | None = None,
+    normal: bool = False,
+) -> Document:
+    """The ultrasound of chronic kidney disease. `stage` is the stage the request gives,
+    where it is not that of the latest eGFR, and `normal` a scan that shows nothing of it:
+    most of those requested at a new diagnosis (kidney_notes.py). A patient whose kidney
+    disease has a named structural cause (`kidney_cause`) has the scan of that cause."""
     record = ctx.record
-    stage = ctx.ckd_stage() or "G3b"
-    small = stage in ("G4", "G5", "G5D")
+    stage = stage or ctx.ckd_stage() or "G3b"
+    small = stage in ("G4", "G5", "G5D") and not normal
     left = round(rng.uniform(8.0, 9.4) if small else rng.uniform(9.6, 11.2), 1)
     right = round(left + rng.uniform(-0.6, 0.6), 1)
     findings = [
@@ -25,6 +39,8 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
             "echogenicity",
             "Both kidneys show cortical thinning with increased echogenicity."
             if small
+            else "Normal cortical thickness and echogenicity bilaterally."
+            if normal
             else "Mildly increased cortical echogenicity bilaterally.",
         ),
         ("collecting_system", "No hydronephrosis. No calculi seen."),
@@ -33,14 +49,60 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
     conclusion = [
         (
             "kidneys",
-            ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
+            "Normal kidneys."
+            if normal
+            else ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
             + " in keeping with chronic medical renal disease.",
         ),
         ("collecting_system", "No obstruction."),
     ]
-    body, end, planted = plant(
-        "renal_us", rng, findings, conclusion, {"small" if small else "normal_size"}
-    )
+    # Polycystic kidneys and the scars of reflux are what the scan shows, whatever the stage.
+    # Drawn after the lengths above, so that every other patient's scan is what it was.
+    cause = kidney_cause.named(record, ctx.day)
+    shown = cause.concept if cause and not normal else None
+    sizes = parameters()["kidney_cause"]["ultrasound"]
+    if shown == "polycystic_kidney_disease":
+        left = round(rng.uniform(*sizes["polycystic_cm"]), 1)
+        right = round(left + rng.uniform(-2.0, 2.0), 1)
+        findings[:2] = [
+            ("lengths", f"Right kidney {right} cm, left kidney {left} cm in length."),
+            (
+                "echogenicity",
+                "Both kidneys are enlarged and largely replaced by numerous cysts of varying "
+                "size. Little normal parenchyma remains.",
+            ),
+        ]
+        conclusion[0] = (
+            "kidneys",
+            "Enlarged kidneys with numerous cysts, in keeping with autosomal dominant "
+            "polycystic kidney disease.",
+        )
+    elif shown == "reflux_nephropathy":
+        smaller = round(rng.uniform(*sizes["scarred_cm"]), 1)
+        larger = round(smaller + rng.uniform(*sizes["scarred_difference_cm"]), 1)
+        side = rng.choice(("right", "left"))
+        right, left = (smaller, larger) if side == "right" else (larger, smaller)
+        findings[:2] = [
+            ("lengths", f"Right kidney {right} cm, left kidney {left} cm in length."),
+            (
+                "echogenicity",
+                "Both kidneys have an irregular outline with focal cortical scarring, most "
+                f"marked at the poles. The {side} kidney is the smaller.",
+            ),
+        ]
+        conclusion[0] = (
+            "kidneys",
+            "Small kidneys of unequal size with cortical scarring, in keeping with reflux "
+            "nephropathy.",
+        )
+    if shown == "polycystic_kidney_disease":
+        # No incidental cyst or lesion is planted among the cysts.
+        body, end = [text for _, text in findings], [text for _, text in conclusion]
+        planted: list[dict[str, Any]] = []
+    else:
+        body, end, planted = plant(
+            "renal_us", rng, findings, conclusion, {"small" if small else "normal_size"}
+        )
     radiologist = _person(rng, IMAGING.format(state=record.person.state))
     text = "\n".join(
         [
