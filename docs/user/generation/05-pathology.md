@@ -142,7 +142,7 @@ The synthetic laboratory reports as an Australian one does:
 | Sodium, potassium, creatinine, ALP, ALT, AST, GGT | Australasian harmonised intervals | AACB; Koerbin et al., *Clin Chem Lab Med* 2019 |
 | Urea | By age and sex: men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0, 3.5–8.0, 4.0–9.0 | AACB recommendation (same paper), adopted by NSW Health Pathology among others |
 | Lipids | Flagged at the AACB's harmonised decision limits (2018) | AACB guideline for harmonised lipid reporting: these are neither reference intervals nor treatment targets |
-| uACR | Albuminuria from 2.5 mg/mmol in men, 3.5 in women | Kidney Health Australia |
+| uACR | Albuminuria from 2.5 mg/mmol in men, 3.5 in women | The laboratories' position statement (Johnson et al., *Med J Aust* 2012;197:224). The GP stages by Kidney Health Australia's 5th edition: A2 from 3.0, A3 above 30, for both sexes |
 | Haematology, albumin, bilirubin | Common Australian values (lymphocytes 1.0–4.0, platelets 150–400, neutrophils 2.0–7.5, albumin 35–50) | No national intervals exist; NSW Health Pathology's haematology intervals differ (1.5–4.0, 150–450, 1.7–7.0) |
 | TSH, free T4, ferritin, iron, vitamin D, B12, CRP, PSA | TSH 0.40–4.00 mIU/L; free T4 10–20 pmol/L; ferritin 30–200 ug/L (women), 30–300 (men); vitamin D 50 nmol/L or more; B12 150–700 pmol/L; CRP below 5 mg/L; PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and 70 | Common among Australian laboratories. Ferritin below 30 is the threshold for iron deficiency in an adult (Garcia-Casal et al., Cochrane 2021); vitamin D from Nowson et al., *Med J Aust* 2012; PSA limits from Oesterling et al., *JAMA* 1993, a US community |
 
@@ -186,7 +186,8 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 
 **CKD follows Kidney Health Australia's colour-coded action plans** (*CKD Management in Primary
 Care*, 5th edition, 2024), by eGFR category and the albuminuria category of the patient's usual
-uACR at the start of the history:
+uACR at the start of the history (for kidney disease found during the history, from the diagnosis
+and by its eGFR and uACR: [chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history)):
 
 | Plan | Who | Interval used |
 |---|---|---|

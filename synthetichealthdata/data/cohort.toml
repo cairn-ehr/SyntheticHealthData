@@ -1094,6 +1094,53 @@ metformin = [0.85, 0.90]
 at_once = true
 tail_mean = 15
 
+# Chronic kidney disease found during the history (issue 20). The design, with the maintainer's
+# rulings of 2026-12-17 and 2026-12-18, is
+# docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md; the sources are in
+# research_notes/Open issues, November 2026/: adult_onsets_ckd.md ("figures" below, with its
+# section) and adult_onsets_ckd_guidelines.md ("guidelines").
+[onset.ckd]
+# People a year per 1,000 at risk whose eGFR first falls below 60, from each age on (ruling 3):
+# AusDiab, as tabled in record_gaps.md, section 3. 18 to 24 is taken as 25 to 34 (a
+# judgement). Only a patient at stage 3a is drawn, so the chance is divided by their share of
+# kidney disease ([conditions.ckd] `stages`): new disease is nearly all stage 3a (figures, 4).
+ages = [18, 35, 45, 55, 65, 75]
+male = [0, 1, 2, 4, 17, 39]
+female = [1, 1, 3, 7, 17, 36]
+# The usual eGFR on the drawn day, and the least it falls a year so that it does cross (a
+# judgement). The fall itself is the patient's own (issue 117).
+crosses_at = 60
+least_decline = 1.0
+# Ruling 1, the handbook's 5th edition: kidney disease on two eGFRs below 60 that are 3
+# months or more apart, with none of 60 or more between them (guidelines, 1).
+egfr_below = 60
+confirmed_after_days = 90
+# Ruling 2: what the GP does with a first low result. By the handbook (a repeat within 7 days
+# and another at 3 months), one repeat at about 3 months, or (the rest) nothing until the next
+# routine collection: figures, 2 (Li 2025). `overlooked`: two low results 3 months apart are
+# in front of the GP and nothing is recorded until the next low routine result (the share
+# ruled for a first raised HbA1c).
+by_the_handbook = 0.15
+one_repeat = 0.40
+overlooked = 0.1
+# Days from the first low result (issued) to the first repeat, from its collection to the
+# repeat at 3 months, from a result to the visit about it, from the diagnosis to the tests
+# requested at it and to the ultrasound. Judgements, but the first: "within 7 days".
+first_repeat_days = [5, 7]
+second_repeat_days = [90, 100]
+seen_days = [1, 7]
+first_tests_days = [1, 7]
+ultrasound_days = [7, 28]
+# A test at the diagnosis is not repeated if it was done this recently.
+recent_test_days = 90
+# The share of the ultrasounds at the diagnosis that read as normal (confirmed 2026-12-18:
+# "0.8 will do"); the rest read as the cohort's report of chronic kidney disease does.
+normal_ultrasound = 0.8
+# Ruling 5: an NSAID stops at the diagnosis, with this reason, and a pain management review
+# follows (confirmed 2026-12-18). The days to the review are a judgement.
+nsaid_stopped = "stopped at diagnosis of chronic kidney disease"
+pain_review_days = [14, 28]
+
 # Who is treated with what: the probability that a class is drawn for a patient because of
 # the condition. A class already drawn for another condition is not drawn again, and a
 # medicine below its eGFR limit is not drawn at all, so these are not the shares of patients
@@ -1809,9 +1856,13 @@ heart_failure = 90
 # the red plan's shortest.
 ckd_plan = { yellow = 365, orange = 135, red = 60 }
 G5 = 30
-# uACR (mg/mmol) above which albuminuria is A2 and A3, as KHA gives them.
-albuminuria_a2 = { male = 2.5, female = 3.5 }
-albuminuria_a3 = { male = 25.0, female = 35.0 }
+# uACR (mg/mmol) from which albuminuria is A2, and above which it is A3: the 5th edition's
+# staging table (p16), the same for men and women. The 4th edition's cut-offs by sex (2.5 and
+# 3.5, 25 and 35) stood here until 2026-12-17 under a citation of the 5th (issue 116; the
+# maintainer's ruling of that day: "use the 5th's"). A laboratory still flags by sex, as its
+# 2012 position statement asks (analytes.py).
+albuminuria_a2 = 3.0
+albuminuria_a3 = 30.0
 warfarin_inr = 28
 after_start_days = [7, 14]
 # Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.
