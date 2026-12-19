@@ -14,7 +14,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
-- `kidney_failure`: stage 5 kidney disease, on record once those results confirm it;
+- `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 
 Children are drawn in `children`.
@@ -26,7 +26,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import adult_onset, childdata, kidney_failure, kidney_onset
+from synthetichealthdata.cohort import adult_onset, childdata, kidney_cause, kidney_onset
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import (
@@ -416,9 +416,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
                 for e in episodes
             ),
         )
-        # Stage 5 kidney disease goes on record once these results confirm it, before the
-        # documents, so that a note written afterwards lists it.
-        record = kidney_failure.recorded(record, cfg["esrf"], end)
+        # Stage 5 kidney disease goes on record once these results confirm it, and the named
+        # cause of advanced kidney disease with it: before the documents, which state both.
+        record = kidney_cause.on_record(record, spec.seed, history_start, end)
         letters_from = date.min
         if diabetes is not None and diabetes.diagnosed:
             letters_from = diabetes.diagnosed + timedelta(days=found_cfg["no_letter_days"])

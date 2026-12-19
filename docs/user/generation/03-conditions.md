@@ -217,6 +217,41 @@ Each course is played until it has read what the other did. The day the diabetes
 chosen beside the kidney course as it would be without the diabetes, so that nothing which follows
 from finding it can move the routine collection it is found at.
 
+## The cause of advanced kidney disease
+
+About 78 of the 2,400 adults of a default cohort have kidney disease on record before the history
+and either kidney failure or an eGFR below 30 (391 of 12,000, seed 4). These are the patients the
+cohort's nephrologist writes about, and the ones a source gives causes for. About one in five of
+them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause]`, the code in
+`cohort/kidney_cause.py`, and the rulings of 2026-12-19 in [chapter 10](10-rulings.md).
+
+| Cause | Kidney failure | The same, Aboriginal and Torres Strait Islander | eGFR below 30 |
+|---|---:|---:|---:|
+| Diabetic (not named) | 36% | 69% | 24.6% |
+| A glomerular disease | 19% | 11% | 12.2% |
+| Polycystic kidney disease | 5% | 0.5% | 5.4% |
+| Reflux nephropathy | 2% | 1% | no figure: not drawn |
+| Source | ANZDATA, new patients of 2025 (2020 for the last two rows) | ANZDATA, 2020–24 (2016–20) | CKD.QLD, nine Queensland kidney clinics |
+
+1. **With diabetes** the cause is diabetic in 0.72 of those with kidney failure and 0.54 of the
+   others: the share of diabetic causes over the share of patients with diabetes in each source.
+2. **Otherwise**, and for everyone without diabetes, each named cause has its share of the causes
+   that are not diabetic (a glomerular disease 19 in 64 at kidney failure). What is left is
+   hypertensive, other or uncertain.
+3. **Which glomerular disease**, by the registry's new patients of 2025: IgA nephropathy 0.326,
+   focal segmental glomerulosclerosis 0.216, ANCA-associated vasculitis 0.090, lupus nephritis
+   0.053, membranous nephropathy 0.042, and "Chronic glomerulonephritis" for the other 0.273.
+4. **On the record.** The named cause is a condition of its own, dated 5 to 25 years before the
+   history, never before the 18th birthday nor after the kidney disease was recorded, and coded
+   where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
+   nephrologist's letter reads it off the problem list, as it did before (ruled 2026-12-19).
+5. **In the documents.** The letter states the named cause ([chapter 6](06-documents.md)), and the
+   ultrasound of polycystic disease and of reflux nephropathy shows it.
+
+The patients are as old as the cohort's others with advanced kidney disease (median 77 years),
+and the cause is drawn without regard to sex. Whether either should change is the maintainer's to
+judge on the drawn examples (`out/review/kidney_cause_examples.md`).
+
 ## How conditions are coded
 
 Every condition has an ICD-11 **Foundation entity** (not a crosswalk from another terminology).

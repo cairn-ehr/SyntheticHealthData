@@ -72,10 +72,14 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # it or not yet (kidney_onset.py). SHD000049, SHD000110 and SHD000113 are those of the 120.
     # An ACE inhibitor or ARB a GP starts during the history starts at its lowest strength
     # (ruled that day): the perindopril of SHD000057, started on a nephrologist's advice. The
-    # other 116 were compared one by one and are what they were.
+    # other 116 were compared one by one and are what they were. And on 2026-12-19 (issue 120):
+    # a patient with kidney failure or an eGFR below 30 may have a named cause of it
+    # (kidney_cause.py). SHD000057 is the only one of the 120: polycystic kidney disease on the
+    # problem list, in the nephrologist's letter and on the ultrasound. The other 119 were
+    # compared one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "b3e1e02235ac2192a26e9e8aa581ec3a389c937610a7b5c44f0b5323667c9b49"
+        _adult_digest(records) == "4a62c5e599cc1052371bec366659c2eb128f1ef660fb4f8562c7a0f587716c34"
     )
 
 
@@ -425,13 +429,13 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     type 2 diabetes of SHD000100; issue 116: the one more collection of SHD000011, whose albuminuria
     is A2 by the handbook's 5th edition), and on 2026-12-18 (issue 20: SHD000049, SHD000110 and
     SHD000113, whose kidney disease is found during the history or not yet; SHD000057, whose
-    perindopril starts at its lowest strength). Not pinned:
-    `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
-    record does."""
+    perindopril starts at its lowest strength), and on 2026-12-19 (issue 120: the polycystic
+    kidney disease of SHD000057, in the letter and the ultrasound). Not pinned: `context.jsonl`,
+    `cohort.sqlite` and the manifest, which gain a field or a code when a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "28ebfdaf6cba2780a894e4435953830f5b5a6b4a589e07ac59a2f12e1f5e1a71"
+    assert digest == "3b58bcfbff8e69e409ae34ba306f43aa40283a14acdc0397230a4c6981bb69e6"

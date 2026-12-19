@@ -94,6 +94,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   Riddle et al. 2021, doi:10.1007/s00125-021-05542-z, and Hocking et al. 2024, doi:10.2337/dc23-0781
   (DiRECT-Aus). The papers were found through PubMed and most read as abstracts.
 - KDIGO 2024: definition of CKD stage 5.
+- ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
+  Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables
+  1.10 and 10.2: the primary kidney disease of people starting dialysis or transplanted, for all
+  and for Aboriginal and Torres Strait Islander patients, and the glomerular diseases among them.
+- Hoy et al., *Nephrology (Carlton)* 2022;27:934, doi:10.1111/nep.14111 (the CKD.QLD registry):
+  the primary renal diagnosis of adults in Queensland's public kidney clinics. How each was read
+  is in `kidney_causes.md` in `research_notes/Open issues, November 2026/`.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

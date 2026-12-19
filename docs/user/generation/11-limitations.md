@@ -66,6 +66,12 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   15% fewer adults have kidney disease on record than its measured prevalence (accepted on
   2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose
   is titrated (issue 123).
+- **The named cause of advanced kidney disease** (issue 120) is a line of the problem list, in the
+  nephrologist's letter and on the ultrasound, and nothing more yet: no immunosuppressive medicine
+  (the research into who still takes one comes first), no red cells or casts in the urine, no C3 or
+  ANCA. It is drawn without regard to age or sex. Nobody with an eGFR of 30 or more has a cause,
+  no glomerular disease is found during the history, and nobody has a kidney transplant (issue
+  127). The clinic's shares are one state's, and the registry's are of people starting dialysis.
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no

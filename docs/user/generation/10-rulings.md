@@ -261,6 +261,27 @@ On the causes of kidney disease (issue 120): the six questions of
 | **Post-streptococcal glomerulonephritis is managed by the protocol of the practice's state**: "the practice's state protocol makes it most realistic". | Where it is not notifiable, the child is sent to hospital and no contact is traced. |
 | **An immunosuppressive medicine is on the medicine list**: "if immunosuppressive medication is prescribed, it needs to be mentioned in the medication list". | Proposed otherwise (the nephrologist's letter only); ruled against. |
 
+On a remote practice (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`), the same day. Nothing is built.
+
+| Ruling | Note |
+|---|---|
+| **The place, its people, and what a source gives**; "eventually we'll need (3) too for modelling scenarios". | Approach 2 of the design, in three steps. The remote clinic as a whole (who writes the note, what is tested at the bedside, who is flown out) is a later part. |
+| **Discrete communities too**, not only the towns with a hospital. | The hospital each community sends its patients to is still the maintainer's to name. |
+| **Asthma, arthritis, depression and anxiety stay at national rates**: "rates except for backpain are about the same as per national figures in my experience, as you suspect likely due to underdiagnosis". | Surveys report them a third to half as often in remote areas. Back pain is the exception: which way and how far is asked with the step that sets the frequencies. |
+| **The ages are those of the community's residents.** | Children 35%. The share with a chronic condition stays the user's knob. |
+| **Albuminuria with a normal eGFR is a part of its own**, after APSGN. | A quarter of remote adults have it. |
+| **Dialysis is not changed now**; "some (eg on Mornington Island) opt for peritoneal dialysis with all associated complications". | For the part that models dialysis in a community. |
+
+On the cause of known kidney disease (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`), the same day.
+
+| Ruling | Note |
+|---|---|
+| **Who is on an immunosuppressant: research first** ("run some background research"). | The session's table stays a proposal. The cause is built first, its medicines after. |
+| **Prophylaxis and bone protection go with it**: "that's quite common". | Trimethoprim with sulfamethoxazole; calcium and vitamin D with long-term prednisolone. |
+| **Rituximab is on the medicine list** though a hospital gives it. | "Six-monthly, renal unit", with no PBS item of the practice's. |
+| **A diabetic or hypertensive cause is named in the letter only.** | A glomerular, inherited or reflux cause is a line of the problem list. |
+| **The cause does not depend on age**, until the drawn examples show otherwise. | No source gives a figure. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -283,8 +304,8 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
-| **A remote practice** (issue 120) | The six questions of `docs/superpowers/specs/2026-12-19-remote-practice-design.md`: how far to go, which communities, whether a remote problem list holds less asthma, arthritis, back pain, depression and anxiety, whose ages, albuminuria with a normal eGFR, patients on dialysis. Nothing is built. |
-| **The cause of known kidney disease** (issue 120, part A) | The five questions of `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`: who is on an immunosuppressant and which, what goes with it, rituximab on the list, a diabetic or hypertensive cause on the problem list, the cause by age. Nothing is built. |
+| **A remote practice** (issue 120) | Ruled on 2026-12-19 but for two things: the hospital each discrete community sends its patients to, and which way and how far back pain differs from the national rate. Nothing is built. |
+| **The cause of known kidney disease** (issue 120, part A) | Ruled on 2026-12-19 but for who is on an immunosuppressant and which: the research the maintainer asked for comes first. The cause itself is built, and its examples await judgement (`out/review/kidney_cause_examples.md`): the letter's wording, the two ultrasounds, and whether the cause should depend on age or sex (the patients' median age is 77, and lupus nephritis is as likely in a man). Judgements in `[kidney_cause]`: the 5 to 25 years since the cause was found; the kidney lengths of polycystic disease (14 to 22 cm) and of reflux nephropathy (the smaller 6.5 to 8.0 cm, the other 1 to 2 cm longer); the chance of a diabetic cause in an Aboriginal or Torres Strait Islander patient with diabetes, taken from all patients. |
 | **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. |
 | **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
 | **The judgements of `data/child_conditions.toml`** | Onset shapes, remission, adrenaline device and steroid shares, reactions, review rates, flares a year, asthma regimen shares for 6–11, note wording. |

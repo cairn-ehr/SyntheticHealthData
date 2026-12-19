@@ -11,6 +11,7 @@ import random
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import kidney_cause
 from synthetichealthdata.cohort.identity import RENAL_CLINIC
 from synthetichealthdata.cohort.model import Document
 from synthetichealthdata.cohort.rendering import (
@@ -98,7 +99,8 @@ def _nephrology_letter(
     ctx: Context, rng: random.Random, zone: ZoneInfo, next_number: Any
 ) -> Document:
     """The nephrologist's letter, from the record on the day: what is advised depends on
-    whether the patient is on dialysis, the eGFR then, and the medicines then taken."""
+    whether the patient is on dialysis, the eGFR then, and the medicines then taken. The
+    cause is the named one on the problem list (`kidney_cause`), or else read off it."""
     record = ctx.record
     taking = {m.drug_class for m in record.taking(ctx.day)}
     found = ctx.results().get("egfr")
@@ -113,6 +115,9 @@ def _nephrology_letter(
         if causes
         else "of uncertain cause; urine microscopy and renal ultrasound reviewed"
     )
+    # A named cause on the problem list is the cause: found years ago, by biopsy or scan.
+    if named := kidney_cause.named(record, ctx.day):
+        cause = kidney_cause.PHRASES[named.concept].format(year=named.onset.year)
     if record.has("haemodialysis"):
         reason = "kidney failure on dialysis"
         impression = f"Dialysis-dependent kidney failure, {cause}. Stable on dialysis."

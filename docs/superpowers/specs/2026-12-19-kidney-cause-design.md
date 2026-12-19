@@ -1,6 +1,6 @@
 # The cause of known kidney disease (part A of the kidney causes)
 
-Status: **proposal, for the maintainer's rulings** (2026-12-19). Nothing is built. Issue 120.
+Status: **ruled on 2026-12-19**, but for who is on an immunosuppressant (ruling 1: research first). Issue 120.
 
 ## Intent
 
@@ -99,7 +99,7 @@ test and no new message, so ReportTriage's reading does not change; the database
 before, the course of treatment. Much of it lies before the history starts, where the cohort writes nothing for
 any other condition. Set aside: part D writes this for a disease found *during* the history.
 
-## To rule
+## To rule, and the rulings
 
 1. **Who is on an immunosuppressant, and which?** These patients have long-standing disease and an eGFR below 30;
    the figures are for all patients more than five years after their biopsy. Proposed, as a judgement to correct:
@@ -128,6 +128,17 @@ any other condition. Set aside: part D writes this for a disease found *during* 
 5. **Does the cause depend on age?** No source gives a figure. Proposed: no, until the drawn examples show whether
    an 85-year-old with polycystic disease and an eGFR of 25 reads wrongly; then a tilt of the maintainer's judging.
 
+The maintainer ruled on 2026-12-19:
+
+1. **Who is on an immunosuppressant, and which?** *Ruled:* "run some background research". The table above stays a
+   proposal until that research is in (`kidney_causes_advanced.md`, under way) and the maintainer has seen it. So
+   the part is built in two: **A1, the cause** (problem list, letter, ultrasound), and **A2, its medicines**.
+2. **What goes with it?** *Ruled as proposed:* "that's quite common". Trimethoprim with sulfamethoxazole, and calcium
+   with vitamin D on long-term prednisolone; their doses at an eGFR below 30 are part of the research.
+3. **Rituximab on the list.** *Ruled as proposed.*
+4. **A diabetic or hypertensive cause on the problem list?** *Ruled as proposed:* the letter names it; no new line.
+5. **Does the cause depend on age?** *Ruled as proposed:* no, until the drawn examples show otherwise.
+
 The session's own calls, to correct if wrong:
 
 - "Seen by a nephrologist" is an eGFR below 30 at any time in the history: the cohort's rule for the letter.
@@ -155,6 +166,39 @@ The session's own calls, to correct if wrong:
 - Tests first: the shares on 20,000 adults; no diabetic cause without diabetes; every other patient's digest
   unchanged; the pinned cohort of 120 moved only where a patient has a cause.
 - Drawn examples in `out/review/` of each cause: problem list, letter, ultrasound, medicine list.
+
+## As built: A1, the cause (2026-12-19)
+
+`cohort/kidney_cause.py`, `[kidney_cause]` and eight `[conditions.*]` in `cohort.toml`, 13 tests in
+`tests/test_kidney_cause.py`. Measured on 12,000 adults (seed 4): 391 are eligible (103 with kidney failure, 288
+with an eGFR below 30 and none), and 87 have a named cause: IgA nephropathy 22, polycystic kidney disease 19,
+chronic glomerulonephritis 17, focal segmental glomerulosclerosis 14, lupus nephritis 5, ANCA-associated vasculitis
+4, reflux nephropathy 4, membranous nephropathy 2. That is about 78 and 17 in a default cohort.
+
+Where the build differs from the calls listed above, each time towards the source:
+
+- **Only the named causes are drawn.** Hypertensive, other and uncertain causes are what is left, and the letter
+  reads them off the problem list as before. So nothing new is stored: a named cause is a condition, and the
+  database keeps format 10.
+- **Polycystic disease and reflux nephropathy take their own rows** of the registry's last report with them (2020:
+  5% and 2%), not the wider "inherited" (8%) and "tubulointerstitial" (6%) of 2025.
+- **Reflux nephropathy is not drawn below kidney failure**: the clinic registry has no figure for it.
+- **The glomerular diseases take the registry's shares as they stand** (IgA nephropathy 33%), and the 27% outside
+  the five named are "Chronic glomerulonephritis". The five named are stated as biopsy-proven. A separate draw for
+  "had a biopsy" would have cut IgA nephropathy to a quarter, which the table does not say.
+- **The year found** is never before the 18th birthday nor after the kidney disease was recorded.
+- **Kidney disease found during the history** (issue 20) has no named cause from before it.
+
+Checked: on 5,000 adults (seed 11) and 3,000 patients with children (seed 13) only the patients with a named cause
+differ from the commit before (51 and 28); of the 120 pinned adults one does (SHD000057, polycystic kidney disease).
+ReportTriage (main 09d93f1) on 600 patients, seed 1: its 9 database tests pass, 2,096 messages read, none rejected.
+
+What the examples show, for the maintainer (`out/review/kidney_cause_examples.md`): the patients' median age is 77,
+because the cohort's advanced kidney disease is that of the old, where a registry's IgA nephropathy reaches kidney
+failure at a mean of 48; and lupus nephritis is as likely in a man as in a woman. Both follow from ruling 5 as it
+stands (no dependence on age, until the examples show otherwise).
+
+Not built: A2, the medicines (ruling 1).
 
 ## Risks
 

@@ -137,12 +137,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** A remote practice (#120, the maintainer's ruling of 2026-12-19): the six questions of
-      `docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "To rule". The first decides most: how far to
-      go (the place only; the place, its people and what a source gives; or a remote clinic as a whole).
-- [ ] **(decision)** The cause of known kidney disease (#120, part A): the five questions of
-      `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "To rule". The first is who is on an
-      immunosuppressant and which, a table proposed as a judgement to correct.
+- [ ] **(decision)** The cause of known kidney disease (#120, part A): judge the drawn examples of the cause
+      (`out/review/kidney_cause_examples.md`: the letter's wording, the two ultrasounds, whether the cause should
+      depend on age or sex), and rule on who is on an immunosuppressant once the research is in
+      (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, ruling 1).
+- [ ] **(decision)** A remote practice (#120): the hospital each discrete community sends its patients to, and
+      which way and how far back pain differs from the national rate
+      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`; everything else is ruled).
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -244,7 +245,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
       a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
       (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
-      each with a design of its own. Two are proposed and await rulings (Decisions owed, above).
+      each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19).
+      Next: its medicines (A2, after a ruling), the remote practice (`--remote`: R1 the place and its people, R2
+      diabetes, kidney disease and blood pressure, R3 APSGN), the results of a glomerular disease (B), one found
+      in an adult (D). Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
 - [ ] Kidney disease is tied to hypertension too loosely: 52% of patients with it have hypertension, 80% in general
