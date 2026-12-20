@@ -58,6 +58,14 @@ def parameters() -> dict[str, Any]:
 
 
 @cache
+def remote_parameters() -> dict[str, Any]:
+    """`data/remote.toml`: the communities a remote practice can be in, and their people
+    (`CohortSpec.remote`). `cohort/remote.py` reads it; nothing does for an ordinary cohort."""
+    text = files("synthetichealthdata.data").joinpath("remote.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+@cache
 def name_pool() -> tuple[tuple[str, ...], tuple[str, ...], tuple[str, ...]]:
     """(female given names, male given names, surnames) from the bundled name lists.
 
@@ -120,13 +128,20 @@ class CohortSpec:
     would come from ([practice] in cohort.toml: one practice for up to about 4,000 adults)."""
     child_share: float | None = None
     """Share of patients who are under 18. None takes the share of GP attenders ([population] in
-    children.toml); 0 gives an adult cohort."""
+    children.toml), or of a remote community's residents ([ages] in remote.toml); 0 gives an
+    adult cohort."""
+    remote: str | None = None
+    """None for an ordinary cohort. The name of a community of `data/remote.toml` makes the
+    cohort the one clinic of that remote Aboriginal and Torres Strait Islander community: its
+    patients live there and have its residents' status, origin and ages (`cohort/remote.py`)."""
 
 
 def child_share(spec: CohortSpec) -> float:
     """The share of the cohort's patients who are children."""
     share = spec.child_share
-    if share is None:
+    if share is None and spec.remote is not None:
+        share = float(remote_parameters()["ages"]["child_share"])
+    elif share is None:
         share = float(childdata.parameters()["population"]["share"])
     if not 0 <= share <= 1:
         raise ValueError(f"child_share must be from 0 to 1, not {share}")

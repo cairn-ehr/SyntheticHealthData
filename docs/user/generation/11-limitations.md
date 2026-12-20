@@ -159,6 +159,14 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ## Questions the cohort cannot answer well
 
+- **A remote practice (`--remote`) is a place and its people only.** Its patients live in the
+  community and have its residents' status, origin and ages. Disease occurs at national rates, so
+  diabetes, kidney disease and high blood pressure are far rarer than in such a community, and
+  the diseases of remote communities are absent. The record reads as a city general practice's:
+  no remote area nurse or Aboriginal health practitioner, no supply without a prescription, no
+  retrieval, the state's one synthetic hospital. Steps R2 and R3 and later parts change this
+  (issue 120).
+
 Given the above, be cautious about using a cohort to estimate:
 
 - the incidence of any condition, or the rate of hospital admission;

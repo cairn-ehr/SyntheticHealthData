@@ -64,7 +64,76 @@ not bill Medicare in their own right), and is no one's usual GP.
 - **Street addresses** are made up: a number, a name from a short list of trees and shrubs
   (Banksia, Wattle, Jacaranda…) and a kind of street.
 
+## A remote practice
+
+`--remote` makes the cohort the one clinic of a remote Aboriginal and Torres Strait Islander
+community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`,
+`cohort/remote.py`). It is never the default. Step R1, built on 2026-12-20, gives the practice its
+place and its people; disease still occurs at national rates (see the limitations).
+
+- **Which community.** One of 25: the eleven towns the generator already knew where half or more
+  of the residents are Aboriginal or Torres Strait Islander, and fourteen discrete communities
+  with a clinic and no hospital. `--remote "Halls Creek"` names one; `--remote` alone lets the
+  seed draw one, in proportion to its people.
+- **One clinic.** The practice is named for the community ("Aurukun Health Centre" or "Aurukun
+  Community Clinic": wording, the session's call). Every patient lives in the community, and
+  `--practices` is refused.
+- **Status.** A patient with a stated status is Aboriginal or Torres Strait Islander with the
+  community's share at the 2021 Census, of the residents who stated one. One in five patients has
+  no status recorded, as in every cohort (a knob).
+- **Origin** (Aboriginal, Torres Strait Islander, or both) is the community's own at the Census.
+- **Ages and sex.** Those of Aboriginal and Torres Strait Islander people living in Remote and
+  Very Remote Australia: 34.8% are children (20.2% in an ordinary cohort, which `--child-share`
+  still overrides), and of the adults 62.0% are 18 to 44, 30.0% are 45 to 64, 6.0% are 65 to 74,
+  1.8% are 75 to 84 and 0.3% are older (42%, 32%, 14%, 9% and 3% in an ordinary cohort). Women
+  are 50.6%, 51.9%, 53.8% and 59.4% of the bands to 75 and over. As in every cohort, drawing most
+  adults until they have a chronic condition makes the cohort older than these weights.
+
+| Community | State | Postcode | People | Aboriginal and Torres Strait Islander | Non-Indigenous | Share of those stated | Aboriginal / Torres Strait Islander / both |
+|---|---|---|---:|---:|---:|---:|---|
+| Looma | WA | 6728 | 412 | 397 | 6 | 99% | 393 / 0 / 0 |
+| Balgo | WA | 6770 | 472 | 430 | 37 | 92% | 430 / 0 / 0 |
+| Kalumburu | WA | 6740 | 388 | 343 | 23 | 94% | 341 / 0 / 0 |
+| Bidyadanga | WA | 6725 | 593 | 517 | 60 | 90% | 517 / 0 / 0 |
+| Jigalong | WA | 6753 | 289 | 269 | 17 | 94% | 264 / 0 / 3 |
+| Halls Creek | WA | 6770 | 1,605 | 1,133 | 281 | 80% | 1,122 / 0 / 3 |
+| Fitzroy Crossing | WA | 6765 | 1,022 | 610 | 330 | 65% | 1,179 / 0 / 10 |
+| Wyndham | WA | 6740 | 745 | 448 | 201 | 69% | 445 / 0 / 0 |
+| Roebourne | WA | 6718 | 700 | 477 | 171 | 74% | 366 / 0 / 7 |
+| Aurukun | QLD | 4892 | 1,101 | 977 | 66 | 94% | 904 / 10 / 66 |
+| Kowanyama | QLD | 4892 | 1,079 | 937 | 59 | 94% | 912 / 3 / 18 |
+| Pormpuraaw | QLD | 4892 | 606 | 476 | 65 | 88% | 454 / 10 / 19 |
+| Lockhart River | QLD | 4892 | 606 | 488 | 66 | 88% | 407 / 10 / 87 |
+| Hope Vale | QLD | 4895 | 895 | 804 | 47 | 94% | 851 / 4 / 14 |
+| Doomadgee | QLD | 4830 | 1,387 | 1,238 | 96 | 93% | 1,236 / 0 / 3 |
+| Mornington Island | QLD | 4871 | 1,022 | 822 | 119 | 87% | 814 / 3 / 5 |
+| Normanton | QLD | 4890 | 1,326 | 766 | 427 | 64% | 706 / 9 / 51 |
+| Bamaga | QLD | 4876 | 1,180 | 929 | 141 | 87% | 13 / 506 / 410 |
+| Thursday Island | QLD | 4875 | 2,805 | 1,939 | 707 | 73% | 103 / 1,697 / 811 |
+| Palm Island | QLD | 4816 | 2,098 | 1,918 | 93 | 95% | 1,521 / 19 / 379 |
+| Maningrida | NT | 0822 | 2,518 | 2,297 | 185 | 93% | 2,296 / 0 / 0 |
+| Wadeye | NT | 0822 | 1,924 | 1,650 | 210 | 89% | 1,630 / 0 / 19 |
+| Galiwinku | NT | 0822 | 2,199 | 2,027 | 139 | 94% | 1,980 / 4 / 38 |
+| Yuendumu | NT | 0872 | 740 | 617 | 88 | 88% | 613 / 0 / 0 |
+| Tennant Creek | NT | 0860 | 2,949 | 1,632 | 1,087 | 60% | 1,696 / 7 / 11 |
+
+All of it is cited: ABS 2021 Census QuickStats of each Urban Centre or Locality (people and
+status) and of its Indigenous Location or Area (origin); ABS, *Estimates of Aboriginal and Torres
+Strait Islander Australians*, 30 June 2021, Tables 3.1 and 6.1 (ages and sex); the ABS's
+geography files for the postcode of a discrete community. The session read each figure at its
+source on 2026-12-20. Its calls, for the maintainer to correct:
+
+- A resident who stated no status is taken to be as likely Aboriginal or Torres Strait Islander
+  as one who did.
+- One set of ages serves every community and every patient, non-Indigenous patients too. The 25
+  communities' own Census ages, pooled, are nearly the same (61%, 31%, 6%, 2% and 0.3% of adults).
+- The source for ages stops at 75 and over; it is split by the communities' own Census counts
+  (387 aged 75 to 84, 61 older).
+- The sex shares are the residents', where an ordinary cohort has those of people who saw a GP.
+- An origin's boundary is the Indigenous Location's or Area's, which is not always the town's.
+
 ## Laboratories
+
 
 A practice has a main laboratory, used by 81% of its patients, and one other. There are four
 synthetic laboratory networks in each state, with market shares of 31%, 30%, 20% and 19%. The

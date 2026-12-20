@@ -115,6 +115,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   kidney failure", Figure 1 (linked ANZDATA and death records, 2021): new kidney failure with and
   without dialysis or a transplant, by age; the share of patients at stage 5 who are on dialysis.
 
+- A remote practice (`data/remote.toml`): ABS, 2021 Census All persons QuickStats of 25 Urban
+  Centres and Localities (people, status) and 2021 Census Aboriginal and/or Torres Strait Islander
+  people QuickStats of their Indigenous Locations and Areas (origin); ABS, *Estimates of
+  Aboriginal and Torres Strait Islander Australians*, 30 June 2021 (31 August 2023), Tables 3.1 and
+  6.1 (ages and sex in Remote and Very Remote Australia); ABS, Australian Statistical Geography
+  Standard Edition 3, allocation files for mesh blocks, Urban Centres and Localities, postal areas
+  and the Indigenous structure. All CC BY 4.0.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

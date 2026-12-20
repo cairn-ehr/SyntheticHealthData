@@ -580,6 +580,25 @@ other patients since the name lists were replaced (see Names below).
   country town. 60% of its patients live in that suburb and the rest in the six nearest by
   postcode. The suburbs are those of the declared hospitals in `seed_data`, which cover half
   of the population.
+- **A remote practice** (`--remote`, issue 120; step R1 of
+  `docs/superpowers/specs/2026-12-19-remote-practice-design.md`). With the option the cohort
+  is the one clinic of a remote Aboriginal and Torres Strait Islander community, never by
+  default: one of 25 in `data/remote.toml` (eleven towns the generator knew, such as Halls
+  Creek, Thursday Island and Tennant Creek, and fourteen discrete communities with a clinic
+  and no hospital, such as Looma, Aurukun and Maningrida), named, or drawn by the seed in
+  proportion to its people. The clinic is named for the community ("Aurukun Health Centre"),
+  every patient lives there, and `--practices` is refused. A patient with a stated status is
+  Aboriginal or Torres Strait Islander with the community's share of the residents who
+  stated one at the 2021 Census (60% in Tennant Creek to 98% in Looma), and of the origin
+  its residents are (in Bamaga 13 Aboriginal, 506 Torres Strait Islander and 410 both). The
+  patients have the ages of Aboriginal and Torres Strait Islander people in Remote and Very
+  Remote Australia: 34.8% are children unless `--child-share` says otherwise, and 62% of the
+  adults are 18 to 44 before the redrawing for a chronic condition (ABS, *Estimates of
+  Aboriginal and Torres Strait Islander Australians*, 30 June 2021). Of 600 patients in
+  Aurukun (seed 1) 222 are children and 94% of those with a stated status are Aboriginal or
+  Torres Strait Islander. The maintainer ruled the approach, the communities and the ages on
+  2026-12-19; each figure was read at its source on 2026-12-20. The session's calls are in
+  chapter 2 of the guide. **Nothing else is remote yet**: see "What it does not do yet".
 - **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately, each evenly from a bundled
@@ -2512,6 +2531,15 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   against about 65, with too few under 65: issue 129) and nobody has a kidney transplant
   (issue 127). Reflux nephropathy keeps one share at every age. Nobody with an eGFR of 30 or
   more has a cause, and nobody is found to have a glomerular disease during the history.
+- **A remote practice (`--remote`) has its place and its people, and nothing else of a
+  remote clinic yet** (issue 120). Disease occurs at national rates by age and sex:
+  diabetes, kidney disease and high blood pressure are far too rare for such a community
+  until step R2, and there is no acute post-streptococcal glomerulonephritis, rheumatic
+  heart disease, skin sores or scabies. The record is a city general practice's: a GP writes
+  every note, medicines are PBS prescriptions, a discharge summary comes from the state's
+  one synthetic hospital (the hospital each community sends its patients to is in the design
+  and is not used), nobody is flown out, and names are the national lists. One patient in
+  five has no status recorded, as everywhere. The ages are one set for all 25 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

@@ -15,11 +15,13 @@ import random
 from dataclasses import replace
 from datetime import date, timedelta
 from functools import cache
+from typing import Any
 
-from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import childdata, remote
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.model import Clinician, NextOfKin, Person
 from synthetichealthdata.cohort.practice import (
+    PRACTICE_KINDS,
     Locality,
     Practice,
     draw_practice,
@@ -36,6 +38,7 @@ from synthetichealthdata.cohort.spec import (
     is_child,
     name_pool,
     parameters,
+    remote_parameters,
     stream,
     weighted,
 )
@@ -53,16 +56,22 @@ def _in_band(ages: list[int], age: int) -> int:
     return max(0, sum(age >= low for low in ages) - 1)
 
 
-def _status(rng: random.Random, sex: str, age: int, state: str) -> tuple[str, str | None]:
+def _status(
+    rng: random.Random, sex: str, age: int, state: str, community: dict[str, Any] | None = None
+) -> tuple[str, str | None]:
     """(Indigenous status code, concession card) for a patient ([population] in cohort.toml).
-    Three draws are always taken."""
+    Three draws are always taken. A patient of a remote practice has the share and the origin
+    of its `community` (`cohort/remote.py`) in place of the state's."""
     cfg = parameters()["population"]
     known, indigenous, card = rng.random(), rng.random(), rng.random()
     status = cfg["indigenous_status"]
+    share, origin = status[state][_band(age)], status["origin"]
+    if community is not None:
+        share, origin = remote.indigenous_share(community), community["origin"]
     if known < status["not_stated"]:
         code = "9"
-    elif indigenous < status[state][_band(age)]:
-        code = _pick(indigenous / status[state][_band(age)], status["origin"])
+    elif indigenous < share:
+        code = _pick(indigenous / share, origin)
     else:
         code = "4"
     concession = cfg["concession"]
@@ -94,6 +103,12 @@ def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
     cfg = parameters()["practice"]
     adults = spec.patients * (1 - child_share(spec))
     count = spec.practices or number_of_practices(round(adults), cfg)
+    home, kinds = remote.locality(spec), PRACTICE_KINDS
+    if home is not None:
+        # A remote community has one clinic.
+        if spec.practices not in (None, 1):
+            raise ValueError("a remote practice is one practice: leave `practices` unset")
+        count, kinds = 1, tuple(remote_parameters()["practice"]["kinds"])
     taken: set[str] = set()
     return tuple(
         draw_practice(
@@ -105,6 +120,8 @@ def cohort_practices(spec: CohortSpec) -> tuple[Practice, ...]:
             STREETS,
             taken,
             childdata.parameters()["practice"],
+            home,
+            kinds,
         )
         for k in range(count)
     )
@@ -160,7 +177,9 @@ def _draw_self(
     draws that follow. `forced` gives the age and sex of a patient drawn as a relative."""
     rng = stream(spec.seed, "patient", index)
     chronic = rng.random() < spec.chronic_share
-    population = parameters()["population"]
+    # A remote practice's patients have the ages and sexes of remote residents.
+    remote_ages = remote_parameters()["ages"] if spec.remote is not None else None
+    population = remote_ages or parameters()["population"]
     for _ in range(200):
         band = weighted(rng, population["age_weights"])
         low, high = (int(x) for x in band.split("-"))
@@ -213,7 +232,7 @@ def _person(
     as_of = spec.as_of
     birth = as_of - timedelta(days=int(age * 365.25 + rng.uniform(0, 364)))
     family, given = draw_name(rng, sex)
-    status, card = _status(rng, sex, age, home.state)
+    status, card = _status(rng, sex, age, home.state, remote.community(spec))
     person = Person(
         id=f"SHD{index:06d}",
         family=family,

@@ -6,6 +6,7 @@ import argparse
 from datetime import date
 from pathlib import Path
 
+from synthetichealthdata.cohort import remote
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7_codes import PROFILES
 from synthetichealthdata.cohort.simulate import draw_cohort
@@ -41,6 +42,17 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         help="share of patients under 18 (default: the share of GP attenders, [population] in "
         "children.toml; 0 for an adult cohort)",
+    )
+    p.add_argument(
+        "--remote",
+        nargs="?",
+        const="",
+        metavar="COMMUNITY",
+        help="make the cohort the one clinic of a remote Aboriginal and Torres Strait Islander "
+        "community: its patients live there and have its residents' status, origin and ages, a "
+        "third of them children (docs/cohort.md). Name a community of data/remote.toml, such as "
+        "'Halls Creek' or Aurukun, or give the option alone, after OUT, and the seed draws one. "
+        "Not with --practices",
     )
     p.add_argument(
         "--identity-noise",
@@ -84,6 +96,14 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.child_share is not None and not 0 <= args.child_share <= 1:
         p.error(f"--child-share must be from 0 to 1, not {args.child_share}")
+    place = args.remote
+    if place is not None:
+        if args.practices not in (None, 1):
+            p.error("--remote is one practice: it cannot be used with --practices")
+        if place == "":
+            place = remote.drawn(args.seed)
+        elif place not in remote.places():
+            p.error(f"--remote: no community {place!r}; one of: {', '.join(remote.places())}")
     spec = CohortSpec(
         seed=args.seed,
         patients=args.patients,
@@ -93,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
         practices=args.practices,
         child_share=args.child_share,
         identity_noise=args.identity_noise,
+        remote=place,
     )
     records = draw_cohort(spec)
     if args.narrate:

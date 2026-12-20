@@ -10,7 +10,7 @@ from datetime import date, timedelta
 from functools import cache
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import childdata, remote
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_tests import tests_for
@@ -137,7 +137,7 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
     ihi = ids.ihi(rng)
     street = f"{rng.randint(1, 240)} {rng.choice(STREETS)} {rng.choice(STREET_KINDS)}"
     # Drawn as an adult of a parent's age would be: a stated simplification.
-    status, card = _status(rng, sex, 35, home.state)
+    status, card = _status(rng, sex, 35, home.state, remote.community(spec))
     medicare: str | None = ids.medicare_card(rng) + "2"
     mother = rng.random() < families["mother_named"]
     kin = NextOfKin(family, draw_name(rng, "female" if mother else "male")[1], "parent")

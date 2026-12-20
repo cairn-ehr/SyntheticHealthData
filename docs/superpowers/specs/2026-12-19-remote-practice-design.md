@@ -1,6 +1,7 @@
 # A remote practice: the clinic of a remote Aboriginal and Torres Strait Islander community
 
-Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. Nothing is built. Issue 120, ruling 1.
+Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. **Step R1 is built** (2026-12-20: "As built:
+R1"); R2 and R3 are not. Issue 120, ruling 1.
 
 ## Intent
 
@@ -185,7 +186,44 @@ for Tennant Creek.
 - `CohortSpec` carries the option; the manifest states it; `docs/cohort.md` and the runbook describe it.
 - The database's columns do not change (format 10 stays).
 
+## As built: R1, the place and its people (2026-12-20)
+
+`--remote [COMMUNITY]` (`CohortSpec.remote`) makes the cohort the one clinic of a community of `data/remote.toml`;
+`cohort/remote.py` reads it. `practice.draw_practice` takes the community in place of its draw and gives the
+practice no nearby suburbs; `people._status` takes the community's share and origin; `people._draw_self` and
+`spec.child_share` take the ages. The option alone lets the seed draw a community, and the command line puts its
+name in the specification, so `manifest.json` always names it. No draw of an ordinary cohort moved (the pinned
+digests of `tests/test_children.py` stand), and the database's columns did not change (format 10).
+
+**Every figure was read at its source by the session** before it became a parameter (the Risks' last but one):
+the 25 communities' Census pages (people, status; all agree with section 1a of the research note), the
+population estimates' Tables 6.1 and 3.1 (ages; they agree with section 1b), each community's page of the
+Census's Aboriginal and Torres Strait Islander people QuickStats (origin), and the ABS's geography files (the
+postcode of a discrete community).
+
+**Where it departs from the outline above**, each a call of the session for the maintainer to correct:
+
+- **Origin is each community's own**, not a region's: the Census counts Aboriginal, Torres Strait Islander and
+  both for each community's Indigenous Location or Area (Bamaga 13, 506 and 410; Aurukun 904, 10 and 66; Balgo
+  430, 0 and 0). The regions of section 1c would have given Aurukun the Northern Peninsula Area's people.
+- **The share is of residents who stated a status** (Halls Creek 80%, where 70.6% of all residents), because
+  the cohort draws "not stated" apart, at its own 20%.
+- **The hospitals are not in the data.** A discharge summary names the state's one synthetic hospital
+  ("Synthetic General Hospital QLD"), as in every cohort, so nothing would read them. The confirmed list above
+  waits for the part that models retrievals.
+- **Ages**: one set for every community and every patient, non-Indigenous patients too; 75 and over split by the
+  communities' own Census counts; a child's age within childhood as in an ordinary cohort.
+- **Sex**: the residents' shares, where an ordinary cohort has those of people who saw a GP.
+- **The clinic's name**: the community's name with "Health Centre" or "Community Clinic".
+- **The postcode of Mornington Island** stays the 4871 the generator had; the ABS's postal area is 4892.
+
+**Drawn** (600 patients, Aurukun, seed 1): all live in Aurukun QLD 4892; 222 are children; of those with a stated
+status 94% are Aboriginal or Torres Strait Islander (the Census: 94%), 382 Aboriginal, 3 Torres Strait Islander
+and 36 both; one GP. Type 2 diabetes is on the problem list of 24 of the 378 adults: the national rate, which
+step R2 replaces.
+
 ## Risks
+
 
 - **A remote practice with a general practice's record.** Until the non-goals are built, the notes read as a city
   GP's. The documentation must say so, plainly.

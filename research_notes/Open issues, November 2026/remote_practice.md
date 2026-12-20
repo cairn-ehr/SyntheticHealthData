@@ -766,3 +766,37 @@ Service context
 - Receiving hospitals for retrievals by region, the share of clinics with a resident doctor, pathology turnaround
   in the Kimberley and Queensland, and visiting-specialist frequency for Cape York and the Kimberley: not found.
 - Most of section 4 other than the Medicare and medicines rows is snippet-only or abstract-only.
+
+## Checked at the source by the session (added 2026-12-20)
+
+Before step R1 was built (`data/remote.toml`), the session that built it downloaded and read, by script, on
+2026-12-20:
+
+- **The 2021 Census All persons QuickStats of 25 Urban Centres and Localities** (the communities of the
+  maintainer's ruling 2): people, median age, and the counts Aboriginal and/or Torres Strait Islander,
+  non-Indigenous and status not stated. **All 25 agree with section 1a** (people, median age, count and share).
+  Section 1a's tables do not give the non-Indigenous and not-stated counts; they are in `data/remote.toml`.
+- **The 2021 Census Aboriginal and/or Torres Strait Islander people QuickStats of each community's Indigenous
+  Location or Area** (the same address with the code, for example `ILOC30300801`, `IARE307001`; the codes are
+  from the ABS's allocation files `ILOC_2021_AUST.xlsx` and `IARE_2021_AUST.xlsx`): Aboriginal, Torres Strait
+  Islander, both. The Northern Peninsula Area and Kaiwalagal rows of section 1c agree. New here, for example:
+  Bamaga and surrounds 13, 506, 410; Aurukun 904, 10, 66; Lockhart River 407, 10, 87; Palm Island 1,521, 19, 379;
+  Normanton 706, 9, 51; the Kimberley, Pilbara and Northern Territory communities nearly all Aboriginal.
+- **Estimates of Aboriginal and Torres Strait Islander Australians, 30 June 2021**, data cubes 6 and 3. Table
+  6.1, Remote areas, Aboriginal and/or Torres Strait Islander: 150,873 persons; 52,509 aged 0 to 17, 60,948 aged
+  18 to 44, 29,471 aged 45 to 64, 7,945 aged 65 and over: **as section 1b**. Table 3.1, persons, Remote plus Very
+  Remote: 65 to 69 3,611; 70 to 74 2,246; 75 and over 2,088. Women, Remote plus Very Remote: 28,130 of 55,623 aged
+  20 to 44; 15,302 of 29,471 aged 45 to 64; 3,149 of 5,857 aged 65 to 74; 1,241 of 2,088 aged 75 and over (the
+  session's sums of the table's five-year groups).
+- **The ages of the 25 communities' own residents**, all persons, summed over their Census pages (30,584 people
+  in the age rows): 75 to 79 248, 80 to 84 139, 85 and over 61. With two fifths of the 15 to 19 group counted as
+  adults, the adults are 61.0% aged 18 to 44, 30.7% aged 45 to 64, 6.1% aged 65 to 74, 1.9% aged 75 to 84 and 0.3%
+  older, and children are 31.6%: close to the estimates of section 1b for Aboriginal and Torres Strait Islander
+  people in remote areas, which the parameter file uses.
+- **Postal areas**: the ABS's allocation files (mesh blocks, Urban Centres and Localities by SA1, postal areas),
+  joined. The eleven towns have the postcode `data/localities.csv` holds, but Mornington Island (ABS postal area
+  4892; the list has 4871). The discrete communities: Looma 6728, Balgo 6770, Kalumburu 6740, Bidyadanga 6725,
+  Jigalong 6753, Aurukun, Kowanyama, Pormpuraaw and Lockhart River 4892, Hope Vale 4895, Maningrida, Wadeye and
+  Galiwinku 0822, Yuendumu 0872.
+
+The downloaded pages and files were kept on the session's machine and are not in the repository.

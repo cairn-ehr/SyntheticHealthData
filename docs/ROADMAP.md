@@ -144,6 +144,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Dialysis by age (#129; built 2026-12-20 on the ruling "Dialysis should depend on age"): judge the
       session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
+- [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
+      community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's name;
+      the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
 - [ ] **(decision)** A remote practice (#120), with step R2: the shares for back pain (fewer on the problem list,
       fewer on an opioid; the maintainer's account of 2026-12-20), which the session proposes from a source
       (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`). The hospitals are confirmed.
@@ -244,14 +247,14 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
-- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and
-      above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
-      a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
-      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
-      each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
-      medicines of lupus nephritis (A2) and the cause by age and sex (both 2026-12-20).
-      Next: the remote practice (`--remote`: R1 the place and its people, R2 diabetes, kidney disease and blood
-      pressure, R3 APSGN), the results of a glomerular disease (B), one found in an adult (D). Later: a remote
+- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and above
+      all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities; a cause on
+      the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
+      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option, each
+      with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the medicines
+      of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's place and
+      people (`--remote`, step R1), all 2026-12-20. Next: the remote practice's diseases (R2 diabetes, kidney disease
+      and blood pressure, R3 APSGN), the results of a glomerular disease (B), one found in an adult (D). Later: a remote
       clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
