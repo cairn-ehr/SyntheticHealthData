@@ -141,8 +141,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (`out/review/kidney_cause_examples.md`): whether the ages now read right (median 66; 78 before the cause
       followed age), and the session's calls in making it follow age and sex
       (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "As built: the cause by age and sex").
-- [ ] **(decision)** Should dialysis depend on age (#129)? The cohort's dialysis patients have a median age of 80,
-      the registry's about 65; it is what keeps the patients with a named cause old.
+- [ ] **(decision)** Dialysis by age (#129; built 2026-12-20 on the ruling "Dialysis should depend on age"): judge the
+      session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
+      patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
 - [ ] **(decision)** A remote practice (#120), with step R2: the shares for back pain (fewer on the problem list,
       fewer on an opioid; the maintainer's account of 2026-12-20), which the session proposes from a source
       (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`). The hospitals are confirmed.
@@ -254,8 +255,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
-- [ ] The cohort's dialysis patients are too old: a median of 80 years, where ANZDATA's is about 65 (#129; a
-      decision, above).
+- [ ] The cohort's dialysis patients are still older than ANZDATA's: a median of 69 years against about 65 (77 before
+      dialysis followed age), and 30% under 65 against 49%. Few of the cohort's patients at stage 5 are under 65: the
+      eGFR category does not depend on age (#129).
 - [ ] Kidney disease is tied to hypertension too loosely: 52% of patients with it have hypertension, 80% in general
       practice (#124).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).

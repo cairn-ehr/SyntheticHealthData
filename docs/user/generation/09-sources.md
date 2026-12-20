@@ -111,6 +111,10 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.1186/s12882-019-1605-6, Table 1 (ANZDATA: all glomerulonephritis). For the ages of the
   whole group: ANZDATA *49th Annual Report*, Chapter 2, Table 2.7, and Jose et al., *Med J Aust*
   2022;216:140, doi:10.5694/mja2.51361.
+- AIHW, *Chronic kidney disease: Australian facts* (web report, updated 27 May 2026), "Treatment of
+  kidney failure", Figure 1 (linked ANZDATA and death records, 2021): new kidney failure with and
+  without dialysis or a transplant, by age; the share of patients at stage 5 who are on dialysis.
+
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

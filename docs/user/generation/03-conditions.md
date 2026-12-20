@@ -111,7 +111,27 @@ draw of conditions itself, before this selection.
 ## Chronic kidney disease and stage 5
 
 A patient with CKD has an eGFR category at entry: G3a 55%, G3b 30%, G4 12%, G5 3% (illustrative).
-Half of patients at G5 are on dialysis.
+**Dialysis follows age (the maintainer's ruling of 2026-12-20, issue 129: "Dialysis should depend
+on age").** A patient at G5 is on dialysis with the share of new kidney failure in Australia that
+was treated with dialysis or a transplant at that age in 2021 (AIHW, *Chronic kidney disease:
+Australian facts*, "Treatment of kidney failure", Figure 1: linked registry and death records;
+`[conditions.haemodialysis]`). It was half at every age.
+
+| Age today | New kidney failure per 100,000: treated | not treated | Share on dialysis |
+|---|---:|---:|---:|
+| Under 55 | 5.6 | 0.4 | 0.93 |
+| 55 to 64 | 22.6 | 4.0 | 0.85 |
+| 65 to 74 | 36.7 | 13.1 | 0.74 |
+| 75 and over | 32.7 | 145.3 | 0.18 |
+| All ages | 12.5 | 12.6 | 0.50 (not used) |
+
+Two calls of the session that built it, for clinical review: a share of new cases stands for the
+share of those living with stage 5, and the age is the patient's today, not the age when the
+kidneys failed. On 400,000 draws of the conditions the dialysis patients' median age is 69 where
+it was 77, and 42% of patients at G5 are on dialysis. By age, with ANZDATA's people on dialysis at
+the end of 2025 (*49th Annual Report*, Table 2.7) beside them: under 65, 30% (49%); 65 to 74, 43%
+(25%); 75 and over, 27% (27%). What is left is that few of the cohort's patients at G5 are under
+65 (14%): the eGFR category does not depend on age, and nobody has a transplant (issue 127).
 
 **Stage 5 on record (the maintainer's rulings of 2026-12-01 and 2026-12-02, issue 41).** Stage
 5 (`esrf`, ICD-11 GB61.5) is on record for every patient at G5 at entry, on dialysis or not. It
@@ -307,14 +327,15 @@ share. A patient at stage 5 who is not on dialysis takes the clinics' shares.
    immunosuppression below an eGFR of 30, and these causes were found 5 to 25 years ago. The
    research is `kidney_causes_advanced.md`.
 
-**The patients with a named cause are still old**: a median of 66 years (it was 78 before the
-cause followed age), where a registry's IgA nephropathy starts dialysis at 44. The registries
-give the age at the start of dialysis; the cohort's patients mostly live with an eGFR below 30 in
-general practice, and nine in ten of those are 65 or older, as in the community (a median of 81
-in Tasmania). At each age the share with a named cause follows the sources; there are few young
-patients to have one. The cohort's dialysis patients are themselves too old (issue 129) and
-nobody has a transplant (issue 127), which is where the young patients with these diseases are.
-The redrawn examples are in `out/review/kidney_cause_examples.md`.
+**The patients with a named cause are still old**: a median of 66 years (it was 78 before the cause
+followed age), where a registry's IgA nephropathy starts dialysis at 44. The registries give the age
+at the start of dialysis; the cohort's patients mostly live with an eGFR below 30 in general
+practice, and nine in ten of those are 65 or older, as in the community (a median of 81 in
+Tasmania). At each age the share with a named cause follows the sources; there are few young
+patients to have one. The cohort's dialysis patients are themselves still older than the registry's
+(a median of 69 against about 65: issue 129) and nobody has a transplant (issue 127), which is where
+the young patients with these diseases are. The redrawn examples are in
+`out/review/kidney_cause_examples.md`.
 
 ## How conditions are coded
 

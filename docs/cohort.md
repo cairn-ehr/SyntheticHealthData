@@ -651,8 +651,18 @@ other patients since the name lists were replaced (see Names below).
 
   Most of the cohort has at least one condition, like the patients a practice sees: 80% by
   default are drawn until they have one, and some of the rest have one by chance (about 92%
-  in all, 1.8 conditions each). CKD
-  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+  in all, 1.8 conditions each). CKD has an eGFR category at entry, from G3a to G5. A patient
+  at G5 is on dialysis more often the younger they are: 93% under 55, 85% at 55 to 64, 74%
+  at 65 to 74 and 18% at 75 and over (`[conditions.haemodialysis]`; the maintainer's ruling
+  of 2026-12-20, issue 129: "Dialysis should depend on age"; it was half at every age). Each
+  share is the part of new kidney failure in Australia that was treated with dialysis or a
+  transplant at that age in 2021 (AIHW, *Chronic kidney disease: Australian facts*,
+  "Treatment of kidney failure", Figure 1). That new cases stand for those living with stage
+  5, and the patient's age today for the age when the kidneys failed, are calls of the
+  session that built it, for clinical review. The dialysis patients' median age is 69 where
+  it was 77 (400,000 draws of the conditions), and 27% are 75 or older, as in the registry
+  (ANZDATA: 27%); 30% are under 65 where the registry has 49%, because few of the cohort's
+  patients at G5 are under 65.
 
   Stage 5 (`esrf`, coded GB61.5) is on record for every patient at G5 at entry, on dialysis
   or not, and the record follows the results: it is confirmed by an eGFR below 15 that
@@ -2498,10 +2508,10 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   took an SGLT2 inhibitor keeps it whatever the cause. The urine of a glomerular disease
   shows no red cells or casts, and no C3, ANCA or other test of its work-up exists. The
   cause follows age and sex, but few young patients have advanced kidney disease to carry
-  one: the cohort's dialysis patients are too old (median 80, where the registry's is about
-  65: issue 129) and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps
-  one share at every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found
-  to have a glomerular disease during the history.
+  one: the cohort's dialysis patients are still older than the registry's (a median of 69
+  against about 65, with too few under 65: issue 129) and nobody has a kidney transplant
+  (issue 127). Reflux nephropathy keeps one share at every age. Nobody with an eGFR of 30 or
+  more has a cause, and nobody is found to have a glomerular disease during the history.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

@@ -283,8 +283,9 @@ What the research found:
   glomerulosclerosis 51 (38-65); membranous nephropathy 59 (47-71); vasculitis 66 (54-75). Australian figures agree
   where one exists.
 - **How old the whole group is** (ages 4): people on dialysis in Australia a median of about 65; people with a first
-  eGFR of 15 to 29 in Tasmania a median of 81. So the cohort's patients with an eGFR below 30 are rightly old
-  (median 78), and its dialysis patients are too old (median 80; issue 129).
+  eGFR of 15 to 29 in Tasmania a median of 81. So the cohort's patients with an eGFR below 30 are rightly old (median
+  78), and its dialysis patients are too old (median 80; issue 129; dialysis follows age since: "As built: dialysis by
+  age").
 
 What was built (`kidney_cause.table_for`, `glomerular_weights`; `[kidney_cause.by_age]`, `glomerular_age`,
 `glomerular_male`):
@@ -316,17 +317,58 @@ and 67. So a default cohort has about 11 patients with a named cause where it ha
 (seed 11) 49 patients differ from the commit before, every one of them a patient a cause is drawn for; of the 120
 pinned adults one (SHD000057, a man of 66: IgA nephropathy where he had polycystic kidney disease).
 
-**Why they are still older than a registry's patients.** The registries' ages are of people starting dialysis.
-The cohort's patients are mostly living with an eGFR below 30 in general practice, nine in ten of them 65 or
-older, as in the community. At each age the share with a named cause now follows the sources; there are few young
-patients to have one. Two things would add them, each a part of its own: the ages of the cohort's dialysis
-patients (issue 129) and kidney transplants (issue 127), which is where the young patients with these diseases
-are.
+**Why they are still older than a registry's patients.** The registries' ages are of people starting dialysis. The
+cohort's patients are mostly living with an eGFR below 30 in general practice, nine in ten of them 65 or older, as in
+the community. At each age the share with a named cause now follows the sources; there are few young patients to have
+one. Two things would add them, each a part of its own: the ages of the cohort's dialysis patients (issue 129; built,
+below) and kidney transplants (issue 127), which is where the young patients with these diseases are.
+
+## As built: dialysis by age (2026-12-20)
+
+The maintainer on the redrawn examples: "The redrawn examples look more realistic. Dialysis should depend on age"
+(issue 129). Half of the patients at stage 5 when the history starts were on dialysis, at every age.
+
+**Approaches.**
+
+1. *Fit the share by age until the dialysis patients' ages match ANZDATA's Table 2.7* (what issue 129 proposed).
+   Rejected: the cohort has too few patients at stage 5 under 65 for any share to do it (the share would pass 1),
+   and a fitted share cites nothing.
+2. *A published share by age (built).* AIHW's linked registry and death records give new kidney failure in 2021
+   with and without dialysis or a transplant, per 100,000: under 55, 5.6 and 0.4; 55 to 64, 22.6 and 4.0; 65 to
+   74, 36.7 and 13.1; 75 and over, 32.7 and 145.3. The treated shares are 0.93, 0.85, 0.74 and 0.18, and 0.50 over
+   all ages (12.5 and 12.6), which is the flat share the cohort had.
+3. *A kidney clinic's yearly rate of starting dialysis at stage 5* (Mahmood 2017, Table 2: 64.7% under 75, 10.6% at
+   75 and over). A rate and not a share, one state's clinics, two bands. It agrees in direction and size.
+
+**What was built**: `prevalence.dialysis_share` reads `[conditions.haemodialysis]` (`from_age`, `share_of_g5`) for
+the patient's age; the draw is the one draw it was, so only a patient at stage 5 whose dialysis changes has another
+record (6 of 5,000 adults at seed 11; 5 of 3,000 patients at seed 13; none of the 120 pinned).
+
+**Measured.** On 400,000 draws of the conditions: the dialysis patients' median age is 69 (77 before); under 65,
+30% (12% before; ANZDATA 49%); 65 to 74, 43% (25%; ANZDATA 25%); 75 and over, 27% (63%; ANZDATA 27%); 42% of
+patients at stage 5 are on dialysis (50%); 1,222 adults per million are on dialysis (1,452), where the registry's
+rates by age give 989 for the cohort's ages. On 12,000 adults (seed 4): 15 on dialysis with a median age of 72
+(18, median 80).
+
+**The session's calls, for the maintainer to judge.**
+
+- **New cases stand for those living with stage 5.** The source counts people at the time their kidneys fail. Of
+  those living with stage 5 the treated share is likely higher at every age, since a patient without dialysis dies
+  sooner; no source found gives it.
+- **The age is the patient's today**, not the age when the kidneys failed, so a patient of 76 who started at 72 is
+  drawn at the share for 75 and over.
+- **A transplant counts as dialysis**: the source's treated share includes it, and nobody in the cohort has one
+  (issue 127).
+
+**What is left** (issue 129 stays open for it): too few dialysis patients are under 65, because few of the
+cohort's patients at stage 5 are (14%). The eGFR category does not depend on age (`[conditions.ckd] stages`,
+illustrative), and nobody has a transplant.
 
 ## Risks
 
+
 - **The table of ruling 1 is a judgement with thin support.** The shares of those still treated come from North
   American clinics and from all stages of disease.
-- **Shares of those starting dialysis are applied to all with kidney failure**, half of whom are not on dialysis.
+- **Shares of those starting dialysis are applied to all with kidney failure**, most of whom are not on dialysis.
 - **The clinic's shares are one state's**, and its clinics differed widely (diabetic 13.5% to 32%).
 - **Few patients.** About ten adults in a default cohort have a glomerular cause; a test of a share needs 20,000.

@@ -500,8 +500,19 @@ lvef_preserved = [52, 62]
 [conditions.haemodialysis]
 label = "Dialysis (haemodialysis or peritoneal)"
 icd11_entity = "1638226305"  # QB42 Dependence on renal dialysis
-# Drawn only for CKD G5, where esrf is always on record.
-share_of_g5 = 0.5
+# Drawn only for CKD G5, where esrf is always on record. The share on dialysis falls with the
+# patient's age today (the maintainer's ruling of 2026-12-20, issue 129: "Dialysis should
+# depend on age"). Each share is the part of new kidney failure in Australia in 2021 that was
+# treated with dialysis or a transplant, from the rates per 100,000 with and without kidney
+# replacement therapy: under 55, 5.6 and 0.4; 55 to 64, 22.6 and 4.0; 65 to 74, 36.7 and 13.1;
+# 75 and over, 32.7 and 145.3; all ages, 12.5 and 12.6 (AIHW, Chronic kidney disease:
+# Australian facts, web report updated 27 May 2026, "Treatment of kidney failure", Figure 1;
+# linked ANZDATA and death records). Two calls of the session that built it, for clinical
+# review: a share of new cases stands for the share of those living with stage 5, and the age
+# is the patient's today, not the age when the kidneys failed. `from_age` is the age each band
+# starts at.
+from_age = [18, 55, 65, 75]
+share_of_g5 = [0.93, 0.85, 0.74, 0.18]
 
 [conditions.esrf]
 label = "End-stage renal failure"

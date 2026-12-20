@@ -71,11 +71,12 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   more yet: no red cells or casts in the urine, no C3 or ANCA. A patient who already took an SGLT2
   inhibitor keeps it whatever the cause. It follows age and sex, but the patients are still older
   than a registry's (median 66): few young patients have advanced kidney disease to carry a cause,
-  the cohort's dialysis patients are too old (issue 129) and nobody has a kidney transplant (issue
-  127). The ages by cause off dialysis are measured from one clinic's chart, the ages of each
-  glomerular disease are a United States registry's, and reflux nephropathy has no age. Nobody
-  with an eGFR of 30 or more has a cause, and no glomerular disease is found during the history.
-  The clinic's shares are one state's, and the registry's are of people starting dialysis.
+  the cohort's dialysis patients are still older than a registry's, though dialysis follows age
+  (issue 129) and nobody has a kidney transplant (issue 127). The ages by cause off dialysis are
+  measured from one clinic's chart, the ages of each glomerular disease are a United States
+  registry's, and reflux nephropathy has no age. Nobody with an eGFR of 30 or more has a cause, and
+  no glomerular disease is found during the history. The clinic's shares are one state's, and the
+  registry's are of people starting dialysis.
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no

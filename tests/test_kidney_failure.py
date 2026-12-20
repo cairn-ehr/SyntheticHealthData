@@ -15,7 +15,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
     Result,
 )
-from synthetichealthdata.cohort.prevalence import draw_conditions
+from synthetichealthdata.cohort.prevalence import dialysis_share, draw_conditions
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -164,17 +164,33 @@ def test_a_patient_with_no_ckd_on_record_gets_a_coded_row() -> None:
     assert entry is not None and entry.icd11_entity == ESRF["icd11_entity"]
 
 
-def test_every_patient_at_g5_has_stage_5_on_record_and_half_are_on_dialysis() -> None:
+def test_every_patient_at_g5_has_stage_5_on_record_and_the_old_are_seldom_on_dialysis() -> None:
     rng = random.Random(7)
-    g5 = dialysis = 0
-    for _ in range(60_000):
-        has, stage = draw_conditions(rng, 75, "male")
-        assert bool(has.get("esrf")) == (stage == "G5")
-        assert not has.get("haemodialysis") or has.get("esrf")
-        g5 += stage == "G5"
-        dialysis += bool(has.get("haemodialysis"))
-    assert g5 > 100
-    assert 0.4 < dialysis / g5 < 0.6
+    share = {}
+    for age in (60, 80):
+        g5 = dialysis = 0
+        for _ in range(120_000):
+            has, stage = draw_conditions(rng, age, "male")
+            assert bool(has.get("esrf")) == (stage == "G5")
+            assert not has.get("haemodialysis") or has.get("esrf")
+            g5 += stage == "G5"
+            dialysis += bool(has.get("haemodialysis"))
+        assert g5 > 50
+        share[age] = dialysis / g5
+    assert 0.72 < share[60] < 0.97  # 0.85 at 55 to 64
+    assert 0.10 < share[80] < 0.26  # 0.18 at 75 and over
+
+
+def test_the_share_on_dialysis_is_the_treated_share_of_new_kidney_failure_at_that_age() -> None:
+    """AIHW's rates per 100,000 in 2021, with and without dialysis or a transplant."""
+    cfg = parameters()["conditions"]["haemodialysis"]
+    rates = {18: (5.6, 0.4), 55: (22.6, 4.0), 65: (36.7, 13.1), 75: (32.7, 145.3)}
+    assert cfg["from_age"] == list(rates)
+    for age, (treated, untreated) in rates.items():
+        assert dialysis_share(age, cfg) == round(treated / (treated + untreated), 2)
+    assert dialysis_share(54, cfg) == dialysis_share(18, cfg) > dialysis_share(55, cfg)
+    assert dialysis_share(74, cfg) == dialysis_share(65, cfg) > dialysis_share(75, cfg)
+    assert dialysis_share(101, cfg) == dialysis_share(75, cfg)
 
 
 def test_in_a_cohort_the_record_has_stage_5_wherever_the_results_confirm_it() -> None:

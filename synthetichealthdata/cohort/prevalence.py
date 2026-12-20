@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import random
 import tomllib
+from bisect import bisect_right
 from functools import cache
 from importlib.resources import files
 from typing import Any
@@ -69,6 +70,16 @@ def _expected_factor(concept: str, sex: str, band: int) -> float:
     return factor
 
 
+def dialysis_share(age: float, cfg: dict[str, Any]) -> float:
+    """The share of patients at stage 5 who are on dialysis, at this age.
+
+    `cfg` is [conditions.haemodialysis]: `share_of_g5` has one share for each age band, and
+    `from_age` the age each band starts at. An older patient is more often managed without
+    dialysis, so the share falls steeply from 75.
+    """
+    return float(cfg["share_of_g5"][max(bisect_right(cfg["from_age"], age) - 1, 0)])
+
+
 def draw_conditions(
     rng: random.Random, age: int, sex: str = "female"
 ) -> tuple[dict[str, bool], str | None]:
@@ -86,6 +97,6 @@ def draw_conditions(
         stage = weighted(rng, cfg["ckd"]["stages"])
         if stage == "G5":
             # Stage 5 is on record for every patient at G5, on dialysis or not (issue 41).
-            has["haemodialysis"] = rng.random() < cfg["haemodialysis"]["share_of_g5"]
+            has["haemodialysis"] = rng.random() < dialysis_share(age, cfg["haemodialysis"])
             has["esrf"] = True
     return has, stage

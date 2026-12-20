@@ -955,3 +955,53 @@ genetic renal disease 7.0% by the same weighting (the text does not print them).
 steeply with age: 61% under 35, 19% at 55-64, 7% at 75-84. The clinic's patients have every stage of kidney
 disease and are one metropolitan service's, 98% Caucasian. The slices of the oldest bands are small (2 to 3%), so
 their relative error is large.
+
+## AIHW 2021: new kidney failure with and without dialysis or a transplant, by age (added by the session, 2026-12-20)
+
+For issue 129, after the maintainer's ruling on the redrawn examples: "Dialysis should depend on age".
+
+Source: AIHW, *Chronic kidney disease: Australian facts* (web report, "Last updated: 27 May 2026"), page "Treatment
+of kidney failure", Figure 1: "Incidence of kidney failure with and without replacement therapy, by age, 2021"
+(<https://www.aihw.gov.au/reports/chronic-kidney-disease/chronic-kidney-disease/contents/treatment-and-management-of-chronic-kidney-disease/treatment-of-kidney-failure>).
+Its source line: "Kidney and Diabetes Data Integration (KADDI) project - linked data from the Australia and New
+Zealand Dialysis and Transplant Registry and AIHW National Mortality Database and National Death Index". **How
+read: the figure's data in the page's own markup, downloaded by the session on 2026-12-20.** The section of this
+note headed "AIHW, Chronic kidney disease: Australian facts (web report): no cause-by-age table" looked on the same
+report for a cause by age and did not transcribe this figure.
+
+| Age group (as printed) | With replacement therapy, per 100,000 | Without, per 100,000 |
+|---|---:|---:|
+| <55 | 5.6 | 0.4 |
+| 55-65 | 22.6 | 4 |
+| 65-74 | 36.7 | 13.1 |
+| 75+ | 32.7 | 145.3 |
+| All ages | 12.5 | 12.6 |
+
+The page's text: "For each person who started KRT in 2021, there was one person with kidney failure who did not
+receive KRT. The probability of not receiving KRT increases sharply from age 75. In 2021, the incidence of people
+not receiving KRT increased from 13 per 100,000 population in those aged 65–74, to 145 per 100,000 in those aged 75
+and over (Figure 1)."
+
+**The session's reading.** The treated share of new kidney failure is the first rate over the sum of the two: 0.93
+under 55, 0.85 at 55 to 64 (printed "55-65"), 0.74 at 65 to 74, 0.18 at 75 and over, and 0.50 over all ages. A case
+without replacement therapy is one found in the death records and not in the registry, so the shares are of people
+whose kidneys failed, counted once, and not of people living with stage 5.
+
+**What was built from it** (`[conditions.haemodialysis]`, `prevalence.dialysis_share`): the share of patients at
+stage 5 when the history starts who are on dialysis, by the patient's age today; it was 0.5 at every age.
+
+**Measured, before and after** (400,000 draws of the conditions, seed 4; ANZDATA's people on dialysis at the end of
+2025, Table 2.7 above, in the last column):
+
+| | Before | After | ANZDATA |
+|---|---:|---:|---:|
+| Median age on dialysis | 77 | 69 | about 65 |
+| Under 65 | 12.5% | 29.7% | 48.6% |
+| 65 to 74 | 24.8% | 42.9% | 24.8% |
+| 75 and over | 62.7% | 27.4% | 26.6% |
+| Share of patients at stage 5 on dialysis | 50% | 42% | |
+| On dialysis per million adults | 1,452 | 1,222 | 989 (its rates by age, on the cohort's ages) |
+
+What is left: 14% of the cohort's patients at stage 5 are under 65 (164 of 1,158), so no share can bring the dialysis
+patients under 65 to the registry's half. The eGFR category of a patient with kidney disease does not depend on
+age, and nobody has a transplant (issue 127).
