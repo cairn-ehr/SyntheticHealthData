@@ -742,18 +742,34 @@ other patients since the name lists were replaced (see Names below).
   design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
 
-  **Advanced kidney disease may have a named cause** (2026-12-19, issue 120;
+  **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
   `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
   disease was on record before the history and who has kidney failure or an eGFR below 30,
   the patients the nephrologist writes about: about 78 of the 2,400 adults of a default
-  cohort (391 of 12,000, seed 4). About one in five of them has a named cause (87 of the
-  391): a glomerular disease (IgA nephropathy 22, focal segmental glomerulosclerosis 15,
-  lupus nephritis 5, ANCA-associated vasculitis 3, membranous nephropathy 2, and "Chronic
-  glomerulonephritis" 17 for the rest), polycystic kidney disease (19) or reflux nephropathy
-  (4). The shares are those of people starting dialysis or transplanted (ANZDATA 2025, with
-  its column for Aboriginal and Torres Strait Islander patients) for kidney failure, and of
-  Queensland's public kidney clinics (CKD.QLD) for the others. A patient with diabetes has a
-  diabetic cause in 0.71 and 0.54 of the two groups, and the named causes share what is left.
+  cohort (391 of 12,000, seed 4). About one in seven of them has a named cause (52 of the
+  391): a glomerular disease (IgA nephropathy 4, focal segmental glomerulosclerosis 7,
+  ANCA-associated vasculitis 7, lupus nephritis 3, membranous nephropathy 3, and "Chronic
+  glomerulonephritis" 14 for the rest), polycystic kidney disease (14) or reflux nephropathy
+  (none here). The shares are those of people starting dialysis or transplanted (ANZDATA
+  2025, with its column for Aboriginal and Torres Strait Islander patients) for a patient on
+  dialysis, and of Queensland's public kidney clinics (CKD.QLD) for the others. A patient
+  with diabetes has a diabetic cause in 0.71 and 0.54 of the two groups, and the named
+  causes share what is left. **The cause follows the patient's age** (ruled 2026-12-20:
+  "median age seems wrong (too old) - please research and adjust"): each share is
+  multiplied by a factor of the age band, how much commoner the cause is at that age than at
+  all ages (`[kidney_cause.by_age]`). On dialysis the factors are ANZDATA's of 1989 to 2021
+  (a glomerular disease 1.90 at 18-39 and 0.58 at 80 or more); off it one Queensland
+  clinic's, measured from the pie charts of its paper (2.82 under 35, 0.36 at 75-84). And
+  **which glomerular disease follows the age and sex of each** at the start of dialysis
+  (`glomerular_age`, `glomerular_male`; a United States registry, the one source with every
+  type): lupus nephritis a median of 39 years and 18% men, vasculitis 66 years. So all 5
+  eligible patients under 45 have a named cause and 14 of the 240 aged 75 or more, and the
+  median age of those with one is 66 where it was 78 (on the same adults 87 had one before).
+  They are still older than a registry's patients: the registries give the age at the start
+  of dialysis, the cohort's patients mostly live with an eGFR below 30, nine in ten of them
+  65 or older, as in the community. The sex of every glomerular disease, the normal reading
+  of the quartiles, the patient's age standing for the age at the start of dialysis, and
+  the measurement of the chart are the session's calls, listed in the design.
   The named cause is one more line of the problem list, dated 5 to 25 years before the
   history (a judgement), in adult life and not after the kidney disease. The nephrologist's
   letter states it ("due to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of
@@ -2481,11 +2497,11 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
   took an SGLT2 inhibitor keeps it whatever the cause. The urine of a glomerular disease
   shows no red cells or casts, and no C3, ANCA or other test of its work-up exists. The
-  cause is drawn without regard to age or sex, so the patients are as old as the cohort's
-  others with advanced kidney disease (median 77) and lupus nephritis is as likely in a man:
-  awaiting the maintainer's judgement of the drawn examples. Nobody with an eGFR of 30 or
-  more has a cause, nobody is found to have a glomerular disease during the history, and
-  nobody has a kidney transplant (issue 127).
+  cause follows age and sex, but few young patients have advanced kidney disease to carry
+  one: the cohort's dialysis patients are too old (median 80, where the registry's is about
+  65: issue 129) and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps
+  one share at every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found
+  to have a glomerular disease during the history.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

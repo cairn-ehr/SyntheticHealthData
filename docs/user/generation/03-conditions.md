@@ -221,11 +221,13 @@ from finding it can move the routine collection it is found at.
 
 About 78 of the 2,400 adults of a default cohort have kidney disease on record before the history
 and either kidney failure or an eGFR below 30 (391 of 12,000, seed 4). These are the patients the
-cohort's nephrologist writes about, and the ones a source gives causes for. About one in five of
-them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause]`, the code in
-`cohort/kidney_cause.py`, and the rulings of 2026-12-19 in [chapter 10](10-rulings.md).
+cohort's nephrologist writes about, and the ones a source gives causes for. About one in seven of
+them has a **named cause** (52 of the 391), and the younger the patient the likelier: all 5 of
+those under 45, 14 of the 33 aged 45 to 64, 19 of the 113 aged 65 to 74, 14 of the 240 aged 75 or
+more. The parameters are in `[kidney_cause]`, the code in `cohort/kidney_cause.py`, and the
+rulings of 2026-12-19 and 20 in [chapter 10](10-rulings.md).
 
-| Cause | Kidney failure | The same, Aboriginal and Torres Strait Islander | eGFR below 30 |
+| Cause, at all ages | On dialysis | The same, Aboriginal and Torres Strait Islander | Not on dialysis |
 |---|---:|---:|---:|
 | Diabetic (not named) | 36% | 69% | 24.6% |
 | A glomerular disease | 19% | 11% | 12.2% |
@@ -233,14 +235,53 @@ them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause
 | Reflux nephropathy | 2% | 1% | no figure: not drawn |
 | Source | ANZDATA, new patients of 2025 (2020 for the last two rows) | ANZDATA, 2020–24 (2016–20) | CKD.QLD, nine Queensland kidney clinics |
 
+**By age** (ruled 2026-12-20). Each share is multiplied by a factor of the patient's age when the
+history starts: how much commoner the cause is at that age than at all ages, in a source that
+gives ages (`[kidney_cause.by_age]`).
+
+| On dialysis, age | 18–39 | 40–59 | 60–79 | 80+ |
+|---|---:|---:|---:|---:|
+| A glomerular disease | 1.90 | 1.09 | 0.76 | 0.58 |
+| Polycystic kidney disease | 0.54 | 1.61 | 0.76 | 0.34 |
+| Diabetic | 0.63 | 1.15 | 1.04 | 0.61 |
+
+| Not on dialysis, age | 18–34 | 35–44 | 45–54 | 55–64 | 65–74 | 75–84 | 85+ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| A glomerular disease | 2.82 | 2.59 | 2.06 | 1.35 | 0.51 | 0.36 | 0.19 |
+| Polycystic kidney disease | 4.68 | 2.35 | 1.69 | 0.84 | 0.34 | 0.47 | 0.30 |
+| Diabetic | 0.38 | 0.68 | 1.19 | 1.67 | 1.14 | 0.82 | 0.45 |
+
+The first table is from the adults who started dialysis or were transplanted in Australia and New
+Zealand from 1989 to 2021 (ANZDATA; Wang et al. 2024), by their age then. The second is from one
+of the Queensland clinics (Mahmood et al. 2017), whose paper shows cause by age only as pie
+charts: the slices were measured by counting pixels, which gives the four percentages the text
+prints to within one point. Reflux nephropathy has no age in any Australian source and keeps one
+share. A patient at stage 5 who is not on dialysis takes the clinics' shares.
+
 1. **With diabetes** the cause is diabetic in 0.71 of those with kidney failure and 0.54 of the
    others: the share of diabetic causes over the share of patients with diabetes in each source.
 2. **Otherwise**, and for everyone without diabetes, each named cause has its share of the causes
    that are not diabetic (a glomerular disease 19 in 64 at kidney failure). What is left is
    hypertensive, other or uncertain.
-3. **Which glomerular disease**, by the registry's new patients of 2025: IgA nephropathy 0.326,
-   focal segmental glomerulosclerosis 0.216, ANCA-associated vasculitis 0.085, lupus nephritis
-   0.053, membranous nephropathy 0.042, and "Chronic glomerulonephritis" for the other 0.278.
+3. **Which glomerular disease**, by the registry's new patients of 2025, weighted by how common
+   the patient's age is for the disease and by the share of its patients who are of the
+   patient's sex (ruled 2026-12-20). The ages are read as a normal distribution from the median
+   and quartiles at the start of dialysis:
+
+   | Disease | Share | Age: median (quartiles) | Men |
+   |---|---:|---|---:|
+   | IgA nephropathy | 0.326 | 44 (33–57) | 68% |
+   | Focal segmental glomerulosclerosis | 0.216 | 51 (38–65) | 62% |
+   | ANCA-associated vasculitis | 0.085 | 66 (54–75) | 52% |
+   | Lupus nephritis | 0.053 | 39 (29–50) | 18% |
+   | Membranous nephropathy | 0.042 | 59 (47–71) | 66% |
+   | "Chronic glomerulonephritis", the rest | 0.278 | 55 (41–67) | 64% |
+
+   The ages and sexes are a United States registry's, the one source with every type
+   (O'Shaughnessy et al. 2015), and ANZDATA's for the last row (Wilson et al. 2019). So of the
+   glomerular diseases of a woman of 35 lupus nephritis is about one in five, of a man of 35 one
+   in forty, and of a woman of 80 one in a hundred; vasculitis is one in fifty at 35 and one in
+   four or five at 80.
 4. **On the record.** The named cause is a condition of its own, dated 5 to 25 years before the
    history, never before the 18th birthday nor after the kidney disease was recorded, and coded
    where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
@@ -266,9 +307,14 @@ them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause
    immunosuppression below an eGFR of 30, and these causes were found 5 to 25 years ago. The
    research is `kidney_causes_advanced.md`.
 
-The patients are as old as the cohort's others with advanced kidney disease (median 77 years),
-and the cause is drawn without regard to sex. Whether either should change is the maintainer's to
-judge on the drawn examples (`out/review/kidney_cause_examples.md`).
+**The patients with a named cause are still old**: a median of 66 years (it was 78 before the
+cause followed age), where a registry's IgA nephropathy starts dialysis at 44. The registries
+give the age at the start of dialysis; the cohort's patients mostly live with an eGFR below 30 in
+general practice, and nine in ten of those are 65 or older, as in the community (a median of 81
+in Tasmania). At each age the share with a named cause follows the sources; there are few young
+patients to have one. The cohort's dialysis patients are themselves too old (issue 129) and
+nobody has a transplant (issue 127), which is where the young patients with these diseases are.
+The redrawn examples are in `out/review/kidney_cause_examples.md`.
 
 ## How conditions are coded
 

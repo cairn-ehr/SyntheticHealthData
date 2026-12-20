@@ -1,7 +1,8 @@
 """The cause of known kidney disease (issue 120, part A1): the maintainer's rulings of
 2026-12-19 (docs/superpowers/specs/2026-12-19-kidney-cause-design.md). A patient with kidney
 failure, or with an eGFR below 30, may have a named cause, and the record agrees with it.
-Part A2 (ruled 2026-12-20): lupus nephritis has its medicines on the medicine list."""
+Part A2 (ruled 2026-12-20): lupus nephritis has its medicines on the medicine list, and the
+cause follows the published ages (and the sex) of each disease."""
 
 from __future__ import annotations
 
@@ -29,9 +30,15 @@ CONDITIONS = parameters()["conditions"]
 DRAWS = 200_000
 
 
-def _shares(group: str, diabetes: bool) -> Counter[str | None]:
+def _table(dialysis: bool, age: float, first_nations: bool = False) -> dict[str, float]:
+    return kidney_cause.table_for(dialysis, first_nations, age, CFG)
+
+
+def _shares(table: dict[str, float], diabetes: bool, age: float = 50) -> Counter[str | None]:
     rng = random.Random(1)
-    return Counter(kidney_cause.cause_of(rng, CFG[group], diabetes, CFG) for _ in range(DRAWS))
+    return Counter(
+        kidney_cause.cause_of(rng, table, diabetes, age, "female", CFG) for _ in range(DRAWS)
+    )
 
 
 def _glomerular(drawn: Counter[str | None]) -> int:
@@ -39,8 +46,8 @@ def _glomerular(drawn: Counter[str | None]) -> int:
 
 
 def test_without_diabetes_a_named_cause_keeps_its_share_of_the_causes_not_diabetic() -> None:
-    table = CFG["failure"]
-    drawn = _shares("failure", diabetes=False)
+    table = _table(dialysis=True, age=50)
+    drawn = _shares(table, diabetes=False)
     rest = 1 - table["diabetic"]
     assert _glomerular(drawn) / DRAWS == pytest.approx(table["glomerular"] / rest, abs=0.005)
     for cause in ("polycystic_kidney_disease", "reflux_nephropathy"):
@@ -48,28 +55,80 @@ def test_without_diabetes_a_named_cause_keeps_its_share_of_the_causes_not_diabet
 
 
 def test_with_diabetes_most_causes_are_diabetic_and_not_named() -> None:
-    table = CFG["failure"]
-    drawn = _shares("failure", diabetes=True)
+    table = _table(dialysis=True, age=50)
+    drawn = _shares(table, diabetes=True)
     left = (1 - table["diabetic_given_diabetes"]) / (1 - table["diabetic"])
     assert _glomerular(drawn) / DRAWS == pytest.approx(table["glomerular"] * left, abs=0.004)
     assert drawn[None] / DRAWS > table["diabetic_given_diabetes"]
 
 
-def test_the_glomerular_diseases_keep_the_registrys_shares() -> None:
-    drawn = _shares("clinic", diabetes=False)
-    total = _glomerular(drawn)
-    for cause, share in CFG["glomerular"].items():
-        assert drawn[cause] / total == pytest.approx(share, abs=0.01)
-    assert sum(CFG["glomerular"].values()) == pytest.approx(1.0)
-
-
-def test_first_nations_patients_with_kidney_failure_have_their_own_shares() -> None:
-    ours, theirs = CFG["failure_first_nations"], CFG["failure"]
+def test_first_nations_patients_on_dialysis_have_their_own_shares() -> None:
+    ours, theirs = _table(True, 50, first_nations=True), _table(True, 50)
     assert ours["diabetic"] > theirs["diabetic"] and ours["glomerular"] < theirs["glomerular"]
-    assert kidney_cause.table_for(failure=True, first_nations=True, cfg=CFG) is ours
-    assert kidney_cause.table_for(failure=True, first_nations=False, cfg=CFG) is theirs
-    # The clinic's registry has no such column.
-    assert kidney_cause.table_for(failure=False, first_nations=True, cfg=CFG) is CFG["clinic"]
+    # The clinic's registry has no such column, and describes everyone not on dialysis.
+    assert _table(False, 50, first_nations=True) == _table(False, 50)
+    assert _table(False, 50)["reflux_nephropathy"] == 0.0
+
+
+# The cause by age (ruled 2026-12-20): the levels are the registries', the shape across age
+# that of the two sources with ages. These are their patients in each age band.
+BANDS = {"failure": [9722, 27369, 37299, 4990], "clinic": [89, 76, 122, 180, 359, 341, 98]}
+
+
+def test_a_named_cause_is_commoner_in_the_young() -> None:
+    for dialysis in (True, False):
+        young, old = _table(dialysis, 30), _table(dialysis, 82)
+        assert young["glomerular"] > 2 * old["glomerular"]
+        assert _table(dialysis, 50)["polycystic_kidney_disease"] > old["polycystic_kidney_disease"]
+    assert _table(True, 30)["glomerular"] == pytest.approx(0.19 * 1.90)
+    assert _table(True, 85)["glomerular"] == pytest.approx(0.19 * 0.58)
+    assert _table(False, 80)["glomerular"] == pytest.approx(0.122 * 0.36)
+    # An age below or above the bands takes the first or the last.
+    assert _table(True, 17) == _table(True, 25) and _table(False, 99) == _table(False, 85)
+
+
+def test_the_factors_of_age_leave_each_registry_its_share() -> None:
+    for group, patients in BANDS.items():
+        by_age = CFG["by_age"][group]
+        assert len(by_age["from_age"]) == len(patients)
+        for cause, factors in by_age["factor"].items():
+            mean = sum(f * n for f, n in zip(factors, patients, strict=True)) / sum(patients)
+            assert mean == pytest.approx(1.0, abs=0.02), (group, cause)
+
+
+def test_at_every_age_the_named_causes_fit_among_the_causes_not_diabetic() -> None:
+    for dialysis, first_nations in ((True, False), (True, True), (False, False)):
+        for age in range(18, 101):
+            table = _table(dialysis, age, first_nations)
+            named = sum(table[c] for c in ("glomerular", *kidney_cause.STRUCTURAL))
+            assert 0 <= named <= 1 - table["diabetic"] < 1, (dialysis, first_nations, age)
+
+
+def _types(age: float, sex: str) -> dict[str, float]:
+    weights = kidney_cause.glomerular_weights(age, sex, CFG)
+    return {cause: w / sum(weights.values()) for cause, w in weights.items()}
+
+
+def test_which_glomerular_disease_follows_its_age_and_sex() -> None:
+    assert set(CFG["glomerular"]) == set(CFG["glomerular_age"]) == set(CFG["glomerular_male"])
+    assert sum(CFG["glomerular"].values()) == pytest.approx(1.0)
+    # Lupus nephritis is a young woman's disease: median 39 at kidney failure, 18% men.
+    assert _types(35, "female")["lupus_nephritis"] > 0.15
+    assert _types(35, "male")["lupus_nephritis"] < 0.05
+    assert _types(80, "female")["lupus_nephritis"] < 0.02
+    # IgA nephropathy is commoner in the young and in men; vasculitis in the old.
+    assert _types(35, "male")["iga_nephropathy"] > _types(80, "male")["iga_nephropathy"]
+    assert _types(35, "male")["iga_nephropathy"] > _types(35, "female")["iga_nephropathy"]
+    assert _types(80, "male")["anca_vasculitis"] > 3 * _types(35, "male")["anca_vasculitis"]
+    # At each disease's median age and for the sex it favours, the draw agrees with the weights.
+    rng = random.Random(5)
+    table = _table(dialysis=False, age=39)
+    drawn = Counter(
+        kidney_cause.cause_of(rng, table, False, 39, "female", CFG) for _ in range(DRAWS)
+    )
+    total = _glomerular(drawn)
+    for cause, share in _types(39, "female").items():
+        assert drawn[cause] / total == pytest.approx(share, abs=0.01)
 
 
 def test_every_named_cause_is_a_condition_with_an_entity() -> None:
@@ -119,8 +178,28 @@ def test_a_named_cause_is_only_for_kidney_failure_or_an_egfr_below_30(
         assert r.has("esrf") or _low(r), r.person.id
     eligible = [r for r in cohort if kidney_cause.eligible(r, START, CFG)]
     assert all(r.has("esrf") or _low(r) for r in eligible)
-    # About a quarter to two fifths of them have a named cause, by the shares.
-    assert 0.15 < len(named) / len(eligible) < 0.45, (len(named), len(eligible))
+    # About one in eight of them has a named cause: most are old, where few causes are named.
+    assert 0.06 < len(named) / len(eligible) < 0.25, (len(named), len(eligible))
+
+
+def _age(r: PatientRecord) -> float:
+    return (START - (r.person.true_birth_date or r.person.birth_date)).days / 365.25
+
+
+def test_in_the_cohort_a_named_cause_is_commoner_in_the_young(
+    cohort: list[PatientRecord], named: list[PatientRecord]
+) -> None:
+    eligible = [r for r in cohort if kidney_cause.eligible(r, START, CFG)]
+    young = [r for r in eligible if _age(r) < 65]
+    old = [r for r in eligible if _age(r) >= 75]
+    assert len(young) >= 10 and len(old) >= 80, (len(young), len(old))
+    share_young = sum(_cause(r) is not None for r in young) / len(young)
+    share_old = sum(_cause(r) is not None for r in old) / len(old)
+    assert share_young > 3 * share_old, (share_young, share_old)
+    # So the patients with a named cause are younger than the others (they were as old).
+    ages = sorted(_age(r) for r in named)
+    others = sorted(_age(r) for r in eligible if _cause(r) is None)
+    assert ages[len(ages) // 2] < others[len(others) // 2] - 5
 
 
 def test_every_patient_a_nephrologist_writes_about_could_have_a_cause(
@@ -188,6 +267,8 @@ def test_the_ultrasound_shows_polycystic_kidneys(cohort: list[PatientRecord]) ->
                 assert "echogenic" not in d.text and "Bosniak" not in d.text, d.id
                 right, left = d.facts["kidney_lengths_cm"]
                 assert low <= left <= high and abs(right - left) <= 2.1, d.id
+            elif _cause(r) == "reflux_nephropathy":
+                assert "scarring" in d.text and "polycystic" not in d.text, d.id
             else:
                 assert "polycystic" not in d.text and "scarring" not in d.text, d.id
     assert seen >= 3, seen

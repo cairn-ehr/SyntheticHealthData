@@ -330,15 +330,20 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
   `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
   of 0.60 at two other seeds).
-- **Advanced kidney disease may have a named cause (#120, part A1; built 2026-12-19, draft pull request 128).**
+- **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, draft pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
-  eGFR below 30 (about 78 of 2,400 adults; about 17 get a named cause): a glomerular disease, polycystic kidney disease
-  or reflux nephropathy, at ANZDATA's and CKD.QLD's shares (`[kidney_cause]`). It is a condition of its own, read by
-  the nephrologist's letter and the renal ultrasound; a diabetic, hypertensive or uncertain cause is still read off
-  the problem list. `simulate.py` (499 lines) reaches it through `kidney_cause.on_record`, which also records stage 5.
-  **The same seed gives another record to these patients only** (51 of 5,000 adults at seed 11; one of the 120 pinned).
-  Format 10 still; ReportTriage's check run again with the same counts. No medicine yet (A2).
-- **Gates:** 1118 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
+  or reflux nephropathy, at ANZDATA's shares for a patient on dialysis and CKD.QLD's for the others
+  (`[kidney_cause]`). It is a condition of its own, read by the nephrologist's letter and the renal ultrasound; a
+  diabetic, hypertensive or uncertain cause is still read off the problem list. **The cause follows the patient's
+  age, and a glomerular disease the patient's sex** (ruled 2026-12-20; `[kidney_cause.by_age]`, `glomerular_age`,
+  `glomerular_male`; research `kidney_cause_age.md`): the median age of those with one is 66 where it was 78, still
+  old because the cohort's patients with an eGFR below 30 are. **Lupus nephritis has hydroxychloroquine and, for
+  some, prednisolone on the medicine list** (A2, ruled 2026-12-20), and the letter suggests no SGLT2 inhibitor where
+  the PBS excludes the cause. `simulate.py` (499 lines) reaches it through `kidney_cause.on_record`, which also
+  records stage 5. **The same seed gives another record only to the patients a cause is drawn for** (49 of 5,000
+  adults at seed 11; one of the 120 pinned). Format 10 still; ReportTriage's check run again with the same counts.
+- **Gates:** 1129 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -356,30 +361,31 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the
-   design `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the
-   guide's chapter 10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two
-   first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
-   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the design
+   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the guide's chapter
+   10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two first, or this one
+   alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the maintainer**: the judgements
+   listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
    (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
    is fresh, lets continue with kidney"). **Ruled on 2026-12-19** (draft pull request 126; chapter 10): the design
    `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and two designs after it, both ruled the
-   same day. `2026-12-19-kidney-cause-design.md` (part A): **A1, the cause, is built** (the State entry above; its
-   examples `out/review/kidney_cause_examples.md` await judgement, above all whether the cause should depend on age or
-   sex); **A2, its medicines, waits on a ruling**: the research the maintainer asked for is in
-   (`kidney_causes_advanced.md`) and the design's section "A2, the medicines" proposes lupus nephritis only
-   (hydroxychloroquine, low-dose prednisolone), about one patient a cohort. `2026-12-19-remote-practice-design.md`
-   (`--remote`, a remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place
-   and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN); **nothing built**. Owed for R1: the
-   hospital each discrete community sends its patients to (the design holds a list to correct, from the session's
-   recall and checked against no source); for R2: which way back pain differs. Order: A2 when ruled, R1, R2, then
-   APSGN (parts B, C, E), then D. Every figure of `remote_practice.md` is checked at its source before it becomes a
-   parameter (its agent transcribed after a context reset). Found on the way: #127 (no patient has a kidney
-   transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with research
-   and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good reason, always
-   starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out
-   is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   same day. `2026-12-19-kidney-cause-design.md` (part A) **is built**: the cause (A1), the medicines of lupus nephritis
+   (A2, ruled 2026-12-20) and the cause by age and sex (ruled the same day on the examples: "median age seems wrong (too
+   old) - please research and adjust"). **To judge**: the redrawn examples `out/review/kidney_cause_examples.md` (median
+   age 66, still old), the session's calls listed in the design's "As built: the cause by age and sex", and whether
+   dialysis should depend on age (#129: the cohort's dialysis patients have a median age of 80, the registry's about
+   65). `2026-12-19-remote-practice-design.md` (`--remote`, a remote Aboriginal and Torres Strait Islander community's
+   clinic): approach 2 in the steps R1 (place and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN);
+   **nothing built**. The hospitals of the discrete communities are confirmed (2026-12-20, the list in the design), and
+   back pain is described for R2 (mentioned but rarely presented for; the shares are proposed with R2). **Order: R1, R2,
+   then APSGN (parts B, C, E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes
+   a parameter (its agent transcribed after a context reset). Found on the way: #129 (the dialysis patients are too
+   old), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
+   fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low ("Unless
+   there is a very good reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not
+   yet). What the kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia
+   follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull

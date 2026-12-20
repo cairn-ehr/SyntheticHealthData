@@ -1,6 +1,7 @@
 # The cause of known kidney disease (part A of the kidney causes)
 
-Status: **ruled on 2026-12-19 and 2026-12-20**; the cause (A1) and its medicines (A2) are built. Issue 120.
+Status: **ruled on 2026-12-19 and 2026-12-20**; the cause (A1), its medicines (A2) and its dependence on age and sex
+are built. Issue 120.
 
 ## Intent
 
@@ -138,7 +139,8 @@ The maintainer ruled on 2026-12-19:
    with vitamin D on long-term prednisolone; their doses at an eGFR below 30 are part of the research.
 3. **Rituximab on the list.** *Ruled as proposed.*
 4. **A diabetic or hypertensive cause on the problem list?** *Ruled as proposed:* the letter names it; no new line.
-5. **Does the cause depend on age?** *Ruled as proposed:* no, until the drawn examples show otherwise.
+5. **Does the cause depend on age?** *Ruled as proposed:* no, until the drawn examples show otherwise. They did: on
+   2026-12-20 the maintainer ruled that it follows published ages ("As built: the cause by age and sex", below).
 
 The session's own calls, to correct if wrong:
 
@@ -260,6 +262,66 @@ with lupus nephritis 4 take hydroxychloroquine and one of them prednisolone too.
 
 Checked: on 5,000 adults (seed 11) the only patients who differ from the commit before are 4 of the 5 with lupus
 nephritis.
+
+## As built: the cause by age and sex (2026-12-20)
+
+The maintainer on the drawn examples: "median age seems wrong (too old) - please research and adjust. Lupus
+nephritis should follow published age distribution too". This replaces ruling 5. The research is
+`kidney_cause_age.md` ("ages"); the four tables that became parameters were read again at their source.
+
+What the research found:
+
+- **No Australian report crosses cause with age.** A paper on the registry does, the other way round (ages 1:
+  ANZDATA 1989 to 2021, the ages within each cause), which gives the cause within each age by division. Of adults
+  starting dialysis or transplanted at 20-39 a glomerular disease was the cause in 45%, at 40-59 in 26%, at 60-79
+  in 18%, at 80 or more in 14%; polycystic kidney disease in 3%, 10%, 5% and 2%.
+- **Not on dialysis**, one of CKD.QLD's clinics shows cause by age as pie charts with no numbers (ages 5). Measured
+  by counting pixels, which gives the four percentages the text prints to within a point: glomerulonephritis 28%
+  under 35, 13% at 55-64, 3.5% at 75-84; genetic renal disease 33%, 6% and 3%.
+- **Each glomerular disease has its age and sex** at the start of dialysis (ages 2; United States, 84,301 adults):
+  lupus nephritis a median of 39 (29-50) and 18% men; IgA nephropathy 44 (33-57), 68% men; focal segmental
+  glomerulosclerosis 51 (38-65); membranous nephropathy 59 (47-71); vasculitis 66 (54-75). Australian figures agree
+  where one exists.
+- **How old the whole group is** (ages 4): people on dialysis in Australia a median of about 65; people with a first
+  eGFR of 15 to 29 in Tasmania a median of 81. So the cohort's patients with an eGFR below 30 are rightly old
+  (median 78), and its dialysis patients are too old (median 80; issue 129).
+
+What was built (`kidney_cause.table_for`, `glomerular_weights`; `[kidney_cause.by_age]`, `glomerular_age`,
+`glomerular_male`):
+
+- **Each share is multiplied by a factor of the patient's age band**: how much commoner the cause is at that age
+  than at all ages, in the source with ages. The levels stay ANZDATA's of 2025 and CKD.QLD's. A diabetic cause has
+  its factor too, since it sets what is left for the others.
+- **Which glomerular disease** is weighted by how common the patient's age is for the disease and by the share of
+  its patients who are of the patient's sex.
+- **The registry of dialysis now describes the patients on dialysis only.** A patient at stage 5 who is not on
+  dialysis takes the clinics' shares, as CKD.QLD's patients are those not on dialysis. A1 gave such a patient the
+  registry's shares, which are of people who started dialysis or were transplanted.
+
+Calls the session made, for the maintainer to overrule:
+
+- **Sex is used for every glomerular disease**, not only lupus nephritis: the same table gives it, and the
+  maintainer asked for age.
+- **The ages of a disease's patients are read as a normal distribution** from the median and quartiles.
+- **The patient's age when the history starts stands for the age at the start of dialysis**, which the registries
+  give. A patient living with an eGFR of 25 at 70 is counted as the registry counts one starting dialysis at 70.
+- **The clinic's factors are measured from a chart**, of one clinic's patients at every stage.
+- **Aboriginal and Torres Strait Islander patients take the same factors**; no source separates them by age.
+- **Reflux nephropathy keeps one share at every age**: no Australian source gives its age.
+
+Measured on 12,000 adults (seed 4), before and after: 87 and 52 with a named cause (54 expected by the shares);
+median age 78 and 66; 10 and 19 under 65. Of the 5 eligible patients under 45 all 5 have a named cause, of the 33
+aged 45 to 64 14, of the 113 aged 65 to 74 19, of the 240 aged 75 or more 14. Lupus nephritis: 3 women aged 51, 58
+and 67. So a default cohort has about 11 patients with a named cause where it had 17. Checked: on 5,000 adults
+(seed 11) 49 patients differ from the commit before, every one of them a patient a cause is drawn for; of the 120
+pinned adults one (SHD000057, a man of 66: IgA nephropathy where he had polycystic kidney disease).
+
+**Why they are still older than a registry's patients.** The registries' ages are of people starting dialysis.
+The cohort's patients are mostly living with an eGFR below 30 in general practice, nine in ten of them 65 or
+older, as in the community. At each age the share with a named cause now follows the sources; there are few young
+patients to have one. Two things would add them, each a part of its own: the ages of the cohort's dialysis
+patients (issue 129) and kidney transplants (issue 127), which is where the young patients with these diseases
+are.
 
 ## Risks
 

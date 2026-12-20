@@ -101,6 +101,16 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Hoy et al., *Nephrology (Carlton)* 2022;27:934, doi:10.1111/nep.14111 (the CKD.QLD registry):
   the primary renal diagnosis of adults in Queensland's public kidney clinics. How each was read
   is in `kidney_causes.md` in `research_notes/Open issues, November 2026/`.
+- The cause by age and sex (`kidney_cause_age.md` there, with how each was read): Wang et al.,
+  *PLoS One* 2024;19:e0300259, doi:10.1371/journal.pone.0300259, supplementary Tables S2 and S3
+  (ANZDATA 1989 to 2021: the ages of adults starting dialysis or transplanted, by cause); Mahmood
+  et al., *BMC Nephrol* 2017;18:372, doi:10.1186/s12882-017-0781-5, Figure 1 (one CKD.QLD
+  clinic: cause by age, measured from the chart); O'Shaughnessy et al., *Clin J Am Soc Nephrol*
+  2015;10:1170, doi:10.2215/CJN.11261114, Table 1 (United States: the age and sex of each
+  glomerular disease at the start of dialysis); Wilson et al., *BMC Nephrol* 2019;20:417,
+  doi:10.1186/s12882-019-1605-6, Table 1 (ANZDATA: all glomerulonephritis). For the ages of the
+  whole group: ANZDATA *49th Annual Report*, Chapter 2, Table 2.7, and Jose et al., *Med J Aust*
+  2022;216:140, doi:10.5694/mja2.51361.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

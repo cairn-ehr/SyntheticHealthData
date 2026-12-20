@@ -16,7 +16,9 @@ docs/superpowers/specs/2026-12-19-kidney-cause-design.md.
 
 from __future__ import annotations
 
+import math
 import random
+from bisect import bisect_right
 from dataclasses import replace
 from datetime import date, timedelta
 from typing import Any
@@ -47,30 +49,63 @@ STRUCTURAL = ("polycystic_kidney_disease", "reflux_nephropathy")
 """The named causes that are not glomerular: each has a share of its own in a table."""
 
 
-def table_for(failure: bool, first_nations: bool, cfg: dict[str, Any]) -> dict[str, float]:
-    """The shares that describe this patient: the registry of kidney failure, with its
-    column for Aboriginal and Torres Strait Islander patients, or the kidney clinics'."""
-    if not failure:
-        return cfg["clinic"]  # type: ignore[no-any-return]
-    key = "failure_first_nations" if first_nations else "failure"
-    return cfg[key]  # type: ignore[no-any-return]
+def table_for(
+    dialysis: bool, first_nations: bool, age: float, cfg: dict[str, Any]
+) -> dict[str, float]:
+    """The shares that describe this patient: those of the registry of people starting
+    dialysis, with its column for Aboriginal and Torres Strait Islander patients, or the
+    kidney clinics' for a patient not on dialysis; each at the patient's `age` in years.
+
+    A share with a row in [kidney_cause.by_age] is multiplied by the factor of the age band:
+    a glomerular or polycystic cause is commoner in the young, a diabetic one in middle age.
+    """
+    key = ("failure_first_nations" if first_nations else "failure") if dialysis else "clinic"
+    by_age = cfg["by_age"]["failure" if dialysis else "clinic"]
+    band = max(bisect_right(by_age["from_age"], age) - 1, 0)
+    table: dict[str, float] = cfg[key]
+    return table | {c: table[c] * factors[band] for c, factors in by_age["factor"].items()}
+
+
+def glomerular_weights(age: float, sex: str, cfg: dict[str, Any]) -> dict[str, float]:
+    """How likely each glomerular disease is for a patient of this age in years and this sex
+    ("male" or "female"), as weights: the registry's share of the disease, times how common
+    the age is among its patients, times the share of its patients who are of this sex.
+
+    The ages of a disease's patients are read as a normal distribution from the median and
+    quartiles in [kidney_cause.glomerular_age]: the quartiles lie 0.6745 standard deviations
+    either side of the median, so the standard deviation is their distance over 1.349.
+    """
+    weights = {}
+    for cause, share in cfg["glomerular"].items():
+        median, lower, upper = cfg["glomerular_age"][cause]
+        sd = (upper - lower) / 1.349
+        at_age = math.exp(-0.5 * ((age - median) / sd) ** 2) / sd
+        male = cfg["glomerular_male"][cause]
+        weights[cause] = share * at_age * (male if sex == "male" else 1 - male)
+    return weights
 
 
 def cause_of(
-    rng: random.Random, table: dict[str, float], diabetes: bool, cfg: dict[str, Any]
+    rng: random.Random,
+    table: dict[str, float],
+    diabetes: bool,
+    age: float,
+    sex: str,
+    cfg: dict[str, Any],
 ) -> str | None:
     """The concept key of a named cause, or None for a cause that is not named (diabetic,
     hypertensive, other or uncertain).
 
-    With diabetes the cause is diabetic with the chance `diabetic_given_diabetes`. Otherwise
-    each named cause has its share of the causes that are not diabetic. Two numbers are
-    always drawn, and a third only for a glomerular cause, to say which.
+    `table` is the patient's (`table_for`). With diabetes the cause is diabetic with the
+    chance `diabetic_given_diabetes`. Otherwise each named cause has its share of the causes
+    that are not diabetic. Two numbers are always drawn, and a third only for a glomerular
+    cause, to say which: by the patient's `age` and `sex` (`glomerular_weights`).
     """
     diabetic, among_others = rng.random(), rng.random() * (1 - table["diabetic"])
     if diabetes and diabetic < table["diabetic_given_diabetes"]:
         return None
     if among_others < table["glomerular"]:
-        return weighted(rng, cfg["glomerular"])
+        return weighted(rng, glomerular_weights(age, sex, cfg))
     among_others -= table["glomerular"]
     for cause in STRUCTURAL:
         if among_others < table[cause]:
@@ -146,9 +181,12 @@ def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
     if not eligible(record, start, cfg):
         return record
     rng = stream(seed, "kidney cause", record.person.id)
-    table = table_for(record.has("esrf"), record.person.indigenous_status in ("1", "2", "3"), cfg)
+    person = record.person
+    age = (start - (person.true_birth_date or person.birth_date)).days / 365.25
+    first_nations = person.indigenous_status in ("1", "2", "3")
+    table = table_for(record.has("haemodialysis"), first_nations, age, cfg)
     diabetes = any(c.concept == "type_2_diabetes" and c.onset < start for c in record.conditions)
-    cause = cause_of(rng, table, diabetes, cfg)
+    cause = cause_of(rng, table, diabetes, age, person.sex, cfg)
     if cause is None:
         return record
     row = parameters()["conditions"][cause]
@@ -166,8 +204,8 @@ def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
 def on_record(record: PatientRecord, seed: int, start: date, end: date) -> PatientRecord:
     """The record once its results are known, with what they add to the problem list: stage 5
     kidney disease where they confirm it before `end` (`kidney_failure.recorded`), then the
-    named cause of advanced kidney disease (`recorded`). In that order: a patient whose
-    kidney failure the results confirm takes the registry's shares of kidney failure."""
+    named cause of advanced kidney disease (`recorded`). In that order: kidney failure that
+    the results confirm makes a patient one a cause is drawn for."""
     record = kidney_failure.recorded(record, parameters()["conditions"]["esrf"], end)
     return recorded(record, seed, start)
 
