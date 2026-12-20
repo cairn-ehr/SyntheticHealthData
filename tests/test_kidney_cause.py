@@ -1,20 +1,22 @@
 """The cause of known kidney disease (issue 120, part A1): the maintainer's rulings of
 2026-12-19 (docs/superpowers/specs/2026-12-19-kidney-cause-design.md). A patient with kidney
-failure, or with an eGFR below 30, may have a named cause, and the record agrees with it."""
+failure, or with an eGFR below 30, may have a named cause, and the record agrees with it.
+Part A2 (ruled 2026-12-20): lupus nephritis has its medicines on the medicine list."""
 
 from __future__ import annotations
 
 import random
 from collections import Counter
 from dataclasses import replace
-from datetime import timedelta
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 import pytest
 
 from synthetichealthdata.cohort import kidney_cause
 from synthetichealthdata.cohort.kidney_failure import egfr_results
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.medicines import moiety_of
+from synthetichealthdata.cohort.model import ConditionEntry, Document, PatientRecord
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.scans import renal_ultrasound
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -209,3 +211,95 @@ def test_the_ultrasound_shows_the_scars_of_reflux(named: list[PatientRecord]) ->
         assert low <= min(right, left) <= high and 0.9 <= abs(right - left) <= 2.1
         smaller = "right" if right < left else "left"
         assert f"The {smaller} kidney is the smaller." in d.text
+
+
+# The medicines of a named cause (part A2).
+
+LUPUS = ConditionEntry("lupus_nephritis", "Lupus nephritis", None, date(2009, 5, 4))
+DOSES = {"hydroxychloroquine": ("200 mg", "1512N"), "prednisolone": ("5 mg", "1917X")}
+OURS = tuple(DOSES)
+
+
+def _taken(dialysis: bool, draws: int = 20_000) -> Counter[str]:
+    rng = random.Random(2)
+    taken: Counter[str] = Counter()
+    for _ in range(draws):
+        taken.update(m.drug for m in kidney_cause.medicines_for(rng, LUPUS, dialysis, CFG))
+    return taken
+
+
+def test_lupus_nephritis_off_dialysis_has_hydroxychloroquine_and_half_have_prednisolone() -> None:
+    taken = _taken(dialysis=False)
+    assert taken["hydroxychloroquine"] == 20_000
+    assert taken["prednisolone"] / 20_000 == pytest.approx(0.5, abs=0.02)
+
+
+def test_on_dialysis_a_quarter_have_hydroxychloroquine_and_two_fifths_prednisolone() -> None:
+    taken = _taken(dialysis=True)
+    assert taken["hydroxychloroquine"] / 20_000 == pytest.approx(0.25, abs=0.02)
+    assert taken["prednisolone"] / 20_000 == pytest.approx(0.4, abs=0.02)
+
+
+def test_the_medicines_are_at_the_ruled_doses_from_the_day_the_cause_was_found() -> None:
+    rng = random.Random(3)
+    seen: dict[str, set[str | None]] = {drug: set() for drug in OURS}
+    for _ in range(400):
+        for m in kidney_cause.medicines_for(rng, LUPUS, False, CFG):
+            seen[m.drug].add(m.drugref)
+            assert m.started == LUPUS.onset and m.stopped is None and m.directions == "daily"
+            assert (m.strength, m.pbs_code) == DOSES[m.drug]
+            assert m.form and m.strength in m.form
+    # Coded with the drug's own moiety, but for the share of rows a clinician typed.
+    for drug in OURS:
+        assert seen[drug] == {moiety_of(drug), None}
+
+
+def test_no_other_named_cause_has_a_medicine() -> None:
+    rng = random.Random(4)
+    for concept in kidney_cause.CONCEPTS:
+        if concept != "lupus_nephritis":
+            cause = replace(LUPUS, concept=concept)
+            assert kidney_cause.medicines_for(rng, cause, False, CFG) == ()
+
+
+def test_a_record_with_lupus_nephritis_lists_its_medicines(
+    named: list[PatientRecord], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Lupus nephritis is rare: patients with another cause are given it, drawn again.
+    monkeypatch.setattr(kidney_cause, "cause_of", lambda *_: "lupus_nephritis")
+    for r in named[:20]:
+        bare = replace(
+            r,
+            conditions=tuple(c for c in r.conditions if c.concept not in kidney_cause.CONCEPTS),
+            medications=tuple(m for m in r.medications if m.drug not in OURS),
+        )
+        out = kidney_cause.recorded(bare, SPEC.seed, START)
+        cause = next(c for c in out.conditions if c.concept == "lupus_nephritis")
+        added = [m for m in out.medications if m.drug in OURS]
+        assert all(m.started == cause.onset for m in added)
+        if not r.has("haemodialysis"):
+            assert "hydroxychloroquine" in {m.drug for m in added}, r.person.id
+        assert [m for m in out.medications if m.drug not in OURS] == list(bare.medications)
+        assert list(out.medications) == sorted(out.medications, key=lambda m: (m.started, m.drug))
+
+
+def test_in_the_cohort_only_lupus_nephritis_has_them(cohort: list[PatientRecord]) -> None:
+    for r in cohort:
+        taking = {m.drug for m in r.medications} & set(OURS)
+        if _cause(r) != "lupus_nephritis":
+            assert not taking, r.person.id
+        elif not r.has("haemodialysis"):
+            assert "hydroxychloroquine" in taking, r.person.id
+
+
+def test_no_sglt2_inhibitor_is_suggested_where_the_pbs_excludes_the_cause(
+    named: list[PatientRecord],
+) -> None:
+    excluded = set(CFG["no_sglt2_inhibitor"])
+    assert excluded == {"polycystic_kidney_disease", "lupus_nephritis", "anca_vasculitis"}
+    suggested = {True: 0, False: 0}
+    for r in named:
+        for letter in _letters(r):
+            if "Suggest an SGLT2 inhibitor" in letter.text:
+                suggested[_cause(r) in excluded] += 1
+    assert suggested[True] == 0 and suggested[False] >= 3, suggested

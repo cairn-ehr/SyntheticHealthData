@@ -1,6 +1,6 @@
 # The cause of known kidney disease (part A of the kidney causes)
 
-Status: **ruled on 2026-12-19**, but for who is on an immunosuppressant (ruling 1: research first). Issue 120.
+Status: **ruled on 2026-12-19 and 2026-12-20**; the cause (A1) and its medicines (A2) are built. Issue 120.
 
 ## Intent
 
@@ -168,7 +168,7 @@ The session's own calls, to correct if wrong:
   unchanged; the pinned cohort of 120 moved only where a patient has a cause.
 - Drawn examples in `out/review/` of each cause: problem list, letter, ultrasound, medicine list.
 
-## A2, the medicines: what the research found, and a proposal to rule on
+## A2, the medicines: what the research found, and the proposal (accepted 2026-12-20)
 
 The research the maintainer asked for is `kidney_causes_advanced.md` ("advanced"). It does not support the table
 proposed under ruling 1, which is withdrawn.
@@ -193,7 +193,8 @@ proposed under ruling 1, which is withdrawn.
   below 15, with care for the potassium beside an ACE inhibitor or ARB; calcitriol, not calcium with
   colecalciferol, where the calcium is low.
 
-So among the patients of A1 an immunosuppressant is rare. Proposed, as a judgement for the maintainer:
+So among the patients of A1 an immunosuppressant is rare. Proposed, as a judgement for the maintainer, who
+accepted it on 2026-12-20 ("accepted"):
 
 | Disease | On the medicine list | Share |
 |---|---|---|
@@ -242,7 +243,23 @@ because the cohort's advanced kidney disease is that of the old, where a registr
 failure at a mean of 48; and lupus nephritis is as likely in a man as in a woman. Both follow from ruling 5 as it
 stands (no dependence on age, until the examples show otherwise).
 
-Not built: A2, the medicines (ruling 1).
+## As built: A2, the medicines (2026-12-20)
+
+`kidney_cause.medicines_for` and `[kidney_cause.medicines]`: the table above as it stands, each medicine an entry
+of the medicine list from the day the cause was found, with its PBS item (1512N, 1917X; read at pbs.gov.au on
+2026-12-20) and coded as other medicines are. Seven more tests. Measured on 12,000 adults (seed 4): of 5 patients
+with lupus nephritis 4 take hydroxychloroquine and one of them prednisolone too.
+
+- **The medicines are drawn after the history's results**, as the cause is, and act on none of them.
+- **The PBS items of an SGLT2 inhibitor for kidney disease exclude polycystic kidney disease** as well as lupus
+  nephritis and ANCA-associated vasculitis ("medicines" 8.4). The nephrologist's letter no longer suggests one to
+  such a patient (`no_sglt2_inhibitor`); A1's letters did. A patient who already took one keeps it: with diabetes
+  or heart failure it has another PBS item, and the few who took it for the kidneys alone are left as they are.
+- **No class in `[medicines]`**: the two entries carry their own item and strength, as a child's medicines do,
+  because the PBS calibration cannot be generated again without the PBS data, which this machine does not hold.
+
+Checked: on 5,000 adults (seed 11) the only patients who differ from the commit before are 4 of the 5 with lupus
+nephritis.
 
 ## Risks
 

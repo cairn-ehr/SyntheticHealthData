@@ -76,10 +76,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # a patient with kidney failure or an eGFR below 30 may have a named cause of it
     # (kidney_cause.py). SHD000057 is the only one of the 120: polycystic kidney disease on the
     # problem list, in the nephrologist's letter and on the ultrasound. The other 119 were
-    # compared one by one and are what they were.
+    # compared one by one and are what they were. And on 2026-12-20 (issue 120): that letter no
+    # longer suggests an SGLT2 inhibitor, which the PBS does not list for polycystic kidney
+    # disease; one line of SHD000057's letter, and the other 119 are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "4a62c5e599cc1052371bec366659c2eb128f1ef660fb4f8562c7a0f587716c34"
+        _adult_digest(records) == "1c24a695080333b7df44b262ff10824cd5d98437e8517521b54abee718fd4345"
     )
 
 
@@ -430,12 +432,14 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     is A2 by the handbook's 5th edition), and on 2026-12-18 (issue 20: SHD000049, SHD000110 and
     SHD000113, whose kidney disease is found during the history or not yet; SHD000057, whose
     perindopril starts at its lowest strength), and on 2026-12-19 (issue 120: the polycystic
-    kidney disease of SHD000057, in the letter and the ultrasound). Not pinned: `context.jsonl`,
-    `cohort.sqlite` and the manifest, which gain a field or a code when a child's record does."""
+    kidney disease of SHD000057, in the letter and the ultrasound), and on 2026-12-20 (that letter
+    suggests no SGLT2 inhibitor: the PBS does not list one for polycystic kidney disease). Not
+    pinned: `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a
+    child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "3b58bcfbff8e69e409ae34ba306f43aa40283a14acdc0397230a4c6981bb69e6"
+    assert digest == "01dc9efb4cd44ce286d2be98df84fb3c0c8838fa37df0be2eba8598dc49829d2"

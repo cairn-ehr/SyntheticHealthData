@@ -282,6 +282,16 @@ On the cause of known kidney disease (`docs/superpowers/specs/2026-12-19-kidney-
 | **A diabetic or hypertensive cause is named in the letter only.** | A glomerular, inherited or reflux cause is a line of the problem list. |
 | **The cause does not depend on age**, until the drawn examples show otherwise. | No source gives a figure. |
 
+### 2026-12-20
+
+On the cause of known kidney disease and on a remote practice, after the research asked for and the drawn examples.
+
+| Ruling | Note |
+|---|---|
+| **Of the named causes only lupus nephritis has an immunosuppressant on the medicine list** ("accepted"): hydroxychloroquine 200 mg daily for all not on dialysis and a quarter of those on it, prednisolone 5 mg daily for a half and two fifths. | The research (`kidney_causes_advanced.md`) found no Australian figure and none off dialysis; guidelines avoid immunosuppression below an eGFR of 30. No mycophenolate or azathioprine, so no prophylaxis. Built. |
+| **The hospitals of the discrete communities are as the session listed them**: "Balgo to Halls Creek is correct, so are the others (from personal experience, I have worked in most of these locations)". | The list is in `2026-12-19-remote-practice-design.md`. |
+| **Back pain in a remote community is mentioned but rarely presented for**: people "accept backpain as a consequence of heavy physical work and age - they mention it, but rarely present for it, at least not as the main reason for presentation unless it is severe sciatica, related to trauma, or similar"; in suburban practice it "is often the main reason for presentation and seemingly a very common cause for opiate dependence". | "Personal impression from working in those areas, I do not know whether it is representative." For step R2: fewer with back pain on the problem list and fewer on an opioid for it; the shares are proposed then. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

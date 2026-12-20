@@ -246,7 +246,25 @@ them has a **named cause** (87 of the 391). The parameters are in `[kidney_cause
    where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
    nephrologist's letter reads it off the problem list, as it did before (ruled 2026-12-19).
 5. **In the documents.** The letter states the named cause ([chapter 6](06-documents.md)), and the
-   ultrasound of polycystic disease and of reflux nephropathy shows it.
+   ultrasound of polycystic disease and of reflux nephropathy shows it. The letter suggests no
+   SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis or
+   ANCA-associated vasculitis: the PBS items for chronic kidney disease exclude them.
+6. **Its medicines** (ruled 2026-12-20). Only lupus nephritis has any, on the medicine list from
+   the day the cause was found:
+
+   | Medicine | Not on dialysis | On dialysis |
+   |---|---:|---:|
+   | Hydroxychloroquine 200 mg daily (PBS 1512N) | all | a quarter |
+   | Prednisolone 5 mg daily (PBS 1917X) | a half | two fifths |
+
+   No Australian figure exists, and none anywhere for a patient not on dialysis. The shares on
+   dialysis are a United States registry's (27.5% and 25% on hydroxychloroquine at the start and
+   later, 51% and 39% on a corticosteroid); those off dialysis and the doses are judgements,
+   hydroxychloroquine for everyone with lupus being the guideline (KDIGO 2024). Nobody has
+   mycophenolate, azathioprine or a calcineurin inhibitor (15% on dialysis in that registry), so
+   nobody has prophylaxis beside one. The other glomerular diseases have none: guidelines avoid
+   immunosuppression below an eGFR of 30, and these causes were found 5 to 25 years ago. The
+   research is `kidney_causes_advanced.md`.
 
 The patients are as old as the cohort's others with advanced kidney disease (median 77 years),
 and the cause is drawn without regard to sex. Whether either should change is the maintainer's to

@@ -1,4 +1,4 @@
-"""The cause of known kidney disease (issue 120, part A1).
+"""The cause of known kidney disease (issue 120, part A).
 
 A patient with kidney failure, or with an eGFR below 30 (whom the cohort's nephrologist
 writes about), may have a named cause: a glomerular disease, polycystic kidney disease or
@@ -7,7 +7,8 @@ started, and the nephrologist's letter and the renal ultrasound read it from the
 
 A diabetic or hypertensive cause is not a line of its own (the maintainer's ruling of
 2026-12-19): the letter reads it off the problem list, as it always did. So this module only
-decides whether a patient has a named cause, and which.
+decides whether a patient has a named cause, and which, and what is taken for it: lupus
+nephritis alone has medicines (`medicines_for`; ruled 2026-12-20).
 
 The shares and their sources are in cohort.toml, `[kidney_cause]`. The design is
 docs/superpowers/specs/2026-12-19-kidney-cause-design.md.
@@ -22,7 +23,8 @@ from typing import Any
 
 from synthetichealthdata.cohort import kidney_failure
 from synthetichealthdata.cohort.kidney_failure import egfr_results
-from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord
+from synthetichealthdata.cohort.medicines import moiety_of
+from synthetichealthdata.cohort.model import ConditionEntry, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.spec import parameters, stream, weighted
 
 PHRASES = {
@@ -100,8 +102,41 @@ def _found(rng: random.Random, record: PatientRecord, start: date, cfg: dict[str
     return min(max(drawn, adult), ckd)
 
 
+def medicines_for(
+    rng: random.Random, cause: ConditionEntry, dialysis: bool, cfg: dict[str, Any]
+) -> tuple[MedicationEntry, ...]:
+    """The medicines taken for a named cause ([kidney_cause.medicines]), each at its one
+    dose since the day the cause was found. None for a cause without a table.
+
+    A medicine is taken by one share of patients on dialysis and by another off it. Two
+    numbers are drawn for each medicine, taken or not: whether it is taken, and whether its
+    row is left uncoded, as a share of all medicines are ([coding] `uncoded_medicines`).
+    """
+    p = parameters()
+    taken = []
+    for drug, m in cfg["medicines"].get(cause.concept, {}).items():
+        takes, typed = rng.random(), rng.random() < p["coding"]["uncoded_medicines"]
+        if takes >= m["share_on_dialysis" if dialysis else "share"]:
+            continue
+        taken.append(
+            MedicationEntry(
+                drug=drug,
+                drug_class=m["drug_class"],
+                concepts=tuple(p["drug_concepts"].get(drug, [m["drug_class"]])),
+                started=cause.onset,
+                drugref=None if typed else moiety_of(drug),
+                pbs_code=m["pbs"],
+                form=m["form"],
+                strength=m["strength"],
+                directions=m["directions"],
+            )
+        )
+    return tuple(taken)
+
+
 def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
-    """The record with its named cause of kidney disease as a condition, if it has one.
+    """The record with its named cause of kidney disease as a condition, if it has one, and
+    the medicines taken for it on the medicine list.
 
     `start` is the first day of the history. The draw comes from a stream of the patient's
     own, so no other patient and nothing else about this one moves. The row is coded where
@@ -122,7 +157,10 @@ def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
         cause, row["label"], row["icd11_entity"] if coded else None, _found(rng, record, start, cfg)
     )
     conditions = sorted((*record.conditions, entry), key=lambda c: (c.onset, c.concept))
-    return replace(record, conditions=tuple(conditions))
+    # Drawn last, so that the cause and its day are what they were before part A2.
+    ours = medicines_for(rng, entry, record.has("haemodialysis"), cfg)
+    medications = sorted((*record.medications, *ours), key=lambda m: (m.started, m.drug))
+    return replace(record, conditions=tuple(conditions), medications=tuple(medications))
 
 
 def on_record(record: PatientRecord, seed: int, start: date, end: date) -> PatientRecord:
@@ -132,6 +170,12 @@ def on_record(record: PatientRecord, seed: int, start: date, end: date) -> Patie
     kidney failure the results confirm takes the registry's shares of kidney failure."""
     record = kidney_failure.recorded(record, parameters()["conditions"]["esrf"], end)
     return recorded(record, seed, start)
+
+
+def no_sglt2_inhibitor() -> tuple[str, ...]:
+    """The named causes with which no SGLT2 inhibitor is suggested for the kidneys: the PBS
+    items for chronic kidney disease exclude them ([kidney_cause] `no_sglt2_inhibitor`)."""
+    return tuple(parameters()["kidney_cause"]["no_sglt2_inhibitor"])
 
 
 def named(record: PatientRecord, day: date) -> ConditionEntry | None:

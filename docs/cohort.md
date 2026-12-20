@@ -525,8 +525,9 @@ mmol/mol is referred, which is more than happens), so about a quarter of diabeti
 have a medicine started on advice. Of 491 patients with chronic kidney disease (seed 5,
 5,000 patients) 170 have a nephrologist's letter; 29 start an SGLT2 inhibitor on it, one in
 seventeen (it was one in eleven before the ACE inhibitor or ARB came first), 89 letters say
-to consider an ACE inhibitor or ARB, and 13 patients start one. For review: lower `followed`, or refer fewer
-patients.
+to consider an ACE inhibitor or ARB, and 13 patients start one (measured before the named
+causes of kidney disease: three of them now have no such suggestion, see How patients
+are drawn). For review: lower `followed`, or refer fewer patients.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -759,8 +760,17 @@ other patients since the name lists were replaced (see Names below).
   polycystic disease shows large kidneys full of cysts, and that of reflux nephropathy small,
   unequal, scarred ones (the lengths are judgements). A diabetic, hypertensive or uncertain
   cause is not a line of its own (ruled 2026-12-19): the letter reads it off the problem
-  list, as before. The cause is drawn from a stream of its own, so every other patient is
-  what they were. The design, with the rulings, is
+  list, as before. **Lupus nephritis has its medicines on the medicine list** (ruled
+  2026-12-20), from the day the cause was found: hydroxychloroquine 200 mg daily for every
+  such patient not on dialysis and a quarter of those on it, prednisolone 5 mg daily for a
+  half and two fifths (`[kidney_cause.medicines]`). The shares on dialysis are a United
+  States registry's; those off it and the doses are judgements, since no figure exists
+  (`kidney_causes_advanced.md`). No other named cause has a medicine: guidelines avoid
+  immunosuppression below an eGFR of 30, and these causes were found years ago. The letter
+  suggests no SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis
+  or ANCA-associated vasculitis, whom the PBS items for chronic kidney disease exclude
+  (`no_sglt2_inhibitor`). The cause is drawn from a stream of its own, so every other
+  patient is what they were. The design, with the rulings, is
   `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`.
 
   The concept keys of the further conditions and of their medicine classes are this project's
@@ -2468,15 +2478,14 @@ with its example site file), and a second run stored nothing. ReportTriage reads
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
 - **The named cause of advanced kidney disease is a line of the problem list and nothing
-  more yet** (issue 120). No immunosuppressive medicine is on a medicine list (ruled
-  2026-12-19 that one prescribed must be; who still takes one has been researched and
-  awaits a ruling). The urine of a glomerular disease shows no red cells or casts, and no
-  C3, ANCA or other test of its work-up exists. The cause is drawn without regard to age or
-  sex, so the patients are as old as the cohort's others with advanced kidney disease
-  (median 77) and lupus nephritis is as likely in a man: awaiting the maintainer's
-  judgement of the drawn examples. Nobody with an eGFR of 30 or more has a cause, nobody is
-  found to have a glomerular disease during the history, and nobody has a kidney transplant
-  (issue 127).
+  more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
+  took an SGLT2 inhibitor keeps it whatever the cause. The urine of a glomerular disease
+  shows no red cells or casts, and no C3, ANCA or other test of its work-up exists. The
+  cause is drawn without regard to age or sex, so the patients are as old as the cohort's
+  others with advanced kidney disease (median 77) and lupus nephritis is as likely in a man:
+  awaiting the maintainer's judgement of the drawn examples. Nobody with an eGFR of 30 or
+  more has a cause, nobody is found to have a glomerular disease during the history, and
+  nobody has a kidney transplant (issue 127).
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

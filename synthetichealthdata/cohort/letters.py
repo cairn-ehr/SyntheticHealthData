@@ -118,6 +118,8 @@ def _nephrology_letter(
     # A named cause on the problem list is the cause: found years ago, by biopsy or scan.
     if named := kidney_cause.named(record, ctx.day):
         cause = kidney_cause.PHRASES[named.concept].format(year=named.onset.year)
+    # The PBS does not subsidise an SGLT2 inhibitor for the kidney disease of some causes.
+    listed = named is None or named.concept not in kidney_cause.no_sglt2_inhibitor()
     if record.has("haemodialysis"):
         reason = "kidney failure on dialysis"
         impression = f"Dialysis-dependent kidney failure, {cause}. Stable on dialysis."
@@ -147,7 +149,7 @@ def _nephrology_letter(
             )
         elif "sglt2_inhibitor" in taking:
             recs.append("Continue the SGLT2 inhibitor for kidney protection.")
-        elif egfr >= 20:
+        elif egfr >= 20 and listed:
             recs.append(
                 "Suggest an SGLT2 inhibitor for kidney protection while eGFR is 20 or above."
             )

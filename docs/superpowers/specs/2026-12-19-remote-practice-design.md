@@ -121,12 +121,19 @@ The maintainer ruled on 2026-12-19. Each question is kept as asked, in short, wi
    Strait Islander residents (Halls Creek, Fitzroy Crossing, Wyndham, Roebourne; Doomadgee, Mornington Island,
    Normanton, Bamaga, Thursday Island, Palm Island; Tennant Creek) and discrete communities with a clinic and no
    hospital (for example Looma, Balgo, Kalumburu, Bidyadanga, Jigalong; Aurukun, Kowanyama, Pormpuraaw, Lockhart
-   River, Hope Vale; Maningrida, Wadeye, Galiwinku, Yuendumu). The hospital each sends its patients to is still the
-   maintainer's to name: step R1 puts a list before them.
+   River, Hope Vale; Maningrida, Wadeye, Galiwinku, Yuendumu). The hospital each sends its patients to was put to
+   the maintainer as a list and confirmed on 2026-12-20 (below).
 3. **Does a remote problem list hold less asthma, arthritis, back pain, depression and anxiety?** *Ruled:* "rates
    except for backpain are about the same as per national figures in my experience", the survey's lower figures being
-   "likely due to underdiagnosis". So these stay at national rates, but for back pain. Which way back pain differs,
-   and how far, is asked with step R2 (the survey has it at 0.55 of the rate outside remote areas).
+   "likely due to underdiagnosis". So these stay at national rates, but for back pain. Asked which way it differs,
+   the maintainer on 2026-12-20: in a suburban or urban practice back pain "is often the main reason for
+   presentation and seemingly a very common cause for opiate dependence", while in remote communities "people seem
+   to accept backpain as a consequence of heavy physical work and age - they mention it, but rarely present for it,
+   at least not as the main reason for presentation unless it is severe sciatica, related to trauma, or similar",
+   with the caution "personal impression from working in those areas, I do not know whether it is representative".
+   Read for step R2 as: fewer patients with back pain on the problem list (the survey's 0.55 of the rate outside
+   remote areas is the only figure, and agrees in direction) and fewer of them on an opioid for it; the shares are
+   proposed with R2, from a source where one exists.
 4. **Whose ages?** *Ruled as proposed:* the community's residents, children 35%. `--chronic-share` stays the user's.
 5. **Albuminuria with a normal eGFR.** *Ruled as proposed:* a part of its own after R3.
 6. **Patients on dialysis.** *Ruled as proposed:* no change in R2, and: "some (eg on Mornington Island) opt for
@@ -142,18 +149,20 @@ The session's own calls, to correct if wrong:
 - One practice: `--practices` with `--remote` is refused.
 - Status "not stated" stays the knob it is (20%), though a community clinic probably records it better.
 
-## R1: the hospital of each discrete community (a list to correct)
+## R1: the hospital of each discrete community (confirmed 2026-12-20)
 
-Ruling 2 leaves the hospital each discrete community sends its patients to for the maintainer to name. This list is
-the session's own recall, **checked against no source**, put here to be corrected; each hospital's town is already in
-`data/localities.csv`. A patient needing a city hospital goes on from there as the cohort's others do.
+Ruling 2 left the hospital each discrete community sends its patients to for the maintainer to name. This list was
+the session's own recall, checked against no source; the maintainer confirmed it on 2026-12-20: "Balgo to Halls
+Creek is correct, so are the others (from personal experience, I have worked in most of these locations)". Each
+hospital's town is already in `data/localities.csv`. A patient needing a city hospital goes on from there as the
+cohort's others do.
 
 | Community | Hospital (first) | Then |
 |---|---|---|
 | Looma (WA) | Derby | Broome, Perth |
 | Bidyadanga (WA) | Broome | Perth |
 | Kalumburu (WA) | Kununurra | Darwin or Perth |
-| Balgo (WA) | Halls Creek (unsure: by air to Derby or Broome?) | Perth |
+| Balgo (WA) | Halls Creek | Perth |
 | Jigalong (WA) | Newman | Hedland (South Hedland), Perth |
 | Aurukun (QLD) | Weipa | Cairns |
 | Kowanyama, Pormpuraaw, Lockhart River (QLD) | Cairns (by air) | |
