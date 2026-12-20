@@ -222,7 +222,67 @@ status 94% are Aboriginal or Torres Strait Islander (the Census: 94%), 382 Abori
 and 36 both; one GP. Type 2 diabetes is on the problem list of 24 of the 378 adults: the national rate, which
 step R2 replaces.
 
+## R2: what the sources give, and what is to rule (proposed 2026-12-20)
+
+Step R2 is ruled in outline: diabetes, kidney disease and blood pressure occur as often as a source says, for the
+Aboriginal and Torres Strait Islander patients of a remote practice; type 2 diabetes is found during the history
+at the Territory's incidence; back pain is rarer on the problem list and less often treated with an opioid. The
+sources do not agree with one another, because they count different things: what people say they have, what a
+survey measures, and what a clinic's records hold. **Which of them a problem list follows is the maintainer's
+judgement**, so nothing of R2 is built. Each question has the session's proposal.
+
+Read at the source by the session (2026-12-20): the three tables by age and remoteness (AIHW, Health Performance
+Framework, Tables D1.09.14, D1.07.4 and D1.10.23, from the 2022-23 health survey) and the abstract of Hare 2022.
+Still as the research agent read them, to be checked before any becomes a parameter: the measured figures
+(NATSIHMS 2022-24), the survey's all-ages table and the Fitzroy Valley study. The tables' age groups are put into
+the cohort's bands by the remote population at each age (the estimates of 30 June 2021).
+
+| Aboriginal and Torres Strait Islander adults, remote | 18 to 44 | 45 to 64 | 65 and over | All adults |
+|---|---:|---:|---:|---:|
+| **Diabetes**, the cohort today (national, men and women) | 1% | 7% to 8% | 10% to 19% | |
+| said in the survey (D1.09.14: 2.8, 5.1, 17.5, 34.9 and 41.9 by its age groups) | 8% | 38% | 42% | 20.5% |
+| clinic records, Northern Territory (Hare 2022: Central Australia 39.5%, Top End 24.2%) | | | | 28.6% |
+| clinic record, Fitzroy Valley (Davis 2015) | | | 43% at 55 and over | 17% at 15 and over |
+| **High blood pressure**, the cohort today (national, told) | 2% | 16% to 19% | 34% to 47% | |
+| told or measured high in the survey (D1.07.4: 7.9, 22.5, 37.0, 51.8, 56.3) | 23% | 54% | 56% | 35.2% |
+| told only: the national figure by age times the remote ratio of 1.4 (the session's arithmetic) | about 5% | about 38% | about 49% | |
+| clinic record, Fitzroy Valley | | | 39% at 55 and over | |
+| **Kidney disease**, the cohort today (national: an eGFR below 60) | 0% to 1% | 2% to 3% | 12% to 32% | |
+| an eGFR below 60, measured (no ages for remote areas; national by age times the remote ratio of 2.1) | about 2% | about 14% | about 28% | 7.0% |
+| said in the survey (D1.10.23: 1.7, 1.7, 3.7, 4.8, 8.4) | 2% | 6% | 8% | 3.7% |
+| clinic record, Fitzroy Valley (any stage, albuminuria included) | | | 42% at 55 and over | 14% at 15 and over |
+
+1. **Diabetes on the problem list.** Proposed: what people said in the survey, by age, for every community: 8%,
+   38% and 42% (a fifth of adults). It is the only table by age, a person who says so has been told, and the
+   Kimberley's clinic record agrees at 55 and over. The Territory's clinic records hold more (28.6% of adults, and
+   39.5% in Central Australia). *To rule:* is a fifth of adults right for Cape York, the Kimberley and the Pilbara,
+   and should a Territory community have the Territory's 28.6%?
+2. **High blood pressure.** The table by age counts everyone told or measured high, and seven in ten of those measured
+   high had never been told. Proposed: the told figure (about 5%, 38% and 49%), since a problem list holds a diagnosis;
+   it doubles the rate at 45 to 64 and leaves the oldest as they are. It is the session's arithmetic on two tables, not
+   a published figure. *To rule:* that, the survey's told-or-measured figures (a clinic that measures everyone's blood
+   pressure may well have found them), or no change.
+3. **Kidney disease.** The cohort's kidney disease is an eGFR below 60, with its results on the record. Proposed: the
+   measured figure, which makes it about six times as common at 45 to 64 (about 14%) and about as common as now in the
+   oldest. Only 13% of adults with a marker of kidney disease said they had it, so the survey's answer is too low for a
+   record that holds the results. Stages 1 and 2 (albuminuria with a normal eGFR, a quarter of adults) stay out until
+   their own part (ruling 5). *To rule:* that, and whether the stages are more severe than the cohort's 55%, 30%, 12%
+   and 3% (measured in remote areas: 2.7% of adults at stage 3a, 0.8% at 3b, 1.6% at 4 to 5, the last two without a
+   published margin of error).
+4. **Diabetes found during the history.** Proposed: the Territory's 12.6 new cases per 1,000 adults a year (Hare
+   2022, read in the abstract), spread over the ages as the cohort's national incidence is, with everything a new
+   diagnosis brings since issue 20.
+5. **Back pain** (the maintainer's account of 2026-12-20: mentioned, but rarely presented for unless severe).
+   Proposed: on the problem list of 0.55 as many as nationally (the survey: 8.3% of remote against 15.0% of other
+   Aboriginal and Torres Strait Islander people said they had a back problem; 6.5% in very remote areas), and of
+   those, half as many on an opioid (6% where the cohort has 12%). No source gives the second figure: it is the
+   maintainer's to name.
+
+As ruled before: only the Aboriginal and Torres Strait Islander patients of a remote practice take these rates,
+and where a source stops at 55 and over its figure serves the older bands.
+
 ## Risks
+
 
 
 - **A remote practice with a general practice's record.** Until the non-goals are built, the notes read as a city
