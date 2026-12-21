@@ -145,8 +145,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
-      community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's name;
-      the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
+      community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
+      name; the design's "As built: R1"), whether Cherbourg, Woorabinda, Wilcannia and Brewarrina, towns of the same
+      kind the ruled list left out, join it, and a drawn cohort (`--remote Aurukun`).
 - [ ] **(decision)** A remote practice, step R2 (#120): five questions, each with a proposal
       (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "R2: what the sources give, and what is to rule"):
       which source a problem list follows for diabetes (said in the survey, 8%, 38% and 42% by age; the Territory's
@@ -290,7 +291,7 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 - [x] A fracture clinic's or a paediatrician's visit, a collection or an X-ray keeps off the days of the admission at
       diagnosis (#108).
 - [ ] A remote hospital without intensive care (the child managed in its emergency department until stabilised) waits
-      on remoteness, which the cohort does not have.
+      on remoteness, of which the cohort has only the place and people of `--remote`.
 - [ ] After 4e, the diabetes clinic: the GP route (a GP with a special interest managing the diabetes; rare,
       left for later by the maintainer, 2026-12-09); the shares by state and remoteness (the cohort has no
       remoteness); after 5a, later admissions for ketoacidosis or severe hypoglycaemia, a transfer between

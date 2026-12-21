@@ -244,7 +244,8 @@ Notes [F]: nationally, known diabetes 12.6% and newly found diabetes 2.8%; micro
 2.3%. Only 13.0% of adults with a CKD indicator reported having kidney disease. Dyslipidaemia uses the 53.3% who
 fasted. On a lipid medicine: 14.3% non-remote, 11.4% remote. Vitamin D deficiency 26.6% nationally.
 
-National by age, NATSIHMS Table 3.3 [F] (no remote-by-age table for these; apply the ratio above with care):
+National by age, NATSIHMS Table 3.3 [F] (no remote-by-age table for these; for a remote figure multiply by remote
+over all, 7.0 / 3.8 = 1.84 for an eGFR below 60, not by the ratio above, which is to non-remote):
 
 | Measure | 18-34 | 35-54 | 55+ | All 18+ |
 |---|---:|---:|---:|---:|
@@ -358,7 +359,9 @@ Per cent of all Indigenous persons (all ages unless stated). Ratio is my arithme
 | Three or more long-term conditions | 43.8 | 32.9 | 20.3 | 25.1 | 41.0 | 0.6 |
 
 National by age with the remote ratio, Table 5.3 (all Indigenous persons). This is the "national figure by age band
-plus remote : non-remote ratio" form for conditions with no remote-by-age table.
+plus remote : non-remote ratio" form for conditions with no remote-by-age table. The ages are of remote and
+non-remote people together, so a remote figure is the age's times remote over all (hypertension 10.6 / 8.1 = 1.31),
+not times the ratio in the last column.
 
 | Condition | 0-14 | 15-24 | 25-34 | 35-44 | 45-54 | 55+ | NR | R | Ratio |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|

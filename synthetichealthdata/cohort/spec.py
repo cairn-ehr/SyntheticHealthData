@@ -60,7 +60,7 @@ def parameters() -> dict[str, Any]:
 @cache
 def remote_parameters() -> dict[str, Any]:
     """`data/remote.toml`: the communities a remote practice can be in, and their people
-    (`CohortSpec.remote`). `cohort/remote.py` reads it; nothing does for an ordinary cohort."""
+    (`CohortSpec.remote`). Nothing reads it for an ordinary cohort."""
     text = files("synthetichealthdata.data").joinpath("remote.toml").read_text("utf-8")
     return tomllib.loads(text)
 

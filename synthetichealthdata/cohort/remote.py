@@ -8,7 +8,9 @@ of `data/remote.toml`, and its people are that community's:
 - a patient is Aboriginal or Torres Strait Islander with the community's share, and of the
   origin its residents are (`indigenous_share`, and `origin` in the data);
 - the patients have the ages of remote residents: a third are children ([ages], read by
-  `spec.child_share` and `people._draw_self`).
+  `spec.child_share` and `people._draw_self`). As in any cohort, the adults come out older
+  than the weights, since most are redrawn until they have a chronic condition;
+- a twin and a namesake have the status of their relative (`people._person`), as a child has.
 
 Everything else is still what an ordinary cohort has: the conditions and their rates, the
 notes, the hospital. The design says what follows

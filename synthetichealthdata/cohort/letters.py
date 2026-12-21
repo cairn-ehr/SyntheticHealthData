@@ -147,7 +147,7 @@ def _nephrology_letter(
                 "The SGLT2 inhibitor would not be started at this eGFR, but may continue "
                 "until dialysis if tolerated."
             )
-        elif "sglt2_inhibitor" in taking:
+        elif "sglt2_inhibitor" in taking and listed:
             recs.append("Continue the SGLT2 inhibitor for kidney protection.")
         elif egfr >= 20 and listed:
             recs.append(

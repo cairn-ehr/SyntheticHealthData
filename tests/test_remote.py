@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import json
+import random
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
-from synthetichealthdata.cohort import people, remote
+from synthetichealthdata.cohort import children, people, remote
 from synthetichealthdata.cohort.__main__ import main
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.people import cohort_practices
@@ -51,11 +52,14 @@ def test_the_ages_are_those_of_remote_residents() -> None:
     # 75 and over is split by the communities' own Census: 387 aged 75 to 84, 61 older.
     assert weights["75-84"] == round(adults["75+"] / total * 387 / 448, 3)
     assert weights["85-98"] == round(adults["75+"] / total * 61 / 448, 3)
-    assert set(AGES["female_share"]) == set(weights)
+    women = {"18-44": (28_130, 55_623), "45-64": (15_302, 29_471), "65-74": (3_149, 5_857)}
+    women |= {"75-84": (1_241, 2_088), "85-98": (1_241, 2_088)}
+    assert AGES["female_share"] == {band: round(w / n, 3) for band, (w, n) in women.items()}
 
 
 def test_a_named_community_is_the_one_practice_and_its_patients_live_there() -> None:
-    (practice,) = cohort_practices(CohortSpec(seed=2, patients=5000, remote="Looma"))
+    # So many patients would be several practices of an ordinary cohort.
+    (practice,) = cohort_practices(CohortSpec(seed=2, patients=20_000, remote="Looma"))
     home = practice.locality
     assert (home.suburb, home.state, home.postcode, home.people) == ("Looma", "WA", "6728", 412)
     assert practice.catchment == (home,)
@@ -67,6 +71,14 @@ def test_the_seed_draws_a_community_when_none_is_named() -> None:
     drawn = {remote.drawn(seed) for seed in range(40)}
     assert drawn <= set(COMMUNITIES) and len(drawn) > 5
     assert remote.drawn(7) == remote.drawn(7)
+
+
+def test_a_community_is_drawn_in_proportion_to_its_people() -> None:
+    drawn = Counter(remote.drawn(seed) for seed in range(1000))
+    people_of = {name: c["people"] for name, c in COMMUNITIES.items()}
+    largest = sorted(people_of, key=lambda n: -people_of[n])[:5]
+    expected = sum(people_of[n] for n in largest) / sum(people_of.values())
+    assert sum(drawn[n] for n in largest) / 1000 == pytest.approx(expected, abs=0.05)
 
 
 def test_an_unknown_community_and_more_than_one_practice_are_refused() -> None:
@@ -93,6 +105,9 @@ def test_the_adults_are_young() -> None:
     assert 0.27 < sum(45 <= a < 65 for a in ages) / 4000 < 0.33
     assert sum(a >= 75 for a in ages) / 4000 < 0.04
     assert 0.48 < sum(sex == "female" for _, sex in drawn) / 4000 < 0.54
+    # 0.506 under 45, where an ordinary cohort has 0.545.
+    young = [sex for age, sex in drawn if age < 45]
+    assert 0.48 < sum(sex == "female" for sex in young) / len(young) < 0.53
 
 
 def test_the_patients_of_bamaga_are_its_people(bamaga: list[PatientRecord]) -> None:
@@ -101,11 +116,41 @@ def test_the_patients_of_bamaga_are_its_people(bamaga: list[PatientRecord]) -> N
     assert len({r.gp.practice for r in bamaga}) == 1
     status = Counter(p.indigenous_status for p in persons)
     stated = len(persons) - status["9"]
+    # One in five has no status recorded, as in every cohort.
+    assert 0.12 < status["9"] / len(persons) < 0.28
     # 929 of the 1,070 residents with a stated status: 87%.
     assert 0.80 < (stated - status["4"]) / stated < 0.93
     # Of Bamaga's people 506 are Torres Strait Islander, 410 both and 13 Aboriginal only.
     assert min(status["2"], status["3"]) > 10 * status["1"]
     assert 0.27 < sum(p.age_on(BAMAGA.as_of) < 18 for p in persons) / len(persons) < 0.43
+
+
+def test_a_child_without_a_parent_here_has_the_community_s_status() -> None:
+    home = remote.locality(BAMAGA)
+    assert home is not None
+    drawn = [children._person(BAMAGA, i, None, home).indigenous_status for i in range(1, 1001)]
+    status = Counter(drawn)
+    # 87% of those with a stated status, and hardly any of them Aboriginal only.
+    assert 0.83 < 1 - status["4"] / (1000 - status["9"]) < 0.91
+    assert min(status["2"], status["3"]) > 10 * status["1"]
+
+
+def test_a_twin_and_a_namesake_have_the_status_of_their_relative() -> None:
+    # Tennant Creek, where 40% are not Indigenous, shows two draws that differ.
+    spec = CohortSpec(seed=1, patients=4000, remote="Tennant Creek", child_share=0.0)
+    home = remote.locality(spec)
+    assert home is not None
+    seen: Counter[str] = Counter()
+    for i in range(2, 4001, 2):
+        if (found := people._relative(spec, i)) is None:
+            continue
+        relation, other, age, sex = found
+        start = spec.as_of.replace(year=spec.as_of.year - 2)
+        rng = random.Random(i)
+        person = people._person(spec, i, rng, sex, age, home, start, (relation, other))
+        assert person.indigenous_status == other.indigenous_status, person.id
+        seen[relation] += 1
+    assert min(seen["twin"], seen["same_name"]) >= 10, seen
 
 
 def test_an_ordinary_cohort_has_no_community() -> None:
@@ -115,7 +160,12 @@ def test_an_ordinary_cohort_has_no_community() -> None:
 
 
 def test_the_command_line_names_the_community_in_the_manifest(tmp_path: Path) -> None:
-    assert main([str(tmp_path / "a"), "--patients", "12", "--remote", "Halls Creek"]) == 0
+    assert (
+        main(
+            [str(tmp_path / "a"), "--patients", "12", "--practices", "1", "--remote", "Halls Creek"]
+        )
+        == 0
+    )
     spec = json.loads((tmp_path / "a" / "manifest.json").read_text())["spec"]
     assert spec["remote"] == "Halls Creek"
     # Alone, the seed draws the community, and the manifest still names it.
@@ -126,7 +176,8 @@ def test_the_command_line_names_the_community_in_the_manifest(tmp_path: Path) ->
 
 
 @pytest.mark.parametrize(
-    "extra", (["--remote", "Nowhere"], ["--remote", "Looma", "--practices", "2"])
+    "extra",
+    (["--remote", "Nowhere"], ["--remote", ""], ["--remote", "Looma", "--practices", "2"]),
 )
 def test_the_command_line_refuses_what_a_remote_practice_cannot_be(
     tmp_path: Path, extra: list[str]

@@ -32,7 +32,7 @@ Each patient number is a child or an adult by a draw of its own, so a larger coh
 children it had. The share is that of people with an MBS primary care service by a GP in 2025 who
 were aged 0 to 17: **20.2%** (the Department of Health workbook the adults' ages come from, with
 15–17 taken as three fifths of the 15–19 group). `--child-share` sets another share; 0 gives an
-adult cohort.
+adult cohort. A remote practice has 34.8% ([chapter 2](02-population-and-practices.md)).
 
 | What | Value | Status |
 |---|---|---|

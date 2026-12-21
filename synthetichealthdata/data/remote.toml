@@ -1,15 +1,18 @@
 # A remote practice: the clinic of a remote Aboriginal and Torres Strait Islander community
 # (`--remote`, issue 120; the design is docs/superpowers/specs/2026-12-19-remote-practice-design.md).
-# Read by cohort/remote.py. Nothing here is used by a cohort drawn without `--remote`.
+# Read through spec.remote_parameters. Nothing here is used by a cohort drawn without `--remote`.
 #
 # Every figure was read at its source by the session that built this file, on 2026-12-20, and
-# agrees with research_notes/Open issues, November 2026/remote_practice.md (sections 1a and 1b).
-# All of it is Australian Bureau of Statistics data, licensed under CC BY 4.0.
+# agrees with research_notes/Open issues, November 2026/remote_practice.md where that note has it
+# (sections 1a and 1b, and its last section on what the session read itself). All of it is
+# Australian Bureau of Statistics data, licensed under CC BY 4.0.
 
 # The ages and sexes of the practice's patients (the maintainer's ruling of 2026-12-19: "the
-# community's residents, children 35%"). They are those of Aboriginal and Torres Strait
-# Islander people living in Remote and Very Remote Australia at 30 June 2021: ABS, Estimates
-# of Aboriginal and Torres Strait Islander Australians, 30 June 2021 (released 31 August 2023).
+# community's residents, children 35%"). A cohort's adults come out older than these weights, as
+# most are redrawn until they have a chronic condition (`--chronic-share`). The weights are those
+# of Aboriginal and Torres Strait Islander people living in Remote and Very Remote Australia at
+# 30 June 2021: ABS, Estimates of Aboriginal and Torres Strait Islander Australians, 30 June 2021
+# (released 31 August 2023).
 #
 # - `child_share`: 52,509 of 150,873 are under 18 (Table 6.1, single years of age).
 # - `age_weights`, the adults: 60,948 aged 18 to 44, 29,471 aged 45 to 64 (Table 6.1); 5,857
@@ -35,9 +38,10 @@ female_share = { "18-44" = 0.506, "45-64" = 0.519, "65-74" = 0.538, "75-84" = 0.
 [practice]
 kinds = ["Health Centre", "Community Clinic"]
 
-# The communities (the maintainer's ruling of 2026-12-19: the towns the generator knows with
-# half or more Aboriginal and Torres Strait Islander residents, and discrete communities with
-# a clinic and no hospital). For each:
+# The communities (the maintainer's ruling of 2026-12-19: eleven of the towns the generator knows
+# with half or more Aboriginal and Torres Strait Islander residents, and discrete communities
+# with a clinic and no hospital). At least four other such towns are in data/localities.csv and
+# were not on the list that was ruled: Cherbourg, Woorabinda, Wilcannia and Brewarrina. For each:
 #
 # - `people`, `indigenous`, `non_indigenous`: 2021 Census All persons QuickStats of the Urban
 #   Centre or Locality `ucl`, place of usual residence

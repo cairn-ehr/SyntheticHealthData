@@ -41,18 +41,18 @@ def main(argv: list[str] | None = None) -> int:
         "--child-share",
         type=float,
         help="share of patients under 18 (default: the share of GP attenders, [population] in "
-        "children.toml; 0 for an adult cohort)",
+        "children.toml; with --remote, of remote residents; 0 for an adult cohort)",
     )
     p.add_argument(
         "--remote",
         nargs="?",
-        const="",
+        const=True,
         metavar="COMMUNITY",
         help="make the cohort the one clinic of a remote Aboriginal and Torres Strait Islander "
         "community: its patients live there and have its residents' status, origin and ages, a "
         "third of them children (docs/cohort.md). Name a community of data/remote.toml, such as "
         "'Halls Creek' or Aurukun, or give the option alone, after OUT, and the seed draws one. "
-        "Not with --practices",
+        "Not with a --practices above 1",
     )
     p.add_argument(
         "--identity-noise",
@@ -100,7 +100,7 @@ def main(argv: list[str] | None = None) -> int:
     if place is not None:
         if args.practices not in (None, 1):
             p.error("--remote is one practice: it cannot be used with --practices")
-        if place == "":
+        if place is True:
             place = remote.drawn(args.seed)
         elif place not in remote.places():
             p.error(f"--remote: no community {place!r}; one of: {', '.join(remote.places())}")

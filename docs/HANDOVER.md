@@ -354,9 +354,14 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   (2021 Census) and the ages of remote residents (34.8% children; 62% of adults aged 18 to 44). Every figure was read at
   its source. **Disease is still national, and the record a city general practice's**: R2 (diabetes, kidney disease,
   blood pressure) and R3 (APSGN) are not built. An ordinary cohort is unchanged (the pinned digests stand); format 10
-  still. ReportTriage (`main`, 09d93f1) reads a remote cohort: 9 database tests pass, and its survey reads all 1,531
-  messages of 600 patients in Aurukun (seed 1), none rejected. The session's calls are in the design's "As built: R1".
-- **Gates:** 1142 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  still. The session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22**, with the kidney cause
+  (pull request 128's part, which had no review): a twin and a same-name relative in a remote cohort now have the status
+  of the patient they are drawn with (an ordinary cohort's do not: #131); the nephrologist no longer continues an SGLT2
+  inhibitor "for kidney protection" where the PBS excludes the cause (whether such a patient takes one: #132); and R2's
+  proposed figures by age for blood pressure and kidney disease were too high (a ratio on the wrong base) and are
+  corrected in the design. ReportTriage (`main`, 5300d93) reads 300 patients of an ordinary cohort and of Aurukun, and
+  both profiles and identity noise: 9 database tests pass on each, and no message is rejected.
+- **Gates:** 1147 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -405,7 +410,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121. Children's later
    admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
+   how; last run 2026-12-22, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
    request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
    60000 children for diabetes).

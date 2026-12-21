@@ -57,11 +57,12 @@ def _in_band(ages: list[int], age: int) -> int:
 
 
 def _status(
-    rng: random.Random, sex: str, age: int, state: str, community: dict[str, Any] | None = None
+    rng: random.Random, sex: str, age: int, state: str, community: dict[str, Any] | None
 ) -> tuple[str, str | None]:
     """(Indigenous status code, concession card) for a patient ([population] in cohort.toml).
     Three draws are always taken. A patient of a remote practice has the share and the origin
-    of its `community` (`cohort/remote.py`) in place of the state's."""
+    of its `community` (`cohort/remote.py`) in place of the state's share and the national
+    origin; `community` is None for an ordinary cohort."""
     cfg = parameters()["population"]
     known, indigenous, card = rng.random(), rng.random(), rng.random()
     status = cfg["indigenous_status"]
@@ -287,6 +288,9 @@ def _person(
         relative_of=other.id,
         relation=relation,
     )
+    if spec.remote is not None:
+        # In an ordinary cohort a relative keeps a status of their own (issue 131).
+        shared = replace(shared, indigenous_status=other.indigenous_status)
     if relation == "same_name":
         return _social(spec, index, replace(shared, given=other.given), age, other)
     # Twins: one date of birth, and one Medicare card with the next reference number.

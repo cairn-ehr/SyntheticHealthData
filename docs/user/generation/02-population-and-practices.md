@@ -71,16 +71,18 @@ community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`
 `cohort/remote.py`). It is never the default. Step R1, built on 2026-12-20, gives the practice its
 place and its people; disease still occurs at national rates (see the limitations).
 
-- **Which community.** One of 25: the eleven towns the generator already knew where half or more
-  of the residents are Aboriginal or Torres Strait Islander, and fourteen discrete communities
-  with a clinic and no hospital. `--remote "Halls Creek"` names one; `--remote` alone lets the
-  seed draw one, in proportion to its people.
+- **Which community.** One of 25: eleven of the towns the generator already knew where half or
+  more of the residents are Aboriginal or Torres Strait Islander (Cherbourg, Woorabinda, Wilcannia
+  and Brewarrina are such towns too, and not on the list), and fourteen discrete communities with
+  a clinic and no hospital. `--remote "Halls Creek"` names one; `--remote` alone lets the seed
+  draw one, in proportion to its people.
 - **One clinic.** The practice is named for the community ("Aurukun Health Centre" or "Aurukun
-  Community Clinic": wording, the session's call). Every patient lives in the community, and
-  `--practices` is refused.
+  Community Clinic": wording, the session's call). Every patient lives in the community, and more
+  than one practice (`--practices`) is refused.
 - **Status.** A patient with a stated status is Aboriginal or Torres Strait Islander with the
   community's share at the 2021 Census, of the residents who stated one. One in five patients has
-  no status recorded, as in every cohort (a knob).
+  no status recorded, as in every cohort (a knob). A child has the status of the parent, and a
+  twin or a same-name relative that of the patient they are drawn with.
 - **Origin** (Aboriginal, Torres Strait Islander, or both) is the community's own at the Census.
 - **Ages and sex.** Those of Aboriginal and Torres Strait Islander people living in Remote and
   Very Remote Australia: 34.8% are children (20.2% in an ordinary cohort, which `--child-share`

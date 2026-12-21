@@ -156,9 +156,6 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **By decision**: no child dies or is linked to a parent who died; no twins among children; one
   parent linked, never two; a child's gender is their sex; identity noise does not reach a child;
   a patient is a child or an adult for the whole history, by their age on the cohort's date.
-
-## Questions the cohort cannot answer well
-
 - **A remote practice (`--remote`) is a place and its people only.** Its patients live in the
   community and have its residents' status, origin and ages. Disease occurs at national rates, so
   diabetes, kidney disease and high blood pressure are far rarer than in such a community, and
@@ -166,6 +163,8 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   no remote area nurse or Aboriginal health practitioner, no supply without a prescription, no
   retrieval, the state's one synthetic hospital. Steps R2 and R3 and later parts change this
   (issue 120).
+
+## Questions the cohort cannot answer well
 
 Given the above, be cautious about using a cohort to estimate:
 

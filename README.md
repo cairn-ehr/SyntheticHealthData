@@ -98,6 +98,9 @@ What is modelled:
   hospital's), people registered twice, missing identifiers, names in the wrong order,
   people with only one name, dates of birth known only to the year. The record says what
   differs from the truth.
+- **A remote practice, on request** (`--remote`): the one clinic of a remote Aboriginal and
+  Torres Strait Islander community, with its residents' status, origin and ages. Disease still
+  occurs at national rates.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
   in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
   expected, a urine culture growing a multi-resistant organism, and requests to the GP
@@ -112,7 +115,7 @@ What is modelled:
   2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
   codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
   2025. Every parameter's source is beside it in `cohort.toml`, `children.toml`,
-  `immunisation.toml`, `acute.toml` and `child_conditions.toml`, and in
+  `immunisation.toml`, `acute.toml`, `child_conditions.toml` and `remote.toml`, and in
   [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.

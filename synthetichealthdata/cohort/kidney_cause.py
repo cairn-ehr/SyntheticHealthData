@@ -128,7 +128,7 @@ def eligible(record: PatientRecord, start: date, cfg: dict[str, Any]) -> bool:
 
 def _found(rng: random.Random, record: PatientRecord, start: date, cfg: dict[str, Any]) -> date:
     """The day the cause was found: some years before the history, in adult life, and not
-    after the kidney disease was recorded."""
+    after the kidney disease was recorded, even where that was before the 18th birthday."""
     low, high = cfg["found_years_before"]
     drawn = start - timedelta(days=round(rng.uniform(low, high) * 365.25))
     born = record.person.true_birth_date or record.person.birth_date
@@ -174,8 +174,10 @@ def recorded(record: PatientRecord, seed: int, start: date) -> PatientRecord:
     the medicines taken for it on the medicine list.
 
     `start` is the first day of the history. The draw comes from a stream of the patient's
-    own, so no other patient and nothing else about this one moves. The row is coded where
-    the kidney disease's row is: the same clinician recorded both (as `kidney_failure`).
+    own, so no other patient moves. This one's later documents may: the scan of a polycystic
+    or scarred kidney takes other draws, and the nephrologist's advice follows the cause. The
+    row is coded where the kidney disease's row is: the same clinician recorded both (as
+    `kidney_failure`).
     """
     cfg = parameters()["kidney_cause"]
     if not eligible(record, start, cfg):
