@@ -215,15 +215,16 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers, and #84 by those of
   2026-12-11 and 12: a GP's review after asthma is within 3 days of a department visit that sends the child home on
   prednisolone, else a week, and the next day after the ward's severe attack.
-- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's
-  letter or summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
-  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the
-  adult clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma,
-  semicolon or bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28 letters and summaries of seed 5
-  were accepted (`out/review/narration_authors_examples.md`). A cohort without `--narrate` is unchanged. Measured on
-  2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct discharge diagnoses of seed 5 (6,000
-  patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash and none for a reworded diagnosis
-  (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of #83 needs no loosening.
+- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's letter or
+  summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
+  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the adult
+  clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma, semicolon or
+  bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28
+  letters and summaries of seed 5 were accepted (`out/review/narration_authors_examples.md`). A cohort without
+  `--narrate` is unchanged. Measured on 2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct
+  discharge diagnoses of seed 5 (6,000 patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash
+  and none for a reworded diagnosis (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of
+  #83 needs no loosening.
 - **Medicine questions (#54, #59, #68, pull request 106, 2026-12-15):** the maintainer ruled on researched sources
   (`research_notes/Children, November 2026/medicine_questions.md`; guide, chapter 10). A late review not improving on
   amoxicillin switches otitis media to amoxicillin with clavulanic acid (RCH) and adds azithromycin to pneumonia
@@ -316,10 +317,22 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17). Chronic kidney disease is next, with research and a design of its own for approval
-   first (the order and what each needs: "After this part" in the diabetes design). The maintainer has yet to judge
-   `out/review/adult_diabetes_onset_examples.md`.
-   Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   diabetes is built (2026-12-17). **Chronic kidney disease is researched, designed and ruled on, not built** (pull
+   request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is `adult_onsets_ckd.md`
+   and `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). The maintainer ruled on 1 to
+   6 on 2026-12-17 ("Ruled" in the design): the handbook's 5th edition makes the diagnosis (two eGFRs below 60 over 3
+   months); a first low result is followed by the handbook for 0.15, repeated once at 3 months for 0.40 and left to
+   the next routine collection for 0.45, and 0.1 of diagnoses are overlooked; AusDiab's rate (about 75 of 2,400 adults
+   new in three years); a midstream urine and a mostly normal ultrasound at the diagnosis; an NSAID is stopped; the
+   5th edition's albuminuria cut-offs (#116, built in pull request 119). Confirmed on 2026-12-18: 0.8 of the
+   ultrasounds normal; the ACE inhibitor or ARB started with albuminuria; a pain management review after a stopped
+   NSAID; and the unremarkable urine is a stopgap until the diseases that lead to kidney failure are modelled
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120, a part of its own, research and design
+   first). The wording of the notes is judged on drawn examples. **Next: the build**, tests first ("Tests, first" in
+   the design), on a branch of its own off `main` once pull requests 118 and 119 are merged; then examples in
+   `out/review/` for the maintainer, and the rulings into the guide's chapter 10. Atrial fibrillation follows. The
+   maintainer has yet to judge `out/review/adult_diabetes_onset_examples.md`. Children's later admissions for
+   ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
@@ -353,7 +366,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
    of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of
    its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found
-   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed").
+   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed"). Found with the kidney
+   research (2026-12-17): eGFR falls by a mean of 2.5 a year in kidney disease, uncited, where published figures are
+   near 1 (#117).
 
 ## Things to know
 
