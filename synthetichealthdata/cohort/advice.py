@@ -40,7 +40,7 @@ def _nephrologist_advises(record: PatientRecord, letter: Document) -> list[str]:
     day = letter.written.date()
     # The latest result of each on that day: what the letter quotes.
     latest = Context(record, day).results()
-    limit = parameters()["monitoring"]["albuminuria_a2"][record.person.sex]
+    limit = parameters()["monitoring"]["albuminuria_a2"]
     albuminuric = "uacr" in latest and latest["uacr"][0].value >= limit
     allowed = (
         "potassium" in latest and latest["potassium"][0].value < cfg["acei_arb_potassium_below"]

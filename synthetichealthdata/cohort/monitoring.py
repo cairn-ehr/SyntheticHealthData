@@ -39,10 +39,9 @@ def albuminuria(record: PatientRecord, baseline: Baseline, day: date) -> str:
     classes = {x.drug_class for x in record.taking(day)}
     uacr = c.uacr * (0.65 if "acei_arb" in classes else 1.0)
     uacr *= 0.7 if "sglt2_inhibitor" in classes else 1.0
-    sex = record.person.sex
-    if uacr > m["albuminuria_a3"][sex]:
+    if uacr > m["albuminuria_a3"]:
         return "A3"
-    return "A2" if uacr >= m["albuminuria_a2"][sex] else "A1"
+    return "A2" if uacr >= m["albuminuria_a2"] else "A1"
 
 
 def ckd_plan(stage: str, category: str) -> str:

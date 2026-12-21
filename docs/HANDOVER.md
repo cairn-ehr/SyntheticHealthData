@@ -23,8 +23,10 @@ the designs in `superpowers/specs/` (each with an "As built"), and the maintaine
   (UNII, drugref, PBS item), past medicines, allergies (food anaphylaxis brings a 300 microgram adrenaline device,
   #105), one admission at most, visits and blood pressure, pathology with harmonised intervals, imaging,
   histology, cultures, specialist letters and discharge summaries with planted findings and buried requests,
-  advice the GP follows. Stage 5 kidney disease goes on record once the results confirm it (#41). Names come
-  from published counts of names (#42; `address_book.db` was removed and stays in git history, by decision).
+  advice the GP follows. Stage 5 kidney disease goes on record once the results confirm it (#41). Albuminuria is
+  staged by the kidney handbook's 5th edition, A2 from a uACR of 3.0 mg/mmol and A3 above 30 for both sexes (#116,
+  pull request 119); the laboratory's flag keeps its ranges by sex. Names come from published counts of names (#42;
+  `address_book.db` was removed and stays in git history, by decision).
 - **Type 2 diabetes found during an adult's history** (#20, 2026-12-17): the first of the five adult onsets,
   about 25 of 2,400 adults at AIHW's rates (`adult_onset.py`, `onset_notes.py`, `monitoring._plan_course`),
   with remission; a raised HbA1c makes the diagnosis whatever the red cell check shows (pull request 115).
@@ -36,14 +38,15 @@ the designs in `superpowers/specs/` (each with an "As built"), and the maintaine
   copied reports) and 5a (the admission at the diagnosis of type 1 diabetes). The maintainer judged the examples
   of parts 3 to 5a realistic; the judgements still owed are under Next. The reference is
   [cohort.md](cohort.md), "Children", and the guide's [chapter 7](user/generation/07-children.md).
-- **ReportTriage** reads format 10 since its pull request 129. Last check, 2026-12-17 on `main` with
-  type 2 diabetes onsets (its `main`, 805a8b3): its 9 database tests pass and its survey reads all 9,166
-  messages of 2,400 patients (seed 1), none rejected, in both profiles and with noise. Its worker last ran on
+- **ReportTriage** reads format 10 since its pull request 129. Last checks, 2026-12-17: on `main` with type 2
+  diabetes onsets (its `main`, 805a8b3), its 9 database tests pass and its survey reads all 9,166 messages of 2,400
+  patients (seed 1), none rejected, in both profiles and with noise; after #116 (its `main`, 09d93f1), the same
+  tests pass and its survey reads all 1,021 messages of 300 patients (seed 1), none rejected. Its worker last ran on
   2026-12-12: 34,588 reports triaged on 3,000 patients (seed 3; IMMEDIATE 160, SOON 525) and 9,808 on a
   child-heavy cohort. It reads no letters, so letters need no check.
 - **`shd-refdata`** downloads licence-gated reference data outside the repository; a cohort needs none of it.
-- **Gates:** 1079 tests, of which 1076 pass and the 3 LOINC release tests skip where `seed_data/LOINC/` holds no
-  release, as in CI (2 `network` tests deselected; about 10 minutes, 2026-12-18); ruff, ruff format and mypy
+- **Gates:** 1080 tests, of which 1077 pass and the 3 LOINC release tests skip where `seed_data/LOINC/` holds no
+  release, as in CI (2 `network` tests deselected; about 10 minutes, 2026-12-21); ruff, ruff format and mypy
   strict are clean. CI runs them on Python 3.11 and 3.13; the three checks are required on `main`.
 - **Documentation** was brought in step with `main` on 2026-12-18, and the [developer guide](developer/README.md)
   is new. Keep them in step: its table "Which documents a change updates" says what each change touches.
@@ -55,10 +58,22 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17). Chronic kidney disease is next, with research and a design of its own for approval
-   first (the order and what each needs: "After this part" in the diabetes design). The maintainer has yet to judge
-   `out/review/adult_diabetes_onset_examples.md`.
-   Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   diabetes is built (2026-12-17). **Chronic kidney disease is researched, designed and ruled on, not built** (pull
+   request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is `adult_onsets_ckd.md`
+   and `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). The maintainer ruled on 1 to
+   6 on 2026-12-17 ("Ruled" in the design): the handbook's 5th edition makes the diagnosis (two eGFRs below 60 over 3
+   months); a first low result is followed by the handbook for 0.15, repeated once at 3 months for 0.40 and left to
+   the next routine collection for 0.45, and 0.1 of diagnoses are overlooked; AusDiab's rate (about 75 of 2,400 adults
+   new in three years); a midstream urine and a mostly normal ultrasound at the diagnosis; an NSAID is stopped; the
+   5th edition's albuminuria cut-offs (#116, built in pull request 119). Confirmed on 2026-12-18: 0.8 of the
+   ultrasounds normal; the ACE inhibitor or ARB started with albuminuria; a pain management review after a stopped
+   NSAID; and the unremarkable urine is a stopgap until the diseases that lead to kidney failure are modelled
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120, a part of its own, research and design
+   first). The wording of the notes is judged on drawn examples. **Next: the build**, tests first ("Tests, first" in
+   the design), on a branch of its own off `main` once pull requests 118 and 119 are merged; then examples in
+   `out/review/` for the maintainer, and the rulings into the guide's chapter 10. Atrial fibrillation follows. The
+   maintainer has yet to judge `out/review/adult_diabetes_onset_examples.md`. Children's later admissions for
+   ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). The examples in `out/review/` (not committed) are drawn by the script beside each,
    which takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes).
@@ -79,14 +94,16 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    are judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
    `test_diabetes_course.py` (490), `test_adhd_letters.py` (489), `test_database.py` (483), `test_acute_tests.py`
-   and `test_immunisation.py` (479) and `diabetes_course.py` (477) are close. A verbatim move by exact line ranges,
+   and `test_immunisation.py` (479), and `analytes.py` and `diabetes_course.py` (477) are close. A verbatim move by exact line ranges,
    test count unchanged, and the same seed must give byte-identical files before and after (pull request 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
    of 5.5 mIU/L, which is under the upper limit of the interval before 14 years (5.8 to 7.3), so that the low end of
    its curve is drawn again until the laboratory flags it: about 7% of draws at 5 to 9 and a third under 1 year (found
-   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed").
+   by #95's checks, which hold only the median over that limit; ROADMAP, "Decisions owed"). Found with the kidney
+   research (2026-12-17): eGFR falls by a mean of 2.5 a year in kidney disease, uncited, where published figures are
+   near 1 (#117).
 
 ## Things to know
 

@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 890 collections, 3076 reports, 1039 documents -> out/cohort1`.
+`300 patients, 896 collections, 3086 reports, 1039 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
