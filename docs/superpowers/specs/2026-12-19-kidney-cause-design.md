@@ -257,9 +257,10 @@ with lupus nephritis 4 take hydroxychloroquine and one of them prednisolone too.
 - **The PBS items of an SGLT2 inhibitor for kidney disease exclude polycystic kidney disease** as well as lupus
   nephritis and ANCA-associated vasculitis ("medicines" 8.4). The nephrologist's letter no longer suggests one to
   such a patient (`no_sglt2_inhibitor`); A1's letters did. A patient who already took one keeps it: with diabetes or
-  heart failure it has another PBS item, and the few who took it for the kidneys alone are left as they are (issue
-  132). Since the review of pull request 130 the letter does not say "Continue the SGLT2 inhibitor for kidney
-  protection" to them.
+  heart failure it has another PBS item, and the few who took it for the kidneys alone are left as they are. The
+  maintainer on 2026-12-22 (issue 132), asked whether such a patient takes one: "Happens on occasion, eg if heart
+  failure the predominant factor in a patient's health - so yes, some will (rare)". Since the review of pull request
+  130 the letter does not say "Continue the SGLT2 inhibitor for kidney protection" to them.
 - **No class in `[medicines]`**: the two entries carry their own item and strength, as a child's medicines do,
   because the PBS calibration cannot be generated again without the PBS data, which this machine does not hold.
 

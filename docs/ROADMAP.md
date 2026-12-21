@@ -146,14 +146,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
-      name; the design's "As built: R1"), whether Cherbourg, Woorabinda, Wilcannia and Brewarrina, towns of the same
-      kind the ruled list left out, join it, and a drawn cohort (`--remote Aurukun`).
-- [ ] **(decision)** A remote practice, step R2 (#120): five questions, each with a proposal
-      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "R2: what the sources give, and what is to rule"):
-      which source a problem list follows for diabetes (said in the survey, 8%, 38% and 42% by age; the Territory's
-      clinic records hold more), for high blood pressure (told, or told or measured) and for kidney disease (measured);
-      diabetes found in the history at 12.6 per 1,000 adults a year; back pain on 0.55 as many problem lists and half as
-      often with an opioid. Nothing of R2 is built until they are ruled.
+      name; the design's "As built: R1"), whether Goodooga and Meekatharra, the last two towns of the kind, join the
+      29 communities, and a drawn cohort (`--remote Aurukun`).
+- [ ] **(decision)** A remote practice, step R2 (#120): the questions left of five, each with a proposal
+      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "R2: what the sources give, and what is to
+      rule"): which source a problem list follows for diabetes (said in the survey, 8%, 38% and 42% by age; the
+      Territory's clinic records hold more); whether the stages of kidney disease are more severe; diabetes found in
+      the history at 12.6 per 1,000 adults a year; back pain on 0.55 as many problem lists and half as often with an
+      opioid. High blood pressure and kidney disease by age are ruled (2026-12-22). Nothing of R2 is built until the
+      rest is.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'

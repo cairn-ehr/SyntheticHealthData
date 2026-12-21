@@ -71,11 +71,12 @@ community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`
 `cohort/remote.py`). It is never the default. Step R1, built on 2026-12-20, gives the practice its
 place and its people; disease still occurs at national rates (see the limitations).
 
-- **Which community.** One of 25: eleven of the towns the generator already knew where half or
-  more of the residents are Aboriginal or Torres Strait Islander (Cherbourg, Woorabinda, Wilcannia
-  and Brewarrina are such towns too, and not on the list), and fourteen discrete communities with
-  a clinic and no hospital. `--remote "Halls Creek"` names one; `--remote` alone lets the seed
-  draw one, in proportion to its people.
+- **Which community.** One of 29: fifteen of the towns the generator already knew where half or
+  more of the residents are Aboriginal or Torres Strait Islander (Goodooga and Meekatharra are
+  such towns too, and not on the list), and fourteen discrete communities with a clinic and no
+  hospital. By the ABS's measure one of them, Cherbourg, is not remote but Inner Regional.
+  `--remote "Halls Creek"` names one; `--remote` alone lets the seed draw one, in proportion to
+  its people.
 - **One clinic.** The practice is named for the community ("Aurukun Health Centre" or "Aurukun
   Community Clinic": wording, the session's call). Every patient lives in the community, and more
   than one practice (`--practices`) is refused.
@@ -118,17 +119,23 @@ place and its people; disease still occurs at national rates (see the limitation
 | Galiwinku | NT | 0822 | 2,199 | 2,027 | 139 | 94% | 1,980 / 4 / 38 |
 | Yuendumu | NT | 0872 | 740 | 617 | 88 | 88% | 613 / 0 / 0 |
 | Tennant Creek | NT | 0860 | 2,949 | 1,632 | 1,087 | 60% | 1,696 / 7 / 11 |
+| Cherbourg | QLD | 4605 | 1,194 | 1,151 | 14 | 99% | 1,116 / 4 / 33 |
+| Woorabinda | QLD | 4702 | 1,019 | 933 | 50 | 95% | 857 / 0 / 74 |
+| Wilcannia | NSW | 2836 | 539 | 333 | 84 | 80% | 364 / 0 / 0 |
+| Brewarrina | NSW | 2839 | 743 | 403 | 228 | 64% | 435 / 0 / 7 |
 
 All of it is cited: ABS 2021 Census QuickStats of each Urban Centre or Locality (people and
 status) and of its Indigenous Location or Area (origin); ABS, *Estimates of Aboriginal and Torres
-Strait Islander Australians*, 30 June 2021, Tables 3.1 and 6.1 (ages and sex); the ABS's
-geography files for the postcode of a discrete community. The session read each figure at its
-source on 2026-12-20. Its calls, for the maintainer to correct:
+Strait Islander Australians*, 30 June 2021, Tables 3.1 and 6.1 (ages and sex); the ABS's geography
+files for the postcode of a discrete community. The session read each figure at its source on
+2026-12-20, and those of the last four towns on 2026-12-22. Its calls, for the maintainer to
+correct:
 
 - A resident who stated no status is taken to be as likely Aboriginal or Torres Strait Islander
   as one who did.
-- One set of ages serves every community and every patient, non-Indigenous patients too. The 25
-  communities' own Census ages, pooled, are nearly the same (61%, 31%, 6%, 2% and 0.3% of adults).
+- One set of ages serves every community and every patient, non-Indigenous patients too. The first
+  25 communities' own Census ages, pooled, are nearly the same (61%, 31%, 6%, 2% and 0.3% of
+  adults).
 - The source for ages stops at 75 and over; it is split by the communities' own Census counts
   (387 aged 75 to 84, 61 older).
 - The sex shares are the residents', where an ordinary cohort has those of people who saw a GP.
@@ -185,7 +192,7 @@ does not reflect Australia's mix of names ([chapter 11](11-limitations.md)).
 | **The name a person goes by** | The usual short form for 60% of people whose given name has one in the list (William as Bill); the middle name for 8% of those who have one | Knobs. A third of inpatients at one Victorian hospital preferred a name other than their legal first name (Parsons et al., *BMJ Open* 2016); no population figure exists |
 | **Next of kin** | Four adults in five have one. A partner for nine in ten of people living with one, by sex and age as the 2021 Census found; otherwise a parent, child, sibling, other relative or friend, by age | The share recorded is a knob; whom people name is not measured anywhere, so that part is a judgement |
 | **Telephone number** | None | Deliberate: the numbers the regulator reserves for fiction could not be confirmed, and any other number could be a real person's |
-| **Twins and same-name relatives** | One patient in 100 is the twin of the patient drawn just before; one in 200 a parent or child with the same given and family name. They share an address and practice; twins share a date of birth and a Medicare card | Knobs. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of twin pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one practice is not known |
+| **Twins and same-name relatives** | One patient in 100 is the twin of the patient drawn just before; one in 200 a parent or child with the same given and family name. They share an address, a practice and an Aboriginal and Torres Strait Islander status; twins share a date of birth and a Medicare card | Knobs. 2.7% of Australians are a twin (ABS, *Births* 2025) and 68% of twin pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often both attend one practice is not known |
 
 These pairs exist to test whether a reader can tell apart different people who look alike; the
 record says who they are (`relative_of`, `relation`).

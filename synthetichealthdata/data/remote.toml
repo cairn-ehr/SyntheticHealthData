@@ -15,16 +15,17 @@
 # (released 31 August 2023).
 #
 # - `child_share`: 52,509 of 150,873 are under 18 (Table 6.1, single years of age).
-# - `age_weights`, the adults: 60,948 aged 18 to 44, 29,471 aged 45 to 64 (Table 6.1); 5,857
-#   aged 65 to 74 and 2,088 aged 75 and over (Table 3.1, Remote and Very Remote added). The
-#   estimates stop at 75 and over. It is split by the 2021 Census counts of the 25
-#   communities below, all residents: 387 aged 75 to 84 and 61 aged 85 and over.
+# - `age_weights`, the adults: 60,948 aged 18 to 44, 29,471 aged 45 to 64 (Table 6.1); 5,857 aged
+#   65 to 74 and 2,088 aged 75 and over (Table 3.1, Remote and Very Remote added). The estimates
+#   stop at 75 and over. It is split by the 2021 Census counts of the first 25 communities below,
+#   all residents: 387 aged 75 to 84 and 61 aged 85 and over (with the four added on 2026-12-22,
+#   455 and 87, which round to the same weights).
 # - `female_share`: Table 3.1, women among persons: 28,130 of 55,623 aged 20 to 44 (used for
 #   18 to 44: the table has five-year groups), 15,302 of 29,471 aged 45 to 64, 3,149 of 5,857
 #   aged 65 to 74, 1,241 of 2,088 aged 75 and over.
 #
 # Three calls of the session, for the maintainer to correct: one set of ages serves every
-# community and every patient of it, non-Indigenous patients too (the 25 communities' own
+# community and every patient of it, non-Indigenous patients too (the first 25 communities' own
 # Census ages, pooled, are nearly the same: 61%, 31%, 6%, 2% and 0.3% of adults); the sex shares
 # are the residents', where an ordinary cohort has those of people who saw a GP; a child's age
 # within childhood stays as in children.toml.
@@ -38,10 +39,13 @@ female_share = { "18-44" = 0.506, "45-64" = 0.519, "65-74" = 0.538, "75-84" = 0.
 [practice]
 kinds = ["Health Centre", "Community Clinic"]
 
-# The communities (the maintainer's ruling of 2026-12-19: eleven of the towns the generator knows
-# with half or more Aboriginal and Torres Strait Islander residents, and discrete communities
-# with a clinic and no hospital). At least four other such towns are in data/localities.csv and
-# were not on the list that was ruled: Cherbourg, Woorabinda, Wilcannia and Brewarrina. For each:
+# The communities (the maintainer's ruling of 2026-12-19: the towns the generator knows with
+# half or more Aboriginal and Torres Strait Islander residents, and discrete communities with a
+# clinic and no hospital). Eleven towns were named then. Cherbourg, Woorabinda, Wilcannia and
+# Brewarrina, at the end, were added on 2026-12-22 (ruled the same day). By the Census
+# DataPack for Urban Centres and Localities two more in data/localities.csv have half or more:
+# Goodooga (72%) and Meekatharra (55%), not ruled on. The ABS counts Cherbourg as Inner Regional
+# Australia, Woorabinda as Remote, Wilcannia and Brewarrina as Very Remote. For each:
 #
 # - `people`, `indigenous`, `non_indigenous`: 2021 Census All persons QuickStats of the Urban
 #   Centre or Locality `ucl`, place of usual residence
@@ -55,8 +59,8 @@ kinds = ["Health Centre", "Community Clinic"]
 #   locality's, and the ABS alters small counts, so a 0 may be a few people.
 # - `postcode`: for a town the generator knows, the one in data/localities.csv; for a
 #   discrete community, the ABS postal area its mesh blocks fall in (ASGS Edition 3
-#   allocation files MB, UCL and POA). The ABS postal area of Mornington Island is 4892; the
-#   list's 4871 is kept.
+#   allocation files MB, UCL and POA). The ABS postal area of Mornington Island is 4892 and
+#   of Woorabinda 4713; the list's 4871 and 4702 are kept.
 #
 # The hospital each community sends its patients to is in the design and is not used yet: a
 # discharge summary names the state's one synthetic hospital, as in every cohort.
@@ -310,3 +314,43 @@ indigenous = 1632
 non_indigenous = 1087
 area = "IARE707005"
 origin = { "1" = 1696, "2" = 7, "3" = 11 }
+
+[community."Cherbourg"]
+state = "QLD"
+postcode = "4605"
+ucl = "UCL315018"
+people = 1194
+indigenous = 1151
+non_indigenous = 14
+area = "ILOC30600301"
+origin = { "1" = 1116, "2" = 4, "3" = 33 }
+
+[community."Woorabinda"]
+state = "QLD"
+postcode = "4702"
+ucl = "UCL321112"
+people = 1019
+indigenous = 933
+non_indigenous = 50
+area = "ILOC30500404"
+origin = { "1" = 857, "2" = 0, "3" = 74 }
+
+[community."Wilcannia"]
+state = "NSW"
+postcode = "2836"
+ucl = "UCL121120"
+people = 539
+indigenous = 333
+non_indigenous = 84
+area = "ILOC10300506"
+origin = { "1" = 364, "2" = 0, "3" = 0 }
+
+[community."Brewarrina"]
+state = "NSW"
+postcode = "2839"
+ucl = "UCL121013"
+people = 743
+indigenous = 403
+non_indigenous = 228
+area = "ILOC10300205"
+origin = { "1" = 435, "2" = 0, "3" = 7 }

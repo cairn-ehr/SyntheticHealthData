@@ -285,12 +285,10 @@ def _person(
         suburb=other.suburb,
         state=other.state,
         postcode=other.postcode,
+        indigenous_status=other.indigenous_status,
         relative_of=other.id,
         relation=relation,
     )
-    if spec.remote is not None:
-        # In an ordinary cohort a relative keeps a status of their own (issue 131).
-        shared = replace(shared, indigenous_status=other.indigenous_status)
     if relation == "same_name":
         return _social(spec, index, replace(shared, given=other.given), age, other)
     # Twins: one date of birth, and one Medicare card with the next reference number.

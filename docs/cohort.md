@@ -583,7 +583,7 @@ other patients since the name lists were replaced (see Names below).
 - **A remote practice** (`--remote`, issue 120; step R1 of
   `docs/superpowers/specs/2026-12-19-remote-practice-design.md`). With the option the cohort
   is the one clinic of a remote Aboriginal and Torres Strait Islander community, never by
-  default: one of 25 in `data/remote.toml` (eleven towns the generator knew, such as Halls
+  default: one of 29 in `data/remote.toml` (fifteen towns the generator knew, such as Halls
   Creek, Thursday Island and Tennant Creek, and fourteen discrete communities with a clinic
   and no hospital, such as Looma, Aurukun and Maningrida), named, or drawn by the seed in
   proportion to its people. The clinic is named for the community ("Aurukun Health Centre"),
@@ -598,9 +598,10 @@ other patients since the name lists were replaced (see Names below).
   (ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021). Of
   600 patients in Aurukun (seed 1) 222 are children and 94% of those with a stated status
   are Aboriginal or Torres Strait Islander. The maintainer ruled the approach, the
-  communities and the ages on 2026-12-19; each figure was read at its source on 2026-12-20.
-  The session's calls are in chapter 2 of the guide. **Nothing else is remote yet**: see
-  "What it does not do yet".
+  communities and the ages on 2026-12-19; each figure was read at its source on 2026-12-20;
+  four of the towns (Cherbourg, Woorabinda, Wilcannia and Brewarrina) were added on
+  2026-12-22. The session's calls are in chapter 2 of the guide. **Nothing else is remote
+  yet**: see "What it does not do yet".
 - **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately, each evenly from a bundled
@@ -887,15 +888,16 @@ other patients since the name lists were replaced (see Names below).
   paracetamol three times a day, a glyceryl trinitrate patch daily). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
-- **Relatives.** One patient in a hundred is the twin of the patient drawn just before,
-  and one in two hundred a parent or child with the same given and family name. They live
-  at one address and attend one practice; twins share a date of birth and a Medicare card,
-  with different reference numbers. They are different people who look alike:
+- **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
+  one in two hundred a parent or child with the same given and family name. They live at one
+  address, attend one practice and have one Aboriginal and Torres Strait Islander status
+  (issue 131: until 2026-12-22 each had their own); twins share a date of birth and a
+  Medicare card, with different reference numbers. They are different people who look alike:
   `relative_of` and `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025)
-  and 68% of pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how
-  often both attend one practice is not known, so both shares are knobs. Neither of the
-  two is ever a child, so a cohort with children has fewer such pairs; a child's own
-  relation is to a parent (see Children).
+  and 68% of pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often
+  both attend one practice is not known, so both shares are knobs. Neither of the two is
+  ever a child, so a cohort with children has fewer such pairs; a child's own relation is to
+  a parent (see Children).
 - **Gender.** `sex` is the sex the record holds and messages carry, and what a reference
   interval follows. `gender` is the person's gender: for most the same, and for 0.5% to
   1.8% by age not (trans men, trans women and non-binary people in the shares of ABS,
@@ -2526,13 +2528,14 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   written by a clinician, as in ReportTriage's own cohort.
 - **The named cause of advanced kidney disease is a line of the problem list and nothing
   more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
-  took an SGLT2 inhibitor keeps it whatever the cause (issue 132). The urine of a glomerular
-  disease shows no red cells or casts, and no C3, ANCA or other test of its work-up exists.
-  The cause follows age and sex, but few young patients have advanced kidney disease to
-  carry one: the cohort's dialysis patients are still older than the registry's (a median of
-  69 against about 65, with too few under 65: issue 129) and nobody has a kidney transplant
-  (issue 127). Reflux nephropathy keeps one share at every age. Nobody with an eGFR of 30 or
-  more has a cause, and nobody is found to have a glomerular disease during the history.
+  took an SGLT2 inhibitor keeps it whatever the cause (ruled 2026-12-22: "some will
+  (rare)"). The urine of a glomerular disease shows no red cells or casts, and no C3, ANCA
+  or other test of its work-up exists. The cause follows age and sex, but few young patients
+  have advanced kidney disease to carry one: the cohort's dialysis patients are still older
+  than the registry's (a median of 69 against about 65, with too few under 65: issue 129)
+  and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
+  every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
+  glomerular disease during the history.
 - **A remote practice (`--remote`) has its place and its people, and nothing else of a
   remote clinic yet** (issue 120). Disease occurs at national rates by age and sex:
   diabetes, kidney disease and high blood pressure are far too rare for such a community
@@ -2541,7 +2544,7 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   every note, medicines are PBS prescriptions, a discharge summary comes from the state's
   one synthetic hospital (the hospital each community sends its patients to is in the design
   and is not used), nobody is flown out, and names are the national lists. One patient in
-  five has no status recorded, as everywhere. The ages are one set for all 25 communities.
+  five has no status recorded, as everywhere. The ages are one set for all 29 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

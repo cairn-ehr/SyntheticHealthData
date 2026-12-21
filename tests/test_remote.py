@@ -28,10 +28,10 @@ def bamaga() -> list[PatientRecord]:
 
 
 def test_every_community_has_its_place_its_people_and_their_origin() -> None:
-    assert len(COMMUNITIES) == 25
+    assert len(COMMUNITIES) == 29
     known = {(x.suburb, x.state): x.postcode for x in localities()}
     for name, c in COMMUNITIES.items():
-        assert c["state"] in ("WA", "QLD", "NT") and len(c["postcode"]) == 4
+        assert c["state"] in ("WA", "QLD", "NT", "NSW") and len(c["postcode"]) == 4
         # A town the generator already knows keeps the postcode it has there.
         assert known.get((name, c["state"]), c["postcode"]) == c["postcode"]
         assert c["indigenous"] + c["non_indigenous"] <= c["people"]
@@ -39,7 +39,7 @@ def test_every_community_has_its_place_its_people_and_their_origin() -> None:
         assert c["indigenous"] / c["people"] > 0.5
         assert 0.6 <= remote.indigenous_share(c) < 1
         assert set(c["origin"]) == {"1", "2", "3"} and sum(c["origin"].values()) > 0
-    assert sum((n, c["state"]) in known for n, c in COMMUNITIES.items()) == 11
+    assert sum((n, c["state"]) in known for n, c in COMMUNITIES.items()) == 15
 
 
 def test_the_ages_are_those_of_remote_residents() -> None:
@@ -135,16 +135,17 @@ def test_a_child_without_a_parent_here_has_the_community_s_status() -> None:
     assert min(status["2"], status["3"]) > 10 * status["1"]
 
 
-def test_a_twin_and_a_namesake_have_the_status_of_their_relative() -> None:
-    # Tennant Creek, where 40% are not Indigenous, shows two draws that differ.
-    spec = CohortSpec(seed=1, patients=4000, remote="Tennant Creek", child_share=0.0)
-    home = remote.locality(spec)
-    assert home is not None
+@pytest.mark.parametrize("place", ("Tennant Creek", None))
+def test_a_twin_and_a_namesake_have_the_status_of_their_relative(place: str | None) -> None:
+    # Tennant Creek, where 40% are not Indigenous, shows two draws that differ. In an ordinary
+    # cohort (issue 131) it is mostly the status not stated that would.
+    spec = CohortSpec(seed=1, patients=4000, remote=place, child_share=0.0)
     seen: Counter[str] = Counter()
     for i in range(2, 4001, 2):
         if (found := people._relative(spec, i)) is None:
             continue
         relation, other, age, sex = found
+        home = people._enrol(spec, i, household=i - 1)[3]
         start = spec.as_of.replace(year=spec.as_of.year - 2)
         rng = random.Random(i)
         person = people._person(spec, i, rng, sex, age, home, start, (relation, other))

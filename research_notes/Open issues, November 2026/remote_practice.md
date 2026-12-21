@@ -802,4 +802,17 @@ Before step R1 was built (`data/remote.toml`), the session that built it downloa
   Jigalong 6753, Aurukun, Kowanyama, Pormpuraaw and Lockhart River 4892, Hope Vale 4895, Maningrida, Wadeye and
   Galiwinku 0822, Yuendumu 0872.
 
+Added on 2026-12-22, read the same way (QuickStats; the ABS's map service for postal area and remoteness; the 2021
+Census General Community Profile DataPack for Urban Centres and Localities, table G01):
+
+| Place | Code | People | Median age | Indigenous n | Non-Indigenous | Not stated | Aboriginal / Torres Strait Islander / both | Area of the origin | Postal area | Remoteness |
+|---|---|---:|---:|---:|---:|---:|---|---|---|---|
+| Cherbourg (Qld) | UCL315018 | 1,194 | 23 | 1,151 | 14 | 30 | 1,116 / 4 / 33 | ILOC30600301 | 4605 | Inner Regional |
+| Woorabinda (Qld) | UCL321112 | 1,019 | 23 | 933 | 50 | 40 | 857 / 0 / 74 | ILOC30500404 | 4713 (the list has 4702) | Remote |
+| Wilcannia (NSW) | UCL121120 | 539 | 30 | 333 | 84 | 120 | 364 / 0 / 0 | ILOC10300506 | 2836 | Very Remote |
+| Brewarrina (NSW) | UCL121013 | 743 | 33 | 403 | 228 | 112 | 435 / 0 / 7 | ILOC10300205 | 2839 | Very Remote |
+
+Of the towns in `data/localities.csv` the DataPack gives two more with half or more Aboriginal and Torres Strait
+Islander residents: Goodooga (NSW, UCL122061: 129 of 179) and Meekatharra (WA, UCL521032: 372 of 675).
+
 The downloaded pages and files were kept on the session's machine and are not in the repository.
