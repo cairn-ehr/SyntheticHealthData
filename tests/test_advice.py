@@ -193,7 +193,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
     allows". The GP starts one only where the results the letter quotes say both, and checks
     electrolytes one to two weeks after, as after any start."""
     cfg = parameters()["advice"]
-    limits = parameters()["monitoring"]["albuminuria_a2"]
+    limit = parameters()["monitoring"]["albuminuria_a2"]
     low, high = parameters()["monitoring"]["after_start_days"]
     started = [
         (r, m)
@@ -214,7 +214,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
         assert any("Consider an ACE inhibitor or ARB" in x for x in letter.facts["recommendations"])
         potassium, uacr = _quoted(letter, "K"), _quoted(letter, "uACR")
         assert potassium is not None and potassium < cfg["acei_arb_potassium_below"]
-        assert uacr is not None and uacr >= limits[r.person.sex]
+        assert uacr is not None and uacr >= limit
         # The check after starting it is in the feed, unless the history ends first.
         checks = [
             e
@@ -234,7 +234,7 @@ def test_an_ace_inhibitor_or_arb_is_started_where_the_letter_says_to_consider_on
                 potassium is not None
                 and potassium < cfg["acei_arb_potassium_below"]
                 and uacr is not None
-                and uacr >= limits[r.person.sex]
+                and uacr >= limit
             )
             if not allowed:
                 assert not any(m.drug_class == "acei_arb" for m in new), r.person.id

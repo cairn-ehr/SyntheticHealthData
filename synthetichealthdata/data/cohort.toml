@@ -1809,9 +1809,13 @@ heart_failure = 90
 # the red plan's shortest.
 ckd_plan = { yellow = 365, orange = 135, red = 60 }
 G5 = 30
-# uACR (mg/mmol) above which albuminuria is A2 and A3, as KHA gives them.
-albuminuria_a2 = { male = 2.5, female = 3.5 }
-albuminuria_a3 = { male = 25.0, female = 35.0 }
+# uACR (mg/mmol) from which albuminuria is A2, and above which it is A3: the 5th edition's
+# staging table (p16), the same for men and women. The 4th edition's cut-offs by sex (2.5 and
+# 3.5, 25 and 35) stood here until 2026-12-17 under a citation of the 5th (issue 116; the
+# maintainer's ruling of that day: "use the 5th's"). A laboratory still flags by sex, as its
+# 2012 position statement asks (analytes.py).
+albuminuria_a2 = 3.0
+albuminuria_a3 = 30.0
 warfarin_inr = 28
 after_start_days = [7, 14]
 # Electrolytes are checked this many days after an ACE inhibitor, ARB, MRA or diuretic starts.
