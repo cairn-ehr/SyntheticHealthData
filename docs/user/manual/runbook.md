@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 888 collections, 3082 reports, 991 documents -> out/cohort1`.
+`300 patients, 896 collections, 3086 reports, 1039 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -69,19 +69,24 @@ It prints a one-line summary, for example
 | `--child-share F` | 0.202 | Share of patients under 18: by default the share of children among the people who saw a GP in 2025. `0` gives an adult cohort. A child has a household (usually with a parent who is also a patient) and immunisations since birth; one given doses at the practice during the history also has the practice nurse's notes and the measurements taken at those visits. See [docs/cohort.md](../../cohort.md), Children. |
 | `--practices` | from the size | How many practices the patients come from. By default the number a cohort of this size would come from: one for up to about 4,000 adults. Each practice is in one suburb, so a larger number spreads the cohort over more states and time zones. |
 | `--identity-noise` | `0` | `1` gives each patient a laboratory's own registration (its number, and its version of the name, date of birth, identifiers and address, in each message's PID), registers some people twice and leaves some facts missing, at the rates in [docs/cohort.md](../../cohort.md); the record says what differs. `0` keeps every identity clean. It reaches adults only. ReportTriage reads a noisy cohort (see Checked against ReportTriage in docs/cohort.md). |
-| `--letters-hl7` | off | Also write the specialist letters as REF^I12 to `letters.hl7`. See section 4.4. |
+| `--letters-hl7` | off | Also write the specialist letters and discharge summaries, adults' and children's, as REF^I12 to `letters.hl7`. See section 4.4. |
 | `--hl7-profile` | `strict` | The default follows the HL7 Australia standard: no NTE, a display segment in every result, SNOMED CT-AU document types in letters. `compatible` keeps the older shape (the synthetic marker in an NTE, imaging text as FT segments, LOINC document types) for a reader that counts a display segment as a result; ReportTriage reads the default from its pull request 89. A cohort carrying the SNOMED CT-AU codes may be shared because it is synthetic: never add real patient data to it, and a recipient needs the SNOMED CT-AU licence (see the manifest's notices and cautions). See [docs/cohort.md](../../cohort.md). |
 | `--narrate MODEL` | off | Reword notes, letters and imaging reports with a local model. See section 5. |
 | `--narrate-url URL` | `http://127.0.0.1:8000/v1` | The OpenAI-compatible server `--narrate` talks to. |
 
-Rough sizes: 300 patients (229 adults and 71 children at seed 1) give about 1,000 messages (14 of
-them about children), 3,100 pathology reports, 45 imaging reports, 80 histology and urine culture
-reports, 20 letters and discharge summaries, 220 GP progress notes for adults and 530 for children
-(445 for acute illness, 85 for a condition), 100 nurse's notes, and 1,000 immunisations, in a few
-seconds. (Fewer messages than before children were added, because the same number of patients
-holds fewer adults and few messages are about a child; and fewer than before the further
-conditions of issue 27, because fewer of the patients have kidney disease, diabetes or heart
-failure, which are monitored most often.)
+Rough sizes: 300 patients (229 adults and 71 children at seed 1) give, in a few seconds:
+
+- about 1,000 messages in `feed.hl7` (14 of them about children) and 3,100 pathology reports;
+- about 50 imaging reports and 80 histology and urine culture reports;
+- 60 letters and discharge summaries: 19 for adults, and 43 for children (31 from an emergency
+  department, 3 from a ward, 5 from a paediatrician, 4 from a fracture clinic);
+- 220 GP progress notes for adults, and 535 for children (444 for acute illness, 84 for a
+  long-term condition, 7 that send a child to a department or file what it started);
+- 100 practice nurse's notes and 1,000 immunisations.
+
+A child with type 1 diabetes, and so its admission, clinic letters and copied reports, is about
+one in 3,000 patients: draw a few thousand children (`--child-share 1`) to see them. Adults
+whose type 2 diabetes is found during the history are about one in a hundred.
 
 ### Choosing parameters
 
@@ -103,7 +108,7 @@ failure, which are monitored most often.)
 | `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, the way a laboratory would send them. Segments are separated by carriage returns. |
 | `letters.hl7` | Only with `--letters-hl7`: every specialist letter and discharge summary as an HL7 v2.4 REF^I12 message, oldest first, as a GP receives them by secure messaging. The same messages are always in `cohort.sqlite` (`letter_message`). |
 | `context.jsonl` | One line per patient: identifiers, the GP, conditions (with ICD-11 entity codes), medicines (start dates, PBS item codes) and the reason for every collection. For a child: the parent (`relative_of`, and as next of kin), the nurse's visits, the measurements taken at them (`observations`), `immunisation_status` and every immunisation since birth (`immunisations`). |
-| `documents.jsonl` | One line per document (GP progress note, practice nurse's immunisation note, specialist letter, discharge summary, imaging report, histology report or urine culture) with its text and a **facts sidecar**: exactly what the document states, as data. |
+| `documents.jsonl` | One line per document (GP progress note, practice nurse's immunisation note, specialist letter, discharge summary, imaging report, histology report or urine culture) with its text and a **facts sidecar**: exactly what the document states, as data. A child's letters (fracture clinic, paediatrician, diabetes team) and discharge summaries (emergency department, ward) are among them. |
 | `documents/*.txt` | Each document as plain text, headed "SYNTHETIC DATA". |
 | `manifest.json` | Seed and parameters, counts, where each parameter came from, licence notices, and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for the common questions. Its tables are described in [the cohort reference](../../cohort.md#cohortsqlite). |
@@ -113,7 +118,9 @@ failure, which are monitored most often.)
 - **Profile.** HL7 Australia's v2.4 profile (ADRM): `2.4^AUS…` in MSH-12.
 - **Patient identifiers** go in PID-3: the cohort's MRN (`SHDSYN^MR`), an IHI (`AUSHIC^NI`)
   and an 11-digit Medicare number including the IRN (`AUSHIC^MC`).
-- **Ordering GP** is in ORC-12 and OBR-16, with a Medicare provider number (`AUSHICPR`).
+- **Ordering GP** is in ORC-12 and OBR-16, with a Medicare provider number (`AUSHICPR`, typed
+  `UPIN`): the patient's usual GP, or for a child's test the GP the child saw that day. A
+  diabetes team's report is requested by the team and copied to the GP (OBR-28).
 - **Results** carry LOINC codes and units coded `UCUM`, a reference range and a flag (H, L,
   HH, LL). eGFR is CKD-EPI 2009 (LOINC 62238-1), as Australian laboratories report it.
   Every date-time carries its UTC offset.
@@ -125,10 +132,14 @@ failure, which are monitored most often.)
   - HbA1c (both % and mmol/mol, % first)
   - urine albumin/creatinine ratio
   - INR
-- **Imaging** (renal ultrasound, echocardiogram) has OBR-24 `RUS` or `CUS`, and the report
-  text is in FT segments.
+- **Imaging** has OBR-24 `RUS` (renal ultrasound), `CUS` (echocardiogram), `RAD` (plain
+  films, a child's included) or `CT`; histology is `SP` and urine culture `MB`. The report text
+  is in the display segment (the default `strict` profile) or in FT segments (`compatible`).
 - **Synthetic markers.** Every message is marked synthetic three ways: MSH-11 = `T`, the
-  sending application `SHD^SYNTHETIC`, and a note on every report.
+  sending application `SHD^SYNTHETIC`, and the words SYNTHETIC DATA on every report (a report
+  comment and the display segment's first line; an NTE in the `compatible` profile).
+- **Profiles.** The details of the `strict` and `compatible` profiles, and what was decided
+  against the HL7 Australia standard, are in [docs/cohort.md](../../cohort.md#feedhl7).
 
 ### Which patients get which documents
 
@@ -138,12 +149,19 @@ failure, which are monitored most often.)
 | Renal ultrasound | CKD G3b and worse | early in the history |
 | Echocardiogram, then a cardiology letter | heart failure | |
 | Nephrology letter | anyone whose eGFR falls below 30 | after the first such result |
-| Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result |
+| Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result (not one of the first 6 months after a new diagnosis) |
+| GP's notes of a new type 2 diabetes (`-NOTE-DMn`) | about 1 adult in 100, whose diabetes is found during the history | at the diagnosis, and at a remission |
 | Discharge summary | about 1 patient in 10: heart failure, acute kidney injury or pneumonia | on the day of discharge |
 | Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
 | A child's urine culture, X-ray (ankle, wrist, chest) or full blood count with CRP | a child seen for a urinary infection or an injured ankle or wrist; a few with pneumonia or a viral illness | from the day after the visit that sent it |
 | A child's HbA1c | type 1 diabetes, the 1 in 5 a laboratory reports to the GP | through the history |
 | A GP's telephone note ("Telephone: ...") | about 1 in 20 children whose test result asks for no change in management (most such results are never told) | the working day after the report, or the next free one |
+| Fracture clinic letter (`-FRX-…`) | a child whose ankle or wrist fracture the GP referred | after each clinic visit, until the fracture has healed |
+| Paediatrician's letter (`-PAED-n`), and the GP's note filing it | a child with ADHD | after each visit: the assessment, titration, reviews, the hand-over of the scripts, the stop |
+| Emergency department discharge summary (`-ED-n`) | a child sent home from a department, who went straight there, was sent by the GP (with the GP's note `-EDR-n`) or went on the GP's advice | at departure; a course it starts is filed by the GP (`-EDF-n`) |
+| Ward discharge summary (`-WARD-n`) | a child admitted from the department | at discharge; a course sent home is filed by the GP (`-WF-n`) |
+| Admission at the diagnosis of type 1 diabetes (`-DMR-1`, `-DMA-1`, `-DMAF-1`) | every child diagnosed with type 1 diabetes during the history | the GP's note before, the ward's discharge summary, the GP's note filing it |
+| Diabetes team's letter (`-DM-n`) and copied laboratory report | a child with type 1 diabetes | after each clinic visit, about 3.4 a year; a report where a laboratory collected the blood |
 
 A **discharge summary** follows each hospital admission: acute decompensated heart failure,
 acute kidney injury or pneumonia. The admission changes the record: heart failure starts a
@@ -312,8 +330,11 @@ uv run python -m report_triage.adapters.postgres reviewer YOUR_LOGIN --provider-
 cd gui && REPORT_TRIAGE_REVIEW_DSN=$REPORT_TRIAGE_DSN cargo run -p review-app
 ```
 
-The cohort has one GP practice, and one GP, per state, so a cohort spread over all eight
-states and territories gives up to eight queues. To look at the screen without a database:
+A cohort's practices and GPs follow from its size: 300 patients have one practice with one
+GP, 2,000 have four GPs in one practice, 10,000 have 18 GPs in three practices, and
+`--practices N` spreads a cohort over more. Each GP is a queue of their own, and a report
+names the GP who requested it, so a child's test sent from a visit with another GP of the
+practice is in that GP's queue. To look at the screen without a database:
 `cargo run -p review-app -- --demo`.
 
 ### 4.4 What ReportTriage does not read yet
@@ -334,15 +355,17 @@ states and territories gives up to eight queues. To look at the screen without a
 - **What imaging reports say.** ReportTriage reads imaging reports, with their text, but has
   no imaging assessor yet, so a planted finding does not change a band.
 - **Letters and progress notes.** ReportTriage does not read correspondence from HL7 yet.
-  Specialist letters and discharge summaries are sent as REF^I12, ready for when it does: always in
+  Specialist letters and discharge summaries, children's included, are sent as REF^I12, ready
+  for when it does: always in
   `cohort.sqlite` (`letter_message`), and in `letters.hl7` with `--letters-hl7`. Don't give
   the survey or the worker a directory that holds `letters.hl7`: they read every file in it,
   take ORU^R01 only, and would count every one as a rejected message. Progress notes are in
   `documents.jsonl` and `documents/` only.
 - **A child's record.** Immunisations, growth, the nurse's notes and the link to a parent
   are in `context.jsonl`, `documents.jsonl` and `cohort.sqlite`; ReportTriage reads none of
-  them. A child's few results (a urine culture, an X-ray, a blood count, the HbA1c of type 1
-  diabetes) are in the feed as an adult's are, with the reference interval of the child's age.
+  them. A child's few results (a urine culture, an X-ray, a blood count, and for type 1
+  diabetes the HbA1c and the screen's thyroid, coeliac, lipid and urine albumin results) are
+  in the feed as an adult's are, with the reference interval of the child's age.
 - **HbA1c in mmol/mol.** It is sent under LOINC 59261-8, the term in the RCPA SPIA
   reference set, beside the per cent result (4548-4). ReportTriage reads both from its pull
   request 84 on, and judges the pair as one result; an older one reads the per cent result
@@ -460,11 +483,23 @@ These files hold every clinical judgement in the generator, for review and editi
 | `synthetichealthdata/data/cohort.toml` | Prescribing probabilities, medicine classes (by ATC), effect sizes, monitoring intervals, the diabetic HbA1c, lipid and uACR settings, AF prevalence by sex (from Ball et al. 2015), admissions |
 | `synthetichealthdata/data/children.toml` | Children: their share and ages, practice nurses, parents and households, growth, immunisation coverage and lateness, how often the nurse measures a child |
 | `synthetichealthdata/data/immunisation.toml` | The childhood immunisation schedule as dated eras since 2008, with brands, and the influenza seasons |
+| `synthetichealthdata/data/acute.toml` | Children's acute illnesses: rates by age, presentations, treatment and doses, reviews, safety nets, the tests a visit sends and what they find |
+| `synthetichealthdata/data/child_conditions.toml` | Children's long-term conditions: onset and remission curves, medicines by age, adrenaline devices, the GP's visits |
+| `synthetichealthdata/data/child_letters.toml` | The fracture clinic's schedule and wording, and the ADHD paediatrician's visits and plans |
+| `synthetichealthdata/data/ed.toml`, `ward.toml` | Emergency department visits by presentation, age and sex, the share admitted, the ward's courses and lengths of stay |
+| `synthetichealthdata/data/diabetes.toml` | Type 1 diabetes: the clinic route, visits, HbA1c, the complications screen and its abnormal rates, the admission at diagnosis, the pump |
+| `synthetichealthdata/data/imaging_findings.toml` | The actionable findings and decoys planted in imaging and histology reports, with their shares |
 | `synthetichealthdata/data/icpc2_chapters.toml` | For `synthetichealthdata.medical` (diagnoses by specialty, which no cohort uses): which specialties see which ICPC-2 chapter, sex and age limits |
 
 After editing, run `uv run pytest -q`. Tests check, for example, that simulated prevalence
-still matches the calibration and that diabetic HbA1c still matches the NHMS target. Then
-regenerate.
+still matches the calibration, that diabetic HbA1c still matches the NHMS target, and that a
+derived onset curve still meets its cited figures. `diabetes.toml` is also checked when it is
+read, and a file the screen cannot be drawn from is refused. Then regenerate.
+
+Every value is marked in its file as cited, derived, a judgement or a knob; the
+[generation guide](../generation/README.md) explains what each means, and its
+[chapter 10](../generation/10-rulings.md) lists the decisions the maintainer has made and those
+still owed.
 
 ---
 

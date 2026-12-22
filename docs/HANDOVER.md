@@ -1,345 +1,55 @@
 # HANDOVER — SyntheticHealthData
 
 Read this at the start of every session (the `nextsession` skill). It is true of `main` only. All planned work
-is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
-[cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
-is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
+is in [ROADMAP.md](ROADMAP.md). The project's rules, the map of the code, random streams and which documents a
+change updates are in the [developer guide](developer/README.md). What a cohort contains, its sources and its
+known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md);
+how the data is generated and what it rests on, for users and reviewers, is in
+[user/generation/](user/generation/README.md).
 
-## State (2026-12-17)
+## State (2026-12-18)
 
-- **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
-  their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
-  urine cultures, specialist letters and discharge summaries. It writes HL7 v2.4 (`feed.hl7`, optional
-  `letters.hl7`), JSON Lines and `cohort.sqlite` (**database format 10**). `simulate.py` holds `draw_patient`
-  and `draw_cohort` only; the steps they call are in `spec.py` (the cohort's specification, parameters and
-  random streams), `prevalence.py`, `people.py`, `medicines.py`, `admissions.py`, `monitoring.py`, `advice.py`
-  and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record calls for, and
-  when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and `discharge.py`, what they
-  share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's note in `note_plans.py`.
-  `physiology.py` holds each patient's usual values and `measure`; the analytes, their intervals and the panels
-  are in `analytes.py`, the eGFR, CKD stage and LDL equations in `equations.py`, and the tests a GP adds to a
-  routine collection in `extras.py`. `database.py` writes `cohort.sqlite` and holds `FORMAT`; its tables and
-  views are in `database_schema.py`.
-- **Children** (#20, pull requests 1, 2a, 2b (its last part pull request 66) and 3 (pull request 70), of
-  `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
-  (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
-  charts, immunisations since birth under the schedule of the day (`data/immunisation.toml`), and the practice
-  nurse's visits and notes. Since pull request 53 (2a) a child brings acute illnesses to the GP at the rate of
-  their age: twelve presentations, a GP's note with a plan, a short course dosed by weight, a safety net, a
-  review attended or left open, a temperature (`data/acute.toml`; `cohort/acute.py` draws,
-  `cohort/acute_visits.py` writes); no two GP visits on one day (#55). Since 2b's first half a child may have
-  asthma, eczema, food allergy (egg, peanut, tree nuts, cow's milk) or allergic rhinitis, each with an onset and
-  a remission drawn from curves derived to meet the cited prevalence; the medicines by age (Asthma Handbook),
-  adrenaline devices by weight, the food allergy list, the GP's diagnosis, review and resolution visits with
-  notes, and asthma flares among the acute illnesses (`data/child_conditions.toml`; `cohort/child_conditions.py`
-  draws, `cohort/condition_visits.py` writes). A condition has a `resolved` date (database format 9), and every
-  reader of the condition list a child's record reaches follows it (#58); `has()` and the adult pipeline's own
-  readers (`admissions.py`, `history.py`, `kidney_failure.py`, the films' onsets in `reports.py`) do not, as no
-  adult condition resolves. Since 2b's second half (in part, pull request 61) a child may have ADHD (from 4) and
-  a teenager anxiety or depression (from 15), with the medicine of `[treatment]` (`draw_treatment`): stimulants
-  started by a paediatrician, continued by the GP for half (Qld 0.8) with 6-monthly reviews from the
-  paediatrician's hand-over, the onset and stopping calibrated to dispensing by age (#63, pull request 65); one
-  SSRI for 0.4 of teenagers, with a mental health plan and 2.5 reviews a year. Since 2b's last part a child may
-  have type 1 diabetes at its true prevalence (about one child in 3,000 patients), on a pump (aspart) or on
-  glargine with aspart, a medicine's `with` naming what is taken beside it, reviewed by the GP 0.5 times a year;
-  a fifth of asthma is severe (`Course.severe`, drawn with the course) and takes the regimens marked `severe`;
-  and a child with severe asthma or type 1 diabetes is offered influenza every season at any age
-  (`influenza_risks`, passed to `draw_immunisations`, so the courses are drawn before the immunisations). The
-  true prevalence, the insulin regimens and severe asthma's medicines are the maintainer's choices of
-  2026-12-05; the rest are judgements still owed (below). Since pull request 3 (its design is
-  `docs/superpowers/specs/2026-12-06-paediatric-reports-design.md`) a child's visits send tests (`[tests]` in
-  `data/acute.toml`; `cohort/acute_tests.py` draws them, `cohort/child_reports.py` and `reports.py` write the
-  reports): a urine culture for a urinary infection, an X-ray for an injured ankle or wrist, a chest X-ray for 1
-  pneumonia in 50 and a full blood count with CRP for a few, with urinary infection, pneumonia and limb injuries
-  among sixteen presentations. The reports are in the feed, with the reference interval and alert limits of the
-  age at the collection (`analytes.py`, from the sources the maintainer chose on 2026-12-06; a child's values
-  are drawn in `child_results.py`), and an adult's result collected before 19 carries the interval of that age
-  too. The review states the result, and a result needing action is answered at the review or at a visit of its
-  own (reason `results review`, note `-ACU-nC`), but for the 0.07 missed (the maintainer's ruling of 2026-12-06:
-  every such result answered, some missed; the share is a judgement). Since pull request 4a (pull request 77;
-  its design is `docs/superpowers/specs/2026-12-07-fracture-clinic-letters-design.md`) the fracture clinic
-  writes to the GP who referred a fracture, after each visit on RCH's schedule, until it has healed
-  (`cohort/child_letters.py`, `data/child_letters.toml`; the maintainer, 2026-12-07: a letter after each visit,
-  discharge after healing); a letter's REF^I12 names its recipient, who may be another GP of the practice. Since
-  pull request 4b (pull request 79; its design is
-  `docs/superpowers/specs/2026-12-07-adhd-paediatrician-letters-design.md`) a child with ADHD is seen by one
-  paediatrician whose letters (`-PAED-n`) change the medicine, by the maintainer's principle of 2026-12-07 (a
-  specialist's letter changes the treatment and the GP's note records it; a medicine named without a dose starts
-  at the lowest recommended starting dose): `cohort/adhd_course.py` draws the visits (titration to a settled
-  dose, reviews, the hand-over of the scripts, the stop) from a stream of its own, `cohort/adhd_letters.py`
-  writes the letters and the GP's filing notes, and `condition_visits.py` changes the medicine list on each
-  filing day. The dose ladders are the `steps` of the ADHD medicines in `data/child_conditions.toml`; the
-  schedule, shares and wording are `[paediatrician]` of `data/child_letters.toml`, all judgements or readings
-  owed to the maintainer on the examples. Diagnosis, treatment and medicine are as before; a stop is filed on the
-  next working day on or after the drawn stop day (`Treatment.stops`). Since pull request 4c (pull request 81; its
-  design is `docs/superpowers/specs/2026-12-08-emergency-department-summaries-design.md`) a child sent home from an
-  emergency department brings the GP a discharge summary (`-ED-n`, facts `emergency`, no `admission`), by one of
-  three routes: straight there, sent by the GP (a GP visit `-E{n:03d}` and note `-EDR-n` the same day), or on the
-  GP's advice after a safety net that names the department. `cohort/ed_visits.py` draws the visits (17
-  presentations at AIHW's rates by age and sex) and `cohort/ed_summaries.py` writes the summaries; a course the
-  department starts joins the medicine list with a filing note `-EDF-n` (the maintainer, 2026-12-08). A stream of
-  its own (`"ed"`), route 3 on a stream drawn from it (#87): adults unchanged, format 10 still; `visits.py` and
-  `reports.py` skip a summary with `emergency` or `ward`. Since pull request 4d (pull request 85; its design is
-  `docs/superpowers/specs/2026-12-08-children-admissions-design.md`, approved 2026-12-08) a child admitted from the
-  department brings the ward's discharge summary (`-WARD-n`, facts `ward`): nine of 4c's presentations at the share
-  4c does not send home, x (1 - `home`), and the febrile infant of 28 days or under, always admitted; four routes,
-  4c's three and the infant whose pneumonia is not settling at the GP's review (route 4, `not_settling`
-  "hospital"). `cohort/ward_stays.py` draws the stays (the course first, the hours from its rows),
-  `cohort/ward_summaries.py` writes the summary (the Commission's 2025 order), route 2's GP note `-WR-n` and visit
-  `-W{n:03d}`, and the filing note `-WF-n` of a course sent home; a GP course of the same drug running on the day of
-  admission stops that day ("changed in hospital"). A stream of its own (`"ward"`): an adults-only cohort is
-  byte-identical to `main`; a mixed one (seed 13) differs by its ward documents and what they bring to the children
-  who have them, and by 4c's summaries of the under-6s sent home with asthma (`young`, prednisolone for half of them)
-  and what follows in those children's draws. Routes 3 and 4 draw on streams of their own. Since pull request 4e
-  (its design is `docs/superpowers/specs/2026-12-09-diabetes-care-letters-design.md`, approved 2026-12-09) a child
-  with type 1 diabetes is under a hospital clinic (0.79, the department's hospital) or a private specialist (0.21),
-  drawn once: `cohort/diabetes_course.py` draws the course from the diagnosis on a stream of its own (`"diabetes"`):
-  visits 3.4 a year, an HbA1c at each from `[hba1c]`, the ISPAD 2022 screen with abnormal results at researched rates.
-  `cohort/diabetes_reports.py` writes the laboratory reports (every private visit, 0.2 of the hospital's), requested by
-  the team and copied to the GP (MSH-6 the GP's practice, OBR-28 and PV1-9 the GP); `cohort/diabetes_letters.py` writes
-  a letter after each visit (`-DM-n`) and, where hypothyroidism starts levothyroxine, the medicine entry and the GP's
-  filing note (`-DMF-n`). TSH, free T4, lipids and ACR have SA Pathology's intervals by age, tTG-IgA and total IgA the
-  adult's (the maintainer, 2026-12-09); `child_monitoring.py` keeps only `ngsp` and the reason. Format 10 still; an
-  adults-only cohort differs from `main` only where an adult's TSH, free T4, lipid or ACR was collected under 18 (the
-  child's interval, ruled) and in the manifest, whose LOINC list gains 46128-5 and 2458-8, moving its `content_digest`.
-  Parameters in `data/children.toml`, `data/acute.toml`, `data/child_conditions.toml`, `data/child_letters.toml`,
-  `data/ed.toml`, `data/ward.toml` and `data/diabetes.toml`; research in `research_notes/Children, November 2026/`; the
-  reference is [cohort.md](cohort.md), "Children".
-- **Names** (#42) come from `data/given_names.csv` (South Australian baby names 1944 to 2013, CC BY 4.0) and
-  `data/surnames.csv` (United States 2010 census, public domain), built by `cohort/namelist.py`, which
-  refuses a source file whose SHA-256 is not the published file's. `address_book.db` is removed: it probably
-  held the names of real people (a public data set extracted from the 2021 Facebook leak). An installed wheel
-  can now draw a cohort. **The same seed gives other names than before**; age and sex are the same, and so
-  are the conditions but for stage 5 kidney disease. In about one patient in five the onset dates, usual
-  results or medicines differ too. The maintainer confirmed the two sources and the knob `HISPANIC_BELOW`
-  on 2026-12-02, and decided that `address_book.db` stays in the git history: no rewrite of `main`.
-- **Stage 5 kidney disease** (#41): `esrf` is on record for every patient at G5 at entry, and is added during
-  the history once the results confirm an eGFR below 15 for 90 days (`[conditions.esrf]`): on the working
-  day after the confirming result is issued, and without counting the results of an acute admission or the
-  60 days after it (`cohort/kidney_failure.py`). This replaces the rule of pull request 44, which was on
-  `main` for a few hours (the row 90 days after the patient's own eGFR fell below 15, whatever the results
-  showed): the maintainer's choice of 2026-12-02, who confirmed both readings the same day (the working
-  day after; no result of an acute admission).
-- **Options:** the HL7 profile is `strict` by default (the ADRM 2021.1 followed fully), and
-  `--hl7-profile compatible` keeps the older shape; it stays (decided 2026-12-01). `--identity-noise 1` adds
-  each sender's own registration of a patient, duplicates, missing identifiers, imprecise dates of birth,
-  swapped and single names; it is off by default. A patient whose date of birth is recorded imprecisely
-  keeps their real age (`Person.true_birth_date`, in no file): what is measured follows it, and what the
-  laboratory calculates (the eGFR, the reference intervals) follows the recorded date (#45, fixed
-  2026-12-02). A person with only one name can be a parent, and the one name is then the child's family
-  name (#47, the maintainer's decision of 2026-12-02): a child has the same parent at any noise.
-- **Decided on 2026-12-01** (recorded in [cohort.md](cohort.md)): strict is the default and #25 is closed; a
-  synthetic cohort carrying the two SNOMED CT-AU document type codes may be shared; potassium below 5.0 mmol/L
-  for starting an ACE inhibitor or ARB, and that medicine before the SGLT2 inhibitor, are confirmed; the
-  legacy top-level scripts are removed (#28); `synthetichealthdata/pbs.py` and the `random_*` functions of
-  `synthetichealthdata/medical.py` are kept for a later use, though nothing calls them.
-- **ReportTriage** reads format 8 since its PR 119 and format 9 since its PR 120 (both merged 2026-12-03, before
-  pull request 56). PR 120 also reads a condition's `resolved`: a resolved condition is current only before that
-  day. Its database tests pass and its survey reads all 999 messages, none rejected, on a format 9 cohort in
-  both profiles and with noise (2026-12-03; [cohort.md](cohort.md), "Checked against ReportTriage"). Its worker,
-  run on 3,000 patients (seed 3) in formats 8 and 9, triages 34,445 reports to the same bands as format 7 (its
-  PR 121, after 120). The `finalcheck` skill runs the check. Found there: adults whose history began before 18
-  are monitored as adults while still under 18 and were sent an eGFR; since #57 no eGFR is reported before 18
-  (by the recorded date of birth; the age confirmed by the maintainer on 2026-12-03). The cohort models no
-  pregnancy, so the issue's eGFR in pregnancy does not arise. On 2026-12-06 its `main` (its pull request 127)
-  passed its 9 database tests and its survey read all 1,013 messages of a cohort with a child's tests, none
-  rejected, in both profiles and with noise; its rules for a child's haemoglobin and HbA1c are now reached (the
-  three HbA1c reports of a child with type 1 diabetes were IMMEDIATE on the value alone: the survey reads no
-  record). Its worker was not run on this version: owed. **Format 10** (who requested a collection, 2026-12-06)
-  is read by its `main` since its pull request 129 (merged 2026-12-06). On that branch the same tests and survey
-  passed on a format 10 cohort, in both profiles and with noise. On 2026-12-09 (4e) its `main` (commit 27b730d)
-  passed its 9 database tests and its survey read all 3,997 messages, none rejected, in both profiles and with
-  noise, on 6,000 patients at `--child-share 0.9`, seed 5 (11 children with type 1 diabetes on both routes, 40
-  reports copied to the GP). **On 2026-12-12, on `main` after pull request 102** (ReportTriage at its commit
-  72c022b): its 9 database tests pass on 300 patients (seed 1) in both profiles and with noise, on 3,000 (seed 3)
-  and on that child-heavy cohort; its survey reads every message, none rejected (1,013, 11,430 and 3,997); its
-  worker stores and triages 34,588 reports on the 3,000 (IMMEDIATE 160, SOON 525) and 9,808 on the child-heavy
-  cohort (IMMEDIATE 19, SOON 128 with its example site file), and a second run stores nothing. ReportTriage
-  reads no letters (`letters.hl7`), so there is no check of them to run.
-- **`shd-refdata`** (`synthetichealthdata/refdata/`) downloads licence-gated reference data outside the
-  repository. The cohort needs none of it.
-- **Debt sweep (pull request 93, 2026-12-09, after 4e):** #87 (route 3 of the department on a stream of its own, so the
-  summaries no longer move with the as-of date; **the same seed gives other draws in the department's summaries of most
-  children who have one** (the wording, the weight and the doses by it, the temperature, the doctor and the course: the
-  draw that seeds route 3 moves the stream for every child), and other visits and ward stays on the GP's advice for a
-  child with an eligible GP note; a child with no department visit and no eligible note, and the adults, are unchanged),
-  #91 (the diabetes screen's abnormal rates tested against `diabetes.toml`; a redraw that cannot succeed raises), #75 (a
-  child's tests keep their stream, though the visit or call that answers one still draws on the acute stream: #94; the
-  `feed.hl7` and `documents.jsonl` of 120 adults are pinned in `tests/test_children.py`) and #88 (dexamfetamine's lines
-  state each dose's mg in brackets, the maintainer's wording of 2026-12-09). Its final review lodged #94 and #95
-  (`diabetes.toml`'s values are not checked when read).
-- **Second debt sweep (pull request 97, 2026-12-10):** #94 (what follows a child's test, the visit or call that
-  answers a result and the course a result starts, draws on a stream of the illness's own, `"results"` and its number;
-  **the same seed gives other draws for a child with a test sent**, 420 of 3,000 children at seed 13: the result's visit
-  and call, and the child's later first visits and reviews, which are now those of the same child with no test sent;
-  every other child and the adults are unchanged), #95 (`cohort/diabetes_checks.py` refuses a `diabetes.toml` the screen
-  cannot be drawn from, by table and key, when `childdata.diabetes()` reads it; the share of IgA-deficient children is
-  tested), #82 (a department stay past midnight is held to the day it departs as to the day it arrives, on every route:
-  the draws are the same and such a visit is dropped; at seed 3, 20,000 patients, 1,868 summaries where there were
-  1,876, #94's changed notes among the causes; its second point, a referral dropped whole at the as-of date, is #96, the
-  ward's too) and, of #86, a review of another presentation than pneumonia marked "hospital" is an error, with two tests
-  it asked for. The examples of 4c and 4d in `out/review/` were drawn again: their examples are unchanged, their counts
-  moved a little.
-- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the
-  ward before the as-of date who is still there on it keeps the GP's visit and referral note (`-E{n:03d}` and
-  `-EDR-n`, or `-W{n:03d}` and `-WR-n`); the summary, the course it starts, its filing note and a GP course it
-  stops wait for the summary, which is written at departure. `draw_ed_visits` and `draw_stays` keep such a
-  referral (always the last of the child's), and `ed_record` and `ward_record` write the GP's part alone. Rare:
-  **the same seed gives one more GP note** at seed 3, 20,000 patients (a 7-month-old sent in with bronchiolitis
-  the day before), no other document changed; seed 13, 3,000 patients, is byte-identical to `main`. Three of
-  #86's untested points are now tested (route 4's drops for a department day and a day taken; a discharge at
-  exactly midnight of the as-of date is not before it).
-- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines are split by verbatim moves (the
-  same seed gives byte-identical files): `identity.py`'s sending to `sending.py`, `calibrate.py`'s PBS calibration
-  to `pbs_calibration.py`, and four test files (`test_sending.py`, `test_ward_takeover.py`, `test_ed_cohort.py`, and
-  two wording checks to `test_child_letters.py`). Of #86: route 3 takes its draws for a note whose review was
-  attended (department and ward) or, on the ward, that a 4c visit already follows, and then drops it, so that a
-  review or visit after the as-of date no longer moves the draws of the later notes; **the same seed gives other
-  route 3 draws** for a child with such a note (4 children at seed 13, 1,500 patients; adults unchanged). A
-  referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
-- **Third debt sweep (pull request 102, 2026-12-11):** #69 (a child diagnosed with asthma from the 2nd, 6th or 12th
-  birthday on, or given an adrenaline device from the 5th, has no review for that birthday: the diagnosis gave the new
-  age's medicine) and, found beside it, the device review now goes to the first allergy given a device before 5 and
-  still current, so that a child whose first such allergy resolved no longer keeps the 150 microgram device for years;
-  **the same seed gives other condition visits** for a child with such a diagnosis or two allergies with a device (15
-  of 4,047 children at seed 3, 20,000 patients; 1 of 625 at seed 13, 3,000), every other child and the adults
-  unchanged. #86: a stay spans no clinic visit and no collection (`ward_stays.elsewhere`; one on the day of arrival
-  before it is kept), and the rate the stays achieve is tested. #100: the department's route 3 drops a visit past the
-  as-of date last, as the ward does; it could not matter at `managed_days` 7, as two such visits never share a day.
-  #86 and #100 change nothing at either seed. #101 (lodged and ruled on the same day: "usually continue, if residual
-  symptoms late in the course, consider change"): no medicine is written twice at once (`cohort/courses.py`,
-  `[taking]` of `acute.toml`): the note continues the course, and for the same illness with less than 2 days or 25% of
-  it left says to consider a change; a department visit or ward stay whose course a GP's later visit would start again
-  is dropped. The febrile infant is now 29 to 90 days old. In all 54 of those 4,047 children and 6 of the 625 differ
-  from `main` before it; at seed 3 4c's summaries are 1,862 (were 1,863), and of 4d's 363 stays 240 came straight and
-  27 from the GP (were 239 and 28). #73, #80 and #86 are closed by the maintainer's answers, and #84 by those of
-  2026-12-11 and 12: a GP's review after asthma is within 3 days of a department visit that sends the child home on
-  prednisolone, else a week, and the next day after the ward's severe attack.
-- **Narration (#78, #83, pull request 103, 2026-12-12):** `narrate.py` tells the model who signs a child's letter or
-  summary (`SIGNED_BY`, by kind and specialty: the fracture clinic's orthopaedic registrar, the consultant
-  paediatrician, the paediatric endocrinologist, the ward's paediatric resident, the department's registrar); the adult
-  clinics' prompts are unchanged. A rewritten discharge summary must keep its diagnosis up to a comma, semicolon or
-  bracket (most have none, so all of it; a hyphen may be a space), or it is rejected. With Inkling-2-Mini, 28 of 28
-  letters and summaries of seed 5 were accepted (`out/review/narration_authors_examples.md`). A cohort without
-  `--narrate` is unchanged. Measured on 2026-12-15 (#104, closed): of 108 summaries, two of each of the 57 distinct
-  discharge diagnoses of seed 5 (6,000 patients, child share 0.9), 105 were accepted, 3 rejected for an added em dash
-  and none for a reworded diagnosis (`out/review/narration_diagnosis_examples.md`, its script beside it): the check of
-  #83 needs no loosening.
-- **Medicine questions (#54, #59, #68, pull request 106, 2026-12-15):** the maintainer ruled on researched sources
-  (`research_notes/Children, November 2026/medicine_questions.md`; guide, chapter 10). A late review not improving on
-  amoxicillin switches otitis media to amoxicillin with clavulanic acid (RCH) and adds azithromycin to pneumonia
-  (Children's Health Queensland): a presentation's `second` in `acute.toml`, `second_line` in `acute.py`, drawn on a
-  stream of its own (`after(n, "second")`). The GP's ondansetron is half RCH's dose (2 mg under 30 kg, 4 mg from 30,
-  from 8 kg), as many doses as the 4-wafer pack holds; the department's is capped at 4 mg. Cefalexin stays. A child
-  diagnosed with type 1 diabetes under 2 is on a pump. A food allergy recorded as anaphylaxis always brings a device
-  (ASCIA). Peanut after 2016 is 0.84 (Soriano 2022). `_course` and `COURSE_DONE` moved verbatim from
-  `acute_visits.py` (which would have passed 500 lines) to `courses.py`. **The same seed gives other records for
-  children** with such a review, ondansetron, anaphylaxis, an early diagnosis or a peanut allergy born from 2016 (90
-  of 2,971 patients at seed 13, 3,000; the feed is unchanged); an adults-only cohort is byte-identical to `main`.
-  The examples (`out/review/medicine_questions_examples.md`, its script takes `<patients> <out.md>`, 16000 used) were
-  judged "Realistic as shown". ReportTriage (its `main`, a968886): 9 database tests pass and its survey reads every
-  message, none rejected, on seed 1 (300) and seed 13 (3,000).
-- **The onset curves' fit (#59, pull request 107, 2026-12-15):** `cohort/onset_fit.py` makes a "derived" onset curve
-  again: non-negative least squares on the steps between the ages of a curve's points (chosen by hand), each cited
-  figure counted by its relative miss. `uv run python -m synthetichealthdata.cohort.onset_fit` prints each curve of
-  `child_conditions.toml` beside its fit, and a test holds the file's curves to it (within 2% of each share; 10 of
-  the 12 agree to the fourth decimal). Not eczema's and ADHD's, which have more steps than cited figures: eczema's
-  shape is a judgement, and ADHD's was smoothed in a throwaway script that was not kept; both meet their figures.
-  No curve changed, so a cohort is byte-identical to `main`. #59 is closed; the adult's device is #105.
-- **Children's pull request 5a is built (pull request 109): the admission at the diagnosis of type 1 diabetes.**
-  `cohort/diabetes_admission.py` draws the stay on a stream of its own before every visit but the nurse's (how the child
-  came: straight there, sent by a GP that day, or seen days before by a GP who did not make the diagnosis; ketoacidosis
-  by age and its severity; the results on arrival; intensive care; the days in hospital), and
-  `cohort/diabetes_admission_summary.py` writes the GP's note before (`-DMR-1`), the ward's discharge summary (`-DMA-1`,
-  facts `ward`, laid out as 4d's) and the GP's note filing it (`-DMAF-1`), each from its own day; `[admission]` and
-  `[pump]` of `data/diabetes.toml`, checked by `diabetes_checks.py`. The condition is dated the day of arrival with its
-  medicines (glargine and aspart from 2, a pump under 2, and a glucagon kit, PBS 1449G); the GP's "diagnosis" note is
-  the first visit 2 to 7 days after the discharge and says "(started in hospital)" (#67); the clinic's first visit
-  counts from the discharge and its HbA1c falls from the value at diagnosis over 183 days; a child drawn for a pump
-  changes at the first clinic visit 183 to 365 days after the diagnosis, the medicine list on the day the GP files the
-  letter (`-DMF-n`). The days of the stay and of the GP's visit before are `PatientRecord.kept_free` (not written out),
-  read by the GP's, the department's and the ward's draws, and since #108 by the fracture clinic's, the paediatrician's
-  and an acute illness's tests (the stay is itself placed clear of the vaccinations, and the diabetes team's begin
-  14 days or more after it). A child still in hospital on the as-of date has the GP's note alone. Format 10 still; an
-  adults-only cohort and a child without type 1 diabetes are byte-identical; **the same seed gives another record to a
-  child with type 1 diabetes**. The design's "As built" lists where the build differs from it. ReportTriage (its `main`,
-  a968886, 2026-12-16): 9 database tests pass and its survey reads all 1,256 messages of 6,000 children (seed 3, child
-  share 1.0; two admissions in its history), none rejected. Inkling-2-Mini narrated two documents of each new kind (16):
-  every rewrite passed the fact check. **The maintainer judged the examples on 2026-12-16**
-  (`out/review/diabetes_admission_examples.md`, 60,000 children): they "appear realistic", and intensive care by RCH's
-  rule "matches reality where available" (a remote hospital manages the child in its emergency department until
-  stabilised: the exception, not drawn).
-- **Clinics off the admission (#108, pull request 110, 2026-12-16):** a fracture clinic's or a paediatrician's visit, or
-  a blood collection, due on a day of `kept_free` moves to the next day that suits, and an X-ray's working days to its
-  report are counted without those days; the paediatrician's assessment and the visit that stops a medicine move to the
-  last clinic day before (the stop to a later one if none is left after the visit before it). `working_day`,
-  `clinic_day` and `clinic_day_before` take the days `away`. The X-ray was not in the issue: its message dates it by its
-  report, so one reported during the stay read as taken then. The review added two things: the visit after the
-  assessment is never before the ADHD diagnosis (a long stay moved the assessment so far back that a dose could be
-  raised before the medicine was in the record, a KeyError), and the stay is placed clear of doses given at school or
-  elsewhere, not only of the nurse's visits. Every record is identical to `main`'s at seed 3 (20,000 children, 33 with
-  an admission drawn) and seed 13 (3,000 patients): no such meeting falls in them, so the rules rest on
-  `tests/test_kept_free_days.py`.
-- **Two rulings (#90, #105, 2026-12-16):** an adult whose food allergy is recorded as anaphylaxis has one 300
-  microgram adrenaline device (PBS 8698T) from the day the first such entry was recorded (`with_adrenaline_device` in
-  `history.py`; its code is left off as any medicine's may be, on a stream of its own). The diabetes letter keeps
-  ISPAD's cut-offs for the ACR and LDL whatever the laboratory's flag on the copied report; the ACR is judged as
-  printed, and an LDL is "above the target", never "raised". **The same seed gives another medicine list, and the
-  documents that state it, to an adult with food anaphylaxis** (9 of 1,000 adults at seed 2; 14 of 2,000 patients at
-  seed 13). A child with type 1 diabetes may have another letter (the LDL's wording, or an ACR that prints as 3.0);
-  none of 4,000 children at seed 3 differs. Format 10 still. ReportTriage (a968886): 9 database tests pass and its
-  survey reads all 2,454 messages of 600 patients (seed 13), none rejected, in both profiles and with noise.
-- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 25
-  of 2,400 adults, at AIHW's rates. `adult_onset.py` draws the course (`draw`) and plays it out step by step
-  (`unfold`); `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The rulings
-  are in the guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a
-  patient is measured from a stream of its own day and panel, so that a later step never moves an earlier result:
-  **keep it so**, as the steps rest on it. Readers of an adult's diabetes follow its dates (`ConditionEntry.active_on`),
-  as it can go into remission; `has()` does not. **The same seed gives another record to these patients only** (15 of
-  2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
-  ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
-  (seed 1), none rejected, in both profiles and with noise.
-- **Albuminuria by the handbook's 5th edition (#116, 2026-12-17):** A2 is a uACR from 3.0 mg/mmol and A3 one above
-  30, for men and women alike (`[monitoring]` of `cohort.toml`; the maintainer: "use the 5th's"). The 4th edition's
-  cut-offs by sex stood there under a citation of the 5th. They decide the colour of the kidney action plan, and so
-  the days between collections, and the ACE inhibitor or ARB a GP starts on a nephrologist's advice; the laboratory's
-  flag keeps the ranges by sex. **The same seed gives other collections to a patient with kidney disease whose usual
-  uACR lies between the two sets** (14 of 321 at seed 13, 3,000 patients; 36 of 596 at seed 4, 6,000 adults); nobody
-  else changes. Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass and its survey reads all
-  1,021 messages of 300 patients (seed 1), none rejected.
-- **Chronic kidney disease found during an adult's history (#20, 2026-12-18)**, the second of the five: about 70 of
-  2,400 adults at stage 3a have an eGFR that crosses 60 during it (AusDiab's rate), and about half are diagnosed in
-  it. `kidney_onset.py` draws the day (`day_drawn`, `crossing`: 60 as measured on the medicines of that day) and
-  plays the course step by step (`played`): each first low result is answered (handbook, one repeat, nothing) before
-  the results after it are read; two low results 90 days apart make the diagnosis (`kidney_failure.confirmed_on`);
-  then the tests, the stopped NSAID and its pain management review, and an ACE inhibitor or ARB for albuminuria.
-  `kidney_notes.py` writes the notes (`-NOTE-CKDn`), the urine report (`reports.urine_culture`, with `casts`) and the
-  ultrasound (`scans.renal_ultrasound`, with `normal`); `monitoring._collection_times` takes the course's collections
-  and, from the diagnosis, its action plan. Every collection of such a patient is measured from a stream of its own
-  day and panel, as for diabetes: **keep it so**. A patient whose diabetes is found in the same history has both
-  managed (ruled 2026-12-18): `kidney_onset.beside` plays the two courses in turn until the kidney course is the one
-  the diabetes course read, and raises an error if they do not settle (the day diabetes is found on is chosen beside
-  the kidney course without it: the design's "As built" says why). An ACE inhibitor or ARB a GP starts in the
-  history, here or on a nephrologist's advice, starts at its lowest strength (`_dosed(..., lowest=True)`; #123 for
-  what does not). `PatientRecord.ckd_stage` is None for a drawn patient; readers
-  of kidney disease on a day use `active_on`. **The same seed gives another record to these patients only** (148 of
-  5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3 of the 120 pinned adults), **and about 15% fewer adults
-  have kidney disease on record** (#121). Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass
-  and its survey reads all 2,096 messages of 600 patients (seed 1), none rejected; not run in the compatible profile
-  or with identity noise (run again after the rulings of the examples were built, with the same counts). One test's
-  tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
-  `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
-  of 0.60 at two other seeds).
-- **Gates:** 1105 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
-  holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
-  the three checks are required on `main`.
-- **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
-- **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's
-  rulings of 2026-12-15): eleven chapters explaining the pipeline, each domain's method and sources, a consolidated
-  source list (ch. 9), a dated register of the maintainer's rulings and the decisions owed (ch. 10), and limitations
-  (ch. 11). It summarises [cohort.md](cohort.md) and the parameter files and links to them. **Keep it in step**: a new
-  ruling goes in chapter 10 as well as beside its parameter, and a change to what a cohort contains updates the
-  chapter it belongs to.
+What is built, in brief. The dated history of each pull request is in git, the [ROADMAP](ROADMAP.md)'s "Done",
+the designs in `superpowers/specs/` (each with an "As built"), and the maintainer's rulings in chapter 10 of the
+[generation guide](user/generation/10-rulings.md). Where the code lives is the
+[developer guide](developer/README.md)'s code map.
+
+- **Output.** HL7 v2.4 in the HL7 Australia profile (`feed.hl7`, ORU^R01; with `--letters-hl7`, `letters.hl7`,
+  REF^I12), JSON Lines, `documents/`, `manifest.json` and `cohort.sqlite` at **database format 10**. The
+  `strict` profile is the default and `compatible` stays (decided 2026-12-01). `--identity-noise` (off by
+  default) reaches adults only; `--narrate` rewords with a local model, and a rewrite that changes a fact is
+  rejected.
+- **Adults.** Sixteen chronic conditions calibrated to ABS and PBS data, treatment as in 2025; medicines coded
+  (UNII, drugref, PBS item), past medicines, allergies (food anaphylaxis brings a 300 microgram adrenaline device,
+  #105), one admission at most, visits and blood pressure, pathology with harmonised intervals, imaging,
+  histology, cultures, specialist letters and discharge summaries with planted findings and buried requests,
+  advice the GP follows. Stage 5 kidney disease goes on record once the results confirm it (#41). Albuminuria is
+  staged by the kidney handbook's 5th edition, A2 from a uACR of 3.0 mg/mmol and A3 above 30 for both sexes (#116,
+  pull request 119); the laboratory's flag keeps its ranges by sex. Names come from published counts of names (#42;
+  `address_book.db` was removed and stays in git history, by decision).
+- **Type 2 diabetes found during an adult's history** (#20, 2026-12-17): the first of the five adult onsets,
+  about 25 of 2,400 adults at AIHW's rates (`adult_onset.py`, `onset_notes.py`, `monitoring._plan_course`),
+  with remission; a raised HbA1c makes the diagnosis whatever the red cell check shows (pull request 115).
+- **Children** (#20): 20.2% of patients by default (`--child-share`), nearly all in a parent's household. Built:
+  part 1 (households, growth, immunisations, the nurse's visits), 2a (acute illnesses), 2b (asthma, eczema,
+  food allergy, rhinitis, ADHD, teenage anxiety and depression, type 1 diabetes, influenza for children at
+  risk), 3 (tests and their reports, intervals by age), 4a to 4e (the letters of the fracture clinic and the
+  ADHD paediatrician, the emergency department's and the ward's summaries, the diabetes team's letters and
+  copied reports) and 5a (the admission at the diagnosis of type 1 diabetes). The maintainer judged the examples
+  of parts 3 to 5a realistic; the judgements still owed are under Next. The reference is
+  [cohort.md](cohort.md), "Children", and the guide's [chapter 7](user/generation/07-children.md).
+- **ReportTriage** reads format 10 since its pull request 129. Last checks, 2026-12-17: on `main` with type 2
+  diabetes onsets (its `main`, 805a8b3), its 9 database tests pass and its survey reads all 9,166 messages of 2,400
+  patients (seed 1), none rejected, in both profiles and with noise; after #116 (its `main`, 09d93f1), the same
+  tests pass and its survey reads all 1,021 messages of 300 patients (seed 1), none rejected. Its worker last ran on
+  2026-12-12: 34,588 reports triaged on 3,000 patients (seed 3; IMMEDIATE 160, SOON 525) and 9,808 on a
+  child-heavy cohort. It reads no letters, so letters need no check.
+- **`shd-refdata`** downloads licence-gated reference data outside the repository; a cohort needs none of it.
+- **Gates:** 1080 tests, of which 1077 pass and the 3 LOINC release tests skip where `seed_data/LOINC/` holds no
+  release, as in CI (2 `network` tests deselected; about 10 minutes, 2026-12-21); ruff, ruff format and mypy
+  strict are clean. CI runs them on Python 3.11 and 3.13; the three checks are required on `main`.
+- **Documentation** was brought in step with `main` on 2026-12-18, and the [developer guide](developer/README.md)
+  is new. Keep them in step: its table "Which documents a change updates" says what each change touches.
 
 ## Next
 
@@ -360,18 +70,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the
    kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
-   department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
-   request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
-   60000 children for diabetes).
+   how; last run 2026-12-17, above). The examples in `out/review/` (not committed) are drawn by the script beside each,
+   which takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
-   there. The dose questions of #54 were ruled on 2026-12-15 and built. **A
-   child's tests are settled**: on 2026-12-06 the maintainer answered every question on them (guide, chapter
-   10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
-   notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
-   `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
+   there. A child's tests are settled (2026-12-06). To judge shares or wording the maintainer wants examples and
+   tables, not a list of parameters.
 4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and eczema at
    15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The ICD-11 entities of
    eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be read from WHO's API. For
@@ -379,14 +84,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    scripts, the forms and doses, the review rates and the note wording are judgements. For type 1 diabetes, severe
    asthma and the influenza of children at risk (ROADMAP, "Decisions owed"): the prevalence by band, the pump share from
    5, the reviews, the 0.2 severe, the uptake of 0.4 and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's
-   ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide
-   (the day and wording of the GP's first note for type 1 diabetes, #67, were ruled on 2026-12-16 and built with 5a).
+   ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide.
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
-   `test_adhd_letters.py` (489), `test_diabetes_course.py` (490), `test_database.py` (483) and `diabetes_course.py`
-   (475) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
-   byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
+   `test_diabetes_course.py` (490), `test_adhd_letters.py` (489), `test_database.py` (483), `test_acute_tests.py`
+   and `test_immunisation.py` (479), and `analytes.py` and `diabetes_course.py` (477) are close. A verbatim move by exact line ranges,
+   test count unchanged, and the same seed must give byte-identical files before and after (pull request 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
@@ -408,6 +112,20 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   (non-negative least squares on the onset increments: `cohort/onset_fit.py`); a test holds it to them, and
   another holds it to the fit.
 - **Not in CI:** ReportTriage's check and the `network` tests.
+- **Streams that must not move.** Each collection of an adult whose type 2 diabetes is found during the history is
+  measured from a stream of its own day and panel, so that a later step never moves an earlier result: keep it so,
+  as the steps rest on it. A child's tests, what follows each result (`"results"` and the illness's number), the
+  department's route 3, a second-line antibiotic (`after(n, "second")`) and every part from 4a on draw on streams of
+  their own for the same reason (the developer guide, "Random streams").
+- **Conditions can end.** A condition's `resolved` date (format 9): every reader of a child's condition list follows
+  it. An adult's type 2 diabetes can go into remission, and its readers follow `ConditionEntry.active_on`. `has()`
+  follows neither, nor do the adult pipeline's other readers, as no other adult condition ends.
+- **A child's `kept_free` days** (the admission at the diagnosis of type 1 diabetes and the GP's visit before it) are
+  read by the GP's, the department's and the ward's draws, the fracture clinic, the paediatrician and a child's
+  tests: `working_day`, `clinic_day` and `clinic_day_before` take them as `away` (#108). The admission itself is
+  placed clear of every vaccination day.
+- **A child's age for the laboratory.** No eGFR is reported before 18 (by the recorded date of birth, #57), and an
+  adult's result collected while still a child carries the interval of that age.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later
   medicine draws for that child can differ from `main`; conditions, `Treatment` and the diagnosis day hold, the
@@ -429,5 +147,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   while its results were calculated from the practice's (#62).
 - **`seed_data/` is read only by the calibration** and by `synthetichealthdata.medical`, from the repository
   root. A cohort needs none of it.
-- **ReportTriage's issue 88** (a date of birth known to the year only read as none) was closed by its PR 99:
-  with `--identity-noise 1` its bands no longer rise for it (2026-12-01).
+- **With identity noise**, a patient whose date of birth is recorded imprecisely keeps their real age
+  (`Person.true_birth_date`, in no file): what is measured follows it, what the laboratory calculates follows the
+  recorded date (#45). A person with only one name can be a parent, and the one name is then the child's family
+  name (#47).
