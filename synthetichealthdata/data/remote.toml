@@ -18,8 +18,8 @@
 # - `age_weights`, the adults: 60,948 aged 18 to 44, 29,471 aged 45 to 64 (Table 6.1); 5,857 aged
 #   65 to 74 and 2,088 aged 75 and over (Table 3.1, Remote and Very Remote added). The estimates
 #   stop at 75 and over. It is split by the 2021 Census counts of the first 25 communities below,
-#   all residents: 387 aged 75 to 84 and 61 aged 85 and over (with the four added on 2026-12-22,
-#   455 and 87, which round to the same weights).
+#   all residents: 387 aged 75 to 84 and 61 aged 85 and over (with the six added on 2026-12-22
+#   the two weights round to the same).
 # - `female_share`: Table 3.1, women among persons: 28,130 of 55,623 aged 20 to 44 (used for
 #   18 to 44: the table has five-year groups), 15,302 of 29,471 aged 45 to 64, 3,149 of 5,857
 #   aged 65 to 74, 1,241 of 2,088 aged 75 and over.
@@ -41,11 +41,11 @@ kinds = ["Health Centre", "Community Clinic"]
 
 # The communities (the maintainer's ruling of 2026-12-19: the towns the generator knows with
 # half or more Aboriginal and Torres Strait Islander residents, and discrete communities with a
-# clinic and no hospital). Eleven towns were named then. Cherbourg, Woorabinda, Wilcannia and
-# Brewarrina, at the end, were added on 2026-12-22 (ruled the same day). By the Census
-# DataPack for Urban Centres and Localities two more in data/localities.csv have half or more:
-# Goodooga (72%) and Meekatharra (55%), not ruled on. The ABS counts Cherbourg as Inner Regional
-# Australia, Woorabinda as Remote, Wilcannia and Brewarrina as Very Remote. For each:
+# clinic and no hospital). Eleven towns were named then. The last six, Cherbourg to Meekatharra, were
+# added on 2026-12-22 (ruled the same day): with them every town of data/localities.csv that has
+# half or more is here, by the Census DataPack for Urban Centres and Localities. The ABS counts
+# Cherbourg as Inner Regional Australia, Woorabinda as Remote and the other four as Very Remote.
+# For each:
 #
 # - `people`, `indigenous`, `non_indigenous`: 2021 Census All persons QuickStats of the Urban
 #   Centre or Locality `ucl`, place of usual residence
@@ -56,11 +56,12 @@ kinds = ["Health Centre", "Community Clinic"]
 # - `origin`: Aboriginal ("1"), Torres Strait Islander ("2") or both ("3"), as counted by the
 #   2021 Census Aboriginal and/or Torres Strait Islander people QuickStats of the Indigenous
 #   Location or Area `area` (the same address with <area>). Its boundary is not always the
-#   locality's, and the ABS alters small counts, so a 0 may be a few people.
+#   locality's, and the ABS alters small counts, so a 0 may be a few people. Goodooga's Location
+#   has no such page: its origin is the locality's, from the DataPack (table G01).
 # - `postcode`: for a town the generator knows, the one in data/localities.csv; for a
 #   discrete community, the ABS postal area its mesh blocks fall in (ASGS Edition 3
-#   allocation files MB, UCL and POA). The ABS postal area of Mornington Island is 4892 and
-#   of Woorabinda 4713; the list's 4871 and 4702 are kept.
+#   allocation files MB, UCL and POA). The ABS postal area of Mornington Island is 4892, of
+#   Woorabinda 4713 and of Goodooga 2838; the list's 4871, 4702 and 2831 are kept.
 #
 # The hospital each community sends its patients to is in the design and is not used yet: a
 # discharge summary names the state's one synthetic hospital, as in every cohort.
@@ -354,3 +355,23 @@ indigenous = 403
 non_indigenous = 228
 area = "ILOC10300205"
 origin = { "1" = 435, "2" = 0, "3" = 7 }
+
+[community."Goodooga"]
+state = "NSW"
+postcode = "2831"
+ucl = "UCL122061"
+people = 179
+indigenous = 129
+non_indigenous = 10
+area = "UCL122061"
+origin = { "1" = 129, "2" = 0, "3" = 0 }
+
+[community."Meekatharra"]
+state = "WA"
+postcode = "6642"
+ucl = "UCL521032"
+people = 675
+indigenous = 372
+non_indigenous = 200
+area = "ILOC50200602"
+origin = { "1" = 412, "2" = 0, "3" = 5 }

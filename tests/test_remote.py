@@ -28,7 +28,7 @@ def bamaga() -> list[PatientRecord]:
 
 
 def test_every_community_has_its_place_its_people_and_their_origin() -> None:
-    assert len(COMMUNITIES) == 29
+    assert len(COMMUNITIES) == 31
     known = {(x.suburb, x.state): x.postcode for x in localities()}
     for name, c in COMMUNITIES.items():
         assert c["state"] in ("WA", "QLD", "NT", "NSW") and len(c["postcode"]) == 4
@@ -39,7 +39,7 @@ def test_every_community_has_its_place_its_people_and_their_origin() -> None:
         assert c["indigenous"] / c["people"] > 0.5
         assert 0.6 <= remote.indigenous_share(c) < 1
         assert set(c["origin"]) == {"1", "2", "3"} and sum(c["origin"].values()) > 0
-    assert sum((n, c["state"]) in known for n, c in COMMUNITIES.items()) == 15
+    assert sum((n, c["state"]) in known for n, c in COMMUNITIES.items()) == 17
 
 
 def test_the_ages_are_those_of_remote_residents() -> None:

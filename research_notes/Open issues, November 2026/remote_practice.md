@@ -422,7 +422,7 @@ the Northern Territory, Australia: a retrospective, longitudinal data-linkage st
 - HbA1c: median 7.2%; 10% or higher in 16%; none recorded in the year for 21%.
 - Incidence 7.9 per 1,000 person-years (all ages), 12.6 in adults; median age at diagnosis 38 (IQR 29-49); peak
   incidence at 50-59 (16.4 per 1,000 person-years). Prevalence falls after age 70.
-- Age-specific prevalence is shown only in a figure; no numbers in the text.
+- Prevalence and incidence by age are printed under its Figures 3 and 4: see "Step R2" at the end (2026-12-22).
 
 Davis et al., Rural and Remote Health 2015, Fitzroy Valley, Kimberley [F].
 <https://www.rrh.org.au/journal/article/2804> (PMID 26442446). 3,495 Aboriginal residents of 22 communities, from
@@ -725,7 +725,7 @@ Age bands
   article uses 18-34, 35-54, 55+. Only population counts (section 1b) reach 75+.
 - No remote-by-age table for measured diabetes, eGFR or albuminuria other than the three Very Remote bands, and
   those carry wide intervals (55+ diabetes 27.6-64.0%).
-- Hare 2022 and the Fitzroy Valley paper give age-specific prevalence only as figures.
+- The Fitzroy Valley paper gives age-specific prevalence only as a figure (Hare 2022 prints it: "Step R2" below).
 
 Conditions with no remote-specific figure
 
@@ -811,8 +811,136 @@ Census General Community Profile DataPack for Urban Centres and Localities, tabl
 | Woorabinda (Qld) | UCL321112 | 1,019 | 23 | 933 | 50 | 40 | 857 / 0 / 74 | ILOC30500404 | 4713 (the list has 4702) | Remote |
 | Wilcannia (NSW) | UCL121120 | 539 | 30 | 333 | 84 | 120 | 364 / 0 / 0 | ILOC10300506 | 2836 | Very Remote |
 | Brewarrina (NSW) | UCL121013 | 743 | 33 | 403 | 228 | 112 | 435 / 0 / 7 | ILOC10300205 | 2839 | Very Remote |
+| Goodooga (NSW) | UCL122061 | 179 | 35 | 129 | 10 | 34 | 129 / 0 / 0 | the locality (DataPack) | 2838 (the list has 2831) | Very Remote |
+| Meekatharra (WA) | UCL521032 | 675 | 32 | 372 | 200 | 105 | 412 / 0 / 5 | ILOC50200602 | 6642 | Very Remote |
 
-Of the towns in `data/localities.csv` the DataPack gives two more with half or more Aboriginal and Torres Strait
-Islander residents: Goodooga (NSW, UCL122061: 129 of 179) and Meekatharra (WA, UCL521032: 372 of 675).
+By the DataPack no other town of `data/localities.csv`, compared by name, has half or more Aboriginal and Torres
+Strait Islander residents.
 
 The downloaded pages and files were kept on the session's machine and are not in the repository.
+
+## Step R2: the open questions, researched (added 2026-12-22)
+
+The maintainer asked for sources on the questions of step R2 that were still open. Three research agents searched;
+the session then opened the tables the proposals rest on and redid the arithmetic. Marks as above, and:
+
+- **[V]** the session read the figure at its source on 2026-12-22.
+- **[C]** read off a chart by an agent.
+
+Everything marked [F] or [A] in this section is as an agent read it. PubMed supplied the bibliographic details.
+
+### Diabetes on the record, by age
+
+Hare 2022 (<https://doi.org/10.1136/bmjopen-2021-059716>) prints its values by age under Figures 3 and 4; section 2e
+said that they were only drawn. 51 remote clinics of the Northern Territory, everyone who lives there, 2018/19 [V]:
+
+| Age | 10-19 | 20-29 | 30-39 | 40-49 | 50-59 | 60-69 | 70+ |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Men with diabetes, % | 0.79 | 3.37 | 15.6 | 33.4 | 49.9 | 62.0 | 40.4 |
+| Women with diabetes, % | 2.05 | 7.20 | 24.7 | 44.9 | 60.8 | 68.0 | 50.9 |
+| New cases per 1,000 people a year, 2016 to 2019 | 3.0 | 7.5 | 15.1 | 15.6 | 16.4 | 13.0 | 6.7 |
+| the same per 1,000 people *without* diabetes (the session's arithmetic) | 3.0 | 7.9 | 18.9 | 25.7 | 36.9 | 37.4 | 12.5 |
+
+- Diabetes is a code, a glucose-lowering medicine other than metformin, or two diagnostic results. Nobody untested is
+  counted, but some people with results and no code are, so a strict problem list may hold somewhat fewer.
+- The printed incidence counts people who already have diabetes in its denominator. The paper does not say so; its
+  numbers do: 483 cases / 7.9 per 1,000 / 3 years = 20,380 people, and the whole population was 20,429. A generator
+  that draws new cases among people without diabetes needs the last row (the rate over 1 less the prevalence).
+
+In the cohort's bands, with the men and women of remote areas at each age (ERP 2021, Table 3.1 [V]; the session's
+arithmetic):
+
+| Source | 18-44 | 45-64 | 65+ | Adults |
+|---|---:|---:|---:|---:|
+| **Northern Territory clinics, 2018/19** (Hare) | **15%** | **53%** | **55%** (58% at 65-74, 47% from 75) | 30% |
+| Five Kimberley communities, 2021, regular attenders (White) | 19% | 56% | 67% (90 people) | 34% |
+| Fitzroy Valley problem list, 2011, all residents (Davis, Figure 3) [C] | 11% | 36% | 43% at 55 and over | 21% |
+| Said in the survey, 2022-23 (section 2b) | 8% | 38% | 42% at 55 and over | 20.5% |
+
+- White 2024, <https://doi.org/10.14221/2653-3219.1035>, Table 2 [V]: 5.4% at 15-24, 14.3% at 25-34, 39.3% at 35-44,
+  56.5% at 45-54, 55.1% at 55-64, 66.7% at 65 and over. A care plan or one HbA1c of 6.5% or more; people who came
+  three times in two years, so probably high.
+- Davis 2015 (section 2e) found nobody with diabetes elsewhere in the record who was not on the list [F], so the list
+  is as good as the record for diabetes.
+- Torres Strait and Northern Peninsula Area, 40 and over: 54.6%, volunteers for a health check
+  (<https://doi.org/10.1016/j.lanwpc.2023.100856>) [F]. Hare at 40 and over: about 50%.
+- Against: a fact sheet of NT Health for 2019 gives about 31% of Aboriginal people of 50 and over, towns included [F].
+  Neither source explains the difference.
+- Incidence among people without diabetes elsewhere: Wang 2010, one Territory community, 1992-2005
+  (<https://doi.org/10.1186/1471-2458-10-487>), 12.9 at 25-34, 24.5 at 35-44, 39.9 at 45-54, 30.5 from 55 [F];
+  McDermott 2010, Far North Queensland, everyone tested again (<https://doi.org/10.5694/j.1326-5377.2010.tb03636.x>),
+  21.8 at 25-34, 37.4 at 35-54, 47.6 from 55 [F].
+- Region: only adults of Central Australia (39.5%) against the Top End (24.2%), not by age. No clinic record's
+  prevalence was found for Cape York, the Pilbara on its own or far-west New South Wales.
+
+### The stages of kidney disease
+
+Among adults with an eGFR below 60, the share at each stage:
+
+| Source | People | 3a | 3b | 4 | 5 | 4 and 5 |
+|---|---:|---:|---:|---:|---:|---:|
+| The cohort today, dialysis included | | 55% | 30% | 12% | 3% | 15% |
+| **Remote Territory clinics, First Nations, 2017, no dialysis or transplant** (Chen 2025) [V] | 1,129 | 52.6% | 25.0% | 14.9% | 7.5% | 22.4% |
+| General practice, all Australia, 2020 (Jun 2024) [V] | 41,433 | 55.4% | 32.0% | 10.5% | 2.1% | 12.6% |
+| Type 2 diabetes, First Nations, remote and very remote clinics, 2021, dialysis included (AIHW nKPI) [V] | 2,610 | 34.3% | 23.3% | 14.8% | 27.6% | 42.4% |
+| the same, all other areas [V] | 2,319 | 47.0% | 26.2% | 14.0% | 12.9% | 26.9% |
+| Western Australia, remote, *when first confirmed*, stage 5 left out [V] | 3,409 | 81.2% | 15.0% | 3.8% | | |
+| the same, major cities [V] | 58,845 | 82.3% | 14.6% | 3.1% | | |
+
+Sources: Chen 2025, <https://doi.org/10.1111/imj.70062>, Table 1; Jun 2024,
+<https://doi.org/10.1016/j.ekir.2023.11.022>, Table 1; AIHW, national Key Performance Indicators, archived tables for
+chronic disease (IHW 227), Table S3.121; the Western Australian linkage,
+<https://doi.org/10.1186/s12882-026-04998-8>, Table 1.
+
+- **The maintainer's experience is borne out**: stages 4 and 5 are nearly twice as large a share in the remote clinics
+  as in general practice (22% against 13%, both on two results three months apart), and stage 5 more than three times.
+  The excess comes out of stage 3b; the share at 3a is about the same.
+- **Not when the disease is first confirmed.** Remote people start at the same stages as city people and then lose
+  their kidneys faster (1.94 times the hazard of dialysis or a transplant [F]). So a new diagnosis still starts at 3a.
+- The split is the same at every age: 25% at stages 4 and 5 under 50, 22% from 50 (Chen, Table S1 [V]).
+- Cape York's kidney outreach has 29% at stages 4 and 5 (about 87 people, referred;
+  <https://doi.org/10.1186/s12913-023-09887-6>) [C].
+
+**Dialysis has to be added**, because the cohort's stage 5 includes the people on dialysis and Chen's does not. The
+session's arithmetic, from AIHW's treated kidney failure by remoteness on 31 December 2017 (IHW 229, Table S6.2 [V]:
+379.9 per 100,000 of all ages in very remote areas, 997.1 in remote ones), 65.2% of people being adults and 84% of
+those treated being on dialysis rather than with a transplant (section 2f, a national share), and 7.1% of adults with
+an eGFR below 60 (the ruled figures by age):
+
+| | On dialysis, of adults | Of those with an eGFR below 60 | 3a | 3b | 4 | 5 | Of stage 5, on dialysis |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **Very remote** | 0.49% | 6.9% | **49%** | **23%** | **14%** | **14%** | a half |
+| Remote | 1.28% | 18% | 43% | 20% | 12% | 24% | three quarters |
+
+People move to a town with a dialysis unit, which is why the remote figure is so much higher. Whether the survey that
+gave the 7% counted people on dialysis is not stated.
+
+### Back pain
+
+- The proposal's 0.55 (8.3% over 15.0%) compared remote with other *Aboriginal and Torres Strait Islander* people,
+  and the generator multiplies a *national* rate. Done again at the same ages (National Health Survey 2022, Table 3.3
+  [V]; NATSIHS 2022-23, Table 2.3 [V]):
+
+| | Said they had a back problem | At national rates for their ages | Ratio |
+|---|---:|---:|---:|
+| Very Remote | 6.5% (margin of error 1.6) | 11.9% | **0.55** (0.41 to 0.68) |
+| Remote and Very Remote | 8.3% (1.3) | 12.1% | 0.69 (0.58 to 0.79) |
+| Remote alone | 11.1% (2.0) | about 12% | about 0.9 |
+
+- So 0.55 stands, for another reason, for the 25 communities the ABS counts as Very Remote. Roebourne, Hope Vale, Palm
+  Island, Wadeye and Woorabinda are Remote, and Cherbourg is Inner Regional.
+- The low figure is what people say, not how often backs hurt. In one Central Australian community 23 of 55 adults had
+  long-term back pain and none came to the clinic for it in a month (Honeyman and Jacobs 1996,
+  <https://doi.org/10.1097/00007632-199604010-00013>) [A]. That agrees with the maintainer's account of 2026-12-20.
+- **An opioid for it: no source for a remote community.** The nearest: 7,200 of 100,000 people in very remote areas
+  were dispensed an opioid in 2024-25 [C], 10,600 in all Australia [F] (AIHW), 0.68 as many, for any reason. The
+  pharmaceutical benefits data miss what a clinic supplies from its own stock (codeine, tramadol). In all Australia an
+  Aboriginal or Torres Strait Islander patient with spinal pain was less often recommended a stronger opioid (odds
+  ratio 0.15, 0.04 to 0.56; Mathieson 2018, <https://doi.org/10.1007/s00586-017-5178-4>) [A], but in general practice
+  outside remote areas such patients are given more opioids than others, not fewer (1.2 to 1.9 times) [F].
+
+### Still not found
+
+- The share of Hare's or White's diabetes with no entry on the problem list; diabetes by region and age.
+- The stages of kidney disease in clinics of the Kimberley, the Torres Strait or western New South Wales.
+- Opioids given for back pain in any remote community; back pain among a remote clinic's presentations.

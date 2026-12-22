@@ -115,7 +115,7 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   kidney failure", Figure 1 (linked ANZDATA and death records, 2021): new kidney failure with and
   without dialysis or a transplant, by age; the share of patients at stage 5 who are on dialysis.
 
-- A remote practice (`data/remote.toml`): ABS, 2021 Census All persons QuickStats of 29 Urban
+- A remote practice (`data/remote.toml`): ABS, 2021 Census All persons QuickStats of 31 Urban
   Centres and Localities (people, status) and 2021 Census Aboriginal and/or Torres Strait Islander
   people QuickStats of their Indigenous Locations and Areas (origin); ABS, *Estimates of
   Aboriginal and Torres Strait Islander Australians*, 30 June 2021 (31 August 2023), Tables 3.1 and

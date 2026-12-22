@@ -44,7 +44,7 @@ written beside it:
 | `immunisation.toml` | The National Immunisation Program schedule as dated eras, 2008 to 2026 |
 | `acute.toml` | Children's acute illnesses: rates, presentations, treatment, reviews, the tests they send and what those find |
 | `child_conditions.toml` | Children's long-term conditions: onset, remission, medicines, visits |
-| `remote.toml` | A remote practice (`--remote`): the 29 communities, their people, and the ages of remote residents |
+| `remote.toml` | A remote practice (`--remote`): the 31 communities, their people, and the ages of remote residents |
 | `imaging_findings.toml` | The findings planted in imaging and histology reports |
 
 This guide uses the same words as those files, with these meanings:

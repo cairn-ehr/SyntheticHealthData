@@ -71,12 +71,11 @@ community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`
 `cohort/remote.py`). It is never the default. Step R1, built on 2026-12-20, gives the practice its
 place and its people; disease still occurs at national rates (see the limitations).
 
-- **Which community.** One of 29: fifteen of the towns the generator already knew where half or
-  more of the residents are Aboriginal or Torres Strait Islander (Goodooga and Meekatharra are
-  such towns too, and not on the list), and fourteen discrete communities with a clinic and no
-  hospital. By the ABS's measure one of them, Cherbourg, is not remote but Inner Regional.
-  `--remote "Halls Creek"` names one; `--remote` alone lets the seed draw one, in proportion to
-  its people.
+- **Which community.** One of 31: the seventeen towns the generator already knew where half or
+  more of the residents are Aboriginal or Torres Strait Islander, and fourteen discrete
+  communities with a clinic and no hospital. By the ABS's measure one of them, Cherbourg, is not
+  remote but Inner Regional. `--remote "Halls Creek"` names one; `--remote` alone lets the seed
+  draw one, in proportion to its people.
 - **One clinic.** The practice is named for the community ("Aurukun Health Centre" or "Aurukun
   Community Clinic": wording, the session's call). Every patient lives in the community, and more
   than one practice (`--practices`) is refused.
@@ -123,12 +122,14 @@ place and its people; disease still occurs at national rates (see the limitation
 | Woorabinda | QLD | 4702 | 1,019 | 933 | 50 | 95% | 857 / 0 / 74 |
 | Wilcannia | NSW | 2836 | 539 | 333 | 84 | 80% | 364 / 0 / 0 |
 | Brewarrina | NSW | 2839 | 743 | 403 | 228 | 64% | 435 / 0 / 7 |
+| Goodooga | NSW | 2831 | 179 | 129 | 10 | 93% | 129 / 0 / 0 |
+| Meekatharra | WA | 6642 | 675 | 372 | 200 | 65% | 412 / 0 / 5 |
 
 All of it is cited: ABS 2021 Census QuickStats of each Urban Centre or Locality (people and
 status) and of its Indigenous Location or Area (origin); ABS, *Estimates of Aboriginal and Torres
 Strait Islander Australians*, 30 June 2021, Tables 3.1 and 6.1 (ages and sex); the ABS's geography
 files for the postcode of a discrete community. The session read each figure at its source on
-2026-12-20, and those of the last four towns on 2026-12-22. Its calls, for the maintainer to
+2026-12-20, and those of the last six towns on 2026-12-22. Its calls, for the maintainer to
 correct:
 
 - A resident who stated no status is taken to be as likely Aboriginal or Torres Strait Islander
