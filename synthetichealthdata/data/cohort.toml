@@ -500,8 +500,19 @@ lvef_preserved = [52, 62]
 [conditions.haemodialysis]
 label = "Dialysis (haemodialysis or peritoneal)"
 icd11_entity = "1638226305"  # QB42 Dependence on renal dialysis
-# Drawn only for CKD G5, where esrf is always on record.
-share_of_g5 = 0.5
+# Drawn only for CKD G5, where esrf is always on record. The share on dialysis falls with the
+# patient's age today (the maintainer's ruling of 2026-12-20, issue 129: "Dialysis should
+# depend on age"). Each share is the part of new kidney failure in Australia in 2021 that was
+# treated with dialysis or a transplant, from the rates per 100,000 with and without kidney
+# replacement therapy: under 55, 5.6 and 0.4; 55 to 64, 22.6 and 4.0; 65 to 74, 36.7 and 13.1;
+# 75 and over, 32.7 and 145.3; all ages, 12.5 and 12.6 (AIHW, Chronic kidney disease:
+# Australian facts, web report updated 27 May 2026, "Treatment of kidney failure", Figure 1;
+# linked ANZDATA and death records). Two calls of the session that built it, for clinical
+# review: a share of new cases stands for the share of those living with stage 5, and the age
+# is the patient's today, not the age when the kidneys failed. `from_age` is the age each band
+# starts at.
+from_age = [18, 55, 65, 75]
+share_of_g5 = [0.93, 0.85, 0.74, 0.18]
 
 [conditions.esrf]
 label = "End-stage renal failure"
@@ -518,6 +529,44 @@ icd11_entity = "820638928"   # GB61.5 Chronic kidney disease, stage 5
 # doi:10.1016/j.kint.2023.10.018, section 1.1. Nobody starts dialysis during the history.
 egfr_below = 15
 confirmed_after_days = 90
+
+# The named causes of kidney disease (issue 120, part A1). None is drawn by prevalence: a
+# patient with kidney failure, or with an eGFR below 30, may have one, at the shares of
+# [kidney_cause] below (`cohort/kidney_cause.py`). Each ICD-11 entity was read from WHO's
+# ICD-11 API on 2026-12-19, with the index term that led to it.
+[conditions.iga_nephropathy]
+label = "IgA nephropathy"
+icd11_entity = "30371100"    # Glomerular disease with IgA disease; synonym "IgA nephropathy"
+
+[conditions.fsgs]
+label = "Focal segmental glomerulosclerosis"
+icd11_entity = "1623933120"  # Glomerular disease with focal and segmental sclerosis
+
+[conditions.anca_vasculitis]
+label = "ANCA-associated vasculitis"
+icd11_entity = "1404622826"  # Antineutrophil cytoplasmic antibody-associated vasculitis
+
+[conditions.lupus_nephritis]
+label = "Lupus nephritis"
+icd11_entity = "1815692673"  # Lupus nephritis
+
+[conditions.membranous_nephropathy]
+label = "Membranous nephropathy"
+icd11_entity = "817733606"   # Glomerular disease with membranous glomerulonephritis
+
+[conditions.glomerulonephritis]
+label = "Chronic glomerulonephritis"
+icd11_entity = "897257355"   # Chronic nephritic syndrome; narrower term "chronic glomerulonephritis"
+
+[conditions.polycystic_kidney_disease]
+label = "Polycystic kidney disease"
+icd11_entity = "91220434"    # Autosomal dominant polycystic kidney disease
+
+[conditions.reflux_nephropathy]
+label = "Reflux nephropathy"
+# Hydronephrosis and reflux nephropathy with vesicoureteral or vesico-uretero-renal reflux.
+# Its parent, Obstructive or reflux nephropathy (1656637330), also holds obstruction.
+icd11_entity = "1433758585"
 
 # Further conditions (issue 27): the problems Australian GPs manage most often after the
 # cardiometabolic ones above. Rates of management per 100 encounters in BEACH 2015-16 (Britt
@@ -950,6 +999,9 @@ methylphenidate = "207ZZ9QZ49"
 lisdexamfetamine = "H645GUL8KJ"
 dexamfetamine = "TZ47U051FI"
 atomoxetine = "ASW034S0B8"
+# A medicine of lupus nephritis ([kidney_cause.medicines]), read from GSRS on 2026-12-20 by an
+# exact root-name search. Prednisolone is above.
+hydroxychloroquine = "4QWG6N8QKH"
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,
@@ -1011,6 +1063,201 @@ paroxetine = ["antidepressant", "ssri_snri"]
 venlafaxine = ["antidepressant", "ssri_snri"]
 desvenlafaxine = ["antidepressant", "ssri_snri"]
 duloxetine = ["antidepressant", "ssri_snri"]
+
+# The cause of known kidney disease (issue 120, part A1). The design, with the maintainer's
+# rulings of 2026-12-19, is docs/superpowers/specs/2026-12-19-kidney-cause-design.md; every
+# source is in research_notes/Open issues, November 2026/kidney_causes.md ("causes" below,
+# with its section). A cause is drawn for an adult with kidney failure (`esrf`) or with an
+# eGFR below `seen_below`, whose kidney disease was on record when the history started.
+#
+# Only three kinds of cause are named on the problem list: a glomerular disease, polycystic
+# kidney disease and reflux nephropathy. A diabetic or hypertensive cause, and an uncertain
+# one, are what the nephrologist's letter reads off the problem list, as before (ruling 4).
+#
+# How one is drawn. A patient with diabetes has a diabetic cause with the chance
+# `diabetic_given_diabetes`. Otherwise, and for everyone without diabetes, each named cause
+# has its share of the causes that are not diabetic: `glomerular / (1 - diabetic)`, and so
+# on. What is left is hypertensive, other or uncertain, and is not named.
+[kidney_cause]
+# The eGFR below which the cohort's nephrologist writes (`documents.py`), which is also the
+# handbook's criterion for referral.
+seen_below = 30
+# The cause was found this many years before the history started, drawn evenly: a judgement,
+# since the registries give no such figure. It is never before the patient's 18th birthday
+# (the cohort's conditions begin in adult life) nor after the kidney disease was recorded.
+found_years_before = [5, 25]
+# The named causes with which the nephrologist does not suggest an SGLT2 inhibitor: the PBS
+# items for chronic kidney disease (dapagliflozin 13106T, empagliflozin 14092Q) exclude
+# "Patients with polycystic kidney disease, lupus nephritis or ANCA-associated vasculitis"
+# (read 2026-12-19; kidney_causes_immunosuppression.md, section 8.4).
+no_sglt2_inhibitor = ["polycystic_kidney_disease", "lupus_nephritis", "anca_vasculitis"]
+
+# On dialysis: the primary kidney disease of the 3,374 people who started dialysis or
+# were transplanted in Australia in 2025 (ANZDATA 49th Report, 2026, Chapter 1, Table 1.11;
+# causes 1). 1,701 of them had diabetes (Table 1.10 of that chapter: type 2 1,516, type 1
+# 185), and 1,211 a diabetic cause, so of those with diabetes the cause was diabetic in
+# 1,211 / 1,701 = 0.71. Polycystic disease and reflux nephropathy lost their rows in 2022:
+# they are those of 2020, the last report with them (44th Report, Table 1.10: 177 and 53 of
+# 3,259). The tables were read a second time on 2026-12-19 (kidney_causes_advanced.md).
+[kidney_cause.failure]
+diabetic = 0.36
+diabetic_given_diabetes = 0.71
+glomerular = 0.19
+polycystic_kidney_disease = 0.05
+reflux_nephropathy = 0.02
+
+# The same for an Aboriginal or Torres Strait Islander patient: the 1,804 who started in
+# 2020 to 2024 (ANZDATA 48th Report, 2025, Chapter 10, Table 10.2), and for the two diseases
+# without a row since 2022 the 1,707 of 2016 to 2020 (44th Report, Chapter 10, Table 10.2:
+# 8 and 21). The chapter has no table of diabetes at the start: the chance of a diabetic
+# cause with diabetes is taken from all patients, above.
+[kidney_cause.failure_first_nations]
+diabetic = 0.69
+diabetic_given_diabetes = 0.71
+glomerular = 0.11
+polycystic_kidney_disease = 0.005
+reflux_nephropathy = 0.01
+
+# Not on dialysis, with an eGFR below 30 or kidney failure (the registry's patients had
+# every stage of kidney disease): the primary renal diagnosis of 7,060 adults not
+# on dialysis in nine Queensland public kidney clinics, 2011 to 2018, median eGFR 37 (the
+# CKD.QLD registry: Hoy WE et al., Nephrology (Carlton) 2022;27:934, doi:10.1111/nep.14111;
+# causes 3). 45.4% had diabetes, so 0.246 / 0.454 = 0.54. "Genetic renal disease" (5.4%)
+# stands for polycystic kidney disease, most of it. Reflux nephropathy has no figure there
+# (it is within "other") and is not drawn. One state's clinics, which differed widely, and
+# no column for Aboriginal and Torres Strait Islander patients.
+[kidney_cause.clinic]
+diabetic = 0.246
+diabetic_given_diabetes = 0.54
+glomerular = 0.122
+polycystic_kidney_disease = 0.054
+reflux_nephropathy = 0.0
+
+# The cause by the patient's age when the history starts (ruled 2026-12-20: "median age seems
+# wrong (too old) - please research and adjust"). Each share above is multiplied by the
+# factor of the patient's age band, `from_age` being the first year of each band: how much
+# commoner the cause is at that age than at all ages together, in a source that gives ages.
+# The levels stay those of the tables above. The research is kidney_cause_age.md ("ages").
+#
+# On dialysis: the adults who started dialysis or were transplanted in Australia and New
+# Zealand, 1989 to 2021 (ANZDATA: Wang LS et al., PLoS One 2024;19:e0300259,
+# doi:10.1371/journal.pone.0300259, supplementary Tables S2 and S3, read 2026-12-20; ages 1).
+# Those aged 20-39, 40-59, 60-79 and 80 or more were 9,722, 27,369, 37,299 and 4,990;
+# of them a glomerular disease had 4,343, 7,017, 6,670 and 678 (23.6% of all), polycystic
+# kidney disease 330, 2,766, 1,795 and 107 (6.3%), diabetic nephropathy 2,083, 10,718,
+# 13,132 and 1,034 (34.0%). The age is at the start of dialysis, or at the transplant. Used
+# for Aboriginal and Torres Strait Islander patients too, whom the paper does not separate.
+# Reflux nephropathy has no age in any Australian source and keeps one share.
+[kidney_cause.by_age.failure]
+from_age = [18, 40, 60, 80]
+
+[kidney_cause.by_age.failure.factor]
+diabetic = [0.63, 1.15, 1.04, 0.61]
+glomerular = [1.90, 1.09, 0.76, 0.58]
+polycystic_kidney_disease = [0.54, 1.61, 0.76, 0.34]
+
+# Not on dialysis: 1,265 adults of one of those Queensland kidney clinics, 2011 to 2015
+# (Mahmood U et al., BMC Nephrol 2017;18:372, doi:10.1186/s12882-017-0781-5, Figure 1; ages
+# 5). The figure is seven pie charts, one for each age band (89, 76, 122, 180, 359, 341 and
+# 98 patients under 35, 35-44 ... 85 or more), with no numbers: the slices were MEASURED BY
+# COUNTING PIXELS on 2026-12-20, which gives the four percentages the text prints to within
+# one point (diabetic nephropathy 6.7, 28.3 and 8.1; renovascular 69.3 at 85 or more).
+# Glomerulonephritis 27.7, 25.4, 20.2, 13.2, 5.0, 3.5 and 1.9% (9.8% of all); genetic renal
+# disease 32.9, 16.5, 11.9, 5.9, 2.4, 3.3 and 2.1% (7.0%); diabetic nephropathy 6.6, 11.6,
+# 20.4, 28.7, 19.6, 14.1 and 7.8% (17.2%). One clinic, of every stage of kidney disease.
+[kidney_cause.by_age.clinic]
+from_age = [18, 35, 45, 55, 65, 75, 85]
+
+[kidney_cause.by_age.clinic.factor]
+diabetic = [0.38, 0.68, 1.19, 1.67, 1.14, 0.82, 0.45]
+glomerular = [2.82, 2.59, 2.06, 1.35, 0.51, 0.36, 0.19]
+polycystic_kidney_disease = [4.68, 2.35, 1.69, 0.84, 0.34, 0.47, 0.30]
+
+# Which glomerular disease: the 625 new patients of 2025 with one (ANZDATA 49th Report,
+# Table 1.12; causes 1). IgA nephropathy 204, every row of focal segmental
+# glomerulosclerosis 135, ANCA-positive vasculitis with granulomatosis with polyangiitis
+# and microscopic polyangiitis 53, lupus 33, every row of membranous nephropathy 26; the
+# other 174, of rows too small to name or not further specified, are "Chronic
+# glomerulonephritis". The five named were proven by biopsy (three quarters of the
+# registry's glomerular patients had one).
+[kidney_cause.glomerular]
+iga_nephropathy = 0.326
+fsgs = 0.216
+anca_vasculitis = 0.085
+lupus_nephritis = 0.053
+membranous_nephropathy = 0.042
+glomerulonephritis = 0.278
+
+# Which glomerular disease, by age and sex (ruled 2026-12-20: "Lupus nephritis should follow
+# published age distribution too"). The share above is weighted by how common the patient's
+# age is for the disease and by the share of the disease's patients who are of the patient's
+# sex. `glomerular_age` is the median age and the quartiles at the start of dialysis or at
+# transplantation, read as a normal distribution; `glomerular_male` the share who are men.
+# The 84,301 adults who started in the United States, 1996 to 2011, with one of six
+# glomerular diseases (O'Shaughnessy MM et al., Clin J Am Soc Nephrol 2015;10:1170,
+# doi:10.2215/CJN.11261114, Table 1, read 2026-12-20; ages 2): the one source with every
+# type. Australian figures where one exists agree: membranous nephropathy a median of 61
+# (51-70), ANCA vasculitis a mean of 61, lupus a mean of 40 and 80% women in New Zealand.
+# "Chronic glomerulonephritis" takes the 12,029 people with any glomerulonephritis but
+# membranoproliferative who started dialysis in Australia and New Zealand, 1996 to 2016
+# (ANZDATA: Wilson GJ et al., BMC Nephrol 2019;20:417, doi:10.1186/s12882-019-1605-6, Table 1).
+[kidney_cause.glomerular_age]
+iga_nephropathy = [44, 33, 57]
+fsgs = [51, 38, 65]
+anca_vasculitis = [66, 54, 75]
+lupus_nephritis = [39, 29, 50]
+membranous_nephropathy = [59, 47, 71]
+glomerulonephritis = [55, 41, 67]
+
+[kidney_cause.glomerular_male]
+iga_nephropathy = 0.676
+fsgs = 0.616
+anca_vasculitis = 0.524
+lupus_nephritis = 0.182
+membranous_nephropathy = 0.660
+glomerulonephritis = 0.64
+
+# The medicines of a named cause (part A2; ruled 2026-12-20, "accepted"): only lupus
+# nephritis has any. `share` is of patients not on dialysis, `share_on_dialysis` of those
+# on it; each is on the medicine list from the day the cause was found. No Australian
+# figure exists, and none anywhere off dialysis (kidney_causes_advanced.md, "advanced"):
+# - hydroxychloroquine for everyone with lupus off dialysis is the guideline (KDIGO 2024
+#   lupus nephritis, Rec 10.2.1.1) and no measured share: a judgement. On dialysis 27.5% at
+#   the start and 25% later (United States, 2,654 people; advanced 1.1b). 200 mg daily: the
+#   dose is cut by a quarter to a half below an eGFR of 30 (advanced 1.6).
+# - prednisolone: on dialysis 51% at the start and 39% later, the last dose a median of
+#   10 mg of prednisone a day (advanced 1.1b), so two fifths; a half off dialysis and the
+#   dose of 5 mg daily are judgements.
+# No mycophenolate, azathioprine or calcineurin inhibitor (15% on dialysis in that registry,
+# no figure off it), so no prophylaxis beside them. The PBS items are unrestricted General
+# Schedule items, read at pbs.gov.au on 2026-12-20 (1512N "hydroxychloroquine sulfate
+# 200 mg tablet, 100"; 1917X "prednisolone 5 mg tablet, 60").
+[kidney_cause.medicines.lupus_nephritis.hydroxychloroquine]
+drug_class = "hydroxychloroquine"
+share = 1.0
+share_on_dialysis = 0.25
+pbs = "1512N"
+form = "Tablet containing hydroxychloroquine sulfate 200 mg"
+strength = "200 mg"
+directions = "daily"
+
+[kidney_cause.medicines.lupus_nephritis.prednisolone]
+drug_class = "corticosteroid"
+share = 0.5
+share_on_dialysis = 0.4
+pbs = "1917X"
+form = "Tablet 5 mg"
+strength = "5 mg"
+directions = "daily"
+
+# What the renal ultrasound shows of a structural cause, as kidney lengths in centimetres.
+# Judgements, for the maintainer to confirm on the drawn examples: no source was read for
+# the sizes. A normal adult kidney is 10 to 12 cm long; the cohort's small kidneys of stage
+# 4 and 5 are 8.0 to 9.4 cm (`scans.py`).
+[kidney_cause.ultrasound]
+polycystic_cm = [14.0, 22.0]          # each kidney, the two within 2 cm of each other
+scarred_cm = [6.5, 8.0]               # the smaller kidney of reflux nephropathy
+scarred_difference_cm = [1.0, 2.0]    # how much longer the other is
 
 # Type 2 diabetes diagnosed during the history (issue 20). The design, with the maintainer's
 # rulings of 2026-12-17, is docs/superpowers/specs/2026-12-16-adult-onset-diabetes-design.md;

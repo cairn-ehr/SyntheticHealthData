@@ -139,12 +139,16 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** A remote practice (#120, the maintainer's ruling of 2026-12-19): the six questions of
-      `docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "To rule". The first decides most: how far to
-      go (the place only; the place, its people and what a source gives; or a remote clinic as a whole).
-- [ ] **(decision)** The cause of known kidney disease (#120, part A): the five questions of
-      `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "To rule". The first is who is on an
-      immunosuppressant and which, a table proposed as a judgement to correct.
+- [ ] **(decision)** The cause of known kidney disease (#120, part A): judge the redrawn examples
+      (`out/review/kidney_cause_examples.md`): whether the ages now read right (median 66; 78 before the cause
+      followed age), and the session's calls in making it follow age and sex
+      (`docs/superpowers/specs/2026-12-19-kidney-cause-design.md`, "As built: the cause by age and sex").
+- [ ] **(decision)** Dialysis by age (#129; built 2026-12-20 on the ruling "Dialysis should depend on age"): judge the
+      session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
+      patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
+- [ ] **(decision)** A remote practice (#120), with step R2: the shares for back pain (fewer on the problem list,
+      fewer on an opioid; the maintainer's account of 2026-12-20), which the session proposes from a source
+      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`). The hospitals are confirmed.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -248,9 +252,16 @@ do yet". Items marked **(decision)** wait on the maintainer.
       above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities;
       a cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
       (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
-      each with a design of its own. Two are proposed and await rulings (Decisions owed, above).
+      each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
+      medicines of lupus nephritis (A2) and the cause by age and sex (both 2026-12-20).
+      Next: the remote practice (`--remote`: R1 the place and its people, R2 diabetes, kidney disease and blood
+      pressure, R3 APSGN), the results of a glomerular disease (B), one found in an adult (D). Later: a remote
+      clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
+- [ ] The cohort's dialysis patients are still older than ANZDATA's: a median of 69 years against about 65 (77 before
+      dialysis followed age), and 30% under 65 against 49%. Few of the cohort's patients at stage 5 are under 65: the
+      eGFR category does not depend on age (#129).
 - [ ] Kidney disease is tied to hypertension too loosely: 52% of patients with it have hypertension, 80% in general
       practice (#124).
 - [ ] Dose changes (needed for the cardiologist's up-titration advice).

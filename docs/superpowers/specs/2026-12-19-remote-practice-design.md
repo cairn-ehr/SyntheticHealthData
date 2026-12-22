@@ -1,6 +1,6 @@
 # A remote practice: the clinic of a remote Aboriginal and Torres Strait Islander community
 
-Status: **proposal, for the maintainer's rulings** (2026-12-19). Nothing is built. Issue 120, ruling 1.
+Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. Nothing is built. Issue 120, ruling 1.
 
 ## Intent
 
@@ -108,35 +108,37 @@ steps, each small enough to judge:
 
 **3. A remote clinic as a whole.** As 2, and the record itself changes: who writes the note, what is tested at the
 bedside, who is flown out. The truest, and several times the work; most of its sources were read in a search result
-only. Set aside for now: each piece is a later part (Non-goals).
+only. Not now: each piece is a later part (Non-goals), and the maintainer wants them in time (ruling 1).
 
-## To rule
+## Rulings
 
-1. **How far?** Approach 1, 2 or 3. Proposed: 2, in the steps R1, R2, R3.
-2. **Which communities?** The flag would be `--remote`, alone (the seed draws a community) or with a name
-   (`--remote "Halls Creek"`).
-   - (a) *The communities the generator already knows* with half or more Aboriginal and Torres Strait Islander
-     residents: Halls Creek, Fitzroy Crossing, Wyndham, Roebourne; Doomadgee, Mornington Island, Normanton, Bamaga,
-     Thursday Island, Palm Island; Tennant Creek. All have a hospital. Nothing in the Territory but Tennant Creek.
-   - (b) *Those, and discrete communities with a clinic and no hospital*: for example Looma, Balgo, Kalumburu,
-     Bidyadanga, Jigalong; Aurukun, Kowanyama, Pormpuraaw, Lockhart River, Hope Vale; Maningrida, Wadeye, Galiwinku,
-     Yuendumu. Each with its Census count and share, and the hospital its patients are sent to (Broome, Derby,
-     Port Hedland, Cairns, Darwin, Alice Springs), which the maintainer would name: no source lists them.
+The maintainer ruled on 2026-12-19. Each question is kept as asked, in short, with its ruling.
 
-   Proposed: (b). The communities of (a) are towns; the ones the maintainer described are in (b).
-3. **Does a remote problem list hold less asthma, arthritis, back pain, depression and anxiety?** People in remote
-   areas report them a third to half as often. The survey's authors and the measured figures (kidney disease, blood
-   pressure) suggest that is diagnosis, not disease. A record holds diagnoses, so either reading can be defended.
-   Proposed: leave these at national rates until the maintainer rules, and say so.
-4. **Whose ages?** A city practice's patients are those who came. A remote clinic is the only one, and three
-   quarters of residents saw a doctor in the year. Proposed: the ages of the community's residents, children 35%.
-   The share with a chronic condition (`--chronic-share`, 80% of adults by default) stays the user's knob and is not
-   changed by the flag; `docs/cohort.md` would say that 80% is high for so young a community.
-5. **Albuminuria with a normal eGFR.** A quarter of remote adults have it, and it is where kidney failure there
-   starts. Bringing kidney disease stage 1 and 2 in for everyone is a part of its own (the cohort's kidney disease
-   is an eGFR below 60 throughout). Proposed: after R3, not within it.
-6. **Patients on dialysis.** Many leave a community for the town with the chairs. Proposed: no change in R2 (the
-   cohort's share of those with an eGFR below 15), and the question of who stays is asked with step R2's examples.
+1. **How far?** *Ruled:* approach 2, in the steps R1, R2, R3. "Eventually we'll need (3) too for modelling
+   scenarios": the remote clinic as a whole is a later part, not set aside for good.
+2. **Which communities?** The flag is `--remote`, alone (the seed draws a community) or with a name
+   (`--remote "Halls Creek"`). *Ruled:* (b), the towns the generator knows with half or more Aboriginal and Torres
+   Strait Islander residents (Halls Creek, Fitzroy Crossing, Wyndham, Roebourne; Doomadgee, Mornington Island,
+   Normanton, Bamaga, Thursday Island, Palm Island; Tennant Creek) and discrete communities with a clinic and no
+   hospital (for example Looma, Balgo, Kalumburu, Bidyadanga, Jigalong; Aurukun, Kowanyama, Pormpuraaw, Lockhart
+   River, Hope Vale; Maningrida, Wadeye, Galiwinku, Yuendumu). The hospital each sends its patients to was put to
+   the maintainer as a list and confirmed on 2026-12-20 (below).
+3. **Does a remote problem list hold less asthma, arthritis, back pain, depression and anxiety?** *Ruled:* "rates
+   except for backpain are about the same as per national figures in my experience", the survey's lower figures being
+   "likely due to underdiagnosis". So these stay at national rates, but for back pain. Asked which way it differs,
+   the maintainer on 2026-12-20: in a suburban or urban practice back pain "is often the main reason for
+   presentation and seemingly a very common cause for opiate dependence", while in remote communities "people seem
+   to accept backpain as a consequence of heavy physical work and age - they mention it, but rarely present for it,
+   at least not as the main reason for presentation unless it is severe sciatica, related to trauma, or similar",
+   with the caution "personal impression from working in those areas, I do not know whether it is representative".
+   Read for step R2 as: fewer patients with back pain on the problem list (the survey's 0.55 of the rate outside
+   remote areas is the only figure, and agrees in direction) and fewer of them on an opioid for it; the shares are
+   proposed with R2, from a source where one exists.
+4. **Whose ages?** *Ruled as proposed:* the community's residents, children 35%. `--chronic-share` stays the user's.
+5. **Albuminuria with a normal eGFR.** *Ruled as proposed:* a part of its own after R3.
+6. **Patients on dialysis.** *Ruled as proposed:* no change in R2, and: "some (eg on Mornington Island) opt for
+   peritoneal dialysis with all associated complications". Peritoneal dialysis in the community, with its
+   peritonitis, belongs to the part that models dialysis there.
 
 The session's own calls, to correct if wrong:
 
@@ -146,6 +148,33 @@ The session's own calls, to correct if wrong:
 - A patient of a remote practice lives in the community: no nearby suburbs.
 - One practice: `--practices` with `--remote` is refused.
 - Status "not stated" stays the knob it is (20%), though a community clinic probably records it better.
+
+## R1: the hospital of each discrete community (confirmed 2026-12-20)
+
+Ruling 2 left the hospital each discrete community sends its patients to for the maintainer to name. This list was
+the session's own recall, checked against no source; the maintainer confirmed it on 2026-12-20: "Balgo to Halls
+Creek is correct, so are the others (from personal experience, I have worked in most of these locations)". Each
+hospital's town is already in `data/localities.csv`. A patient needing a city hospital goes on from there as the
+cohort's others do.
+
+| Community | Hospital (first) | Then |
+|---|---|---|
+| Looma (WA) | Derby | Broome, Perth |
+| Bidyadanga (WA) | Broome | Perth |
+| Kalumburu (WA) | Kununurra | Darwin or Perth |
+| Balgo (WA) | Halls Creek | Perth |
+| Jigalong (WA) | Newman | Hedland (South Hedland), Perth |
+| Aurukun (QLD) | Weipa | Cairns |
+| Kowanyama, Pormpuraaw, Lockhart River (QLD) | Cairns (by air) | |
+| Hope Vale (QLD) | Cooktown | Cairns |
+| Maningrida, Wadeye (NT) | Royal Darwin (Tiwi) | |
+| Galiwinku (NT) | Gove (Nhulunbuy) | Royal Darwin |
+| Yuendumu (NT) | Alice Springs | |
+
+For the towns the generator knows, the first hospital is the town's own; the session takes the next to be Broome
+for Halls Creek, Fitzroy Crossing and Derby; Kununurra for Wyndham; Karratha for Roebourne; Mount Isa for Doomadgee,
+Mornington Island and Normanton; Thursday Island then Cairns for Bamaga; Townsville for Palm Island; Alice Springs
+for Tennant Creek.
 
 ## What a builder would need (R1, in outline)
 

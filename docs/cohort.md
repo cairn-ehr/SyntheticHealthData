@@ -345,12 +345,12 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Document | When | Content |
 |---|---|---|
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
-| Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. |
+| Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. Large kidneys full of cysts where the record has polycystic kidney disease (no planted finding among them), small unequal scarred ones where it has reflux nephropathy. |
 | GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history, and 2 to 4 weeks later where an NSAID was stopped | The eGFRs the diagnosis rests on and the uACR, as printed; the stage, the tests requested, what is stopped and started, the action plan. The pain management review: what the NSAID was taken for, and the alternatives. |
 | Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no red cells, no growth (until issue 120). |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
-| Nephrology letter | 1–2 months after eGFR first falls below 30 | Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
+| Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
 | Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
 | Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
@@ -525,8 +525,9 @@ mmol/mol is referred, which is more than happens), so about a quarter of diabeti
 have a medicine started on advice. Of 491 patients with chronic kidney disease (seed 5,
 5,000 patients) 170 have a nephrologist's letter; 29 start an SGLT2 inhibitor on it, one in
 seventeen (it was one in eleven before the ACE inhibitor or ARB came first), 89 letters say
-to consider an ACE inhibitor or ARB, and 13 patients start one. For review: lower `followed`, or refer fewer
-patients.
+to consider an ACE inhibitor or ARB, and 13 patients start one (measured before the named
+causes of kidney disease: three of them now have no such suggestion, see How patients
+are drawn). For review: lower `followed`, or refer fewer patients.
 
 Each document carries a **facts sidecar**: the problems, medicines, results, plan and any
 planted finding it states, as data. This is the ground truth for labelling and for
@@ -650,8 +651,18 @@ other patients since the name lists were replaced (see Names below).
 
   Most of the cohort has at least one condition, like the patients a practice sees: 80% by
   default are drawn until they have one, and some of the rest have one by chance (about 92%
-  in all, 1.8 conditions each). CKD
-  has an eGFR category at entry, from G3a to G5. Half of G5 patients are on dialysis.
+  in all, 1.8 conditions each). CKD has an eGFR category at entry, from G3a to G5. A patient
+  at G5 is on dialysis more often the younger they are: 93% under 55, 85% at 55 to 64, 74%
+  at 65 to 74 and 18% at 75 and over (`[conditions.haemodialysis]`; the maintainer's ruling
+  of 2026-12-20, issue 129: "Dialysis should depend on age"; it was half at every age). Each
+  share is the part of new kidney failure in Australia that was treated with dialysis or a
+  transplant at that age in 2021 (AIHW, *Chronic kidney disease: Australian facts*,
+  "Treatment of kidney failure", Figure 1). That new cases stand for those living with stage
+  5, and the patient's age today for the age when the kidneys failed, are calls of the
+  session that built it, for clinical review. The dialysis patients' median age is 69 where
+  it was 77 (400,000 draws of the conditions), and 27% are 75 or older, as in the registry
+  (ANZDATA: 27%); 30% are under 65 where the registry has 49%, because few of the cohort's
+  patients at G5 are under 65.
 
   Stage 5 (`esrf`, coded GB61.5) is on record for every patient at G5 at entry, on dialysis
   or not, and the record follows the results: it is confirmed by an eGFR below 15 that
@@ -740,6 +751,53 @@ other patients since the name lists were replaced (see Names below).
   stream of its own, so that no step moves an earlier result. The
   design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
+
+  **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
+  `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
+  disease was on record before the history and who has kidney failure or an eGFR below 30,
+  the patients the nephrologist writes about: about 78 of the 2,400 adults of a default
+  cohort (391 of 12,000, seed 4). About one in seven of them has a named cause (52 of the
+  391): a glomerular disease (IgA nephropathy 4, focal segmental glomerulosclerosis 7,
+  ANCA-associated vasculitis 7, lupus nephritis 3, membranous nephropathy 3, and "Chronic
+  glomerulonephritis" 14 for the rest), polycystic kidney disease (14) or reflux nephropathy
+  (none here). The shares are those of people starting dialysis or transplanted (ANZDATA
+  2025, with its column for Aboriginal and Torres Strait Islander patients) for a patient on
+  dialysis, and of Queensland's public kidney clinics (CKD.QLD) for the others. A patient
+  with diabetes has a diabetic cause in 0.71 and 0.54 of the two groups, and the named
+  causes share what is left. **The cause follows the patient's age** (ruled 2026-12-20:
+  "median age seems wrong (too old) - please research and adjust"): each share is
+  multiplied by a factor of the age band, how much commoner the cause is at that age than at
+  all ages (`[kidney_cause.by_age]`). On dialysis the factors are ANZDATA's of 1989 to 2021
+  (a glomerular disease 1.90 at 18-39 and 0.58 at 80 or more); off it one Queensland
+  clinic's, measured from the pie charts of its paper (2.82 under 35, 0.36 at 75-84). And
+  **which glomerular disease follows the age and sex of each** at the start of dialysis
+  (`glomerular_age`, `glomerular_male`; a United States registry, the one source with every
+  type): lupus nephritis a median of 39 years and 18% men, vasculitis 66 years. So all 5
+  eligible patients under 45 have a named cause and 14 of the 240 aged 75 or more, and the
+  median age of those with one is 66 where it was 78 (on the same adults 87 had one before).
+  They are still older than a registry's patients: the registries give the age at the start
+  of dialysis, the cohort's patients mostly live with an eGFR below 30, nine in ten of them
+  65 or older, as in the community. The sex of every glomerular disease, the normal reading
+  of the quartiles, the patient's age standing for the age at the start of dialysis, and
+  the measurement of the chart are the session's calls, listed in the design.
+  The named cause is one more line of the problem list, dated 5 to 25 years before the
+  history (a judgement), in adult life and not after the kidney disease. The nephrologist's
+  letter states it ("due to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of
+  polycystic disease shows large kidneys full of cysts, and that of reflux nephropathy small,
+  unequal, scarred ones (the lengths are judgements). A diabetic, hypertensive or uncertain
+  cause is not a line of its own (ruled 2026-12-19): the letter reads it off the problem
+  list, as before. **Lupus nephritis has its medicines on the medicine list** (ruled
+  2026-12-20), from the day the cause was found: hydroxychloroquine 200 mg daily for every
+  such patient not on dialysis and a quarter of those on it, prednisolone 5 mg daily for a
+  half and two fifths (`[kidney_cause.medicines]`). The shares on dialysis are a United
+  States registry's; those off it and the doses are judgements, since no figure exists
+  (`kidney_causes_advanced.md`). No other named cause has a medicine: guidelines avoid
+  immunosuppression below an eGFR of 30, and these causes were found years ago. The letter
+  suggests no SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis
+  or ANCA-associated vasculitis, whom the PBS items for chronic kidney disease exclude
+  (`no_sglt2_inhibitor`). The cause is drawn from a stream of its own, so every other
+  patient is what they were. The design, with the rulings, is
+  `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`.
 
   The concept keys of the further conditions and of their medicine classes are this project's
   own. ReportTriage's terminology was read on 2026-11-29: it knows none of them and passes
@@ -2445,6 +2503,15 @@ with its example site file), and a second run stored nothing. ReportTriage reads
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.
+- **The named cause of advanced kidney disease is a line of the problem list and nothing
+  more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
+  took an SGLT2 inhibitor keeps it whatever the cause. The urine of a glomerular disease
+  shows no red cells or casts, and no C3, ANCA or other test of its work-up exists. The
+  cause follows age and sex, but few young patients have advanced kidney disease to carry
+  one: the cohort's dialysis patients are still older than the registry's (a median of 69
+  against about 65, with too few under 65: issue 129) and nobody has a kidney transplant
+  (issue 127). Reflux nephropathy keeps one share at every age. Nobody with an eGFR of 30 or
+  more has a cause, and nobody is found to have a glomerular disease during the history.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
