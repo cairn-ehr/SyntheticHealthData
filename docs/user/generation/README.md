@@ -20,7 +20,7 @@ developers.
 | Which medicines they take, at what strength, and why some were stopped | [4. Medicines, allergies and treatment in 2025](04-medicines.md) |
 | How results are produced, which tests are done when, and how they are flagged | [5. Pathology and physiology](05-pathology.md) |
 | Which documents are written, and the deliberately hard cases planted in them | [6. Documents, admissions and hard cases](06-documents.md) |
-| How children are modelled: households, growth, immunisation, illness, conditions | [7. Children](07-children.md) |
+| How children are modelled: households, growth, immunisation, illness, conditions, tests, and the letters and summaries of the clinics, departments and wards that see them | [7. Children](07-children.md) |
 | Identity noise, HL7 messaging, coding and how the data says it is synthetic | [8. Identity, messages and coding](08-identity-and-messages.md) |
 | Every source the generator rests on, in one place | [9. Sources](09-sources.md) |
 | Every decision the maintainer has made, with its date | [10. Rulings and open decisions](10-rulings.md) |
@@ -45,6 +45,10 @@ written beside it:
 | `acute.toml` | Children's acute illnesses: rates, presentations, treatment, reviews, the tests they send and what those find |
 | `child_conditions.toml` | Children's long-term conditions: onset, remission, medicines, visits |
 | `remote.toml` | A remote practice (`--remote`): the 31 communities, their people, the ages of remote residents, and the rates of four diseases |
+| `child_letters.toml` | The fracture clinic's schedule and wording; the ADHD paediatrician's visits, plans and wording |
+| `ed.toml` | Children's emergency department visits: presentations by age and sex, routes, what the department does |
+| `ward.toml` | Children admitted from the department: courses, lengths of stay, the summary |
+| `diabetes.toml` | Type 1 diabetes: the clinic route, visits and HbA1c, the complications screen, the admission at diagnosis, the pump |
 | `imaging_findings.toml` | The findings planted in imaging and histology reports |
 
 This guide uses the same words as those files, with these meanings:
@@ -65,8 +69,11 @@ a test pass.
 
 ## Which version this guide describes
 
-This guide was written on 2026-12-04 and brought in step on 2026-12-06, at database format 10
-(children's conditions, the tests a child's visits send with their reports, and the maintainer's
-rulings on them of that day). Figures measured on a generated cohort name the seed and size they
+This guide was written on 2026-12-04 and has been kept in step with `main` since; this edition
+describes `main` on 2026-12-18, at database format 10: adults with type 2 diabetes found during
+the history, and children with their tests, the letters of the fracture clinic, the ADHD
+paediatrician and the diabetes team, the summaries of the emergency department and the ward,
+and the admission at the diagnosis of type 1 diabetes, with the maintainer's rulings to
+2026-12-17. Figures measured on a generated cohort name the seed and size they
 were measured on, as in `docs/cohort.md`. Where this guide and the parameter files disagree, the
 parameter files are what the generator uses; please report the difference as an issue.

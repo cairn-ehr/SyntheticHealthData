@@ -4,8 +4,9 @@
 
 A child is a patient under 18 on the cohort's date (`--as-of`). Children are drawn on a path of
 their own (`cohort/children.py`), so no adult is redrawn or altered by them. The parameters are
-in `data/children.toml`, `data/immunisation.toml`, `data/acute.toml` and
-`data/child_conditions.toml`, each value with its source or marked a judgement or knob. The
+in `data/children.toml`, `data/immunisation.toml`, `data/acute.toml`,
+`data/child_conditions.toml`, `data/child_letters.toml`, `data/ed.toml`, `data/ward.toml` and
+`data/diabetes.toml`, each value with its source or marked a judgement or knob. The
 research, with how each figure was read, is in
 [`research_notes/Children, November 2026/`](../../../research_notes/Children%2C%20November%202026/),
 and the design in
@@ -13,11 +14,12 @@ and the design in
 (part 3's in
 [`2026-12-06-paediatric-reports-design.md`](../../superpowers/specs/2026-12-06-paediatric-reports-design.md)).
 
-The work came in four parts, all done: households, growth, immunisations and the nurse's visits
-(part 1); acute illnesses (2a); long-term conditions, type 1 diabetes among them, and influenza
-for children at risk (2b); tests, their reports and intervals by age (3); and the letters of the
-fracture clinic (4a), the ADHD paediatrician (4b), the emergency department (4c), the ward (4d)
-and the diabetes team (4e).
+The work came in five parts so far, all done: households, growth, immunisations and the nurse's
+visits (part 1); acute illnesses (2a); long-term conditions, type 1 diabetes among them, and
+influenza for children at risk (2b); tests, their reports and intervals by age (3); the letters of
+the fracture clinic (4a), the ADHD paediatrician (4b), the emergency department (4c), the ward (4d)
+and the diabetes team (4e); and the admission at the diagnosis of type 1 diabetes (5a). Later
+admissions for ketoacidosis or severe hypoglycaemia are to come.
 
 **Confirmed and owed.** The maintainer confirmed the judgements of `children.toml` and the
 immunisation model (2026-12-02) and of a child's tests (part 3, 2026-12-06) but one, not shown: a
