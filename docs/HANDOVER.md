@@ -1,11 +1,13 @@
 # HANDOVER — SyntheticHealthData
 
 Read this at the start of every session (the `nextsession` skill). It is true of `main` only. All planned work
-is in [ROADMAP.md](ROADMAP.md). What a cohort contains, its sources and its known gaps are in
-[cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md); how the data
-is generated and what it rests on, for users and reviewers, is in [user/generation/](user/generation/README.md).
+is in [ROADMAP.md](ROADMAP.md). The project's rules, the map of the code, random streams and which documents a
+change updates are in the [developer guide](developer/README.md). What a cohort contains, its sources and its
+known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/runbook.md](user/manual/runbook.md);
+how the data is generated and what it rests on, for users and reviewers, is in
+[user/generation/](user/generation/README.md).
 
-## State (2026-12-17)
+## State (2026-12-18)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -392,18 +394,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out
    is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-17, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
-   department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
-   request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
-   60000 children for diabetes).
+   how; last run 2026-12-17, above). The examples in `out/review/` (not committed) are drawn by the script beside each,
+   which takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked
-   there. The dose questions of #54 were ruled on 2026-12-15 and built. **A
-   child's tests are settled**: on 2026-12-06 the maintainer answered every question on them (guide, chapter
-   10), all built, and confirmed the shares and the wording after seeing them as tables and as examples (the
-   notes `-ACU-n`, `-ACU-nR`, `-ACU-nC` and `-ACU-nT` and the reports `-IMG-n` and `-PATH-n` of a cohort's
-   `documents/`). To judge shares or wording the maintainer wants examples and tables, not a list of parameters.
+   there. A child's tests are settled (2026-12-06). To judge shares or wording the maintainer wants examples and
+   tables, not a list of parameters.
 4. **The judgements of `data/child_conditions.toml`**, each marked there (ROADMAP, "Decisions owed"), and eczema at
    15-17 (HealthNuts' figures with the judged remission give about 13%; the ABS survey 3%). The ICD-11 entities of
    eczema, allergic rhinitis, food hypersensitivity and ADHD were read from Wikidata: to be read from WHO's API. For
@@ -411,14 +408,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    scripts, the forms and doses, the review rates and the note wording are judgements. For type 1 diabetes, severe
    asthma and the influenza of children at risk (ROADMAP, "Decisions owed"): the prevalence by band, the pump share from
    5, the reviews, the 0.2 severe, the uptake of 0.4 and 0.6 and the brands at 5 to 17 are judgements; type 1 diabetes's
-   ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide
-   (the day and wording of the GP's first note for type 1 diabetes, #67, were ruled on 2026-12-16 and built with 5a).
+   ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide.
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
 5. **Split a module before it passes 500 lines.** None is over since pull request 99; `calibrate.py` (498),
-   `test_adhd_letters.py` (489), `test_diabetes_course.py` (490), `test_database.py` (483) and `diabetes_course.py`
-   (475) are close. A verbatim move by exact line ranges, test count unchanged, and the same seed must give
-   byte-identical files before and after (pull requests 40, 49, 51, 52, 71 and 99).
+   `test_diabetes_course.py` (490), `test_adhd_letters.py` (489), `test_database.py` (483), `test_acute_tests.py`
+   and `test_immunisation.py` (479), and `analytes.py` and `diabetes_course.py` (477) are close. A verbatim move by exact line ranges,
+   test count unchanged, and the same seed must give byte-identical files before and after (pull request 99).
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`
@@ -440,6 +436,20 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   (non-negative least squares on the onset increments: `cohort/onset_fit.py`); a test holds it to them, and
   another holds it to the fit.
 - **Not in CI:** ReportTriage's check and the `network` tests.
+- **Streams that must not move.** Each collection of an adult whose type 2 diabetes is found during the history is
+  measured from a stream of its own day and panel, so that a later step never moves an earlier result: keep it so,
+  as the steps rest on it. A child's tests, what follows each result (`"results"` and the illness's number), the
+  department's route 3, a second-line antibiotic (`after(n, "second")`) and every part from 4a on draw on streams of
+  their own for the same reason (the developer guide, "Random streams").
+- **Conditions can end.** A condition's `resolved` date (format 9): every reader of a child's condition list follows
+  it. An adult's type 2 diabetes can go into remission, and its readers follow `ConditionEntry.active_on`. `has()`
+  follows neither, nor do the adult pipeline's other readers, as no other adult condition ends.
+- **A child's `kept_free` days** (the admission at the diagnosis of type 1 diabetes and the GP's visit before it) are
+  read by the GP's, the department's and the ward's draws, the fracture clinic, the paediatrician and a child's
+  tests: `working_day`, `clinic_day` and `clinic_day_before` take them as `away` (#108). The admission itself is
+  placed clear of every vaccination day.
+- **A child's age for the laboratory.** No eGFR is reported before 18 (by the recorded date of birth, #57), and an
+  adult's result collected while still a child carries the interval of that age.
 - **Same seed and a child with ADHD (4b):** within the child's own condition-visit stream, later draws shift
   after the dropped GP reviews (those before the hand-over), so other conditions' note wording and later
   medicine draws for that child can differ from `main`; conditions, `Treatment` and the diagnosis day hold, the
@@ -461,5 +471,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
   while its results were calculated from the practice's (#62).
 - **`seed_data/` is read only by the calibration** and by `synthetichealthdata.medical`, from the repository
   root. A cohort needs none of it.
-- **ReportTriage's issue 88** (a date of birth known to the year only read as none) was closed by its PR 99:
-  with `--identity-noise 1` its bands no longer rise for it (2026-12-01).
+- **With identity noise**, a patient whose date of birth is recorded imprecisely keeps their real age
+  (`Person.true_birth_date`, in no file): what is measured follows it, what the laboratory calculates follows the
+  recorded date (#45). A person with only one name can be a parent, and the one name is then the child's family
+  name (#47).

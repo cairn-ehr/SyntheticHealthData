@@ -134,6 +134,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] User guide to generation, first edition (`docs/user/generation/`): principles and pipeline, population,
       conditions, medicines, pathology, documents, children, identity and messages, sources, rulings,
       limitations.
+- [x] Documentation refresh (2026-12-18): README, runbook and the guide's index in step with `main`; a developer
+      guide with a code map (`docs/developer/README.md`).
 
 ## Decisions owed
 
@@ -224,11 +226,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Housekeeping
 
-- [ ] Keep `docs/user/generation/` in step with each pull request that changes a cohort or records a ruling;
-      in particular, add children's letters as they land.
+- [ ] Keep `docs/user/generation/`, the runbook and the developer guide's code map in step with each pull
+      request that changes a cohort, a module or a ruling (the developer guide's table, "Which documents a change
+      updates").
 
 - [ ] Split a module before it passes 500 lines, by a verbatim move, test count unchanged: none is over;
-      `cohort/calibrate.py` (498) and three test files (483 to 488) are close.
+      `cohort/calibrate.py` (498), `cohort/analytes.py` and `cohort/diabetes_course.py` (477) and five test files
+      (479 to 490) are close.
 
 ## The record (#20)
 

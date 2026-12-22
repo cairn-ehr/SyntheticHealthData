@@ -9,9 +9,10 @@ A cohort is a set of patients, adults and children. Each adult has chronic condi
 medicines, several years of pathology results, and the documents a GP receives or writes:
 imaging reports, specialist letters, discharge summaries and progress notes. Each child has
 a household, nearly always with a parent, immunisations since birth, the GP's notes for
-their illnesses, and the reports of the few tests those visits send; a child given doses at
-the practice during the history also has the practice nurse's notes and the measurements
-taken at those visits. The cohort is written as HL7 v2.4 messages in the HL7 Australia
+their illnesses and long-term conditions, the reports of the few tests those visits send,
+and the letters and discharge summaries of the clinics, emergency departments and wards that
+see them; a child given doses at the practice during the history also has the practice
+nurse's notes and the measurements taken at those visits. The cohort is written as HL7 v2.4 messages in the HL7 Australia
 profile, as JSON Lines, and as one SQLite file.
 
 > **Everything produced here is synthetic.** It describes no real person, and it is not for
@@ -40,7 +41,7 @@ uv sync
 uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
-That takes a few seconds and writes about 1,000 laboratory and imaging messages and 454
+That takes a few seconds and writes about 1,000 laboratory and imaging messages and 1,040
 documents to `out/cohort1`. Nothing needs to be downloaded first: the calibrations are
 committed in the repository. `out/` is git-ignored.
 
@@ -52,9 +53,9 @@ how to put a cohort through ReportTriage.
 | File | Contents |
 |---|---|
 | `feed.hl7` | Every pathology collection, imaging report, histology report and urine culture as an HL7 v2.4 ORU^R01 message, oldest first, as a laboratory would send them. |
-| `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries as REF^I12 messages. |
+| `letters.hl7` | With `--letters-hl7`: specialist letters and discharge summaries, adults' and children's, as REF^I12 messages. |
 | `context.jsonl` | One line per patient: identifiers, conditions (with ICD-11 entity codes), medicines past and present (with drugref moieties, PBS item codes, strength and directions), allergies, visits, observations, the reason for each collection, and a child's immunisations. |
-| `documents.jsonl`, `documents/` | Each note (the GP's, or the practice nurse's at a child's immunisation), letter, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
+| `documents.jsonl`, `documents/` | Each note (the GP's, or the practice nurse's at a child's immunisation), letter, discharge summary, imaging report and narrative pathology report, with a facts sidecar that states as data what the document says. |
 | `manifest.json` | Seed and parameters, counts, the source of each parameter, licence notices and cautions. |
 | `cohort.sqlite` | All of the above in one SQLite file, with views for common questions. |
 
@@ -64,7 +65,9 @@ What is modelled:
   hypertension, type 2 diabetes, dyslipidaemia, chronic kidney disease (G3a to G5, including
   dialysis), atrial fibrillation, heart failure, ischaemic heart disease, asthma, COPD,
   osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
-  osteoporosis, each with the medicines it is treated with in 2025.
+  osteoporosis, each with the medicines it is treated with in 2025. In about one adult in a
+  hundred, type 2 diabetes is found during the history, at AIHW's incidence: the results
+  that lead to it, the GP's diagnosis note, what is started, and for some a remission.
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
   ratio and INR, and now and then thyroid function, iron studies, vitamin D, vitamin B12,
   CRP and PSA, with LOINC codes, UCUM units, reference ranges and flags.
@@ -87,8 +90,14 @@ What is modelled:
   telephone. Some have asthma (severe in a fifth), eczema, a food allergy, allergic
   rhinitis, ADHD, anxiety or depression in their teens, or type 1 diabetes, with their
   medicines, allergy list and the GP's visits for them; asthma brings flares, and a child
-  with severe asthma or type 1 diabetes is offered influenza vaccine every season. Letters
-  for children are still to come.
+  with severe asthma or type 1 diabetes is offered influenza vaccine every season.
+- **Children's letters and summaries:** the fracture clinic's letters after a fracture the GP
+  referred; the paediatrician's letters for a child with ADHD, which change the medicine and
+  which the GP files with a note; the emergency department's summary of a child sent home, and
+  the ward's of a child admitted, whether the child went straight there, was sent by the GP,
+  or went on the GP's advice; and for type 1 diabetes, the admission at diagnosis with its
+  discharge summary, then the diabetes team's letter after each clinic visit and the
+  laboratory reports copied to the GP.
 - **Who and where:** age and sex as in the people who saw a GP in 2025, practices with
   several GPs and their nurses placed by population, Aboriginal and Torres Strait Islander
   status, concession cards, gender, the name a person goes by, next of kin, and a few twins
@@ -111,8 +120,10 @@ What is modelled:
 - **Calibrated to Australian data.** Prevalence comes from the ABS National Health Survey
   2022 and National Health Measures Survey 2022–24. Drug choice, strengths and PBS item
   codes come from PBS Date of Supply data. Treatment shares are estimates for calendar year
-  2025. Every parameter's source is beside it in `cohort.toml`, `children.toml`,
-  `immunisation.toml`, `acute.toml` and `child_conditions.toml`, and in
+  2025. Every parameter's source is beside it in the parameter files of
+  `synthetichealthdata/data/` (`cohort.toml` for adults; `children.toml`, `immunisation.toml`,
+  `acute.toml`, `child_conditions.toml`, `child_letters.toml`, `ed.toml`, `ward.toml` and
+  `diabetes.toml` for children), and in
   [docs/cohort.md](docs/cohort.md), which also says which values are judgements.
 - **Repeatable.** The same seed always gives the same cohort. A content digest in the
   manifest lets you check that two cohorts are the same.
@@ -148,16 +159,20 @@ See [docs/refdata.md](docs/refdata.md). The cohort generator needs none of this 
 
 | Path | Contents |
 |---|---|
-| `synthetichealthdata/cohort/` | The cohort generator: simulation, physiology, HL7, documents, SQLite export, calibration. |
-| `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` for adults, `children.toml` and the immunisation schedule `immunisation.toml` for children; and the growth charts, the suburbs and the name lists, as CSV. |
+| `synthetichealthdata/cohort/` | The cohort generator: simulation, physiology, HL7, documents, SQLite export, calibration. The [developer guide](docs/developer/README.md) maps its modules. |
+| `synthetichealthdata/data/` | The clinical parameters, as TOML, for review and editing: `cohort.toml` (and the generated `cohort_calibration.toml`) for adults; for children `children.toml`, the immunisation schedule `immunisation.toml`, `acute.toml`, `child_conditions.toml`, `child_letters.toml`, `ed.toml`, `ward.toml` and `diabetes.toml`; `imaging_findings.toml` for the findings planted in reports; and the growth charts, the suburbs and the name lists, as CSV. |
 | `synthetichealthdata/refdata/` | `shd-refdata`: licence-gated reference data downloaders. |
 | `tests/` | The test suite. |
-| `docs/` | The [runbook](docs/user/manual/runbook.md), the [generation guide](docs/user/generation/README.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers [HANDOVER](docs/HANDOVER.md) and the [ROADMAP](docs/ROADMAP.md). |
+| `docs/` | The [runbook](docs/user/manual/runbook.md), the [generation guide](docs/user/generation/README.md), the [cohort reference](docs/cohort.md), the [reference data guide](docs/refdata.md), and for developers the [developer guide](docs/developer/README.md), [HANDOVER](docs/HANDOVER.md), the [ROADMAP](docs/ROADMAP.md), and the designs and plans of each part in `docs/superpowers/`. |
 | `research_notes/Open issues, November 2026/`, `research_notes/Children, November 2026/` | The research behind the parameters added in November 2026, for adults and for children, with how each figure was read. |
 | `reports/`, `research_notes/` | The research behind the design: Australian sources, their licences, and generation methods. |
 | `seed_data/` | The ICPC-2, specialty and hospital lists that the calibration and `synthetichealthdata.medical` read, from the repository root. A cohort needs none of it: the names it draws from are in `synthetichealthdata/data/` (`given_names.csv`, `surnames.csv`), built by `cohort/namelist.py` from published counts of names. |
 
 ## Development
+
+The [developer guide](docs/developer/README.md) covers the project's rules, the map of the
+code, random streams, how a new part is added, and which documents each change updates.
+[HANDOVER](docs/HANDOVER.md) says where the work stands and what comes next.
 
 ```bash
 uv sync
