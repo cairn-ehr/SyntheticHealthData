@@ -40,8 +40,9 @@ def _latest(record: PatientRecord, analyte: str) -> float | None:
 def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  # type: ignore[no-untyped-def]
     """Issue 20: conditions never developed during the history. Those with no tests or
     letters of their own now may; the rest still predate it, but for stage 5 kidney disease,
-    which goes on record once the results confirm it (issue 41), and type 2 diabetes, which
-    is diagnosed during it in a few (adult_onset.py, whose tests say when)."""
+    which goes on record once the results confirm it (issue 41), and type 2 diabetes and
+    chronic kidney disease, which are diagnosed during it in a few (adult_onset.py and
+    kidney_onset.py, whose tests say when)."""
     may = set(parameters()["may_begin_in_history"])
     assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
     dialysis = followed = 0
@@ -58,7 +59,7 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
                 # in the history.
                 followed += 1
                 assert day >= START, (r.person.id, concept)
-            elif concept == "type_2_diabetes" and b.diabetes:
+            elif (concept == "type_2_diabetes" and b.diabetes) or (concept == "ckd" and b.kidney):
                 assert day >= START, (r.person.id, concept)
             else:
                 assert day < START, (r.person.id, concept)
@@ -184,10 +185,12 @@ def test_a_care_plan_item_is_claimed_only_with_a_chronic_condition(drawn) -> Non
             held = [c for c in r.conditions if c.active_on(d.written.date())]
             assert ("MBS item" in d.text) == bool(held), d.id
             assert (d.title == "Results review") == (not held)
+            # Kidney disease counts from its diagnosis too (kidney_onset.py).
+            known = any(c.concept == "ckd" for c in held)
             if "no CKD recorded" in d.text:
-                assert not r.has("ckd")
+                assert not known
             if "CKD G" in d.text:
-                assert r.has("ckd")
+                assert known
     assert titles == {"Chronic condition management review", "Results review"}
 
 

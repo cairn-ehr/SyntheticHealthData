@@ -67,10 +67,15 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # day (issue 116): albuminuria is A2 from 3.0 mg/mmol for both sexes, where a woman's was
     # from 3.5. SHD000011, a woman at G3a with a usual uACR between the two, is now on the
     # orange plan and has a collection before her death where she had none; the other 119 were
-    # compared one by one and are what they were.
+    # compared one by one and are what they were. And on 2026-12-18 (issue 20): the eGFR of a
+    # few adults at stage 3a crosses 60 during the history, and their kidney disease is found in
+    # it or not yet (kidney_onset.py). SHD000049, SHD000110 and SHD000113 are those of the 120.
+    # An ACE inhibitor or ARB a GP starts during the history starts at its lowest strength
+    # (ruled that day): the perindopril of SHD000057, started on a nephrologist's advice. The
+    # other 116 were compared one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "2598221cc036680324277b54eed683babca8382478434e99968c11d4d555b81e"
+        _adult_digest(records) == "b3e1e02235ac2192a26e9e8aa581ec3a389c937610a7b5c44f0b5323667c9b49"
     )
 
 
@@ -418,12 +423,15 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     after children's pull request 4e, and again on 2026-12-16 (issue 105: the adrenaline device of
     two adults, in their documents; `feed.hl7` did not change), and on 2026-12-17 (issue 20: the new
     type 2 diabetes of SHD000100; issue 116: the one more collection of SHD000011, whose albuminuria
-    is A2 by the handbook's 5th edition). Not pinned: `context.jsonl`,
-    `cohort.sqlite` and the manifest, which gain a field or a code when a child's record does."""
+    is A2 by the handbook's 5th edition), and on 2026-12-18 (issue 20: SHD000049, SHD000110 and
+    SHD000113, whose kidney disease is found during the history or not yet; SHD000057, whose
+    perindopril starts at its lowest strength). Not pinned:
+    `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
+    record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "594686adaac47e34dee6e9f02e52b7e65e03021b354f2971487b31c901ffecd9"
+    assert digest == "28ebfdaf6cba2780a894e4435953830f5b5a6b4a589e07ac59a2f12e1f5e1a71"
