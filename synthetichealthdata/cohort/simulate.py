@@ -26,7 +26,7 @@ from dataclasses import replace
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import adult_onset, childdata, kidney_cause, kidney_onset
+from synthetichealthdata.cohort import adult_onset, childdata, kidney_cause, kidney_onset, remote
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import (
@@ -71,7 +71,7 @@ from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
-from synthetichealthdata.cohort.prevalence import marginal
+from synthetichealthdata.cohort.prevalence import prevalence
 from synthetichealthdata.cohort.reports import further_reports
 from synthetichealthdata.cohort.sending import addressed, known_to_hospital, sent_under
 from synthetichealthdata.cohort.spec import (
@@ -159,7 +159,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     # Everything after a death is left out: the record ends on that day.
     end = person.death_date or spec.as_of
     cfg = parameters()["conditions"]
-    found_cfg = parameters()["onset"]["type_2_diabetes"]
+    own = remote.rates(spec, index - 1 if related else index) or {}
+    found_cfg = parameters()["onset"]["type_2_diabetes"] | own.get("onset", {}).get(
+        "type_2_diabetes", {}
+    )
     found: adult_onset.Onset | None = None
     crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
@@ -179,20 +182,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         place = (drawn - 0.1) / (room - 0.1) if room > 0.1 else 1.0
         if concept == kidney_onset.CONCEPT and stage == "G3a":
             crosses = kidney_onset.day_drawn(
-                place, age, sex, history_start, end, marginal(concept, sex, _band(age))
+                place, age, sex, history_start, end, prevalence(concept, sex, age, own), own
             )
         if concept == adult_onset.CONCEPT:
             # A few are diagnosed during the history, at the published rate: the same draw
             # says whether and when. The course puts the condition on record (adult_onset).
-            likely = adult_onset.chance(
-                age,
-                sex,
-                (end - history_start).days / 365.25,
-                marginal(concept, sex, _band(age)),
-                found_cfg,
-            )
+            days = (end - history_start).days
+            has_it = prevalence(concept, sex, age, own)
+            likely = adult_onset.chance(age, sex, days / 365.25, has_it, found_cfg)
             if place < likely:
-                days = (end - history_start).days
                 due = history_start + timedelta(days=int(place / likely * days))
                 found = adult_onset.draw(stream(spec.seed, "diabetes onset", index), due, found_cfg)
                 continue
@@ -263,6 +261,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         egfr_now,
         chemistry.hba1c if treated.get("type_2_diabetes") else None,
         kinds,
+        own.get("treatment"),
     )
     known = stream(spec.seed, "identity", index, "registrations")
     former = practice.catchment[known.randrange(len(practice.catchment))]

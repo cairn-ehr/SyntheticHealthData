@@ -147,13 +147,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
-- [ ] **(decision)** A remote practice, step R2 (#120): the questions left of five, each with a proposal
-      (`docs/superpowers/specs/2026-12-19-remote-practice-design.md`, "R2: what the sources give, and what is to
-      rule"), researched on 2026-12-22: diabetes on 15%, 53% and 55% of problem lists by age (clinic records); the
-      stages of kidney disease 49%, 23%, 14% and 14%, half of stage 5 on dialysis (more severe, as the maintainer has
-      seen); new diabetes by age, 3 to 37 per 1,000 people without it a year; back pain on 0.55 as many problem lists
-      (0.9 where not Very Remote), 8% of those on an opioid. High blood pressure and kidney disease by age are ruled
-      (2026-12-22). Nothing of R2 is built until the rest is.
+- [ ] **(decision)** A remote practice, step R2 (#120; built 2026-12-22 on the rulings of that day): judge the
+      session's calls (the design's "As built: R2") and the drawn patients (`out/review/remote_disease_examples.md`).
+      Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
+      remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
+- [ ] **(decision)** The LDL of a patient with diabetes who takes no statin is too low, in every cohort (#133).
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -251,15 +249,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
-- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and above
-      all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities; a cause on
-      the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
-      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option, each
-      with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the medicines
-      of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's place and
-      people (`--remote`, step R1), all 2026-12-20. Next: the remote practice's diseases (R2 diabetes, kidney disease
-      and blood pressure, R3 APSGN), the results of a glomerular disease (B), one found in an adult (D). Later: a remote
-      clinic as a whole, which the maintainer wants for modelling scenarios.
+- [ ] The diseases that lead to kidney failure (the maintainer, 2026-12-18): the types of glomerulonephritis, and
+      above all acute post-streptococcal glomerulonephritis in Aboriginal and Torres Strait Islander communities; a
+      cause on the kidney disease row, an active urine, the referral and biopsy (#120). Ruled on 2026-12-19
+      (`docs/superpowers/specs/2026-12-18-kidney-causes-design.md`): five parts and a remote practice as an option,
+      each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
+      medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
+      place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
+      Next: APSGN in the remote practice (R3), the results of a glomerular disease (B), one found in an adult (D).
+      Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
 - [ ] The cohort's dialysis patients are still older than ANZDATA's: a median of 69 years against about 65 (77 before

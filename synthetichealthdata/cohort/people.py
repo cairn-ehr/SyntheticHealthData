@@ -57,14 +57,21 @@ def _in_band(ages: list[int], age: int) -> int:
 
 
 def _status(
-    rng: random.Random, sex: str, age: int, state: str, community: dict[str, Any] | None
+    rng: random.Random,
+    sex: str,
+    age: int,
+    state: str,
+    community: dict[str, Any] | None,
+    drawn: float | None = None,
 ) -> tuple[str, str | None]:
     """(Indigenous status code, concession card) for a patient ([population] in cohort.toml).
     Three draws are always taken. A patient of a remote practice has the share and the origin
     of its `community` (`cohort/remote.py`) in place of the state's share and the national
-    origin; `community` is None for an ordinary cohort."""
+    origin; `community` is None for an ordinary cohort. `drawn` takes the place of the second
+    draw for an adult of a remote practice (`remote.status_draw`)."""
     cfg = parameters()["population"]
     known, indigenous, card = rng.random(), rng.random(), rng.random()
+    indigenous = indigenous if drawn is None else drawn
     status = cfg["indigenous_status"]
     share, origin = status[state][_band(age)], status["origin"]
     if community is not None:
@@ -181,6 +188,7 @@ def _draw_self(
     # A remote practice's patients have the ages and sexes of remote residents.
     remote_ages = remote_parameters()["ages"] if spec.remote is not None else None
     population = remote_ages or parameters()["population"]
+    own = remote.rates(spec, index - 1 if forced else index)
     for _ in range(200):
         band = weighted(rng, population["age_weights"])
         low, high = (int(x) for x in band.split("-"))
@@ -188,7 +196,7 @@ def _draw_self(
         sex = "female" if rng.random() < population["female_share"][band] else "male"
         if forced is not None:
             age, sex = forced
-        has, stage = draw_conditions(rng, age, sex)
+        has, stage = draw_conditions(rng, age, sex, own)
         if not chronic or any(has.values()):
             break
     return rng, age, sex, has, stage
@@ -233,7 +241,8 @@ def _person(
     as_of = spec.as_of
     birth = as_of - timedelta(days=int(age * 365.25 + rng.uniform(0, 364)))
     family, given = draw_name(rng, sex)
-    status, card = _status(rng, sex, age, home.state, remote.community(spec))
+    drawn = remote.status_draw(spec, index) if spec.remote is not None else None
+    status, card = _status(rng, sex, age, home.state, remote.community(spec), drawn)
     person = Person(
         id=f"SHD{index:06d}",
         family=family,

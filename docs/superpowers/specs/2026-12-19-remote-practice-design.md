@@ -1,7 +1,7 @@
 # A remote practice: the clinic of a remote Aboriginal and Torres Strait Islander community
 
 Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. **Step R1 is built** (2026-12-20: "As built:
-R1"); R2 and R3 are not. Issue 120, ruling 1.
+R1"), and **so is R2** (2026-12-22: "As built: R2"); R3 is not. Issue 120, ruling 1.
 
 ## Intent
 
@@ -233,17 +233,16 @@ status 94% are Aboriginal or Torres Strait Islander (the Census: 94%), 382 Abori
 and 36 both; one GP. Type 2 diabetes is on the problem list of 24 of the 378 adults: the national rate, which
 step R2 replaces.
 
-## R2: what the sources give, and what is to rule (proposed 2026-12-20)
+## R2: what the sources give, and the rulings (proposed 2026-12-20, ruled 2026-12-22)
 
 Step R2 is ruled in outline: diabetes, kidney disease and blood pressure occur as often as a source says, for the
 Aboriginal and Torres Strait Islander patients of a remote practice; type 2 diabetes is found during the history at
 the Territory's incidence; back pain is rarer on the problem list and less often treated with an opioid. The sources
 do not agree with one another, because they count different things: what people say they have, what a survey
 measures, and what a clinic's records hold. **Which of them a problem list follows is the maintainer's judgement**,
-so nothing of R2 is built. Question 2 and the prevalence in question 3 were ruled on 2026-12-22. The rest was
-researched the same day, on the maintainer's word ("Try to find the answers by researching the open questions for
-R2"), and **questions 1, 3 (the stages), 4 and 5 have a new proposal below, to be ruled**. The evidence is in
-`remote_practice.md`, "Step R2: the open questions, researched".
+so each was put to the maintainer with a proposal, researched where it was open (the evidence is in
+`remote_practice.md`, "Step R2: the open questions, researched"). **All five were ruled on 2026-12-22**, and R2 is
+built ("As built: R2" below).
 
 Read at the source by the session (2026-12-20): the three tables by age and remoteness (AIHW, Health Performance
 Framework, Tables D1.09.14, D1.07.4 and D1.10.23, from the 2022-23 health survey) and the abstract of Hare 2022.
@@ -272,8 +271,8 @@ the cohort's bands by the remote population at each age (the estimates of 30 Jun
    community: **15%, 53% and 55%** (three adults in ten). They are records, as a problem list is; they count everyone
    who lives there; and the Kimberley's clinics hold as many (19%, 56%, 67% of regular attenders). The first proposal,
    what people said in the survey (8%, 38%, 42%), matches a problem list of 2011. A list may hold somewhat fewer than
-   15%, 53% and 55%, since some of those counted had the results and no code. *To rule:* is half of those over 45
-   right for the communities you know?
+   15%, 53% and 55%, since some of those counted had the results and no code. *Ruled on 2026-12-22:* "yes, about
+   matches (indigenous communities with very high morbid obesity rates)".
 2. **High blood pressure.** The table by age counts everyone told or measured high, and seven in ten of those
    measured high had never been told. Proposed: the told figure (about 5%, 36% and 45%), since a problem list holds a
    diagnosis; it doubles the rate at 45 to 64, raises it by a third at 65 to 74 (34% to 35% today) and leaves those
@@ -293,19 +292,22 @@ the cohort's bands by the remote population at each age (the estimates of 30 Jun
    Proposed: **49% at 3a, 23% at 3b, 14% at 4 and 14% at 5, half of stage 5 on dialysis** (the cohort: 55%, 30%, 12%,
    3%, and from 93% of stage 5 on dialysis under 55 to 18% from 75). It is Chen 2025's split with the people on
    dialysis in very remote areas added, the session's arithmetic. A new diagnosis still starts at 3a: remote people
-   do not start later, they get worse faster. *To rule:* of 1,000 adults in a community, 71 would have an eGFR below
-   60: 35 at 3a, 16 at 3b, 10 at 4, 5 at stage 5 without dialysis and 5 on dialysis. Is that the picture you saw?
+   do not start later, they get worse faster. Of 1,000 adults in a community, 71 would have an eGFR below 60: 35 at
+   3a, 16 at 3b, 10 at 4, 5 at stage 5 without dialysis and 5 on dialysis. *Ruled on 2026-12-22:* "I see possibly a
+   bit more, but biased view (I see only patients presenting to the clinics, not the whole population)"; built as
+   proposed, since the figures are of a whole population.
 4. **Diabetes found during the history.** Proposed (2026-12-22): the Territory's new cases by age, per 1,000 people
    *without* diabetes a year: **3 at 18 and 19, 8 at 20 to 29, 19 at 30 to 39, 26 at 40 to 49, 37 at 50 to 69 and 12
    from 70** (Hare 2022, Figure 4: 3.0, 7.5, 15.1, 15.6, 16.4, 13.0 and 6.7 of everyone, divided by the share without
    diabetes; the paper does not state its denominator, its counts do). The cohort's national rate is at most 6. With
-   everything a new diagnosis brings since issue 20.
+   everything a new diagnosis brings since issue 20. *Ruled on 2026-12-22:* "yes".
 5. **Back pain** (the maintainer's account of 2026-12-20: mentioned, but rarely presented for unless severe).
-   Proposed: on the problem list of **0.55** as many as nationally in a community the ABS counts as Very Remote (25 of
-   the 31) and **0.9** in Roebourne, Hope Vale, Palm Island, Wadeye and Woorabinda (Remote) and Cherbourg (Inner
+   Proposed: on the problem list of **0.55** as many as nationally in a community the ABS counts as Very Remote (25
+   of the 31) and **0.9** in Roebourne, Hope Vale, Palm Island, Wadeye and Woorabinda (Remote) and Cherbourg (Inner
    Regional; no figure of its own). And of those, **8%** on an opioid where the cohort has 12%: two thirds, as people
    in very remote areas are dispensed opioids two thirds as often, for any reason. No source gives that figure for
-   back pain in a remote community, and 6% (the first proposal) to 12% all fit, so it is the maintainer's to name.
+   back pain in a remote community, and 6% (the first proposal) to 12% all fit. *Ruled on 2026-12-22:* "we can use
+   those figures for starters until we have more solid evidence based figures".
 
 The arithmetic of questions 2 and 3 was corrected in the review of pull request 130. It had multiplied the figures
 for Aboriginal and Torres Strait Islander people everywhere by the ratio of remote to non-remote areas (1.4 and 2.1),
@@ -314,6 +316,42 @@ bands of kidney disease add up to 6.6% of adults, where 7.0% were measured.
 
 As ruled before: only the Aboriginal and Torres Strait Islander patients of a remote practice take these rates,
 and where a source stops at 55 and over its figure serves the older bands.
+
+## As built: R2, the diseases (2026-12-22)
+
+`[rates]` of `data/remote.toml` holds the figures, each table with its source. `remote.rates` gives them to an adult who
+is Aboriginal or Torres Strait Islander, and None to everyone else, whose rates stay national.
+`prevalence.prevalence` reads a patient's own rate where there is one; `draw_conditions` keeps each condition's overall
+share as before, so kidney disease is still likelier with diabetes. The stages, the share on dialysis, the new diabetes
+of the history and the share on an opioid come from the same table. No draw of an ordinary cohort moved (500 patients of
+seed 1 are identical, and the pinned digests stand).
+
+The session's calls, to correct if wrong:
+
+- **Diabetes is by decade of age and by sex, as Hare prints it**, not one share for 18 to 44: 3% of men and 7% of women
+  in their twenties, 33% and 45% in their forties. Over the remote ages that is the ruled 15%, 53% and 55%.
+- **A patient whose status is not stated has the rates of the status they would have stated.** For this the status of a
+  remote adult is drawn before the conditions, from a stream of its own, so a remote cohort of the same seed differs
+  from one of step R1.
+- **Dialysis still falls with age** (the ruling of 2026-12-20): the national shares times 0.61, which makes a half of
+  stage 5 over all remote adults: 57% under 55, 52% at 55 to 64, 45% at 65 to 74 and 11% from 75.
+- **Cherbourg**, Inner Regional, takes the back pain factor of Remote areas (0.9): it has no figure of its own.
+- **Kidney disease found during the history** keeps the national rate of new cases among those at risk: no question
+  was asked and no source read for a remote rate. It is probably too low.
+
+**Drawn** (1,600 adults in Aurukun, seed 1, every resident counted; 1,167 Aboriginal and Torres Strait Islander):
+
+| | 18 to 44 | 45 to 64 | 65 and over | Before (R1) |
+|---|---:|---:|---:|---|
+| Type 2 diabetes | 16% | 56% | 54% | 1%, 7%, 12% |
+| High blood pressure | 6% | 35% | 43% | 2%, 19%, 33% |
+| Kidney disease | 2% | 15% | 21% | 0%, 1%, 11% |
+
+Not in R2, and seen on the way: the albumin in the urine of remote patients is the cohort's, and too low: 22% of
+those with kidney disease are at 30 mg/mmol or more, where 51% of the clients of Cape York's kidney outreach are
+(Miller 2023; referred, and most of them at stages 1 and 2). Chen's medians at stages 3a, 3b, 4 and 5 are 24, 86, 218
+and 270 against the cohort's 5, 9, 31 and 99 mg/mmol, but that paper does not state its unit. And their kidneys fail
+no faster than anyone's, where the Western Australian linkage has them fail nearly twice as fast.
 
 ## Risks
 

@@ -43,6 +43,7 @@ def _medicines(
     egfr_now: float,
     untreated_hba1c: float | None = None,
     also: frozenset[str] = frozenset(),
+    treatment: dict[str, dict[str, float]] | None = None,
 ) -> tuple[MedicationEntry, ...]:
     """The medicines each condition is treated with.
 
@@ -59,6 +60,9 @@ def _medicines(
 
     A regimen ([treatment_regimen]) is drawn after the classes of the conditions: at most one
     of its classes, for the patients of its group ([treatment_groups]).
+
+    `treatment` holds shares of [treatment] that are the patient's own ([rates.treatment] of
+    remote.toml).
     """
     p = parameters()
     chosen: dict[str, MedicationEntry] = {}
@@ -83,6 +87,7 @@ def _medicines(
     for condition, classes in p["treatment"].items():
         if condition not in conditions:
             continue
+        classes = classes | (treatment or {}).get(condition, {})
         graded = p.get("treatment_intensity", {}).get(condition, {})
         factor = intensity(untreated_hba1c) if graded and untreated_hba1c is not None else 1.0
         for drug_class, probability in classes.items():

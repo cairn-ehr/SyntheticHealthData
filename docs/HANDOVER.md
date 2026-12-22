@@ -352,18 +352,21 @@ is generated and what it rests on, for users and reviewers, is in [user/generati
   cohort the one clinic of one of 31 remote Aboriginal and Torres Strait Islander communities, named or drawn by the
   seed: every patient lives there, has the community's share and origin of Aboriginal and Torres Strait Islander status
   (2021 Census) and the ages of remote residents (34.8% children; 62% of adults aged 18 to 44). Every figure was read at
-  its source. **Disease is still national, and the record a city general practice's**: R2 (diabetes, kidney disease,
-  blood pressure) and R3 (APSGN) are not built. An ordinary cohort is unchanged by `--remote` (the pinned digests
-  stand); format 10 still. The session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22**, with the
-  kidney cause (pull request 128's part, which had no review): a twin and a same-name relative now have the status of
-  the patient they are drawn with, in every cohort (#131; ruled 2026-12-22, a few patients of an ordinary cohort
-  differ); the nephrologist no longer continues an SGLT2 inhibitor "for kidney protection" where the PBS excludes the
-  cause (some such patients take one all the same, ruled 2026-12-22: #132); and R2's proposed figures by age for blood
-  pressure and kidney disease were too high (a ratio on the wrong base) and are corrected in the design and ruled. Six
-  towns were added to the 25 communities (ruled the same day). ReportTriage (`main`, 5300d93) reads 300 patients of an
-  ordinary cohort and of Aurukun, and both profiles and identity noise: 9 database tests pass on each, and no message is
-  rejected.
-- **Gates:** 1148 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  its source. **The record is a city general practice's**, and R3 (APSGN) is not built. An ordinary cohort is unchanged
+  by `--remote` (the pinned digests stand); format 10 still. The session's calls are in the design's "As built: R1".
+  **Reviewed on 2026-12-22**, with the kidney cause (pull request 128's part, which had no review): a twin and a
+  same-name relative now have the status of the patient they are drawn with, in every cohort (#131; ruled 2026-12-22, a
+  few patients of an ordinary cohort differ); the nephrologist no longer continues an SGLT2 inhibitor "for kidney
+  protection" where the PBS excludes the cause (some such patients take one all the same, ruled 2026-12-22: #132); and
+  R2's figures for blood pressure and kidney disease were corrected. Six towns were added to the 25 communities (ruled
+  the same day). ReportTriage (`main`, 5300d93) reads 300 patients of an ordinary cohort and of Aurukun, and both
+  profiles and identity noise: 9 database tests pass on each, and no message is rejected.
+- **A remote practice, step R2 (#120; built 2026-12-22, branch `remote-practice-r2`, stacked on R1).** The Aboriginal and
+  Torres Strait Islander adults of a remote cohort have rates of their own for type 2 diabetes, high blood pressure,
+  kidney disease (more severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`,
+  `remote.rates`, `prevalence.prevalence`). An ordinary cohort is unchanged. The design's "As built: R2" has the
+  session's calls and what is left out; `out/review/remote_disease_examples.md` is to be judged.
+- **Gates:** 1158 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -400,18 +403,14 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    clinic): approach 2 in the steps R1 (place and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN);
    **R1 is built** (2026-12-20; to judge: the session's calls in the design's "As built: R1", and a drawn cohort,
    `--remote Aurukun`). The hospitals of the discrete communities are confirmed (2026-12-20, the list in the design; not
-   used yet: a discharge summary names the state's one synthetic hospital), and back pain is described for R2 (mentioned
-   but rarely presented for; the shares are proposed with R2). **R2 waits on four rulings** (the design's "R2: what the
-   sources give, and what is to rule"; researched and proposed anew on 2026-12-22, the evidence at the end of
-   `remote_practice.md`): diabetes on the problem list, 15%, 53% and 55% by age; the stages of kidney disease, 49%, 23%,
-   14% and 14%; the new diabetes of each age; back pain and its opioids. **Order: R2 once ruled, then APSGN (parts B, C,
-   E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter (its agent
-   transcribed after a context reset). Found on the way: #129 (the dialysis patients were too old; dialysis follows age
-   now, and the issue stays open for the few under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
-   is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
-   a GP starts in a history starts low ("Unless there is a very good reason, always starting with a low dose is good
-   practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121. Children's later
-   admissions for ketoacidosis or severe hypoglycaemia follow.
+   used yet: a discharge summary names the state's one synthetic hospital). **R2 is ruled and built** (2026-12-22).
+   **Order: APSGN (parts B, C, E), then D.** Every figure of `remote_practice.md` is checked at its source before it
+   becomes a parameter (its agent transcribed after a context reset). Found on the way: #129 (the dialysis patients were
+   too old; dialysis follows age now, and the issue stays open for the few under 65), #127 (no patient has a kidney
+   transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with research
+   and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good reason, always
+   starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out
+   is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-22, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
