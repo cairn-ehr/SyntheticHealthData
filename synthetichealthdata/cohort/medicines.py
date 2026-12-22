@@ -306,14 +306,21 @@ def _dose(rng: random.Random, record: PatientRecord) -> PatientRecord:
     return replace(record, medications=tuple(_dosed(m, rng.random()) for m in record.medications))
 
 
-def _dosed(m: MedicationEntry, u: float) -> MedicationEntry:
-    """The medicine with a strength and directions: `u`, a uniform draw, picks the strength."""
+def _dosed(m: MedicationEntry, u: float, lowest: bool = False) -> MedicationEntry:
+    """The medicine with a strength and directions: `u`, a uniform draw, picks the strength.
+
+    `lowest`: the lowest strength listed, whatever its share. An ACE inhibitor or ARB a GP
+    starts during the history starts low (ruled 2026-12-18: irbesartan at 75 mg), and stays
+    there: an adult's doses do not change yet.
+    """
     cfg = parameters()["dosing"]
     options = [
         o
         for o in _strengths().get(m.drug, [])
         if not any(words in o["form"] for words in cfg.get("not_drawn_forms", ()))
     ]
+    if lowest and options:
+        options = [min(options, key=lambda o: float(STRENGTH.findall(o["form"])[0][0]))]
     u *= sum(o["share"] for o in options)
     directions = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class))
     if not options:

@@ -1,7 +1,7 @@
 # Adult onsets, part 2: chronic kidney disease found during the history
 
-Status: **ruled**. The maintainer ruled on 1 to 6 on 2026-12-17 ("Ruled") and confirmed four further points on
-2026-12-18 ("Confirmed"). The wording of the notes is judged on drawn examples after the build. Nothing is built.
+Status: **built** (2026-12-18; "As built"). The maintainer ruled on 1 to 6 on 2026-12-17 ("Ruled") and confirmed four
+further points on 2026-12-18 ("Confirmed"), and judged the drawn examples that day ("As built", at its end).
 
 ## Intent
 
@@ -313,6 +313,67 @@ Stage 5 and the nephrologist's letter need no change: both already follow the re
 as they are. `simulate.py` is at 450 lines, so the wiring goes in the new module and `simulate.py` gains a call. No
 column changes: the database format stays 10. The feed gains repeat EUCs and uACRs for patients with no kidney
 disease on record, so ReportTriage's check is run before the merge.
+
+## As built (2026-12-18)
+
+`cohort/kidney_onset.py` (the day, the eGFR, the course) and `cohort/kidney_notes.py` (the two notes, the urine report,
+the ultrasound), with `tests/test_kidney_onset.py`. `simulate.py` gained the draw and two calls (499 lines).
+
+Measured on 12,000 adults (seed 4): 365 drawn, of whom 188 are diagnosed in the history, 120 have low results and no
+diagnosis yet, and 57 have no low result yet. First low results: 82 by the handbook, 175 repeated once, 167 left. Of
+197 confirmed, 15 were passed over. Of the 188 diagnoses, 110 follow the repeats, 72 a first result left to the next
+routine collection, 6 one passed over; 40 start an ACE inhibitor or ARB; 6 stop an NSAID. The median from the first
+low result to the diagnosis is 196 days. Every other patient is byte-identical for the same seed (148 of 5,000 adults
+differ at seed 11, all drawn; 59 of 3,000 patients at seed 13; 3 of the 120 pinned adults).
+
+Where the build went beyond the design, each the builder's call for the maintainer to overrule:
+
+- **The eGFR is 60 on the drawn day as measured on the medicines of that day.** An ACE inhibitor or ARB raises the
+  creatinine by a tenth, which is 6 or 7 off an eGFR of 60: without this, most patients on one would have started
+  the history below 60. The published rate counts measured results.
+- **A passed-over diagnosis is made at the next low routine result**, not at the next routine collection whatever it
+  shows: a GP who sees a result of 60 or more does not then make the diagnosis. If none follows, nothing is recorded.
+- **The uACR that stages** is the latest of the last year. Where there is none, the note says so, a uACR is requested
+  with the tests of the diagnosis, the action plan is "to be set when the uACR is back", and the routine collections
+  go by the patient's usual uACR. No ACE inhibitor or ARB starts when it comes back raised (#121).
+- **About 15% fewer adults have kidney disease on record** (1,003 against 1,180), as about half of those drawn are
+  not diagnosed before the history ends (#121). Accepted on 2026-12-18.
+- **The pain management review** states what the NSAID was taken for (the conditions the cohort treats with one) and
+  that the pain since was discussed; it does not say how the pain has been, which the record does not hold. Its
+  encounter is a consultation, in person, with the patient's own GP.
+- **The request for a repeat** is at a visit up to 3 days before it (a week for any other collection), so that it
+  is after the result it repeats. The repeat at 3 months is collected even where a routine collection has made the
+  diagnosis a few days earlier (#121).
+- **The visit of the diagnosis is never on a day blood is collected** (about 1 in 500 would have been): it moves to
+  the next free day, so that what starts and stops at the diagnosis cannot move a result the GP has read.
+- **Acute kidney injury admissions** are drawn as for a patient without kidney disease through the whole history,
+  the years after the diagnosis too (#121).
+- **The days** from a result to its visit, from the diagnosis to its tests, the ultrasound and the pain management
+  review, and the least fall in eGFR, are judgements in `[onset.ckd]`.
+- **One test's tolerance** was widened for one share: a short-acting beta agonist with COPD at seed 11 in
+  `tests/test_treatment.py`, 3.1 standard errors from its target by chance once one drawn patient had other draws
+  (0.606 against 0.60 at two other seeds). Accepted on 2026-12-18.
+
+The maintainer judged the drawn examples on 2026-12-18, and three things were built on it:
+
+- **The note of the diagnosis advises** to stay well hydrated and to restrict salt (`kidney_notes.ADVICE`). A
+  patient with heart failure has the fluid restriction reinforced instead, with the signs of dehydration to
+  recognise, and the salt restriction emphasised (`ADVICE_IN_HEART_FAILURE`; ruled the same day, when asked).
+- **An ACE inhibitor or ARB starts at the lowest strength the PBS lists for it** ("no higher than 150 mg
+  (typically 75 mg even)" for irbesartan; `medicines._dosed(..., lowest=True)`): at the diagnosis and on a
+  nephrologist's advice. One started in hospital does not, and no adult dose is titrated (#123). The maintainer
+  confirmed the reading: "Unless there is a very good reason, always starting with a low dose is good practice".
+- **Diabetes and kidney disease found in the same history are both managed** (8 of the 12,000). Each course reads
+  the other's collections and changes to the record, so `kidney_onset.beside` plays them in turn until the kidney
+  course is the one the diabetes course read (`kidney_onset.applied` gives a record with a course's changes). One
+  rule looks ahead: diabetes without symptoms is found at the last routine collection before the day it is due. For
+  one patient that had no answer: found in November it made the uACR A2 and the plan orange, whose July collection
+  was then where it was found, and so on in turn. So the day it is found on is chosen beside the kidney course as
+  it would be without the diabetes: it is then a routine collection whatever follows. Every such patient of 48,000
+  adults (four seeds) settles in one or two rounds; one that did not within 12 would raise an error.
+
+ReportTriage (its `main`, 09d93f1) on 600 patients (seed 1): 9 database tests pass, and the survey reads all 2,096
+messages, none rejected. Not run in the compatible profile or with identity noise.
 
 ## After this part
 

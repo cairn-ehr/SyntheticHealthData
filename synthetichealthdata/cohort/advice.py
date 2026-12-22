@@ -113,7 +113,8 @@ def _advised(
         )
         if found is None:
             continue
-        entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength)
+        low = drug_class == "acei_arb"  # started low (ruled 2026-12-18)
+        entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength, lowest=low)
         if drug_class in CHECKED_AFTER_START:
             checked = parameters()["monitoring"]["after_start_days"]
             entry = replace(entry, check_after=choice.randint(*checked))

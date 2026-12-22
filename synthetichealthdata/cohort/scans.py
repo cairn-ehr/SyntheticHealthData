@@ -13,10 +13,20 @@ from synthetichealthdata.cohort.model import Document
 from synthetichealthdata.cohort.rendering import Context, _moment, _person, _planted_facts
 
 
-def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
+def renal_ultrasound(
+    ctx: Context,
+    rng: random.Random,
+    zone: ZoneInfo,
+    number: int,
+    stage: str | None = None,
+    normal: bool = False,
+) -> Document:
+    """The ultrasound of chronic kidney disease. `stage` is the stage the request gives,
+    where it is not that of the latest eGFR, and `normal` a scan that shows nothing of it:
+    most of those requested at a new diagnosis (kidney_notes.py)."""
     record = ctx.record
-    stage = ctx.ckd_stage() or "G3b"
-    small = stage in ("G4", "G5", "G5D")
+    stage = stage or ctx.ckd_stage() or "G3b"
+    small = stage in ("G4", "G5", "G5D") and not normal
     left = round(rng.uniform(8.0, 9.4) if small else rng.uniform(9.6, 11.2), 1)
     right = round(left + rng.uniform(-0.6, 0.6), 1)
     findings = [
@@ -25,6 +35,8 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
             "echogenicity",
             "Both kidneys show cortical thinning with increased echogenicity."
             if small
+            else "Normal cortical thickness and echogenicity bilaterally."
+            if normal
             else "Mildly increased cortical echogenicity bilaterally.",
         ),
         ("collecting_system", "No hydronephrosis. No calculi seen."),
@@ -33,7 +45,9 @@ def renal_ultrasound(ctx: Context, rng: random.Random, zone: ZoneInfo, number: i
     conclusion = [
         (
             "kidneys",
-            ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
+            "Normal kidneys."
+            if normal
+            else ("Small echogenic kidneys" if small else "Mildly echogenic kidneys")
             + " in keeping with chronic medical renal disease.",
         ),
         ("collecting_system", "No obstruction."),

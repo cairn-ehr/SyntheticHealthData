@@ -186,7 +186,8 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 
 **CKD follows Kidney Health Australia's colour-coded action plans** (*CKD Management in Primary
 Care*, 5th edition, 2024), by eGFR category and the albuminuria category of the patient's usual
-uACR at the start of the history:
+uACR at the start of the history (for kidney disease found during the history, from the diagnosis
+and by its eGFR and uACR: [chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history)):
 
 | Plan | Who | Interval used |
 |---|---|---|

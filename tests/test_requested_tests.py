@@ -54,8 +54,8 @@ def test_added_tests_ride_on_routine_collections_and_change_nothing_else(drawn) 
     history_start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
     seen = 0
     for record, baseline in drawn[:300]:
-        if baseline.diabetes:
-            continue  # its collections follow the course of a new diabetes (adult_onset.py)
+        if baseline.diabetes or baseline.kidney:
+            continue  # its collections follow the course of a new diabetes or kidney disease
         end = record.person.death_date or SPEC.as_of
         plain = list(
             _collection_times(

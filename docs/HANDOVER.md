@@ -58,22 +58,17 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17). **Chronic kidney disease is researched, designed and ruled on, not built** (pull
-   request 118; `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`; the research is `adult_onsets_ckd.md`
-   and `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`). The maintainer ruled on 1 to
-   6 on 2026-12-17 ("Ruled" in the design): the handbook's 5th edition makes the diagnosis (two eGFRs below 60 over 3
-   months); a first low result is followed by the handbook for 0.15, repeated once at 3 months for 0.40 and left to
-   the next routine collection for 0.45, and 0.1 of diagnoses are overlooked; AusDiab's rate (about 75 of 2,400 adults
-   new in three years); a midstream urine and a mostly normal ultrasound at the diagnosis; an NSAID is stopped; the
-   5th edition's albuminuria cut-offs (#116, built in pull request 119). Confirmed on 2026-12-18: 0.8 of the
-   ultrasounds normal; the ACE inhibitor or ARB started with albuminuria; a pain management review after a stopped
-   NSAID; and the unremarkable urine is a stopgap until the diseases that lead to kidney failure are modelled
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120, a part of its own, research and design
-   first). The wording of the notes is judged on drawn examples. **Next: the build**, tests first ("Tests, first" in
-   the design), on a branch of its own off `main` once pull requests 118 and 119 are merged; then examples in
-   `out/review/` for the maintainer, and the rulings into the guide's chapter 10. Atrial fibrillation follows. The
-   maintainer has yet to judge `out/review/adult_diabetes_onset_examples.md`. Children's later admissions for
-   ketoacidosis or severe hypoglycaemia follow.
+   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the
+   design `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the
+   guide's chapter 10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two
+   first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
+   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the
+   memory is fresh, lets continue with kidney"), with research and a design of its own for approval first. Atrial
+   fibrillation follows, likewise. A medicine a GP starts in a history starts low ("Unless there is a very good
+   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the
+   kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). The examples in `out/review/` (not committed) are drawn by the script beside each,
    which takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes).

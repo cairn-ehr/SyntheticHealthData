@@ -182,8 +182,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       `diabetes.toml`), but the interval's upper limit is 5.8 to 7.3 before 14 years, so the low end is drawn again
       until the laboratory flags it (about 7% of draws at 5 to 9, a third under 1 year): the curve drawn for a
       young child is not the one the file states. A `low` by age, a higher one, or as it is. Found by #95's checks.
-- [ ] **(decision)** Chronic kidney disease found during the history: ruled on 2026-12-17 and 18 (its design). Owed
-      after the build: the wording of its notes and the pain management review, on drawn examples.
+- [ ] **(decision)** Chronic kidney disease found during the history: ruled on 2026-12-17 and 18 and built, its
+      examples judged on 2026-12-18. Owed: the days marked as judgements in `[onset.ckd]` (the guide's chapter 10,
+      "Decisions owed").
 
 - [ ] **(decision)** The judgements of `data/acute.toml` (children's acute illnesses, #20), each marked there:
       the acute share of visits, presentation weights, treatment, review and attendance shares, safety net, the
@@ -227,9 +228,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] Gender and preferred name, next of kin.
 - [x] Type 2 diabetes found during the history, with its notes, tests and remission (2026-12-17).
-- [ ] The other conditions that never begin during the history (CKD, AF, heart failure, IHD), with a consultation and
-      note of their own. Next (the maintainer, 2026-12-16), in that order. CKD is researched and designed
-      (`docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`) and ruled on (2026-12-17): to build.
+- [x] Chronic kidney disease found during the history: the repeats of a first low eGFR, the diagnosis by the
+      handbook's 5th edition, its tests, notes and medicine changes (2026-12-18).
+- [ ] The other conditions that never begin during the history (AF, heart failure, IHD), with a consultation and
+      note of their own. Next (the maintainer, 2026-12-16), in that order.
+- [ ] After a new chronic kidney disease: a statin, an SGLT2 inhibitor and the ACE inhibitor or ARB that waits for a
+      uACR (#121). An ACE inhibitor or ARB started in hospital does not start low, and no adult dose is titrated
+      (#123).
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
