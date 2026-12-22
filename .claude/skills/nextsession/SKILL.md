@@ -19,7 +19,8 @@ rules:
 8. When you are done, update docs/HANDOVER.md and docs/ROADMAP.md to reflect the current state. Keep both
    concise and under 500 lines: focus on what still needs doing, summarise what is done very briefly. A change
    to what a cohort contains also updates docs/cohort.md (and its "What it does not do yet") and, where a user
-   runs it differently, docs/user/manual/runbook.md. If unsure, ask me.
+   runs it differently, docs/user/manual/runbook.md. A module added, split or renamed also updates the code map
+   in docs/developer/README.md. If unsure, ask me.
 9. When the task is completed, commit, push, and open a PR to `main`. Link the relevant GitHub issue if any, and
    give a clear description and context for reviewers. Write `Closes #N` only when the PR really completes the
    issue. Stage files by name, never `git add -A` / `git add .`: `out/`, `synthetic_demographics.sqlite3*`,
