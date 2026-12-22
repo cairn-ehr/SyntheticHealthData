@@ -16,8 +16,14 @@ import pytest
 
 from synthetichealthdata.cohort import kidney_cause
 from synthetichealthdata.cohort.kidney_failure import egfr_results
+from synthetichealthdata.cohort.letters import _nephrology_letter
 from synthetichealthdata.cohort.medicines import moiety_of
-from synthetichealthdata.cohort.model import ConditionEntry, Document, PatientRecord
+from synthetichealthdata.cohort.model import (
+    ConditionEntry,
+    Document,
+    MedicationEntry,
+    PatientRecord,
+)
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.scans import renal_ultrasound
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -218,7 +224,9 @@ def test_the_cause_was_found_before_the_history_as_an_adult_and_not_after_the_ki
         ckd = next(c for c in r.conditions if c.concept == "ckd")
         born = r.person.true_birth_date or r.person.birth_date
         assert cause.onset < START and cause.onset <= ckd.onset, r.person.id
-        assert cause.onset >= born.replace(year=born.year + 18, day=min(born.day, 28)), r.person.id
+        # Kidney disease recorded before the 18th birthday brings its cause to the same day.
+        adult = born.replace(year=born.year + 18, day=min(born.day, 28))
+        assert cause.onset >= min(adult, ckd.onset), r.person.id
         # The same clinician recorded both: coded where the kidney disease is.
         assert (cause.icd11_entity is None) == (ckd.icd11_entity is None)
         assert cause.label == CONDITIONS[cause.concept]["label"]
@@ -384,3 +392,30 @@ def test_no_sglt2_inhibitor_is_suggested_where_the_pbs_excludes_the_cause(
             if "Suggest an SGLT2 inhibitor" in letter.text:
                 suggested[_cause(r) in excluded] += 1
     assert suggested[True] == 0 and suggested[False] >= 3, suggested
+
+
+def test_no_sglt2_inhibitor_is_continued_for_the_kidneys_where_the_pbs_excludes_the_cause(
+    named: list[PatientRecord],
+) -> None:
+    # A patient who takes one already keeps it, but the letter gives the kidneys as the
+    # reason only where the PBS does. One patient seen at an eGFR of 20 to 30 is given each cause.
+    r = next(
+        x
+        for x in named
+        if _letters(x)
+        and not x.has("haemodialysis")
+        and "kidney replacement" not in _letters(x)[0].text
+    )
+    day = _letters(r)[0].written.date()
+    taken = MedicationEntry("dapagliflozin", "sglt2_inhibitor", (), date(2020, 1, 1))
+    for concept in kidney_cause.CONCEPTS:
+        conditions = tuple(
+            replace(c, concept=concept) if c.concept in kidney_cause.CONCEPTS else c
+            for c in r.conditions
+        )
+        given = replace(r, conditions=conditions, medications=(*r.medications, taken))
+        zone = ZoneInfo("Australia/Sydney")
+        d = _nephrology_letter(Context(given, day), random.Random(1), zone, lambda _: 1)
+        assert "dapagliflozin" in d.text
+        listed = concept not in CFG["no_sglt2_inhibitor"]
+        assert ("SGLT2 inhibitor for kidney protection" in d.text) == listed, concept

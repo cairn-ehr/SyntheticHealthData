@@ -44,6 +44,7 @@ written beside it:
 | `immunisation.toml` | The National Immunisation Program schedule as dated eras, 2008 to 2026 |
 | `acute.toml` | Children's acute illnesses: rates, presentations, treatment, reviews, the tests they send and what those find |
 | `child_conditions.toml` | Children's long-term conditions: onset, remission, medicines, visits |
+| `remote.toml` | A remote practice (`--remote`): the 31 communities, their people, and the ages of remote residents |
 | `child_letters.toml` | The fracture clinic's schedule and wording; the ADHD paediatrician's visits, plans and wording |
 | `ed.toml` | Children's emergency department visits: presentations by age and sex, routes, what the department does |
 | `ward.toml` | Children admitted from the department: courses, lengths of stay, the summary |

@@ -233,7 +233,8 @@ Where the build differs from the calls listed above, each time towards the sourc
 - **The glomerular diseases take the registry's shares as they stand** (IgA nephropathy 33%), and the 27% outside
   the five named are "Chronic glomerulonephritis". The five named are stated as biopsy-proven. A separate draw for
   "had a biopsy" would have cut IgA nephropathy to a quarter, which the table does not say.
-- **The year found** is never before the 18th birthday nor after the kidney disease was recorded.
+- **The year found** is never after the kidney disease was recorded, nor before the 18th birthday unless the kidney
+  disease was.
 - **Kidney disease found during the history** (issue 20) has no named cause from before it.
 
 Checked: on 5,000 adults (seed 11) and 3,000 patients with children (seed 13) only the patients with a named cause
@@ -255,8 +256,11 @@ with lupus nephritis 4 take hydroxychloroquine and one of them prednisolone too.
 - **The medicines are drawn after the history's results**, as the cause is, and act on none of them.
 - **The PBS items of an SGLT2 inhibitor for kidney disease exclude polycystic kidney disease** as well as lupus
   nephritis and ANCA-associated vasculitis ("medicines" 8.4). The nephrologist's letter no longer suggests one to
-  such a patient (`no_sglt2_inhibitor`); A1's letters did. A patient who already took one keeps it: with diabetes
-  or heart failure it has another PBS item, and the few who took it for the kidneys alone are left as they are.
+  such a patient (`no_sglt2_inhibitor`); A1's letters did. A patient who already took one keeps it: with diabetes or
+  heart failure it has another PBS item, and the few who took it for the kidneys alone are left as they are. The
+  maintainer on 2026-12-22 (issue 132), asked whether such a patient takes one: "Happens on occasion, eg if heart
+  failure the predominant factor in a patient's health - so yes, some will (rare)". Since the review of pull request
+  130 the letter does not say "Continue the SGLT2 inhibitor for kidney protection" to them.
 - **No class in `[medicines]`**: the two entries carry their own item and strength, as a child's medicines do,
   because the PBS calibration cannot be generated again without the PBS data, which this machine does not hold.
 

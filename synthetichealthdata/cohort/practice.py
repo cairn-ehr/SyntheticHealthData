@@ -74,15 +74,25 @@ def draw_practice(
     streets: tuple[str, ...],
     taken: set[str],
     nurse_cfg: dict[str, Any],
+    home: Locality | None = None,
+    kinds: tuple[str, ...] = PRACTICE_KINDS,
 ) -> Practice:
     """One practice with about `patients` adult patients. `taken` holds the names already
     used in the cohort: an organisation's identifier is derived from its name, so two
-    practices must never share one."""
+    practices must never share one.
+
+    `home` places the practice instead of the draw, and its patients all live there: a remote
+    community's clinic (`cohort/remote.py`), which `kinds` names.
+    """
     female, male, surnames = names
-    state = rng.choices(sorted(states), weights=[states[s] for s in sorted(states)])[0]
-    pool = [x for x in localities() if x.state == state]
-    home = rng.choices(pool, weights=[x.people for x in pool])[0]
-    name = f"{home.suburb} {rng.choice(PRACTICE_KINDS)}"
+    if home is None:
+        state = rng.choices(sorted(states), weights=[states[s] for s in sorted(states)])[0]
+        pool = [x for x in localities() if x.state == state]
+        home = rng.choices(pool, weights=[x.people for x in pool])[0]
+        near = _nearby(home, int(cfg["nearby_suburbs"]))
+    else:
+        state, near = home.state, ()
+    name = f"{home.suburb} {rng.choice(kinds)}"
     while name in taken:
         name = f"{rng.choice(streets)} {rng.choice(('Street', 'Road'))} {name}"
     taken.add(name)
@@ -122,5 +132,5 @@ def draw_practice(
         nurses=nurses,
         workloads=workloads,
         laboratories=(f"{main} {state}", f"{other} {state}"),
-        catchment=(home, *_nearby(home, int(cfg["nearby_suburbs"]))),
+        catchment=(home, *near),
     )

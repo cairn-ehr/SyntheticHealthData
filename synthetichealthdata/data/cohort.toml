@@ -1083,10 +1083,10 @@ duloxetine = ["antidepressant", "ssri_snri"]
 # handbook's criterion for referral.
 seen_below = 30
 # The cause was found this many years before the history started, drawn evenly: a judgement,
-# since the registries give no such figure. It is never before the patient's 18th birthday
-# (the cohort's conditions begin in adult life) nor after the kidney disease was recorded.
+# since the registries give no such figure. It is never after the kidney disease was recorded,
+# nor before the patient's 18th birthday unless the kidney disease was recorded before it.
 found_years_before = [5, 25]
-# The named causes with which the nephrologist does not suggest an SGLT2 inhibitor: the PBS
+# The named causes with which the nephrologist does not advise an SGLT2 inhibitor: the PBS
 # items for chronic kidney disease (dapagliflozin 13106T, empagliflozin 14092Q) exclude
 # "Patients with polycystic kidney disease, lupus nephritis or ANCA-associated vasculitis"
 # (read 2026-12-19; kidney_causes_immunosuppression.md, section 8.4).
@@ -1255,7 +1255,7 @@ directions = "daily"
 # the sizes. A normal adult kidney is 10 to 12 cm long; the cohort's small kidneys of stage
 # 4 and 5 are 8.0 to 9.4 cm (`scans.py`).
 [kidney_cause.ultrasound]
-polycystic_cm = [14.0, 22.0]          # each kidney, the two within 2 cm of each other
+polycystic_cm = [14.0, 22.0]          # the left kidney; the right is within 2 cm of it
 scarred_cm = [6.5, 8.0]               # the smaller kidney of reflux nephropathy
 scarred_difference_cm = [1.0, 2.0]    # how much longer the other is
 

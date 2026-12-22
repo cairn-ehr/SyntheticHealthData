@@ -580,6 +580,28 @@ other patients since the name lists were replaced (see Names below).
   country town. 60% of its patients live in that suburb and the rest in the six nearest by
   postcode. The suburbs are those of the declared hospitals in `seed_data`, which cover half
   of the population.
+- **A remote practice** (`--remote`, issue 120; step R1 of
+  `docs/superpowers/specs/2026-12-19-remote-practice-design.md`). With the option the cohort
+  is the one clinic of a remote Aboriginal and Torres Strait Islander community, never by
+  default: one of 31 in `data/remote.toml` (seventeen towns the generator knew, such as
+  Halls Creek, Thursday Island and Tennant Creek, and fourteen discrete communities with a
+  clinic and no hospital, such as Looma, Aurukun and Maningrida), named, or drawn by the
+  seed in proportion to its people. The clinic is named for the community ("Aurukun Health
+  Centre"), every patient lives there, and more than one practice is refused. A patient with
+  a stated status is Aboriginal or Torres Strait Islander with the community's share of the
+  residents who stated one at the 2021 Census (60% in Tennant Creek to 99% in Looma), and of
+  the origin its residents are (in Bamaga 13 Aboriginal, 506 Torres Strait Islander and 410
+  both); a child, a twin and a same-name relative have the status of the patient they are
+  drawn with. The patients have the ages of Aboriginal and Torres Strait Islander people in
+  Remote and Very Remote Australia: 34.8% are children unless `--child-share` says
+  otherwise, and 62% of the adults are 18 to 44 before the redrawing for a chronic condition
+  (ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021). Of
+  600 patients in Aurukun (seed 1) 222 are children and 94% of those with a stated status
+  are Aboriginal or Torres Strait Islander. The maintainer ruled the approach, the
+  communities and the ages on 2026-12-19; each figure was read at its source on 2026-12-20;
+  six of the towns (Cherbourg, Woorabinda, Wilcannia, Brewarrina, Goodooga and Meekatharra)
+  were added on 2026-12-22. The session's calls are in chapter 2 of the guide. **Nothing
+  else is remote yet**: see "What it does not do yet".
 - **Laboratories.** A practice has a main laboratory, used by 81% of its patients, and one
   other. There are four synthetic networks, in each state.
 - **Names.** A given name and a surname are drawn separately, each evenly from a bundled
@@ -765,12 +787,12 @@ other patients since the name lists were replaced (see Names below).
   dialysis, and of Queensland's public kidney clinics (CKD.QLD) for the others. A patient
   with diabetes has a diabetic cause in 0.71 and 0.54 of the two groups, and the named
   causes share what is left. **The cause follows the patient's age** (ruled 2026-12-20:
-  "median age seems wrong (too old) - please research and adjust"): each share is
-  multiplied by a factor of the age band, how much commoner the cause is at that age than at
-  all ages (`[kidney_cause.by_age]`). On dialysis the factors are ANZDATA's of 1989 to 2021
-  (a glomerular disease 1.90 at 18-39 and 0.58 at 80 or more); off it one Queensland
-  clinic's, measured from the pie charts of its paper (2.82 under 35, 0.36 at 75-84). And
-  **which glomerular disease follows the age and sex of each** at the start of dialysis
+  "median age seems wrong (too old) - please research and adjust"): each share is multiplied
+  by a factor of the age band, how much commoner the cause is at that age than at all ages
+  (`[kidney_cause.by_age]`). On dialysis the factors are ANZDATA's of 1989 to 2021 (a
+  glomerular disease 1.90 at 18-39 and 0.58 at 80 or more); off it one Queensland clinic's,
+  measured from the pie charts of its paper (2.82 under 35, 0.36 at 75-84). And **which
+  glomerular disease follows the age and sex of each** at the start of dialysis
   (`glomerular_age`, `glomerular_male`; a United States registry, the one source with every
   type): lupus nephritis a median of 39 years and 18% men, vasculitis 66 years. So all 5
   eligible patients under 45 have a named cause and 14 of the 240 aged 75 or more, and the
@@ -778,25 +800,25 @@ other patients since the name lists were replaced (see Names below).
   They are still older than a registry's patients: the registries give the age at the start
   of dialysis, the cohort's patients mostly live with an eGFR below 30, nine in ten of them
   65 or older, as in the community. The sex of every glomerular disease, the normal reading
-  of the quartiles, the patient's age standing for the age at the start of dialysis, and
-  the measurement of the chart are the session's calls, listed in the design.
-  The named cause is one more line of the problem list, dated 5 to 25 years before the
-  history (a judgement), in adult life and not after the kidney disease. The nephrologist's
-  letter states it ("due to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of
-  polycystic disease shows large kidneys full of cysts, and that of reflux nephropathy small,
-  unequal, scarred ones (the lengths are judgements). A diabetic, hypertensive or uncertain
-  cause is not a line of its own (ruled 2026-12-19): the letter reads it off the problem
-  list, as before. **Lupus nephritis has its medicines on the medicine list** (ruled
-  2026-12-20), from the day the cause was found: hydroxychloroquine 200 mg daily for every
-  such patient not on dialysis and a quarter of those on it, prednisolone 5 mg daily for a
-  half and two fifths (`[kidney_cause.medicines]`). The shares on dialysis are a United
-  States registry's; those off it and the doses are judgements, since no figure exists
-  (`kidney_causes_advanced.md`). No other named cause has a medicine: guidelines avoid
-  immunosuppression below an eGFR of 30, and these causes were found years ago. The letter
-  suggests no SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis
-  or ANCA-associated vasculitis, whom the PBS items for chronic kidney disease exclude
-  (`no_sglt2_inhibitor`). The cause is drawn from a stream of its own, so every other
-  patient is what they were. The design, with the rulings, is
+  of the quartiles, the patient's age standing for the age at the start of dialysis, and the
+  measurement of the chart are the session's calls, listed in the design. The named cause is
+  one more line of the problem list, dated 5 to 25 years before the history (a judgement),
+  in adult life and not after the kidney disease. The nephrologist's letter states it ("due
+  to IgA nephropathy, biopsy-proven in 2007"); the ultrasound of polycystic disease shows
+  large kidneys full of cysts, and that of reflux nephropathy small, unequal, scarred ones
+  (the lengths are judgements). A diabetic, hypertensive or uncertain cause is not a line of
+  its own (ruled 2026-12-19): the letter reads it off the problem list, as before. **Lupus
+  nephritis has its medicines on the medicine list** (ruled 2026-12-20), from the day the
+  cause was found: hydroxychloroquine 200 mg daily for every such patient not on dialysis
+  and a quarter of those on it, prednisolone 5 mg daily for a half and two fifths
+  (`[kidney_cause.medicines]`). The shares on dialysis are a United States registry's; those
+  off it and the doses are judgements, since no figure exists (`kidney_causes_advanced.md`).
+  No other named cause has a medicine: guidelines avoid immunosuppression below an eGFR of
+  30, and these causes were found years ago. The letter suggests no SGLT2 inhibitor to a
+  patient with polycystic kidney disease, lupus nephritis or ANCA-associated vasculitis,
+  whom the PBS items for chronic kidney disease exclude (`no_sglt2_inhibitor`), nor
+  continues one "for kidney protection". The cause is drawn from a stream of its own, so
+  every other patient is what they were. The design, with the rulings, is
   `docs/superpowers/specs/2026-12-19-kidney-cause-design.md`.
 
   The concept keys of the further conditions and of their medicine classes are this project's
@@ -866,15 +888,16 @@ other patients since the name lists were replaced (see Names below).
   paracetamol three times a day, a glyceryl trinitrate patch daily). A dose is not adjusted
   to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
   to those whose age, weight and creatinine call for it.
-- **Relatives.** One patient in a hundred is the twin of the patient drawn just before,
-  and one in two hundred a parent or child with the same given and family name. They live
-  at one address and attend one practice; twins share a date of birth and a Medicare card,
-  with different reference numbers. They are different people who look alike:
+- **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
+  one in two hundred a parent or child with the same given and family name. They live at one
+  address, attend one practice and have one Aboriginal and Torres Strait Islander status
+  (issue 131: until 2026-12-22 each had their own); twins share a date of birth and a
+  Medicare card, with different reference numbers. They are different people who look alike:
   `relative_of` and `relation` say so. 2.7% of Australians are a twin (ABS, *Births* 2025)
-  and 68% of pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how
-  often both attend one practice is not known, so both shares are knobs. Neither of the
-  two is ever a child, so a cohort with children has fewer such pairs; a child's own
-  relation is to a parent (see Children).
+  and 68% of pairs are of one sex (Wang et al., *BMC Pregnancy Childbirth* 2018); how often
+  both attend one practice is not known, so both shares are knobs. Neither of the two is
+  ever a child, so a cohort with children has fewer such pairs; a child's own relation is to
+  a parent (see Children).
 - **Gender.** `sex` is the sex the record holds and messages carry, and what a reference
   interval follows. `gender` is the person's gender: for most the same, and for 0.5% to
   1.8% by age not (trans men, trans women and non-binary people in the shares of ABS,
@@ -2505,13 +2528,23 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   written by a clinician, as in ReportTriage's own cohort.
 - **The named cause of advanced kidney disease is a line of the problem list and nothing
   more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
-  took an SGLT2 inhibitor keeps it whatever the cause. The urine of a glomerular disease
-  shows no red cells or casts, and no C3, ANCA or other test of its work-up exists. The
-  cause follows age and sex, but few young patients have advanced kidney disease to carry
-  one: the cohort's dialysis patients are still older than the registry's (a median of 69
-  against about 65, with too few under 65: issue 129) and nobody has a kidney transplant
-  (issue 127). Reflux nephropathy keeps one share at every age. Nobody with an eGFR of 30 or
-  more has a cause, and nobody is found to have a glomerular disease during the history.
+  took an SGLT2 inhibitor keeps it whatever the cause (ruled 2026-12-22: "some will
+  (rare)"). The urine of a glomerular disease shows no red cells or casts, and no C3, ANCA
+  or other test of its work-up exists. The cause follows age and sex, but few young patients
+  have advanced kidney disease to carry one: the cohort's dialysis patients are still older
+  than the registry's (a median of 69 against about 65, with too few under 65: issue 129)
+  and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
+  every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
+  glomerular disease during the history.
+- **A remote practice (`--remote`) has its place and its people, and nothing else of a
+  remote clinic yet** (issue 120). Disease occurs at national rates by age and sex:
+  diabetes, kidney disease and high blood pressure are far too rare for such a community
+  until step R2, and there is no acute post-streptococcal glomerulonephritis, rheumatic
+  heart disease, skin sores or scabies. The record is a city general practice's: a GP writes
+  every note, medicines are PBS prescriptions, a discharge summary comes from the state's
+  one synthetic hospital (the hospital each community sends its patients to is in the design
+  and is not used), nobody is flown out, and names are the national lists. One patient in
+  five has no status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
@@ -2582,11 +2615,11 @@ with its example site file), and a second run stored nothing. ReportTriage reads
     injury and no death; the hospital's results are in the summary's text and facts, not in the
     feed, and the summary is not in `record.admissions`; a GP who did not refer orders no test and
     records no glucose (41 and 24 of 73 did: Rodrigues 2021); ketoacidosis is no likelier after a
-    delayed referral, and the rise of 2020 and 2021 is not drawn; no autoantibodies or C-peptide; no
-    remote hospital without intensive care, where the child is managed in the emergency department
-    until stabilised (the exception: the maintainer, 2026-12-16; the cohort has no remoteness); the
-    triage categories, the spread of the results inside a class and the wording are judgements that
-    stand as shown in the examples (judged 2026-12-16);
+    delayed referral, and the rise of 2020 and 2021 is not drawn; no autoantibodies or C-peptide;
+    no remote hospital without intensive care, where the child is managed in the emergency
+    department until stabilised (the exception: the maintainer, 2026-12-16; `--remote` does not
+    model it yet); the triage categories, the spread of the results inside a class and the wording
+    are judgements that stand as shown in the examples (judged 2026-12-16);
   - as built for a child's tests (pull request 3): no throat swab, stool culture or blood glucose,
     and no blood test for another reason (iron deficiency; thyroid and coeliac only on the diabetes
     screen of 4e), so no child's creatinine is measured; only the analytes of a full blood count,

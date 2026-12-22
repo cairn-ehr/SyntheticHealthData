@@ -1,6 +1,7 @@
 # A remote practice: the clinic of a remote Aboriginal and Torres Strait Islander community
 
-Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. Nothing is built. Issue 120, ruling 1.
+Status: **ruled on 2026-12-19** (see Rulings): approach 2, in three steps. **Step R1 is built** (2026-12-20: "As built:
+R1"); R2 and R3 are not. Issue 120, ruling 1.
 
 ## Intent
 
@@ -184,6 +185,135 @@ for Tennant Creek.
   practice where it has one. Every draw a default cohort makes stays where it is, so the pinned cohorts do not move.
 - `CohortSpec` carries the option; the manifest states it; `docs/cohort.md` and the runbook describe it.
 - The database's columns do not change (format 10 stays).
+
+## As built: R1, the place and its people (2026-12-20)
+
+`--remote [COMMUNITY]` (`CohortSpec.remote`) makes the cohort the one clinic of a community of `data/remote.toml`;
+`cohort/remote.py` reads it. `practice.draw_practice` takes the community in place of its draw and gives the
+practice no nearby suburbs; `people._status` takes the community's share and origin; `people._draw_self` and
+`spec.child_share` take the ages. The option alone lets the seed draw a community, and the command line puts its
+name in the specification, so `manifest.json` always names it. No draw of an ordinary cohort moved (the pinned
+digests of `tests/test_children.py` stand), and the database's columns did not change (format 10).
+
+**Every figure was read at its source by the session** before it became a parameter (the Risks' last but one):
+the 25 communities' Census pages (people, status; all agree with section 1a of the research note), the
+population estimates' Tables 6.1 and 3.1 (ages; they agree with section 1b), each community's page of the
+Census's Aboriginal and Torres Strait Islander people QuickStats (origin), and the ABS's geography files (the
+postcode of a discrete community).
+
+**Where it departs from the outline above**, each a call of the session for the maintainer to correct:
+
+- **Origin is each community's own**, not a region's: the Census counts Aboriginal, Torres Strait Islander and both
+  for each community's Indigenous Location or Area (Bamaga 13, 506 and 410; Aurukun 904, 10 and 66; Balgo 430, 0 and
+  0). Section 1c's region for Aurukun, Cape York, is a quarter people of the Northern Peninsula Area.
+- **The share is of residents who stated a status** (Halls Creek 80%, where 70.6% of all residents), because
+  the cohort draws "not stated" apart, at its own 20%.
+- **The hospitals are not in the data.** A discharge summary names the state's one synthetic hospital
+  ("Synthetic General Hospital QLD"), as in every cohort, so nothing would read them. The confirmed list above
+  waits for the part that models retrievals.
+- **Ages**: one set for every community and every patient, non-Indigenous patients too; 75 and over split by the
+  communities' own Census counts; a child's age within childhood as in an ordinary cohort.
+- **Sex**: the residents' shares, where an ordinary cohort has those of people who saw a GP.
+- **The clinic's name**: the community's name with "Health Centre" or "Community Clinic".
+- **A twin and a same-name relative** have the status of the patient they are drawn with, as a child has (added in
+  the review of pull request 130), in an ordinary cohort too (issue 131, ruled 2026-12-22).
+- **Six towns were added on 2026-12-22**, making 31 communities. The review found that ruling 2 named eleven of the
+  towns the generator knows with half or more Aboriginal and Torres Strait Islander residents, and the maintainer
+  ruled: "Add the four towns, they qualify", and the same day the last two. They are Cherbourg (96.4%) and Woorabinda
+  (91.6%) in Queensland, Wilcannia (61.8%), Brewarrina (54.2%) and Goodooga (72.1% of 179 people) in New South Wales,
+  and Meekatharra (55.1%) in Western Australia (2021 Census). Every town of `data/localities.csv` was compared, by
+  name, with the Census DataPack for Urban Centres and Localities, and no other has half or more. The ABS counts
+  Cherbourg as Inner Regional Australia, Woorabinda as Remote, and the other four as Very Remote, so the ages of
+  remote residents, and the remote rates of R2, are a nearer fit for the other five than for Cherbourg.
+- **The postcode of Mornington Island** stays the 4871 the generator had; the ABS's postal area is 4892. So do
+  Woorabinda's 4702 (the ABS's is 4713) and Goodooga's 2831 (2838).
+
+**Drawn** (600 patients, Aurukun, seed 1): all live in Aurukun QLD 4892; 222 are children; of those with a stated
+status 94% are Aboriginal or Torres Strait Islander (the Census: 94%), 382 Aboriginal, 3 Torres Strait Islander
+and 36 both; one GP. Type 2 diabetes is on the problem list of 24 of the 378 adults: the national rate, which
+step R2 replaces.
+
+## R2: what the sources give, and what is to rule (proposed 2026-12-20)
+
+Step R2 is ruled in outline: diabetes, kidney disease and blood pressure occur as often as a source says, for the
+Aboriginal and Torres Strait Islander patients of a remote practice; type 2 diabetes is found during the history at
+the Territory's incidence; back pain is rarer on the problem list and less often treated with an opioid. The sources
+do not agree with one another, because they count different things: what people say they have, what a survey
+measures, and what a clinic's records hold. **Which of them a problem list follows is the maintainer's judgement**,
+so nothing of R2 is built. Question 2 and the prevalence in question 3 were ruled on 2026-12-22. The rest was
+researched the same day, on the maintainer's word ("Try to find the answers by researching the open questions for
+R2"), and **questions 1, 3 (the stages), 4 and 5 have a new proposal below, to be ruled**. The evidence is in
+`remote_practice.md`, "Step R2: the open questions, researched".
+
+Read at the source by the session (2026-12-20): the three tables by age and remoteness (AIHW, Health Performance
+Framework, Tables D1.09.14, D1.07.4 and D1.10.23, from the 2022-23 health survey) and the abstract of Hare 2022.
+Still as the research agent read them, to be checked before any becomes a parameter: the measured figures
+(NATSIHMS 2022-24), the survey's all-ages table and the Fitzroy Valley study. The tables' age groups are put into
+the cohort's bands by the remote population at each age (the estimates of 30 June 2021).
+
+| Aboriginal and Torres Strait Islander adults, remote | 18 to 44 | 45 to 64 | 65 and over | All adults |
+|---|---:|---:|---:|---:|
+| **Diabetes**, the cohort today (type 2; all Australians, men and women) | 1% | 7% to 8% | 10% to 19% | |
+| diabetes or high sugar levels, said in the survey (D1.09.14: 2.8, 5.1, 17.5, 34.9 and 41.9 by its age groups) | 8% | 38% | 42% | 20.5% |
+| clinic records, Northern Territory, from the age of 20 (Hare 2022: Central Australia 39.5%, Top End 24.2%) | | | | 28.6% |
+| the same clinic records by age (Hare 2022, Figure 3; put into bands by the session) | 15% | 53% | 55% | 30% |
+| clinic records, five Kimberley communities, regular attenders (White 2024) | 19% | 56% | 67% | 34% |
+| clinic record, Fitzroy Valley (Davis 2015) | | | 43% at 55 and over | 17% at 15 and over |
+| **High blood pressure**, the cohort today (all Australians, told) | 2% | 16% to 19% | 34% to 47% | |
+| told or measured high in the survey (D1.07.4: 7.9, 22.5, 37.0, 51.8, 56.3) | 23% | 54% | 56% | 35.2% |
+| told only: the figure by age for Aboriginal and Torres Strait Islander people everywhere, times 1.31 (10.6 remote over 8.1 everywhere; the session's arithmetic) | about 5% | about 36% | about 45% | |
+| clinic record, Fitzroy Valley | | | 39% at 55 and over | |
+| **Kidney disease**, the cohort today (all Australians: an eGFR below 60) | 0% to 1% | 2% to 3% | 12% to 32% | |
+| an eGFR below 60, measured (no ages for remote areas; the same arithmetic, times 1.84: 7.0 over 3.8) | about 2% | about 13% | about 24% | 7.0% |
+| said in the survey (D1.10.23: 1.7, 1.7, 3.7, 4.8, 8.4) | 2% | 6% | 8% | 3.7% |
+| clinic record, Fitzroy Valley (the stages counted are not in the research note) | | | 42% at 55 and over | 14% at 15 and over |
+
+1. **Diabetes on the problem list.** Proposed (2026-12-22): the Northern Territory's clinic records by age, for every
+   community: **15%, 53% and 55%** (three adults in ten). They are records, as a problem list is; they count everyone
+   who lives there; and the Kimberley's clinics hold as many (19%, 56%, 67% of regular attenders). The first proposal,
+   what people said in the survey (8%, 38%, 42%), matches a problem list of 2011. A list may hold somewhat fewer than
+   15%, 53% and 55%, since some of those counted had the results and no code. *To rule:* is half of those over 45
+   right for the communities you know?
+2. **High blood pressure.** The table by age counts everyone told or measured high, and seven in ten of those
+   measured high had never been told. Proposed: the told figure (about 5%, 36% and 45%), since a problem list holds a
+   diagnosis; it doubles the rate at 45 to 64, raises it by a third at 65 to 74 (34% to 35% today) and leaves those
+   of 75 and over as they are (44% to 47%). It is the session's arithmetic on two tables, not a published figure. The
+   other choices were the survey's told-or-measured figures (a clinic that measures everyone's blood pressure may
+   well have found them), or no change. *Ruled on 2026-12-22:* the told figures, as corrected ("apply the new (and
+   seemingly more correct) figures").
+3. **Kidney disease.** The cohort's kidney disease is an eGFR below 60, with its results on the record. Proposed: the
+   measured figure, which makes it about five times as common at 45 to 64 (about 13%) and twice as common at 65 to 74
+   (about 24%, 12% today), and less common than now from 75 (29% to 32% today), as one figure serves 65 and over.
+   Only 13% of adults with a marker of kidney disease said they had it, so the survey's answer is too low for a
+   record that holds the results. Stages 1 and 2 (albuminuria with a normal eGFR, a quarter of adults) stay out until
+   their own part (ruling 5). *Ruled on 2026-12-22:* the measured figures, as corrected (the same words). *The
+   stages:* "the kidney disease stages tend to be more severe in all remote communities I have worked in, compared to
+   non-remote ones" (the maintainer, 2026-12-22). The sources agree: 22% of those with an eGFR below 60 are at stage
+   4 or 5 in the Territory's remote clinics, before anyone on dialysis is counted, and 13% in general practice.
+   Proposed: **49% at 3a, 23% at 3b, 14% at 4 and 14% at 5, half of stage 5 on dialysis** (the cohort: 55%, 30%, 12%,
+   3%, and from 93% of stage 5 on dialysis under 55 to 18% from 75). It is Chen 2025's split with the people on
+   dialysis in very remote areas added, the session's arithmetic. A new diagnosis still starts at 3a: remote people
+   do not start later, they get worse faster. *To rule:* of 1,000 adults in a community, 71 would have an eGFR below
+   60: 35 at 3a, 16 at 3b, 10 at 4, 5 at stage 5 without dialysis and 5 on dialysis. Is that the picture you saw?
+4. **Diabetes found during the history.** Proposed (2026-12-22): the Territory's new cases by age, per 1,000 people
+   *without* diabetes a year: **3 at 18 and 19, 8 at 20 to 29, 19 at 30 to 39, 26 at 40 to 49, 37 at 50 to 69 and 12
+   from 70** (Hare 2022, Figure 4: 3.0, 7.5, 15.1, 15.6, 16.4, 13.0 and 6.7 of everyone, divided by the share without
+   diabetes; the paper does not state its denominator, its counts do). The cohort's national rate is at most 6. With
+   everything a new diagnosis brings since issue 20.
+5. **Back pain** (the maintainer's account of 2026-12-20: mentioned, but rarely presented for unless severe).
+   Proposed: on the problem list of **0.55** as many as nationally in a community the ABS counts as Very Remote (25 of
+   the 31) and **0.9** in Roebourne, Hope Vale, Palm Island, Wadeye and Woorabinda (Remote) and Cherbourg (Inner
+   Regional; no figure of its own). And of those, **8%** on an opioid where the cohort has 12%: two thirds, as people
+   in very remote areas are dispensed opioids two thirds as often, for any reason. No source gives that figure for
+   back pain in a remote community, and 6% (the first proposal) to 12% all fit, so it is the maintainer's to name.
+
+The arithmetic of questions 2 and 3 was corrected in the review of pull request 130. It had multiplied the figures
+for Aboriginal and Torres Strait Islander people everywhere by the ratio of remote to non-remote areas (1.4 and 2.1),
+which gave 5%, 38% and 49%, and 2%, 14% and 28%. The ratio to the figure everywhere is the one that fits: with it the
+bands of kidney disease add up to 6.6% of adults, where 7.0% were measured.
+
+As ruled before: only the Aboriginal and Torres Strait Islander patients of a remote practice take these rates,
+and where a source stops at 55 and over its figure serves the older bands.
 
 ## Risks
 

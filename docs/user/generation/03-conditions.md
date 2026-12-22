@@ -303,13 +303,15 @@ share. A patient at stage 5 who is not on dialysis takes the clinics' shares.
    in forty, and of a woman of 80 one in a hundred; vasculitis is one in fifty at 35 and one in
    four or five at 80.
 4. **On the record.** The named cause is a condition of its own, dated 5 to 25 years before the
-   history, never before the 18th birthday nor after the kidney disease was recorded, and coded
-   where the kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
+   history, never after the kidney disease was recorded, nor before the 18th birthday unless the
+   kidney disease was (a few patients of 18 to 20 have it from 15 to 17), and coded where the
+   kidney disease is. A diabetic, hypertensive or uncertain cause is not a line: the
    nephrologist's letter reads it off the problem list, as it did before (ruled 2026-12-19).
 5. **In the documents.** The letter states the named cause ([chapter 6](06-documents.md)), and the
    ultrasound of polycystic disease and of reflux nephropathy shows it. The letter suggests no
-   SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis or
-   ANCA-associated vasculitis: the PBS items for chronic kidney disease exclude them.
+   SGLT2 inhibitor to a patient with polycystic kidney disease, lupus nephritis or ANCA-associated
+   vasculitis, nor continues one for the kidneys: the PBS items for chronic kidney disease exclude
+   them.
 6. **Its medicines** (ruled 2026-12-20). Only lupus nephritis has any, on the medicine list from
    the day the cause was found:
 
