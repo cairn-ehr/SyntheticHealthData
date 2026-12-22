@@ -64,11 +64,21 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    first, or this one alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the
    maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the
-   memory is fresh, lets continue with kidney"), with research and a design of its own for approval first. Atrial
-   fibrillation follows, likewise. A medicine a GP starts in a history starts low ("Unless there is a very good
-   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the
-   kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
+   is fresh, lets continue with kidney"). **Ruled on 2026-12-19, nothing built** (draft pull request 126): the design
+   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts, its six rulings in chapter 10). Two
+   designs now **await rulings**, each with its questions under "To rule":
+   `2026-12-19-remote-practice-design.md` (the maintainer's ruling 1: a flag that makes the practice a remote
+   Aboriginal and Torres Strait Islander community's; three approaches, six questions; notes in `remote_practice.md`)
+   and `2026-12-19-kidney-cause-design.md` (part A: a cause for those with kidney failure or an eGFR below 30, with an
+   immunosuppressant on the medicine list as ruled; five questions; notes in `kidney_causes_immunosuppression.md`).
+   Order after the rulings: part A, the remote practice's steps R1 and R2, then APSGN (parts B, C, E), then D. Every
+   figure of the two new notes is checked at its source before it becomes a parameter (the remote agent transcribed
+   after a context reset). Found on the way: #127 (no patient has a kidney transplant), #124 (kidney disease is tied to
+   hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine a GP starts
+   in a history starts low ("Unless there is a very good reason, always starting with a low dose is good practice",
+   2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121. Children's later admissions for
+   ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-17, above). The examples in `out/review/` (not committed) are drawn by the script beside each,
    which takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes).
