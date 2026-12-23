@@ -1065,26 +1065,32 @@ other patients since the name lists were replaced (see Names below).
     harmonised decision limits (2018).
   - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
     triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
-    a statin with or without recorded dyslipidaemia (about 62% do). Together these are tuned so
+    a statin with or without recorded dyslipidaemia (57% do). Together these are tuned so
     that the share of diabetic patients meeting each RACGP goal on their latest result matches
     ABS NHMS 2022–24 for adults with known diabetes:
 
-    | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 811 with diabetes) |
+    | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 806 with diabetes) |
     |---|---|---|
-    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.0% |
-    | Total cholesterol < 4.0 mmol/L | 48.3% | 47.2% |
-    | Triglycerides < 2.0 mmol/L (fasting) | 46.2% | 47.0% |
-    | HDL ≥ 1.0 mmol/L | 80.6% | 81.9% |
-    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
-    | LDL < 2.0 mmol/L (fasting) | 29.3% | 62.1% |
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.0% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 43.2% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 65.2% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 82.2% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 65.0% |
+    | LDL < 2.0 mmol/L (fasting) | 45.2% | 48.7% |
 
-    LDL cannot match as well: with the HDL and triglycerides above, a total cholesterol under
-    4.0 needs a Friedewald LDL under about 1.8, so the two NHMS figures cannot both hold in
-    one population under Friedewald. NHMS's LDL counts only people who fasted, and may be
-    calculated another way (Martin-Hopkins or Sampson read higher than Friedewald when LDL is
-    low and triglycerides high). Total cholesterol, measured in everyone, was matched; which
-    LDL equation the synthetic laboratory should use is open. A test holds every row but LDL
-    to within 8 points, and LDL between 29% and 75%.
+    A test holds every row to within 8 points. The LDL and triglyceride figures are the
+    survey's shares of the people who fasted (data cube Table 14.3). Its Table 15.3, which
+    gives the other rows, prints 29.3% and 46.2% for these two, because there the third of
+    people who did not fast count as not meeting the goal. Those were the targets until
+    2026-12-23, and to reach them the cohort had triglycerides that were too high and an
+    untreated LDL that was too low (issue 133).
+
+    Without a statin, the cohort's patients with diabetes now have a mean total cholesterol
+    of 4.9 mmol/L and a mean LDL of 2.7; American adults with diabetes on no
+    cholesterol-lowering medicine had 5.0 and 3.0 (NHANES 2003–2012, Mercado et al., *PLoS
+    One* 2018, doi:10.1371/journal.pone.0193756). No Australian figure was found. An LDL
+    below 1.2 with no statin is still a little common: 8% of them, and about one in six
+    under 45.
   - uACR rises with CKD stage and diabetes, and falls with ACE inhibitors, ARBs and SGLT2
     inhibitors. Its specimen is urine (OBR-15).
   - Albumin falls a little in CKD G4–G5.
@@ -2733,11 +2739,10 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   no national ones were found. An eGFR above 90 is sent as `>90`; some laboratories write
   `≥90`.
 - **Friedewald is the default LDL equation.** Australian laboratories are moving to
-  Sampson-NIH one by one (Alfred Health from May 2024, Sonic's Hobart Pathology announced
-  it in 2024); there is no national recommendation. Sampson lowers the share of diabetic
-  patients with LDL under 2.0 from 59% to 54% (seed 1, 2,000 patients), so it does not
-  explain the gap to NHMS's 29%. What does is not known: the maintainer has no data on it
-  either (2026-11-28).
+  Sampson-NIH one by one (Alfred Health from May 2024, Sonic's Hobart Pathology announced it
+  in 2024); there is no national recommendation. Sampson lowers the share of diabetic
+  patients with LDL under 2.0 from 49% to 45% (seed 3, 8,000 patients), which is NHMS's
+  figure (45%); how the survey calculates its LDL was not found.
 - **Names are not Australia's mix, and none is written with an accent or in another
   script.** A rare name is as likely as a common one. Surnames are the commonest of the
   United States without those mostly borne by people of Hispanic origin; given names are

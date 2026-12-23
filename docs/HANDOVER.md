@@ -367,7 +367,9 @@ how the data is generated and what it rests on, for users and reviewers, is in
   adults of a remote cohort have rates of their own for type 2 diabetes, high blood pressure, kidney disease (more
   severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`, `remote.rates`,
   `prevalence.prevalence`). An ordinary cohort is unchanged. The design's "As built: R2" has the session's calls and
-  what is left out; `out/review/remote_disease_examples.md` is to be judged.
+  what is left out. The drawn patients were approved on 2026-12-23.
+- **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
+  counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
 - **Gates:** 1158 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
@@ -386,11 +388,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above, the design
-   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md` with its "As built", the rulings in the guide's chapter
-   10). The build's branch holds pull requests 118 (the design) and 119 (#116) too: merge those two first, or this one
-   alone. The maintainer judged its examples on 2026-12-18 (chapter 10). **Owed by the maintainer**: the judgements
-   listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above;
+   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`), its examples judged the next day. **Owed by the
+   maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
    (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
    is fresh, lets continue with kidney"). **Ruled on 2026-12-19** (merged as pull request 126; chapter 10): the design
@@ -405,16 +405,16 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    clinic): approach 2 in the steps R1 (place and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN);
    **R1 is built** (2026-12-20; to judge: the session's calls in the design's "As built: R1", and a drawn cohort,
    `--remote Aurukun`). The hospitals of the discrete communities are confirmed (2026-12-20, the list in the design; not
-   used yet: a discharge summary names the state's one synthetic hospital). **R2 is ruled and built** (2026-12-22).
-   **Order: APSGN (parts B, C, E), then D.** Every figure of `remote_practice.md` is checked at its source before it
-   becomes a parameter (its agent transcribed after a context reset). Found on the way: #129 (the dialysis patients were
-   too old; dialysis follows age now, and the issue stays open for the few under 65), #127 (no patient has a kidney
-   transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with research
-   and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good reason, always
-   starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out
-   is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   used yet: a discharge summary names the state's one synthetic hospital). **R2 is ruled and built** (2026-12-22), its
+   drawn patients approved (2026-12-23); R3 is next. **Order: APSGN (parts B, C, E), then D.** Every figure of
+   `remote_practice.md` is checked at its source before it becomes a parameter. Found on the way: #129 (the dialysis
+   patients were too old; dialysis follows age now, and the issue stays open for the few under 65), #127 (no patient has
+   a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with
+   research and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good
+   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney
+   build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-22, above). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
+   how; last run 2026-12-23, on an ordinary cohort). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
    request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
    60000 children for diabetes).

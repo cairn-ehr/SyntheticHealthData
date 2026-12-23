@@ -2179,21 +2179,29 @@ male = [0.03, 0.18, 0.18, 0.12]
 # matches ABS NHMS 2022-24, "Proportion of people aged 18 years and over with known diabetes
 # who met selected RACGP diabetes management goals" (release page, Diabetes management;
 # CC BY 4.0). A test holds the cohort to the shares in [diabetes.nhms_goals].
+# The cholesterol shift was -0.95 and the triglyceride factor 1.7 until 2026-12-23, set to the
+# wrong triglyceride target (below). Untreated values now agree with those measured in American
+# adults with diabetes on no cholesterol-lowering medicine (NHANES 2003-2012, age-standardised
+# means, doi:10.1371/journal.pone.0193756, Table 2): total cholesterol 5.04 mmol/L, LDL 3.02,
+# triglycerides 1.65, against 5.19, 3.12 and 1.35 without diabetes. The shift is larger than
+# that difference because more people with diabetes have dyslipidaemia, which adds 1.1.
 [diabetes]
-triglyceride_factor = 1.7
+triglyceride_factor = 1.35
 hdl_shift = -0.12
 uacr_factor = 2.4
-cholesterol_shift = -0.95
+cholesterol_shift = -0.75
 
 # NHMS 2022-24 share of adults with known diabetes meeting each goal (95% CI in comments).
-# LDL counts only people who fasted 8 hours or more. With Friedewald LDL, as the synthetic
-# laboratory reports it, matching total cholesterol leaves LDL < 2.0 about twice as common
-# as NHMS's fasting figure; the test holds LDL to a wider band and docs/cohort.md says why.
+# From data cube Table 15.3 (known diabetes, 99.1% with blood analysed), but for LDL and
+# triglycerides, which need a fasting sample: those are from Table 14.3, whose denominator is
+# the people who fasted. Table 15.3 and the release page give 29.3% and 46.2% for the two,
+# because there the third who did not fast count as not meeting the goal (note d). Those two
+# figures were the targets until 2026-12-23 (issue 133).
 [diabetes.nhms_goals]
 hba1c_at_or_below_7_percent = 0.509         # 43.7-58.1
 total_cholesterol_below_4 = 0.483           # 41.0-55.6
-ldl_below_2_fasting = 0.293                 # 24.5-34.1
-triglycerides_below_2_fasting = 0.462
+ldl_below_2_fasting = 0.452                 # 38.5-51.9
+triglycerides_below_2_fasting = 0.692       # 59.8-78.6
 hdl_at_or_above_1 = 0.806
 acr_below_2_5_male_3_5_female = 0.632       # 55.4-71.0
 

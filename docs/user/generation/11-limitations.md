@@ -26,8 +26,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **Treatment shares are estimates for 2025, not measurements.** The weakest are untreated
   hypertension, statins in high cholesterol, beta blockers in hypertension, SGLT2 inhibitors in
   CKD, every class in ischaemic heart disease, the COPD inhaler mix, and antidepressants in anxiety.
-- **LDL below 2.0 mmol/L in diabetes is about twice NHMS's share** (62% against 29%); the cause is
-  not known ([chapter 5](05-pathology.md#diabetes)).
+- **An LDL below 1.2 mmol/L without a statin is a little too common in diabetes** (8% of those on
+  none, about one in six under 45), and total cholesterol below 4.0 a little too rare (43% against
+  the survey's 48%) ([chapter 5](05-pathology.md#diabetes)).
 - **Lipids outside diabetes are not checked against NHMS**: lipids are tested only in patients
   with diabetes, dyslipidaemia or a statin, and total cholesterol does not differ by sex as it
   does in the survey.

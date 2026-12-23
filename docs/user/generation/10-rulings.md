@@ -34,7 +34,7 @@ maintainer again.
 | **CKD monitoring intervals** within Kidney Health Australia's ranges: 135 days for the orange plan and 60 days for the red. | [Ch. 5](05-pathology.md#which-tests-are-done-when-monitoring) |
 | **INR on warfarin** prints no reference interval and is flagged only when critical (8.0 or more): laboratories often do not know the indication, so cannot give a therapeutic range. | [Ch. 5](05-pathology.md#how-results-behave) |
 | **Critical limits for sodium and potassium** follow the RCPA-AACB alert thresholds (draft, August 2025). | [Ch. 5](05-pathology.md#reference-intervals-and-flags) |
-| **The LDL gap in diabetes stays open**: the maintainer has no data that explains it either. | [Ch. 5](05-pathology.md#diabetes) |
+| **The LDL gap in diabetes stays open**: the maintainer has no data that explains it either. (Explained on 2026-12-23, below.) | [Ch. 5](05-pathology.md#diabetes) |
 
 ### 2026-12-01
 
@@ -311,6 +311,13 @@ On the review of pull request 130 (the remote practice and the kidney cause).
 | **Some patients take an SGLT2 inhibitor though the PBS excludes the cause of their kidney disease**: "Happens on occasion, eg if heart failure the predominant factor in a patient's health - so yes, some will (rare)". | As built (issue 132): the medicine stays, and the nephrologist's letter does not give the kidneys as the reason. |
 | **A twin and a same-name relative share one Aboriginal and Torres Strait Islander status**, in an ordinary cohort too. | Built the same day (issue 131). |
 
+### 2026-12-23
+
+| Ruling | Note |
+|---|---|
+| **The drawn patients of a remote community read like people the maintainer would have seen**: "yes". | The 14 of `out/review/remote_disease_examples.md` (step R2). |
+| **The untreated LDL in diabetes is corrected**: "yes". | Built the same day (issue 133). The cause was a target read from the wrong table of the survey, which counts people who had not fasted as not meeting the LDL and triglyceride goals. The cholesterol shift goes from -0.95 to -0.75 mmol/L and the triglyceride factor from 1.7 to 1.35. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the
@@ -333,7 +340,7 @@ These wait on the maintainer. Each is marked where it is used, and listed in
 
 | Decision | Detail |
 |---|---|
-| **A remote practice** (issue 120) | Ruled; step R1 (the place and its people) is built (2026-12-20). To judge: the session's calls of R1 (chapter 2, "A remote practice": a resident with no stated status counted as likely as the others, one set of ages for all communities and patients, the split at 85, the residents' sex shares, the clinic's name), and a drawn cohort (`--remote Aurukun`). Step R2 (diabetes, high blood pressure, kidney disease, back pain) was ruled and built on 2026-12-22. To judge: its calls (the design's "As built: R2": who has the rates when the status is not stated, dialysis by age, Cherbourg) and the drawn patients (`out/review/remote_disease_examples.md`). Next: R3, acute post-streptococcal glomerulonephritis. Each figure of `remote_practice.md` is checked at its source before it becomes a parameter. |
+| **A remote practice** (issue 120) | Ruled; step R1 (the place and its people) is built (2026-12-20). To judge: the session's calls of R1 (chapter 2, "A remote practice": a resident with no stated status counted as likely as the others, one set of ages for all communities and patients, the split at 85, the residents' sex shares, the clinic's name), and a drawn cohort (`--remote Aurukun`). Step R2 (diabetes, high blood pressure, kidney disease, back pain) was ruled and built on 2026-12-22. To judge: its calls (the design's "As built: R2": who has the rates when the status is not stated, dialysis by age, Cherbourg); the drawn patients were approved on 2026-12-23. Next: R3, acute post-streptococcal glomerulonephritis. Each figure of `remote_practice.md` is checked at its source before it becomes a parameter. |
 | **The cause of known kidney disease** (issue 120, part A) | Ruled and built. To judge: the redrawn examples (`out/review/kidney_cause_examples.md`), above all whether the ages now read right (median 66; it was 78), and the session's calls in making the cause follow age: the sex of every glomerular disease, the quartiles read as a normal distribution, the patient's age standing for the age at the start of dialysis, a clinic's chart measured by its pixels, and the clinics' shares for a patient at stage 5 who is not on dialysis. Dialysis depends on age since 2026-12-20 (issue 129); to judge there: the session's two calls (new cases stand for those living with stage 5; the age is the patient's today), and whether what is left matters (a median age of 69 on dialysis against the registry's 65, with too few under 65). Judgements in `[kidney_cause]`: the 5 to 25 years since the cause was found; the kidney lengths of polycystic disease (14 to 22 cm) and of reflux nephropathy (the smaller 6.5 to 8.0 cm, the other 1 to 2 cm longer); the chance of a diabetic cause in an Aboriginal or Torres Strait Islander patient with diabetes, taken from all patients; hydroxychloroquine for all and prednisolone for a half of lupus nephritis not on dialysis, and the doses. |
 | **A new chronic kidney disease** | The days marked as judgements in `[onset.ckd]`: a result to its visit (1 to 7), the diagnosis to its tests (1 to 7), to the ultrasound (7 to 28) and to the pain management review (14 to 28); the least fall in eGFR (1 a year); the rate at 18 to 24 taken as that at 25 to 34. That a passed-over diagnosis is made at the next *low* routine result, and that a uACR older than a year does not stage. |
 | **The judgements of `data/acute.toml`** | The acute share of children's visits, presentation weights, treatment, review and attendance shares, the safety net, the age for capsules, the infant fever rule, the asthma flare. (The dose questions of issue 54 were ruled on 2026-12-15.) |
