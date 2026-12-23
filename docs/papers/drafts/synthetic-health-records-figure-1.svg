@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 668" role="img" aria-label="Every document is written from one simulated patient record" font-family="system-ui, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="11.5">
+<rect width="760" height="668" fill="#ffffff"/>
+<defs><marker id="shd-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8a8f98"/></marker></defs>
+<text x="24" y="34" font-size="15" font-weight="600" fill="#1f2328">Every document is written from one simulated patient record</text>
+<g fill="none" stroke="#8a8f98" stroke-width="1.25"><path d="M242 128V160" marker-end="url(#shd-arrow)"/><path d="M578 128V160" marker-end="url(#shd-arrow)"/><path d="M164 228H185" marker-end="url(#shd-arrow)"/><path d="M293 228H314" marker-end="url(#shd-arrow)"/><path d="M422 228H443" marker-end="url(#shd-arrow)"/><path d="M551 228H572" marker-end="url(#shd-arrow)"/><path d="M626 264V284H497V264" marker-end="url(#shd-arrow)"/><path d="M380 316V348" marker-end="url(#shd-arrow)"/><path d="M380 468V500" marker-end="url(#shd-arrow)"/><path d="M380 556V588" marker-end="url(#shd-arrow)"/></g>
+<rect x="40" y="56" width="404" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="56" y="80" font-size="13" font-weight="600" fill="#1f2328">Published Australian statistics</text>
+<text x="56" y="96" fill="#57606a">ABS health surveys, PBS dispensing, Medicare activity,</text>
+<text x="56" y="112" fill="#57606a">the immunisation register, clinical guidelines</text>
+<rect x="460" y="56" width="236" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="476" y="80" font-size="13" font-weight="600" fill="#1f2328">Clinical judgements</text>
+<text x="476" y="96" fill="#57606a">where no figure exists, each</text>
+<text x="476" y="112" fill="#57606a">recorded with its date</text>
+<rect x="40" y="160" width="656" height="156" rx="8" fill="#2f6fb7" fill-opacity="0.12" stroke="#2f6fb7" stroke-width="2"/>
+<text x="56" y="181" font-size="14" font-weight="600" fill="#1f2328">One simulated record per patient</text>
+<text x="680" y="302" text-anchor="end" fill="#57606a">advice in a letter is acted on: the course is drawn again from that day</text>
+<rect x="56" y="192" width="108" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="110" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Who, where</text>
+<text x="110" y="232" text-anchor="middle" fill="#57606a">age and sex,</text>
+<text x="110" y="248" text-anchor="middle" fill="#57606a">practice, home</text>
+<rect x="185" y="192" width="108" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="239" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Conditions</text>
+<text x="239" y="232" text-anchor="middle" fill="#57606a">with the date</text>
+<text x="239" y="248" text-anchor="middle" fill="#57606a">each began</text>
+<rect x="314" y="192" width="108" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="368" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Physiology</text>
+<text x="368" y="232" text-anchor="middle" fill="#57606a">usual kidney,</text>
+<text x="368" y="248" text-anchor="middle" fill="#57606a">blood values</text>
+<rect x="443" y="192" width="108" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="497" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Medicines</text>
+<text x="497" y="232" text-anchor="middle" fill="#57606a">class, drug,</text>
+<text x="497" y="248" text-anchor="middle" fill="#57606a">strength</text>
+<rect x="572" y="192" width="108" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="626" y="216" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">The course</text>
+<text x="626" y="232" text-anchor="middle" fill="#57606a">visits, tests,</text>
+<text x="626" y="248" text-anchor="middle" fill="#57606a">admissions</text>
+<rect x="40" y="348" width="656" height="120" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="56" y="369" font-size="13" font-weight="600" fill="#1f2328">Written from the record as it stood on the day</text>
+<rect x="56" y="380" width="144" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="128" y="404" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Results</text>
+<text x="128" y="420" text-anchor="middle" fill="#57606a">pathology, with</text>
+<text x="128" y="436" text-anchor="middle" fill="#57606a">ranges and flags</text>
+<rect x="216" y="380" width="144" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="288" y="404" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Reports, letters</text>
+<text x="288" y="420" text-anchor="middle" fill="#57606a">imaging, histology,</text>
+<text x="288" y="436" text-anchor="middle" fill="#57606a">clinics, hospitals</text>
+<rect x="376" y="380" width="144" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="448" y="404" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Clinic notes</text>
+<text x="448" y="420" text-anchor="middle" fill="#57606a">GP reviews,</text>
+<text x="448" y="436" text-anchor="middle" fill="#57606a">nurse visits</text>
+<rect x="536" y="380" width="144" height="72" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="608" y="404" text-anchor="middle" font-size="13" font-weight="600" fill="#1f2328">Answer key</text>
+<text x="608" y="420" text-anchor="middle" fill="#57606a">what each document</text>
+<text x="608" y="436" text-anchor="middle" fill="#57606a">states, as data</text>
+<rect x="40" y="500" width="656" height="56" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25" stroke-dasharray="5 4"/>
+<text x="56" y="524" font-size="13" font-weight="600" fill="#1f2328">Optional: a local language model rewords the documents</text>
+<text x="56" y="540" fill="#57606a">A rewrite that changes a number, a name, a medicine or a finding is rejected.</text>
+<rect x="40" y="588" width="656" height="56" rx="8" fill="none" stroke="#8a8f98" stroke-width="1.25"/>
+<text x="56" y="612" font-size="13" font-weight="600" fill="#1f2328">Files that clinical software can read</text>
+<text x="56" y="628" fill="#57606a">HL7 v2.4 messages, JSON and one database file, each marked synthetic</text>
+</svg>
