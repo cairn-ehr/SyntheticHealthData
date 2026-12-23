@@ -408,3 +408,22 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
 - Contact prophylaxis rules differ by jurisdiction and year (NT 2024: all contacts 12 months–14 years; Kimberley 2024:
   only those with sores; AJGP 2025 quotes 1–17 years). The generator needs a ruling on which to follow per region.
 - Long-term outcome evidence is from a single remote community; age at follow-up for White 2001 is not in the abstract.
+
+## Added on 2026-12-23 by the session, read at the source
+
+- **Queensland Health, *Primary Clinical Care Manual*, 12th edition**, section 8, pp 494–497,
+  <https://www.health.qld.gov.au/__data/assets/pdf_file/0015/1215033/8.Paediatrics.pdf> [full, the APSGN section].
+  Clinical evidence is at least 2 of: facial or peripheral oedema; visible blood in the urine or 2+ on dipstick;
+  hypertension (systolic at or above the 95th centile for age, sex and height, of which it prints the table). Laboratory
+  evidence is all of: more than 10 red cells/µL; a recent streptococcal infection; a reduced C3. A probable case needs
+  retrieval or hospital, benzathine benzylpenicillin by weight (the same three bands as elsewhere; trimethoprim with
+  sulfamethoxazole 4 mg/kg twice daily for 3 days in penicillin allergy) and a call to the Public Health Unit, which
+  advises on contacts. Tests: ASOT, anti-DNase B, C3, C4, FBC and film, UEC, LFT, urine MCS and ACR, swabs of two sores.
+  Follow-up: a care plan with a paediatrician, no days given.
+- **Hendrickx 2018** (doi:10.1371/journal.pone.0203684) [the figures below, through an automated reading of the page]:
+  skin sores 12% of all presentations of children under 6 at four Pilbara clinics, 2007 to 2012; 10.4 presentations a
+  child a year. Of 563 presentations with sores: benzathine penicillin alone 5%, oral antibiotics alone 34%, topical
+  alone 14%, oral and topical 16%, none 28%.
+- **Chaturvedi 2018**: read again in full; Tables 2 to 4 are as above.
+- The guideline pages of Queensland Health and of the *Australian Journal of General Practice* refused the request
+  again.
