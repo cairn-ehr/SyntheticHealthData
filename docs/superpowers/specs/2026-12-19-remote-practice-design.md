@@ -105,7 +105,8 @@ steps, each small enough to judge:
   live in the community and nowhere else.
 - *R2, diabetes, kidney disease and blood pressure*: prevalence by age; type 2 diabetes found during the history at
   the Territory's incidence (12.6 per 1,000 adults a year), with the machinery of issue 20.
-- *R3, APSGN*: parts C and E of the kidney design, with skin sores at the community's rate.
+- *R3, APSGN*: parts C and E of the kidney design, with skin sores at the community's rate. Its design is
+  `2026-12-23-apsgn-design.md`.
 
 **3. A remote clinic as a whole.** As 2, and the record itself changes: who writes the note, what is tested at the
 bedside, who is flown out. The truest, and several times the work; most of its sources were read in a search result

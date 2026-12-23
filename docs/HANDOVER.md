@@ -392,27 +392,27 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`), its examples judged the next day. **Owed by the
    maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120; the maintainer on 2026-12-18, "while the memory
-   is fresh, lets continue with kidney"). **Ruled on 2026-12-19** (merged as pull request 126; chapter 10): the design
-   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and two designs after it, both ruled the
-   same day. `2026-12-19-kidney-cause-design.md` (part A) **is built**: the cause (A1), the medicines of lupus nephritis
-   (A2, ruled 2026-12-20) and the cause by age and sex (ruled the same day on the examples: "median age seems wrong (too
-   old) - please research and adjust"). **To judge**: the redrawn examples `out/review/kidney_cause_examples.md` (median
-   age 66, still old), the session's calls listed in the design's "As built: the cause by age and sex", and the
-   session's calls behind dialysis by age (built 2026-12-20 on the ruling "Dialysis should depend on age", #129: new
-   cases stand for those living with stage 5, and the age is the patient's today; the design's "As built: dialysis by
-   age"). `2026-12-19-remote-practice-design.md` (`--remote`, a remote Aboriginal and Torres Strait Islander community's
-   clinic): approach 2 in the steps R1 (place and people), R2 (diabetes, kidney disease, blood pressure), R3 (APSGN);
-   **R1 is built** (2026-12-20; to judge: the session's calls in the design's "As built: R1", and a drawn cohort,
-   `--remote Aurukun`). The hospitals of the discrete communities are confirmed (2026-12-20, the list in the design; not
-   used yet: a discharge summary names the state's one synthetic hospital). **R2 is ruled and built** (2026-12-22), its
-   drawn patients approved (2026-12-23); R3 is next. **Order: APSGN (parts B, C, E), then D.** Every figure of
-   `remote_practice.md` is checked at its source before it becomes a parameter. Found on the way: #129 (the dialysis
-   patients were too old; dialysis follows age now, and the issue stays open for the few under 65), #127 (no patient has
-   a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with
-   research and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good
-   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney
-   build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120). **Ruled on 2026-12-19** (merged as pull
+   request 126; chapter 10): the design `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and
+   two designs after it, both ruled the same day. `2026-12-19-kidney-cause-design.md` (part A) **is built**: the cause
+   (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and sex. **To judge**: the redrawn
+   examples `out/review/kidney_cause_examples.md` (median age 66, still old), the session's calls listed in the design's
+   "As built: the cause by age and sex", and the session's calls behind dialysis by age (built 2026-12-20 on the ruling
+   "Dialysis should depend on age", #129: new cases stand for those living with stage 5, and the age is the patient's
+   today; the design's "As built: dialysis by age"). `2026-12-19-remote-practice-design.md` (`--remote`, a remote
+   Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place and people), R2
+   (diabetes, kidney disease, blood pressure), R3 (APSGN); **R1 is built** (2026-12-20; to judge: the session's calls in
+   the design's "As built: R1", and a drawn cohort, `--remote Aurukun`). The hospitals of the discrete communities are
+   confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's one synthetic
+   hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled**
+   (`2026-12-23-apsgn-design.md`, 2026-12-23) and being built, skin sores first. **Order: APSGN (parts B, C,
+   E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
+   the way: #129 (the dialysis patients were too old; dialysis follows age now, and the issue stays open for the few
+   under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely).
+   Atrial fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low
+   ("Unless there is a very good reason, always starting with a low dose is good practice", 2026-12-18; #123 for what
+   does not yet). What the kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe
+   hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-23, on an ordinary cohort). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull

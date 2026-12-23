@@ -408,3 +408,45 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
 - Contact prophylaxis rules differ by jurisdiction and year (NT 2024: all contacts 12 months–14 years; Kimberley 2024:
   only those with sores; AJGP 2025 quotes 1–17 years). The generator needs a ruling on which to follow per region.
 - Long-term outcome evidence is from a single remote community; age at follow-up for White 2001 is not in the abstract.
+
+## Added on 2026-12-23 by the session, read at the source
+
+- **Queensland Health, *Primary Clinical Care Manual*, 12th edition**, section 8, pp 494–497,
+  <https://www.health.qld.gov.au/__data/assets/pdf_file/0015/1215033/8.Paediatrics.pdf> [full, the APSGN section].
+  Clinical evidence is at least 2 of: facial or peripheral oedema; visible blood in the urine or 2+ on dipstick;
+  hypertension (systolic at or above the 95th centile for age, sex and height, of which it prints the table). Laboratory
+  evidence is all of: more than 10 red cells/µL; a recent streptococcal infection; a reduced C3. A probable case needs
+  retrieval or hospital, benzathine benzylpenicillin by weight (the same three bands as elsewhere; trimethoprim with
+  sulfamethoxazole 4 mg/kg twice daily for 3 days in penicillin allergy) and a call to the Public Health Unit, which
+  advises on contacts. Tests: ASOT, anti-DNase B, C3, C4, FBC and film, UEC, LFT, urine MCS and ACR, swabs of two sores.
+  Follow-up: a care plan with a paediatrician, no days given.
+- **Hendrickx 2018** (doi:10.1371/journal.pone.0203684) [the figures below, through an automated reading of the page]:
+  skin sores 12% of all presentations of children under 6 at four Pilbara clinics, 2007 to 2012; 10.4 presentations a
+  child a year. Of 563 presentations with sores: benzathine penicillin alone 5%, oral antibiotics alone 34%, topical
+  alone 14%, oral and topical 16%, none 28%.
+- **Chaturvedi 2018**: read again in full; Tables 2 to 4 are as above.
+- The guideline pages of Queensland Health and of the *Australian Journal of General Practice* refused the request
+  again.
+- **Skin sores, treatment** (added after the ruling of the same day). Queensland's manual, 12th edition, pp 299-302
+  [full], <https://www.health.qld.gov.au/__data/assets/pdf_file/0022/1447051/PCCM_full.pdf>: in a remote community of
+  North Queensland, the Territory or Western Australia, trimethoprim with sulfamethoxazole or one injection of
+  benzathine benzylpenicillin; flucloxacillin only for a community that is not remote and has no earlier MRSA; no
+  mupirocin in remote communities. Swab if the diagnosis is unsure, if it recurs or does not respond. The Territory's
+  manual (<https://remotephcmanuals.com.au/document/35640.html>) [through an automated reading]: the same two
+  medicines, no flucloxacillin, no mupirocin. The Kimberley's algorithm of 2025: the same two [search summary].
+- **Bowen 2014**, doi:10.1186/s12879-014-0727-5 [full]: 508 children, 872 sores: *S. pyogenes* 81%, *S. aureus* 67%,
+  both 58%. Of 435 strains of *S. aureus*, resistant to methicillin 15%, to clindamycin (inducible) 14%, to
+  trimethoprim with sulfamethoxazole under 1%. **The trial**, doi:10.1016/S0140-6736(14)60841-2 [abstract]: 85% healed
+  at day 7 with either treatment.
+- **Davey 2019**, doi:10.1016/j.pathol.2018.11.010 [abstract]: a clinic of the Barkly, 2017, 309 swabs; of 215
+  *S. aureus*, MRSA 46%, resistant to clindamycin 24%, to trimethoprim 10%.
+- **Cuningham 2020**, doi:10.7717/peerj.9409 [full, and its published data, counted by the session]: 668
+  antimicrobials at 15 remote clinics, 2017 and 2018. Impetigo under 12: injection 28 of 39, trimethoprim with
+  sulfamethoxazole 9, others 2; at 12 to 17: 3, 2 of 5; adults: 2, 2 of 7, flucloxacillin 1. Boils and cellulitis in
+  adults (43): trimethoprim with sulfamethoxazole 12, flucloxacillin or dicloxacillin 8, clindamycin 2.
+- **How often a child is brought with skin sores.** Hendrickx 2018, read in full: 563 presentations for new sores in
+  children under 6 over 724.1 person-years: 0.78 a year (935 with their reviews). Older children: Davis et al. 2015
+  (Rural Remote Health 15:2804), as quoted by the Kimberley's *Skin health situational analysis* of 2021, page 13: 20%
+  of children under 5, 17% at 5 to 9 and 14% at 10 to 14 were seen for a skin infection in a year in one community.
+- **Nderitu 2025**, doi:10.1111/ajr.70069 [abstract]: admissions for APSGN in Far North Queensland, 2015 to 2020: 104
+  per 100,000 First Nations children under 15 a year, over the whole region, its towns included.
