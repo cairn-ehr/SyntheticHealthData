@@ -26,7 +26,7 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 | Source | Licence | Used for |
 |---|---|---|
 | ABS, *National Health Survey 2022*, Table 3 (long-term conditions by age and sex) | CC BY 4.0 | Prevalence of thirteen conditions ([chapter 3](03-conditions.md)) |
-| ABS, *National Health Measures Survey 2022–24*, Table 3 (chronic disease biomarkers) | CC BY 4.0 | CKD prevalence by measured eGFR; diabetes control targets ([chapter 5](05-pathology.md)) |
+| ABS, *National Health Measures Survey 2022–24*, Table 3 (chronic disease biomarkers), and Tables 14 and 15 (diabetes management) | CC BY 4.0 | CKD prevalence by measured eGFR; diabetes control targets ([chapter 5](05-pathology.md)) |
 | ABS, *Census 2021*, table G01 by postal area | CC BY 4.0 | People by suburb |
 | PBS and RPBS *Date of Supply* data, with the item-to-drug map (ATC5) | PBS terms; redistribution under a permission assumed pending written confirmation | Drug choice within a class, strengths, PBS items, the 2021–2025 supply trend ([chapter 4](04-medicines.md)) |
 

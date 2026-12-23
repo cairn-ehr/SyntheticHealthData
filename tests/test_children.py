@@ -81,9 +81,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # disease; one line of SHD000057's letter, and the other 119 are what they were. And the same
     # day: the cause follows the patient's age and sex. SHD000057, a man of 66, has IgA
     # nephropathy where he had polycystic kidney disease; the other 119 are what they were.
+    # And on 2026-12-23 (issue 133): the cholesterol, triglycerides and LDL of the 13 patients
+    # with diabetes who have lipids, and the notes that quote them; the other 107 were compared
+    # one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "1e73253b03b8298c040905226cc6848ed1d4d42bc33d0a13a64b3ed8691c6bfd"
+        _adult_digest(records) == "2339c0a85e3f10490e7483b117cda17e0b33a1d93fbc0f905c67a675fceeef35"
     )
 
 
@@ -436,13 +439,14 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     perindopril starts at its lowest strength), and on 2026-12-19 (issue 120: the polycystic
     kidney disease of SHD000057, in the letter and the ultrasound), and on 2026-12-20 (that letter
     suggests no SGLT2 inhibitor: the PBS does not list one for polycystic kidney disease; and the
-    cause follows age and sex, so SHD000057 has IgA nephropathy and not polycystic kidneys). Not
-    pinned: `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a
-    child's record does."""
+    cause follows age and sex, so SHD000057 has IgA nephropathy and not polycystic kidneys), and on
+    2026-12-23 (issue 133: the lipids of the 13 patients with diabetes who have them). Not pinned:
+    `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
+    record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "095efb09aecf0696c996d25d5582dd23e53da86feb87e842a8a8790d2f44ff52"
+    assert digest == "263324365f22b6c0004b53650347bd318597f1550de48cc043c90f93a86a1ea0"

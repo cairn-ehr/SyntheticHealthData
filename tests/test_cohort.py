@@ -300,9 +300,8 @@ def test_diabetic_patients_meet_the_nhms_goals_in_the_same_shares() -> None:
     assert share["triglycerides"] == pytest.approx(goals["triglycerides_below_2_fasting"], abs=0.08)
     assert share["hdl"] == pytest.approx(goals["hdl_at_or_above_1"], abs=0.08)
     assert share["uacr"] == pytest.approx(goals["acr_below_2_5_male_3_5_female"], abs=0.08)
-    # Friedewald LDL cannot match both NHMS's total cholesterol and its fasting-only LDL figure:
-    # LDL < 2.0 is held between that figure and the band a statin-treated cohort gives.
-    assert goals["ldl_below_2_fasting"] <= share["ldl"] <= 0.75
+    # The survey's share of the people who fasted, not of all with diabetes (issue 133).
+    assert share["ldl"] == pytest.approx(goals["ldl_below_2_fasting"], abs=0.08)
     assert 0.5 <= sum(statin) / len(statin) <= 0.75  # 62% in 2025 ([treatment_targets])
 
 

@@ -96,23 +96,28 @@ The untreated HbA1c, and the way diabetes moves lipids and albuminuria (`[diabet
 triglycerides and uACR, lower HDL and untreated total cholesterol), are tuned so that the share
 of diabetic patients meeting each RACGP goal on their latest result matches the ABS *National
 Health Measures Survey 2022–24* for adults with known diabetes. Diabetic patients take a statin
-with or without recorded dyslipidaemia (about 62% do).
+with or without recorded dyslipidaemia (57% do).
 
-| Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 811 with diabetes) |
+| Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 806 with diabetes) |
 |---|---|---|
-| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 51.0% |
-| Total cholesterol < 4.0 mmol/L | 48.3% | 47.2% |
-| Triglycerides < 2.0 mmol/L | 46.2% | 47.0% |
-| HDL ≥ 1.0 mmol/L | 80.6% | 81.9% |
-| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
-| LDL < 2.0 mmol/L | 29.3% | 62.1% |
+| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.0% |
+| Total cholesterol < 4.0 mmol/L | 48.3% | 43.2% |
+| Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 65.2% |
+| HDL ≥ 1.0 mmol/L | 80.6% | 82.2% |
+| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 65.0% |
+| LDL < 2.0 mmol/L (fasting) | 45.2% | 48.7% |
 
-A test holds every row but LDL to within 8 points. **LDL cannot match**: with the HDL and
-triglycerides above, a total cholesterol under 4.0 needs a Friedewald LDL under about 1.8, so the
-two NHMS figures cannot both hold in one population under Friedewald. NHMS's LDL counts only
-people who fasted and may be calculated another way. Total cholesterol, measured in everyone, was
-matched. Sampson lowers the cohort's share only to 54%, so the gap's cause is not known; the
-maintainer had no data on it either (2026-11-28).
+A test holds every row to within 8 points. The LDL and triglyceride figures are the survey's
+shares of the people who fasted (data cube Table 14.3). Its Table 15.3, which gives the other
+rows, prints 29.3% and 46.2% for these two, because there the third of people who did not fast
+count as not meeting the goal. Those were the targets until 2026-12-23, and to reach them the
+cohort had triglycerides that were too high and an untreated LDL that was too low (issue 133).
+
+Without a statin, the cohort's patients with diabetes now have a mean total cholesterol of 4.9
+mmol/L and a mean LDL of 2.7; American adults with diabetes on no cholesterol-lowering medicine
+had 5.0 and 3.0 (NHANES 2003–2012, Mercado et al., *PLoS One* 2018,
+doi:10.1371/journal.pone.0193756). No Australian figure was found. An LDL below 1.2 with no statin
+is still a little common: 8% of them, and about one in six under 45.
 
 With the patients diagnosed during the history counted (since 2026-12-17), 52.5% of people with
 diabetes are at or below 53 mmol/mol (20,000 adults, seed 4): 50.1% of the others and 76% of these.

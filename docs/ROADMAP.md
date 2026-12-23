@@ -150,10 +150,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
 - [ ] **(decision)** A remote practice, step R2 (#120; built 2026-12-22 on the rulings of that day): judge the
-      session's calls (the design's "As built: R2") and the drawn patients (`out/review/remote_disease_examples.md`).
+      session's calls (the design's "As built: R2"). The drawn patients were approved on 2026-12-23.
       Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
       remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
-- [ ] **(decision)** The LDL of a patient with diabetes who takes no statin is too low, in every cohort (#133).
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -339,7 +338,7 @@ The design is `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`; 
 
 ## Calibration gaps (need data, not code)
 
-- [ ] LDL below 2.0 in diabetes is about twice NHMS's share; cause unknown.
+- [x] LDL below 2.0 in diabetes was twice NHMS's share: the target counted people who had not fasted (#133, 2026-12-23).
 - [ ] Lipids outside diabetes not checked against NHMS.
 - [ ] eGFR falls by a mean of 2.5 a year in chronic kidney disease, a value in `physiology.py` with no source;
       published figures for stage 3 are near 1 (#117).
