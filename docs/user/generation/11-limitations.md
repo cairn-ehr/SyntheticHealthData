@@ -160,13 +160,13 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **A remote practice (`--remote`) is not yet a remote clinic.** Its patients live in the
   community and have its residents' status, origin and ages, and the Aboriginal and Torres Strait
   Islander adults among them the community's rates of diabetes, high blood pressure, kidney
-  disease and back pain. Everything else occurs at national rates, new kidney disease included,
-  and the diseases of remote communities (rheumatic heart disease, acute post-streptococcal
-  glomerulonephritis, skin sores) are absent. Kidneys fail no faster than elsewhere, and there is
-  less albumin in the urine than remote clinics measure. The record reads as a city general
-  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
-  prescription, no retrieval, the state's one synthetic hospital. Step R3 and later parts change
-  this (issue 120).
+  disease and back pain; the children have skin sores. Everything else occurs at national rates,
+  new kidney disease included, and the other diseases of remote communities (rheumatic heart
+  disease, acute post-streptococcal glomerulonephritis, scabies) are absent. Kidneys fail no
+  faster than elsewhere, and there is less albumin in the urine than remote clinics measure. The
+  record reads as a city general practice's: no remote area nurse or Aboriginal health
+  practitioner, no supply without a prescription, no retrieval, the state's one synthetic
+  hospital. Step R3 and later parts change this (issue 120).
 
 ## Questions the cohort cannot answer well
 

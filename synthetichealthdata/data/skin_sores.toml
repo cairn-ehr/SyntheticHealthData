@@ -1,0 +1,150 @@
+# Skin sores (impetigo) in the children of a remote Aboriginal and Torres Strait Islander community
+# (`--remote`, issue 120, step R3). Read through childdata.skin_sores, used by cohort/skin_sores.py.
+# Nothing here is used by a cohort drawn without `--remote`.
+#
+# The design is docs/superpowers/specs/2026-12-23-apsgn-design.md ("Skin sores, as ruled"), cited as
+# "the design"; the research is at the end of "research_notes/Open issues, November 2026/
+# kidney_causes_apsgn.md". "The manual" is Queensland Health's Primary Clinical Care Manual, 12th
+# edition (2025), whose pages are given.
+
+[visits]
+# New visits for skin sores a child makes in a year. Under 5: 563 in 724.1 person-years of children
+# under 6 at four Western Desert clinics, 2007 to 2012 (Hendrickx et al. 2018,
+# doi:10.1371/journal.pone.0203684). No rate was found for older children: these are that rate times
+# 17/20 at 5 to 9 and 14/20 at 10 to 14, the shares of children seen for a skin infection in a year in
+# one Kimberley community (20%, 17% and 14%: Davis et al., Rural Remote Health 2015;15:2804, as quoted
+# by the Kimberley's situational analysis of 2021, page 13). At 15 to 17 the rate of 10 to 14: a
+# judgement. The arithmetic and the use of one rate for every community are calls of the session.
+per_year = { "0-4" = 0.78, "5-9" = 0.66, "10-14" = 0.54, "15-17" = 0.54 }
+# Days from one new visit to the next at least, so that each is seen to its end first. A knob.
+apart_days = 28
+# How many days the child has had the sores, drawn evenly. A judgement.
+days_ill = [4, 10]
+# Share of visits with the child's mother, and so on, under 12. Wording.
+with = ["mother", "mother", "grandmother", "father", "aunt"]
+
+# The first treatment, from each age. The maintainer, 2026-12-23: "skin sores in juveniles are usually
+# treated with intramuscular penicillin, in adolescents and adults more often with Flucloxacillin". The
+# shares are the session's reading of it, accepted the same day. An audit of 15 remote clinics in 2017
+# and 2018 counted the injection in 28 of 39 treatments under 12 (Cuningham et al. 2020,
+# doi:10.7717/peerj.9409): the design has the comparison.
+[[first]]
+from_years = 0
+shares = { "benzathine benzylpenicillin" = 0.9, "trimethoprim + sulfamethoxazole" = 0.1 }
+
+[[first]]
+from_years = 12
+shares = { "benzathine benzylpenicillin" = 0.3333, flucloxacillin = 0.6667 }
+
+# Doses: the manual, pages 292 to 301. Trimethoprim with sulfamethoxazole is dosed by its
+# trimethoprim. Clindamycin's is its dose for cellulitis (page 294), as the manual has none for sores.
+[regimens."benzathine benzylpenicillin"]
+days = 1
+
+[regimens."trimethoprim + sulfamethoxazole"]
+mg_per_kg = 4
+max_mg = 160
+times = 2
+days = 3
+
+[regimens.flucloxacillin]
+mg_per_kg = 12.5
+max_mg = 500
+times = 4
+days = 7
+
+[regimens.clindamycin]
+mg_per_kg = 10
+max_mg = 450
+times = 3
+days = 5
+
+# Sores that do not heal: the child comes back, the sores are swabbed, and a resistant
+# Staphylococcus aureus grows. "A small number of resistant strains are usually treated with either
+# cotrimoxazole or clindamycin" (the maintainer, 2026-12-23).
+[unhealed]
+# Share of new visits. Staphylococcus aureus grew from 67% of the sores of 508 children of remote
+# communities, and 15% of its strains were resistant to methicillin (Bowen et al. 2014,
+# doi:10.1186/s12879-014-0727-5): about 10%. Accepted on 2026-12-23.
+share = 0.10
+# Days after the first visit that the child is brought back, drawn evenly: the trial of the same
+# children judged healing at 7 days (Bowen et al. 2014, doi:10.1016/S0140-6736(14)60841-2). The upper
+# end is a judgement.
+back_days = [7, 10]
+# Share given clindamycin, the others trimethoprim with sulfamethoxazole (accepted on 2026-12-23).
+clindamycin = 0.25
+# Share of the strains resistant to clindamycin (60 of 435, Bowen et al. 2014): never given it.
+clindamycin_resistant = 0.14
+# The weight from which clindamycin is given: one 150 mg capsule is the dose of 15 kg, and there is no
+# liquid. A lighter child has trimethoprim with sulfamethoxazole, and so is never drawn unhealed after
+# it. A call of the session.
+clindamycin_from_kg = 15
+# Days after the change at which the child is to be seen again ("Review in a week").
+review_days = 7
+
+# Where the sores are. `weight`: 67% of the trial's episodes were of the legs alone (Bowen et al. 2014,
+# doi:10.1186/s12879-014-0727-5); the other places are a judgement, as is all the wording. `back` is where
+# the sores that did not heal are. `{days}` is the days ill, `{count}` and `{pus}` numbers in words.
+[[sites]]
+weight = 0.67
+history = "Sores on both legs for {days}."
+findings = "{count} crusted sores on the shins and ankles, {pus} with pus."
+back = "right calf"
+
+[[sites]]
+weight = 0.17
+history = "Sores on the arms for {days}."
+findings = "{count} crusted sores on the forearms and elbows, {pus} with pus."
+back = "left forearm"
+
+[[sites]]
+weight = 0.08
+history = "Sores on the buttocks and the backs of the legs for {days}."
+findings = "{count} crusted sores on the buttocks and thighs, {pus} with pus."
+back = "back of the right thigh"
+
+[[sites]]
+weight = 0.08
+history = "Sores on the face and the scalp for {days}."
+findings = "{count} crusted sores around the mouth and at the hairline, {pus} with pus."
+back = "chin"
+
+[wording]
+label = "Infected skin sores"
+began = ["Insect bites scratched open.", "Began as a graze.", "Scratching at night.", ""]
+clear = "Webs of the fingers clear. No oedema. Afebrile."
+care = "Wash with soap and water, keep the sores covered."
+empty_stomach = "To be taken on an empty stomach."
+advice = "Return if new sores, fever, a puffy face or dark urine."
+unhealed = "Some sores have healed, others are larger."
+swab = "Swab of both sores for culture."
+healed = "Sores healed, no new ones."
+done = "No further treatment."
+
+# The report of the swab. `resistant` and `susceptible` as a laboratory lists them; clindamycin joins
+# one or the other. Two or three days after the swab, as a urine culture (reports.urine_culture).
+[swab]
+organism = "Staphylococcus aureus"
+microscopy = "Polymorphs ++. Gram positive cocci ++."
+resistant = ["penicillin", "flucloxacillin", "cefalexin"]
+susceptible = ["trimethoprim with sulfamethoxazole"]
+comment = "Methicillin-resistant Staphylococcus aureus (MRSA)."
+says = "Wound swab: Staphylococcus aureus, resistant to flucloxacillin (MRSA)."
+
+# The medicines acute.toml does not have, in its form. PBS items read on pbs.gov.au on 2026-12-23. A
+# remote clinic gives them from its own stock. Flucloxacillin's item is restricted to serious
+# staphylococcal infection and clindamycin's to infections by Gram-positive cocci.
+[medicines."benzathine benzylpenicillin"]
+drug_class = "antibiotic"
+pbs = "2267H"
+form = "Injection 1.2 million units in 2.3 mL, prefilled syringe"
+# From each weight in kilograms, the dose (the manual, page 301).
+injection = [[0, "450,000 units"], [10, "600,000 units"], [20, "1.2 million units"]]
+
+[medicines.flucloxacillin]
+drug_class = "antibiotic"
+capsule = [500, "1527J"]
+
+[medicines.clindamycin]
+drug_class = "antibiotic"
+capsule = [150, "3138E"]

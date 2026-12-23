@@ -129,6 +129,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   *National Aboriginal and Torres Strait Islander Health Survey 2022–23*, Tables 2.3 and 5.3 (high
   blood pressure, back problems), *Health Measures Survey 2022–24* (eGFR) and *National Health
   Survey 2022*, Table 3.3 (back problems by age).
+- Skin sores in a remote community (`data/skin_sores.toml`): Hendrickx et al., *PLoS One* 2018,
+  doi:10.1371/journal.pone.0203684 (visits under 6 years); Davis et al., *Rural Remote Health*
+  2015;15:2804 (by age, as quoted by the Kimberley's situational analysis of 2021); Bowen et al.,
+  *BMC Infect Dis* 2014, doi:10.1186/s12879-014-0727-5 (places, resistance) and *Lancet* 2014,
+  doi:10.1016/S0140-6736(14)60841-2 (healing); Cuningham et al., *PeerJ* 2020,
+  doi:10.7717/peerj.9409 (an audit of treatment); Queensland Health, *Primary Clinical Care
+  Manual*, 12th edition (2025), pages 292 to 301 (doses).
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

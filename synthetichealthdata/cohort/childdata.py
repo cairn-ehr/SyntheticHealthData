@@ -66,6 +66,13 @@ def acute() -> dict[str, Any]:
 
 
 @cache
+def skin_sores() -> dict[str, Any]:
+    """skin_sores.toml: the skin sores of the children of a remote community."""
+    text = files("synthetichealthdata.data").joinpath("skin_sores.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+@cache
 def conditions() -> dict[str, Any]:
     """child_conditions.toml: a child's long-term conditions, their medicines and visits."""
     text = files("synthetichealthdata.data").joinpath("child_conditions.toml").read_text("utf-8")

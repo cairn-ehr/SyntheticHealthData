@@ -132,6 +132,24 @@ all").
 - **Adults wait.** The generator has no visit of an adult for an acute illness, so the adults' half of the ruling is
   used when it has one.
 
+### As built: skin sores
+
+Built on 2026-12-23: `cohort/skin_sores.py`, `data/skin_sores.toml`. The session's calls, to judge:
+
+- **How often.** The sources give a rate under 6 only (Hendrickx 2018): 0.78 new visits a year. Older children have it
+  scaled by the shares of one Kimberley community (0.66 at 5 to 9, 0.54 from 10), and 15 to 17 that of 10 to 14. One
+  set for every community. This was not put as a question.
+- **Who.** A child with no status recorded has them too, as nearly all are Aboriginal or Torres Strait Islander.
+- **New visits are 28 days or more apart**, and none begins while the child is on an antibiotic.
+- **Only sores that did not heal bring the child back**; the others have no review.
+- **Clindamycin only from 15 kg**, the weight one 150 mg capsule is a dose for. So it is the second medicine of 1 in
+  5, not 1 in 4.
+- **Allergy to penicillin is not drawn in children**, so nobody is given another medicine for it.
+- **Flucloxacillin** is prescribed as the PBS item 1527J, which is restricted to serious staphylococcal infection; a
+  remote clinic gives it from its own stock.
+- **A crash found while measuring**: an antibiotic still running at the as-of date has no end in the record, so the
+  search for a free day had none either. It stops at the as-of date.
+
 ## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the
