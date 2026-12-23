@@ -450,3 +450,19 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
   of children under 5, 17% at 5 to 9 and 14% at 10 to 14 were seen for a skin infection in a year in one community.
 - **Nderitu 2025**, doi:10.1111/ajr.70069 [abstract]: admissions for APSGN in Far North Queensland, 2015 to 2020: 104
   per 100,000 First Nations children under 15 a year, over the whole region, its towns included.
+
+## Added on 2026-12-23 by the session, for the household
+
+- **Cropp 2025** (doi:10.33321/cdi.2025.49.031) [full, the published PDF]: "Contact tracing was conducted for all
+  confirmed and probable cases in line with the Northern Territory Health APSGN guideline, and later, when published,
+  the Queensland Health guideline." "Contact tracing was completed for the 68 confirmed and probable cases, with a
+  median of five household contacts and a mean of 6.6 contacts for 43 cases with documented household contacts."
+  "Most cases, 67/75 (89%) were identified by clinical presentation; 8/75 cases (11%) were identified through contact
+  tracing." It gives no count of contacts examined or given penicillin.
+- **Bowen 2015**, *PLoS One* 10(8):e0136789, doi:10.1371/journal.pone.0136789 [the Results, through an automated
+  reading of the journal's page]: "There were 10 population prevalence studies available for Australia", all of
+  "children living in remote Indigenous communities of northern Australia"; "The median prevalence reported from these
+  studies was 44.5% (IQR 34.0–49.2%)." Davidson 2020 (doi:10.5694/mja2.50361) quotes it as 45%.
+- **Not found**: how many household contacts are examined or treated (the Territory's bulletin of June 2012 reports an
+  outbreak response with 78 contacts of two households and benzathine given to 73 of 125, a search result not read at
+  its source); how many contacts have sores (the surveys above are of all children).

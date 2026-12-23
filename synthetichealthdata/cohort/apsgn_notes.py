@@ -96,6 +96,8 @@ def clinic_note(
     swelling += "Swelling of both legs to mid-shin." if case.legs else "No leg swelling."
     skin = w["skin_healing"] if case.had_sores else w["skin_clear"]
     label = cfg["condition"]["label"].lower()
+    # Only where the illness is notifiable is there a public health response (ruled 2026-12-19).
+    notified = person.state in cfg["household"]["notifiable"]
     lines = [
         f"Age {age}. Seen with {rng.choice(w['with'])}.",
         f"History: {' '.join(history)}",
@@ -108,8 +110,7 @@ def clinic_note(
         " - Bloods: UEC, FBC, C3, C4, ASOT, anti-DNase B. Urine MCS and ACR."
         + (" Swab of two sores." if swab else ""),
         f" - {injection}, given today.",
-        f" - {w['notified']}",
-        f" - {w['household']}",
+        *([f" - {w['notified']}", f" - {w['household']}"] if notified else []),
     ]
     tests = ["bloods", "urine_culture", *(["wound_swab"] if swab else [])]
     return _note(f"{person.id}-GN-1", f"Probable {label}", at, gp, lines, {
@@ -125,7 +126,7 @@ def clinic_note(
         "temperature_c": temperature,
         "medications": [injection],
         "tests": tests,
-        "notified": True,
+        "notified": notified,
         "referred_to": "hospital" if case.home else None,
     })  # fmt: skip
 

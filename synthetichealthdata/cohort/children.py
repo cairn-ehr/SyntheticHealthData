@@ -15,6 +15,7 @@ from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
+from synthetichealthdata.cohort.apsgn_household import Contact, contact_record, drawn
 from synthetichealthdata.cohort.apsgn_record import apsgn_record
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
 from synthetichealthdata.cohort.child_letters import fracture_letters
@@ -177,7 +178,7 @@ def _person(spec: CohortSpec, index: int, parent: int | None, home: Locality) ->
     )
 
 
-def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
+def draw_child(spec: CohortSpec, index: int, contacts: tuple[Contact, ...] = ()) -> PatientRecord:
     """The record of child `index`: who they are, their household and their usual GP, their
     growth, their immunisations since birth (influenza offered every season to a child
     medically at risk), the nurse's visits at which the practice gave them during the history,
@@ -186,7 +187,11 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     reports, the visits for skin sores and the post-streptococcal glomerulonephritis of a remote
     community, the fracture clinic's letters, the diabetes clinic's letters and laboratory
     reports of a child with type 1 diabetes, the emergency department's summaries, and the
-    ward's discharge summaries."""
+    ward's discharge summaries.
+
+    `contacts` are the illnesses of the child's brothers and sisters for which the household is
+    asked in (`with_households`, which alone knows them: a child drawn here without them has no
+    such visit)."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -363,6 +368,24 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
             parameters()["coding"]["uncoded_medicines"],
             uncoded.get("apsgn", uncoded["default"]),
         )
+    # Examined as the brother or sister of a child with it, before the department and the ward,
+    # whose draws keep clear of the visit. Not with type 1 diabetes, as above.
+    if contacts and diabetes is None:
+        record = contact_record(
+            lambda *step: stream(spec.seed, "child", index, "apsgn", "contact", *step),
+            record,
+            growth,
+            practice.gps,
+            zone,
+            spec.as_of,
+            contacts,
+            childdata.apsgn(),
+            childdata.skin_sores(),
+            acute,
+            cfg["growth"],
+            parameters()["encounters"]["usual_gp"],
+            parameters()["coding"]["uncoded_medicines"],
+        )
     # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
     letters = fracture_letters(
         stream(spec.seed, "child", index, "letters"), record, zone, spec.as_of, childdata.letters()
@@ -423,3 +446,33 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         parameters()["coding"]["uncoded_medicines"],
     )
     return record
+
+
+def with_households(spec: CohortSpec, records: list[PatientRecord]) -> list[PatientRecord]:
+    """The cohort `records` (patient 1 first) with the household of each child who has
+    post-streptococcal glomerulonephritis seen: the brothers and sisters who are patients are
+    drawn again with the visit (apsgn_household.py). Only a remote cohort has any.
+
+    A household comes whole or not at all, drawn on a stream of the ill child's. The illness of a
+    child never depends on a brother's or sister's, so the first draw has every case. A larger
+    cohort can hold one more brother or sister, whose illness then adds a visit to a child the
+    smaller cohort has too."""
+    if spec.remote is None:
+        return records
+    asked: dict[int, list[Contact]] = {}
+    for index, record in enumerate(records, 1):
+        note = next((d for d in record.documents if d.id == f"{record.person.id}-GN-1"), None)
+        parent = parent_of(spec, index)
+        if note is None or parent is None:
+            continue
+        rng = stream(spec.seed, "child", index, "apsgn", "household")
+        contact = drawn(rng, note, childdata.apsgn())
+        if contact is None:
+            continue
+        for other in _children_of(spec)[parent]:
+            if other != index:
+                asked.setdefault(other, []).append(contact)
+    out = list(records)
+    for index, contacts in asked.items():
+        out[index - 1] = draw_child(spec, index, tuple(contacts))
+    return out

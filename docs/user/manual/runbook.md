@@ -486,7 +486,7 @@ These files hold every clinical judgement in the generator, for review and editi
 | `synthetichealthdata/data/immunisation.toml` | The childhood immunisation schedule as dated eras since 2008, with brands, and the influenza seasons |
 | `synthetichealthdata/data/acute.toml` | Children's acute illnesses: rates by age, presentations, treatment and doses, reviews, safety nets, the tests a visit sends and what they find |
 | `synthetichealthdata/data/skin_sores.toml` | Skin sores in the children of a remote community: visits by age, treatment and doses, resistant strains, the notes' wording |
-| `synthetichealthdata/data/apsgn.toml` | Post-streptococcal glomerulonephritis in the children of a remote community: rates, signs, results, the hospital, the follow-up by state, the wording |
+| `synthetichealthdata/data/apsgn.toml` | Post-streptococcal glomerulonephritis in the children of a remote community: rates, signs, results, the hospital, the follow-up by state, the household, the wording |
 | `synthetichealthdata/data/child_conditions.toml` | Children's long-term conditions: onset and remission curves, medicines by age, adrenaline devices, the GP's visits |
 | `synthetichealthdata/data/child_letters.toml` | The fracture clinic's schedule and wording, and the ADHD paediatrician's visits and plans |
 | `synthetichealthdata/data/ed.toml`, `ward.toml` | Emergency department visits by presentation, age and sex, the share admitted, the ward's courses and lengths of stay |

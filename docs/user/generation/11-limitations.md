@@ -157,15 +157,15 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **By decision**: no child dies or is linked to a parent who died; no twins among children; one
   parent linked, never two; a child's gender is their sex; identity noise does not reach a child;
   a patient is a child or an adult for the whole history, by their age on the cohort's date.
-- **A remote practice (`--remote`) is not yet a remote clinic.** Its patients live in the
-  community and have its residents' status, origin and ages, and the Aboriginal and Torres Strait
-  Islander adults among them the community's rates of diabetes, high blood pressure, kidney
-  disease and back pain; the children have skin sores and post-streptococcal glomerulonephritis,
-  but no household is examined for it and no adult had it as a child. Everything else occurs at
-  national rates, new kidney disease included, and the other diseases of remote communities
-  (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere, and there
-  is less albumin in the urine than remote clinics measure. The record reads as a city general
-  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
+- **A remote practice (`--remote`) is not yet a remote clinic.** Its patients live in the community
+  and have its residents' status, origin and ages, and the Aboriginal and Torres Strait Islander
+  adults among them the community's rates of diabetes, high blood pressure, kidney disease and back
+  pain; the children have skin sores and post-streptococcal glomerulonephritis, for which only
+  brothers and sisters who are patients are examined, and no adult had it as a child. Everything
+  else occurs at national rates, new kidney disease included, and the other diseases of remote
+  communities (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere,
+  and there is less albumin in the urine than remote clinics measure. The record reads as a city
+  general practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
   prescription, no retrieval, the state's one synthetic hospital. Step R3 and later parts change
   this (issue 120).
 

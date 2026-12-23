@@ -154,10 +154,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
       Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
       remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
 - [ ] A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120): ruled 2026-12-23
-      (`docs/superpowers/specs/2026-12-23-apsgn-design.md`). Skin sores and a case are built; to build: the household,
-      the adult who had it. **(decision)** The session's calls (the two "As built" sections) and the drawn examples;
-      the injection for a child's sores: 9 in 10 as accepted, or the 7 in 10 of an audit. ReportTriage has no concept
-      for C3, C4, ASOT or anti-DNase B yet.
+      (`docs/superpowers/specs/2026-12-23-apsgn-design.md`). Skin sores, a case and the household (brothers and
+      sisters who are patients) are built; to build: the adult who had it. **(decision)** The session's calls (the
+      three "As built" sections) and the drawn examples (`out/review/remote_household_examples.md` for the
+      household); the injection for a child's sores: 9 in 10 as accepted, or the 7 in 10 of an audit; whether the
+      share sent to hospital in New South Wales, the Territory's 0.92, should be all, as the illness is not
+      notifiable there. ReportTriage has no concept for C3, C4, ASOT or anti-DNase B yet.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'

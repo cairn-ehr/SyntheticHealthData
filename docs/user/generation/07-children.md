@@ -251,6 +251,9 @@ and built on 2026-12-23). A cohort of 600 has one or two such children.
 | Creatinine, blood pressure, protein | An acute kidney injury in about 0.7 of those in hospital | Judgements, between Chong 2023 (44%) and Dowler 2020 (77%) |
 | Sent to hospital | 0.76 Queensland, 0.92 Northern Territory, 0.98 Western Australia; a median of 6 days | Cropp 2025, Chaturvedi 2018, the Kimberley's guideline, the Territory's bulletin |
 | Follow-up | Weekly, with a review at 6 to 8 weeks; in the Territory a review at 12 weeks; 0.57 come to it | Ruled; Chong 2023 |
+| The household: who comes | The brothers and sisters who are patients, for 0.63 of cases, 1 to 5 days later; nobody in New South Wales, where the illness is not notifiable | Ruled 2026-12-19 (no contact traced where it is not notifiable); Cropp 2025 (contacts documented for 43 of 68 cases), a reading; the days a judgement on the Kimberley's guideline |
+| The household: what is found | Skin sores in 0.445; a normal blood pressure and a clear dipstick in all | Bowen 2015; cases found by a urine test alone are not modelled |
+| The household: penicillin | With sores at any age; without, at 1 to 14 in the Territory, 1 to 17 in Queensland, nobody in Western Australia; not within 28 days of another injection | Ruled 2026-12-23; the 28 days a judgement |
 
 The laboratory's intervals for C3 and C4 are Monash Pathology's and the upper limits of the antibodies
 RHDAustralia's, all by age. The child who stops coming is not marked: the record only ends.

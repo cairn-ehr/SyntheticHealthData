@@ -35,7 +35,7 @@ from synthetichealthdata.cohort.advice import (
     _started_on_advice,
     _started_on_metformin,
 )
-from synthetichealthdata.cohort.children import draw_child
+from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
@@ -492,7 +492,6 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
 
 
 def draw_cohort(spec: CohortSpec) -> list[PatientRecord]:
-    return [
-        draw_child(spec, i) if is_child(spec, i) else draw_patient(spec, i)[0]
-        for i in range(1, spec.patients + 1)
-    ]
+    drawn = (draw_child(spec, i) if is_child(spec, i) else draw_patient(spec, i)[0]
+             for i in range(1, spec.patients + 1))  # fmt: skip
+    return with_households(spec, list(drawn))  # a remote community's households (issue 120)

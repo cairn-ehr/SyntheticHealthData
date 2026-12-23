@@ -171,6 +171,40 @@ The session's calls, to judge:
 - **ReportTriage** reads the four new tests and lists them, but has no concept for them: a very low C3 is judged by its
   flag alone until it has one.
 
+### As built: the household
+
+Built on 2026-12-23: `cohort/apsgn_household.py`, `[household]` of `data/apsgn.toml`,
+`children.with_households`. The session's calls, to judge:
+
+- **Only where the illness is notifiable**: the Northern Territory, Western Australia and Queensland. The ruling of
+  2026-12-19 has it: "in a state where it is not notifiable the child is sent to hospital and no contact is traced".
+  So in New South Wales no household is seen. The case as first built had the clinic's note notify the Public Health
+  Unit and call the household in there too: corrected, the note has neither line in New South Wales. The share sent
+  to hospital there is unchanged, the Territory's 0.92: whether the ruling means every child is to judge.
+- **Who.** The child's brothers and sisters who are patients: the children of the same parent in the cohort. No
+  adult (they wait, as for skin sores) and nobody else of the house. Not a child born later, not one with type 1
+  diabetes, and not one with the illness on record.
+- **Whether they come.** For 43 cases of 68 (0.63): the Public Health Unit of the Torres Strait and Cape York traced
+  the contacts of all 68 confirmed and probable cases, and household contacts were documented for 43 (Cropp 2025,
+  read in the paper itself). The paper does not say how many contacts were examined, so this is a reading. A
+  household comes whole or not at all.
+- **When.** 1 to 5 days after the diagnosis, each child on a free working day: the Kimberley asks for "ideally" 5
+  days, the Territory for 14.
+- **What is found.** Skin sores in 44.5%, the median of ten surveys of children in remote communities of northern
+  Australia (Bowen 2015, doi:10.1371/journal.pone.0136789): all children, not contacts. Never blood on the dipstick
+  or a high pressure, as cases found only by a urine test are left out (8 of Cropp's 75 were found by tracing).
+- **Penicillin** as ruled: with sores at any age; without, 1 to 14 in the Territory, 1 to 17 in Queensland, nobody
+  in Western Australia. **Not given again within 28 days of another injection**, the days skin sores already keep
+  between two visits: the session's call.
+- **A sore throat is not drawn**, though the Territory treats a contact for one.
+- **The blood pressure** is drawn as the normal readings of the case are, 6 to 20 mmHg below the 95th centile, with
+  the diastolic 0.65 of the systolic: so every contact's reading is in the upper half of normal (a boy of 15 with
+  123/83). No figure is new; whether a healthy child's readings should lie lower is to judge.
+- **The GP writes the note** (`-GNH-n`, visit `-K001` on, reason `household contact`), as every note of the clinic.
+- **How it is drawn.** Everybody is drawn as before; then each brother or sister is drawn again with the visit, so
+  that the department's and the ward's draws keep clear of it. So `draw_child` alone gives no such visit, and a
+  larger cohort, which can hold one more brother or sister, can add a visit to a child a smaller one has too.
+
 ## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the

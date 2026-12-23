@@ -53,6 +53,15 @@ def _seen_sores(record: PatientRecord) -> list[date]:
             if d.id.startswith(first) and d.id.removeprefix(first).isdigit()]  # fmt: skip
 
 
+def busy_days(record: PatientRecord, gps: tuple[Clinician, ...]) -> set[date]:
+    """The days on which the clinic cannot see the child again: those of a visit, an immunisation,
+    a note of one of the practice's `gps` or a blood collection, and those the child is away."""
+    busy = {e.when.date() for e in record.encounters} | record.kept_free
+    busy |= {i.given for i in record.immunisations}
+    busy |= {d.written.date() for d in record.documents if d.author in gps}
+    return busy | {e.collected.date() for e in record.episodes}
+
+
 def _pressure(rng: random.Random, p95: float, over: int | None,
               cfg: dict[str, Any]) -> tuple[int, int]:  # fmt: skip
     """A reading: `over` mmHg above the 95th centile, or for None a normal one."""
@@ -85,10 +94,7 @@ def apsgn_record(
     skin_sores.toml (the injection), `ward` ward.toml (the hospitals' names), `childrens` whether
     the child's hospital is the children's; the rest is as in acute_visits.py."""
     person, pid = record.person, record.person.id
-    busy = {e.when.date() for e in record.encounters} | record.kept_free
-    busy |= {i.given for i in record.immunisations}
-    busy |= {d.written.date() for d in record.documents if d.author in gps}
-    busy |= {e.collected.date() for e in record.episodes}
+    busy = busy_days(record, gps)
     taken = busy.__contains__
     case = apsgn.draw_case(
         streams("case"), person.birth_date, person.sex, person.state, start, as_of,
