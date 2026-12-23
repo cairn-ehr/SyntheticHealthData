@@ -427,3 +427,16 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
 - **Chaturvedi 2018**: read again in full; Tables 2 to 4 are as above.
 - The guideline pages of Queensland Health and of the *Australian Journal of General Practice* refused the request
   again.
+- **Skin sores, treatment** (added after the ruling of the same day). Queensland's manual, 12th edition, pp 299-302
+  [full], <https://www.health.qld.gov.au/__data/assets/pdf_file/0022/1447051/PCCM_full.pdf>: in a remote community of
+  North Queensland, the Territory or Western Australia, trimethoprim with sulfamethoxazole or one injection of
+  benzathine benzylpenicillin; flucloxacillin only for a community that is not remote and has no earlier MRSA; no
+  mupirocin in remote communities. Swab if the diagnosis is unsure, if it recurs or does not respond. The Territory's
+  manual (<https://remotephcmanuals.com.au/document/35640.html>) [through an automated reading]: the same two
+  medicines, no flucloxacillin, no mupirocin. The Kimberley's algorithm of 2025: the same two [search summary].
+- **Bowen 2014**, doi:10.1186/s12879-014-0727-5 [full]: 508 children, 872 sores: *S. pyogenes* 81%, *S. aureus* 67%,
+  both 58%. Of 435 strains of *S. aureus*, resistant to methicillin 15%, to clindamycin (inducible) 14%, to
+  trimethoprim with sulfamethoxazole under 1%. **The trial**, doi:10.1016/S0140-6736(14)60841-2 [abstract]: 85% healed
+  at day 7 with either treatment.
+- **Davey 2019**, doi:10.1016/j.pathol.2018.11.010 [abstract]: a clinic of the Barkly, 2017, 309 swabs; of 215
+  *S. aureus*, MRSA 46%, resistant to clindamycin 24%, to trimethoprim 10%.

@@ -1,8 +1,8 @@
 # Acute post-streptococcal glomerulonephritis in a remote practice (step R3)
 
-Status: **proposed on 2026-12-23, for the maintainer to rule on** (Questions). Nothing is built. Issue 120: step R3 of
-`2026-12-19-remote-practice-design.md`, which is parts C and E of `2026-12-18-kidney-causes-design.md` with the
-tests of part B they need.
+Status: **proposed on 2026-12-23. Question 2 is ruled; five questions wait on the maintainer.** Nothing is built.
+Issue 120: step R3 of `2026-12-19-remote-practice-design.md`, which is parts C and E of
+`2026-12-18-kidney-causes-design.md` with the tests of part B they need.
 
 ## Intent
 
@@ -67,10 +67,9 @@ rheumatic fever.
 all the others. No rate was found for Western Australia, New South Wales or the rest of Queensland, so the Territory's
 serves there.
 
-**2. How are skin sores treated in the clinics you know?** Proposed: half get one injection of benzathine
-benzylpenicillin, half three days of trimethoprim with sulfamethoxazole. The remote manuals offer both; no source
-gives current shares. In the Pilbara in 2007 to 2012 only 5% had the injection alone, a third had oral antibiotics
-alone, and 28% had none, so the proposal may be too tidy.
+**2. How are skin sores treated in the clinics you know?** *Ruled on 2026-12-23*: "skin sores in juveniles are
+usually treated with intramuscular penicillin, in adolescents and adults more often with Flucloxacillin. A small
+number of resistant strains are usually treated with either cotrimoxazole or clindamycin". See "Skin sores, as ruled".
 
 **3. Who in the household gets penicillin?** The protocols differ, and each state would follow its own. Northern
 Territory: every contact aged 1 to 14, and anyone with sores or a sore throat. Kimberley: only those with sores.
@@ -88,10 +87,92 @@ where the one community that was studied, after two epidemics, had one in five.
 
 **6. Do the notes below read right?**
 
+## Skin sores, as ruled
+
+The ruling names the medicines; the shares below are the session's reading of it, to be judged on the notes.
+
+| | Under 12 | From 12 |
+|---|---|---|
+| First treatment | one injection of benzathine benzylpenicillin 9 in 10; trimethoprim with sulfamethoxazole by mouth 1 in 10 (injection refused, or allergy to penicillin) | flucloxacillin 2 in 3; the injection 1 in 3; with an allergy to penicillin, trimethoprim with sulfamethoxazole |
+| Not healed at the review, and the swab grows a resistant *Staphylococcus aureus* | 1 in 10 | 1 in 10 |
+| Then | trimethoprim with sulfamethoxazole 3 in 4, clindamycin 1 in 4 | the same |
+
+- **The age of 12** is where the generator already changes from a liquid to capsules (`capsules_from_years`), and
+  flucloxacillin is a capsule.
+- **One in ten resistant**: in 508 children of twelve remote communities of the Territory, 2009 to 2012, *S. aureus*
+  was in 67% of the sores and 15% of its strains were resistant to methicillin, which makes about 10% of sores (Bowen
+  2014, doi:10.1186/s12879-014-0727-5). In the trial those children were in, 15% were not healed after a week, with
+  the injection and with the tablets alike (doi:10.1016/S0140-6736(14)60841-2). One clinic of the Barkly found far
+  more in 2017, 46% of the strains from all its skin swabs (Davey 2019, doi:10.1016/j.pathol.2018.11.010, abstract).
+  The manuals ask for a swab mainly of sores that do not heal, so that share is probably above that of all sores.
+- **Clindamycin the rarer of the two**: 14% of the strains of the trial were resistant to it and under 1% to
+  trimethoprim with sulfamethoxazole (24%, and 10% to trimethoprim, in the Barkly), and it has no liquid for a child.
+- **Doses**, Queensland's *Primary Clinical Care Manual*, 12th edition, pages 292 to 301: benzathine benzylpenicillin
+  450,000 units under 10 kg, 600,000 under 20 kg, 1.2 million from 20 kg, once; flucloxacillin 500 mg four times a day
+  for 7 days (a child 12.5 mg/kg); trimethoprim with sulfamethoxazole 160/800 mg twice a day for 3 days (a child 4
+  mg/kg of trimethoprim); clindamycin 450 mg three times a day for 5 days (a child 10 mg/kg), its dose for cellulitis,
+  as the manual has none for sores.
+- **Where the ruling and the manuals differ.** For a remote community the manuals of Queensland, the Territory and the
+  Kimberley give the injection or trimethoprim with sulfamethoxazole for sores at every age. Queensland's keeps
+  flucloxacillin for communities that are not remote and have no resistant strains. The ruling is followed, as the
+  maintainer's account of what the clinics do. No note says that the choice departs from the manual.
+- **No mupirocin ointment** in a remote cohort, where an ordinary one has it for 6 in 10: the manuals of Queensland
+  and the Territory both advise against it there.
+- **At the diagnosis of APSGN, and for a contact, the injection is given at any age**, by the state's protocol,
+  whatever the sores were treated with.
+- **Adults wait.** The generator has no visit of an adult for an acute illness, so the adults' half of the ruling is
+  used when it has one.
+
 ## Draft notes, to judge
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the
 medians of the table above.
+
+### Skin sores: a child of 7
+
+```text
+Age 7 years. Seen with grandmother.
+History: Sores on both legs for a week, scratching at night. No fever.
+Examination: Weight 22.6 kg. Seven crusted sores on the shins and ankles, two with pus. No oedema. Webs of the
+fingers clear.
+Assessment: Infected skin sores.
+Plan:
+ - Benzathine benzylpenicillin 1.2 million units IM given.
+ - Wash with soap and water, keep the sores covered.
+ - Return if new sores, fever, a puffy face or dark urine.
+```
+
+### Skin sores: a boy of 15
+
+```text
+Age 15 years.
+History: Sores on the left forearm and knee after football, 5 days.
+Examination: Weight 58.0 kg. Four crusted sores, a little redness around the largest. Afebrile.
+Assessment: Infected skin sores.
+Plan:
+ - Flucloxacillin 500 mg capsules, one four times a day for 7 days, on an empty stomach.
+ - Return if spreading, or if fever.
+```
+
+### Skin sores that did not heal: a girl of 9
+
+```text
+Age 9 years. Review of skin sores, with mother.
+History: Penicillin injection 8 days ago. Three sores have healed, two on the right calf are larger.
+Examination: Weight 28.0 kg. Two crusted sores with pus. Afebrile. No oedema.
+Plan:
+ - Swab of both sores for culture.
+```
+
+Three days later the swab is back: *Staphylococcus aureus*, resistant to flucloxacillin and cefalexin, susceptible to
+trimethoprim with sulfamethoxazole and to clindamycin.
+
+```text
+Wound swab: Staphylococcus aureus, resistant to flucloxacillin (MRSA).
+Plan:
+ - Trimethoprim with sulfamethoxazole liquid 40 mg-200 mg per 5 mL, 14 mL twice a day for 3 days.
+ - Review in a week.
+```
 
 ### The clinic's note, the day the child is brought in
 
@@ -165,6 +246,7 @@ Plan:
   `kidney_causes_glomerular.md`); the creatinine of a child with it; the hospital doses.
 - To read in full: Cropp 2025, Hoy 2012 and White 2001, before their figures become parameters. The table's signs and
   results from Cropp 2025 are as the research of 2026-12-18 read them.
-- Each new test needs a LOINC code and ReportTriage's check.
+- Each new test needs a LOINC code and ReportTriage's check; the wound swab and its susceptibilities are one of them.
+- The PBS items of benzathine benzylpenicillin, flucloxacillin and clindamycin, read on pbs.gov.au.
 - The clinic's note is a GP's here. A remote clinic's note is a nurse's or a health practitioner's, which is the later
   part "the remote clinic as a whole".
