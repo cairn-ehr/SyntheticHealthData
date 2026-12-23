@@ -409,9 +409,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on the way: #129
    (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to
    hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine a GP
-   starts in a history starts low ("Unless there is a very good reason, always starting with a low dose is good
-   practice", 2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121. Then children's later
-   admissions for diabetes.
+   starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves out is
+   #121. Then children's later admissions for diabetes.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
    says how; last run 2026-12-24 with kidney disease by KDIGO, on 600 patients of `--remote Aurukun`, seed 4, at its
    commit 5300d93: 9 database tests pass and its survey reads all 2,280 messages, none rejected). Every ruling asked
