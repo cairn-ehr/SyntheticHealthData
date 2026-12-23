@@ -159,6 +159,35 @@ c3 = [0.62, 0.54, 0.70]
 uacr = [14, 7, 30]
 uacr_clear = [1.0, 0.7, 1.4]
 
+# The household (the design's question 3, ruled 2026-12-23; cohort/apsgn_household.py). Only the
+# brothers and sisters who are patients of the clinic are seen: the generator has no visit of an adult
+# for an acute illness. Nothing is found in them: cases that only a urine test shows are not modelled.
+[household]
+# The states where the illness is notifiable (the Northern Territory since 1991, Western Australia
+# since 2017, Queensland since 2023; nowhere else). Ruled on 2026-12-19: "in a state where it is not
+# notifiable the child is sent to hospital and no contact is traced". So only there does the clinic's
+# note notify the Public Health Unit and call the household in.
+notifiable = ["NT", "WA", "QLD"]
+# Share of cases whose household comes in. Cropp's Public Health Unit traced the contacts of all 68
+# confirmed and probable cases, and household contacts were documented for 43 of them. A reading by the
+# session: the paper does not say how many contacts were examined.
+comes = 0.63
+# Days from the diagnosis to the day the household is asked in, drawn evenly: "ideally" within 5 days
+# (Kimberley), within 14 (the Northern Territory's guideline). A judgement.
+days = [1, 5]
+# Share found with skin sores, who have the injection in every state at any age: the median of ten
+# surveys of children in remote communities of northern Australia, 44.5% (34.0 to 49.2; Bowen et al.
+# 2015, doi:10.1371/journal.pone.0136789). Those surveys were of all children, not of contacts.
+sores = 0.445
+
+# A contact without sores has the injection from the first age in years to before the second (ruled):
+# the Northern Territory's guideline 1 to 14, Queensland 1 to 17 (the general practice review of 2025),
+# the Kimberley's nobody.
+[household.penicillin]
+NT = [1, 15]
+QLD = [1, 18]
+WA = [0, 0]
+
 # The problem list's entry. Its ICD-11 entity is GB40 Nephritic syndrome, as ICD-11 has none for the
 # disease itself. Read from Wikidata (property P7807, with P7329 GB40) and Find-A-Code on 2026-12-23;
 # to be read from WHO's API. SNOMED CT-AU has 68544003, which the cohort does not carry.
@@ -190,3 +219,8 @@ review_nt = "Blood pressure, urine dipstick, C3 and C4 at 12 weeks."
 long = "Blood may be seen under the microscope for up to 2 years; refer again if visible blood lasts more than a month or protein more than 6 months."
 filed_weekly = "Weekly blood pressure and urine here until the review at 6 to 8 weeks."
 filed_nt = "Review with C3 and C4 here at 12 weeks."
+contact = "Household contact of a child with post-streptococcal glomerulonephritis."
+contact_sores = "{count} crusted sores on the {site}."
+contact_none = "No penicillin needed."
+contact_recent = "Benzathine benzylpenicillin given on {day}: not repeated."
+contact_return = "Return if puffy face, dark urine or headache."

@@ -169,6 +169,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `acute.py`, `acute_visits.py`, `courses.py` | Acute illnesses and doses; the GP's notes, reviews and courses; no medicine written twice. |
 | `skin_sores.py` | Skin sores in a remote community, in place of impetigo: visits, treatment, the swab and its answer. |
 | `apsgn.py`, `apsgn_record.py`, `apsgn_reports.py`, `apsgn_notes.py` | Post-streptococcal glomerulonephritis in a remote community: the case drawn, its days and measurements, its laboratory reports, its documents. |
+| `apsgn_household.py` | The household of such a case: whether it comes, and each brother's or sister's visit. `children.with_households` joins them: the one place where a child's record depends on another child's, so `draw_cohort` draws those children twice. |
 | `acute_tests.py`, `child_reports.py`, `child_results.py` | The tests a visit sends and what they find; a child's films; laboratory values from the interval of the age. |
 | `child_conditions.py`, `condition_visits.py`, `condition_notes.py`, `onset_fit.py` | Long-term conditions and their courses; what they put in the record; the notes; how a "derived" onset curve is fitted. |
 | `adhd_course.py`, `adhd_letters.py` | The ADHD paediatrician's visits and letters, and the GP's filing notes. |

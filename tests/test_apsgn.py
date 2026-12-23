@@ -297,3 +297,16 @@ def test_an_ordinary_cohort_has_none_and_a_remote_child_at_most_one(
         if is_child(ordinary, i):
             assert not _documents(draw_child(ordinary, i), "-GN")
     assert all(len(_documents(r, "-GN-1")) <= 1 for r in children)
+
+
+def test_only_where_it_is_notifiable_is_the_unit_notified_and_the_household_called(
+    base: PatientRecord,
+) -> None:
+    """Ruled on 2026-12-19: where the illness is not notifiable, no contact is traced."""
+    for state, notifiable in (("QLD", True), ("NT", True), ("WA", True), ("NSW", False)):
+        notes = [d for n in range(12) for d in _documents(_case(base, n, state=state), "-GN-1")]
+        assert notes, state
+        for note in notes:
+            assert note.facts["notified"] == notifiable
+            assert ("Public Health Unit notified" in note.text) == notifiable
+            assert ("Household to come in" in note.text) == notifiable

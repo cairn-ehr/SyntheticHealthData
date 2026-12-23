@@ -137,7 +137,9 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.7717/peerj.9409 (an audit of treatment); Queensland Health, *Primary Clinical Care
   Manual*, 12th edition (2025), pages 292 to 301 (doses).
 - Post-streptococcal glomerulonephritis (`data/apsgn.toml`): Cropp et al., *Commun Dis Intell* 2025,
-  doi:10.33321/cdi.2025.49.031 (rate, signs, results, admission); Chaturvedi et al., *Am J Trop Med
+  doi:10.33321/cdi.2025.49.031 (rate, signs, results, admission, households traced); Bowen et al.,
+  *PLoS One* 2015, doi:10.1371/journal.pone.0136789 (skin sores at any one time, for the household);
+  Chaturvedi et al., *Am J Trop Med
   Hyg* 2018, doi:10.4269/ajtmh.18-0093 (rate, ages, admission); Chong et al., *J Paediatr Child
   Health* 2023, doi:10.1111/jpc.16386 and Dowler et al., *Aust J Rural Health* 2020,
   doi:10.1111/ajr.12568 (abstracts: kidney injury, follow-up); doi:10.1007/s00467-023-06247-8 (Cape

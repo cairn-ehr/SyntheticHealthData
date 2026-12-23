@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-18)
+## State (2026-12-23)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -182,23 +182,12 @@ how the data is generated and what it rests on, for users and reviewers, is in
   ward's too) and, of #86, a review of another presentation than pneumonia marked "hospital" is an error, with two tests
   it asked for. The examples of 4c and 4d in `out/review/` were drawn again: their examples are unchanged, their counts
   moved a little.
-- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the
-  ward before the as-of date who is still there on it keeps the GP's visit and referral note (`-E{n:03d}` and
-  `-EDR-n`, or `-W{n:03d}` and `-WR-n`); the summary, the course it starts, its filing note and a GP course it
-  stops wait for the summary, which is written at departure. `draw_ed_visits` and `draw_stays` keep such a
-  referral (always the last of the child's), and `ed_record` and `ward_record` write the GP's part alone. Rare:
-  **the same seed gives one more GP note** at seed 3, 20,000 patients (a 7-month-old sent in with bronchiolitis
-  the day before), no other document changed; seed 13, 3,000 patients, is byte-identical to `main`. Three of
-  #86's untested points are now tested (route 4's drops for a department day and a day taken; a discharge at
-  exactly midnight of the as-of date is not before it).
-- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines are split by verbatim moves (the
-  same seed gives byte-identical files): `identity.py`'s sending to `sending.py`, `calibrate.py`'s PBS calibration
-  to `pbs_calibration.py`, and four test files (`test_sending.py`, `test_ward_takeover.py`, `test_ed_cohort.py`, and
-  two wording checks to `test_child_letters.py`). Of #86: route 3 takes its draws for a note whose review was
-  attended (department and ward) or, on the ward, that a 4c visit already follows, and then drops it, so that a
-  review or visit after the as-of date no longer moves the draws of the later notes; **the same seed gives other
-  route 3 draws** for a child with such a note (4 children at seed 13, 1,500 patients; adults unchanged). A
-  referral's GP (the child's own at `usual_gp`) is tested. #82 is closed.
+- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the ward
+  who is still there on the as-of date keeps the GP's visit and referral note; the summary and what it brings wait
+  for the departure. Rare: one more GP note at seed 3, 20,000 patients.
+- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines were split by verbatim moves. Of
+  #86: route 3 takes its draws for a note whose review was attended, or that a 4c visit already follows, and then
+  drops it (**other route 3 draws** for such a child). #82 is closed.
 - **Third debt sweep (pull request 102, 2026-12-11):** #69 (a child diagnosed with asthma from the 2nd, 6th or 12th
   birthday on, or given an adrenaline device from the 5th, has no review for that birthday: the diagnosis gave the new
   age's medicine) and, found beside it, the device review now goes to the first allergy given a device before 5 and
@@ -367,10 +356,16 @@ how the data is generated and what it rests on, for users and reviewers, is in
   what is left out. The drawn patients were approved on 2026-12-23.
 - **Step R3 in part (#120; built 2026-12-23, pull requests 138 and after).** The children of a remote community have
   skin sores in place of impetigo (`skin_sores.py`) and post-streptococcal glomerulonephritis (`apsgn*.py`: the note,
-  four new tests, the hospital, the follow-up). The design's two "As built" sections have the calls. Format 10 still.
+  four new tests, the hospital, the follow-up). **The household** (`apsgn_household.py`, `children.with_households`):
+  where the illness is notifiable (not New South Wales: the ruling of 2026-12-19) the brothers and sisters who are
+  patients are seen for 0.63 of cases and given penicillin by their state's rule. `draw_cohort` draws them again with
+  the visit, the one place where a child's record depends on another's: `draw_child` alone gives no such visit. **The
+  same seed gives another record to those brothers and sisters, and another clinic's note to a case in New South
+  Wales** (no notification, no household called). The design's three "As built" sections have the calls. Format 10
+  still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1185 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1204 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -405,19 +400,21 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the design's "As built: R1", and a drawn cohort, `--remote Aurukun`). The hospitals of the discrete communities are
    confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's one synthetic
    hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled**
-   (`2026-12-23-apsgn-design.md`, 2026-12-23) and half built; the household is next. **Order: APSGN (parts B, C,
-   E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
-   the way: #129 (the dialysis patients were too old; dialysis follows age now, and the issue stays open for the few
-   under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely).
-   Atrial fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low
-   ("Unless there is a very good reason, always starting with a low dose is good practice", 2026-12-18; #123 for what
-   does not yet). What the kidney build leaves out is #121. Children's later admissions for ketoacidosis or severe
-   hypoglycaemia follow.
+   (`2026-12-23-apsgn-design.md`, 2026-12-23) and built but for its last part: **the adult who had it as a child is
+   next** (a line of the problem list for one in twenty of those born in the community, and more often albumin in the
+   urine; White 2001 and Hoy 2012 are to be read in full first). **Order: APSGN (parts B, C, E), then D.** Every figure
+   of `remote_practice.md` is checked at its source before it becomes a parameter. Found on the way: #129 (the dialysis
+   patients were too old; dialysis follows age now, and the issue stays open for the few under 65), #127 (no patient has
+   a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial fibrillation follows, with
+   research and a design of its own. A medicine a GP starts in a history starts low ("Unless there is a very good
+   reason, always starting with a low dose is good practice", 2026-12-18; #123 for what does not yet). What the kidney
+   build leaves out is #121. Children's later admissions for ketoacidosis or severe hypoglycaemia follow.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
-   how; last run 2026-12-23, on an ordinary cohort). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
-   department's, the ADHD and the diabetes examples in `out/review/` were drawn again on 2026-12-12 on `main` after pull
-   request 102; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD,
-   60000 children for diabetes).
+   how; last run 2026-12-23 with the household, on 600 patients of `--remote Aurukun`, seed 4, at its commit 5300d93:
+   9 database tests pass and its survey reads all 2,208 messages, none rejected). Every ruling asked of 4b, 4c and 4d
+   is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn
+   again on 2026-12-12 on `main` after pull request 102; each script beside them takes `<patients> <out.md>` (20000
+   for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the household).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

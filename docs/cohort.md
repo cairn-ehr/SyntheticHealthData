@@ -1732,6 +1732,20 @@ drawn, otherwise sores that "were not brought to the clinic". In time order the 
 A child with type 1 diabetes has none (its clinic's days are not among the record's visits). A child
 still in hospital at `--as-of` has the clinic's note alone.
 
+**The household (built 2026-12-23; `cohort/apsgn_household.py`, `[household]` of `data/apsgn.toml`).**
+Where the illness is notifiable (the Northern Territory, Western Australia, Queensland) the clinic's
+note notifies the Public Health Unit and calls the household in; in New South Wales it does neither,
+by the ruling of 2026-12-19 ("no contact is traced"). For 0.63 of cases (Cropp 2025: contacts
+documented for 43 of 68) the child's brothers and sisters who are patients are seen 1 to 5 days later,
+each on a free working day: a visit (`-K001` on, reason `household contact`) and a note (`-GNH-n`,
+presentation `apsgn_contact`, `contact_of` the id of the other child's `-GN-1`) with the weight, a
+normal blood pressure, a clear dipstick and the skin: sores in 0.445 (Bowen 2015). One injection of
+benzathine benzylpenicillin is given to a contact with sores at any age, and without sores at 1 to 14
+in the Territory and 1 to 17 in Queensland (ruled 2026-12-23), unless the child had one in the last 28
+days. Not seen: adults, a child born later, one with type 1 diabetes, one with the illness on record.
+`draw_cohort` draws these children again with the visit (`children.with_households`); `draw_child`
+alone gives none.
+
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
 `[tests]` and each presentation's `tests` in `acute.toml`; the research in
@@ -2605,17 +2619,18 @@ read every message, none rejected (4,588, 1,019 and 1,181).
 - **A remote practice (`--remote`) has its place, its people, their commonest long-term
   diseases, and its children's skin sores and post-streptococcal glomerulonephritis, and
   nothing else of a remote clinic yet** (issue 120). Its adults have no skin sores on
-  record. A case of glomerulonephritis calls the household in, but no brother or sister is
-  seen for it, no adult had it as a child, there are no outbreaks, no cases found by a urine
-  test alone and no second episodes (step R3 is not finished). There is no rheumatic heart
-  disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and
-  back pain occurs at national rates. New kidney disease is found at the national rate,
-  kidneys fail no faster than elsewhere, and there is far less albumin in the urine than
-  remote clinics measure. The record is a city general practice's: a GP writes every note,
-  medicines are PBS prescriptions, a discharge summary comes from the state's one synthetic
-  hospital (the hospital each community sends its patients to is in the design and is not
-  used), nobody is flown out, and names are the national lists. One patient in five has no
-  status recorded, as everywhere. The ages are one set for all 31 communities.
+  record. Of the household of a case of glomerulonephritis only the brothers and sisters who
+  are patients are seen, and nothing is found in them; no adult had it as a child, there are
+  no outbreaks, no cases found by a urine test alone and no second episodes (step R3 is not
+  finished). There is no rheumatic heart disease or scabies. Every condition but diabetes,
+  high blood pressure, kidney disease and back pain occurs at national rates. New kidney
+  disease is found at the national rate, kidneys fail no faster than elsewhere, and there is
+  far less albumin in the urine than remote clinics measure. The record is a city general
+  practice's: a GP writes every note, medicines are PBS prescriptions, a discharge summary
+  comes from the state's one synthetic hospital (the hospital each community sends its
+  patients to is in the design and is not used), nobody is flown out, and names are the
+  national lists. One patient in five has no status recorded, as everywhere. The ages are
+  one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
