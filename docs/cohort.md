@@ -1683,6 +1683,27 @@ child-year meets its target: 3.19 first visits and reviews against 3.18 at 0 to 
 children, seed 21). No two of a child's GP visits fall on one day: an illness and its review
 keep clear of every earlier one's (issue 55).
 
+**Skin sores in a remote community (issue 120, step R3; built 2026-12-23).** With `--remote`, a child
+who is Aboriginal or Torres Strait Islander, or whose status is not recorded, is brought with
+infected skin sores at the rate of remote clinics (0.78 new visits a year at 0 to 4, 0.66 at 5 to 9,
+0.54 from 10; Hendrickx 2018 for the first, the others scaled from it) in place of the impetigo
+above. The parameters are in `data/skin_sores.toml`, the code in `cohort/skin_sores.py`, the ruling
+and its sources in `docs/superpowers/specs/2026-12-23-apsgn-design.md`. An episode is a note
+(`-SKIN-n`, reason `acute illness`, presentation `skin_sores`) with a weight and a treatment: under
+12 one injection of benzathine benzylpenicillin in 0.9 and trimethoprim with sulfamethoxazole for 3
+days in 0.1; from 12 flucloxacillin for 7 days in two thirds and the injection in the others. The
+injection is a `medication` row of one day with its dose in the directions and no strength. In 0.10
+the child is back after 7 to 10 days with sores that have not healed (`-SKIN-nR`), and a swab is
+sent. It is reported two or three days later (`-SWAB-n`, a `pathology_report`, `SWABMCS`, `MB`):
+*Staphylococcus aureus* resistant to flucloxacillin, which is the report's actionable finding, with
+the lists `susceptible` and `resistant` in the facts. The GP recalls the child and changes the
+antibiotic (`-SKIN-nC`, reason `results review`, `result_of` the report): trimethoprim with
+sulfamethoxazole, or clindamycin, which is meant for a quarter and reaches a fifth, as a child under
+15 kg cannot have the capsule and there is no liquid. A result is missed as often as any other
+(`[results].missed`): then no note answers it. The review a week later (`-SKIN-nF`) finds the sores
+healed. New visits are 28 days or more apart, none begins while the child is on an antibiotic, and
+none is on a day the child is seen otherwise.
+
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
 `[tests]` and each presentation's `tests` in `acute.toml`; the research in
@@ -2534,6 +2555,11 @@ none rejected (1,013, 11,430 and 3,997). Its worker stored and triaged 34,588 re
 with its example site file), and a second run stored nothing. ReportTriage reads no letters
 (`letters.hl7`), so there is no check of them to run.
 
+**On 2026-12-23, with the skin sores of a remote community** (format 10 still), against
+ReportTriage's `main`: `tests/test_cohort_database.py` passed its 9 tests on 1,200 patients of
+Aurukun and 300 of an ordinary cohort (both seed 1), and on 300 of Halls Creek (seed 2); the survey
+read every message, none rejected (4,588, 1,019 and 1,181).
+
 ## What it does not do yet
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
@@ -2548,10 +2574,11 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
   every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
   glomerular disease during the history.
-- **A remote practice (`--remote`) has its place, its people and their commonest long-term
-  diseases, and nothing else of a remote clinic yet** (issue 120). There is no acute
-  post-streptococcal glomerulonephritis, rheumatic heart disease, skin sores or scabies.
-  Every condition but diabetes, high blood pressure, kidney disease and back pain occurs at
+- **A remote practice (`--remote`) has its place, its people, their commonest long-term
+  diseases and its children's skin sores, and nothing else of a remote clinic yet** (issue
+  120). Its children have skin sores (see Children), and its adults none on record. There is
+  no acute post-streptococcal glomerulonephritis, rheumatic heart disease or scabies. Every
+  condition but diabetes, high blood pressure, kidney disease and back pain occurs at
   national rates. New kidney disease is found at the national rate, kidneys fail no faster
   than elsewhere, and there is far less albumin in the urine than remote clinics measure.
   The record is a city general practice's: a GP writes every note, medicines are PBS

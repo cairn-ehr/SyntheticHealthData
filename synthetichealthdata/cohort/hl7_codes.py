@@ -137,9 +137,10 @@ IMAGING_SERVICES = {
     "CTLSPINE": "CT lumbar spine",
     "HISTO": "Histopathology",
     "URINEMCS": "Urine microscopy and culture",
+    "SWABMCS": "Wound swab microscopy and culture",
 }
-"""The sender's own names for what was requested, sent with coding system L. The last two
-are narrative pathology: a histology or culture report is text, as an imaging report is."""
+"""The sender's own names for what was requested, sent with coding system L. The last
+three are narrative pathology: a histology or culture report is text, as an imaging report is."""
 NARRATIVE_KINDS = ("imaging_report", "pathology_report")
 """The documents sent in the feed as ORU^R01 with their text: imaging reports, and narrative
 pathology (histology and microbiology), whose OBR-24 is SP or MB."""

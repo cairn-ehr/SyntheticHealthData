@@ -217,6 +217,24 @@ and a plan. No infant under 3 months is drawn febrile, as a GP would send one to
 - **Separate days.** No two of a child's GP visits fall on one day, and none on a day the nurse
   immunises them (issue 55).
 
+### Skin sores in a remote community
+
+With `--remote`, an Aboriginal or Torres Strait Islander child (or one with no status recorded) has
+infected skin sores at the rate of remote clinics, in place of the impetigo above (step R3 of issue
+120, built on 2026-12-23; `cohort/skin_sores.py`, `data/skin_sores.toml`). How they are treated is
+the maintainer's ruling of that day ([chapter 10](10-rulings.md)).
+
+| What | Figure | Basis |
+|---|---|---|
+| New visits a year | 0.78 at 0–4, 0.66 at 5–9, 0.54 at 10–17 | Hendrickx 2018 under 6; older scaled by Davis 2015; 15–17 a judgement |
+| First treatment under 12 | One injection of benzathine benzylpenicillin 0.9, trimethoprim with sulfamethoxazole 0.1 | The ruling; the shares are the session's, accepted. An audit counted the injection in 28 of 39 (Cuningham 2020) |
+| First treatment from 12 | Flucloxacillin 2 in 3, the injection 1 in 3 | The same |
+| Not healed after 7 to 10 days, swabbed | 0.10, *Staphylococcus aureus* resistant to flucloxacillin | Bowen 2014 |
+| Then | Clindamycin 1 in 4, from 15 kg only (so 1 in 5 of all), otherwise trimethoprim with sulfamethoxazole | The ruling; there is no liquid clindamycin |
+
+The doses are those of Queensland's *Primary Clinical Care Manual*. A few swab results are never
+answered, as other results are missed, and stay in the record to be found.
+
 ## Tests and their reports
 
 A first visit may send a test, and its report reaches the feed as an adult's does (part 3, and the

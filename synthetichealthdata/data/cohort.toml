@@ -1002,6 +1002,10 @@ atomoxetine = "ASW034S0B8"
 # A medicine of lupus nephritis ([kidney_cause.medicines]), read from GSRS on 2026-12-20 by an
 # exact root-name search. Prednisolone is above.
 hydroxychloroquine = "4QWG6N8QKH"
+# Medicines of skin sores (data/skin_sores.toml), read from GSRS on 2026-12-23 by an exact
+# root-name search. GSRS names the first penicillin G benzathine.
+"benzathine benzylpenicillin" = "RIT82F58GK"
+clindamycin = "3U02EL437C"
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,

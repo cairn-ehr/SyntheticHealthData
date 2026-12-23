@@ -167,6 +167,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `children.py` | `draw_child`: the order a child is built in, and which stream each part uses. |
 | `growth.py`, `immunisation.py`, `nurse_visits.py` | Growth on the WHO and CDC charts; every dose since birth; the practice nurse's visits and notes. |
 | `acute.py`, `acute_visits.py`, `courses.py` | Acute illnesses and doses; the GP's notes, reviews and courses; no medicine written twice. |
+| `skin_sores.py` | Skin sores in a remote community, in place of impetigo: visits, treatment, the swab and its answer. |
 | `acute_tests.py`, `child_reports.py`, `child_results.py` | The tests a visit sends and what they find; a child's films; laboratory values from the interval of the age. |
 | `child_conditions.py`, `condition_visits.py`, `condition_notes.py`, `onset_fit.py` | Long-term conditions and their courses; what they put in the record; the notes; how a "derived" onset curve is fitted. |
 | `adhd_course.py`, `adhd_letters.py` | The ADHD paediatrician's visits and letters, and the GP's filing notes. |

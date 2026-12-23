@@ -36,6 +36,7 @@ from synthetichealthdata.cohort.people import (
     draw_name,
 )
 from synthetichealthdata.cohort.practice import Locality
+from synthetichealthdata.cohort.skin_sores import sores_record, without_impetigo
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,
     STREETS,
@@ -181,9 +182,9 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
     acute illnesses, asthma flares among them, with the tests those visits send and their
-    reports, the fracture clinic's letters, the diabetes clinic's letters and laboratory reports
-    of a child with type 1 diabetes, the emergency department's summaries, and the ward's
-    discharge summaries."""
+    reports, the visits for skin sores in a remote community, the fracture clinic's letters, the
+    diabetes clinic's letters and laboratory reports of a child with type 1 diabetes, the
+    emergency department's summaries, and the ward's discharge summaries."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -192,6 +193,9 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     history = timedelta(days=round(spec.history_years * 365.25))
     history_start = max(spec.as_of - history, person.birth_date)
     acute, conditions = childdata.acute(), childdata.conditions()
+    # In a remote community an Aboriginal or Torres Strait Islander child has skin sores at its
+    # rate, in place of impetigo; so has one whose status is not stated, as nearly all are.
+    has_sores = spec.remote is not None and person.indigenous_status != "4"
     # The conditions come first: severe asthma and type 1 diabetes bring influenza doses.
     courses = draw_courses(
         stream(spec.seed, "child", index, "conditions"),
@@ -295,7 +299,7 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         history_start,
         spec.as_of,
         busy,
-        acute,
+        without_impetigo(acute) if has_sores else acute,
     )
     ill = sorted([*flares, *illnesses], key=lambda i: i.day)
     # The tests have a stream of their own, and so has what follows the tests of each illness
@@ -318,6 +322,21 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
         sent,
         lambda n, *more: stream(spec.seed, "child", index, "results", n, *more),
     )
+    if has_sores:
+        record = sores_record(
+            lambda *step: stream(spec.seed, "child", index, "skin sores", *step),
+            record,
+            growth,
+            practice.gps,
+            zone,
+            history_start,
+            spec.as_of,
+            childdata.skin_sores(),
+            acute,
+            cfg["growth"],
+            parameters()["encounters"]["usual_gp"],
+            parameters()["coding"]["uncoded_medicines"],
+        )
     # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
     letters = fracture_letters(
         stream(spec.seed, "child", index, "letters"), record, zone, spec.as_of, childdata.letters()

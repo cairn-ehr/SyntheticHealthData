@@ -354,23 +354,22 @@ how the data is generated and what it rests on, for users and reviewers, is in
   Aboriginal and Torres Strait Islander communities, named or drawn by the seed: every patient lives there, has the
   community's share and origin of Aboriginal and Torres Strait Islander status (2021 Census) and the ages of remote
   residents (34.8% children; 62% of adults aged 18 to 44). Every figure was read at its source. **The record is a city
-  general practice's**, and R3 (APSGN) is not built. An ordinary cohort is unchanged by `--remote` (the pinned digests
-  stand); format 10 still. The session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22**, with the
-  kidney cause (pull request 128's part, which had no review): a twin and a same-name relative now have the status of
-  the patient they are drawn with, in every cohort (#131; ruled 2026-12-22, a few patients of an ordinary cohort
-  differ); the nephrologist no longer continues an SGLT2 inhibitor "for kidney protection" where the PBS excludes the
-  cause (some such patients take one all the same, ruled 2026-12-22: #132); and R2's figures for blood pressure and
-  kidney disease were corrected. Six towns were added to the 25 communities (ruled the same day). ReportTriage (`main`,
-  5300d93) reads 300 patients of an ordinary cohort and of Aurukun, and both profiles and identity noise: 9 database
-  tests pass on each, and no message is rejected.
+  general practice's**. An ordinary cohort is unchanged by `--remote` (the pinned digests stand); format 10 still. The
+  session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22**, with the kidney cause (pull request
+  128's part, which had no review): a twin and a same-name relative now have the status of the patient they are drawn
+  with, in every cohort (#131; ruled 2026-12-22, a few patients of an ordinary cohort differ); the nephrologist no
+  longer continues an SGLT2 inhibitor "for kidney protection" where the PBS excludes the cause (#132); and R2's figures
+  for blood pressure and kidney disease were corrected. Six towns were added to the 25 communities (ruled the same day).
 - **A remote practice, step R2 (#120; built 2026-12-22, pull request 135).** The Aboriginal and Torres Strait Islander
   adults of a remote cohort have rates of their own for type 2 diabetes, high blood pressure, kidney disease (more
   severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`, `remote.rates`,
   `prevalence.prevalence`). An ordinary cohort is unchanged. The design's "As built: R2" has the session's calls and
   what is left out. The drawn patients were approved on 2026-12-23.
+- **Skin sores in a remote community, first part of step R3 (#120; built 2026-12-23).** In place of impetigo, with the
+  swab of those that do not heal (`cohort/skin_sores.py`; the design's "As built: skin sores"). Format 10 still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1158 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1169 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -405,7 +404,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the design's "As built: R1", and a drawn cohort, `--remote Aurukun`). The hospitals of the discrete communities are
    confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's one synthetic
    hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled**
-   (`2026-12-23-apsgn-design.md`, 2026-12-23) and being built, skin sores first. **Order: APSGN (parts B, C,
+   (`2026-12-23-apsgn-design.md`, 2026-12-23) and its skin sores are built; the case is next. **Order: APSGN (parts B, C,
    E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
    the way: #129 (the dialysis patients were too old; dialysis follows age now, and the issue stays open for the few
    under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely).

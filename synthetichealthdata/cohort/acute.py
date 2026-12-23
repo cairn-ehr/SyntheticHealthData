@@ -236,10 +236,11 @@ def prescription(
     years: int,
     indigenous: bool,
     cfg: dict[str, Any],
-) -> tuple[str, str, str, str | None] | None:
+) -> tuple[str, str | None, str, str | None] | None:
     """(form, strength, directions, PBS item) of `drug` for a child of `kg` and `years`, by the
     presentation's `regimen` and [medicines] in acute.toml; None where the medicine is not
-    given at this weight. The PBS item is None for a private script."""
+    given at this weight. The PBS item is None for a private script, and the strength None for an
+    injection, whose dose is in the directions."""
     med = cfg["medicines"][drug]
     days = regimen["days"]
     pbs = None if med.get("pbs_indigenous_only") and not indigenous else med.get("pbs")
@@ -257,6 +258,9 @@ def prescription(
             f" up to {doses} doses in {days} days"
         )
         return med["form"], med["strength"], directions, pbs
+    if "injection" in med:
+        dose = next(dose for low, dose in reversed(med["injection"]) if kg >= low)
+        return med["form"], None, f"{dose} IM, one dose", pbs
     if "directions" in med:
         return med["form"], med["strength"], med["directions"], pbs
     most = regimen["max_mg"]
@@ -265,7 +269,8 @@ def prescription(
     how = "once" if once else f"{TIMES[regimen['times']]} for {days} days"
     v = cfg["visits"]
     solid = years >= v["capsules_from_years"] or kg >= v["capsules_from_kg"]
-    if solid and "capsule" in med:
+    # A medicine without a liquid is given in capsules at any age (clindamycin, skin_sores.toml).
+    if "capsule" in med and (solid or "liquids" not in med):
         unit, item = med["capsule"]
         n = max(1, min(round(mg / unit), most // unit))
         return (
