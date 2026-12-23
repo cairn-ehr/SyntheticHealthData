@@ -136,6 +136,15 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.1016/S0140-6736(14)60841-2 (healing); Cuningham et al., *PeerJ* 2020,
   doi:10.7717/peerj.9409 (an audit of treatment); Queensland Health, *Primary Clinical Care
   Manual*, 12th edition (2025), pages 292 to 301 (doses).
+- Post-streptococcal glomerulonephritis (`data/apsgn.toml`): Cropp et al., *Commun Dis Intell* 2025,
+  doi:10.33321/cdi.2025.49.031 (rate, signs, results, admission); Chaturvedi et al., *Am J Trop Med
+  Hyg* 2018, doi:10.4269/ajtmh.18-0093 (rate, ages, admission); Chong et al., *J Paediatr Child
+  Health* 2023, doi:10.1111/jpc.16386 and Dowler et al., *Aust J Rural Health* 2020,
+  doi:10.1111/ajr.12568 (abstracts: kidney injury, follow-up); doi:10.1007/s00467-023-06247-8 (Cape
+  Town: frusemide, what is left at six weeks); doi:10.1186/s12887-026-07396-z (Egypt: potassium,
+  haemoglobin); the guidelines of the Royal Children's Hospital Melbourne (2025), the Kimberley (2024)
+  and the Northern Territory. Intervals: Monash Pathology WIN-QS-19 v13 (2024) for C3 and C4;
+  RHDAustralia's guideline, ed. 3.3 (2025), Table 6.4 for ASOT and anti-DNase B.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

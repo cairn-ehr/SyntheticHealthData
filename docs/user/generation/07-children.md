@@ -235,6 +235,26 @@ the maintainer's ruling of that day ([chapter 10](10-rulings.md)).
 The doses are those of Queensland's *Primary Clinical Care Manual*. A few swab results are never
 answered, as other results are missed, and stay in the record to be found.
 
+### Post-streptococcal glomerulonephritis in a remote community
+
+Some weeks after skin sores or a sore throat a child of the same community may have a puffy face, dark
+urine and a high blood pressure (`cohort/apsgn.py` and its three companions, `data/apsgn.toml`; ruled
+and built on 2026-12-23). A cohort of 600 has one or two such children.
+
+| What | Figure | Basis |
+|---|---|---|
+| Cases a year per 100,000 under 15 | 390 in Cape York and the Torres Strait, 155 elsewhere | Ruled; Cropp 2025, Chaturvedi 2018 |
+| Ages, boys | 34% under 5, 42% at 5–9, 25% at 10–14; 55% | Chaturvedi 2018 |
+| Signs | Visible blood 0.95, high blood pressure 0.86, puffy face 0.50; skin sores before it 0.69, sore throat 0.33 | Cropp 2025 |
+| Results (medians) | C3 0.22 g/L, ASOT 635 and anti-DNase B 979 U/mL | Cropp 2025 |
+| Low C4 | 0.10 | A judgement: the series run from 0 to 48% |
+| Creatinine, blood pressure, protein | An acute kidney injury in about 0.7 of those in hospital | Judgements, between Chong 2023 (44%) and Dowler 2020 (77%) |
+| Sent to hospital | 0.76 Queensland, 0.92 Northern Territory, 0.98 Western Australia; a median of 6 days | Cropp 2025, Chaturvedi 2018, the Kimberley's guideline, the Territory's bulletin |
+| Follow-up | Weekly, with a review at 6 to 8 weeks; in the Territory a review at 12 weeks; 0.57 come to it | Ruled; Chong 2023 |
+
+The laboratory's intervals for C3 and C4 are Monash Pathology's and the upper limits of the antibodies
+RHDAustralia's, all by age. The child who stops coming is not marked: the record only ends.
+
 ## Tests and their reports
 
 A first visit may send a test, and its report reaches the feed as an adult's does (part 3, and the

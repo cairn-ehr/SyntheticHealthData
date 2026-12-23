@@ -11,10 +11,11 @@ from importlib.resources import files
 import pytest
 
 from synthetichealthdata.cohort import childdata
-from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
+from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.medicines import moiety_of
+from synthetichealthdata.cohort.panels import PANELS
 
 CITED = re.compile(r"judgement|knob|section \d|doi:|https?://", re.I)
 ASSIGNMENT = re.compile(r"^[A-Za-z_][\w\-\"]*\s*=")

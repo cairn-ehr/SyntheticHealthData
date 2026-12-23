@@ -18,10 +18,10 @@ how the data is generated and what it rests on, for users and reviewers, is in
   and `kidney_failure.py`. `documents.py` holds `documents_for` only (which documents a record calls for, and
   when); the renderers are in `notes.py`, `letters.py`, `scans.py`, `reports.py` and `discharge.py`, what they
   share (`Context`, the helpers) in `rendering.py`, and the plan lines of a GP's note in `note_plans.py`.
-  `physiology.py` holds each patient's usual values and `measure`; the analytes, their intervals and the panels
-  are in `analytes.py`, the eGFR, CKD stage and LDL equations in `equations.py`, and the tests a GP adds to a
-  routine collection in `extras.py`. `database.py` writes `cohort.sqlite` and holds `FORMAT`; its tables and
-  views are in `database_schema.py`.
+  `physiology.py` holds each patient's usual values and `measure`; the analytes and their intervals are in
+  `analytes.py`, the panels in `panels.py`, the eGFR, CKD stage and LDL equations in `equations.py`, and the
+  tests a GP adds to a routine collection in `extras.py`. `database.py` writes `cohort.sqlite` and holds
+  `FORMAT`; its tables and views are in `database_schema.py`.
 - **Children** (#20, pull requests 1, 2a, 2b (its last part pull request 66) and 3 (pull request 70), of
   `docs/superpowers/specs/2026-11-30-paediatric-records-design.md`): 20.2% of patients by default
   (`--child-share`), nearly all in the household of a parent who is a patient, with growth on the WHO and CDC
@@ -365,11 +365,12 @@ how the data is generated and what it rests on, for users and reviewers, is in
   severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`, `remote.rates`,
   `prevalence.prevalence`). An ordinary cohort is unchanged. The design's "As built: R2" has the session's calls and
   what is left out. The drawn patients were approved on 2026-12-23.
-- **Skin sores in a remote community, first part of step R3 (#120; built 2026-12-23).** In place of impetigo, with the
-  swab of those that do not heal (`cohort/skin_sores.py`; the design's "As built: skin sores"). Format 10 still.
+- **Step R3 in part (#120; built 2026-12-23, pull requests 138 and after).** The children of a remote community have
+  skin sores in place of impetigo (`skin_sores.py`) and post-streptococcal glomerulonephritis (`apsgn*.py`: the note,
+  four new tests, the hospital, the follow-up). The design's two "As built" sections have the calls. Format 10 still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1169 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1185 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -404,7 +405,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the design's "As built: R1", and a drawn cohort, `--remote Aurukun`). The hospitals of the discrete communities are
    confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's one synthetic
    hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled**
-   (`2026-12-23-apsgn-design.md`, 2026-12-23) and its skin sores are built; the case is next. **Order: APSGN (parts B, C,
+   (`2026-12-23-apsgn-design.md`, 2026-12-23) and half built; the household is next. **Order: APSGN (parts B, C,
    E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
    the way: #129 (the dialysis patients were too old; dialysis follows age now, and the issue stays open for the few
    under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely).

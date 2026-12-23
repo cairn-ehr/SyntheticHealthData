@@ -146,7 +146,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `admissions.py`, `advice.py` | A hospital admission and what it does to the medicines; the specialist advice the GP follows. |
 | `adult_onset.py`, `onset_notes.py` | Type 2 diabetes found during the history: its course (`draw`, `unfold`) and the GP's notes. |
 | `kidney_failure.py` | Stage 5 kidney disease on record once results confirm it. |
-| `physiology.py`, `analytes.py`, `equations.py`, `extras.py` | Usual values and `measure`; analytes, intervals by age and panels; eGFR, CKD stage and LDL; the tests a GP adds. |
+| `physiology.py`, `analytes.py`, `panels.py`, `equations.py`, `extras.py` | Usual values and `measure`; analytes and intervals by age; panels; eGFR, CKD stage and LDL; the tests a GP adds. |
 | `monitoring.py`, `visits.py` | When blood and urine are collected; visits to the GP and blood pressure. |
 
 ### Documents
@@ -168,6 +168,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `growth.py`, `immunisation.py`, `nurse_visits.py` | Growth on the WHO and CDC charts; every dose since birth; the practice nurse's visits and notes. |
 | `acute.py`, `acute_visits.py`, `courses.py` | Acute illnesses and doses; the GP's notes, reviews and courses; no medicine written twice. |
 | `skin_sores.py` | Skin sores in a remote community, in place of impetigo: visits, treatment, the swab and its answer. |
+| `apsgn.py`, `apsgn_record.py`, `apsgn_reports.py`, `apsgn_notes.py` | Post-streptococcal glomerulonephritis in a remote community: the case drawn, its days and measurements, its laboratory reports, its documents. |
 | `acute_tests.py`, `child_reports.py`, `child_results.py` | The tests a visit sends and what they find; a child's films; laboratory values from the interval of the age. |
 | `child_conditions.py`, `condition_visits.py`, `condition_notes.py`, `onset_fit.py` | Long-term conditions and their courses; what they put in the record; the notes; how a "derived" onset curve is fitted. |
 | `adhd_course.py`, `adhd_letters.py` | The ADHD paediatrician's visits and letters, and the GP's filing notes. |

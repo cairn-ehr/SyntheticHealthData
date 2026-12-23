@@ -71,7 +71,7 @@ community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`
 `cohort/remote.py`). It is never the default. Step R1, built on 2026-12-20, gives the practice its
 place and its people; step R2, built on 2026-12-22, the rates of four diseases ([chapter
 3](03-conditions.md#in-a-remote-community)); step R3, begun on 2026-12-23, the children's skin sores
-([chapter 7](07-children.md#skin-sores-in-a-remote-community)).
+and glomerulonephritis ([chapter 7](07-children.md#skin-sores-in-a-remote-community)).
 
 - **Which community.** One of 31: the seventeen towns the generator already knew where half or
   more of the residents are Aboriginal or Torres Strait Islander, and fourteen discrete

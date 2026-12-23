@@ -222,8 +222,9 @@ def test_statins_lower_ldl() -> None:
 
 
 def test_every_result_is_coded() -> None:
-    from synthetichealthdata.cohort.analytes import ANALYTES, PANELS
+    from synthetichealthdata.cohort.analytes import ANALYTES
     from synthetichealthdata.cohort.hl7_codes import LOCAL_CODES
+    from synthetichealthdata.cohort.panels import PANELS
 
     in_panels = {a for _, _, analytes in PANELS.values() for a in analytes}
     assert in_panels <= set(ANALYTES)

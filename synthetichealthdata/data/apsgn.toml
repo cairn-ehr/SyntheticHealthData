@@ -1,0 +1,192 @@
+# Acute post-streptococcal glomerulonephritis (APSGN) in the children of a remote community
+# (`--remote`, issue 120, step R3). Read through childdata.apsgn, used by cohort/apsgn*.py. Nothing
+# here is used by a cohort drawn without `--remote`.
+#
+# The design is docs/superpowers/specs/2026-12-23-apsgn-design.md: what the maintainer ruled on
+# 2026-12-23 ("yes to all") is marked "ruled". Short names of the sources:
+# - Cropp: Cropp et al., Commun Dis Intell 2025, doi:10.33321/cdi.2025.49.031, 75 cases of the Torres
+#   Strait and Cape York, 2022 to 2024; its table's column of the 42 confirmed cases.
+# - Chaturvedi: Chaturvedi et al. 2018, doi:10.4269/ajtmh.18-0093, the Northern Territory, 2009 to 2016.
+# - Chong: Chong et al. 2023, doi:10.1111/jpc.16386, 96 children admitted (abstract).
+# - Kimberley: the Kimberley Aboriginal Health Planning Forum's guideline, July 2024.
+# - RCH: the Royal Children's Hospital Melbourne's guideline, June 2025.
+# - Cape Town: doi:10.1007/s00467-023-06247-8, 100 children.
+
+[rate]
+# New cases a year per 100,000 Aboriginal and Torres Strait Islander children under 15 (ruled): Cropp
+# (390, 294 to 486) for the communities of its region, and Chaturvedi's Table 4 for all others, as no
+# rate was found for Western Australia, New South Wales or the rest of Queensland.
+cape_york_torres_strait = 390
+others = 155
+communities = ["Aurukun", "Bamaga", "Hope Vale", "Kowanyama", "Lockhart River", "Pormpuraaw", "Thursday Island"]
+# Cases by age: [from, to below, share of the cases under 15] (Chaturvedi, Table 2: 34% under 5, 42%,
+# 25%). None in the first year of life: a judgement (Cropp's youngest quarter are up to 4).
+ages = [[1, 5, 0.34], [5, 10, 0.42], [10, 15, 0.25]]
+# Share who are boys (the same table).
+boys = 0.55
+
+[before]
+# Share with skin sores and with a sore throat before it; some have both (Cropp).
+sores = 0.69
+throat = 0.33
+# Weeks from each to the illness, drawn evenly (the Northern Territory's guideline).
+sores_weeks = [3, 6]
+throat_weeks = [1, 3]
+# Where the clinic saw the child's sores within this many days of the day drawn, the illness follows
+# that visit; otherwise the sores were not brought to the clinic. A judgement: no source says how many
+# were seen. It moves a case by some months at most and changes no rate.
+near_days = 180
+
+[signs]
+# Shares (Cropp). A child with neither visible blood nor a puffy face has the blood: something
+# brought the child in.
+visible_haematuria = 0.95
+face = 0.50
+legs = 0.17
+hypertension = 0.86
+# How much heavier the swollen child is than before, drawn evenly. A judgement.
+gain = [0.03, 0.08]
+
+[pressure]
+# The 95th centile of the systolic pressure by age, [boys, girls], at the middle height (Kimberley,
+# Appendix 1; the ages between are drawn on the line between their neighbours).
+p95 = { "2" = [106, 106], "4" = [108, 109], "6" = [111, 111], "8" = [114, 113], "10" = [116, 116], "12" = [121, 122], "14" = [130, 125], "16" = [134, 127] }
+# mmHg above it in a child with a high pressure: median and quartiles, and the most. Judgements: no
+# Australian source gives the readings. RCH calls 30 above it severe.
+above = [15, 9, 23]
+most_above = 45
+# mmHg below it in a child without, and at the visits after; the diastolic as a share of the
+# systolic. Judgements.
+below = [6, 20]
+diastolic = 0.65
+
+# Share sent to hospital, by state. Cropp 57 of 75 for Queensland; Chaturvedi 92% for the Territory;
+# "all but one" of the Kimberley's 59 cases; New South Wales has no figure and takes the Territory's.
+# Those who are not are the ones with the lowest blood pressures: a judgement.
+[admitted]
+QLD = 0.76
+NT = 0.92
+WA = 0.98
+NSW = 0.92
+
+[blood]
+# Median and quartiles (Cropp). C3 stays below its interval in every case drawn.
+c3 = [0.22, 0.17, 0.31]
+asot = [635, 395, 1125]
+anti_dnase_b = [979, 534, 1515]
+# Share with a low C4, and its median and quartiles then. Judgements: the series run from 0 (Kashmir,
+# Egypt) and 5% (Cape Town) to 48% (Malaysia, doi:10.4103/singaporemedj.SMJ-2021-092), none Australian.
+c4_low = 0.10
+c4 = [0.10, 0.08, 0.12]
+# Creatinine at the clinic and at its highest, each as so many times the one before (first the child's
+# own healthy value): median and quartiles, for a child sent to hospital. Judgements, so that the share
+# whose highest is 1.5 times the healthy one or more is between Chong's 44% and the 77% of Dowler et
+# al. 2020 (doi:10.1111/ajr.12568).
+creatinine = [1.6, 1.25, 2.1]
+creatinine_rise = [1.15, 1.05, 1.3]
+# Potassium in mmol/L and haemoglobin in g/L: mean, standard deviation, least and most (41 Egyptian
+# children, doi:10.1186/s12887-026-07396-z).
+potassium = [4.9, 0.8, 3.3, 6.0]
+haemoglobin = [106, 10.5, 87, 129]
+# Urine albumin/creatinine ratio in mg/mmol: median and quartiles. A judgement: no median was found;
+# 58% of Chong's children had protein in the nephrotic range.
+uacr = [240, 90, 520]
+uacr_most = 1000
+# The same for a child kept in the community, whose creatinine and potassium are a healthy child's:
+# a judgement, as such a child would otherwise not be kept.
+uacr_mild = [45, 28, 80]
+uacr_mild_most = 150
+# The dipstick's protein from each ratio: a judgement, for the wording.
+dipstick = [[0, "1+"], [30, "2+"], [200, "3+"]]
+# Days until the complement and the antibodies are reported, sent on to a larger laboratory: a judgement.
+serology_days = [2, 4]
+
+[swabs]
+# Share of children with sores who had one swabbed, and of the swabs that grew group A streptococcus
+# (Cropp: 28 of 48, 22 of 29).
+taken = 0.58
+grew = 0.76
+
+[stay]
+# Days in hospital: median (Northern Territory Disease Control Bulletin 2025) and quartiles (a
+# judgement on Cape Town's 3 and 6), least and most.
+days = [6, 4.5, 8]
+least = 3
+most = 21
+# Share given frusemide (Cape Town); a child with a high pressure has nifedipine. For how many days,
+# drawn evenly and never past the day before the last: judgements, as no count was found. Neither goes
+# home with the child (RCH: no frusemide; the Kimberley's: home with a normal pressure).
+frusemide = 0.92
+frusemide_days = [2, 4]
+nifedipine_days = [2, 5]
+# Creatinine on the way home, as a share of the rise that is left: a judgement (Kashmir's fell from 76
+# to 54 umol/L at the discharge and 41 at six months, doi:10.7759/cureus.63902).
+rise_left = [0.2, 0.6]
+
+[follow_up]
+# The fluid still there on the first days of a child kept in the community, as a share of that on the
+# day of the diagnosis. A judgement.
+fluid_left = [0.7, 0.4, 0.15]
+# Share who finish it, in every state (ruled; Chong: 55 of 96 seen within a year).
+completed = 0.57
+# Of those who do not, the most weekly checks they come for; of those who do, the share of the weekly
+# checks they come for (acute.toml's share of reviews attended). Judgements.
+checks_before_lost = 3
+attended = 0.8
+# A child kept in the community is seen on the next working days, one for each of `fluid_left`, the
+# last after the complement and the antibodies are back: a judgement.
+# The blood is taken so many days before the review.
+bloods_before = [5, 8]
+
+# The review, in weeks from the diagnosis, and whether the blood pressure and the urine are checked
+# every week until then (ruled: Queensland as the Kimberley, whose guideline has it; the Northern
+# Territory's has a review at 12 weeks and "weekly U/A not needed"). New South Wales as Queensland.
+[follow_up.states]
+QLD = { weeks = [6, 8], weekly = true }
+WA = { weeks = [6, 8], weekly = true }
+NSW = { weeks = [6, 8], weekly = true }
+NT = { weeks = [12, 12], weekly = false }
+
+[follow_up.found]
+# At six weeks (Cape Town, 69 seen): blood under the microscope 83%, protein 22%, a high pressure 12%.
+haematuria = 0.83
+protein = 0.22
+hypertension = 0.12
+# C3 still low: a judgement ("usually" normal by 6 to 8 weeks, now and then only by 6 months).
+c3_low = 0.08
+c3 = [0.62, 0.54, 0.70]
+# The albumin/creatinine ratio with protein still there, and without. Judgements.
+uacr = [14, 7, 30]
+uacr_clear = [1.0, 0.7, 1.4]
+
+# The problem list's entry. Its ICD-11 entity is GB40 Nephritic syndrome, as ICD-11 has none for the
+# disease itself. Read from Wikidata (property P7807, with P7329 GB40) and Find-A-Code on 2026-12-23;
+# to be read from WHO's API. SNOMED CT-AU has 68544003, which the cohort does not carry.
+[condition]
+label = "Acute post-streptococcal glomerulonephritis"
+icd11_entity = "1783829886"
+
+# The wording, from the draft notes the maintainer accepted on 2026-12-23. Illustrative.
+[wording]
+with = ["mother", "mother", "grandmother", "father", "aunt"]
+face = "Puffy face on waking for {days}, worse this morning."
+urine = "Urine the colour of cola since yesterday. Passing less than usual."
+no_urine = "Urine a normal colour, passing less than usual."
+sores_seen = "Skin sores about {weeks} weeks ago, seen here on {day}."
+sores_unseen = "Skin sores about {weeks} weeks ago, not brought to the clinic."
+throat = "Sore throat about {weeks} ago."
+neither = "No skin sores or sore throat remembered."
+none_else = "No headache, no breathlessness, no fits. No one else at home unwell."
+skin_healing = "Healing skin sores, one still crusted."
+skin_clear = "Skin clear."
+transfer = "Discussed with the paediatrician on call: transfer to hospital today."
+stays = "Discussed with the paediatrician on call: to stay in the community. Blood pressure, weight and urine every day at first, no added salt, fluids restricted."
+notified = "Public Health Unit notified by phone."
+household = "Household to come in for skin check, blood pressure and urine dipstick."
+information = "Post-streptococcal kidney disease explained to the family, with what to come back for: a puffy face, dark urine, headache."
+review_weekly = "Blood pressure and urine dipstick every week until the paediatric review at 6 to 8 weeks."
+review_bloods = "Creatinine, C3, C4 and urine albumin/creatinine ratio before the review at 6 to 8 weeks."
+review_nt = "Blood pressure, urine dipstick, C3 and C4 at 12 weeks."
+long = "Blood may be seen under the microscope for up to 2 years; refer again if visible blood lasts more than a month or protein more than 6 months."
+filed_weekly = "Weekly blood pressure and urine here until the review at 6 to 8 weeks."
+filed_nt = "Review with C3 and C4 here at 12 weeks."

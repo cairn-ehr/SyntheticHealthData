@@ -80,6 +80,10 @@ WORDS = {
     "psa": ("prostate specific",),
     "ttg_iga": ("transglutaminase", "iga"),
     "iga": ("iga",),
+    "c3": ("complement c3",),
+    "c4": ("complement c4",),
+    "asot": ("streptolysin o",),
+    "anti_dnase_b": ("dnase b",),
 }
 
 
