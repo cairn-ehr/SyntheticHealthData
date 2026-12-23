@@ -8,7 +8,9 @@ from __future__ import annotations
 
 from datetime import date
 
+from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.model import PatientRecord, Result
+from synthetichealthdata.cohort.spec import parameters
 
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
@@ -108,6 +110,19 @@ def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) ->
     def flagged(analyte: str, flag: str) -> bool:
         return analyte in recent and recent[analyte].flag == flag
 
+    # Kidney Health Australia's handbook, 5th edition, p16. With kidney disease on record the
+    # note's line for it asks for the next uACR.
+    raised = parameters()["monitoring"]["albuminuria_a2"]
+    if (
+        apsgn_adult.CONCEPT in held
+        and "ckd" not in held
+        and "uacr" in recent
+        and recent["uacr"].value >= raised
+    ):
+        out.append(
+            "uACR raised, post-streptococcal glomerulonephritis in childhood: repeat uACR within "
+            "3 months, CKD if it stays raised."
+        )
     if flagged("tsh", "H") and "hypothyroidism" not in held:
         out.append(
             "TSH above range, no thyroid disease recorded: repeat with free T4 in 6-8 weeks."

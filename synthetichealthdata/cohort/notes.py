@@ -9,6 +9,7 @@ import random
 from datetime import timedelta
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.model import WITHHELD, Document
 from synthetichealthdata.cohort.note_plans import GPCCMP_START, condition_plans, result_plans
 from synthetichealthdata.cohort.rendering import (
@@ -36,8 +37,11 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     pulse = round(rng.gauss(72, 9))
     rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
     # A care plan is for a patient with a chronic condition; without one this is a plain
-    # review of results, and no chronic condition management item is claimed.
-    chronic = bool(ctx.problems())
+    # review of results, and no chronic condition management item is claimed. An illness of
+    # childhood on the problem list is past history, not such a condition.
+    chronic = any(
+        c.active_on(ctx.day) and c.concept != apsgn_adult.CONCEPT for c in record.conditions
+    )
     title = "Chronic condition management review" if chronic else "Results review"
     plan_item = (
         "GPCCMP reviewed (MBS item 967)"

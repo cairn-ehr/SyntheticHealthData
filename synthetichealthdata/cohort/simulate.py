@@ -14,6 +14,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
+- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 
@@ -26,7 +27,14 @@ from dataclasses import replace
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import adult_onset, childdata, kidney_cause, kidney_onset, remote
+from synthetichealthdata.cohort import (
+    adult_onset,
+    apsgn_adult,
+    childdata,
+    kidney_cause,
+    kidney_onset,
+    remote,
+)
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import (
@@ -45,10 +53,7 @@ from synthetichealthdata.cohort.history import (
     with_adrenaline_device,
 )
 from synthetichealthdata.cohort.identity import (
-    elsewhere,
-    misname,
     registrations,
-    senders,
     unidentified,
 )
 from synthetichealthdata.cohort.kidney_notes import kidney_documents
@@ -64,8 +69,6 @@ from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
     PatientRecord,
-    Person,
-    Registration,
 )
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
@@ -73,7 +76,12 @@ from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _rela
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
 from synthetichealthdata.cohort.prevalence import prevalence
 from synthetichealthdata.cohort.reports import further_reports
-from synthetichealthdata.cohort.sending import addressed, known_to_hospital, sent_under
+from synthetichealthdata.cohort.sending import (
+    _names_as_held,
+    _with_senders,
+    addressed,
+    sent_under,
+)
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,
     STREETS,
@@ -86,66 +94,6 @@ from synthetichealthdata.cohort.spec import (
     stream,
 )
 from synthetichealthdata.cohort.visits import untreated_pressure, visits
-
-
-def _with_senders(
-    spec: CohortSpec,
-    index: int,
-    record: PatientRecord,
-    band: int,
-    old_home: tuple[str, str, str, str],
-) -> tuple[Registration, ...]:
-    """The patient as each organisation that may send a document about them holds them
-    (identity.senders): none without identity noise. Each is drawn from a stream of its own,
-    named by the holder, so that none changes another or anything else of the patient.
-
-    The imaging practice's and every clinic's are drawn here, before it is known which of
-    them the patient will attend: `sending.addressed` drops those that sent nothing. The
-    hospital's is drawn for a patient who was admitted, and begins when the hospital knew
-    who they were.
-    """
-    if spec.identity_noise <= 0:
-        return ()
-    person = record.person
-    since = known_to_hospital(record.admissions, record.registrations)
-    found: list[Registration] = []
-    for kind, holder in senders(person.state):
-        if kind == "hospital" and since is None:
-            continue
-        rng = stream(spec.seed, "identity", index, "sender", holder)
-        held = elsewhere(
-            rng,
-            person,
-            kind,
-            holder,
-            ids.luhn_number(rng, 8),
-            band,
-            spec.identity_noise,
-            parameters()["identity"],
-            name_pool()[2],
-            old_home,
-        )
-        found.append(replace(held, valid_from=since) if kind == "hospital" else held)
-    return tuple(found)
-
-
-def _names_as_held(
-    spec: CohortSpec, index: int, person: Person, held: tuple[Registration, ...]
-) -> tuple[Registration, ...]:
-    """Each registration with the names in the fields its holder has them in
-    (identity.misname): swapped in a few, and for a person with one name held in one of
-    several ways. Each from a stream named by the holder and its number for the patient, so
-    that a registration is the same whichever others the patient has."""
-    return tuple(
-        misname(
-            stream(spec.seed, "identity", index, "names", x.holder, x.id),
-            x,
-            person,
-            spec.identity_noise,
-            parameters()["identity"],
-        )
-        for x in held
-    )
 
 
 def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]:
@@ -355,6 +303,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = with_adrenaline_device(
         record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
     )
+    if own:  # an Aboriginal or Torres Strait Islander adult of a remote community (issue 120)
+        childhood = stream(spec.seed, "childhood apsgn", person.id)
+        record, baseline = apsgn_adult.with_history(childhood, record, baseline, childdata.apsgn())
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
     def with_diabetes(

@@ -14,6 +14,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.model import (
@@ -102,7 +103,8 @@ class Context:
                 if c.concept == "ckd":
                     stage = self.ckd_stage()
                     name += f" stage {stage}" if stage else ""
-                out.append(f"{name} (since {c.onset.year})")
+                since = "" if c.concept == apsgn_adult.CONCEPT else "since "  # it is over
+                out.append(f"{name} ({since}{c.onset.year})")
         return out
 
     def ckd_stage(self) -> str | None:

@@ -153,13 +153,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       session's calls (the design's "As built: R2"). The drawn patients were approved on 2026-12-23.
       Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
       remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
-- [ ] A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120): ruled 2026-12-23
-      (`docs/superpowers/specs/2026-12-23-apsgn-design.md`). Skin sores, a case and the household (brothers and
-      sisters who are patients) are built; to build: the adult who had it. **(decision)** The session's calls (the
-      three "As built" sections) and the drawn examples (`out/review/remote_household_examples.md` for the
-      household); the injection for a child's sores: 9 in 10 as accepted, or the 7 in 10 of an audit; whether the
-      share sent to hospital in New South Wales, the Territory's 0.92, should be all, as the illness is not
-      notifiable there. ReportTriage has no concept for C3, C4, ASOT or anti-DNase B yet.
+- [ ] **(decision)** A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120; ruled 2026-12-23,
+      built 2026-12-24: skin sores, a case, the household, the adult who had it;
+      `docs/superpowers/specs/2026-12-23-apsgn-design.md`): judge the session's calls (the four "As built" sections)
+      and the drawn examples (`out/review/remote_household_examples.md`,
+      `out/review/remote_apsgn_adult_examples.md`); the injection for a child's sores: 9 in 10 as accepted, or the 7
+      in 10 of an audit; whether the share sent to hospital in New South Wales, the Territory's 0.92, should be all, as
+      the illness is not notifiable there. ReportTriage has no concept for C3, C4, ASOT or anti-DNase B yet.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'
@@ -266,7 +266,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
-      Next: APSGN in the remote practice (R3), the results of a glomerular disease (B), one found in an adult (D).
+      APSGN in the remote practice (R3), 2026-12-24. Next: albuminuria with a normal eGFR (#134), the results of a
+      glomerular disease (B), one found in an adult (D).
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).

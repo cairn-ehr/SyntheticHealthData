@@ -42,7 +42,7 @@ research of 2026-12-18 had not found. Hendrickx 2018 was read through an automat
 | Followed up within a year of the admission | 57% | Chong 2023 |
 | Skin sores, children under 6, Pilbara clinics | 12% of 10.4 presentations a year each | Hendrickx 2018, doi:10.1371/journal.pone.0203684 |
 | Adults of one Top End community who had had it as children | one in five of those aged 10 to 39 | Hoy 2012, doi:10.1038/ki.2011.478 (abstract) |
-| Heavy albuminuria (ACR above 34 mg/mmol) years later | 13%, against 4% of those who had not | White 2001, doi:10.5694/j.1326-5377.2001.tb143394.x (abstract) |
+| Heavy albuminuria (ACR above 34 mg/mmol) years later | 13%, against 4% of those who had not | White 2001, doi:10.5694/j.1326-5377.2001.tb143394.x (read in full 2026-12-24) |
 
 **What that means for a cohort** (the session's arithmetic): 600 patients of Aurukun hold about 165 Aboriginal and
 Torres Strait Islander children under 15. Over the three years of the history that is **about two cases** at the Cape
@@ -205,6 +205,32 @@ Built on 2026-12-23: `cohort/apsgn_household.py`, `[household]` of `data/apsgn.t
   that the department's and the ward's draws keep clear of it. So `draw_child` alone gives no such visit, and a
   larger cohort, which can hold one more brother or sister, can add a visit to a child a smaller one has too.
 
+### As built: the adult
+
+Built on 2026-12-24: `cohort/apsgn_adult.py`, `[adult]` of `data/apsgn.toml`. White 2001 was read in full, in the
+Internet Archive's copy of the journal's own page. **Hoy 2012 was not**: the journal's site refuses a program and the
+James Cook University copy asks for a login. Nothing in the file rests on it; the later paper on the same community
+(Hoy 2021, doi:10.1016/j.ekir.2021.08.010) was read in full and agrees (odds ratio 2.5 for an ACR of 3.4 or more). The
+session's calls, to judge:
+
+- **Who.** One in twenty of all the Aboriginal and Torres Strait Islander adults of the practice, as the record has no
+  place of birth. The same share for men and women and in every community, though the children's rate differs.
+- **When.** At an age drawn from the children's cases, so always before the history begins.
+- **The line** reads "(1998)" and not "(since 1998)", is never coded, and is not a chronic condition: an adult with
+  nothing else has a review of results, not a care plan.
+- **How often albumin.** White's shares as they are, 13% at 34 mg/mmol or more and 19% from 3.4. They are of people with
+  a median age of 18. The ratio rises with age, so an older adult's is probably understated. The spread within each
+  range, and 250 as the most, are judgements.
+- **Blood pressure, creatinine and eGFR do not change**: White found no difference. Hoy 2012's abstract has more women
+  aged 30 to 39 with an eGFR under 60; not drawn.
+- **Blood in the urine is left out** (21% against 7% in White): no adult has a dipstick or a microscopy without symptoms.
+- **The ACR every year** for these adults only. Kidney Health Australia (5th edition, p15) and the Kimberley (April 2025)
+  ask for it in every Aboriginal and Torres Strait Islander adult; the rest wait for the part on albuminuria with a
+  normal eGFR (ruled 2026-12-19).
+- **A raised one** (3.0 or more) is to be repeated "within 3 months, CKD if it stays raised" (the handbook, p16). The
+  repeat is not drawn, and the note says the same after several raised years, as kidney disease with a normal eGFR
+  belongs to that later part.
+
 ## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the
@@ -326,7 +352,8 @@ Plan:
 
 - To source: how C4 behaves; Australian intervals for ASOT and anti-DNase B by age (C3 and C4 are in
   `kidney_causes_glomerular.md`); the creatinine of a child with it; the hospital doses.
-- To read in full: Cropp 2025, Hoy 2012 and White 2001, before their figures become parameters. The table's signs and
+- To read in full: Cropp 2025, Hoy 2012 and White 2001, before their figures become parameters (Hoy 2012 could not be:
+  see "As built: the adult"). The table's signs and
   results from Cropp 2025 are as the research of 2026-12-18 read them.
 - Each new test needs a LOINC code and ReportTriage's check; the wound swab and its susceptibilities are one of them.
 - The PBS items of benzathine benzylpenicillin, flucloxacillin and clindamycin, read on pbs.gov.au.

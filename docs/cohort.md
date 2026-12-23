@@ -1746,6 +1746,19 @@ days. Not seen: adults, a child born later, one with type 1 diabetes, one with t
 `draw_cohort` draws these children again with the visit (`children.with_households`); `draw_child`
 alone gives none.
 
+**The adult who had it as a child (built 2026-12-24; `cohort/apsgn_adult.py`, `[adult]` of
+`data/apsgn.toml`).** One in twenty of the community's Aboriginal and Torres Strait Islander adults
+(ruled 2026-12-23) has a condition `apsgn_in_childhood`, dated at an age of the cases above and never
+coded, as ICD-11's code is for the illness itself. A document states it as "Post-streptococcal
+glomerulonephritis in childhood (1998)". It is past history: alone it makes no chronic condition
+review. The usual urine albumin/creatinine ratio (ACR) is 34 mg/mmol or more in 0.13 and 3.4 to 34 in
+0.19 (White 2001: 63 people, median age 18), unless diabetes or kidney disease already gives a higher
+one. Blood pressure and kidney function are as everyone's, as that study found no difference. These
+adults have the ACR once a year with their routine collection, as Kidney Health Australia's handbook
+and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; the others of
+the community do not yet. The GP's note asks for a raised one (3.0 or more) to be repeated within 3
+months where no kidney disease is on record.
+
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
 `[tests]` and each presentation's `tests` in `acute.toml`; the research in
@@ -2617,20 +2630,21 @@ read every message, none rejected (4,588, 1,019 and 1,181).
   every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
   glomerular disease during the history.
 - **A remote practice (`--remote`) has its place, its people, their commonest long-term
-  diseases, and its children's skin sores and post-streptococcal glomerulonephritis, and
-  nothing else of a remote clinic yet** (issue 120). Its adults have no skin sores on
-  record. Of the household of a case of glomerulonephritis only the brothers and sisters who
-  are patients are seen, and nothing is found in them; no adult had it as a child, there are
-  no outbreaks, no cases found by a urine test alone and no second episodes (step R3 is not
-  finished). There is no rheumatic heart disease or scabies. Every condition but diabetes,
-  high blood pressure, kidney disease and back pain occurs at national rates. New kidney
-  disease is found at the national rate, kidneys fail no faster than elsewhere, and there is
-  far less albumin in the urine than remote clinics measure. The record is a city general
-  practice's: a GP writes every note, medicines are PBS prescriptions, a discharge summary
-  comes from the state's one synthetic hospital (the hospital each community sends its
-  patients to is in the design and is not used), nobody is flown out, and names are the
-  national lists. One patient in five has no status recorded, as everywhere. The ages are
-  one set for all 31 communities.
+  diseases, and its children's skin sores and post-streptococcal glomerulonephritis, and nothing
+  else of a remote clinic yet** (issue 120). Its adults have no skin sores on record. Of the
+  household of a case of glomerulonephritis only the brothers and sisters who are patients are
+  seen, and nothing is found in them; there are no outbreaks, no cases found by a urine test
+  alone and no second episodes. An adult who had it as a child has a raised urine albumin more
+  often, but no blood in the urine; it is not repeated within the 3 months the note asks for, no
+  chronic kidney disease is recorded from it while the eGFR is normal, and no medicine is
+  started for it. There is no rheumatic heart disease or scabies. Every condition but diabetes,
+  high blood pressure, kidney disease and back pain occurs at national rates. New kidney disease
+  is found at the national rate, kidneys fail no faster than elsewhere, and there is far less
+  albumin in the urine than remote clinics measure. The record is a city general practice's: a
+  GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the
+  state's one synthetic hospital (the hospital each community sends its patients to is in the
+  design and is not used), nobody is flown out, and names are the national lists. One patient in
+  five has no status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

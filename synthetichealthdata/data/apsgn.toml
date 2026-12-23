@@ -188,6 +188,22 @@ NT = [1, 15]
 QLD = [1, 18]
 WA = [0, 0]
 
+# The adult who had it as a child (cohort/apsgn_adult.py). White: White, Hoy and McCredie, Med J Aust
+# 2001;174:492, doi:10.5694/j.1326-5377.2001.tb143394.x, read in full: 63 people of one community of
+# the Northern Territory seen 6 to 18 years after an epidemic, median age 18, and 323 who had been well.
+[adult]
+# Share of the community's Aboriginal and Torres Strait Islander adults who had it (ruled 2026-12-23,
+# question 5: one in twenty of those born in the community). The record has no place of birth, so all of
+# them are taken to be born there. The age they had it at is drawn from [rate] `ages`.
+share = 0.05
+# A line of the problem list. No ICD-11 entity: its code for the disease says that it is there now.
+label = "Post-streptococcal glomerulonephritis in childhood"
+# Usual albumin/creatinine ratio in mg/mmol, [share, from, to]: 13% at 34 or more, and 32% at 3.4 or
+# more, so 19% between (White, Box 3). The others keep the ratio they would have had. White's people
+# were young and the ratio rises with age, so an older adult's is likely to be understated. Within each
+# range every doubling is as likely as another, and 250 is the most: judgements, as White gives none.
+uacr = [[0.13, 34, 250], [0.19, 3.4, 34]]
+
 # The problem list's entry. Its ICD-11 entity is GB40 Nephritic syndrome, as ICD-11 has none for the
 # disease itself. Read from Wikidata (property P7807, with P7329 GB40) and Find-A-Code on 2026-12-23;
 # to be read from WHO's API. SNOMED CT-AU has 68544003, which the cohort does not carry.

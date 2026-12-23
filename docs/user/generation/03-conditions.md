@@ -93,6 +93,11 @@ are about the same as per national figures".
   thirties, 26 in the forties, 37 from 50 to 69 and 12 from 70 (Hare 2022).
 - **An opioid for back pain**: 8% (12% elsewhere). No source gives it: a judgement, "for starters
   until we have more solid evidence based figures".
+- **Post-streptococcal glomerulonephritis in childhood**: one adult in twenty, as a line of the
+  problem list with its year (ruled 2026-12-23; `[adult]` of `data/apsgn.toml`). These adults have a
+  urine albumin/creatinine ratio every year, and it is usually 34 mg/mmol or more in 13% and 3.4 to
+  34 in 19% (White 2001: 63 people with a median age of 18, so an older adult's is probably
+  understated). Kidney function and blood pressure do not differ, as in that study.
 
 ## Conditions that go together
 
