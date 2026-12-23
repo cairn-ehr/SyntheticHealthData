@@ -15,8 +15,10 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.kidney_onset import NEW, Course, Visit
+from synthetichealthdata.cohort.kidney_albuminuria import ALBUMINURIA as ALBUMINURIA_LASTED
+from synthetichealthdata.cohort.kidney_diagnosis import NEW, Course, Visit
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
@@ -50,9 +52,17 @@ ADVICE_IN_HEART_FAILURE = (
 """And to a patient with heart failure, who is not told to drink more (ruled 2026-12-18)."""
 
 
+MAY_HAVE_CAUSED = ("type_2_diabetes", "hypertension", "heart_failure", apsgn_adult.CONCEPT)
+"""The major causes of chronic kidney disease, in the note's order (ruled 2026-12-24): those the
+patient has are named as what to consider, and never as the cause."""
+CONTRACEPTION_UNTIL = 50
+"""The age to which a woman who starts an ACE inhibitor or ARB has contraception discussed (KDIGO
+2024, practice point 4.1.4, for "child-bearing potential"; the age is a judgement)."""
+
+
 def printed(r: Result) -> str:
     """A result's value as the laboratory prints it."""
-    return f"{r.value:.{ANALYTES[r.analyte].decimals}f}"
+    return f"{r.comparator or ''}{r.value:.{ANALYTES[r.analyte].decimals}f}"
 
 
 def kidney_documents(
@@ -88,7 +98,8 @@ def kidney_documents(
         course.urine,
         1 + sum(d.kind == "pathology_report" for d in out),
         {"results": [o for o in cfg["results"] if o["key"] == "no_growth"]},
-        notes="New diagnosis of chronic kidney disease. ?casts.",
+        notes="New diagnosis of chronic kidney disease. "
+        + ("?red cells ?casts." if _by_ratio(course) else "?casts."),
         casts="none seen",
     )
     if urine.written.date() < end:
@@ -100,6 +111,11 @@ def kidney_documents(
             renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
         )
     return tuple(sorted(out, key=lambda d: d.written))
+
+
+def _by_ratio(course: Course) -> bool:
+    """Whether the disease was found by a ratio that stayed raised (`kidney_albuminuria`)."""
+    return bool(course.visits) and course.visits[0].kind == ALBUMINURIA_LASTED
 
 
 def _note(
@@ -150,20 +166,29 @@ def _diagnosis(
     on = {e.collected.date(): e for e in record.episodes}
     known = Context(record, day).results()
 
-    def egfr(at: date) -> str:
-        found = next(r for p in on[at].panels for r in p.results if r.analyte == "egfr")
+    def value(at: date, analyte: str) -> str:
+        found = next(r for p in on[at].panels for r in p.results if r.analyte == analyte)
         return f"{printed(found)} on {_day(at)}"
 
-    values = [egfr(at) for at in visit.tests]
-    if visit.kind == "diagnosis":
+    by_ratio = _by_ratio(course)
+    stated = "uacr" if by_ratio else "egfr"
+    values = [value(at, stated) for at in visit.tests]
+    if by_ratio:
+        months = (visit.tests[-1] - visit.tests[0]).days // 30
+        latest, taken_at = known["egfr"]
+        egfr = f"{printed(latest)} on {_day(taken_at.collected)}"
+        shown = f"uACR (mg/mmol) {_listed(values)}: raised for {months} months. eGFR {egfr}."
+    elif visit.kind == "diagnosis":
         shown = f"eGFR {_listed(values)}: below 60 for 3 months."
     else:
         verb = "was" if len(values) == 2 else "were"
         fault = "acted on" if visit.kind == "overlooked" else "repeated at the time"
         shown = f"eGFR {values[-1]}; {_listed(values[:-1])} {verb} not {fault}."
     # Each as the note states it: "57 on 03/03/2025".
-    facts: dict[str, Any] = {f"egfr_{n}": v for n, v in enumerate(values, 1)}
-    if course.category is None:
+    facts: dict[str, Any] = {f"{stated}_{n}": v for n, v in enumerate(values, 1)}
+    if by_ratio:
+        facts["egfr"] = egfr
+    elif course.category is None:
         shown += " No uACR in the last 12 months."
     else:
         uacr, collected = known["uacr"]
@@ -181,18 +206,29 @@ def _diagnosis(
     ]
     opening = f"CKD stage {course.stage[1:]}{ALBUMINURIA[course.category]}"
     opening += f", with {_listed(beside)}." if beside else "."
+    if by_ratio:
+        held = {c.concept: c.label for c in record.conditions if c.active_on(day)}
+        consider = [CONDITION_NAMES.get(k, held[k]).lower() for k in MAY_HAVE_CAUSED if k in held]
+        opening = (
+            f"CKD {course.stage} {course.category} by KDIGO, cause not established. To consider: "
+            f"{_listed(consider)}."
+        )
     opening += (
         " Diagnosis discussed, and the delay explained."
         if visit.kind == "overlooked"
         else " Diagnosis discussed."
     )
     panels = next((p for _, p, reason in course.collections if reason == NEW), ())
-    asked = ["Kidney ultrasound", "urine M/C/S (?casts)", *(TEST_NAMES[p] for p in panels)]
+    urine = "urine M/C/S (?red cells ?casts)" if by_ratio else "urine M/C/S (?casts)"
+    asked = ["Kidney ultrasound", urine, *(TEST_NAMES[p] for p in panels)]
     target = "BP target below 130/80."
     taken = [m for m in record.taking(day) if m.drug_class == "acei_arb"]
     limit = parameters()["advice"]["acei_arb_potassium_below"]
     if taken and taken[0].started == day:
         pressure = f"Start {taken[0].line}. EUC in 1 to 2 weeks. {target}"
+        fertile = record.person.sex == "female" and record.person.age_on(day) < CONTRACEPTION_UNTIL
+        if by_ratio and fertile:
+            pressure += " Not to be taken in pregnancy: contraception discussed."
     elif taken:
         pressure = f"Already on {taken[0].drug}. {target}"
     elif albuminuric and potassium.value >= limit:
@@ -213,7 +249,7 @@ def _diagnosis(
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]
-    late = visit.kind != "diagnosis"
+    late = visit.kind in ("late", "overlooked")
     return _note(
         record,
         1,

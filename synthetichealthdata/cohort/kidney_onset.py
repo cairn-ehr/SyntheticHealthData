@@ -21,94 +21,30 @@ together if that share comes to matter.
 
 from __future__ import annotations
 
-import random
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass, replace
+from collections.abc import Callable
+from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any
 
 from synthetichealthdata.cohort import adult_onset, kidney_failure
-from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi, stage_of
-from synthetichealthdata.cohort.medicines import _choose_drug, _dosed, _entry
-from synthetichealthdata.cohort.model import (
-    ConditionEntry,
-    Episode,
-    MedicationEntry,
-    PatientRecord,
+from synthetichealthdata.cohort.kidney_diagnosis import (
+    CONCEPT,
+    Course,
+    Visit,
+    _egfr,
+    added,
+    diagnosed,
+    free_day,
+    span,
+    visit_day,
 )
-from synthetichealthdata.cohort.monitoring import _episodes, albuminuria
+from synthetichealthdata.cohort.model import Episode, PatientRecord
+from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.spec import parameters, stream
-from synthetichealthdata.cohort.visits import REPEAT as REPEAT  # the reason of a repeat
-from synthetichealthdata.cohort.workdays import working_day
-
-CONCEPT = "ckd"
-NEW = "new diagnosis of chronic kidney disease"
-"""The reason of the collection requested at the diagnosis."""
-
-
-@dataclass(frozen=True)
-class Visit:
-    """A visit of the course, for `kidney_notes`."""
-
-    day: date
-    kind: str
-    """diagnosis (after the repeats), late (the first low result was left to the next routine
-    collection), overlooked (two low results were in front of the GP and passed over) or
-    pain review."""
-    tests: tuple[date, ...] = ()
-    """The collections whose eGFR the note states, oldest first: every one below 60."""
-
-
-@dataclass(frozen=True)
-class Course:
-    """How far the course has got. `played` adds to it step by step."""
-
-    crosses: date
-    """The day the usual eGFR is 60."""
-    cfg: dict[str, Any]
-    responses: tuple[tuple[date, str], ...] = ()
-    """(the collection of a first low result, what the GP does with it: `response`)."""
-    collections: tuple[tuple[date, tuple[str, ...], str], ...] = ()
-    """(day, panels, reason) of the collections the course adds: the repeats, and the tests
-    requested at the diagnosis."""
-    confirmed: date | None = None
-    """The collection of the result that met the handbook's rule."""
-    overlooked: bool = False
-    visits: tuple[Visit, ...] = ()
-    diagnosed: date | None = None
-    stage: str | None = None
-    """G3a or worse, by the eGFR the diagnosis was made on."""
-    category: str | None = None
-    """A1 to A3 by the uACR on file at the diagnosis; None where none is recent."""
-    plan_category: str = "A1"
-    """The albuminuria the action plan goes by: `category`, or where no uACR is on file the
-    patient's usual one, which the uACR requested at the diagnosis will show."""
-    urine: date | None = None
-    """The day the midstream urine of the diagnosis is collected."""
-    ultrasound: tuple[date, bool] | None = None
-    """The day of the ultrasound requested at the diagnosis, and whether it reads as normal."""
-    stopped: str | None = None
-    """The NSAID stopped at the diagnosis."""
-    entry: ConditionEntry | None = None
-    """The condition as the diagnosis puts it on record."""
-    started: tuple[MedicationEntry, ...] = ()
-    """The medicines the course starts, oldest first: `applied` puts them on a record."""
-
-    def staged(self, day: date) -> tuple[str, str] | None:
-        """The stage and albuminuria the routine collections of `day` go by: none before the
-        diagnosis, when the patient is monitored as one without kidney disease."""
-        if self.diagnosed is None or self.stage is None or day < self.diagnosed:
-            return None
-        return self.stage, self.plan_category
-
-    def planned(self, plan: Callable[[date, str, str], None]) -> None:
-        """The collections the course adds, for `monitoring._collection_times`."""
-        for day, panels, reason in self.collections:
-            for panel in panels:
-                plan(day, panel, reason)
+from synthetichealthdata.cohort.visits import REPEAT
 
 
 def day_drawn(
@@ -167,22 +103,6 @@ def response(u: float, cfg: dict[str, Any]) -> str:
     return "repeat" if u < cfg["by_the_handbook"] + cfg["one_repeat"] else "none"
 
 
-def _span(u: float, days: Sequence[int]) -> timedelta:
-    """A number of days between the two of `days`, from a uniform draw."""
-    return timedelta(days=days[0] + int(u * (days[1] - days[0] + 1)))
-
-
-def _run_starts(egfrs: list[tuple[datetime, float]], below: float) -> list[datetime]:
-    """When each run of low results began: a result below `below` after one that was not,
-    or after none. `egfrs` are oldest first."""
-    starts, low = [], False
-    for at, value in egfrs:
-        if value < below and not low:
-            starts.append(at)
-        low = value < below
-    return starts
-
-
 def played(
     seed: int,
     record: PatientRecord,
@@ -209,16 +129,6 @@ def played(
         """The eGFRs that count, oldest first: none of an acute admission or the weeks after."""
         return sorted(kidney_failure.egfr_results(replace(record, episodes=episodes)))
 
-    def free(day: date) -> date:
-        """The next working day on which the patient is not in hospital."""
-        day = working_day(day)
-        while any(a.admitted <= day <= a.discharged for a in record.admissions):
-            day = working_day(day + timedelta(days=1))
-        return day
-
-    def added(course: Course, day: date, panels: tuple[str, ...], reason: str) -> Course:
-        return replace(course, collections=(*course.collections, (day, panels, reason)))
-
     def respond(course: Course, first: datetime) -> Course:
         """The course with what the GP does about a first low result collected at `first`."""
         # From a stream of the result's own day: the draws of one do not depend on how many
@@ -231,7 +141,7 @@ def played(
         raised = True  # one repeat alone has its uACR
         if kind == "handbook":
             issued = next(e.issued for e in measured(course) if e.collected == first)
-            again = free(issued.date() + _span(soon, cfg["first_repeat_days"]))
+            again = free_day(record, issued.date() + span(soon, cfg["first_repeat_days"]))
             course = added(course, again, ("ACR", "EUC"), REPEAT)
             episodes = measured(course)
             found = next((v for at, v in settled(episodes) if at.date() == again), None)
@@ -240,7 +150,7 @@ def played(
             uacr = Context(replace(record, episodes=episodes), again).results().get("uacr")
             a2 = parameters()["monitoring"]["albuminuria_a2"]
             raised = uacr is not None and uacr[0].value >= a2
-        at_3_months = free(first.date() + _span(later, cfg["second_repeat_days"]))
+        at_3_months = free_day(record, first.date() + span(later, cfg["second_repeat_days"]))
         return added(course, at_3_months, ("ACR", "EUC") if raised else ("EUC",), REPEAT)
 
     # Each first low result is responded to before the results after it are read: a repeat
@@ -249,7 +159,8 @@ def played(
         egfrs = settled(measured(course))
         confirmed = kidney_failure.confirmed_on(egfrs, below, cfg["confirmed_after_days"])
         answered = course.responses[-1][0] if course.responses else date.min
-        first = next((s for s in _run_starts(egfrs, below) if s.date() > answered), None)
+        starts = kidney_failure.run_starts((at, v < below) for at, v in egfrs)
+        first = next((s for s in starts if s.date() > answered), None)
         if first is not None and (confirmed is None or first <= confirmed):
             course = respond(course, first)
         elif confirmed is None:
@@ -259,11 +170,9 @@ def played(
 
     # The diagnosis: every draw is taken here, whatever comes of it.
     rng = stream(seed, "kidney course", person.id, "diagnosis")
-    overlooked, wait, tests, scan, normal, review, uncoded = (rng.random() for _ in range(7))
-    # A stream each for the two medicines that may start, so that neither moves the other.
-    for_acei, for_paracetamol = random.Random(rng.random()), random.Random(rng.random())
+    overlooked, wait = rng.random(), rng.random()
     episodes = measured(course)
-    began = max(s for s in _run_starts(egfrs, below) if s <= confirmed)
+    began = max(s for s in starts if s <= confirmed)
     stated = [at for at, _ in egfrs if began <= at <= confirmed]
     left = dict(course.responses).get(began.date()) == "none"
     course = replace(course, confirmed=confirmed.date(), overlooked=overlooked < cfg["overlooked"])
@@ -275,75 +184,13 @@ def played(
             return record, replace(baseline, kidney=course)
         stated.append(later[0])
     on = next(e for e in episodes if e.collected == stated[-1])
-    day = free(on.issued.date() + _span(wait, cfg["seen_days"]))
-    # Not a day blood is collected: what starts and stops at the diagnosis acts from its day
-    # on, and would move a result of that day after the GP had read it.
-    while any(e.collected.date() == day for e in episodes):
-        day = free(day + timedelta(days=1))
+    day = visit_day(record, episodes, on, wait)
     if day >= end:
         return record, replace(baseline, kidney=course)
-    known = Context(replace(record, episodes=episodes), day).results()
-    base = record  # as it was given: `applied` makes the course's changes to it
-    monitoring = parameters()["monitoring"]
-    uacr = known.get("uacr")
-    if uacr is not None and (day - uacr[1].collected.date()).days > monitoring["fbc_every"]:
-        uacr = None  # more than a year old: not what the kidney is doing now
-    category = None
-    if uacr is not None:
-        a2, a3 = monitoring["albuminuria_a2"], monitoring["albuminuria_a3"]
-        category = "A3" if uacr[0].value > a3 else "A2" if uacr[0].value >= a2 else "A1"
-    row = parameters()["conditions"][CONCEPT]
-    share = parameters()["coding"]["uncoded_conditions"][CONCEPT]
-    entity = None if uncoded < share else row["icd11_entity"]
-    entry = ConditionEntry(CONCEPT, row["label"], entity, day)
-    record = adult_onset.with_condition(record, entry)
-    record, stopped = _without_nsaids(record, day, cfg["nsaid_stopped"])
-    started: list[MedicationEntry] = []
-    # An ACE inhibitor or ARB for albuminuria, where the potassium allows it and the patient
-    # has had neither: one that was stopped is not tried again, as on a specialist's advice.
-    had = any(m.drug_class == "acei_arb" for m in record.medications)
-    allowed = known["potassium"][0].value < _potassium_limit()
-    if category in ("A2", "A3") and allowed and not had:
-        started += _start(record, "acei_arb", day, for_acei, egfr_now, low=True)
-        for begun in started:
-            record = _started_on_advice(record, begun)
-    recent = {
-        p.code
-        for e in episodes
-        if 0 <= (day - e.collected.date()).days <= cfg["recent_test_days"]
-        for p in e.panels
-    }
-    wanted = tuple(
-        p for p in ("ACR", "FBC", "LIPIDS") if p not in recent and (p != "ACR" or uacr is None)
-    )
-    requested = free(day + _span(tests, cfg["first_tests_days"]))
-    if wanted:
-        course = added(course, requested, wanted, NEW)
     kind = "overlooked" if course.overlooked else "late" if left else "diagnosis"
-    visits = [Visit(day, kind, tuple(at.date() for at in stated))]
-    if stopped is not None:
-        reviewed = free(day + _span(review, cfg["pain_review_days"]))
-        if reviewed < end:
-            visits.append(Visit(reviewed, "pain review"))
-            if not _takes_paracetamol(record, reviewed):
-                started += _start(record, "paracetamol", reviewed, for_paracetamol, egfr_now)
-    course = replace(
-        course,
-        visits=tuple(visits),
-        diagnosed=day,
-        stage=stage_of(_egfr(on)),
-        category=category,
-        plan_category=category or albuminuria(record, baseline, day),
-        urine=requested,
-        ultrasound=(
-            free(day + _span(scan, cfg["ultrasound_days"])),
-            normal < cfg["normal_ultrasound"],
-        ),
-        stopped=stopped,
-        entry=entry,
-        started=tuple(started),
-    )
-    return applied(base, course), replace(baseline, kidney=course)
+    visit = Visit(day, kind, tuple(at.date() for at in stated))
+    stage = stage_of(_egfr(on))
+    return diagnosed(rng, record, baseline, course, episodes, visit, stage, end, egfr_now)
 
 
 ROUNDS = 12
@@ -386,88 +233,3 @@ def beside(
         if played[1].kidney == course:
             return played
     raise RuntimeError(f"{record.person.id}: the courses of diabetes and kidney disease differ")
-
-
-def applied(record: PatientRecord, course: Course) -> PatientRecord:
-    """`record` with what the course's diagnosis changes in it: the condition, no NSAID from
-    that day on, and the medicines started. The record itself before the diagnosis.
-
-    A function of its own, so that the course of diabetes found in the same history can read
-    the tests of a record that has these changes (simulate.py)."""
-    if course.diagnosed is None or course.entry is None:
-        return record
-    record = adult_onset.with_condition(record, course.entry)
-    record, _ = _without_nsaids(record, course.diagnosed, course.cfg["nsaid_stopped"])
-    for entry in course.started:
-        record = _started_on_advice(record, entry)
-    return record
-
-
-def _egfr(e: Episode) -> float:
-    return next(r.value for p in e.panels for r in p.results if r.analyte == "egfr")
-
-
-def _potassium_limit() -> float:
-    """The potassium below which an ACE inhibitor or ARB is started: the limit a GP holds a
-    nephrologist's advice to ([advice], confirmed 2026-12-01)."""
-    return float(parameters()["advice"]["acei_arb_potassium_below"])
-
-
-def _without_nsaids(
-    record: PatientRecord, day: date, reason: str
-) -> tuple[PatientRecord, str | None]:
-    """The record with no NSAID from `day` on, and the one stopped that day, if any. One that
-    would have started later is never prescribed."""
-    kept: list[MedicationEntry] = []
-    stopped = None
-    for m in record.medications:
-        if m.drug_class != "nsaid" or (m.stopped is not None and m.stopped <= day):
-            kept.append(m)
-        elif m.started < day:
-            kept.append(replace(m, stopped=day, reason_stopped=reason))
-            stopped = m.drug
-    return replace(record, medications=tuple(kept)), stopped
-
-
-def _takes_paracetamol(record: PatientRecord, day: date) -> bool:
-    """Whether a medicine with paracetamol in it is taken on `day` or starts after it."""
-    return any(
-        "paracetamol" in m.drug and (m.stopped is None or m.stopped > day)
-        for m in record.medications
-    )
-
-
-def _start(
-    record: PatientRecord,
-    drug_class: str,
-    day: date,
-    rng: random.Random,
-    egfr_now: float,
-    low: bool = False,
-) -> list[MedicationEntry]:
-    """A medicine of `drug_class` for the GP to start on `day`, as a list of one.
-
-    Empty where the patient takes a class that is not used with it
-    ([prescribing.not_together]), or no drug of it may be taken at the kidney function of the
-    end of the history. `low`: it starts at its lowest strength (ruled 2026-12-18), and
-    electrolytes are checked after the start, on a day drawn here
-    (`MedicationEntry.check_after`), as for a medicine started on a specialist's advice.
-    """
-    p = parameters()
-    choice, strength, coded = random.Random(rng.random()), rng.random(), rng.random()
-    taken = {m.drug_class for m in record.taking(day)}
-    apart = [set(pair) for pair in p["prescribing"].get("not_together", [])]
-    if any(drug_class in pair and pair & taken for pair in apart):
-        return []
-    # The conditions of the day that are the cohort's own: none narrows the class to a
-    # medicine of heart failure alone (advice._advised says why).
-    held = frozenset(c.concept for c in record.conditions if c.active_on(day))
-    found = _choose_drug(choice, drug_class, held & frozenset(p["conditions"]), egfr_now)
-    if found is None:
-        return []
-    entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength, lowest=low)
-    if low:
-        entry = replace(entry, check_after=choice.randint(*p["monitoring"]["after_start_days"]))
-    if coded < p["coding"]["uncoded_medicines"]:
-        entry = replace(entry, drugref=None)
-    return [entry]

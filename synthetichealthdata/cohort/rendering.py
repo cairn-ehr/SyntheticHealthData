@@ -17,6 +17,7 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.analytes import ANALYTES
+from synthetichealthdata.cohort.equations import kdigo_g
 from synthetichealthdata.cohort.model import (
     Admission,
     AllergyEntry,
@@ -27,7 +28,7 @@ from synthetichealthdata.cohort.model import (
 )
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
 from synthetichealthdata.cohort.sending import sent_under
-from synthetichealthdata.cohort.spec import name_pool
+from synthetichealthdata.cohort.spec import name_pool, parameters
 
 
 def _day(d: date | datetime) -> str:
@@ -55,6 +56,12 @@ def recovering(record: PatientRecord, day: date) -> Admission | None:
     """The acute kidney injury the patient is in or recovering from on `day`, if any."""
     a = unsettled(record, day)
     return a if a is not None and a.reason == "acute_kidney_injury" else None
+
+
+def albuminuria_category(uacr: float) -> str:
+    """A1, A2 or A3 for an albumin/creatinine ratio in mg/mmol."""
+    m = parameters()["monitoring"]
+    return "A3" if uacr > m["albuminuria_a3"] else "A2" if uacr >= m["albuminuria_a2"] else "A1"
 
 
 @dataclass(frozen=True)
@@ -101,7 +108,7 @@ class Context:
             if c.active_on(self.day):
                 name = CONDITION_NAMES.get(c.concept, c.label)
                 if c.concept == "ckd":
-                    stage = self.ckd_stage()
+                    stage = self.ckd_stage() or self.kdigo_stage()
                     name += f" stage {stage}" if stage else ""
                 since = "" if c.concept == apsgn_adult.CONCEPT else "since "  # it is over
                 out.append(f"{name} ({since}{c.onset.year})")
@@ -128,6 +135,20 @@ class Context:
             if value < limit:
                 return stage
         return None
+
+    def kdigo_stage(self) -> str | None:
+        """KDIGO's stage where the eGFR is 60 or more and the kidney disease was found by its
+        albuminuria: "G2 A2". None for any other patient (ruled 2026-12-18: stages 1 and 2 are for
+        those with a glomerular disease only, until issue 134)."""
+        latest = self.results()
+        if self.ckd_stage() or not self.record.has(apsgn_adult.CONCEPT):
+            return None
+        if not any(c.concept == "ckd" and c.active_on(self.day) for c in self.record.conditions):
+            return None
+        if "egfr" not in latest or "uacr" not in latest:
+            return None
+        egfr, uacr = latest["egfr"][0].value, latest["uacr"][0].value
+        return f"{kdigo_g(egfr)} {albuminuria_category(uacr)}"
 
 
 def allergy_line(a: AllergyEntry) -> str:

@@ -41,7 +41,7 @@ research of 2026-12-18 had not found. Hendrickx 2018 was read through an automat
 | Admitted | 76% (Torres and Cape), 92% (Territory), nearly all (Kimberley); median stay 6 days | Cropp 2025; Chaturvedi 2018; NT Bulletin 2025 |
 | Followed up within a year of the admission | 57% | Chong 2023 |
 | Skin sores, children under 6, Pilbara clinics | 12% of 10.4 presentations a year each | Hendrickx 2018, doi:10.1371/journal.pone.0203684 |
-| Adults of one Top End community who had had it as children | one in five of those aged 10 to 39 | Hoy 2012, doi:10.1038/ki.2011.478 (abstract) |
+| Adults of one Top End community who had had it as children | one in five of those aged 10 to 39 | Hoy 2012, doi:10.1038/ki.2011.478 (read in full 2026-12-24) |
 | Heavy albuminuria (ACR above 34 mg/mmol) years later | 13%, against 4% of those who had not | White 2001, doi:10.5694/j.1326-5377.2001.tb143394.x (read in full 2026-12-24) |
 
 **What that means for a cohort** (the session's arithmetic): 600 patients of Aurukun hold about 165 Aboriginal and
@@ -207,29 +207,46 @@ Built on 2026-12-23: `cohort/apsgn_household.py`, `[household]` of `data/apsgn.t
 
 ### As built: the adult
 
-Built on 2026-12-24: `cohort/apsgn_adult.py`, `[adult]` of `data/apsgn.toml`. White 2001 was read in full, in the
-Internet Archive's copy of the journal's own page. **Hoy 2012 was not**: the journal's site refuses a program and the
-James Cook University copy asks for a login. Nothing in the file rests on it; the later paper on the same community
-(Hoy 2021, doi:10.1016/j.ekir.2021.08.010) was read in full and agrees (odds ratio 2.5 for an ACR of 3.4 or more). The
-session's calls, to judge:
+Built on 2026-12-24: `cohort/apsgn_adult.py`, `cohort/kidney_albuminuria.py`, `[adult]` of `data/apsgn.toml`. Read in
+full: White 2001, Hoy 2021 (doi:10.1016/j.ekir.2021.08.010) and Hoy 2012, whose PDF the maintainer supplied the same day.
+
+**Ruled on 2026-12-24.** On what a GP writes when the ACR has been raised for years and the eGFR is normal: "Diabetes,
+hypertension, heart failure and glomerular diseases are the major chronic causes. The clinical pattern guides further
+testing rather than establishing the diagnosis by itself. Document CKD according to KDIGO". On White's shares, of people
+with a median age of 18, for older adults: "No, needs some research".
+
+The session's calls, to judge:
 
 - **Who.** One in twenty of all the Aboriginal and Torres Strait Islander adults of the practice, as the record has no
   place of birth. The same share for men and women and in every community, though the children's rate differs.
 - **When.** At an age drawn from the children's cases, so always before the history begins.
 - **The line** reads "(1998)" and not "(since 1998)", is never coded, and is not a chronic condition: an adult with
   nothing else has a review of results, not a care plan.
-- **How often albumin.** White's shares as they are, 13% at 34 mg/mmol or more and 19% from 3.4. They are of people with
-  a median age of 18. The ratio rises with age, so an older adult's is probably understated. The spread within each
-  range, and 250 as the most, are judgements.
-- **Blood pressure, creatinine and eGFR do not change**: White found no difference. Hoy 2012's abstract has more women
-  aged 30 to 39 with an eGFR under 60; not drawn.
-- **Blood in the urine is left out** (21% against 7% in White): no adult has a dipstick or a microscopy without symptoms.
+- **How often albumin**: by sex and age, the counts of Hoy 2012 (the research notes, section 6, have the table). At 34
+  mg/mmol or more, and from 3.4: men 14% and 23% at 20 to 29, 14% and 46% at 30 to 39; women 17% and 36%, 33% and 39%.
+  **From 40 on the shares of 30 to 39 are kept**, a judgement: no study of older people who had it was found. A second
+  way to the figure agrees (69 to 74% raised at 55 and over, against 60% of men and 73% of women here). The spread
+  within each range is a judgement, and the most (200 in men, 500 in women) is read off a figure.
+- **Blood pressure, creatinine and eGFR do not change**: neither study found a difference in men or in women under 30.
+  Of the women of 30 to 39 who had had it, 4 of 33 had an eGFR under 60, against none of 109; not drawn.
+- **Blood in the urine is left out** (13% of men and 19% of women, against 7% and 12%: Hoy 2012): the urine microscopy
+  asked for at the diagnosis finds no red cells and no casts.
 - **The ACR every year** for these adults only. Kidney Health Australia (5th edition, p15) and the Kimberley (April 2025)
   ask for it in every Aboriginal and Torres Strait Islander adult; the rest wait for the part on albuminuria with a
   normal eGFR (ruled 2026-12-19).
-- **A raised one** (3.0 or more) is to be repeated "within 3 months, CKD if it stays raised" (the handbook, p16). The
-  repeat is not drawn, and the note says the same after several raised years, as kidney disease with a normal eGFR
-  belongs to that later part.
+- **A first raised one** (3.0 or more) is repeated at 90 to 100 days for 0.55 and left to the next yearly one for the
+  rest: the shares ruled for a first low eGFR (`[onset.ckd]`), as no figure for the ACR was found.
+- **Kidney disease** is recorded once two raised ones are 90 days or more apart with none under 3.0 between them, at a
+  visit within a week (KDIGO 2024, practice points 1.1.3.1 and 1.1.3.2; the handbook, p16). No one is passed over.
+- **The note** gives the stage as KDIGO does, "CKD G2 A2 by KDIGO, cause not established", then the conditions of the
+  ruling that the patient has, "to consider". Kidney ultrasound and urine microscopy for red cells and casts follow,
+  with the tests not done lately. C3, C4 and the other serology do not.
+- **Treatment** is that of any kidney disease found during a history (ruled 2026-12-17 and 18): an NSAID stops, and an
+  ACE inhibitor or ARB starts at its lowest strength for A2 or A3 if the potassium allows and none was had. A woman
+  under 50 who starts one has contraception discussed (KDIGO, practice point 4.1.4; the age is a judgement).
+- **Afterwards** the problem list reads "Chronic kidney disease stage G2 A2", by the latest results, and the collections
+  follow the handbook's plan: yellow, every year, for A2 and red for A3.
+- **No referral is written**, though KDIGO refers an uncertain cause and an ACR that stays above 70 (Figure 48).
 
 ## Draft notes, judged right
 
@@ -352,9 +369,8 @@ Plan:
 
 - To source: how C4 behaves; Australian intervals for ASOT and anti-DNase B by age (C3 and C4 are in
   `kidney_causes_glomerular.md`); the creatinine of a child with it; the hospital doses.
-- To read in full: Cropp 2025, Hoy 2012 and White 2001, before their figures become parameters (Hoy 2012 could not be:
-  see "As built: the adult"). The table's signs and
-  results from Cropp 2025 are as the research of 2026-12-18 read them.
+- To read in full: Cropp 2025, before its figures become parameters (Hoy 2012 and White 2001 were, on 2026-12-24). The
+  table's signs and results from Cropp 2025 are as the research of 2026-12-18 read them.
 - Each new test needs a LOINC code and ReportTriage's check; the wound swab and its susceptibilities are one of them.
 - The PBS items of benzathine benzylpenicillin, flucloxacillin and clindamycin, read on pbs.gov.au.
 - The clinic's note is a GP's here. A remote clinic's note is a nurse's or a health practitioner's, which is the later

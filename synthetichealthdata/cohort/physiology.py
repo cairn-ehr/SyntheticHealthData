@@ -24,7 +24,7 @@ from synthetichealthdata.cohort.equations import (
 from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
 
 if TYPE_CHECKING:
-    from synthetichealthdata.cohort import kidney_onset
+    from synthetichealthdata.cohort import kidney_diagnosis
     from synthetichealthdata.cohort.adult_onset import Course
 
 STAGE_RANGES = {"G3a": (45, 59), "G3b": (30, 44), "G4": (15, 29), "G5": (6, 14)}
@@ -60,7 +60,7 @@ class Baseline:
     diabetes: Course | None = None
     """The course of type 2 diabetes found during the history; None where it predates the
     history, and for everyone without it."""
-    kidney: kidney_onset.Course | None = None
+    kidney: kidney_diagnosis.Course | None = None
     """The course of chronic kidney disease found during the history, likewise."""
 
 

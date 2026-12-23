@@ -14,11 +14,11 @@ from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.hl7 import encode_episode, encode_feed, escape
 from synthetichealthdata.cohort.hl7_codes import LOINC, NARRATIVE_KINDS, SYNTHETIC_NOTE
-from synthetichealthdata.cohort.kidney_onset import REPEAT
 from synthetichealthdata.cohort.medicines import calibration_medicines, moiety_of
 from synthetichealthdata.cohort.people import _draw_self, _relative
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from synthetichealthdata.cohort.visits import REPEAT
 
 SPEC = CohortSpec(seed=3, patients=60, child_share=0.0)
 

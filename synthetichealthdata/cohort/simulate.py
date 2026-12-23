@@ -14,7 +14,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
-- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
+- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child, and
+  `kidney_albuminuria`, the kidney disease their urine albumin shows during the history;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 
@@ -31,7 +32,9 @@ from synthetichealthdata.cohort import (
     adult_onset,
     apsgn_adult,
     childdata,
+    kidney_albuminuria,
     kidney_cause,
+    kidney_diagnosis,
     kidney_onset,
     remote,
 )
@@ -128,7 +131,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         drawn = rng.uniform(0.1, room)
         years_before = spec.history_years + drawn
         place = (drawn - 0.1) / (room - 0.1) if room > 0.1 else 1.0
-        if concept == kidney_onset.CONCEPT and stage == "G3a":
+        if concept == kidney_diagnosis.CONCEPT and stage == "G3a":
             crosses = kidney_onset.day_drawn(
                 place, age, sex, history_start, end, prevalence(concept, sex, age, own), own
             )
@@ -155,7 +158,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     # Kidney disease that crosses 60 in the history is put on record by its course
     # (kidney_onset).
     if crosses:
-        del onsets[kidney_onset.CONCEPT]
+        del onsets[kidney_diagnosis.CONCEPT]
     conditions = [
         ConditionEntry(concept, cfg[concept]["label"], cfg[concept].get("icd11_entity"), onset)
         for concept, onset in onsets.items()
@@ -198,7 +201,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         else ()
     )
     # What is taken from the start: nothing for a condition that is yet to be found.
-    unfound = {adult_onset.CONCEPT: found is not None, kidney_onset.CONCEPT: crosses is not None}
+    unfound = {
+        adult_onset.CONCEPT: found is not None,
+        kidney_diagnosis.CONCEPT: crosses is not None,
+    }
     treated = {c: present and not unfound.get(c, False) for c, present in has.items()}
     medications = _medicines(
         rng,
@@ -305,13 +311,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     if own:  # an Aboriginal or Torres Strait Islander adult of a remote community (issue 120)
         childhood = stream(spec.seed, "childhood apsgn", person.id)
-        record, baseline = apsgn_adult.with_history(childhood, record, baseline, childdata.apsgn())
+        record, baseline = apsgn_adult.with_history(
+            childhood, record, baseline, age, childdata.apsgn()
+        )
+        baseline = kidney_albuminuria.followed(record, baseline)
+    play = kidney_onset.played if crosses else kidney_albuminuria.played
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
     def with_diabetes(
         record: PatientRecord,
-        alone: kidney_onset.Course | None,
-        kidney: kidney_onset.Course | None,
+        alone: kidney_diagnosis.Course | None,
+        kidney: kidney_diagnosis.Course | None,
     ) -> tuple[PatientRecord, Baseline]:
         """The record and usual values of a patient whose diabetes is found in the history.
         `kidney`: the course of kidney disease found in it too, whose tests and changes to
@@ -324,7 +334,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             # The day the diabetes is found on is chosen beside `alone`: nothing that follows
             # from finding it can then move the routine collection it is found at.
             k = kidney if c.tests else alone
-            r = kidney_onset.applied(r, k) if k is not None else r
+            r = kidney_diagnosis.applied(r, k) if k is not None else r
             usual = replace(baseline, diabetes=c, kidney=k)
             return _episodes(spec.seed, r, usual, history_start, end)
 
@@ -352,7 +362,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         # Diabetes and kidney disease found in one history (the diabetes not yet, at first).
         record, usual = kidney_onset.beside(
             lambda alone, k: with_diabetes(record, alone, k),
-            lambda r, u: kidney_onset.played(spec.seed, r, u, history_start, end, egfr_now),
+            lambda r, u: play(spec.seed, r, u, history_start, end, egfr_now),
             record,
             replace(baseline, diabetes=adult_onset.Course(found, found_cfg) if found else None),
         )

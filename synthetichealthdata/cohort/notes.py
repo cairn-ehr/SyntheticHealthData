@@ -53,7 +53,7 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
     since = ctx.day - timedelta(days=365)
     shown, facts_results = result_summary(results, since)
     recent = {a: r for a, (r, e) in results.items() if e.collected.date() >= since}
-    stage = ctx.ckd_stage()
+    stage = ctx.ckd_stage() or ctx.kdigo_stage()
     first_egfr = ctx.first("egfr")
     injury = recovering(record, ctx.day)
     if injury is not None and injury.discharged <= ctx.day:

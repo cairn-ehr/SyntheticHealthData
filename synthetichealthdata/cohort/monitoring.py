@@ -24,11 +24,12 @@ from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
 from synthetichealthdata.cohort.panels import PANELS, REQUESTED
 from synthetichealthdata.cohort.physiology import Baseline, measure
+from synthetichealthdata.cohort.rendering import albuminuria_category
 from synthetichealthdata.cohort.spec import ZONES, _band, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 
 if TYPE_CHECKING:
-    from synthetichealthdata.cohort import kidney_onset
+    from synthetichealthdata.cohort import kidney_diagnosis
 
 CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"})
 """The classes whose start is followed by a check of electrolytes ([monitoring]
@@ -37,23 +38,21 @@ CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_d
 
 def albuminuria(record: PatientRecord, baseline: Baseline, day: date) -> str:
     """A1, A2 or A3 from the patient's usual uACR on `day`, with the medicines then taken."""
-    m = parameters()["monitoring"]
     c = baseline.chemistry
     if c is None:
         return "A1"
     classes = {x.drug_class for x in record.taking(day)}
     uacr = c.uacr * (0.65 if "acei_arb" in classes else 1.0)
     uacr *= 0.7 if "sglt2_inhibitor" in classes else 1.0
-    if uacr > m["albuminuria_a3"]:
-        return "A3"
-    return "A2" if uacr >= m["albuminuria_a2"] else "A1"
+    return albuminuria_category(uacr)
 
 
 def ckd_plan(stage: str, category: str) -> str:
-    """Kidney Health Australia's action plan colour for a CKD stage (G3a to G5) and A1-A3."""
+    """Kidney Health Australia's action plan colour for a CKD stage and A1-A3. G1 and G2 are
+    kidney disease only with albuminuria, or another sign of it."""
     if category == "A3" or stage in ("G4", "G5"):
         return "red"
-    if stage == "G3b" or category == "A2":
+    if stage == "G3b" or (stage == "G3a" and category == "A2"):
         return "orange"
     return "yellow"
 
@@ -88,7 +87,7 @@ def _collection_times(
     requests: random.Random | None = None,
     course: Course | None = None,
     routine: random.Random | None = None,
-    kidney: kidney_onset.Course | None = None,
+    kidney: kidney_diagnosis.Course | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...], bool]]:
     """(day, panels, reasons, own) of every collection, oldest first. `requests` is the
     stream the added tests are drawn from ([requests]); without it none is added. `own` marks

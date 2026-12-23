@@ -188,9 +188,8 @@ NT = [1, 15]
 QLD = [1, 18]
 WA = [0, 0]
 
-# The adult who had it as a child (cohort/apsgn_adult.py). White: White, Hoy and McCredie, Med J Aust
-# 2001;174:492, doi:10.5694/j.1326-5377.2001.tb143394.x, read in full: 63 people of one community of
-# the Northern Territory seen 6 to 18 years after an epidemic, median age 18, and 323 who had been well.
+# The adult who had it as a child (cohort/apsgn_adult.py). A ratio that stays raised is recorded as
+# kidney disease (cohort/kidney_albuminuria.py), by the values of cohort.toml's [onset.ckd].
 [adult]
 # Share of the community's Aboriginal and Torres Strait Islander adults who had it (ruled 2026-12-23,
 # question 5: one in twenty of those born in the community). The record has no place of birth, so all of
@@ -198,11 +197,30 @@ WA = [0, 0]
 share = 0.05
 # A line of the problem list. No ICD-11 entity: its code for the disease says that it is there now.
 label = "Post-streptococcal glomerulonephritis in childhood"
-# Usual albumin/creatinine ratio in mg/mmol, [share, from, to]: 13% at 34 or more, and 32% at 3.4 or
-# more, so 19% between (White, Box 3). The others keep the ratio they would have had. White's people
-# were young and the ratio rises with age, so an older adult's is likely to be understated. Within each
-# range every doubling is as likely as another, and 250 is the most: judgements, as White gives none.
-uacr = [[0.13, 34, 250], [0.19, 3.4, 34]]
+# Usual albumin/creatinine ratio in mg/mmol by sex, from each of `ages` on: rows of [share, from, to].
+# The others keep the ratio they would have had. The shares are those of the 177 people of one Top End
+# community who had had it 5 or more years before (Hoy 2012, doi:10.1038/ki.2011.478, Figure 4 with the
+# numbers of Table 4; the counts read off the figure add up to every total of Table 3). At 34 or more
+# and from 3.4 to 33: 1 and 3 of 20 males at 10 to 19, 5 and 8 of 35 at 20 to 29, 5 and 17 of 37 at 30
+# to 39; 2 and 3 of 16 females, 6 and 13 of 36, 11 and 13 of 33.
+# From 40 on the shares of 30 to 39 are kept (a judgement: the study left out those of 40 or more). They
+# agree with a second way to the figure: the First Nations share with albuminuria at 55 and over (27.0%),
+# made remote (times 1.85) and given the study's odds ratio (2.3 to 2.9), is 69 to 74%. An older adult's
+# diabetes and kidney disease add to it, as the higher of the two ratios counts.
+# Within a range every doubling is as likely as another (a judgement); the most is the highest of the
+# study's Figure 2, about 200 in men and 500 in women.
+[adult.uacr]
+ages = [10, 20, 30]
+male = [
+    [[0.050, 34, 200], [0.150, 3.4, 34]],
+    [[0.143, 34, 200], [0.229, 3.4, 34]],
+    [[0.135, 34, 200], [0.459, 3.4, 34]],
+]
+female = [
+    [[0.125, 34, 500], [0.188, 3.4, 34]],
+    [[0.167, 34, 500], [0.361, 3.4, 34]],
+    [[0.333, 34, 500], [0.394, 3.4, 34]],
+]
 
 # The problem list's entry. Its ICD-11 entity is GB40 Nephritic syndrome, as ICD-11 has none for the
 # disease itself. Read from Wikidata (property P7807, with P7329 GB40) and Find-A-Code on 2026-12-23;

@@ -52,7 +52,7 @@ def test_one_in_twenty_had_it_at_the_ages_of_the_cases() -> None:
     born = record.person.true_birth_date or record.person.birth_date
     rng, ages = random.Random(1), []
     for _ in range(DRAWS):
-        found = _history(apsgn_adult.with_history(rng, record, baseline, CFG)[0])
+        found = _history(apsgn_adult.with_history(rng, record, baseline, 40, CFG)[0])
         if found is not None:
             ages.append((found.onset - born).days / 365.25)
     assert len(ages) / DRAWS == pytest.approx(0.05, abs=0.006)
@@ -63,21 +63,35 @@ def test_one_in_twenty_had_it_at_the_ages_of_the_cases() -> None:
 
 
 def test_the_usual_ratio_has_the_shares_of_the_study() -> None:
-    # White 2001, Box 3: 13% at 34 mg/mmol or more, 32% at 3.4 or more.
+    # Hoy 2012, Figure 4 with the numbers of Table 4: people below 3.4 mg/mmol, from 3.4 to 33,
+    # and at 34 or more. Together they are Table 3's 57.6, 30.4 and 12.0% of men, and 43.5, 34.1
+    # and 22.4% of women.
+    counts = {
+        "male": {15: (16, 3, 1), 25: (22, 8, 5), 35: (15, 17, 5)},
+        "female": {15: (11, 3, 2), 25: (17, 13, 6), 35: (9, 13, 11)},
+    }
     rng = random.Random(2)
-    drawn = [apsgn_adult.usual_uacr(rng, CFG["adult"]["uacr"]) for _ in range(DRAWS)]
-    assert sum(u >= 34 for u in drawn) / DRAWS == pytest.approx(0.13, abs=0.01)
-    assert sum(u >= 3.4 for u in drawn) / DRAWS == pytest.approx(0.32, abs=0.013)
-    assert max(drawn) <= 250
+    for sex, by_age in counts.items():
+        for age, (_, some, much) in by_age.items():
+            people = sum(by_age[age])
+            table = apsgn_adult.uacr_table(age, sex, CFG["adult"]["uacr"])
+            drawn = [apsgn_adult.usual_uacr(rng, table) for _ in range(DRAWS)]
+            assert sum(u >= 34 for u in drawn) / DRAWS == pytest.approx(much / people, abs=0.012)
+            assert sum(u >= 3.4 for u in drawn) / DRAWS == pytest.approx(
+                (some + much) / people, abs=0.012
+            )
+    # The study has nobody of 40 or more: they have the shares of 30 to 39.
+    shares = CFG["adult"]["uacr"]
+    assert apsgn_adult.uacr_table(70, "male", shares) == apsgn_adult.uacr_table(35, "male", shares)
 
 
 def test_the_history_never_lowers_a_ratio(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(CFG["adult"], "share", 1.0)
     record, baseline = draw_patient(CohortSpec(seed=1, child_share=0.0), 1)
     assert baseline.chemistry is not None
-    high = replace(baseline, chemistry=replace(baseline.chemistry, uacr=400.0))
+    high = replace(baseline, chemistry=replace(baseline.chemistry, uacr=600.0))
     for seed in range(50):
-        _, usual = apsgn_adult.with_history(random.Random(seed), record, high, CFG)
+        _, usual = apsgn_adult.with_history(random.Random(seed), record, high, 40, CFG)
         assert usual == high
 
 
@@ -100,6 +114,7 @@ def test_an_ordinary_cohort_has_none(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_the_ratio_is_measured_every_year_and_is_often_raised(
     everyone: list[tuple[PatientRecord, Baseline]],
 ) -> None:
+    shares = CFG["adult"]["uacr"]
     with_it = [r for r, _ in everyone if _history(r) and not r.person.death_date]
     for r in with_it:
         days = [d for d, _ in _uacrs(r)]
@@ -107,10 +122,26 @@ def test_the_ratio_is_measured_every_year_and_is_often_raised(
         # As the yearly blood count: not again within 335 days of the last, and the collection
         # after one that came too soon is up to 438 days later, and a weekend.
         assert all((b - a).days <= 334 + 438 + 3 for a, b in pairwise(days))
-    alone = [r for r in with_it if not (r.has("type_2_diabetes") or r.has("ckd"))]
-    raised = sum(_uacrs(r)[0][1].value >= 3.4 for r in alone) / len(alone)
+    # Not those whose ratio has another reason; kidney disease found by this ratio counts.
+    alone = [
+        r
+        for r in with_it
+        if not r.has("type_2_diabetes")
+        and not any(c.concept == "ckd" and c.active_on(_uacrs(r)[0][0]) for c in r.conditions)
+    ]
     assert len(alone) > 60
-    assert raised == pytest.approx(0.32, abs=2.5 * (0.32 * 0.68 / len(alone)) ** 0.5)
+    raised = [_uacrs(r)[0][1].value >= 3.4 for r in alone]
+    ages = [r.person.age_on(_uacrs(r)[0][0]) for r in alone]
+    expected = [
+        sum(share for share, _, _ in apsgn_adult.uacr_table(age, r.person.sex, shares))
+        for r, age in zip(alone, ages, strict=True)
+    ]
+    spread = sum(p * (1 - p) for p in expected) ** 0.5
+    assert sum(raised) == pytest.approx(sum(expected), abs=2.5 * spread)
+    # And it rises with age.
+    young = [up for up, age in zip(raised, ages, strict=True) if age < 30]
+    older = [up for up, age in zip(raised, ages, strict=True) if age >= 30]
+    assert sum(young) / len(young) < sum(older) / len(older)
 
 
 def test_the_problem_list_says_when_and_is_no_care_plan(

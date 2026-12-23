@@ -94,10 +94,12 @@ are about the same as per national figures".
 - **An opioid for back pain**: 8% (12% elsewhere). No source gives it: a judgement, "for starters
   until we have more solid evidence based figures".
 - **Post-streptococcal glomerulonephritis in childhood**: one adult in twenty, as a line of the
-  problem list with its year (ruled 2026-12-23; `[adult]` of `data/apsgn.toml`). These adults have a
-  urine albumin/creatinine ratio every year, and it is usually 34 mg/mmol or more in 13% and 3.4 to
-  34 in 19% (White 2001: 63 people with a median age of 18, so an older adult's is probably
-  understated). Kidney function and blood pressure do not differ, as in that study.
+  problem list with its year (ruled 2026-12-23; `[adult]` of `data/apsgn.toml`). These adults have
+  a urine albumin/creatinine ratio every year, raised by age and sex as Hoy 2012 counted it: 3.4
+  mg/mmol or more in 37% of men and 53% of women in their twenties, and in 60% and 73% in their
+  thirties. No study has older people who had it, and they keep the shares of the thirties. One
+  that stays raised for three months is recorded as kidney disease (below). Kidney function and
+  blood pressure do not differ.
 
 ## Conditions that go together
 
@@ -263,6 +265,15 @@ A patient whose type 2 diabetes is found in the same history has both managed (8
 Each course is played until it has read what the other did. The day the diabetes is found on is
 chosen beside the kidney course as it would be without the diabetes, so that nothing which follows
 from finding it can move the routine collection it is found at.
+
+**By the urine albumin, in a remote community.** An adult who had post-streptococcal
+glomerulonephritis as a child is also followed by the albumin/creatinine ratio
+(`cohort/kidney_albuminuria.py`; ruled 2026-12-24: "Document CKD according to KDIGO"). A first ratio
+of 3.0 mg/mmol or more is repeated at about three months for 55% and left to the next yearly one for
+the rest. Two raised ones three months apart, with none under 3.0 between them, make the diagnosis,
+whatever the eGFR: "CKD G2 A2 by KDIGO, cause not established". The note names the patient's diabetes,
+high blood pressure, heart failure and illness of childhood as what to consider, asks for an
+ultrasound and a urine microscopy, and treats as above.
 
 ## The cause of advanced kidney disease
 

@@ -353,8 +353,7 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
   "abnormal urine" 86, controls 323). "Overt albuminuria (ACR > 34 mg/mmol) was present at follow-up in 13% of the PSGN
   group, 8% of the abnormal urine group, and 4% of the control group", adjusted OR 6.1 (95% CI 2.2–16.9). "Haematuria
   (>trace) was present in 21% of the PSGN group compared with 7% of the control group (adjusted OR, 3.7; 95% CI,
-  1.8-8.0)". No difference in BP, creatinine or calculated GFR. — White 2001 [abs]. Age at follow-up is not in the
-  abstract (by arithmetic roughly 7–33 years).
+  1.8-8.0)". No difference in BP, creatinine or calculated GFR. — White 2001. Median age at follow-up 18 (8 to 31).
 - Same community, 1519 residents screened: 200 had at least one PSGN episode, 27 several; "In both genders, aged 10-39
   years at screening, about one in five had such a history". PSGN 5 or more years earlier: adjusted OR for ACR >34 g/mol
   "in males and females ... 4.6 and 3.1, respectively"; "In women, aged 30-39 years, a history of PSGN was associated
@@ -407,7 +406,7 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
   "Notify confirmed, probable and possible cases to the regional CDC").
 - Contact prophylaxis rules differ by jurisdiction and year (NT 2024: all contacts 12 months–14 years; Kimberley 2024:
   only those with sores; AJGP 2025 quotes 1–17 years). The generator needs a ruling on which to follow per region.
-- Long-term outcome evidence is from a single remote community; age at follow-up for White 2001 is not in the abstract.
+- Long-term outcome evidence is from a single remote community, and none of it is of people of 40 or more.
 
 ## Added on 2026-12-23 by the session, read at the source
 
@@ -466,3 +465,37 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
 - **Not found**: how many household contacts are examined or treated (the Territory's bulletin of June 2012 reports an
   outbreak response with 78 contacts of two households and benzathine given to 73 of 125, a search result not read at
   its source); how many contacts have sores (the surveys above are of all children).
+
+## Added on 2026-12-24 by the session: albumin in the urine by age, years later
+
+- **Hoy 2012**, doi:10.1038/ki.2011.478, PMID 22297679 [full, a PDF the maintainer supplied]. One Top End community, 2004
+  to 2006, 969 people of 10 to 39 with an ACR, 177 of whom had had it 5 or more years before. People below 3.4 mg/mmol,
+  from 3.4 to 33 and at 34 or more, read off Figure 4 with the numbers of Table 4; they add up to every total of Table 3
+  (men 57.6, 30.4 and 12.0%; women 43.5, 34.1 and 22.4%):
+
+  | Age | Men | Women |
+  |---|---|---|
+  | 10 to 19 | 16, 3, 1 of 20 | 11, 3, 2 of 16 |
+  | 20 to 29 | 22, 8, 5 of 35 | 17, 13, 6 of 36 |
+  | 30 to 39 | 15, 17, 5 of 37 | 9, 13, 11 of 33 |
+
+  Those who had not had it: men 80.0, 16.5 and 3.4%; women 66.3, 25.2 and 8.6%. Odds ratio adjusted for age, 3.4 or more
+  and 34 or more: men 2.88 and 3.52, women 2.26 and 2.86; with body mass index, blood pressure and diabetes too, 3.22 and
+  4.96, 2.38 and 3.33 (Table 5; the abstract has 4.6 and 3.1 for 34 or more). Blood on the dipstick: men 13.0 against
+  7.1%, women 18.8 against 11.5%. No difference in blood pressure. eGFR under 60: 4 of 33 women of 30 to 39 against none
+  of 109; no man who had had it. Neither the age at the illness nor the time since it mattered at 20 to 39. A history on
+  file: 16 to 26% of those of 20 to 39, and 4% of those of 40 or more, whom the study left out, as few episodes were
+  recorded before 1970.
+- **White 2001**, doi:10.5694/j.1326-5377.2001.tb143394.x [full]: median age 18 (8 to 31) at follow-up; 13% at 34 or more
+  and 32% at 3.4 or more; no difference in blood pressure or creatinine.
+- **Hoy 2021**, doi:10.1016/j.ekir.2021.08.010 [full], the same community: the odds of an ACR of 3.4 or more rise by 1.08
+  to 1.10 for each year of age, and by 2.1 to 2.5 for a history of it.
+- **Past 40: nothing on people who had it.** Everyone's ratio rises with age: McDonald 2003, doi:10.1093/ndt/gfg199
+  [abstract], one remote community, 31% from 3.4 and 13% at 34 or more, the second rising with age and the first highest
+  at 45 to 54; the ABS (`remote_practice.md`, 2a), 8.5, 19.3 and 27.0% of First Nations adults at 18 to 34, 35 to 54 and
+  55 and over, times 1.85 for remote. With Hoy 2012's odds ratio for 3.4 or more (2.26 to 2.88) that gives 69 to 74% at
+  55 and over. My arithmetic; the ABS counts from 2.5 in men and 3.5 in women.
+- **Against it**: Pinto 2015, doi:10.1371/journal.pone.0125313 [abstract], 60 Brazilian patients, most of them adults,
+  ten years after an outbreak of another streptococcus (*S. zooepidemicus*): an eGFR under 60 or albuminuria in 13.8%
+  against 12.2% of controls. Not used: adults at the time, and another population.
+- **How a GP follows a first raised ACR**: no figure was found.

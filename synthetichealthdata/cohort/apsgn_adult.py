@@ -2,8 +2,9 @@
 
 `with_history` gives one in twenty of the community's Aboriginal and Torres Strait Islander adults
 a line of the problem list, and draws their usual urine albumin/creatinine ratio (ACR) again: years
-later it is raised in a third of them. Nothing else changes, as the one study with a comparison
-group found no difference in blood pressure, creatinine or kidney function.
+later it is raised in about half of them, more often with age and in women. Blood pressure and
+kidney function are as everyone's, as the studies with a comparison group found nearly no
+difference. A ratio that stays raised is recorded as kidney disease (`kidney_albuminuria`).
 
 These adults have the ACR once a year (monitoring.py): Kidney Health Australia's handbook (5th
 edition, 2024, p15) and the Kimberley's guideline (April 2025) ask for it in every Aboriginal and
@@ -31,6 +32,14 @@ CONCEPT = "apsgn_in_childhood"
 itself, and this one is past history."""
 
 
+def uacr_table(age: int, sex: str, shares: dict[str, Any]) -> list[list[float]]:
+    """The rows `usual_uacr` draws from for a patient's age and sex: those of the last of `ages`
+    that is not above their own. `shares` is [adult.uacr] of apsgn.toml."""
+    band = max(n for n, low in enumerate(shares["ages"]) if age >= low)
+    rows: list[list[float]] = shares[sex][band]
+    return rows
+
+
 def usual_uacr(rng: random.Random, table: list[list[float]]) -> float:
     """A usual ACR in mg/mmol from `table`, rows of [share, from, to], or 0.0 for the rest, who
     have no raised one. Within a row every doubling is as likely as another. Both numbers are
@@ -44,7 +53,7 @@ def usual_uacr(rng: random.Random, table: list[list[float]]) -> float:
 
 
 def with_history(
-    rng: random.Random, record: PatientRecord, baseline: Baseline, cfg: dict[str, Any]
+    rng: random.Random, record: PatientRecord, baseline: Baseline, age: int, cfg: dict[str, Any]
 ) -> tuple[PatientRecord, Baseline]:
     """The record and the usual values of an adult who may have had the illness as a child.
     `cfg` is apsgn.toml. Unchanged for the 19 in 20 who did not.
@@ -63,7 +72,7 @@ def with_history(
     conditions = sorted((*record.conditions, entry), key=lambda c: (c.onset, c.concept))
     chemistry = baseline.chemistry
     assert chemistry is not None  # every adult's is drawn (simulate.draw_patient)
-    raised = max(chemistry.uacr, usual_uacr(rng, adult["uacr"]))
+    raised = max(chemistry.uacr, usual_uacr(rng, uacr_table(age, record.person.sex, adult["uacr"])))
     return (
         replace(record, conditions=tuple(conditions)),
         replace(baseline, chemistry=replace(chemistry, uacr=raised)),

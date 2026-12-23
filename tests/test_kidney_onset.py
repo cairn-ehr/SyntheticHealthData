@@ -10,9 +10,16 @@ from itertools import pairwise
 
 import pytest
 
-from synthetichealthdata.cohort import adult_onset, kidney_failure, kidney_notes, kidney_onset
+from synthetichealthdata.cohort import (
+    adult_onset,
+    kidney_diagnosis,
+    kidney_failure,
+    kidney_notes,
+    kidney_onset,
+    visits,
+)
 from synthetichealthdata.cohort.equations import creatinine_for, egfr_ckd_epi
-from synthetichealthdata.cohort.kidney_onset import Course
+from synthetichealthdata.cohort.kidney_diagnosis import Course
 from synthetichealthdata.cohort.medicines import _dosed, _entry, _strengths, strength_of
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
@@ -136,7 +143,7 @@ def test_nothing_treats_the_patient_as_having_kidney_disease_before_the_diagnosi
             assert d.title != "Ultrasound kidneys and bladder", d.id
         for e in r.episodes:
             if e.collected.date() < known:
-                assert kidney_onset.NEW not in e.reasons
+                assert kidney_diagnosis.NEW not in e.reasons
     assert open_ > 20 and len(new) - open_ > 50
 
 
@@ -222,7 +229,7 @@ def test_without_two_low_results_three_months_apart_there_is_no_diagnosis(new: N
         elif c.diagnosed is None:
             cut += 1  # confirmed too late for the visit, or overlooked and not seen again
         for e in r.episodes:
-            if kidney_onset.REPEAT in e.reasons and "egfr" in _results(e):
+            if visits.REPEAT in e.reasons and "egfr" in _results(e):
                 ended += _results(e)["egfr"].value >= BELOW
     assert ended > 10 and cut > 0
 
@@ -240,7 +247,7 @@ def test_each_response_is_what_the_handbook_or_the_gp_does(new: New) -> None:
         for first, kind in c.responses:
             seen[kind] += 1
             issued = _on(r, first).issued.date()
-            repeats = [d for d, _, reason in c.collections if reason == kidney_onset.REPEAT]
+            repeats = [d for d, _, reason in c.collections if reason == visits.REPEAT]
             mine = [d for d in repeats if first < d <= first + timedelta(days=120)]
             if kind == "none":
                 assert not mine
@@ -446,7 +453,9 @@ def test_every_diagnosis_has_its_urine_report_and_its_ultrasound(diagnosed: New)
 def test_the_tests_of_the_diagnosis_are_not_repeats_of_recent_ones(diagnosed: New) -> None:
     for r, c in diagnosed:
         assert c.diagnosed is not None
-        mine = [(d, panels) for d, panels, reason in c.collections if reason == kidney_onset.NEW]
+        mine = [
+            (d, panels) for d, panels, reason in c.collections if reason == kidney_diagnosis.NEW
+        ]
         for day, panels in mine:
             for e in r.episodes:
                 gap = (c.diagnosed - e.collected.date()).days
