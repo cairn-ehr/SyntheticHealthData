@@ -404,8 +404,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (diabetes, kidney disease, blood pressure), R3 (APSGN); **R1 is built** (2026-12-20; to judge: the session's calls in
    the design's "As built: R1", and a drawn cohort, `--remote Aurukun`). The hospitals of the discrete communities are
    confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's one synthetic
-   hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is designed**
-   (`2026-12-23-apsgn-design.md`), skin sores ruled, five questions left; nothing is built. **Order: APSGN (parts B, C,
+   hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled**
+   (`2026-12-23-apsgn-design.md`, 2026-12-23) and being built, skin sores first. **Order: APSGN (parts B, C,
    E), then D.** Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
    the way: #129 (the dialysis patients were too old; dialysis follows age now, and the issue stays open for the few
    under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely).

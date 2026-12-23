@@ -1,6 +1,6 @@
 # Acute post-streptococcal glomerulonephritis in a remote practice (step R3)
 
-Status: **proposed on 2026-12-23. Question 2 is ruled; five questions wait on the maintainer.** Nothing is built.
+Status: **ruled on 2026-12-23**: question 2 in the maintainer's own words, the other five as proposed ("yes to all").
 Issue 120: step R3 of `2026-12-19-remote-practice-design.md`, which is parts C and E of
 `2026-12-18-kidney-causes-design.md` with the tests of part B they need.
 
@@ -61,9 +61,11 @@ Left out, each to be named in the limitations: outbreaks and screening of a comm
 test (4 to 19 times as many, one source says), adults with a new APSGN, a second episode, the flight itself, and
 rheumatic fever.
 
-## Questions
+## Questions, as ruled
 
-**1. How often?** Proposed: 390 per 100,000 a year for the communities of Cape York and the Torres Strait, and 155 for
+The proposals of questions 1, 3, 4 and 5 are accepted, and the draft notes read right (question 6).
+
+**1. How often?** Ruled: 390 per 100,000 a year for the communities of Cape York and the Torres Strait, and 155 for
 all the others. No rate was found for Western Australia, New South Wales or the rest of Queensland, so the Territory's
 serves there.
 
@@ -73,23 +75,24 @@ number of resistant strains are usually treated with either cotrimoxazole or cli
 
 **3. Who in the household gets penicillin?** The protocols differ, and each state would follow its own. Northern
 Territory: every contact aged 1 to 14, and anyone with sores or a sore throat. Kimberley: only those with sores.
-Queensland's manual leaves it to the Public Health Unit; proposed there, everyone aged 1 to 17, as the general
+Queensland's manual leaves it to the Public Health Unit; ruled there, everyone aged 1 to 17, as the general
 practice review of 2025 has it, whose authors include Torres and Cape clinicians.
 
 **4. The follow-up in Queensland.** The Kimberley checks blood pressure and urine every week until a review at 6 to 8
 weeks; the Territory repeats C3 and C4 at 12 weeks. Queensland's manual gives no days, only a care plan with a
-paediatrician. Proposed: as the Kimberley's. And in every state 57% complete it, so that a missing review is there to
+paediatrician. Ruled: as the Kimberley's. And in every state 57% complete it, so that a missing review is there to
 be found.
 
-**5. How many adults had it as a child?** The sources disagree. Proposed: **one in twenty** of those born in the
+**5. How many adults had it as a child?** The sources disagree. Ruled: **one in twenty** of those born in the
 community. Notified cases at today's rates add up to 2% to 6% by the age of 15 (155 to 390 per 100,000 over 15 years),
 where the one community that was studied, after two epidemics, had one in five.
 
-**6. Do the notes below read right?**
+**6. Do the notes below read right?** Ruled: yes.
 
 ## Skin sores, as ruled
 
-The ruling names the medicines; the shares below are the session's reading of it, to be judged on the notes.
+The ruling names the medicines; the shares below are the session's reading of it, accepted with the notes ("yes to
+all").
 
 | | Under 12 | From 12 |
 |---|---|---|
@@ -97,6 +100,12 @@ The ruling names the medicines; the shares below are the session's reading of it
 | Not healed at the review, and the swab grows a resistant *Staphylococcus aureus* | 1 in 10 | 1 in 10 |
 | Then | trimethoprim with sulfamethoxazole 3 in 4, clindamycin 1 in 4 | the same |
 
+- **What clinics gave in 2017 and 2018**, found after the ruling: an audit of 15 remote clinics of the Kimberley, the
+  Top End and far north Queensland (Cuningham 2020, doi:10.7717/peerj.9409; the session's count of its published data).
+  For impetigo under 12, the injection in 28 of 39 treatments (72%) and trimethoprim with sulfamethoxazole in 9 (23%):
+  "usually", as ruled, though less than 9 in 10. At 12 to 17 there were five treatments, three of them the injection and
+  none flucloxacillin: too few to say. For boils and cellulitis in adults, flucloxacillin or dicloxacillin in 8 of 43,
+  trimethoprim with sulfamethoxazole in 12. The accepted shares stand until the maintainer says otherwise.
 - **The age of 12** is where the generator already changes from a liquid to capsules (`capsules_from_years`), and
   flucloxacillin is a capsule.
 - **One in ten resistant**: in 508 children of twelve remote communities of the Territory, 2009 to 2012, *S. aureus*
@@ -123,7 +132,7 @@ The ruling names the medicines; the shares below are the session's reading of it
 - **Adults wait.** The generator has no visit of an adult for an acute illness, so the adults' half of the ruling is
   used when it has one.
 
-## Draft notes, to judge
+## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the
 medians of the table above.

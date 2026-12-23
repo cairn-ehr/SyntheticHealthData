@@ -153,9 +153,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       session's calls (the design's "As built: R2"). The drawn patients were approved on 2026-12-23.
       Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
       remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
-- [ ] **(decision)** A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120): five questions,
-      the draft notes, and the shares by which skin sores are treated (ruled 2026-12-23;
-      `docs/superpowers/specs/2026-12-23-apsgn-design.md`).
+- [ ] A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120): ruled 2026-12-23
+      (`docs/superpowers/specs/2026-12-23-apsgn-design.md`), to build: skin sores, a case, the household, the adult
+      who had it. **(decision)** The injection for a child's sores: 9 in 10 as accepted, or the 7 in 10 of an audit.
 - [ ] **(decision)** The judgements of `data/child_conditions.toml` (2b, first half), each marked there:
       onset shapes, remission, adrenaline device shares, steroid shares, reactions, review rates, flares
       a year, the asthma regimen shares for 6-11, and the note wording. And eczema at 15-17: HealthNuts'

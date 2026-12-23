@@ -440,3 +440,13 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
   at day 7 with either treatment.
 - **Davey 2019**, doi:10.1016/j.pathol.2018.11.010 [abstract]: a clinic of the Barkly, 2017, 309 swabs; of 215
   *S. aureus*, MRSA 46%, resistant to clindamycin 24%, to trimethoprim 10%.
+- **Cuningham 2020**, doi:10.7717/peerj.9409 [full, and its published data, counted by the session]: 668
+  antimicrobials at 15 remote clinics, 2017 and 2018. Impetigo under 12: injection 28 of 39, trimethoprim with
+  sulfamethoxazole 9, others 2; at 12 to 17: 3, 2 of 5; adults: 2, 2 of 7, flucloxacillin 1. Boils and cellulitis in
+  adults (43): trimethoprim with sulfamethoxazole 12, flucloxacillin or dicloxacillin 8, clindamycin 2.
+- **How often a child is brought with skin sores.** Hendrickx 2018, read in full: 563 presentations for new sores in
+  children under 6 over 724.1 person-years: 0.78 a year (935 with their reviews). Older children: Davis et al. 2015
+  (Rural Remote Health 15:2804), as quoted by the Kimberley's *Skin health situational analysis* of 2021, page 13: 20%
+  of children under 5, 17% at 5 to 9 and 14% at 10 to 14 were seen for a skin infection in a year in one community.
+- **Nderitu 2025**, doi:10.1111/ajr.70069 [abstract]: admissions for APSGN in Far North Queensland, 2015 to 2020: 104
+  per 100,000 First Nations children under 15 a year, over the whole region, its towns included.
