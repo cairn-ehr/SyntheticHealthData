@@ -25,13 +25,14 @@ from __future__ import annotations
 
 import random
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.acute import MONTH_DAYS, _count, _years, band_of
 from synthetichealthdata.cohort.courses import _course
+from synthetichealthdata.cohort.ed_summaries import merged
 from synthetichealthdata.cohort.growth import Growth, measure
 from synthetichealthdata.cohort.model import (
     Clinician,
@@ -366,14 +367,4 @@ def sores_record(
     for n, day in enumerate(days, 1):
         episode(n, day)
 
-    # A course still running at the as-of date is current: its end is not yet in the record.
-    entries = [m.recorded_on(as_of) for m in medications]
-    return replace(
-        record,
-        medications=tuple(sorted((*record.medications, *entries), key=lambda m: m.started)),
-        encounters=tuple(sorted((*record.encounters, *encounters), key=lambda e: e.when)),
-        observations=tuple(
-            sorted((*record.observations, *observations), key=lambda o: (o.taken, o.kind))
-        ),
-        documents=tuple(sorted((*record.documents, *documents), key=lambda d: d.written)),
-    )
+    return merged(record, medications, encounters, observations, documents, as_of)
