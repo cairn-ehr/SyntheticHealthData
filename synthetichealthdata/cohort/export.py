@@ -23,7 +23,7 @@ from synthetichealthdata.cohort.identity import KINDS
 from synthetichealthdata.cohort.medicines import calibration_medicines
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.prevalence import CHRONIC, calibration
-from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from synthetichealthdata.cohort.spec import CohortSpec, parameters, remote_parameters
 from synthetichealthdata.refdata.grants import load_grants
 from synthetichealthdata.refdata.profiles import cautions
 
@@ -220,8 +220,10 @@ def medicine_provenance() -> dict[str, str]:
     }
 
 
-def parameter_provenance() -> dict[str, str]:
-    """Where each condition's prevalence came from: an ABS table, or the illustrative values."""
+def parameter_provenance(remote: str | None = None) -> dict[str, str]:
+    """Where each condition's prevalence came from: an ABS table, or the illustrative values.
+    In a `remote` cohort, also where the rates of its Aboriginal and Torres Strait Islander
+    patients came from ([rates] of remote.toml)."""
     calibrated = calibration()
     conditions = parameters()["conditions"]
 
@@ -232,7 +234,12 @@ def parameter_provenance() -> dict[str, str]:
             return str(conditions[concept]["source"])
         return "illustrative (synthetichealthdata/data/cohort.toml)"
 
-    return {concept: where(concept) for concept in CHRONIC}
+    found = {concept: where(concept) for concept in CHRONIC}
+    if remote is not None:
+        rates = remote_parameters()["rates"]
+        for concept, row in (rates["prevalence"] | rates["times_national"]).items():
+            found[concept] += f"; Aboriginal and Torres Strait Islander patients: {row['source']}"
+    return found
 
 
 def document_of(record: PatientRecord, d: Document) -> dict[str, Any]:
@@ -364,7 +371,7 @@ def write_cohort(
             "above; see docs/cohort.md",
         },
         "labels": "none: expected priority bands are clinical judgements and are not generated",
-        "parameters": parameter_provenance(),
+        "parameters": parameter_provenance(spec.remote),
         "medicines": medicine_provenance(),
         "cautions": [
             *cautions(["pbs-date-of-supply"] if calibration_medicines() else [], load_grants()),

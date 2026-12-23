@@ -112,15 +112,23 @@ class Course:
 
 
 def day_drawn(
-    place: float, age: int, sex: str, start: date, end: date, prevalence: float
+    place: float,
+    age: int,
+    sex: str,
+    start: date,
+    end: date,
+    prevalence: float,
+    own: dict[str, Any] | None = None,
 ) -> date | None:
     """The day a patient at stage 3a crosses an eGFR of 60, if it is during the history.
 
     `place` is where the draw already taken for the condition's onset fell, between 0 and 1,
     so no draw is added. The chance is that of `adult_onset.chance` over the share of kidney
-    disease that is at stage 3a: only they are drawn, so each is that much likelier.
+    disease that is at stage 3a: only they are drawn, so each is that much likelier. `own` holds
+    the patient's own rates, with the stages of their community (`remote.rates`).
     """
-    share = parameters()["conditions"][CONCEPT]["stages"]["G3a"]
+    mine = (own or {}).get("conditions", {}).get(CONCEPT, {})
+    share = (parameters()["conditions"][CONCEPT] | mine)["stages"]["G3a"]
     span = (end - start).days
     likely = adult_onset.chance(
         age, sex, span / 365.25 / share, prevalence, parameters()["onset"][CONCEPT]

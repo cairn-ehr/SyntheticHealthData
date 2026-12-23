@@ -597,7 +597,13 @@ other patients since the name lists were replaced (see Names below).
   otherwise, and 62% of the adults are 18 to 44 before the redrawing for a chronic condition
   (ABS, *Estimates of Aboriginal and Torres Strait Islander Australians*, 30 June 2021). Of
   600 patients in Aurukun (seed 1) 222 are children and 94% of those with a stated status
-  are Aboriginal or Torres Strait Islander. The maintainer ruled the approach, the
+  are Aboriginal or Torres Strait Islander. Its Aboriginal and Torres Strait Islander adults
+  have rates of their own for type 2 diabetes (15%, 53% and 55% at 18 to 44, 45 to 64 and 65
+  and over, by decade and sex; up to 37 new cases a year per 1,000 without it), high blood
+  pressure (5%, 36%, 45%), kidney disease (2%, 13%, 24%, with 49%, 23%, 14% and 14% at stages
+  3a, 3b, 4 and 5 and half of stage 5 on dialysis) and back pain (0.55 times the national
+  rate, 0.9 where not Very Remote; 8% of them on an opioid, a judgement): step R2, ruled on
+  2026-12-22, sources in `[rates]` of the file. The maintainer ruled the approach, the
   communities and the ages on 2026-12-19; each figure was read at its source on 2026-12-20;
   six of the towns (Cherbourg, Woorabinda, Wilcannia, Brewarrina, Goodooga and Meekatharra)
   were added on 2026-12-22. The session's calls are in chapter 2 of the guide. **Nothing
@@ -2536,15 +2542,17 @@ with its example site file), and a second run stored nothing. ReportTriage reads
   and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
   every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
   glomerular disease during the history.
-- **A remote practice (`--remote`) has its place and its people, and nothing else of a
-  remote clinic yet** (issue 120). Disease occurs at national rates by age and sex:
-  diabetes, kidney disease and high blood pressure are far too rare for such a community
-  until step R2, and there is no acute post-streptococcal glomerulonephritis, rheumatic
-  heart disease, skin sores or scabies. The record is a city general practice's: a GP writes
-  every note, medicines are PBS prescriptions, a discharge summary comes from the state's
-  one synthetic hospital (the hospital each community sends its patients to is in the design
-  and is not used), nobody is flown out, and names are the national lists. One patient in
-  five has no status recorded, as everywhere. The ages are one set for all 31 communities.
+- **A remote practice (`--remote`) has its place, its people and their commonest long-term
+  diseases, and nothing else of a remote clinic yet** (issue 120). There is no acute
+  post-streptococcal glomerulonephritis, rheumatic heart disease, skin sores or scabies.
+  Every condition but diabetes, high blood pressure, kidney disease and back pain occurs at
+  national rates. New kidney disease is found at the national rate, kidneys fail no faster
+  than elsewhere, and there is far less albumin in the urine than remote clinics measure.
+  The record is a city general practice's: a GP writes every note, medicines are PBS
+  prescriptions, a discharge summary comes from the state's one synthetic hospital (the
+  hospital each community sends its patients to is in the design and is not used), nobody is
+  flown out, and names are the national lists. One patient in five has no status recorded,
+  as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

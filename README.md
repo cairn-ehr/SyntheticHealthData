@@ -108,8 +108,8 @@ What is modelled:
   people with only one name, dates of birth known only to the year. The record says what
   differs from the truth.
 - **A remote practice, on request** (`--remote`): the one clinic of a remote Aboriginal and
-  Torres Strait Islander community, with its residents' status, origin and ages. Disease still
-  occurs at national rates.
+  Torres Strait Islander community, with its residents' status, origin and ages, and a remote
+  community's rates of diabetes, high blood pressure, kidney disease and back pain.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
   in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
   expected, a urine culture growing a multi-resistant organism, and requests to the GP

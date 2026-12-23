@@ -156,13 +156,16 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **By decision**: no child dies or is linked to a parent who died; no twins among children; one
   parent linked, never two; a child's gender is their sex; identity noise does not reach a child;
   a patient is a child or an adult for the whole history, by their age on the cohort's date.
-- **A remote practice (`--remote`) is a place and its people only.** Its patients live in the
-  community and have its residents' status, origin and ages. Disease occurs at national rates, so
-  diabetes, kidney disease and high blood pressure are far rarer than in such a community, and
-  the diseases of remote communities are absent. The record reads as a city general practice's:
-  no remote area nurse or Aboriginal health practitioner, no supply without a prescription, no
-  retrieval, the state's one synthetic hospital. Steps R2 and R3 and later parts change this
-  (issue 120).
+- **A remote practice (`--remote`) is not yet a remote clinic.** Its patients live in the
+  community and have its residents' status, origin and ages, and the Aboriginal and Torres Strait
+  Islander adults among them the community's rates of diabetes, high blood pressure, kidney
+  disease and back pain. Everything else occurs at national rates, new kidney disease included,
+  and the diseases of remote communities (rheumatic heart disease, acute post-streptococcal
+  glomerulonephritis, skin sores) are absent. Kidneys fail no faster than elsewhere, and there is
+  less albumin in the urine than remote clinics measure. The record reads as a city general
+  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
+  prescription, no retrieval, the state's one synthetic hospital. Step R3 and later parts change
+  this (issue 120).
 
 ## Questions the cohort cannot answer well
 

@@ -72,6 +72,28 @@ The calibrated prevalences, as `cohort_calibration.toml` holds them on 2026-12-0
 
 These are population figures. A cohort is deliberately richer in disease (next section).
 
+### In a remote community
+
+With `--remote`, an adult who is Aboriginal or Torres Strait Islander has these rates instead
+(`[rates]` of `data/remote.toml`; ruled on 2026-12-22). Everyone else in the community, and every
+other condition, keeps the table above: in the maintainer's experience "rates except for backpain
+are about the same as per national figures".
+
+| | 18–44 | 45–64 | 65+ | Rests on |
+|---|---|---|---|---|
+| Type 2 diabetes | 15 | 53 | 55 | Hare 2022: the records of 51 remote clinics of the Northern Territory, by decade and sex (men 3 to 62, women 7 to 68) |
+| High blood pressure | 5 | 36 | 45 | ABS survey 2022–23, told by a doctor; the figure by age for remote areas is arithmetic |
+| Kidney disease (eGFR < 60) | 2 | 13 | 24 | ABS survey 2022–24, measured; the same arithmetic |
+| Chronic low back pain | 0.55 times the national rate; 0.9 in the six communities that are not Very Remote | | | ABS surveys 2022 and 2022–23 |
+
+- **Kidney disease is more severe**: 49% at stage 3a, 23% at 3b, 14% at 4 and 14% at 5 (55%, 30%, 12%
+  and 3% elsewhere). Chen 2025's remote clinics, with the people on dialysis added. Half of stage
+  5 is on dialysis, more of the young than of the old.
+- **New diabetes**: 3 a year per 1,000 people without it at 18 and 19, 8 in the twenties, 19 in the
+  thirties, 26 in the forties, 37 from 50 to 69 and 12 from 70 (Hare 2022).
+- **An opioid for back pain**: 8% (12% elsewhere). No source gives it: a judgement, "for starters
+  until we have more solid evidence based figures".
+
 ## Conditions that go together
 
 Some conditions make others more likely. A multiplier raises the chance of a condition in a

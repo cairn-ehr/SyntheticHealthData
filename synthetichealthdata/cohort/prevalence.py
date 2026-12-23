@@ -4,6 +4,9 @@ A condition's prevalence comes from `data/cohort_calibration.toml` (ABS-calibrat
 `cohort/calibrate.py`) where there is one, else from [conditions] in `data/cohort.toml`.
 Conditions are drawn in the order of `CHRONIC`, so that one can be more likely with another
 (`more_likely_with`) while each keeps its overall prevalence.
+
+An Aboriginal or Torres Strait Islander patient of a remote practice has rates of their own for a
+few conditions: `own` below, [rates] of `data/remote.toml` (`remote.rates`); None is everyone else.
 """
 
 from __future__ import annotations
@@ -57,7 +60,17 @@ def marginal(concept: str, sex: str, band: int) -> float:
     return float(cfg["prevalence"][band])
 
 
-def _expected_factor(concept: str, sex: str, band: int) -> float:
+def prevalence(concept: str, sex: str, age: int, own: dict[str, Any] | None = None) -> float:
+    """A condition's prevalence at an age: the patient's `own` rate where there is one, else the
+    national one (`marginal`), times the factor of `own` where it has one."""
+    own = own or {}
+    if table := own.get("prevalence", {}).get(concept):
+        return float(table[sex][bisect_right(table["ages"], age) - 1])
+    factor = own.get("times_national", {}).get(concept, 1.0)
+    return marginal(concept, sex, _band(age)) * float(factor)
+
+
+def _expected_factor(concept: str, sex: str, age: int, own: dict[str, Any] | None) -> float:
     """The mean of a condition's comorbidity multiplier across the population.
 
     Dividing the base rate by it keeps the overall prevalence at the marginal: without it,
@@ -66,7 +79,7 @@ def _expected_factor(concept: str, sex: str, band: int) -> float:
     """
     factor = 1.0
     for other, f in parameters()["conditions"][concept].get("more_likely_with", {}).items():
-        factor *= 1 + marginal(other, sex, band) * (f - 1)
+        factor *= 1 + prevalence(other, sex, age, own) * (f - 1)
     return factor
 
 
@@ -81,22 +94,23 @@ def dialysis_share(age: float, cfg: dict[str, Any]) -> float:
 
 
 def draw_conditions(
-    rng: random.Random, age: int, sex: str = "female"
+    rng: random.Random, age: int, sex: str = "female", own: dict[str, Any] | None = None
 ) -> tuple[dict[str, bool], str | None]:
     cfg = parameters()["conditions"]
     has: dict[str, bool] = {}
-    band = _band(age)
     for concept in CHRONIC:
-        p = marginal(concept, sex, band) / _expected_factor(concept, sex, band)
+        p = prevalence(concept, sex, age, own) / _expected_factor(concept, sex, age, own)
         for other, factor in cfg[concept].get("more_likely_with", {}).items():
             if has.get(other):
                 p *= factor
         has[concept] = rng.random() < min(p, 0.95)
     stage = None
     if has["ckd"]:
-        stage = weighted(rng, cfg["ckd"]["stages"])
+        mine = (own or {}).get("conditions", {})
+        stage = weighted(rng, (cfg["ckd"] | mine.get("ckd", {}))["stages"])
         if stage == "G5":
             # Stage 5 is on record for every patient at G5, on dialysis or not (issue 41).
-            has["haemodialysis"] = rng.random() < dialysis_share(age, cfg["haemodialysis"])
+            dialysis = cfg["haemodialysis"] | mine.get("haemodialysis", {})
+            has["haemodialysis"] = rng.random() < dialysis_share(age, dialysis)
             has["esrf"] = True
     return has, stage

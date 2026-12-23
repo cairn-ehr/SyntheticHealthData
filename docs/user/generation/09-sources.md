@@ -122,6 +122,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   6.1 (ages and sex in Remote and Very Remote Australia); ABS, Australian Statistical Geography
   Standard Edition 3, allocation files for mesh blocks, Urban Centres and Localities, postal areas
   and the Indigenous structure. All CC BY 4.0.
+- Disease in a remote community (`[rates]` of `data/remote.toml`): Hare et al., *BMJ Open*
+  2022;12:e059716, doi:10.1136/bmjopen-2021-059716, Figures 3 and 4 (diabetes and new diabetes by
+  age); Chen et al., *Intern Med J* 2025, doi:10.1111/imj.70062, Table 1 (stages of kidney disease);
+  AIHW, IHW 229, supplementary Table S6.2 (treated kidney failure by remoteness, 2017); ABS,
+  *National Aboriginal and Torres Strait Islander Health Survey 2022–23*, Tables 2.3 and 5.3 (high
+  blood pressure, back problems), *Health Measures Survey 2022–24* (eGFR) and *National Health
+  Survey 2022*, Table 3.3 (back problems by age).
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 
