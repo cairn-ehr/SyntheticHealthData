@@ -17,8 +17,9 @@ import math
 import random
 from datetime import date
 
-from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH, PANELS
+from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH
 from synthetichealthdata.cohort.model import Panel, Result
+from synthetichealthdata.cohort.panels import PANELS
 
 OTHER_CELLS = 0.9
 """The share of the white cells that are neutrophils or lymphocytes; monocytes, eosinophils
@@ -75,7 +76,7 @@ def result(key: str, value: float, sex: str, age: float) -> Result:
 
 
 def panel(code: str, results: tuple[Result, ...]) -> Panel:
-    """The panel `code` of analytes.PANELS (FBC, CRP, HBA1C) with these results."""
+    """The panel `code` of panels.PANELS (FBC, CRP, HBA1C) with these results."""
     title, section, _ = PANELS[code]
     return Panel(code=code, title=title, section=section, results=results)
 

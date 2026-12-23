@@ -19,9 +19,9 @@ from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.adult_onset import Course
-from synthetichealthdata.cohort.analytes import PANELS, REQUESTED
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
+from synthetichealthdata.cohort.panels import PANELS, REQUESTED
 from synthetichealthdata.cohort.physiology import Baseline, measure
 from synthetichealthdata.cohort.spec import ZONES, _band, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day

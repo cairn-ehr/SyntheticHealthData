@@ -10,7 +10,7 @@ from datetime import date, timedelta
 
 import pytest
 
-from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH, PANELS, WEEK
+from synthetichealthdata.cohort.analytes import ANALYTES, DAY, MONTH, WEEK
 from synthetichealthdata.cohort.child_results import (
     OTHER_CELLS,
     blood_count,
@@ -20,6 +20,7 @@ from synthetichealthdata.cohort.child_results import (
     result,
     years_old,
 )
+from synthetichealthdata.cohort.panels import PANELS
 
 N = 4000
 

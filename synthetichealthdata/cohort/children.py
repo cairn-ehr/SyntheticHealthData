@@ -15,6 +15,7 @@ from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.acute import draw_flares, draw_illnesses
 from synthetichealthdata.cohort.acute_tests import tests_for
 from synthetichealthdata.cohort.acute_visits import acute_visits
+from synthetichealthdata.cohort.apsgn_record import apsgn_record
 from synthetichealthdata.cohort.child_conditions import draw_courses, influenza_risks
 from synthetichealthdata.cohort.child_letters import fracture_letters
 from synthetichealthdata.cohort.condition_visits import condition_visits
@@ -182,9 +183,10 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
     medically at risk), the nurse's visits at which the practice gave them during the history,
     their long-term conditions with the GP's visits for them, and the GP's visits for their
     acute illnesses, asthma flares among them, with the tests those visits send and their
-    reports, the visits for skin sores in a remote community, the fracture clinic's letters, the
-    diabetes clinic's letters and laboratory reports of a child with type 1 diabetes, the
-    emergency department's summaries, and the ward's discharge summaries."""
+    reports, the visits for skin sores and the post-streptococcal glomerulonephritis of a remote
+    community, the fracture clinic's letters, the diabetes clinic's letters and laboratory
+    reports of a child with type 1 diabetes, the emergency department's summaries, and the
+    ward's discharge summaries."""
     parent = parent_of(spec, index)
     practice, gp, laboratory, home = _enrol(spec, index, household=parent)
     person = _person(spec, index, parent, home)
@@ -336,6 +338,30 @@ def draw_child(spec: CohortSpec, index: int) -> PatientRecord:
             cfg["growth"],
             parameters()["encounters"]["usual_gp"],
             parameters()["coding"]["uncoded_medicines"],
+        )
+    # Post-streptococcal glomerulonephritis follows the skin sores, and keeps the days of its stay
+    # in hospital free of what comes after. Not in a child with type 1 diabetes, whose clinic's
+    # visits are not among the record's encounters.
+    if spec.remote is not None and has_sores and diabetes is None:
+        uncoded = parameters()["coding"]["uncoded_conditions"]
+        record = apsgn_record(
+            lambda *step: stream(spec.seed, "child", index, "apsgn", *step),
+            record,
+            growth,
+            practice.gps,
+            zone,
+            history_start,
+            spec.as_of,
+            childrens,
+            spec.remote,
+            childdata.apsgn(),
+            childdata.skin_sores(),
+            acute,
+            childdata.ward(),
+            cfg["growth"],
+            parameters()["encounters"]["usual_gp"],
+            parameters()["coding"]["uncoded_medicines"],
+            uncoded.get("apsgn", uncoded["default"]),
         )
     # The fracture clinic's letters, after the GP's notes that referred: a stream of their own.
     letters = fracture_letters(

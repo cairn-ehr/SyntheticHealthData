@@ -150,6 +150,27 @@ Built on 2026-12-23: `cohort/skin_sores.py`, `data/skin_sores.toml`. The session
 - **A crash found while measuring**: an antibiotic still running at the as-of date has no end in the record, so the
   search for a free day had none either. It stops at the as-of date.
 
+### As built: the case
+
+Built on 2026-12-23: `cohort/apsgn.py`, `apsgn_record.py`, `apsgn_reports.py`, `apsgn_notes.py`, `data/apsgn.toml`.
+The session's calls, to judge:
+
+- **Which sores it follows.** The case moves to 3 to 6 weeks after the clinic's nearest visit for skin sores within
+  half a year; without one, the sores "were not brought to the clinic". About one case in five follows a visit on record.
+- **Who is kept in the community**: the mildest by blood pressure, with a healthy child's creatinine and potassium and
+  less protein. They are seen on three of the next days, and the last visit reads them the C3.
+- **How high the blood pressure is**: a median of 15 mmHg above the 95th centile, at most 45. No source gives readings.
+- **Creatinine, protein, C4**: judged, as marked in the file. The creatinine gives an acute kidney injury in about 7
+  of 10 children in hospital, between the 44% and 77% of two Australian series.
+- **No liver function tests**, which the draft note asked for: the laboratory has no intervals of a child's age for them.
+- **No blood pressure medicine at home**: the child leaves hospital with a normal pressure, as the Kimberley asks.
+- **The review is the GP's**, with the bloods; a visiting paediatrician's letter is not drawn.
+- **Recovered** means a normal C3, blood pressure and protein. Blood under the microscope does not count against it.
+- **The diagnosis code** is ICD-11's GB40 Nephritic syndrome: it has none for the disease. Not yet read from WHO's API.
+- **None in the first year of life**, and none in a child with type 1 diabetes.
+- **ReportTriage** reads the four new tests and lists them, but has no concept for them: a very low C3 is judged by its
+  flag alone until it has one.
+
 ## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the

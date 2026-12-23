@@ -70,6 +70,12 @@ LOINC = {
     # serum or plasma. Both ACTIVE in LOINC 2.83, read from its table on 2026-12-09.
     "ttg_iga": "46128-5",
     "iga": "2458-8",
+    # Post-streptococcal glomerulonephritis. All ACTIVE in LOINC 2.83, read from its table on
+    # 2026-12-23; whether the RCPA SPIA set prefers them was not checked.
+    "c3": "4485-9",
+    "c4": "4498-2",
+    "asot": "5370-2",
+    "anti_dnase_b": "5133-4",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no

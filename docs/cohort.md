@@ -1704,6 +1704,34 @@ sulfamethoxazole, or clindamycin, which is meant for a quarter and reaches a fif
 healed. New visits are 28 days or more apart, none begins while the child is on an antibiotic, and
 none is on a day the child is seen otherwise.
 
+**Post-streptococcal glomerulonephritis in a remote community (issue 120, step R3; built
+2026-12-23).** The same children may have it, once at most, from 1 to 14 years: 390 cases a year per
+100,000 in the communities of Cape York and the Torres Strait and 155 elsewhere, by the ages and sexes
+of the Territory's cases. `cohort/apsgn.py` draws the illness, `apsgn_record.py` its days and
+measurements, `apsgn_reports.py` the laboratory's reports and `apsgn_notes.py` the documents; every
+figure is in `data/apsgn.toml` with its source or marked as a judgement. In 0.69 it follows skin sores:
+3 to 6 weeks after the clinic's own visit for them where there was one within half a year of the day
+drawn, otherwise sores that "were not brought to the clinic". In time order the record has:
+
+- the clinic's note (`-GN-1`, reason `acute illness`, presentation `apsgn`) with the weight, the
+  blood pressure (above the 95th centile for age in 0.86) and the dipstick, an injection of penicillin,
+  and what was sent: two collections, `-N001` (`EUC`, `FBC`, `ACR`) reported the next day and `-N002`
+  some days later with the new panels `COMPLEMENT` (C3 LOINC 4485-9, C4 4498-2) and `STREP` (ASOT
+  5370-2, anti-DNase B 5133-4), a urine culture (`-GNU-1`: dysmorphic red cells above 500) and in some
+  a swab of the sores (`-GNS-1`: *Streptococcus pyogenes* in 0.76);
+- for a child sent to hospital (0.76 in Queensland, 0.92 in the Territory and New South Wales, 0.98 in
+  Western Australia) the discharge summary (`-GNW-1`), which quotes the clinic's results where they
+  were back, and the GP's filing note (`-GNF-1`). Those who are not sent have the lowest blood
+  pressures and healthy kidneys, and are seen on the next days (`-GNC-n`, `check` `daily`);
+- the follow-up: a check every week and a review at 6 to 8 weeks with bloods (`-N003`, `-GNR-1`), or in
+  the Northern Territory the review alone, at 12 weeks. 0.57 come to it. For the others the checks
+  just stop, and nothing says so: a gap for a reader to find;
+- a condition `apsgn` on the problem list, from the filing of the summary, resolved at a review that
+  finds the C3, the blood pressure and the protein normal.
+
+A child with type 1 diabetes has none (its clinic's days are not among the record's visits). A child
+still in hospital at `--as-of` has the clinic's note alone.
+
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
 `[tests]` and each presentation's `tests` in `acute.toml`; the research in
@@ -2575,17 +2603,19 @@ read every message, none rejected (4,588, 1,019 and 1,181).
   every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
   glomerular disease during the history.
 - **A remote practice (`--remote`) has its place, its people, their commonest long-term
-  diseases and its children's skin sores, and nothing else of a remote clinic yet** (issue
-  120). Its children have skin sores (see Children), and its adults none on record. There is
-  no acute post-streptococcal glomerulonephritis, rheumatic heart disease or scabies. Every
-  condition but diabetes, high blood pressure, kidney disease and back pain occurs at
-  national rates. New kidney disease is found at the national rate, kidneys fail no faster
-  than elsewhere, and there is far less albumin in the urine than remote clinics measure.
-  The record is a city general practice's: a GP writes every note, medicines are PBS
-  prescriptions, a discharge summary comes from the state's one synthetic hospital (the
-  hospital each community sends its patients to is in the design and is not used), nobody is
-  flown out, and names are the national lists. One patient in five has no status recorded,
-  as everywhere. The ages are one set for all 31 communities.
+  diseases, and its children's skin sores and post-streptococcal glomerulonephritis, and
+  nothing else of a remote clinic yet** (issue 120). Its adults have no skin sores on
+  record. A case of glomerulonephritis calls the household in, but no brother or sister is
+  seen for it, no adult had it as a child, there are no outbreaks, no cases found by a urine
+  test alone and no second episodes (step R3 is not finished). There is no rheumatic heart
+  disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and
+  back pain occurs at national rates. New kidney disease is found at the national rate,
+  kidneys fail no faster than elsewhere, and there is far less albumin in the urine than
+  remote clinics measure. The record is a city general practice's: a GP writes every note,
+  medicines are PBS prescriptions, a discharge summary comes from the state's one synthetic
+  hospital (the hospital each community sends its patients to is in the design and is not
+  used), nobody is flown out, and names are the national lists. One patient in five has no
+  status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

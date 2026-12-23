@@ -73,6 +73,13 @@ def skin_sores() -> dict[str, Any]:
 
 
 @cache
+def apsgn() -> dict[str, Any]:
+    """apsgn.toml: post-streptococcal glomerulonephritis in the children of a remote community."""
+    text = files("synthetichealthdata.data").joinpath("apsgn.toml").read_text("utf-8")
+    return tomllib.loads(text)
+
+
+@cache
 def conditions() -> dict[str, Any]:
     """child_conditions.toml: a child's long-term conditions, their medicines and visits."""
     text = files("synthetichealthdata.data").joinpath("child_conditions.toml").read_text("utf-8")

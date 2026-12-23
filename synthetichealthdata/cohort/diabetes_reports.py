@@ -21,7 +21,7 @@ from synthetichealthdata.cohort.diabetes_course import DiabetesCourse, DiabetesV
 from synthetichealthdata.cohort.model import Episode, Panel, Person
 
 PANEL_OF = {"tft": "TFT", "coeliac": "COELIAC", "lipids": "LIPIDS", "acr": "ACR"}
-"""The panel (analytes.PANELS) of each screen test that has one."""
+"""The panel (panels.PANELS) of each screen test that has one."""
 REPORT_MINUTES = 26 * 60
 """A report is issued 4 to 30 hours after the collection: 4 hours and up to this many minutes."""
 

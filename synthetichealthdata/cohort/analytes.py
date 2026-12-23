@@ -1,5 +1,5 @@
 """What the synthetic laboratory measures: each analyte, its reference intervals and
-critical limits, and the panels a request names.
+critical limits. The panels a request names are in panels.py.
 
 The synthetic laboratory reports as an Australian one does. Reference intervals are the
 Australasian harmonised ones where there are any (AACB; Koerbin et al., Clin Chem Lab Med
@@ -414,6 +414,42 @@ ANALYTES: dict[str, Analyte] = {
         # guide, read in a search summary only.
         Analyte("ttg_iga", "Tissue transglutaminase IgA", "U/mL", (None, 4), (None, 4), decimals=1),
         Analyte("iga", "Total IgA", "g/L", (0.8, 4.0), (0.8, 4.0), decimals=2),
+        # Complement: Monash Pathology WIN-QS-19 v13 (2024). Streptococcal antibodies: the upper
+        # limits by age of RHDAustralia's guideline, ed. 3.3 (2025), Table 6.4, under 1 as at 1.
+        Analyte(
+            "c3",
+            "Complement C3",
+            "g/L",
+            (0.82, 1.73),
+            (0.80, 1.70),
+            decimals=2,
+            by_age=((14, (0.82, 1.73), (0.82, 1.85)), (19, (0.83, 1.93), (0.82, 1.85))),
+        ),
+        Analyte(
+            "c4",
+            "Complement C4",
+            "g/L",
+            (0.07, 0.30),
+            (0.07, 0.30),
+            decimals=2,
+            by_age=_bands((1, 0.13, 0.46), (14, 0.15, 0.57)),
+        ),
+        Analyte(
+            "asot",
+            "Antistreptolysin O titre",
+            "U/mL",
+            (None, 170),
+            (None, 170),
+            by_age=_bands((5, None, 276), (15, None, 238), (25, None, 177), (35, None, 127)),
+        ),
+        Analyte(
+            "anti_dnase_b",
+            "Anti-DNase B",
+            "U/mL",
+            (None, 366),
+            (None, 366),
+            by_age=_bands((5, None, 499), (15, None, 473), (25, None, 390), (35, None, 265)),
+        ),
         Analyte(
             "psa",
             "PSA",
@@ -430,45 +466,6 @@ ANALYTES: dict[str, Analyte] = {
     )
 }
 
-PANELS = {
-    "EUC": (
-        "Electrolytes, urea and creatinine",
-        "CH",
-        ("sodium", "potassium", "urea", "creatinine", "egfr"),
-    ),
-    "LFT": (
-        "Liver function tests",
-        "CH",
-        ("bilirubin", "alp", "ggt", "alt", "ast", "albumin"),
-    ),
-    "LIPIDS": ("Lipid studies", "CH", ("cholesterol", "triglycerides", "hdl", "ldl")),
-    # Both units, % first: Australian reports still mostly lead with it.
-    "HBA1C": ("Haemoglobin A1c", "CH", ("hba1c_ngsp", "hba1c_ifcc")),
-    "ACR": ("Urine albumin/creatinine ratio", "CH", ("uacr",)),
-    "FBC": (
-        "Full blood count",
-        "HM",
-        ("haemoglobin", "white_cell_count", "neutrophils", "lymphocytes", "platelets"),
-    ),
-    "INR": ("INR", "HM", ("inr",)),
-    # Added to a routine collection ([requests] in cohort.toml). Free T4 is reported with
-    # known thyroid disease or a TSH outside its interval, as Medicare funds it.
-    "TFT": ("Thyroid function tests", "CH", ("tsh", "ft4")),
-    "IRON": (
-        "Iron studies",
-        "CH",
-        ("ferritin", "iron", "transferrin", "transferrin_saturation"),
-    ),
-    "VITD": ("Vitamin D", "CH", ("vitamin_d",)),
-    "B12": ("Vitamin B12", "CH", ("b12",)),
-    "CRP": ("C-reactive protein", "CH", ("crp",)),
-    "PSA": ("Prostate specific antigen", "CH", ("psa",)),
-    "COELIAC": ("Coeliac serology", "CH", ("ttg_iga", "iga")),
-}
-REQUESTED = ("TFT", "IRON", "VITD", "B12", "CRP", "PSA")
-"""The panels a GP adds to a routine collection. Their results come from a patient's
-`physiology.Extras` and a stream of their own (`extras.measure_extras`), so adding one to a
-collection changes none of its other results."""
 EGFR_REPORT_CAP = 90
 """Australian laboratories report an eGFR above 90 as ">90"."""
 EGFR_FROM_AGE = 18
