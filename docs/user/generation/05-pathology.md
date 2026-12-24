@@ -184,7 +184,7 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | Diabetes | Review with HbA1c | 6-monthly; 3-monthly in the first year after a diagnosis made during the history, yearly after remission |
 | Heart failure | Review | 3-monthly |
 | Diabetes, dyslipidaemia, or on a statin | Lipids | Annually |
-| Diabetes or CKD | uACR | Annually |
+| Diabetes or CKD; in a remote community, post-streptococcal glomerulonephritis in childhood | uACR | Annually |
 | On warfarin | INR | Monthly |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |
@@ -196,7 +196,7 @@ and by its eGFR and uACR: [chapter 3](03-conditions.md#chronic-kidney-disease-fo
 
 | Plan | Who | Interval used |
 |---|---|---|
-| Yellow | G3a with A1 | 12 months |
+| Yellow | G3a with A1; G1 or G2 with A2 | 12 months |
 | Orange | G3b with A1; G3a or G3b with A2 | 135 days (within KHA's 3–6 months) |
 | Red | A3 at any eGFR, or G4 | 60 days (within KHA's 1–3 months) |
 | — | G5 | Monthly |

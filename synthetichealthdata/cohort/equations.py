@@ -44,6 +44,12 @@ def stage_of(egfr: float) -> str | None:
     return "G5"
 
 
+def kdigo_g(egfr: float) -> str:
+    """KDIGO's category of kidney function, G1 to G5: `stage_of`, with G1 from 90 and G2 from 60.
+    Neither is kidney disease without another sign of it, such as albuminuria."""
+    return stage_of(egfr) or ("G1" if egfr >= 90 else "G2")
+
+
 LDL_MAX_TRIGLYCERIDES = {"friedewald": 4.5, "sampson": 9.0}
 """mmol/L. Above this the equation is invalid and the laboratory reports no calculated LDL."""
 CHOLESTEROL_MG_DL = 38.67

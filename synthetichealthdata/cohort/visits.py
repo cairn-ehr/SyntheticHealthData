@@ -26,8 +26,11 @@ from synthetichealthdata.cohort.workdays import working_day
 REPEAT = "repeat of a low eGFR"
 """The reason of a repeat that the GP asked for a few days before it (kidney_onset.py)."""
 
+REPEAT_UACR = "repeat of a raised uACR"
+"""The same of a first raised albumin/creatinine ratio (kidney_albuminuria.py)."""
+
 REQUESTED_AT_A_VISIT = frozenset(
-    {"routine monitoring", "diabetes review", "symptoms of diabetes", REPEAT}
+    {"routine monitoring", "diabetes review", "symptoms of diabetes", REPEAT, REPEAT_UACR}
 )
 """The reasons of a collection that a GP requested at a visit up to a week before it; a
 repeat of a low eGFR up to 3 days before, so that the visit is after the result it repeats."""

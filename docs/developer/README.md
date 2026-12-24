@@ -145,7 +145,10 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `medicines.py`, `history.py` | Current medicines by condition, drug, strength and coding; stopped and replaced medicines, allergies, an adult's adrenaline device. |
 | `admissions.py`, `advice.py` | A hospital admission and what it does to the medicines; the specialist advice the GP follows. |
 | `adult_onset.py`, `onset_notes.py` | Type 2 diabetes found during the history: its course (`draw`, `unfold`) and the GP's notes. |
-| `kidney_failure.py` | Stage 5 kidney disease on record once results confirm it. |
+| `kidney_onset.py`, `kidney_albuminuria.py` | Kidney disease found during the history: by an eGFR that stays below 60, or by a urine albumin that stays raised. |
+| `kidney_diagnosis.py`, `kidney_notes.py` | What either diagnosis brings (the `Course`, medicines, tests, reviews), and its notes and reports. |
+| `kidney_referral.py` | Whether the GP refers kidney disease found by its albuminuria, and the nephrologist's letter. |
+| `kidney_failure.py`, `kidney_cause.py` | Stage 5 kidney disease on record once results confirm it; a named cause of advanced kidney disease. |
 | `physiology.py`, `analytes.py`, `panels.py`, `equations.py`, `extras.py` | Usual values and `measure`; analytes and intervals by age; panels; eGFR, CKD stage and LDL; the tests a GP adds. |
 | `monitoring.py`, `visits.py` | When blood and urine are collected; visits to the GP and blood pressure. |
 
@@ -170,6 +173,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `skin_sores.py` | Skin sores in a remote community, in place of impetigo: visits, treatment, the swab and its answer. |
 | `apsgn.py`, `apsgn_record.py`, `apsgn_reports.py`, `apsgn_notes.py` | Post-streptococcal glomerulonephritis in a remote community: the case drawn, its days and measurements, its laboratory reports, its documents. |
 | `apsgn_household.py` | The household of such a case: whether it comes, and each brother's or sister's visit. `children.with_households` joins them: the one place where a child's record depends on another child's, so `draw_cohort` draws those children twice. |
+| `apsgn_adult.py` | An adult who had it as a child: the problem list's line and a urine albumin that is more often raised (then `kidney_albuminuria.py`). Called by `simulate.draw_patient`. |
 | `acute_tests.py`, `child_reports.py`, `child_results.py` | The tests a visit sends and what they find; a child's films; laboratory values from the interval of the age. |
 | `child_conditions.py`, `condition_visits.py`, `condition_notes.py`, `onset_fit.py` | Long-term conditions and their courses; what they put in the record; the notes; how a "derived" onset curve is fitted. |
 | `adhd_course.py`, `adhd_letters.py` | The ADHD paediatrician's visits and letters, and the GP's filing notes. |
@@ -183,7 +187,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 
 | Module | What it does |
 |---|---|
-| `identity.py`, `sending.py` | Each holder's registrations of a patient (identity noise); which registration a message is sent under. |
+| `identity.py`, `sending.py` | Each holder's registrations of a patient (identity noise); a patient's drawn for every sender, and which one a message is sent under. |
 | `hl7.py`, `hl7_codes.py`, `hl7_letters.py` | ORU^R01 result messages; LOINC codes, document types and fixed values; REF^I12 letters. |
 | `export.py` | `write_cohort`: the text files and the manifest. |
 | `database.py`, `database_schema.py` | `cohort.sqlite`, `FORMAT`, `APPLICATION_ID` and the content digest; its tables and views. |

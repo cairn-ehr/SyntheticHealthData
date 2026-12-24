@@ -20,18 +20,16 @@ from synthetichealthdata.cohort.rendering import unsettled
 from synthetichealthdata.cohort.workdays import working_day
 
 
-def confirmed_on(
-    results: Iterable[tuple[datetime, float]], below: float, days: int
-) -> datetime | None:
-    """When the result that confirms stage 5 was collected, or None if `results` confirm none.
+def lasted(results: Iterable[tuple[datetime, bool]], days: int) -> datetime | None:
+    """When the result was collected that shows an abnormality to have lasted, or None.
 
-    `results` are (when collected, eGFR), in any order. The confirming result is the first
-    below `below` that was collected `days` or more days after an earlier one, with every
-    result between them below it too. A result at or above `below` starts the count again.
+    `results` are (when collected, whether abnormal), in any order. It is the first abnormal one
+    collected `days` or more days after an earlier one, with every result between them abnormal too.
+    A normal result starts the count again.
     """
     since: datetime | None = None
-    for at, egfr in sorted(results):
-        if egfr >= below:
+    for at, abnormal in sorted(results):
+        if not abnormal:
             since = None
         elif since is None:
             since = at
@@ -40,9 +38,33 @@ def confirmed_on(
     return None
 
 
+def run_starts(results: Iterable[tuple[datetime, bool]]) -> list[datetime]:
+    """When each run of abnormal results began: an abnormal one after one that was not, or after
+    none. `results` are (when collected, whether abnormal), oldest first."""
+    starts, before = [], False
+    for at, abnormal in results:
+        if abnormal and not before:
+            starts.append(at)
+        before = abnormal
+    return starts
+
+
+def confirmed_on(
+    results: Iterable[tuple[datetime, float]], below: float, days: int
+) -> datetime | None:
+    """When the result that confirms stage 5 was collected, or None if `results` confirm none:
+    (when collected, eGFR), in any order, that stay below `below` for `days` (`lasted`)."""
+    return lasted(((at, egfr < below) for at, egfr in results), days)
+
+
 def egfr_results(record: PatientRecord) -> list[tuple[datetime, float]]:
-    """The eGFRs that show the patient's usual kidney function, as (when collected, value as
-    the laboratory reported it).
+    """The eGFRs that show the patient's usual kidney function (`usual_results`)."""
+    return usual_results(record, "egfr")
+
+
+def usual_results(record: PatientRecord, analyte: str) -> list[tuple[datetime, float]]:
+    """The results of a kidney test that show the patient's usual state, as (when collected, value
+    as the laboratory reported it).
 
     One collected during an admission that moves the creatinine, or in the weeks after it, is
     left out (`rendering.unsettled`): a dip during an acute illness is not chronic disease.
@@ -53,7 +75,7 @@ def egfr_results(record: PatientRecord) -> list[tuple[datetime, float]]:
         if unsettled(record, e.collected.date()) is None
         for p in e.panels
         for r in p.results
-        if r.analyte == "egfr"
+        if r.analyte == analyte
     ]
 
 

@@ -347,10 +347,11 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
 | Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. Large kidneys full of cysts where the record has polycystic kidney disease (no planted finding among them), small unequal scarred ones where it has reflux nephropathy. |
 | GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history, and 2 to 4 weeks later where an NSAID was stopped | The eGFRs the diagnosis rests on and the uACR, as printed; the stage, the tests requested, what is stopped and started, the action plan. The pain management review: what the NSAID was taken for, and the alternatives. |
-| Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no red cells, no growth (until issue 120). |
+| Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no growth, and no red cells but in some adults of a remote community who had post-streptococcal glomerulonephritis as children (until issue 120). |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
+| Nephrology letter for albuminuria | 4 to 10 weeks after the urine report and ultrasound of kidney disease found by its albumin/creatinine ratio, where the GP refers (`cohort/kidney_referral.py`) | KDIGO's stage, that the cause is uncertain and what to consider, what the urine and the scan showed; an ACE inhibitor or ARB, an SGLT2 inhibitor where the PBS pays for one, when to refer again. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
 | Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
 | Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
@@ -1128,12 +1129,13 @@ other patients since the name lists were replaced (see Names below).
     quote them.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
-  diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
+  diabetes or CKD, or in a remote adult who had post-streptococcal glomerulonephritis as a
+  child. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
   for diabetes, 3-monthly for heart failure. CKD follows Kidney Health Australia's colour-coded
   clinical action plans (*CKD Management in Primary Care*, 5th edition, 2024), by eGFR category
   and the albuminuria category of the patient's usual uACR at the start of the history (for
   kidney disease found during the history, from the diagnosis and by its eGFR and uACR):
-  yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
+  yellow (G3a with A1; G1 or G2 with A2) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
   months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
   The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28). A2 is a
   uACR from 3.0 mg/mmol and A3 one above 30, for men and women alike, as the 5th edition has
@@ -1745,6 +1747,44 @@ in the Territory and 1 to 17 in Queensland (ruled 2026-12-23), unless the child 
 days. Not seen: adults, a child born later, one with type 1 diabetes, one with the illness on record.
 `draw_cohort` draws these children again with the visit (`children.with_households`); `draw_child`
 alone gives none.
+
+**The adult who had it as a child (built 2026-12-24; `cohort/apsgn_adult.py`,
+`cohort/kidney_albuminuria.py`, `[adult]` of `data/apsgn.toml`).** One in twenty of the community's
+Aboriginal and Torres Strait Islander adults (ruled 2026-12-23) has a condition
+`apsgn_in_childhood`, dated at an age of the cases above and never coded, as ICD-11's code is for
+the illness itself. A document states it as "Post-streptococcal glomerulonephritis in childhood
+(1998)". It is past history: alone it makes no chronic condition review. The usual urine
+albumin/creatinine ratio (ACR) is raised by age and sex as Hoy 2012 counted it in 177 people: 34
+mg/mmol or more in 0.05, 0.14 and 0.14 of men and 0.13, 0.17 and 0.33 of women at 10 to 19, 20 to 29
+and 30 to 39, and 3.4 to 34 in 0.15, 0.23 and 0.46, and 0.19, 0.36 and 0.39. From 40 on the last
+shares are kept (accepted 2026-12-24: nobody that age was studied). Diabetes or kidney disease may already
+give a higher one, which then counts. Blood pressure and kidney function are as everyone's. These
+adults have the ACR once a year with their routine collection, as Kidney Health Australia's handbook
+and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; the others
+of the community do not yet.
+
+**Kidney disease found by the ratio (2026-12-24).** "Document CKD according to KDIGO" (ruled that
+day). In those adults a first ratio of 3.0 or more is repeated at 90 to 100 days for 0.55 and left to
+the next yearly one for the rest (the shares of a first low eGFR, `[onset.ckd]`; a judgement). Two
+raised ones 90 days or more apart, with none under 3.0 between them, put kidney disease on record at a
+visit within a week, whatever the eGFR. The note gives the stage, "CKD G2 A2 by KDIGO, cause not
+established", and names those of diabetes, high blood pressure, heart failure and the illness of
+childhood that the patient has as what to consider. The rest is as for any kidney disease found during
+the history (above): the ultrasound, the urine microscopy (for red cells and casts), the NSAID that
+stops, the ACE inhibitor or ARB that starts low, and the action plan. In every other adult kidney
+disease still takes an eGFR under 60.
+
+That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
+`[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
+Figure 48** (ruled 2026-12-24; `cohort/kidney_referral.py`, `[adult.referral]`): a ratio that stays
+above 70 mg/mmol, one that stays at 30 or more with red cells in the urine, or an uncertain cause,
+read as no diabetes, high blood pressure or heart failure on the problem list (a judgement). The
+plan of the note says so, and the nephrologist's letter follows. In twelve cohorts of 1,500 adults
+(seeds 1 to 12, three each of Aurukun, Maningrida, Fitzroy Crossing and Wilcannia), of the 560 with
+the history whose Aboriginal or Torres Strait Islander status is recorded, 308 were found to have
+kidney disease this way, 53 of them had red cells and 172 were referred; the letter suggested an
+SGLT2 inhibitor to 37, of whom 16 started one. (With those whose status is not recorded: 386 of
+701.)
 
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
@@ -2616,21 +2656,21 @@ read every message, none rejected (4,588, 1,019 and 1,181).
   and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
   every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
   glomerular disease during the history.
-- **A remote practice (`--remote`) has its place, its people, their commonest long-term
-  diseases, and its children's skin sores and post-streptococcal glomerulonephritis, and
-  nothing else of a remote clinic yet** (issue 120). Its adults have no skin sores on
-  record. Of the household of a case of glomerulonephritis only the brothers and sisters who
-  are patients are seen, and nothing is found in them; no adult had it as a child, there are
-  no outbreaks, no cases found by a urine test alone and no second episodes (step R3 is not
-  finished). There is no rheumatic heart disease or scabies. Every condition but diabetes,
-  high blood pressure, kidney disease and back pain occurs at national rates. New kidney
-  disease is found at the national rate, kidneys fail no faster than elsewhere, and there is
-  far less albumin in the urine than remote clinics measure. The record is a city general
-  practice's: a GP writes every note, medicines are PBS prescriptions, a discharge summary
-  comes from the state's one synthetic hospital (the hospital each community sends its
-  patients to is in the design and is not used), nobody is flown out, and names are the
-  national lists. One patient in five has no status recorded, as everywhere. The ages are
-  one set for all 31 communities.
+- **A remote practice (`--remote`) has its place, its people, their commonest long-term diseases,
+  and its children's skin sores and post-streptococcal glomerulonephritis, and nothing else of a
+  remote clinic yet** (issue 120). Its adults have no skin sores on record. Of the household of a
+  case of glomerulonephritis only the brothers and sisters who are patients are seen, and nothing is
+  found in them; there are no outbreaks, no cases found by a urine test alone and no second
+  episodes. An adult who had it as a child has a raised urine albumin more often, and kidney disease
+  by it, but no fall in kidney function, no serology and no biopsy; nobody else has kidney disease
+  with a normal eGFR. There is no rheumatic heart disease or scabies. Every condition but diabetes,
+  high blood pressure, kidney disease and back pain occurs at national rates. Otherwise new kidney
+  disease is found at the national rate, kidneys fail no faster than elsewhere, and there is far
+  less albumin in the urine than remote clinics measure. The record is a city general practice's: a
+  GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the state's
+  one synthetic hospital (the hospital each community sends its patients to is in the design and is
+  not used), nobody is flown out, and names are the national lists. One patient in five has no
+  status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
@@ -2864,10 +2904,10 @@ read every message, none rejected (4,588, 1,019 and 1,181).
 - **Three conditions never develop during the history** (atrial fibrillation, heart failure
   and ischaemic heart disease), and but for type 2 diabetes and chronic kidney disease a new
   diagnosis has no consultation or note of its own: it is a date in the record.
-- **A new chronic kidney disease is not treated further** (issue 121): no statin or SGLT2
-  inhibitor follows the diagnosis, no ACE inhibitor or ARB once a uACR requested at the
-  diagnosis comes back raised, and its urine never shows casts or blood (issue 120).
-  A medicine's dose never changes. A
+- **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
+  diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back raised,
+  and its urine never shows casts (issue 120). Only the remote adults above can have blood in it,
+  or an SGLT2 inhibitor on the nephrologist's letter. A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine

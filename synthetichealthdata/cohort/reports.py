@@ -308,13 +308,15 @@ def urine_culture(
     specimen: str = "Midstream urine",
     notes: str = "Dysuria and frequency.",
     casts: str | None = None,
+    red_cells: int | None = None,
 ) -> Document:
     """Urine microscopy and culture, reported two or three days after collection. The outcome
     is one of [[reports.urine_culture.results]]: no growth, a contaminated specimen, or an
     organism with its susceptibilities. A culture with a significant organism is the
     report's actionable finding. `specimen` and `notes` are a child's (acute_tests.py).
     `casts` is what the microscopy says of casts where the request asks for them ("none
-    seen"): the urine sent at a new diagnosis of kidney disease (kidney_notes.py)."""
+    seen"): the urine sent at a new diagnosis of kidney disease (kidney_notes.py). `red_cells`
+    is their count there, in 10^6/L, where it is raised: then the finding of a sterile urine."""
     outcomes = {o["key"]: o for o in cfg["results"]}
     outcome = outcomes[_pick(rng, {k: float(o["weight"]) for k, o in outcomes.items()})]
     organism = outcome.get("organism")
@@ -330,8 +332,8 @@ def urine_culture(
         )
     else:
         microscopy = (
-            "Leucocytes <10 x10^6/L. Erythrocytes <10 x10^6/L. Squamous epithelial cells <10 "
-            "x10^6/L."
+            f"Leucocytes <10 x10^6/L. Erythrocytes {red_cells or '<10'} x10^6/L. Squamous "
+            "epithelial cells <10 x10^6/L."
         )
     if casts is not None:
         microscopy += f" Casts: {casts}."
@@ -351,6 +353,15 @@ def urine_culture(
             "term": outcome["term"],
             "actionable": bool(organism),
             "decoy": not organism,
+            "placement": "conclusion",
+        }
+    elif red_cells:
+        finding = {
+            "key": "red_cells",
+            "finding": f"Red cells in the urine, {red_cells} x10^6/L",
+            "term": f"erythrocytes {red_cells}",
+            "actionable": True,
+            "decoy": False,
             "placement": "conclusion",
         }
     reported = working_day(collected + timedelta(days=rng.randint(2, 3)))

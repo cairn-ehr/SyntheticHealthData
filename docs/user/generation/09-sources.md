@@ -139,14 +139,19 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Post-streptococcal glomerulonephritis (`data/apsgn.toml`): Cropp et al., *Commun Dis Intell* 2025,
   doi:10.33321/cdi.2025.49.031 (rate, signs, results, admission, households traced); Bowen et al.,
   *PLoS One* 2015, doi:10.1371/journal.pone.0136789 (skin sores at any one time, for the household);
-  Chaturvedi et al., *Am J Trop Med
-  Hyg* 2018, doi:10.4269/ajtmh.18-0093 (rate, ages, admission); Chong et al., *J Paediatr Child
-  Health* 2023, doi:10.1111/jpc.16386 and Dowler et al., *Aust J Rural Health* 2020,
-  doi:10.1111/ajr.12568 (abstracts: kidney injury, follow-up); doi:10.1007/s00467-023-06247-8 (Cape
-  Town: frusemide, what is left at six weeks); doi:10.1186/s12887-026-07396-z (Egypt: potassium,
-  haemoglobin); the guidelines of the Royal Children's Hospital Melbourne (2025), the Kimberley (2024)
-  and the Northern Territory. Intervals: Monash Pathology WIN-QS-19 v13 (2024) for C3 and C4;
-  RHDAustralia's guideline, ed. 3.3 (2025), Table 6.4 for ASOT and anti-DNase B.
+  Chaturvedi et al., *Am J Trop Med Hyg* 2018, doi:10.4269/ajtmh.18-0093 (rate, ages, admission);
+  Hoy et al., *Kidney Int* 2012;81:1026, doi:10.1038/ki.2011.478 (urine albumin years later, by age
+  and sex, and blood in the urine) and White et al., *Med J Aust* 2001;174:492,
+  doi:10.5694/j.1326-5377.2001.tb143394.x (the same, blood pressure and kidney function); KDIGO's
+  guideline on chronic kidney disease, *Kidney Int* 2024;105(4S), doi:10.1016/j.kint.2023.10.018
+  (kidney disease by albuminuria, referral); the Kimberley's guideline on chronic kidney disease
+  (April 2025: the yearly test); Chong et al., *J Paediatr Child Health* 2023, doi:10.1111/jpc.16386
+  and Dowler et al., *Aust J Rural Health* 2020, doi:10.1111/ajr.12568 (abstracts: kidney injury,
+  follow-up); doi:10.1007/s00467-023-06247-8 (Cape Town: frusemide, what is left at six weeks);
+  doi:10.1186/s12887-026-07396-z (Egypt: potassium, haemoglobin); the guidelines of the Royal
+  Children's Hospital Melbourne (2025), the Kimberley (2024) and the Northern Territory. Intervals:
+  Monash Pathology WIN-QS-19 v13 (2024) for C3 and C4; RHDAustralia's guideline, ed. 3.3 (2025),
+  Table 6.4 for ASOT and anti-DNase B.
 - Canaway et al., *BMC Med Inform Decis Mak* 2024;24:155, doi:10.1186/s12911-024-02560-w: share of
   diagnoses held as free text in Victorian general practice.
 

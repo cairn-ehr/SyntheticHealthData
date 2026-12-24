@@ -18,16 +18,18 @@ from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
 from synthetichealthdata.cohort.panels import PANELS, REQUESTED
 from synthetichealthdata.cohort.physiology import Baseline, measure
+from synthetichealthdata.cohort.rendering import albuminuria_category
 from synthetichealthdata.cohort.spec import ZONES, _band, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 
 if TYPE_CHECKING:
-    from synthetichealthdata.cohort import kidney_onset
+    from synthetichealthdata.cohort import kidney_diagnosis
 
 CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"})
 """The classes whose start is followed by a check of electrolytes ([monitoring]
@@ -36,23 +38,21 @@ CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_d
 
 def albuminuria(record: PatientRecord, baseline: Baseline, day: date) -> str:
     """A1, A2 or A3 from the patient's usual uACR on `day`, with the medicines then taken."""
-    m = parameters()["monitoring"]
     c = baseline.chemistry
     if c is None:
         return "A1"
     classes = {x.drug_class for x in record.taking(day)}
     uacr = c.uacr * (0.65 if "acei_arb" in classes else 1.0)
     uacr *= 0.7 if "sglt2_inhibitor" in classes else 1.0
-    if uacr > m["albuminuria_a3"]:
-        return "A3"
-    return "A2" if uacr >= m["albuminuria_a2"] else "A1"
+    return albuminuria_category(uacr)
 
 
 def ckd_plan(stage: str, category: str) -> str:
-    """Kidney Health Australia's action plan colour for a CKD stage (G3a to G5) and A1-A3."""
+    """Kidney Health Australia's action plan colour for a CKD stage and A1-A3. G1 and G2 are
+    kidney disease only with albuminuria, or another sign of it."""
     if category == "A3" or stage in ("G4", "G5"):
         return "red"
-    if stage == "G3b" or category == "A2":
+    if stage == "G3b" or (stage == "G3a" and category == "A2"):
         return "orange"
     return "yellow"
 
@@ -87,7 +87,7 @@ def _collection_times(
     requests: random.Random | None = None,
     course: Course | None = None,
     routine: random.Random | None = None,
-    kidney: kidney_onset.Course | None = None,
+    kidney: kidney_diagnosis.Course | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...], bool]]:
     """(day, panels, reasons, own) of every collection, oldest first. `requests` is the
     stream the added tests are drawn from ([requests]); without it none is added. `own` marks
@@ -96,7 +96,8 @@ def _collection_times(
     `course` is that of a patient whose diabetes is found during the history: it plans the
     tests that find and follow it. `routine` is then the stream the routine collections are
     drawn from, so that those after the diagnosis take nothing from `rng`. `kidney` is the
-    course of a patient whose kidney disease is found during the history (kidney_onset.py),
+    course of a patient whose kidney disease is found during the history, or whose
+    albumin/creatinine ratio is followed for it (kidney_onset.py, kidney_albuminuria.py),
     with a `routine` stream likewise: it adds its repeats and the tests of the diagnosis, and
     from the diagnosis on the routine collections follow the action plan of that day."""
     m = parameters()["monitoring"]
@@ -129,6 +130,8 @@ def _collection_times(
     on_statin = any(x.drug_class == "statin" for x in record.medications)
     fbc_every = m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
     yearly = m["fbc_every"]
+    # Asked for every year in a remote community (the module says by whom).
+    childhood = record.has(apsgn_adult.CONCEPT)
     last: dict[str, date] = {}
 
     def due(panel: str, every: int) -> bool:
@@ -147,7 +150,7 @@ def _collection_times(
             for panel in course.first_tests[1]:
                 last[panel] = max(last.get(panel, date.min), course.first_tests[0])
         lipids_due = record.has("dyslipidaemia") or diabetic(day) or on_statin
-        acr_due = diabetic(day) or staged(day)[0] is not None
+        acr_due = childhood or diabetic(day) or staged(day)[0] is not None
         plan(day, "EUC", "routine monitoring")
         for panel, every, wanted in (
             ("FBC", fbc_every, True),

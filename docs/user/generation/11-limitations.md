@@ -60,9 +60,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **Conditions that begin during the history** for AF, heart failure and ischaemic heart disease; a
   consultation or note for a new diagnosis of any condition but type 2 diabetes and chronic kidney
   disease; no other adult condition resolves.
-- **Around a new chronic kidney disease** (issue 121): no statin or SGLT2 inhibitor follows it, no ACE
-  inhibitor or ARB once a uACR requested at the diagnosis comes back raised, and its urine never
-  shows casts or blood, as the diseases that lead to kidney failure are not modelled (issue 120).
+- **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
+  once a uACR requested at the diagnosis comes back raised, and its urine never shows casts, as the
+  diseases that lead to kidney failure are not modelled (issue 120). Only in the adults of a remote
+  community who had post-streptococcal glomerulonephritis as a child can the urine show blood, or a
+  nephrologist's letter at the diagnosis lead to an SGLT2 inhibitor.
   About half of the patients whose eGFR crosses 60 are diagnosed before the history ends, so about
   15% fewer adults have kidney disease on record than its measured prevalence (accepted on
   2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose
@@ -161,13 +163,17 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   and have its residents' status, origin and ages, and the Aboriginal and Torres Strait Islander
   adults among them the community's rates of diabetes, high blood pressure, kidney disease and back
   pain; the children have skin sores and post-streptococcal glomerulonephritis, for which only
-  brothers and sisters who are patients are examined, and no adult had it as a child. Everything
-  else occurs at national rates, new kidney disease included, and the other diseases of remote
-  communities (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere,
-  and there is less albumin in the urine than remote clinics measure. The record reads as a city
-  general practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
-  prescription, no retrieval, the state's one synthetic hospital. Step R3 and later parts change
-  this (issue 120).
+  brothers and sisters who are patients are examined. An adult who had it as a child has a raised
+  urine albumin more often, and kidney disease on record once it lasts; past 39 how often is not
+  known from a study, and the nephrologist they are referred to orders no serology or biopsy.
+  Without diabetes or kidney disease only these adults have the yearly urine test that guidelines
+  ask of all, and only they have kidney disease with a normal eGFR. Everything else occurs at
+  national rates, new kidney disease included, and the other diseases of remote communities
+  (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere, and there is
+  less albumin in the urine than remote clinics measure. The record reads as a city general
+  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
+  prescription, no retrieval, the state's one synthetic hospital. Later parts change this (issue
+  120).
 
 ## Questions the cohort cannot answer well
 

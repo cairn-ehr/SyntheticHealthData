@@ -74,7 +74,8 @@ def skin_sores() -> dict[str, Any]:
 
 @cache
 def apsgn() -> dict[str, Any]:
-    """apsgn.toml: post-streptococcal glomerulonephritis in the children of a remote community."""
+    """apsgn.toml: post-streptococcal glomerulonephritis in the children of a remote community,
+    and the adults who had it as children."""
     text = files("synthetichealthdata.data").joinpath("apsgn.toml").read_text("utf-8")
     return tomllib.loads(text)
 

@@ -1,8 +1,9 @@
 """The documents of chronic kidney disease found during an adult's history: the GP's note of
-the diagnosis, the pain management review after an NSAID is stopped, and the urine report and
-ultrasound requested at the diagnosis.
+the diagnosis, the pain management review after an NSAID is stopped, the urine report and
+ultrasound requested at the diagnosis, and the nephrologist's letter where the GP refers
+(kidney_referral.py).
 
-Rendered from the record and its course (kidney_onset.py), after the example notes of the
+Rendered from the record and its course (kidney_diagnosis.py), after the example notes of the
 design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The maintainer judged
 the wording on drawn examples on 2026-12-18, and had the advice on fluids and salt added.
 Wording for test data, not clinical guidance (see documents.py).
@@ -15,8 +16,10 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import apsgn_adult, childdata, kidney_referral
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.kidney_onset import NEW, Course, Visit
+from synthetichealthdata.cohort.kidney_albuminuria import ALBUMINURIA as ALBUMINURIA_LASTED
+from synthetichealthdata.cohort.kidney_diagnosis import NEW, Course, Visit, free_day, span
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
@@ -50,9 +53,14 @@ ADVICE_IN_HEART_FAILURE = (
 """And to a patient with heart failure, who is not told to drink more (ruled 2026-12-18)."""
 
 
+CONTRACEPTION_UNTIL = 50
+"""The age to which a woman who starts an ACE inhibitor or ARB has contraception discussed (KDIGO
+2024, practice point 4.1.4, for "child-bearing potential"; the age is a judgement)."""
+
+
 def printed(r: Result) -> str:
     """A result's value as the laboratory prints it."""
-    return f"{r.value:.{ANALYTES[r.analyte].decimals}f}"
+    return f"{r.comparator or ''}{r.value:.{ANALYTES[r.analyte].decimals}f}"
 
 
 def kidney_documents(
@@ -78,8 +86,15 @@ def kidney_documents(
     ]
     lasts = {v.tests[-1] for v in course.visits if v.tests}
     out = [*beside_the_notes(written, record, lasts), *notes]
-    # The urine of the diagnosis: no casts, no red cells and no growth, until the diseases
-    # that lead to kidney failure are modelled (issue 120).
+    # The urine of the diagnosis: no casts and no growth, and red cells only in some of those found
+    # by their albuminuria, until the diseases that lead to kidney failure are modelled (issue 120).
+    adult = childdata.apsgn()["adult"]
+    for_red_cells, for_letter = random.Random(rng.random()), random.Random(rng.random())
+    red_cells = (
+        apsgn_adult.red_cells(for_red_cells, record.person.sex, adult)
+        if _by_ratio(course)
+        else None
+    )
     cfg = parameters()["reports"]["urine_culture"]
     urine = urine_culture(
         record,
@@ -88,18 +103,44 @@ def kidney_documents(
         course.urine,
         1 + sum(d.kind == "pathology_report" for d in out),
         {"results": [o for o in cfg["results"] if o["key"] == "no_growth"]},
-        notes="New diagnosis of chronic kidney disease. ?casts.",
+        notes="New diagnosis of chronic kidney disease. "
+        + ("?red cells ?casts." if _by_ratio(course) else "?casts."),
         casts="none seen",
+        red_cells=red_cells,
     )
     if urine.written.date() < end:
         out.append(urine)
     day, normal = course.ultrasound
+    obstructed = False
     if day < end:
         number = 1 + sum(d.kind == "imaging_report" for d in out)
-        out.append(
-            renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
+        scan = renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
+        obstructed = any(f["key"] == "hydronephrosis" for f in scan.facts["findings"])
+        out.append(scan)
+    # Seen once both reports are there: the letter quotes them.
+    wait = span(for_letter.random(), adult["referral"]["seen_days"])
+    seen = free_day(record, max(day, urine.written.date()) + wait)
+    if _by_ratio(course) and seen < end and not any(d.specialty == "Nephrology" for d in out):
+        number = 1 + sum(d.kind == "specialist_letter" for d in out)
+        letter = kidney_referral.referral_letter(
+            record,
+            course,
+            seen,
+            red_cells,
+            obstructed,
+            adult["referral"],
+            number,
+            for_letter,
+            zone,
         )
+        if letter is not None:
+            out.append(letter)
     return tuple(sorted(out, key=lambda d: d.written))
+
+
+def _by_ratio(course: Course) -> bool:
+    """Whether the disease was found by a ratio that stayed raised (`kidney_albuminuria`)."""
+    return bool(course.visits) and course.visits[0].kind == ALBUMINURIA_LASTED
 
 
 def _note(
@@ -150,20 +191,29 @@ def _diagnosis(
     on = {e.collected.date(): e for e in record.episodes}
     known = Context(record, day).results()
 
-    def egfr(at: date) -> str:
-        found = next(r for p in on[at].panels for r in p.results if r.analyte == "egfr")
+    def value(at: date, analyte: str) -> str:
+        found = next(r for p in on[at].panels for r in p.results if r.analyte == analyte)
         return f"{printed(found)} on {_day(at)}"
 
-    values = [egfr(at) for at in visit.tests]
-    if visit.kind == "diagnosis":
+    by_ratio = _by_ratio(course)
+    stated = "uacr" if by_ratio else "egfr"
+    values = [value(at, stated) for at in visit.tests]
+    if by_ratio:
+        months = (visit.tests[-1] - visit.tests[0]).days // 30
+        latest, taken_at = known["egfr"]
+        egfr = f"{printed(latest)} on {_day(taken_at.collected)}"
+        shown = f"uACR (mg/mmol) {_listed(values)}: raised for {months} months. eGFR {egfr}."
+    elif visit.kind == "diagnosis":
         shown = f"eGFR {_listed(values)}: below 60 for 3 months."
     else:
         verb = "was" if len(values) == 2 else "were"
         fault = "acted on" if visit.kind == "overlooked" else "repeated at the time"
         shown = f"eGFR {values[-1]}; {_listed(values[:-1])} {verb} not {fault}."
     # Each as the note states it: "57 on 03/03/2025".
-    facts: dict[str, Any] = {f"egfr_{n}": v for n, v in enumerate(values, 1)}
-    if course.category is None:
+    facts: dict[str, Any] = {f"{stated}_{n}": v for n, v in enumerate(values, 1)}
+    if by_ratio:
+        facts["egfr"] = egfr
+    elif course.category is None:
         shown += " No uACR in the last 12 months."
     else:
         uacr, collected = known["uacr"]
@@ -181,18 +231,28 @@ def _diagnosis(
     ]
     opening = f"CKD stage {course.stage[1:]}{ALBUMINURIA[course.category]}"
     opening += f", with {_listed(beside)}." if beside else "."
+    if by_ratio:
+        consider = kidney_referral.to_consider(record, day)
+        opening = (
+            f"CKD {course.stage} {course.category} by KDIGO, cause not established. To consider: "
+            f"{_listed(consider)}."
+        )
     opening += (
         " Diagnosis discussed, and the delay explained."
         if visit.kind == "overlooked"
         else " Diagnosis discussed."
     )
     panels = next((p for _, p, reason in course.collections if reason == NEW), ())
-    asked = ["Kidney ultrasound", "urine M/C/S (?casts)", *(TEST_NAMES[p] for p in panels)]
+    urine = "urine M/C/S (?red cells ?casts)" if by_ratio else "urine M/C/S (?casts)"
+    asked = ["Kidney ultrasound", urine, *(TEST_NAMES[p] for p in panels)]
     target = "BP target below 130/80."
     taken = [m for m in record.taking(day) if m.drug_class == "acei_arb"]
     limit = parameters()["advice"]["acei_arb_potassium_below"]
     if taken and taken[0].started == day:
         pressure = f"Start {taken[0].line}. EUC in 1 to 2 weeks. {target}"
+        fertile = record.person.sex == "female" and record.person.age_on(day) < CONTRACEPTION_UNTIL
+        if by_ratio and fertile:
+            pressure += " Not to be taken in pregnancy: contraception discussed."
     elif taken:
         pressure = f"Already on {taken[0].drug}. {target}"
     elif albuminuric and potassium.value >= limit:
@@ -204,6 +264,11 @@ def _diagnosis(
     plan = [
         opening,
         f"{_listed(asked)} requested.",
+        *(
+            kidney_referral.plan_line(record, course, childdata.apsgn()["adult"]["referral"])
+            if by_ratio
+            else ()
+        ),
         pressure,
         f"Stop {course.stopped}: NSAIDs to be avoided from now on. Pain management review in "
         "2 to 4 weeks."
@@ -213,7 +278,7 @@ def _diagnosis(
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]
-    late = visit.kind != "diagnosis"
+    late = visit.kind in ("late", "overlooked")
     return _note(
         record,
         1,

@@ -2101,10 +2101,10 @@ type_2_diabetes = 180
 heart_failure = 90
 # CKD follows Kidney Health Australia's colour-coded clinical action plans (CKD Management in
 # Primary Care, 5th edition, 2024), by eGFR category and albuminuria at the start of the
-# history: yellow (G3a with A1) every 12 months, orange (G3b with A1, G3a-G3b with A2) every
-# 3-6 months, red (A3 at any eGFR, or eGFR below 30) every 1-3 months. The day counts within
-# those ranges (135 and 60) were confirmed by the maintainer (2026-11-28); G5 is monthly, at
-# the red plan's shortest.
+# history: yellow (G3a with A1, G1-G2 with A2) every 12 months, orange (G3b with A1, G3a-G3b
+# with A2) every 3-6 months, red (A3 at any eGFR, or eGFR below 30) every 1-3 months. The day
+# counts within those ranges (135 and 60) were confirmed by the maintainer (2026-11-28); G5 is
+# monthly, at the red plan's shortest.
 ckd_plan = { yellow = 365, orange = 135, red = 60 }
 G5 = 30
 # uACR (mg/mmol) from which albuminuria is A2, and above which it is A3: the 5th edition's

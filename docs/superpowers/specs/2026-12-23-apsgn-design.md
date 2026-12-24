@@ -41,8 +41,8 @@ research of 2026-12-18 had not found. Hendrickx 2018 was read through an automat
 | Admitted | 76% (Torres and Cape), 92% (Territory), nearly all (Kimberley); median stay 6 days | Cropp 2025; Chaturvedi 2018; NT Bulletin 2025 |
 | Followed up within a year of the admission | 57% | Chong 2023 |
 | Skin sores, children under 6, Pilbara clinics | 12% of 10.4 presentations a year each | Hendrickx 2018, doi:10.1371/journal.pone.0203684 |
-| Adults of one Top End community who had had it as children | one in five of those aged 10 to 39 | Hoy 2012, doi:10.1038/ki.2011.478 (abstract) |
-| Heavy albuminuria (ACR above 34 mg/mmol) years later | 13%, against 4% of those who had not | White 2001, doi:10.5694/j.1326-5377.2001.tb143394.x (abstract) |
+| Adults of one Top End community who had had it as children | one in five of those aged 10 to 39 | Hoy 2012, doi:10.1038/ki.2011.478 (read in full 2026-12-24) |
+| Heavy albuminuria (ACR above 34 mg/mmol) years later | 13%, against 4% of those who had not | White 2001, doi:10.5694/j.1326-5377.2001.tb143394.x (read in full 2026-12-24) |
 
 **What that means for a cohort** (the session's arithmetic): 600 patients of Aurukun hold about 165 Aboriginal and
 Torres Strait Islander children under 15. Over the three years of the history that is **about two cases** at the Cape
@@ -205,6 +205,64 @@ Built on 2026-12-23: `cohort/apsgn_household.py`, `[household]` of `data/apsgn.t
   that the department's and the ward's draws keep clear of it. So `draw_child` alone gives no such visit, and a
   larger cohort, which can hold one more brother or sister, can add a visit to a child a smaller one has too.
 
+### As built: the adult
+
+Built on 2026-12-24: `cohort/apsgn_adult.py`, `cohort/kidney_albuminuria.py`, `[adult]` of `data/apsgn.toml`. Read in
+full: White 2001, Hoy 2021 (doi:10.1016/j.ekir.2021.08.010) and Hoy 2012, whose PDF the maintainer supplied the same day.
+
+**Ruled on 2026-12-24.** On what a GP writes when the ACR has been raised for years and the eGFR is normal: "Diabetes,
+hypertension, heart failure and glomerular diseases are the major chronic causes. The clinical pattern guides further
+testing rather than establishing the diagnosis by itself. Document CKD according to KDIGO". On White's shares, of people
+with a median age of 18, for older adults: "No, needs some research".
+
+The session's calls, to judge:
+
+- **Who.** One in twenty of all the Aboriginal and Torres Strait Islander adults of the practice, as the record has no
+  place of birth. The same share for men and women and in every community, though the children's rate differs.
+- **When.** At an age drawn from the children's cases, so always before the history begins.
+- **The line** reads "(1998)" and not "(since 1998)", is never coded, and is not a chronic condition: an adult with
+  nothing else has a review of results, not a care plan.
+- **How often albumin**: by sex and age, the counts of Hoy 2012 (the research notes, last section, have the table). At 34
+  mg/mmol or more, and from 3.4: men 14% and 23% at 20 to 29, 14% and 46% at 30 to 39; women 17% and 36%, 33% and 39%.
+  **From 40 on the shares of 30 to 39 are kept** (accepted 2026-12-24): no study of older people who had it was found. A
+  second way to the figure agrees (69 to 74% raised at 55 and over, against 59% of men and 73% of women here). The
+  spread within each range is a judgement, and the most (200 in men, 500 in women) is read off a figure.
+- **Blood pressure, creatinine and eGFR do not change**: neither study found a difference in men or in women under 30.
+  Of the women of 30 to 39 who had had it, 4 of 33 had an eGFR under 60, against none of 109; not drawn.
+- **Red cells in the urine** ("yes", 2026-12-24): the microscopy asked for at the diagnosis finds them in 13.0% of men
+  and 18.8% of women, the shares with blood on the dipstick in Hoy 2012 (Table 3; 7% and 12% without the history), as 30
+  to 200 x10^6/L. The study gives no share by ACR, so it is the same at every ACR, though those found here all have a
+  raised one: a judgement, and so is the range. No casts, and nothing on the shape of the cells.
+- **The ACR every year** for these adults only. Kidney Health Australia (5th edition, p15) and the Kimberley (April 2025)
+  ask for it in every Aboriginal and Torres Strait Islander adult; the rest wait for the part on albuminuria with a
+  normal eGFR (ruled 2026-12-19).
+- **A first raised one** (3.0 or more) is repeated at 90 to 100 days for 0.55 and left to the next yearly one for the
+  rest: the shares ruled for a first low eGFR (`[onset.ckd]`), as no figure for the ACR was found.
+- **Kidney disease** is recorded once two raised ones are 90 days or more apart with none under 3.0 between them, at a
+  visit within a week (KDIGO 2024, practice points 1.1.3.1 and 1.1.3.2; the handbook, p16). No one is passed over.
+- **The note** gives the stage as KDIGO does, "CKD G2 A2 by KDIGO, cause not established", then the conditions of the
+  ruling that the patient has, "to consider". Kidney ultrasound and urine microscopy for red cells and casts follow,
+  with the tests not done lately. C3, C4 and the other serology do not.
+- **Treatment** is that of any kidney disease found during a history (ruled 2026-12-17 and 18): an NSAID stops, and an
+  ACE inhibitor or ARB starts at its lowest strength for A2 or A3 if the potassium allows and none was had. A woman
+  under 50 who starts one has contraception discussed (KDIGO, practice point 4.1.4; the age is a judgement).
+- **Afterwards** the problem list reads "Chronic kidney disease stage G2 A2", by the latest results, and the collections
+  follow the handbook's plan: yellow, every year, for A2 and red for A3.
+- **The GP refers to a nephrologist** ("yes", 2026-12-24) by KDIGO's Figure 48: where every ACR of the diagnosis is
+  above 70 mg/mmol; where every one is 30 or more and the urine then shows red cells; or where the cause is uncertain.
+  The note calls no cause established, so taken literally the last would refer everybody. **It is read as: no diabetes,
+  high blood pressure or heart failure on the problem list**, only the illness of childhood to consider. Of 308 adults
+  with a recorded status found to have kidney disease in twelve cohorts 172 are referred: 40 by the ACR, 101 by the
+  cause, 23 by both and 8 by the red cells. Kidney Health Australia (5th edition, p74) would refer every ACR that stays
+  at 30 or more.
+- **The nephrologist's letter** comes 28 to 70 days after the urine report and the ultrasound, whichever is later, and
+  says what they showed. It continues or considers an ACE inhibitor or ARB, and suggests an SGLT2 inhibitor where the
+  PBS pays for one (item 13106T: here an eGFR up to 90, so not one reported as ">90", an ACR of 22.6 or more, four weeks
+  on an ACE inhibitor or ARB). Tests stay with the practice, every 3 or 12 months by the handbook's plan, and KDIGO's
+  figures say when to refer again. The GP acts on it as on any nephrologist's (0.4). **It says nothing of a kidney
+  biopsy or of serology**, nor of something else the scan reports: to rule before either is written. Where the scan
+  reports hydronephrosis the letter only leaves out its "no obstruction".
+
 ## Draft notes, judged right
 
 Written by hand for this design, not drawn by the generator. Every person in them is invented. The results are the
@@ -326,8 +384,8 @@ Plan:
 
 - To source: how C4 behaves; Australian intervals for ASOT and anti-DNase B by age (C3 and C4 are in
   `kidney_causes_glomerular.md`); the creatinine of a child with it; the hospital doses.
-- To read in full: Cropp 2025, Hoy 2012 and White 2001, before their figures become parameters. The table's signs and
-  results from Cropp 2025 are as the research of 2026-12-18 read them.
+- To read in full: Cropp 2025, before its figures become parameters (Hoy 2012 and White 2001 were, on 2026-12-24). The
+  table's signs and results from Cropp 2025 are as the research of 2026-12-18 read them.
 - Each new test needs a LOINC code and ReportTriage's check; the wound swab and its susceptibilities are one of them.
 - The PBS items of benzathine benzylpenicillin, flucloxacillin and clindamycin, read on pbs.gov.au.
 - The clinic's note is a GP's here. A remote clinic's note is a nurse's or a health practitioner's, which is the later
