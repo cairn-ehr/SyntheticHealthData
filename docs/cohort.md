@@ -1129,12 +1129,13 @@ other patients since the name lists were replaced (see Names below).
     quote them.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
-  diabetes or CKD. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
+  diabetes or CKD, or in a remote adult who had post-streptococcal glomerulonephritis as a
+  child. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
   for diabetes, 3-monthly for heart failure. CKD follows Kidney Health Australia's colour-coded
   clinical action plans (*CKD Management in Primary Care*, 5th edition, 2024), by eGFR category
   and the albuminuria category of the patient's usual uACR at the start of the history (for
   kidney disease found during the history, from the diagnosis and by its eGFR and uACR):
-  yellow (G3a with A1) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
+  yellow (G3a with A1; G1 or G2 with A2) every 12 months, orange (G3b with A1; G3a or G3b with A2) every 3–6
   months (135 days), red (A3 at any eGFR, or G4) every 1–3 months (60 days), and G5 monthly.
   The day counts within KHA's ranges were confirmed by the maintainer (2026-11-28). A2 is a
   uACR from 3.0 mg/mmol and A3 one above 30, for men and women alike, as the 5th edition has
@@ -1779,8 +1780,11 @@ Figure 48** (ruled 2026-12-24; `cohort/kidney_referral.py`, `[adult.referral]`):
 above 70 mg/mmol, one that stays at 30 or more with red cells in the urine, or an uncertain cause,
 read as no diabetes, high blood pressure or heart failure on the problem list (a judgement). The
 plan of the note says so, and the nephrologist's letter follows. In twelve cohorts of 1,500 adults
-(seeds 1 to 12) 308 were found to have kidney disease this way, 53 had red cells and 172 were
-referred; the letter suggested an SGLT2 inhibitor to 85, of whom 26 started one.
+(seeds 1 to 12, three each of Aurukun, Maningrida, Fitzroy Crossing and Wilcannia), of the 560 with
+the history whose Aboriginal or Torres Strait Islander status is recorded, 308 were found to have
+kidney disease this way, 53 of them had red cells and 172 were referred; the letter suggested an
+SGLT2 inhibitor to 37, of whom 16 started one. (With those whose status is not recorded: 386 of
+701.)
 
 **Tests and their reports (pull request 3).** A first visit may send a test
 (`cohort/acute_tests.py`, on a stream of the child's own, so that a test moves no other draw;
@@ -2900,10 +2904,10 @@ read every message, none rejected (4,588, 1,019 and 1,181).
 - **Three conditions never develop during the history** (atrial fibrillation, heart failure
   and ischaemic heart disease), and but for type 2 diabetes and chronic kidney disease a new
   diagnosis has no consultation or note of its own: it is a date in the record.
-- **A new chronic kidney disease is not treated further** (issue 121): no statin or SGLT2
-  inhibitor follows the diagnosis, no ACE inhibitor or ARB once a uACR requested at the
-  diagnosis comes back raised, and its urine never shows casts, or blood but in the remote
-  adults above (issue 120). A medicine's dose never changes. A
+- **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
+  diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back raised,
+  and its urine never shows casts (issue 120). Only the remote adults above can have blood in it,
+  or an SGLT2 inhibitor on the nephrologist's letter. A medicine's dose never changes. A
   medicine's start date can be earlier than the medicine was available: only the direct oral
   anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine

@@ -114,22 +114,25 @@ class Context:
                 out.append(f"{name} ({since}{c.onset.year})")
         return out
 
-    def ckd_stage(self) -> str | None:
-        if self.record.has("haemodialysis"):
-            return "G5D"
-        # The latest eGFR that is not one of an acute kidney injury or its recovery, or of
-        # the weeks after a decompensation of heart failure.
+    def settled(self, analyte: str) -> Result | None:
+        """The latest result of a kidney test that is not one of an acute kidney injury or its
+        recovery, or of the weeks after a decompensation of heart failure."""
         usual = [
             r
             for e in self.record.episodes
             if e.collected.date() <= self.day and unsettled(self.record, e.collected.date()) is None
             for p in e.panels
             for r in p.results
-            if r.analyte == "egfr"
+            if r.analyte == analyte
         ]
-        if not usual:
+        return usual[-1] if usual else None
+
+    def ckd_stage(self) -> str | None:
+        if self.record.has("haemodialysis"):
+            return "G5D"
+        r = self.settled("egfr")
+        if r is None:
             return self.record.ckd_stage
-        r = usual[-1]
         value = 91.0 if r.comparator else r.value
         for limit, stage in ((15, "G5"), (30, "G4"), (45, "G3b"), (60, "G3a")):
             if value < limit:
@@ -137,18 +140,18 @@ class Context:
         return None
 
     def kdigo_stage(self) -> str | None:
-        """KDIGO's stage where the eGFR is 60 or more and the kidney disease was found by its
-        albuminuria: "G2 A2". None for any other patient (ruled 2026-12-18: stages 1 and 2 are for
-        those with a glomerular disease only, until issue 134)."""
-        latest = self.results()
+        """KDIGO's stage where the eGFR is 60 or more: "G2 A2". For kidney disease on record in an
+        adult who had post-streptococcal glomerulonephritis as a child, however it was found, and
+        None for any other patient (ruled 2026-12-19: stages 1 and 2 are for those with a
+        glomerular disease only, until issue 134)."""
         if self.ckd_stage() or not self.record.has(apsgn_adult.CONCEPT):
             return None
         if not any(c.concept == "ckd" and c.active_on(self.day) for c in self.record.conditions):
             return None
-        if "egfr" not in latest or "uacr" not in latest:
+        egfr, uacr = self.settled("egfr"), self.settled("uacr")
+        if egfr is None or uacr is None:
             return None
-        egfr, uacr = latest["egfr"][0].value, latest["uacr"][0].value
-        return f"{kdigo_g(egfr)} {albuminuria_category(uacr)}"
+        return f"{kdigo_g(egfr.value)} {albuminuria_category(uacr.value)}"
 
 
 def allergy_line(a: AllergyEntry) -> str:

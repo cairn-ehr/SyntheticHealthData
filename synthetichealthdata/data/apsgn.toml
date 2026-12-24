@@ -1,6 +1,7 @@
-# Acute post-streptococcal glomerulonephritis (APSGN) in the children of a remote community
-# (`--remote`, issue 120, step R3). Read through childdata.apsgn, used by cohort/apsgn*.py. Nothing
-# here is used by a cohort drawn without `--remote`.
+# Acute post-streptococcal glomerulonephritis (APSGN) in the children of a remote community, and the
+# adults who had it as children ([adult]; `--remote`, issue 120, step R3). Read through
+# childdata.apsgn, used by cohort/apsgn*.py, kidney_notes.py and kidney_referral.py. Nothing here is
+# used by a cohort drawn without `--remote`.
 #
 # The design is docs/superpowers/specs/2026-12-23-apsgn-design.md: what the maintainer ruled on
 # 2026-12-23 ("yes to all") is marked "ruled". Short names of the sources:

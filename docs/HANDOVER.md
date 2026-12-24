@@ -366,7 +366,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   adults only.** The design's four "As built" sections have the calls. Format 10 still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1225 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1232 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -410,10 +410,10 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
    is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
    a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
-   out is #121. Then children's later admissions for diabetes.
+   out is #121, #143 and #144. Then children's later admissions for diabetes.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-24 with kidney disease by KDIGO, on 600 patients of `--remote Aurukun`, seed 4, at its
-   commit 5300d93: 9 database tests pass and its survey reads all 2,280 messages, none rejected). Every ruling asked
+   says how; last run 2026-12-24 with kidney disease by KDIGO, on 600 patients of `--remote Aurukun`, seed 1, at its
+   commit 5300d93: 9 database tests pass and its survey reads all 2,379 messages, none rejected). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in
    `out/review/` were drawn again on 2026-12-12 on `main` after pull request 102; each script beside them takes
    `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the

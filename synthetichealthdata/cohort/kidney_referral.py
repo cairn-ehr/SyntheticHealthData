@@ -84,13 +84,14 @@ def referral_letter(
     course: Course,
     day: date,
     red_cells: int | None,
+    obstructed: bool,
     cfg: dict[str, Any],
     number: int,
     rng: random.Random,
     zone: ZoneInfo,
 ) -> Document | None:
     """The nephrologist's letter of `day`, after the urine report and the ultrasound it quotes; None
-    for a patient who was not referred."""
+    for a patient who was not referred. `obstructed`: the ultrasound reports hydronephrosis."""
     why = reasons(record, course, cfg)
     if not why and red_cells is not None and if_red_cells(record, course, cfg):
         why = ["albuminuria with red cells in the urine"]
@@ -99,17 +100,19 @@ def referral_letter(
     assert course.ultrasound is not None
     ctx = Context(record, day)
     results = ctx.results()
-    egfr, uacr = results["egfr"][0].value, results["uacr"][0].value
-    stage, category = ctx.ckd_stage() or ctx.kdigo_stage(), albuminuria_category(uacr)
-    assert stage is not None  # its eGFR is on file since the diagnosis
+    egfr, uacr = results["egfr"][0], results["uacr"][0].value
+    stage, usual = ctx.ckd_stage() or ctx.kdigo_stage(), ctx.settled("uacr")
+    assert stage is not None and usual is not None  # both on file since the diagnosis
+    category = albuminuria_category(usual.value)
     stage = stage.split()[0]
     urine = "showed red cells" if red_cells is not None else "showed no red cells"
-    # Only of the kidney disease: the scan may report something else beside it (findings.py).
+    # Only of the kidney disease: the scan may report something else beside it (findings.py). The
+    # letter leaves that out (to rule), but does not deny it.
     scan = "normal size and echogenicity" if course.ultrasound[1] else "mildly echogenic kidneys"
     impression = (
         f"CKD {stage} {category} by KDIGO. The cause remains uncertain; "
         f"{_listed(to_consider(record, day))} to be considered. Urine microscopy {urine} and no "
-        f"casts. Kidney ultrasound: {scan}, no obstruction."
+        f"casts. Kidney ultrasound: {scan}{'' if obstructed else ', no obstruction'}."
     )
     taken = [m for m in record.taking(day) if m.drug_class == "acei_arb"]
     # The words the GP's side reads the advice by (advice._nephrologist_advises).
@@ -123,7 +126,8 @@ def referral_letter(
     if any(m.drug_class == "sglt2_inhibitor" for m in record.taking(day)):
         recommendations.append("Continue the SGLT2 inhibitor for kidney protection.")
     elif (
-        low <= egfr <= high
+        egfr.comparator is None  # ">90" is held as 90 with a comparator
+        and low <= egfr.value <= high
         and uacr >= sglt2["uacr"]
         and any((day - m.started).days >= sglt2["after_days"] for m in taken)
     ):

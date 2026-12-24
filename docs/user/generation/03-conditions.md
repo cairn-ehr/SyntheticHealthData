@@ -96,7 +96,7 @@ are about the same as per national figures".
 - **Post-streptococcal glomerulonephritis in childhood**: one adult in twenty, as a line of the
   problem list with its year (ruled 2026-12-23; `[adult]` of `data/apsgn.toml`). These adults have
   a urine albumin/creatinine ratio every year, raised by age and sex as Hoy 2012 counted it: 3.4
-  mg/mmol or more in 37% of men and 53% of women in their twenties, and in 60% and 73% in their
+  mg/mmol or more in 37% of men and 53% of women in their twenties, and in 59% and 73% in their
   thirties. No study has older people who had it, and they keep the shares of the thirties. One
   that stays raised for three months is recorded as kidney disease (below). Kidney function and
   blood pressure do not differ.
@@ -279,8 +279,9 @@ ultrasound and a urine microscopy, and treats as above. The urine shows red cell
 The GP refers to a nephrologist by KDIGO's criteria (`cohort/kidney_referral.py`; ruled 2026-12-24):
 a ratio that stays above 70 mg/mmol, one that stays at 30 or more with red cells in the urine, or an
 uncertain cause. As no note calls a cause established, "uncertain" is read as none of diabetes, high
-blood pressure and heart failure on the problem list. Of 308 such patients in twelve cohorts 172
-were referred ([chapter 6](06-documents.md) has the letter).
+blood pressure and heart failure on the problem list. Of 308 such patients with a recorded
+Aboriginal or Torres Strait Islander status, in twelve cohorts of four communities, 172 were referred
+([chapter 6](06-documents.md) has the letter).
 
 ## The cause of advanced kidney disease
 

@@ -60,9 +60,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **Conditions that begin during the history** for AF, heart failure and ischaemic heart disease; a
   consultation or note for a new diagnosis of any condition but type 2 diabetes and chronic kidney
   disease; no other adult condition resolves.
-- **Around a new chronic kidney disease** (issue 121): no statin or SGLT2 inhibitor follows it, no ACE
-  inhibitor or ARB once a uACR requested at the diagnosis comes back raised, and its urine never
-  shows casts or blood, as the diseases that lead to kidney failure are not modelled (issue 120).
+- **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
+  once a uACR requested at the diagnosis comes back raised, and its urine never shows casts, as the
+  diseases that lead to kidney failure are not modelled (issue 120). Only in the adults of a remote
+  community who had post-streptococcal glomerulonephritis as a child can the urine show blood, or a
+  nephrologist's letter at the diagnosis lead to an SGLT2 inhibitor.
   About half of the patients whose eGFR crosses 60 are diagnosed before the history ends, so about
   15% fewer adults have kidney disease on record than its measured prevalence (accepted on
   2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose

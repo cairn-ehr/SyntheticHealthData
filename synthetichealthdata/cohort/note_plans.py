@@ -110,8 +110,9 @@ def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) ->
     def flagged(analyte: str, flag: str) -> bool:
         return analyte in recent and recent[analyte].flag == flag
 
-    # Kidney Health Australia's handbook, 5th edition, p16. With kidney disease on record the
-    # note's line for it asks for the next uACR.
+    # KDIGO 2024: kidney disease is what has lasted three months, so the repeat is at three and not
+    # before (kidney_albuminuria.py). With kidney disease on record the note's line for it asks for
+    # the next uACR.
     raised = parameters()["monitoring"]["albuminuria_a2"]
     if (
         apsgn_adult.CONCEPT in held
@@ -120,8 +121,8 @@ def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) ->
         and recent["uacr"].value >= raised
     ):
         out.append(
-            "uACR raised, post-streptococcal glomerulonephritis in childhood: repeat uACR within "
-            "3 months, CKD if it stays raised."
+            "uACR raised, post-streptococcal glomerulonephritis in childhood: repeat uACR in 3 "
+            "months, CKD if it stays raised."
         )
     if flagged("tsh", "H") and "hypothyroidism" not in held:
         out.append(

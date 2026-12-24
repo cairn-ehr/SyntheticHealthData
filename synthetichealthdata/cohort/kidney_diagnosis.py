@@ -60,7 +60,8 @@ class Course:
     (`kidney_albuminuria`)."""
     cfg: dict[str, Any]
     responses: tuple[tuple[date, str], ...] = ()
-    """(the collection of a first low result, what the GP does with it: `response`)."""
+    """(the collection of a first low result, what the GP does with it: `kidney_onset.response`,
+    or "repeat" or "none" for a raised ratio)."""
     collections: tuple[tuple[date, tuple[str, ...], str], ...] = ()
     """(day, panels, reason) of the collections the course adds: the repeats, and the tests
     requested at the diagnosis."""
@@ -70,7 +71,8 @@ class Course:
     visits: tuple[Visit, ...] = ()
     diagnosed: date | None = None
     stage: str | None = None
-    """By the eGFR the diagnosis was made on: G3a or worse, or with albuminuria G1 or G2 too."""
+    """By the eGFR the diagnosis was made on, or for a ratio the latest usual one: G3a or worse, or
+    with albuminuria G1 or G2 too."""
     category: str | None = None
     """A1 to A3 by the uACR on file at the diagnosis; None where none is recent."""
     plan_category: str = "A1"

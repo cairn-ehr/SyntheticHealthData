@@ -9,15 +9,25 @@ import random
 from collections import Counter
 from dataclasses import replace
 from datetime import date
+from typing import Any
+from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import apsgn_adult, childdata, kidney_albuminuria
+from synthetichealthdata.cohort import (
+    apsgn_adult,
+    childdata,
+    kidney_albuminuria,
+    kidney_notes,
+    kidney_referral,
+    rendering,
+)
 from synthetichealthdata.cohort.kidney_diagnosis import Course
+from synthetichealthdata.cohort.kidney_notes import PLANS
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.rendering import Context, unsettled
+from synthetichealthdata.cohort.rendering import Context, albuminuria_category, unsettled
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -110,6 +120,32 @@ def test_a_first_raised_ratio_is_repeated_at_three_months_or_left(found: Found) 
     assert answers["repeat"] and answers["none"]
 
 
+def test_as_many_are_repeated_as_a_first_low_egfr(everyone: Drawn) -> None:
+    cfg = parameters()["onset"]["ckd"]
+    share = cfg["by_the_handbook"] + cfg["one_repeat"]
+    course = [
+        a
+        for _, b in everyone
+        if b.kidney is not None and b.kidney.crosses is None
+        for _, a in b.kidney.responses
+    ]
+    assert len(course) > 100
+    within = 2.5 * (share * (1 - share) / len(course)) ** 0.5
+    assert course.count("repeat") / len(course) == pytest.approx(share, abs=within)
+
+
+def test_a_repeat_is_requested_at_a_visit(found: Found) -> None:
+    repeats = 0
+    for r, _ in found:
+        asked = [v.when.date() for v in r.encounters if v.reason == "pathology request"]
+        for e in r.episodes:
+            if kidney_albuminuria.REPEAT in e.reasons:
+                repeats += 1
+                days = [(e.collected.date() - d).days for d in asked]
+                assert any(0 <= n <= 14 for n in days), r.person.id
+    assert repeats
+
+
 def test_it_is_staged_by_cause_function_and_albuminuria(found: Found) -> None:
     seen = Counter((c.stage, c.category) for _, c in found)
     assert {s for s, _ in seen} >= {"G1", "G2"}
@@ -122,6 +158,7 @@ def test_it_is_staged_by_cause_function_and_albuminuria(found: Found) -> None:
         if egfr.value >= 60:
             assert c.stage == ("G1" if egfr.value >= 90 else "G2")
         note = _note(r)
+        assert f"eGFR {egfr.comparator or ''}{egfr.value:.0f} on" in note.text
         assert f"CKD {c.stage} {c.category} by KDIGO, cause not established" in note.text
         assert f"{ratio.value:.1f}" in note.text
 
@@ -181,8 +218,65 @@ def test_the_action_plan_of_stages_1_and_2() -> None:
     assert ckd_plan("G1", "A3") == ckd_plan("G2", "A3") == "red"
 
 
+def test_the_collections_after_it_follow_the_action_plan(found: Found) -> None:
+    every = parameters()["monitoring"]["ckd_plan"]
+    checked = 0
+    for r, c in found:
+        assert c.diagnosed is not None and c.stage is not None and c.category is not None
+        assert PLANS[ckd_plan(c.stage, c.category)] in _note(r).text
+        routine = [
+            e.collected.date()
+            for e in r.episodes
+            if "routine monitoring" in e.reasons and e.collected.date() > c.diagnosed
+        ]
+        if routine:
+            checked += 1
+            within = every[ckd_plan(c.stage, c.plan_category)] + 4  # and a weekend
+            assert (routine[0] - c.diagnosed).days <= within, r.person.id
+    assert checked > 100
+
+
+def test_no_stage_1_or_2_without_kidney_disease_or_the_history(
+    everyone: Drawn, found: Found
+) -> None:
+    for r, _ in everyone:
+        if not r.has("ckd"):
+            assert Context(r, AURUKUN.as_of).kdigo_stage() is None
+    record = next(r for r, _ in found if Context(r, AURUKUN.as_of).kdigo_stage())
+    others = tuple(c for c in record.conditions if c.concept != apsgn_adult.CONCEPT)
+    assert Context(replace(record, conditions=others), AURUKUN.as_of).kdigo_stage() is None
+
+
+def test_an_acute_illness_does_not_stage(found: Found) -> None:
+    record = next(
+        r
+        for r, _ in found
+        if not r.admissions and (Context(r, AURUKUN.as_of).kdigo_stage() or "").startswith("G1")
+    )
+    # The latest eGFR and ACR are those of the recovery from an acute kidney injury.
+    last = record.episodes[-1]
+    day = last.collected.date()
+    low = {"egfr": 62.0, "uacr": 250.0}
+    panels = tuple(
+        replace(
+            p,
+            results=tuple(
+                replace(x, value=low[x.analyte], comparator=None) if x.analyte in low else x
+                for x in p.results
+            ),
+        )
+        for p in last.panels
+    )
+    assert any(x.analyte == "egfr" for p in panels for x in p.results)
+    moved = replace(record, episodes=(*record.episodes[:-1], replace(last, panels=panels)))
+    assert (Context(moved, day).kdigo_stage() or "").startswith("G2")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(rendering, "unsettled", lambda _, on: "acute" if on == day else None)
+        assert (Context(moved, day).kdigo_stage() or "").startswith("G1")
+
+
 def test_a_step_changes_no_earlier_result(found: Found) -> None:
-    record, course = found[0]
+    record, course = next((r, c) for r, c in found if c.responses[0][1] == "repeat")
     first = course.responses[0][0]
     with pytest.MonkeyPatch.context() as patch:
         patch.setitem(CFG["adult"], "share", 1.0)
@@ -272,28 +366,84 @@ def test_the_gp_refers_by_the_criteria_of_kdigo(found: Found) -> None:
         assert letter.written.date() > c.ultrasound[0]
         assert ("showed red cells" in letter.facts["impression"]) == red
         assert ("normal size" in letter.facts["impression"]) == c.ultrasound[1]
+        assert letter.written.date() < AURUKUN.as_of
+        reports = max(urine.written.date(), c.ultrasound[0])
+        assert 28 <= (letter.written.date() - reports).days <= 70 + 14  # a free working day
+        on_the_day = Context(r, letter.written.date())
+        stage = on_the_day.ckd_stage() or on_the_day.kdigo_stage()
+        uacr = on_the_day.results()["uacr"][0].value
+        assert stage is not None
+        g, a = stage.split()[0], albuminuria_category(uacr)
+        assert f"CKD {g} {a} by KDIGO" in letter.text
+        assert ("EUC and uACR every 3 months" in letter.text) == (ckd_plan(g, a) == "red")
         assert "rogressive" not in letter.text
         assert "post-streptococcal glomerulonephritis in childhood" in letter.facts["impression"]
-    assert why["not referred"] and why["high"] and why["uncertain"], why
+    assert why["not referred"] and why["high"] and why["uncertain"] and why["red cells"], why
+
+
+def _written(
+    record: PatientRecord, course: Course, red_cells: int | None = None, obstructed: bool = False
+) -> Document | None:
+    return kidney_referral.referral_letter(
+        record,
+        course,
+        AURUKUN.as_of,
+        red_cells,
+        obstructed,
+        CFG["adult"]["referral"],
+        1,
+        random.Random(1),
+        ZoneInfo("Australia/Brisbane"),
+    )
+
+
+def test_the_letter_does_not_deny_an_obstruction_the_scan_shows(found: Found) -> None:
+    record, course = next((r, c) for r, c in found if _letter(r))
+    free, obstructed = _written(record, course), _written(record, course, obstructed=True)
+    assert free is not None and "no obstruction" in free.text
+    assert obstructed is not None and "obstruction" not in obstructed.text
+
+
+def test_no_letter_contradicts_its_scan(monkeypatch: pytest.MonkeyPatch, found: Found) -> None:
+    real = kidney_notes.renal_ultrasound
+
+    def with_hydronephrosis(*args: Any) -> Document:
+        scan = real(*args)
+        return replace(scan, facts={**scan.facts, "findings": [{"key": "hydronephrosis"}]})
+
+    record = next(r for r, _ in found if _letter(r))
+    monkeypatch.setattr(kidney_notes, "renal_ultrasound", with_hydronephrosis)
+    monkeypatch.setitem(CFG["adult"], "share", 1.0)
+    again, _ = draw_patient(AURUKUN, int(record.person.id.removeprefix("SHD")))
+    letter = _letter(again)
+    assert letter is not None and "obstruction" not in letter.text
 
 
 def test_the_nephrologist_suggests_an_sglt2_inhibitor_only_where_the_pbs_has_it(
     found: Found,
 ) -> None:
     # The criteria of the PBS at an eGFR of 45 to 90 (item 13106T): an ACR of 22.6 mg/mmol or more,
-    # and an ACE inhibitor or ARB taken for four weeks.
-    suggested = 0
+    # and an ACE inhibitor or ARB taken for four weeks. An eGFR reported as ">90" is above 90.
+    seen = Counter[str]()
     for r, _ in found:
         letter = _letter(r)
         if letter is None:
             continue
-        results = Context(r, letter.written.date()).results()
-        egfr, uacr = results["egfr"][0].value, results["uacr"][0].value
-        taken = [m for m in r.taking(letter.written.date()) if m.drug_class == "acei_arb"]
+        day = letter.written.date()
+        results = Context(r, day).results()
+        egfr, uacr = results["egfr"][0], results["uacr"][0].value
+        taken = [m for m in r.taking(day) if m.drug_class == "acei_arb"]
+        already = any(m.drug_class == "sglt2_inhibitor" for m in r.taking(day))
+        paid = (
+            egfr.comparator is None
+            and 20 <= egfr.value <= 90
+            and uacr >= 22.6
+            and any((day - m.started).days >= 28 for m in taken)
+        )
         advice = " ".join(letter.facts["recommendations"])
         assert ("Consider an ACE inhibitor or ARB" in advice) == (not taken)
-        if "Suggest an SGLT2 inhibitor" in advice:
-            suggested += 1
-            assert 20 <= egfr <= 90 and uacr >= 22.6
-            assert (letter.written.date() - taken[0].started).days >= 28
-    assert suggested
+        assert ("Suggest an SGLT2 inhibitor" in advice) == (paid and not already), r.person.id
+        assert ("Continue the SGLT2 inhibitor" in advice) == already
+        seen["suggested"] += paid and not already
+        seen["above 90"] += egfr.comparator is not None and uacr >= 22.6 and bool(taken)
+    assert seen["suggested"] and seen["above 90"], seen

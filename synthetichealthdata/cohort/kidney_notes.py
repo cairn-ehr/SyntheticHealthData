@@ -3,7 +3,7 @@ the diagnosis, the pain management review after an NSAID is stopped, the urine r
 ultrasound requested at the diagnosis, and the nephrologist's letter where the GP refers
 (kidney_referral.py).
 
-Rendered from the record and its course (kidney_onset.py), after the example notes of the
+Rendered from the record and its course (kidney_diagnosis.py), after the example notes of the
 design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The maintainer judged
 the wording on drawn examples on 2026-12-18, and had the advice on fluids and salt added.
 Wording for test data, not clinical guidance (see documents.py).
@@ -111,18 +111,27 @@ def kidney_documents(
     if urine.written.date() < end:
         out.append(urine)
     day, normal = course.ultrasound
+    obstructed = False
     if day < end:
         number = 1 + sum(d.kind == "imaging_report" for d in out)
-        out.append(
-            renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
-        )
+        scan = renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
+        obstructed = any(f["key"] == "hydronephrosis" for f in scan.facts["findings"])
+        out.append(scan)
     # Seen once both reports are there: the letter quotes them.
     wait = span(for_letter.random(), adult["referral"]["seen_days"])
     seen = free_day(record, max(day, urine.written.date()) + wait)
     if _by_ratio(course) and seen < end and not any(d.specialty == "Nephrology" for d in out):
         number = 1 + sum(d.kind == "specialist_letter" for d in out)
         letter = kidney_referral.referral_letter(
-            record, course, seen, red_cells, adult["referral"], number, for_letter, zone
+            record,
+            course,
+            seen,
+            red_cells,
+            obstructed,
+            adult["referral"],
+            number,
+            for_letter,
+            zone,
         )
         if letter is not None:
             out.append(letter)

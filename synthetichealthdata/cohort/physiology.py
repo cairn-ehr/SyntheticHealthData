@@ -61,7 +61,8 @@ class Baseline:
     """The course of type 2 diabetes found during the history; None where it predates the
     history, and for everyone without it."""
     kidney: kidney_diagnosis.Course | None = None
-    """The course of chronic kidney disease found during the history, likewise."""
+    """The course of chronic kidney disease found during the history, likewise; also that of a
+    patient whose albumin/creatinine ratio is followed, found or not (kidney_albuminuria.py)."""
 
 
 @dataclass(frozen=True)

@@ -233,7 +233,7 @@ still asked about. All apply in
 | **0.8 of the ultrasounds at the diagnosis read as normal**: "0.8 will do". | The rest read as the cohort's report of chronic kidney disease does. |
 | **An ACE inhibitor or ARB starts at the diagnosis** where the uACR is A2 or above, the potassium is below 5.0 and the patient takes neither, with electrolytes checked 1 to 2 weeks later ("yes"). | The rule confirmed on 2026-12-01 for a nephrologist's advice, now applied by the GP. |
 | **A pain management review always follows a stopped NSAID**, "where alternatives and ongoing needs get explored". Nothing replaces the NSAID on the day. | Built as a visit 2 to 4 weeks later, at which paracetamol starts where none is taken: the interval, the paracetamol and the wording are the builder's, to be judged on drawn examples (`out/review/`). |
-| **The diseases that lead to kidney failure are to be modelled**: "the various types of glomerulonephritis, and especially APSGN which is very common in all indigenous communities in Australia". | A part of its own (issue 120). Until then the urine at the diagnosis shows no casts, no red cells and no growth. |
+| **The diseases that lead to kidney failure are to be modelled**: "the various types of glomerulonephritis, and especially APSGN which is very common in all indigenous communities in Australia". | A part of its own (issue 120). Until then the urine at the diagnosis shows no casts, no red cells and no growth (since 2026-12-24 red cells in some remote adults who had APSGN as a child). |
 
 On the build and its drawn examples, the same day. All apply in
 [chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history).

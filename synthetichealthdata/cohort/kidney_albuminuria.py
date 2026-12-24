@@ -112,5 +112,6 @@ def played(
         day, ALBUMINURIA, tuple(at.date() for at, _ in ratios if began <= at <= confirmed)
     )
     # The latest eGFR: a ratio requested at a new diagnosis of diabetes comes without one.
-    stage = kdigo_g(Context(replace(record, episodes=episodes), day).results()["egfr"][0].value)
+    known = Context(replace(record, episodes=episodes), day)
+    stage = kdigo_g((known.settled("egfr") or known.results()["egfr"][0]).value)
     return diagnosed(rng, record, baseline, course, episodes, visit, stage, end, egfr_now)

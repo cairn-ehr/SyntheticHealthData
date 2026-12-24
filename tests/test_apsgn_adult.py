@@ -179,7 +179,7 @@ def test_the_note_repeats_a_raised_ratio() -> None:
         ]
 
     assert len(plans(3.0, past)) == 1
-    assert "within 3 months" in plans(45.0, past)[0]
+    assert "repeat uACR in 3 months" in plans(45.0, past)[0]
     assert plans(2.9, past) == []
     assert plans(45.0, past, ckd) == []  # the line of the kidney disease has it
     assert plans(45.0) == []

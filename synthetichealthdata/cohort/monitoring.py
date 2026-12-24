@@ -96,7 +96,8 @@ def _collection_times(
     `course` is that of a patient whose diabetes is found during the history: it plans the
     tests that find and follow it. `routine` is then the stream the routine collections are
     drawn from, so that those after the diagnosis take nothing from `rng`. `kidney` is the
-    course of a patient whose kidney disease is found during the history (kidney_onset.py),
+    course of a patient whose kidney disease is found during the history, or whose
+    albumin/creatinine ratio is followed for it (kidney_onset.py, kidney_albuminuria.py),
     with a `routine` stream likewise: it adds its repeats and the tests of the diagnosis, and
     from the diagnosis on the routine collections follow the action plan of that day."""
     m = parameters()["monitoring"]

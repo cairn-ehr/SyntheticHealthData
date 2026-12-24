@@ -154,7 +154,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
       remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
 - [ ] **(decision)** A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120; ruled
-      2026-12-23, built 2026-12-24: skin sores, a case, the household, the adult who had it;
+      2026-12-23, built 2026-12-23 and 24: skin sores, a case, the household, the adult who had it;
       `docs/superpowers/specs/2026-12-23-apsgn-design.md`): judge the session's calls (the four "As built"
       sections) and the drawn examples (`out/review/remote_household_examples.md`,
       `out/review/remote_apsgn_adult_examples.md`, with kidney disease and referral by KDIGO: is an "uncertain
@@ -257,7 +257,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       note of their own. Next (the maintainer, 2026-12-16), in that order.
 - [ ] After a new chronic kidney disease: a statin, an SGLT2 inhibitor and the ACE inhibitor or ARB that waits for a
       uACR (#121). An ACE inhibitor or ARB started in hospital does not start low, and no adult dose is titrated
-      (#123).
+      (#123). One planned for later stops one being started at the diagnosis (#143). An SGLT2 inhibitor started for
+      kidney disease has the general PBS items (#144).
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
