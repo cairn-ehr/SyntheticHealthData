@@ -147,6 +147,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `adult_onset.py`, `onset_notes.py` | Type 2 diabetes found during the history: its course (`draw`, `unfold`) and the GP's notes. |
 | `kidney_onset.py`, `kidney_albuminuria.py` | Kidney disease found during the history: by an eGFR that stays below 60, or by a urine albumin that stays raised. |
 | `kidney_diagnosis.py`, `kidney_notes.py` | What either diagnosis brings (the `Course`, medicines, tests, reviews), and its notes and reports. |
+| `kidney_referral.py` | Whether the GP refers kidney disease found by its albuminuria, and the nephrologist's letter. |
 | `kidney_failure.py`, `kidney_cause.py` | Stage 5 kidney disease on record once results confirm it; a named cause of advanced kidney disease. |
 | `physiology.py`, `analytes.py`, `panels.py`, `equations.py`, `extras.py` | Usual values and `measure`; analytes and intervals by age; panels; eGFR, CKD stage and LDL; the tests a GP adds. |
 | `monitoring.py`, `visits.py` | When blood and urine are collected; visits to the GP and blood pressure. |

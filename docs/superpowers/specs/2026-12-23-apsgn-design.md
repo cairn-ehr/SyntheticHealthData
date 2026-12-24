@@ -224,13 +224,15 @@ The session's calls, to judge:
   nothing else has a review of results, not a care plan.
 - **How often albumin**: by sex and age, the counts of Hoy 2012 (the research notes, section 6, have the table). At 34
   mg/mmol or more, and from 3.4: men 14% and 23% at 20 to 29, 14% and 46% at 30 to 39; women 17% and 36%, 33% and 39%.
-  **From 40 on the shares of 30 to 39 are kept**, a judgement: no study of older people who had it was found. A second
-  way to the figure agrees (69 to 74% raised at 55 and over, against 60% of men and 73% of women here). The spread
-  within each range is a judgement, and the most (200 in men, 500 in women) is read off a figure.
+  **From 40 on the shares of 30 to 39 are kept** (accepted 2026-12-24): no study of older people who had it was found. A
+  second way to the figure agrees (69 to 74% raised at 55 and over, against 60% of men and 73% of women here). The
+  spread within each range is a judgement, and the most (200 in men, 500 in women) is read off a figure.
 - **Blood pressure, creatinine and eGFR do not change**: neither study found a difference in men or in women under 30.
   Of the women of 30 to 39 who had had it, 4 of 33 had an eGFR under 60, against none of 109; not drawn.
-- **Blood in the urine is left out** (13% of men and 19% of women, against 7% and 12%: Hoy 2012): the urine microscopy
-  asked for at the diagnosis finds no red cells and no casts.
+- **Red cells in the urine** ("yes", 2026-12-24): the microscopy asked for at the diagnosis finds them in 13.0% of men
+  and 18.8% of women, the shares with blood on the dipstick in Hoy 2012 (Table 3; 7% and 12% without the history), as 30
+  to 200 x10^6/L. The study gives no share by ACR, so it is the same at every ACR, though those found here all have a
+  raised one: a judgement, and so is the range. No casts, and nothing on the shape of the cells.
 - **The ACR every year** for these adults only. Kidney Health Australia (5th edition, p15) and the Kimberley (April 2025)
   ask for it in every Aboriginal and Torres Strait Islander adult; the rest wait for the part on albuminuria with a
   normal eGFR (ruled 2026-12-19).
@@ -246,7 +248,18 @@ The session's calls, to judge:
   under 50 who starts one has contraception discussed (KDIGO, practice point 4.1.4; the age is a judgement).
 - **Afterwards** the problem list reads "Chronic kidney disease stage G2 A2", by the latest results, and the collections
   follow the handbook's plan: yellow, every year, for A2 and red for A3.
-- **No referral is written**, though KDIGO refers an uncertain cause and an ACR that stays above 70 (Figure 48).
+- **The GP refers to a nephrologist** ("yes", 2026-12-24) by KDIGO's Figure 48: where every ACR of the diagnosis is
+  above 70 mg/mmol; where every one is 30 or more and the urine then shows red cells; or where the cause is uncertain.
+  The note calls no cause established, so taken literally the last would refer everybody. **It is read as: no diabetes,
+  high blood pressure or heart failure on the problem list**, only the illness of childhood to consider. Of 308 adults
+  found to have kidney disease in twelve cohorts 172 are referred: 40 by the ACR, 101 by the cause, 23 by both and 8 by
+  the red cells. Kidney Health Australia (5th edition, p74) would refer every ACR that stays at 30 or more.
+- **The nephrologist's letter** comes 28 to 70 days after the urine report and the ultrasound, whichever is later, and
+  says what they showed. It continues or considers an ACE inhibitor or ARB, and suggests an SGLT2 inhibitor where the
+  PBS pays for one (item 13106T: here an eGFR up to 90, an ACR of 22.6 or more, four weeks on an ACE inhibitor or ARB).
+  Tests stay with the practice, every 3 or 12 months by the handbook's plan, and KDIGO's figures say when to refer
+  again. The GP acts on it as on any nephrologist's (0.4). **It says nothing of a kidney biopsy or of serology**, nor of
+  something else the scan reports: to rule before either is written.
 
 ## Draft notes, judged right
 

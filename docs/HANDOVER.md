@@ -361,12 +361,12 @@ how the data is generated and what it rests on, for users and reviewers, is in
   cases and given penicillin by their state's rule. `draw_cohort` draws them again with the visit, the one place where
   a child's record depends on another's: `draw_child` alone gives no such visit. **The adult who had it as a child**
   (`apsgn_adult.py`, `[adult]` of `data/apsgn.toml`): one in twenty, a line of the problem list, a yearly ACR raised
-  by age and sex as in Hoy 2012, and kidney disease by KDIGO once it stays raised (`kidney_albuminuria.py`, ruled
-  2026-12-24; `kidney_diagnosis.py` has what any diagnosis brings, moved from `kidney_onset.py`). **The same seed
-  gives another record to those adults only.** The design's four "As built" sections have the calls. Format 10 still.
+  by age and sex as in Hoy 2012, and kidney disease by KDIGO once it stays raised (`kidney_albuminuria.py`; a referral
+  and the nephrologist's letter, `kidney_referral.py`; ruled 2026-12-24). **The same seed gives another record to those
+  adults only.** The design's four "As built" sections have the calls. Format 10 still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1221 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1225 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -402,15 +402,15 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    communities are confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's
    one synthetic hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is
    ruled and built** (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
-   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all the shares from 40 on
-   and whether KDIGO's referrals should be written. **Next: albuminuria with a normal eGFR** (kidney disease stages 1
-   and 2, #134; ruled a part of its own after R3; "Document CKD according to KDIGO", 2026-12-24), which needs research
-   and a design (`kidney_albuminuria.py` is there to reuse), then **part D** (a glomerular disease found in an adult).
-   Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on the way: #129
-   (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease is tied to
-   hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine a GP
-   starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves out is
-   #121. Then children's later admissions for diabetes.
+   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all what counts as an
+   uncertain cause for a referral (the shares from 40 on are accepted). **Next: albuminuria with a normal eGFR** (kidney
+   disease stages 1 and 2, #134; ruled a part of its own after R3; "Document CKD according to KDIGO", 2026-12-24), which
+   needs research and a design (`kidney_albuminuria.py` is there to reuse), then **part D** (a glomerular disease found
+   in an adult). Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
+   the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
+   is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
+   a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
+   out is #121. Then children's later admissions for diabetes.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
    says how; last run 2026-12-24 with kidney disease by KDIGO, on 600 patients of `--remote Aurukun`, seed 4, at its
    commit 5300d93: 9 database tests pass and its survey reads all 2,280 messages, none rejected). Every ruling asked

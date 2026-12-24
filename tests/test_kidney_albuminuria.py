@@ -5,6 +5,7 @@ the tests without establishing the cause. See docs/superpowers/specs/2026-12-23-
 
 from __future__ import annotations
 
+import random
 from collections import Counter
 from dataclasses import replace
 from datetime import date
@@ -192,3 +193,107 @@ def test_a_step_changes_no_earlier_result(found: Found) -> None:
         other, _ = draw_patient(AURUKUN, index)
     before = [replace(e, reasons=()) for e in record.episodes if e.collected.date() <= first]
     assert before == [replace(e, reasons=()) for e in other.episodes if e.collected.date() <= first]
+
+
+def _urine(record: PatientRecord, course: Course) -> Document | None:
+    assert course.urine is not None
+    collected = course.urine.isoformat()
+    return next(
+        (
+            d
+            for d in record.documents
+            if d.title == "Urine microscopy and culture" and d.facts["collected"] == collected
+        ),
+        None,
+    )
+
+
+def _letter(record: PatientRecord) -> Document | None:
+    found = [d for d in record.documents if d.specialty == "Nephrology"]
+    assert len(found) <= 1
+    return found[0] if found else None
+
+
+def test_red_cells_have_the_shares_of_the_study() -> None:
+    # Hoy 2012, Table 3: blood on the dipstick of 12 of 92 men and 16 of 85 women with the history.
+    rng = random.Random(3)
+    for sex, share in (("male", 12 / 92), ("female", 16 / 85)):
+        drawn = [apsgn_adult.red_cells(rng, sex, CFG["adult"]) for _ in range(20_000)]
+        seen = [n for n in drawn if n is not None]
+        assert len(seen) / len(drawn) == pytest.approx(share, abs=0.01)
+        assert min(seen) > 10 and all(n % 10 == 0 for n in seen)
+
+
+def test_the_urine_report_states_the_red_cells(found: Found) -> None:
+    seen = Counter[bool]()
+    for r, c in found:
+        report = _urine(r, c)
+        if report is None:
+            continue
+        findings = report.facts["findings"]
+        seen[bool(findings)] += 1
+        assert ("Erythrocytes <10 x10^6/L" in report.text) == (not findings)
+        assert "Culture: No growth." in report.text and "Casts: none seen." in report.text
+        for f in findings:
+            assert f["key"] == "red_cells" and f["actionable"]
+            assert f["term"] in report.text.lower()
+    assert seen[True] and seen[False] > seen[True]
+
+
+def test_the_gp_refers_by_the_criteria_of_kdigo(found: Found) -> None:
+    # KDIGO 2024, Figure 48: the cause uncertain, an ACR that stays above 70 mg/mmol, or one that
+    # stays at 30 or more with red cells in the urine.
+    why = Counter[str]()
+    for r, c in found:
+        assert c.diagnosed is not None and c.ultrasound is not None
+        on = {e.collected.date(): e for e in r.episodes}
+        stated = [x.value for d in c.visits[0].tests if (x := _of(on[d], "uacr")) is not None]
+        held = {x.concept for x in r.conditions if x.active_on(c.diagnosed)}
+        high = min(stated) > 70
+        uncertain = not held & {"type_2_diabetes", "hypertension", "heart_failure"}
+        plan, letter, urine = _note(r).text, _letter(r), _urine(r, c)
+        assert ("Refer to nephrology: " in plan) == (high or uncertain)
+        assert ("uACR stays above 70 mg/mmol" in plan) == high
+        assert ("cause uncertain" in plan) == uncertain
+        waits = min(stated) >= 30 and not (high or uncertain)
+        assert ("Refer to nephrology if the urine shows red cells." in plan) == waits
+        red = urine is not None and bool(urine.facts["findings"])
+        if not (high or uncertain or (waits and red)):
+            assert letter is None, r.person.id
+            why["not referred"] += 1
+            continue
+        why["high" if high else "uncertain" if uncertain else "red cells"] += 1
+        if (AURUKUN.as_of - c.diagnosed).days > 130 and r.person.death_date is None:
+            assert letter is not None, r.person.id
+        if letter is None:
+            continue
+        # After the urine and the scan the GP asked for, and it says what they showed.
+        assert urine is not None and letter.written > urine.written
+        assert letter.written.date() > c.ultrasound[0]
+        assert ("showed red cells" in letter.facts["impression"]) == red
+        assert ("normal size" in letter.facts["impression"]) == c.ultrasound[1]
+        assert "rogressive" not in letter.text
+        assert "post-streptococcal glomerulonephritis in childhood" in letter.facts["impression"]
+    assert why["not referred"] and why["high"] and why["uncertain"], why
+
+
+def test_the_nephrologist_suggests_an_sglt2_inhibitor_only_where_the_pbs_has_it(
+    found: Found,
+) -> None:
+    # The criteria of the PBS at an eGFR of 45 to 90 (item 13106T): an ACR of 22.6 mg/mmol or more,
+    # and an ACE inhibitor or ARB taken for four weeks.
+    suggested = 0
+    for r, _ in found:
+        letter = _letter(r)
+        if letter is None:
+            continue
+        results = Context(r, letter.written.date()).results()
+        egfr, uacr = results["egfr"][0].value, results["uacr"][0].value
+        taken = [m for m in r.taking(letter.written.date()) if m.drug_class == "acei_arb"]
+        advice = " ".join(letter.facts["recommendations"])
+        assert ("Consider an ACE inhibitor or ARB" in advice) == (not taken)
+        if "Suggest an SGLT2 inhibitor" in advice:
+            suggested += 1
+            assert 20 <= egfr <= 90 and uacr >= 22.6
+            assert (letter.written.date() - taken[0].started).days >= 28
+    assert suggested

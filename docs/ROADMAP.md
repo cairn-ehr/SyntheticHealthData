@@ -157,7 +157,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       2026-12-23, built 2026-12-24: skin sores, a case, the household, the adult who had it;
       `docs/superpowers/specs/2026-12-23-apsgn-design.md`): judge the session's calls (the four "As built"
       sections) and the drawn examples (`out/review/remote_household_examples.md`,
-      `out/review/remote_apsgn_adult_examples.md`, with kidney disease by KDIGO); the injection for a child's
+      `out/review/remote_apsgn_adult_examples.md`, with kidney disease and referral by KDIGO: is an "uncertain
+      cause" none of diabetes, high blood pressure and heart failure?); the injection for a child's
       sores: 9 in 10 as accepted, or the 7 in 10 of an audit; whether the share sent to hospital in New South
       Wales, the Territory's 0.92, should be all, as the illness is not notifiable there. ReportTriage has no
       concept for C3, C4, ASOT or anti-DNase B yet.

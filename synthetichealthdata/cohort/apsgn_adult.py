@@ -52,6 +52,17 @@ def usual_uacr(rng: random.Random, table: list[list[float]]) -> float:
     return 0.0
 
 
+def red_cells(rng: random.Random, sex: str, adult: dict[str, Any]) -> int | None:
+    """The red cells in the urine of a patient with the history, in 10^6/L as a microscopy report
+    states them, or None for no more than anyone has. `adult` is [adult] of apsgn.toml. Within the
+    range every doubling is as likely as another. Both numbers are always drawn."""
+    among, place = rng.random(), rng.random()
+    if among >= adult["red_cells"][sex]:
+        return None
+    low, high = adult["red_cells"]["count"]
+    return round(float(low * (high / low) ** place) / 10) * 10
+
+
 def with_history(
     rng: random.Random, record: PatientRecord, baseline: Baseline, age: int, cfg: dict[str, Any]
 ) -> tuple[PatientRecord, Baseline]:

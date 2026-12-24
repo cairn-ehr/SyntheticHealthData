@@ -162,15 +162,16 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   adults among them the community's rates of diabetes, high blood pressure, kidney disease and back
   pain; the children have skin sores and post-streptococcal glomerulonephritis, for which only
   brothers and sisters who are patients are examined. An adult who had it as a child has a raised
-  urine albumin more often, and kidney disease on record once it lasts; past 39 how often is a
-  judgement, no blood is found in the urine, and no one is referred for it. Without diabetes or
-  kidney disease only these adults have the yearly urine test that guidelines ask of all, and only
-  they have kidney disease with a normal eGFR. Everything else occurs at national rates, new kidney
-  disease included, and the other diseases of remote communities (rheumatic heart disease, scabies)
-  are absent. Kidneys fail no faster than elsewhere, and there is less albumin in the urine than
-  remote clinics measure. The record reads as a city general practice's: no remote area nurse or
-  Aboriginal health practitioner, no supply without a prescription, no retrieval, the state's one
-  synthetic hospital. Later parts change this (issue 120).
+  urine albumin more often, and kidney disease on record once it lasts; past 39 how often is not
+  known from a study, and the nephrologist they are referred to orders no serology or biopsy.
+  Without diabetes or kidney disease only these adults have the yearly urine test that guidelines
+  ask of all, and only they have kidney disease with a normal eGFR. Everything else occurs at
+  national rates, new kidney disease included, and the other diseases of remote communities
+  (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere, and there is
+  less albumin in the urine than remote clinics measure. The record reads as a city general
+  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
+  prescription, no retrieval, the state's one synthetic hospital. Later parts change this (issue
+  120).
 
 ## Questions the cohort cannot answer well
 

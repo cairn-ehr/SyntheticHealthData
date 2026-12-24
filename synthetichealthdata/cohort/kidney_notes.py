@@ -1,6 +1,7 @@
 """The documents of chronic kidney disease found during an adult's history: the GP's note of
-the diagnosis, the pain management review after an NSAID is stopped, and the urine report and
-ultrasound requested at the diagnosis.
+the diagnosis, the pain management review after an NSAID is stopped, the urine report and
+ultrasound requested at the diagnosis, and the nephrologist's letter where the GP refers
+(kidney_referral.py).
 
 Rendered from the record and its course (kidney_onset.py), after the example notes of the
 design (docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md). The maintainer judged
@@ -15,10 +16,10 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import apsgn_adult
+from synthetichealthdata.cohort import apsgn_adult, childdata, kidney_referral
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.kidney_albuminuria import ALBUMINURIA as ALBUMINURIA_LASTED
-from synthetichealthdata.cohort.kidney_diagnosis import NEW, Course, Visit
+from synthetichealthdata.cohort.kidney_diagnosis import NEW, Course, Visit, free_day, span
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
@@ -52,9 +53,6 @@ ADVICE_IN_HEART_FAILURE = (
 """And to a patient with heart failure, who is not told to drink more (ruled 2026-12-18)."""
 
 
-MAY_HAVE_CAUSED = ("type_2_diabetes", "hypertension", "heart_failure", apsgn_adult.CONCEPT)
-"""The major causes of chronic kidney disease, in the note's order (ruled 2026-12-24): those the
-patient has are named as what to consider, and never as the cause."""
 CONTRACEPTION_UNTIL = 50
 """The age to which a woman who starts an ACE inhibitor or ARB has contraception discussed (KDIGO
 2024, practice point 4.1.4, for "child-bearing potential"; the age is a judgement)."""
@@ -88,8 +86,15 @@ def kidney_documents(
     ]
     lasts = {v.tests[-1] for v in course.visits if v.tests}
     out = [*beside_the_notes(written, record, lasts), *notes]
-    # The urine of the diagnosis: no casts, no red cells and no growth, until the diseases
-    # that lead to kidney failure are modelled (issue 120).
+    # The urine of the diagnosis: no casts and no growth, and red cells only in some of those found
+    # by their albuminuria, until the diseases that lead to kidney failure are modelled (issue 120).
+    adult = childdata.apsgn()["adult"]
+    for_red_cells, for_letter = random.Random(rng.random()), random.Random(rng.random())
+    red_cells = (
+        apsgn_adult.red_cells(for_red_cells, record.person.sex, adult)
+        if _by_ratio(course)
+        else None
+    )
     cfg = parameters()["reports"]["urine_culture"]
     urine = urine_culture(
         record,
@@ -101,6 +106,7 @@ def kidney_documents(
         notes="New diagnosis of chronic kidney disease. "
         + ("?red cells ?casts." if _by_ratio(course) else "?casts."),
         casts="none seen",
+        red_cells=red_cells,
     )
     if urine.written.date() < end:
         out.append(urine)
@@ -110,6 +116,16 @@ def kidney_documents(
         out.append(
             renal_ultrasound(Context(record, day), for_scan, zone, number, course.stage, normal)
         )
+    # Seen once both reports are there: the letter quotes them.
+    wait = span(for_letter.random(), adult["referral"]["seen_days"])
+    seen = free_day(record, max(day, urine.written.date()) + wait)
+    if _by_ratio(course) and seen < end and not any(d.specialty == "Nephrology" for d in out):
+        number = 1 + sum(d.kind == "specialist_letter" for d in out)
+        letter = kidney_referral.referral_letter(
+            record, course, seen, red_cells, adult["referral"], number, for_letter, zone
+        )
+        if letter is not None:
+            out.append(letter)
     return tuple(sorted(out, key=lambda d: d.written))
 
 
@@ -207,8 +223,7 @@ def _diagnosis(
     opening = f"CKD stage {course.stage[1:]}{ALBUMINURIA[course.category]}"
     opening += f", with {_listed(beside)}." if beside else "."
     if by_ratio:
-        held = {c.concept: c.label for c in record.conditions if c.active_on(day)}
-        consider = [CONDITION_NAMES.get(k, held[k]).lower() for k in MAY_HAVE_CAUSED if k in held]
+        consider = kidney_referral.to_consider(record, day)
         opening = (
             f"CKD {course.stage} {course.category} by KDIGO, cause not established. To consider: "
             f"{_listed(consider)}."
@@ -240,6 +255,11 @@ def _diagnosis(
     plan = [
         opening,
         f"{_listed(asked)} requested.",
+        *(
+            kidney_referral.plan_line(record, course, childdata.apsgn()["adult"]["referral"])
+            if by_ratio
+            else ()
+        ),
         pressure,
         f"Stop {course.stopped}: NSAIDs to be avoided from now on. Pain management review in "
         "2 to 4 weeks."

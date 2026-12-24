@@ -203,7 +203,7 @@ label = "Post-streptococcal glomerulonephritis in childhood"
 # numbers of Table 4; the counts read off the figure add up to every total of Table 3). At 34 or more
 # and from 3.4 to 33: 1 and 3 of 20 males at 10 to 19, 5 and 8 of 35 at 20 to 29, 5 and 17 of 37 at 30
 # to 39; 2 and 3 of 16 females, 6 and 13 of 36, 11 and 13 of 33.
-# From 40 on the shares of 30 to 39 are kept (a judgement: the study left out those of 40 or more). They
+# From 40 on the shares of 30 to 39 are kept (accepted 2026-12-24: the study left out those of 40 or more). They
 # agree with a second way to the figure: the First Nations share with albuminuria at 55 and over (27.0%),
 # made remote (times 1.85) and given the study's odds ratio (2.3 to 2.9), is 69 to 74%. An older adult's
 # diabetes and kidney disease add to it, as the higher of the two ratios counts.
@@ -221,6 +221,30 @@ female = [
     [[0.167, 34, 500], [0.361, 3.4, 34]],
     [[0.333, 34, 500], [0.394, 3.4, 34]],
 ]
+
+# Red cells in the urine sent when the kidney disease is found: the share with blood on the dipstick
+# among those of the same study with the history (Table 3: 12 of 92 males, 16 of 85 females; 7.1 and
+# 11.5% of those without it). Taken the same at every ACR (a judgement: the study gives no share by
+# ACR). `count` in 10^6/L: above 10 is raised (RCPA Manual); the range is a judgement, for the wording.
+[adult.red_cells]
+male = 0.130
+female = 0.188
+count = [30, 200]
+
+# When the GP refers kidney disease found by its ACR to a nephrologist (KDIGO 2024,
+# doi:10.1016/j.kint.2023.10.018, Figure 48; ruled 2026-12-24): an ACR in mg/mmol that stays above
+# `uacr_alone`, one that stays at `uacr_with_red_cells` or more with red cells in the urine, or an
+# uncertain cause (kidney_referral.py says how that is read).
+[adult.referral]
+uacr_alone = 70
+uacr_with_red_cells = 30
+# Days from the later of the urine report and the ultrasound to the clinic: a judgement, those of the
+# letter for an eGFR below 30 (documents.py).
+seen_days = [28, 70]
+# The letter suggests an SGLT2 inhibitor where the PBS pays for it at an eGFR of 45 or more (item 13106T,
+# research note adult_onsets_ckd_guidelines.md, section 6): an eGFR up to 90, an ACR of this or more, and
+# an ACE inhibitor or ARB for these days.
+sglt2_inhibitor = { egfr = [20, 90], uacr = 22.6, after_days = 28 }
 
 # The problem list's entry. Its ICD-11 entity is GB40 Nephritic syndrome, as ICD-11 has none for the
 # disease itself. Read from Wikidata (property P7807, with P7329 GB40) and Find-A-Code on 2026-12-23;
