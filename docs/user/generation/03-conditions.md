@@ -270,11 +270,12 @@ from finding it can move the routine collection it is found at.
 glomerulonephritis as a child is also followed by the albumin/creatinine ratio
 (`cohort/kidney_albuminuria.py`; ruled 2026-12-24: "Document CKD according to KDIGO"). A first ratio
 of 3.0 mg/mmol or more is repeated at about three months for 55% and left to the next yearly one for
-the rest. Two raised ones three months apart, with none under 3.0 between them, make the diagnosis,
-whatever the eGFR: "CKD G2 A2 by KDIGO, cause not established". The note names the patient's diabetes,
-high blood pressure, heart failure and illness of childhood as what to consider, asks for an
-ultrasound and a urine microscopy, and treats as above. The urine shows red cells in 13% of men and
-19% of women, as Hoy 2012 counted.
+the rest. The 55% is the share for a low eGFR; for the ratio Li et al. 2025 counted 30% within 6
+months, and the change waits for a ruling. Two raised ones three months apart, with none under 3.0
+between them, make the diagnosis, whatever the eGFR: "CKD G2 A2 by KDIGO, cause not established". The
+note names the patient's diabetes, high blood pressure, heart failure and illness of childhood as what
+to consider, asks for an ultrasound and a urine microscopy, and treats as above. The urine shows red
+cells in 13% of men and 19% of women, as Hoy 2012 counted.
 
 The GP refers to a nephrologist by KDIGO's criteria (`cohort/kidney_referral.py`; ruled 2026-12-24):
 a ratio that stays above 70 mg/mmol, one that stays at 30 or more with red cells in the urine, or an

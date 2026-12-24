@@ -63,7 +63,8 @@ def played(
     far as it got: `kidney_onset.played`, for the ratio in place of the eGFR.
 
     The GP repeats as many first raised ratios as first low eGFRs ([onset.ckd] `by_the_handbook`
-    and `one_repeat` together): a judgement, as no figure for the ratio was found.
+    and `one_repeat` together), a judgement: Li 2025 (doi:10.1136/bmjopen-2024-096730) counted 30.3%
+    of first raised ratios repeated within 6 months, which waits for a ruling (issue 134).
     """
     course = baseline.kidney
     assert course is not None
