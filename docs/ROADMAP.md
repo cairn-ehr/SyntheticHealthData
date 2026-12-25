@@ -139,6 +139,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
+- [ ] **(decision)** What to take from Synthea (`research_notes/Synthea comparison, December 2026/README.md`, 2026-12-25):
+      which of its 13 proposals to plan, and in what order. First by the note: an adult's smoking, alcohol, height,
+      weight and BMI (with #148); then a cohort that moves forward in time, care due and not given, AU Core FHIR. And
+      whether an Aboriginal or Torres Strait Islander organisation reviews `--remote` before it grows.
 - [ ] **(decision)** The cause of known kidney disease (#120, part A): judge the redrawn examples
       (`out/review/kidney_cause_examples.md`): whether the ages now read right (median 66; 78 before the cause
       followed age), and the session's calls in making it follow age and sex
