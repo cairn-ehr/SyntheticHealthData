@@ -102,6 +102,35 @@ of all 74.3.
   and 53.0% is 31% [C], if each year is independent. That a check includes a uACR is an assumption: Kidney Health
   Australia and the Kimberley's guideline ask for it in every adult.
 
+## 5. The remote figures, checked at their sources (2026-12-25)
+
+Before step K2 was built a research agent read each of ruling 6's figures again where it is published. All agree with
+what is above and in `remote_practice.md`.
+
+| Figure | Where it is printed | Read |
+|---|---|---|
+| Albuminuria 30.5% remote (±4.7), 14.0% non-remote, 16.5% all | NATSIHMS 2022–24, Table 5.3 and 5.4, "Presence of albuminuria" | [F] |
+| 8.5%, 19.3% and 27.0% at 18–34, 35–54 and 55 and over | the same, Table 3.3 (±4.1, 6.1 and 7.6) | [F] |
+| Raised is 2.5 mg/mmol or more in men, 3.5 in women, on one spot urine | the survey's release page and its page on kidney disease biomarkers | [F] |
+| 69 of 140 with a raised ratio; a ratio on file for 51%; median 3.8 (1.1–20.0) | Hayes 2025, PubMed abstract (PMID 40885604) | [A] |
+| A health check in 24 months: 42.8% from 15 and 53.0% from 55, Very Remote (Remote 44.3% and 52.8%) | AIHW HPF, Table D3.04.25, June 2025 | [F] |
+| Medicare health checks 2023–24: Remote 30.9%, Very remote 25.5%, both 27.6% | AIHW HPF, Table D3.04.4 | [F] |
+
+- The ABS site was offline (until 4 January 2027): its data cubes and pages were read from the Internet Archive's copies
+  of May 2025 and of September to November 2026. To read again when it is back. 92.5% of the survey's adults had a
+  urine analysed (Table 5.3, note e).
+- Hayes 2025 is confirmed from its abstract only. The publisher's page sits behind a check for robots; the paper is
+  CC BY, so a person can open it. The abstract gives neither the cut-off for "clinically significant albuminuria" nor
+  the state. The cohort is 274 Aboriginal adults with type 2 diabetes who regularly attended two rural Aboriginal
+  Community Controlled Health Organisations, January 2020 to January 2021.
+- **Found on the way: how often a ratio is recorded in diabetes** [F]. Of the regular clients aged 18 and over with
+  type 2 diabetes of First Nations primary health care organisations, June 2025, an ACR was recorded in the 12 months
+  before for 53.5% in Remote and 54.2% in Very Remote services (51.3% of all; with an eGFR too 51.2%, 50.9% and 47.8%; AIHW,
+  national Key Performance Indicators, PI18, Table S3.92; 10,262 and 13,571 clients). By age (Table S3.94, both tests):
+  43.6% at 18–34 to 51.0% from 65. The cohort gives everyone with diabetes a ratio every year (the design's non-goals).
+  The indicator counts only clients with diabetes or cardiovascular disease: there is no figure for all clients, so
+  that a health check has a ratio stays an assumption.
+
 ## Not found
 
 - An Australian share of people with hypertension who have a uACR.

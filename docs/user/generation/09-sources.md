@@ -141,6 +141,14 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   *National Aboriginal and Torres Strait Islander Health Survey 2022–23*, Tables 2.3 and 5.3 (high
   blood pressure, back problems), *Health Measures Survey 2022–24* (eGFR) and *National Health
   Survey 2022*, Table 3.3 (back problems by age).
+- Albumin in the urine in a remote community (`[rates.albuminuria]` of `data/remote.toml`): Hayes et
+  al., *Heart Lung Circ* 2025;34:1069, doi:10.1016/j.hlc.2025.06.1019 (raised in half of those with
+  type 2 diabetes; its abstract only); ABS, *National Aboriginal and Torres Strait Islander Health
+  Measures Survey 2022–24*, Tables 3.3 and 5.3 (albuminuria by age and by remoteness; read from the
+  Internet Archive's copy); AIHW, *Aboriginal and Torres Strait Islander Health Performance
+  Framework*, Tables D3.04.25 and D3.04.4 (health checks). Not used yet: AIHW, national Key
+  Performance Indicators, PI18, Table S3.92 (a ratio recorded in 12 months for 54% of Very Remote
+  services' clients with type 2 diabetes).
 - Skin sores in a remote community (`data/skin_sores.toml`): Hendrickx et al., *PLoS One* 2018,
   doi:10.1371/journal.pone.0203684 (visits under 6 years); Davis et al., *Rural Remote Health*
   2015;15:2804 (by age, as quoted by the Kimberley's situational analysis of 2021); Bowen et al.,

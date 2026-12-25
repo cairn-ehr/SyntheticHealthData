@@ -97,6 +97,55 @@ ages = [18, 20, 30, 40, 50, 60, 70]
 male = [3.0, 7.9, 18.9, 25.7, 36.9, 37.4, 12.5]
 female = [3.0, 7.9, 18.9, 25.7, 36.9, 37.4, 12.5]
 
+# Albuminuria with a normal eGFR (issue 134, step K2; cohort/albuminuria_level.py). Ruling 6 of
+# 2026-12-25, "all three" figures as proposed
+# (docs/superpowers/specs/2026-12-24-albuminuria-design.md):
+#
+# - `with_diabetes`: the share of those with diabetes and no kidney disease whose uACR is raised on
+#   one test: 69 of 140 people with type 2 diabetes tested in two rural Aboriginal health services,
+#   2020 to 2021 (Hayes et al., Heart Lung Circ 2025, doi:10.1016/j.hlc.2025.06.1019).
+# - `all_adults`, from each of `ages` on: the share of all adults raised on one test. A judgement:
+#   the national share at that age (8.5%, 19.3% and 27.0%: ABS NATSIHMS 2022-24, Table 3.3) times
+#   remote over all areas (30.5% over 16.5%, Table 5.3). No figure by remoteness and age was found.
+# - `tested`: the chance that one without diabetes or kidney disease has a uACR in a given year,
+#   the rate of health checks. In the last 24 months 42.8% of the regular clients aged 15 and over
+#   of Very Remote services had one, and 53.0% of those from 55 (AIHW HPF Table D3.04.25, June
+#   2025): 24% and 31% a year, each year as likely as the other; 25.5% of the population had a
+#   Medicare health check in 2023-24 (Table D3.04.4). That a health check has a uACR is assumed.
+#   Kidney Health Australia's handbook and the Kimberley's guideline ask for one every year.
+#
+# Raised is the survey's: 2.5 mg/mmol or more in men, 3.5 in women ([onset.albuminuria] of
+# cohort.toml, whose share above 30 and whose shares of repeats and diagnoses hold here too).
+# Every figure was read again at its source on 2026-12-25 (the ABS tables from the Internet
+# Archive's copy, Hayes 2025 from its abstract):
+# research_notes/Open issues, November 2026/albuminuria.md, section 5.
+[rates.albuminuria]
+with_diabetes = 0.50
+ages = [18, 35, 55]
+all_adults = [0.157, 0.357, 0.499]
+# Derived: what the median uACR of one with diabetes and no kidney disease is multiplied by, on
+# top of the factor everyone with diabetes has ([diabetes] `uacr_factor`), fitted to
+# `with_diabetes`. `uv run python -m synthetichealthdata.cohort.albuminuria_level remote` fits it
+# and [rates.albuminuria.factor] again: refit them if a figure here, a rate above, the adults who
+# had glomerulonephritis as a child (apsgn.toml) or what [onset.albuminuria] says to refit for
+# change.
+diabetes_factor = 1.8
+
+# Derived: the same for one with neither diabetes nor kidney disease, from each age on, fitted so
+# that all adults of that age reach `all_adults` (those with kidney disease at their stage's
+# ratio, those who had glomerulonephritis as a child at theirs). One row for both sexes. Never
+# below 1, a call of the session: at 18 to 34 the fit asks for 0.8, as the cohort's young adults
+# have more diabetes than the survey's, and with 1 about 17% of them are raised, not 16%.
+[rates.albuminuria.factor]
+ages = [18, 35, 55]
+male = [1.0, 1.4, 2.2]
+female = [1.0, 1.4, 2.2]
+
+[rates.albuminuria.tested]
+ages = [18, 55]
+male = [0.25, 0.31]
+female = [0.25, 0.31]
+
 # 8% of those with back pain on an opioid, where the cohort has 12%: a judgement ("for starters"),
 # as no source gives it. The probability is cohort.toml's 0.11 less the same 0.04, since some
 # have an opioid for arthritis.

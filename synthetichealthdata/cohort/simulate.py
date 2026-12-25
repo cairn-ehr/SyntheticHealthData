@@ -316,7 +316,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     ratio = stream(spec.seed, "albuminuria", person.id)
     diabetic = bool(has.get(adult_onset.CONCEPT))
     yearly, baseline = albuminuria_level.usual(
-        ratio, record, baseline, age, diabetic, stage, history_start
+        ratio, record, baseline, age, diabetic, stage, history_start, own.get("albuminuria")
     )
     if own:  # an Aboriginal or Torres Strait Islander adult of a remote community (issue 120)
         childhood = stream(spec.seed, "childhood apsgn", person.id)

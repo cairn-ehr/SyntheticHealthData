@@ -47,6 +47,13 @@ from synthetichealthdata.cohort.visits import REPEAT_UACR as REPEAT
 ALBUMINURIA = "albuminuria"
 """The kind of the visit at which the diagnosis is made (`kidney_diagnosis.Visit`)."""
 
+YEARS = 12
+"""How many times in a row a ratio that comes in some years only is drawn to come or not: once
+for each routine collection at which it is due, about one a year.
+
+shortcut: a history of more than about 9 years has the last of them for every later collection;
+draw as many as the history has years if one that long is ever wanted (the default is 3)."""
+
 
 def raised_at_start(record: PatientRecord, baseline: Baseline, start: date) -> bool:
     """Whether the patient's usual ratio is 3 mg/mmol or more on `start`, the first day of the
@@ -58,7 +65,7 @@ def followed(
     rng: random.Random,
     record: PatientRecord,
     baseline: Baseline,
-    yearly: bool,
+    yearly: float,
     diabetic: bool,
     start: date,
 ) -> tuple[PatientRecord, Baseline]:
@@ -67,8 +74,10 @@ def followed(
     is usually raised that day, with the kidney disease on record already
     (`albuminuria_level.known`). Unchanged for everyone else.
 
-    `yearly`: one with high blood pressure alone who has an ACR every year
-    (`albuminuria_level.usual`). `diabetic`: with type 2 diabetes, on record or found during the
+    `yearly`: the chance of an ACR each year it is due for one who would have none otherwise
+    (`albuminuria_level.usual`): 1 with high blood pressure alone and one every year, between 0
+    and 1 in a remote community, where which years is drawn here and one tested so is as much
+    less often known already. `diabetic`: with type 2 diabetes, on record or found during the
     history. An adult who had glomerulonephritis as a child is followed whatever else they have. A
     patient with kidney disease on record is not: the action plan asks for the ratio.
     """
@@ -81,16 +90,17 @@ def followed(
         shares = shares | childdata.apsgn()["adult"]["ratio"]
     # One whose diabetes is yet to be found has no ratio on the first day, and one drawn to
     # cross an eGFR of 60 has kidney disease to be found: neither is known already.
-    tested = yearly or childhood or record.has("type_2_diabetes")
+    tested = 1.0 if childhood or record.has("type_2_diabetes") else yearly
     if (
-        tested
-        and baseline.kidney is None
-        and place < shares["known_at_start"]
+        baseline.kidney is None
+        and place < shares["known_at_start"] * tested
         and raised_at_start(record, baseline, start)
     ):
         return albuminuria_level.known(rng, record, baseline, start), baseline
     course = baseline.kidney or Course(None, parameters()["onset"][CONCEPT])
-    course = replace(course, ratio=shares, yearly=yearly or childhood)
+    some = 0 < tested < 1
+    years = tuple(rng.random() < yearly for _ in range(YEARS)) if some else ()
+    course = replace(course, ratio=shares, yearly=bool(yearly) or childhood, years=years)
     return record, replace(baseline, kidney=course)
 
 

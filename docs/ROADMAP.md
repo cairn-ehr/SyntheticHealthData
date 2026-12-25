@@ -150,8 +150,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       ruled 2026-12-25, step K1, the city, built that day): judge the drawn examples
       (`out/review/albuminuria_examples.md`) and the session's calls ("As built: K1"), above all call 12 (the ACE
       inhibitor or ARB at the diagnosis, ruled again on 2026-12-25: only at a pressure that allows it, and then in
-      0.4; its wording and its calls) and a yearly test that can come two years apart (#146). Then step K2 (the
-      remote community).
+      0.4; its wording and its calls) and a yearly test that can come two years apart (#146). Step K2, the remote
+      community, built 2026-12-25 on ruling 6: judge its examples (`out/review/remote_albuminuria_examples.md`) and
+      calls ("As built: K2": no factor below 1, a chance at each routine collection, known at the start by the
+      chance, the referral for an uncertain cause, and 32% of the adults with kidney disease on the problem list).
 - [ ] **(decision)** Chronic conditions come together too rarely (#148; research in
       `research_notes/Open issues, November 2026/comorbidity.md`): with diabetes, high blood pressure is less
       likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
@@ -162,8 +164,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
 - [ ] **(decision)** A remote practice, step R2 (#120; built 2026-12-22 on the rulings of that day): judge the
       session's calls (the design's "As built: R2"). The drawn patients were approved on 2026-12-23.
-      Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin in the urine that
-      remote clinics measure (#134). An evidence-based share for opioids in back pain, when one is published.
+      Not in it: a remote rate of new kidney disease, kidneys that fail faster, and the albumin of those who
+      already have kidney disease (#134; the albumin of the others is step K2, built 2026-12-25). An evidence-based
+      share for opioids in back pain, when one is published.
 - [ ] **(decision)** A remote practice, step R3, acute post-streptococcal glomerulonephritis (#120; ruled
       2026-12-23, built 2026-12-23 and 24: skin sores, a case, the household, the adult who had it;
       `docs/superpowers/specs/2026-12-23-apsgn-design.md`): judge the session's calls (the four "As built"
@@ -282,9 +285,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
-      APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city (#134, step K1),
-      2026-12-25. Next: albuminuria in the remote community (K2), the results of a glomerular disease (B), one found
-      in an adult (D).
+      APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
+      community (#134, steps K1 and K2), 2026-12-25. Next: one found in an adult (D), the results of a glomerular
+      disease (B). Fewer yearly ratios in diabetes, as remote services record them (54%: AIHW nKPI PI18), waits on
+      a ruling.
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
