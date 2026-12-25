@@ -39,8 +39,8 @@ with high blood pressure having diabetes (the cohort's share), and 40.4% of thes
 against 16.5% nationally; stage 1 17.2%, stage 2 9.5%. National by age: 8.5% at 18–34, 19.3% at 35–54, 27.0% at 55 and
 over. Only 13.0% of those with a sign of kidney disease said they had it.
 
-**With type 2 diabetes in Aboriginal health services**: 69 of 140 people tested had a raised ratio (the paper's "50%"),
-median 3.8 mg/mmol (1.1 to 20.0), in two rural services, 2020 to 2021 (Hayes 2025,
+**With type 2 diabetes in Aboriginal health services**: 69 of 140 people tested had a raised ratio (the paper's "50%");
+the median of all tested was 3.8 mg/mmol (1.1 to 20.0). Two rural services, 2020 to 2021 (Hayes 2025,
 [doi:10.1016/j.hlc.2025.06.1019](https://doi.org/10.1016/j.hlc.2025.06.1019)) [A].
 
 ## 2. Whether it lasts
@@ -72,9 +72,11 @@ post-streptococcal glomerulonephritis as a child said that no figure was found a
 
 **On record.** Of patients whose results meet the rule for kidney disease, 23.2% have it recorded (Kitsos 2019,
 [doi:10.1177/2150132719833298](https://doi.org/10.1177/2150132719833298)) [F], 29.4% with diabetes (Bezabhe 2020, in
-`adult_onsets_ckd.md`). At any stage: neither paper gives stages 1 and 2 alone. Of 140,780 patients who met the rule
-13.9% had an eGFR of 60 or more (Wallace 2025,
-[doi:10.1016/j.lanwpc.2025.101541](https://doi.org/10.1016/j.lanwpc.2025.101541)) [F]; their mean age was 63.7.
+`adult_onsets_ckd.md`). Kitsos counts every stage and Bezabhe stages 3 to 5: neither gives stages 1 and 2 alone, and
+Kitsos found 16% recorded at stage 3a against 33% at 3b. Of 140,780 patients who met the rule, 13.9% of the 130,781 with
+an eGFR at the start had one of 60 or more (Wallace 2025,
+[doi:10.1016/j.lanwpc.2025.101541](https://doi.org/10.1016/j.lanwpc.2025.101541)) [F]; the mean age of these was 63.7,
+of all 74.3.
 
 ## 4. Who is tested
 
@@ -87,11 +89,14 @@ post-streptococcal glomerulonephritis as a child said that no figure was found a
 | the same, without type 2 diabetes | about 13% [C] | (3,630 − 1,508) / (18,698 − 2,715) |
 | Hypertension without diabetes, within 2 years, 20 health systems abroad | 4.1% (1.3 to 20.7) | Shin 2021, 2.1 million people, [doi:10.1161/HYPERTENSIONAHA.121.17323](https://doi.org/10.1161/HYPERTENSIONAHA.121.17323) [F] |
 
-- "At risk" in Jones 2023 is hypertension, obesity, smoking, vascular disease, or an Aboriginal or Torres Strait
+- "At risk" in Jones 2023 is no coded kidney disease and any of: hypertension coded or a blood pressure above 140/90,
+  diabetes coded or by glucose or HbA1c, obesity, smoking, ischaemic vascular disease, or an Aboriginal or Torres Strait
   Islander person over 30. "In time" is one year with hypertension or diabetes, else two. The 13% takes every uACR done
-  in type 2 diabetes to be part of a full check, so it is a little low. It is not for hypertension alone.
+  in type 2 diabetes to be part of a full check, so it is a little low. The 2,715 with type 2 diabetes also count
+  people with coded kidney disease, whom the 18,698 leave out. It is not for hypertension alone.
 - Shin 2021 also found testing unrelated to the patient's risk, and that those tested once are tested again far more
-  often than others are tested at all. Of those tested with hypertension 21.8% had 3.4 mg/mmol or more.
+  often than others are tested at all. Of those tested with hypertension 21.8% had 3.4 mg/mmol or more: the median
+  of the cohorts (5.6% to 43.4%).
 - **Remote.** A health check in the last 24 months: 42.8% of regular clients from age 15 in Very Remote services, 53.0%
   from 55; a Medicare health check within a year: 25.5% (`remote_practice.md`) [F]. 42.8% in two years is 24% a year,
   and 53.0% is 31% [C], if each year is independent. That a check includes a uACR is an assumption: Kidney Health

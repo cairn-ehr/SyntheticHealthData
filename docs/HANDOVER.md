@@ -405,7 +405,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all what counts as an
    uncertain cause for a referral (the shares from 40 on are accepted). **Next: albuminuria with a normal eGFR** (kidney
    disease stages 1 and 2, #134): designed on 2026-12-24, **to rule: `2026-12-24-albuminuria-design.md`, 1 to 6** (3
-   corrects the 0.55 of `kidney_albuminuria.py`). Then build K1 and K2, then **part D** (a glomerular disease found in
+   would replace the 0.55 of `kidney_albuminuria.py`). Then build K1 and K2, then **part D** (a glomerular disease in
    an adult). Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
    the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
    is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
