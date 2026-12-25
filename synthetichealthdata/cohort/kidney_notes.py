@@ -155,9 +155,12 @@ def _note(
     facts: dict[str, Any],
     rng: random.Random,
     zone: ZoneInfo,
+    pressure: tuple[int, int] | None = None,
 ) -> Document:
-    """A note of the course, with the reading of its own visit."""
-    systolic, diastolic = blood_pressure(record, day, rng, parameters()["blood_pressure"])
+    """A note of the course, with the reading of its own visit: `pressure`, where the course
+    took one at it (the diagnosis, before any medicine started)."""
+    cfg = parameters()["blood_pressure"]
+    systolic, diastolic = pressure or blood_pressure(record, day, rng, cfg)
     pulse = round(rng.gauss(72, 9))
     fibrillation = any(
         c.concept == "atrial_fibrillation" and c.active_on(day) for c in record.conditions
@@ -261,6 +264,9 @@ def _diagnosis(
         pressure = f"Already on {taken[0].drug}. {target}"
     elif albuminuric and potassium.value >= limit:
         pressure = f"Potassium {printed(potassium)}: no ACE inhibitor or ARB for now. {target}"
+    elif course.barred and course.pressure is not None:
+        reading = f"{course.pressure[0]}/{course.pressure[1]}"
+        pressure = f"BP {reading}: no ACE inhibitor or ARB for now. {target}"
     else:
         pressure = target
     colour = ckd_plan(course.stage, course.category) if course.category else None
@@ -294,6 +300,7 @@ def _diagnosis(
         {"results": facts},
         rng,
         zone,
+        course.pressure,
     )
 
 

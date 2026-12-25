@@ -282,12 +282,15 @@ def test_one_confirmed_result_in_ten_is_overlooked(new: New) -> None:
 
 
 def test_an_ace_inhibitor_starts_only_with_albuminuria_and_a_potassium_that_allows_it(
-    diagnosed: New,
+    new: New,
 ) -> None:
+    """Over everyone diagnosed, by the eGFR or by the ratio: the blood pressure allows a start in
+    some, and four in ten of those have one (ruled 2026-12-25; test_albuminuria_course.py)."""
     started = 0
     limit = parameters()["advice"]["acei_arb_potassium_below"]
-    for r, c in diagnosed:
-        assert c.diagnosed is not None
+    for r, c in new:
+        if c.diagnosed is None:
+            continue
         new_ones = [
             m for m in r.medications if m.drug_class == "acei_arb" and m.started == c.diagnosed
         ]
@@ -310,7 +313,7 @@ def test_an_ace_inhibitor_starts_only_with_albuminuria_and_a_potassium_that_allo
                 if f"after starting {new_ones[0].drug}" in e.reasons
             ]
             assert checks and low <= checks[0] <= high + 7, (r.person.id, checks)
-    assert started > 5
+    assert started > 3
 
 
 def _lowest(drug: str) -> str:

@@ -249,12 +249,17 @@ of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
    disease is not on record.
 5. **At the diagnosis**: a midstream urine for microscopy and culture that asks for casts (always
    unremarkable, until the diseases that lead to kidney failure are modelled); a full blood count,
-   lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An ACE
-   inhibitor or ARB starts where the uACR is A2 or above, the potassium is below 5.0 and the patient
-   has had neither, at the lowest strength the PBS lists for it (irbesartan at 75 mg), with
-   electrolytes checked 1 to 2 weeks later. The note advises to stay well hydrated and to restrict
-   salt. A patient with heart failure has the fluid restriction reinforced instead, with the signs
-   of dehydration to recognise, and the salt restriction emphasised.
+   lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An
+   ACE inhibitor or ARB may start where the uACR is A2 or above, the potassium is below 5.0 and the
+   patient has had neither: with high blood pressure on record or 130/80 and over at the visit, with
+   A3 at a normal pressure too, and never with a systolic under 100 (ruled 2026-12-25; Kidney Health
+   Australia's algorithm starts none below 130/80). Of those who may start, 0.4 do at that visit
+   (ruled; 40.9% within six months in Pennsylvania, 27% to 45% within a year in Stockholm), at the
+   lowest strength the PBS lists for it (irbesartan at 75 mg), with electrolytes checked 1 to 2
+   weeks later. Where the pressure allows none the note says so: "BP 128/73: no ACE inhibitor or ARB
+   for now". The note advises to stay well hydrated and to restrict salt. A patient with heart
+   failure has the fluid restriction reinforced instead, with the signs of dehydration to recognise,
+   and the salt restriction emphasised.
 6. **The pain management review** follows a stopped NSAID 2 to 4 weeks later: what it was taken
    for, and the alternatives. Paracetamol starts there where the patient takes none.
 7. **After the diagnosis** the routine collections follow the action plan of that day's stage and
@@ -271,7 +276,7 @@ from finding it can move the routine collection it is found at.
 (uACR) of 3.0 mg/mmol or more that lasts three months is kidney disease whatever the eGFR. Every
 adult without kidney disease who has the ratio each year is followed for it: everyone with type 2
 diabetes, 0.15 of those with high blood pressure and no diabetes when the history begins, and in a
-remote community an adult who had post-streptococcal glomerulonephritis as a child. That is 1,317 of
+remote community an adult who had post-streptococcal glomerulonephritis as a child. That is 1,318 of
 12,000 adults (seed 4).
 
 With high blood pressure alone the ratio is raised on one test in 13%, more often with age, as the
@@ -286,12 +291,12 @@ apart, with none under 3.0 between them, make the diagnosis: "CKD G2 A2 by KDIGO
 established". 0.1 are passed over until the next raised routine ratio, and the note then names the
 results that were not acted on. The note names the patient's diabetes, high blood pressure, heart
 failure and illness of childhood as what to consider, asks for an ultrasound and a urine microscopy,
-and treats as above. Of the 12,000, 152 are found so, and 105 of them start an ACE inhibitor or ARB.
+and treats as above. Of the 12,000, 147 are found so, and 19 of them start an ACE inhibitor or ARB.
 A patient whose eGFR also crosses 60 has one course that reads both tests, and the first rule met
 makes the diagnosis (58 of the 365 by the ratio).
 
 Of those whose usual ratio is 3.0 or more when the history begins, 0.25 have the kidney disease on
-record already, at stage G1 or G2 (50 of the 12,000). It is dated up to 5 years before, and their
+record already, at stage G1 or G2 (49 of the 12,000). It is dated up to 5 years before, and their
 medicines are as they were drawn.
 
 The adults who had glomerulonephritis as a child keep what was built for them: 0.55 are repeated,

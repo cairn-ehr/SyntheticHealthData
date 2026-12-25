@@ -148,9 +148,15 @@ do yet". Items marked **(decision)** wait on the maintainer.
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
 - [ ] **(decision)** Albuminuria with a normal eGFR (#134; `docs/superpowers/specs/2026-12-24-albuminuria-design.md`;
       ruled 2026-12-25, step K1, the city, built that day): judge the drawn examples
-      (`out/review/albuminuria_examples.md`) and the session's calls ("As built: K1"), above all the ACE inhibitor or
-      ARB of diabetes fitted again (0.18, from 0.32) and a yearly test that can come two years apart (#146). Then
-      step K2 (the remote community).
+      (`out/review/albuminuria_examples.md`) and the session's calls ("As built: K1"), above all call 12 (the ACE
+      inhibitor or ARB at the diagnosis, ruled again on 2026-12-25: only at a pressure that allows it, and then in
+      0.4; its wording and its calls) and a yearly test that can come two years apart (#146). Then step K2 (the
+      remote community).
+- [ ] **(decision)** Chronic conditions come together too rarely (#148; research in
+      `research_notes/Open issues, November 2026/comorbidity.md`): with diabetes, high blood pressure is less
+      likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
+      redraw for `--chronic-share` and missing links. A design first: how patients are selected, which links and
+      factors, and what to check against. Includes #124.
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).

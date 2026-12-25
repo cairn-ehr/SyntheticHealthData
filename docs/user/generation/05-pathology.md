@@ -100,12 +100,12 @@ with or without recorded dyslipidaemia (56% do).
 
 | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 806 with diabetes) |
 |---|---|---|
-| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 52.7% |
-| Total cholesterol < 4.0 mmol/L | 48.3% | 43.2% |
+| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 52.6% |
+| Total cholesterol < 4.0 mmol/L | 48.3% | 43.5% |
 | Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 64.9% |
 | HDL ≥ 1.0 mmol/L | 80.6% | 81.5% |
-| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 66.3% |
-| LDL < 2.0 mmol/L (fasting) | 45.2% | 49.4% |
+| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
+| LDL < 2.0 mmol/L (fasting) | 45.2% | 49.7% |
 
 A test holds every row to within 8 points. The LDL and triglyceride figures are the survey's
 shares of the people who fasted (data cube Table 14.3). Its Table 15.3, which gives the other
@@ -128,12 +128,12 @@ maintainer's correction of 2026-11-27. Poor control occurs too.
 
 ### Blood pressure
 
-A patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
-lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
-pressure is tuned so that 54% of treated patients read below 140/90, as in May Measurement Month
-Australia 2017–2021 (53.2% to 54.7%; Carnagarin et al.) and MedicineInsight 2017 (54.9% of
-diagnosed hypertension; Roseleur et al., *J Hypertens* 2021). The cohort gives 54–56%, with a
-mean of 135/80 on treatment, and a test holds it.
+A patient has a usual untreated pressure, each blood-pressure-lowering class taken before the day
+lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009; a medicine started at the visit has not
+lowered its reading), and each reading varies. The pressure is tuned so that 54% of treated patients
+read below 140/90, as in May Measurement Month Australia 2017–2021 (53.2% to 54.7%; Carnagarin et
+al.) and MedicineInsight 2017 (54.9% of diagnosed hypertension; Roseleur et al., *J Hypertens*
+2021). The cohort gives 54–56%, with a mean of 135/80 on treatment, and a test holds it.
 
 Nearly every patient with hypertension has a reading in the last year, where MedicineInsight
 found 85.3%: the cohort's records are more complete than real ones there.

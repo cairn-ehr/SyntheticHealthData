@@ -1391,6 +1391,23 @@ normal_ultrasound = 0.8
 # follows (confirmed 2026-12-18). The days to the review are a judgement.
 nsaid_stopped = "stopped at diagnosis of chronic kidney disease"
 pain_review_days = [14, 28]
+# An ACE inhibitor or ARB at the diagnosis, for a uACR of A2 or above (ruled 2026-12-25, amending
+# the ruling of 2026-12-18; research_notes/Open issues, November 2026/
+# acei_arb_normal_blood_pressure.md and acei_arb_use_in_diabetes.md). It may start with high blood
+# pressure on record or a reading at or over this at the visit, in either number: Kidney Health
+# Australia's handbook, 5th edition, algorithm on page 53 (none where the pressure is below
+# 130/80). With A3 it may start at a normal pressure too (the handbook, page 59: "persistent
+# macroalbuminuria"; KDIGO 2024, recommendation 3.6.1).
+acei_arb_from_pressure = [130, 80]
+# But never with a systolic pressure below this: "excessively low (e.g., SBP <100 mm Hg)", KDIGO
+# 2021 blood pressure guideline. No document gives a figure for starting: a judgement.
+acei_arb_not_below_systolic = 100
+# The share of those who may start who do at this visit. Measured overseas, none in Australia:
+# 40.9% within six months of a raised uACR in Pennsylvania (Qiao 2020,
+# doi:10.1161/HYPERTENSIONAHA.120.15956); 27% to 45% within a year in Stockholm (Créon 2026,
+# doi:10.1053/j.ajkd.2025.09.020). For the rest the note records the raised uACR and starts no
+# medicine, at this visit or later.
+acei_arb_started = 0.4
 
 # Albuminuria with a normal eGFR: kidney disease stages 1 and 2 (issue 134; ruled 2026-12-25, the
 # six questions of docs/superpowers/specs/2026-12-24-albuminuria-design.md). KDIGO 2024
@@ -1473,9 +1490,9 @@ insulin = 0.13
 statin = 0.50
 # Fitted again on 2026-12-25 (it was 0.32), when kidney disease came to be found by the urine
 # albumin during the history ([onset.albuminuria]): that diagnosis starts an ACE inhibitor or ARB
-# in about one person with diabetes in ten, and the target is the share on the last day. At seeds
-# 3, 5 and 7 with 12,000 adults each, 0.520 of 3,251 people with diabetes then take one.
-acei_arb = 0.18
+# in some ([onset.ckd] `acei_arb_started`), and the target is the share on the last day. At seeds
+# 3, 5 and 7 with 12,000 adults each, 0.518 of 3,251 people with diabetes then take one.
+acei_arb = 0.29
 
 [treatment.dyslipidaemia]
 statin = 0.64

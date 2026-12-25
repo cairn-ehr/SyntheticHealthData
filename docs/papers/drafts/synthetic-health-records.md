@@ -126,9 +126,9 @@ A tenth of first raised results wait for the next routine collection before anyo
 
 **Chronic kidney disease.** About 3% of adults have an eGFR that crosses 60 mL/min/1.73 m² during the history (365 of 12,000), at the rates of the AusDiab cohort by age and sex \[27\]. Results hover around the threshold, as real ones do. A first low result is followed up as Kidney Health Australia advises for 15% of patients, repeated once at three months for 40%, and left to the next routine collection for 45%; in Australian general practice 55% are repeated within six months \[28\].
 
-The diagnosis needs two results below 60 at least three months apart \[14\], and over half of these patients reach it before the history ends. At that visit the GP requests urine microscopy, an albumin-to-creatinine ratio and a kidney ultrasound, and stops any NSAID. An ACE inhibitor or ARB starts at the lowest listed strength where albuminuria and potassium allow, and a pain review follows a stopped NSAID two to four weeks later.
+The diagnosis needs two results below 60 at least three months apart \[14\], and over half of these patients reach it before the history ends. At that visit the GP requests urine microscopy, an albumin-to-creatinine ratio and a kidney ultrasound, and stops any NSAID. An ACE inhibitor or ARB may start at the lowest listed strength where albuminuria, potassium and blood pressure allow (high blood pressure on record or 130/80 and over at the visit, or a ratio above 30 mg/mmol; never with a systolic pressure under 100), and does for 40% of those patients, by the reviewing clinician's ruling on overseas figures. A pain review follows a stopped NSAID two to four weeks later.
 
-Kidney disease is also found with a normal eGFR, by a urine albumin-to-creatinine ratio of 3 mg/mmol or more that lasts three months \[14\]. Everyone with diabetes has the ratio each year, and so do 15% of those with high blood pressure alone, by the reviewing clinician's ruling. In them the ratio is raised on one test in 13%, spread over age and sex as the national survey found albuminuria \[11\]. A first raised ratio is repeated at three months for 30%, against 30.3% within six months in Australian general practice \[28\], and otherwise waits for the next yearly test. Two raised ratios three months apart make the diagnosis, which one GP in ten passes over until the next raised result. About 1% of adults are diagnosed this way during the history (152 of 12,000), and a quarter of those whose ratio is raised when it begins have the diagnosis on record already.
+Kidney disease is also found with a normal eGFR, by a urine albumin-to-creatinine ratio of 3 mg/mmol or more that lasts three months \[14\]. Everyone with diabetes has the ratio each year, and so do 15% of those with high blood pressure alone, by the reviewing clinician's ruling. In them the ratio is raised on one test in 13%, spread over age and sex as the national survey found albuminuria \[11\]. A first raised ratio is repeated at three months for 30%, against 30.3% within six months in Australian general practice \[28\], and otherwise waits for the next yearly test. Two raised ratios three months apart make the diagnosis, which one GP in ten passes over until the next raised result. About 1% of adults are diagnosed this way during the history (147 of 12,000), and a quarter of those whose ratio is raised when it begins have the diagnosis on record already.
 
 **The cause of advanced kidney disease.** Patients with kidney failure or an eGFR below 30 now carry a cause. About one in seven has a named one: a glomerular disease, polycystic kidney disease or reflux nephropathy. The shares are those of the Australia and New Zealand Dialysis and Transplant Registry for patients on dialysis \[29\] and of Queensland’s public kidney clinics for the others \[30\], and a named cause is likelier the younger the patient \[31\].
 
@@ -263,12 +263,12 @@ Where an Australian measurement exists, the cohort is tuned to reproduce it and 
 
 | Measure | Published Australian figure | Synthetic cohort |
 | --- | --- | --- |
-| Known diabetes: HbA1c 7.0% (53 mmol/mol) or less | 50.9% | 52.7% |
-| Known diabetes: total cholesterol below 4.0 mmol/L | 48.3% | 43.2% |
+| Known diabetes: HbA1c 7.0% (53 mmol/mol) or less | 50.9% | 52.6% |
+| Known diabetes: total cholesterol below 4.0 mmol/L | 48.3% | 43.5% |
 | Known diabetes, fasting: triglycerides below 2.0 mmol/L | 69.2% | 64.9% |
 | Known diabetes: HDL 1.0 mmol/L or more | 80.6% | 81.5% |
-| Known diabetes: no albuminuria | 63.2% | 66.3% |
-| Known diabetes, fasting: LDL below 2.0 mmol/L | 45.2% | 49.4% |
+| Known diabetes: no albuminuria | 63.2% | 64.6% |
+| Known diabetes, fasting: LDL below 2.0 mmol/L | 45.2% | 49.7% |
 | Treated hypertension: blood pressure below 140/90 mmHg | 53% to 55% | 54% to 56% |
 | Fully immunised at 12 months | 90.5% | 92.1% to 92.6% |
 | Fully immunised at 24 months | 88.4% | 89.5% to 89.8% |

@@ -61,16 +61,16 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   consultation or note for a new diagnosis of any condition but type 2 diabetes and chronic kidney
   disease; no other adult condition resolves.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
-  once a uACR requested at the diagnosis comes back raised, and its urine never shows casts, as the
-  diseases that lead to kidney failure are not modelled (issue 120). Only in the adults of a remote
-  community who had post-streptococcal glomerulonephritis as a child can the urine show blood.
-  Kidney disease found by the urine albumin is referred only for a ratio that stays above 70
-  mg/mmol. Of adults with high blood pressure and no diabetes 0.15 have a yearly uACR and the others
-  never one, and a yearly test can come two years apart (issue 146).
-  Over half of the patients whose eGFR crosses 60 are diagnosed before the history ends, so fewer
-  adults have kidney disease with an eGFR below 60 on record than its measured prevalence (accepted
-  on 2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose
-  is titrated (issue 123).
+  once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
+  the diagnosis, and its urine never shows casts, as the diseases that lead to kidney failure are
+  not modelled (issue 120). Only in the adults of a remote community who had post-streptococcal
+  glomerulonephritis as a child can the urine show blood. Kidney disease found by the urine albumin
+  is referred only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and
+  no diabetes 0.15 have a yearly uACR and the others never one, and a yearly test can come two years
+  apart (issue 146). Over half of the patients whose eGFR crosses 60 are diagnosed before the
+  history ends, so fewer adults have kidney disease with an eGFR below 60 on record than its
+  measured prevalence (accepted on 2026-12-18). An ACE inhibitor or ARB started in hospital is not
+  started low, and no adult dose is titrated (issue 123).
 - **The named cause of advanced kidney disease** (issue 120) is a line of the problem list, in the
   nephrologist's letter and on the ultrasound, with the medicines of lupus nephritis, and nothing
   more yet: no red cells or casts in the urine, no C3 or ANCA. A patient who already took an SGLT2

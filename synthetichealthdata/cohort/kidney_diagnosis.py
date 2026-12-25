@@ -30,6 +30,7 @@ from synthetichealthdata.cohort.monitoring import albuminuria
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.rendering import Context, albuminuria_category
 from synthetichealthdata.cohort.spec import parameters
+from synthetichealthdata.cohort.visits import blood_pressure
 from synthetichealthdata.cohort.workdays import working_day
 
 CONCEPT = "ckd"
@@ -95,6 +96,11 @@ class Course:
     """The condition as the diagnosis puts it on record."""
     started: tuple[MedicationEntry, ...] = ()
     """The medicines the course starts, oldest first: `applied` puts them on a record."""
+    pressure: tuple[int, int] | None = None
+    """The blood pressure read at the visit of the diagnosis, before any medicine starts at it:
+    what `pressure_allows` goes by, and the reading the note of the visit states."""
+    barred: bool = False
+    """Whether that pressure alone kept an ACE inhibitor or ARB from starting: the note says so."""
 
     def staged(self, day: date) -> tuple[str, str] | None:
         """The stage and albuminuria the routine collections of `day` go by: none before the
@@ -164,6 +170,9 @@ def diagnosed(
     tests, scan, normal, review, uncoded = (rng.random() for _ in range(5))
     # A stream each for the two medicines that may start, so that neither moves the other.
     for_acei, for_paracetamol = random.Random(rng.random()), random.Random(rng.random())
+    # And one for the blood pressure of the visit and what the GP makes of it: drawn last, so
+    # that the draws above are as they were before there was this one.
+    for_pressure = random.Random(rng.random())
     known = Context(replace(record, episodes=episodes), day).results()
     base = record  # as it was given: `applied` makes the course's changes to it
     monitoring = parameters()["monitoring"]
@@ -178,11 +187,17 @@ def diagnosed(
     record = adult_onset.with_condition(record, entry)
     record, stopped = _without_nsaids(record, day, cfg["nsaid_stopped"])
     started: list[MedicationEntry] = []
-    # An ACE inhibitor or ARB for albuminuria, where the potassium allows it and the patient
-    # has had neither: one that was stopped is not tried again, as on a specialist's advice.
+    # An ACE inhibitor or ARB for albuminuria, where the potassium and the blood pressure allow
+    # it and the patient has had neither: one that was stopped is not tried again, as on a
+    # specialist's advice. Of those who may start, a share do at this visit (ruled 2026-12-25).
     had = any(m.drug_class == "acei_arb" for m in record.medications)
     allowed = known["potassium"][0].value < _potassium_limit()
-    if category in ("A2", "A3") and allowed and not had:
+    pressure = blood_pressure(record, day, for_pressure, parameters()["blood_pressure"])
+    high = any(c.concept == "hypertension" and c.active_on(day) for c in record.conditions)
+    prescribed = for_pressure.random() < cfg["acei_arb_started"]
+    considered = category in ("A2", "A3") and allowed and not had
+    barred = considered and not pressure_allows(high, pressure, category, cfg)
+    if considered and not barred and prescribed:
         started += _start(record, "acei_arb", day, for_acei, egfr_now, low=True)
         for begun in started:
             record = _started_on_advice(record, begun)
@@ -220,8 +235,26 @@ def diagnosed(
         stopped=stopped,
         entry=entry,
         started=tuple(started),
+        pressure=pressure,
+        barred=barred,
     )
     return applied(base, course), replace(baseline, kidney=course)
+
+
+def pressure_allows(
+    hypertensive: bool, pressure: tuple[int, int], category: str | None, cfg: dict[str, Any]
+) -> bool:
+    """Whether a blood pressure of `pressure` (systolic, diastolic) allows an ACE inhibitor or
+    ARB to start for albuminuria of `category` (ruled 2026-12-25).
+
+    With high blood pressure on record (`hypertensive`), or a reading at or over
+    `acei_arb_from_pressure` in either number; with A3 at a normal pressure too; and never
+    with a systolic under `acei_arb_not_below_systolic` ([onset.ckd] gives the sources).
+    """
+    systolic, diastolic = pressure
+    from_systolic, from_diastolic = cfg["acei_arb_from_pressure"]
+    raised = hypertensive or systolic >= from_systolic or diastolic >= from_diastolic
+    return systolic >= cfg["acei_arb_not_below_systolic"] and (raised or category == "A3")
 
 
 def applied(record: PatientRecord, course: Course) -> PatientRecord:

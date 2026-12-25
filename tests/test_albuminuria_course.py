@@ -14,9 +14,10 @@ import pytest
 
 from synthetichealthdata.cohort import kidney_albuminuria, kidney_failure
 from synthetichealthdata.cohort.equations import kdigo_g
-from synthetichealthdata.cohort.model import Episode, PatientRecord, Result
+from synthetichealthdata.cohort.kidney_diagnosis import Course, pressure_allows
+from synthetichealthdata.cohort.model import Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.rendering import unsettled
+from synthetichealthdata.cohort.rendering import Context, unsettled
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -330,3 +331,92 @@ def test_no_repeat_is_asked_for_once_the_ratio_has_stayed_raised(tested: Drawn) 
         written = next(d.written.date() for d in r.documents if d.id.endswith("-NOTE-1"))
         if written > c.confirmed:
             assert "CKD if it stays raised" not in text, r.person.id
+
+
+# An ACE inhibitor or ARB at the diagnosis (ruled 2026-12-25, on the research of
+# research_notes/Open issues, November 2026/acei_arb_normal_blood_pressure.md and
+# acei_arb_use_in_diabetes.md): only where the blood pressure allows it, and then in a share.
+
+
+@pytest.mark.parametrize(
+    ("hypertensive", "pressure", "category", "allowed"),
+    [
+        (False, (128, 78), "A2", False),  # a normal pressure and A2: none
+        (False, (130, 70), "A2", True),  # 130 systolic and over
+        (False, (120, 80), "A2", True),  # or 80 diastolic and over
+        (True, (118, 70), "A2", True),  # high blood pressure on record, treated to target
+        (False, (118, 70), "A3", True),  # A3 at a normal pressure
+        (False, (100, 60), "A3", True),
+        (False, (99, 60), "A3", False),  # never with a systolic under 100
+        (True, (99, 60), "A2", False),
+    ],
+)
+def test_the_pressure_that_allows_an_ace_inhibitor(
+    hypertensive: bool, pressure: tuple[int, int], category: str, allowed: bool
+) -> None:
+    cfg = parameters()["onset"]["ckd"]
+    assert pressure_allows(hypertensive, pressure, category, cfg) is allowed
+
+
+def _undecided(drawn: Drawn) -> list[tuple[PatientRecord, Course, bool]]:
+    """(record, course, whether the pressure allows it) of everyone diagnosed with albuminuria
+    whose potassium allows an ACE inhibitor or ARB and who never had one: the blood pressure of
+    the visit decides whether one may start, and the GP whether it does."""
+    limit = parameters()["advice"]["acei_arb_potassium_below"]
+    found = []
+    for r, b in drawn:
+        c = b.kidney
+        if c is None or c.diagnosed is None or c.category not in ("A2", "A3"):
+            continue
+        had = any(m.drug_class == "acei_arb" and m not in c.started for m in r.medications)
+        if had or Context(r, c.diagnosed).results()["potassium"][0].value >= limit:
+            continue
+        assert c.pressure is not None
+        high = any(x.concept == "hypertension" and x.active_on(c.diagnosed) for x in r.conditions)
+        allowed = pressure_allows(high, c.pressure, c.category, parameters()["onset"]["ckd"])
+        found.append((r, c, allowed))
+    return found
+
+
+def _diagnosis_note(record: PatientRecord) -> Document:
+    return next(d for d in record.documents if d.id.endswith("-NOTE-CKD1"))
+
+
+def test_an_ace_inhibitor_starts_only_at_a_pressure_that_allows_it(tested: Drawn) -> None:
+    started = 0
+    for r, b in tested:
+        c = b.kidney
+        if c is None or c.diagnosed is None:
+            continue
+        # The note states the reading the GP decided on: taken before any medicine started.
+        assert c.pressure is not None
+        assert _diagnosis_note(r).facts["bp"] == f"{c.pressure[0]}/{c.pressure[1]}", r.person.id
+        if any(m.drug_class == "acei_arb" for m in c.started):
+            started += 1
+            on = c.diagnosed
+            high = any(x.concept == "hypertension" and x.active_on(on) for x in r.conditions)
+            assert c.category in ("A2", "A3"), r.person.id
+            assert pressure_allows(high, c.pressure, c.category, c.cfg), r.person.id
+    assert started > 10
+
+
+def test_four_in_ten_of_those_who_may_start_an_ace_inhibitor_do(tested: Drawn) -> None:
+    may = [c for _, c, allowed in _undecided(tested) if allowed]
+    started = sum(any(m.drug_class == "acei_arb" for m in c.started) for c in may)
+    share = parameters()["onset"]["ckd"]["acei_arb_started"]
+    assert len(may) > 40
+    assert started / len(may) == pytest.approx(share, abs=_within(share, len(may)))
+
+
+def test_the_note_says_which_pressure_allows_no_ace_inhibitor(tested: Drawn) -> None:
+    for r, c, allowed in _undecided(tested):
+        assert c.barred == (not allowed), r.person.id
+    said = 0
+    for r, b in tested:
+        c = b.kidney
+        if c is None or c.diagnosed is None or c.pressure is None:
+            continue
+        line = f"BP {c.pressure[0]}/{c.pressure[1]}: no ACE inhibitor or ARB for now."
+        assert (line in _diagnosis_note(r).text) == c.barred, r.person.id
+        said += c.barred
+    assert said > 20

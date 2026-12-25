@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import random
 from collections import Counter
-from datetime import timedelta
+from dataclasses import replace
+from datetime import date, timedelta
 
 import pytest
 
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from synthetichealthdata.cohort.visits import blood_pressure
 
 SPEC = CohortSpec(seed=6, patients=3000, child_share=0.0)
 
@@ -52,6 +55,22 @@ def test_blood_pressure_follows_the_medicines_taken(cohort) -> None:  # type: ig
     assert means[0] > means[1] + 5 > means[2] + 10
     without = [o.value for r in cohort if not r.has("hypertension") for o in _pressures(r)[-1:]]
     assert sum(without) / len(without) < means[1]
+
+
+def test_a_medicine_started_at_a_visit_has_not_lowered_its_reading(cohort) -> None:  # type: ignore[no-untyped-def]
+    """The reading of the day a medicine starts is the one it was started on."""
+    cfg = parameters()["blood_pressure"]
+    drawn = next(r for r in cohort if any(m.drug_class in cfg["classes"] for m in r.medications))
+    entry = next(m for m in drawn.medications if m.drug_class in cfg["classes"])
+    day = SPEC.as_of - timedelta(days=30)
+    record = replace(drawn, medications=(replace(entry, started=day, stopped=None),))
+
+    def mean(on: date) -> float:
+        rng = random.Random(1)  # the same draws for each day: only the medicine differs
+        return sum(blood_pressure(record, on, rng, cfg)[0] for _ in range(200)) / 200
+
+    assert mean(day) == mean(day - timedelta(days=1))
+    assert mean(day) > mean(day + timedelta(days=1)) + 5
 
 
 def test_a_note_states_the_reading_of_its_own_visit(cohort) -> None:  # type: ignore[no-untyped-def]
