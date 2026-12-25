@@ -17,7 +17,7 @@ from synthetichealthdata.cohort.export import context_of, parameter_provenance, 
 from synthetichealthdata.cohort.model import MedicationEntry
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.people import _draw_self
-from synthetichealthdata.cohort.simulate import draw_cohort
+from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters, remote_parameters, stream
 
 STATUSES = ("current", "former", "never")
@@ -205,6 +205,45 @@ def test_a_medicine_that_does_not_suit_gives_way_to_patches(smokers) -> None:  #
     sertraline = MedicationEntry("sertraline", "antidepressant", ("antidepressant",), end)
     beside = replace(bare, medications=(sertraline,))
     assert {m.drug for m in given(None, beside) if m} == {"nicotine", "varenicline"}
+
+
+def test_insulin_started_on_advice_rules_out_bupropion_too() -> None:
+    """The course is drawn before a specialist's advice is played: SHD001214 was given
+    bupropion in 2026, on insulin since an endocrinologist's letter of 2024."""
+    spec = CohortSpec(seed=102, patients=2500, child_share=0.0, remote="Maningrida")
+    record, _ = draw_patient(spec, 1214)
+    course = _course(record)
+    assert course is not None and course.drug == "nicotine"
+    insulin = next(m for m in record.medications if m.drug_class == "insulin")
+    assert insulin.active_on(course.started)
+    assert [m.line for m in record.medications if m.drug_class == "smoking_cessation"] == [
+        course.line
+    ]
+
+
+def test_a_medicine_started_on_advice_changes_no_course_from_before_it(smokers) -> None:  # type: ignore[no-untyped-def]
+    """An earlier course of bupropion stands, one running that day stops, a later one is drawn
+    again; and a medicine that bupropion may be taken beside changes nothing."""
+    start, _, bare, _ = smokers
+    first = start + timedelta(days=100)
+    bupropion = MedicationEntry(
+        "bupropion", "smoking_cessation", ("smoking_cessation",), first,
+        stopped=first + timedelta(days=63), reason_stopped="course completed",
+    )  # fmt: skip
+
+    def after(days: int, drug_class: str = "insulin"):  # type: ignore[no-untyped-def]
+        new = MedicationEntry("a new one", drug_class, (drug_class,), first + timedelta(days=days))
+        record = replace(bare, medications=(bupropion, new))
+        return new, risk_factors.beside_advised(record, new, lambda r: r)
+
+    assert _course(after(63)[1]) == bupropion
+    new, running = after(20)
+    assert _course(running) == replace(
+        bupropion, stopped=new.started, reason_stopped="course not completed"
+    )
+    assert _course(after(0)[1]) is None  # taken out, for `redrawn` to draw again
+    assert _course(after(-50)[1]) is None
+    assert _course(after(20, "statin")[1]) == bupropion
 
 
 def test_whoever_takes_one_is_on_record_as_a_smoker(cohort) -> None:  # type: ignore[no-untyped-def]

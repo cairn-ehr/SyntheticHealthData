@@ -317,10 +317,14 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     smokes = risk_factors.smoking(
         stream(spec.seed, "risk factors", index), age, sex, has, own or None
     )
-    quits = stream(spec.seed, "quitting", person.id)
-    record = risk_factors.with_course(
-        quits, record, smokes, own or None, egfr_now, history_start, end
-    )
+
+    def quitting(record: PatientRecord) -> PatientRecord:
+        again = stream(spec.seed, "quitting", person.id)  # the same draws at every call
+        return risk_factors.with_course(
+            again, record, smokes, own or None, egfr_now, history_start, end
+        )
+
+    record = quitting(record)
     # Who has a urine albumin/creatinine ratio every year, how high it usually is, and the
     # course that follows it (issue 134): from a stream of its own.
     ratio = stream(spec.seed, "albuminuria", person.id)
@@ -459,6 +463,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         weighed += 1
         if entry:
             record = _started_on_advice(record, entry)
+            record = risk_factors.beside_advised(record, entry, quitting)
             first, usual = course(record)
     record = visits(
         stream(spec.seed, "visits", person.id),

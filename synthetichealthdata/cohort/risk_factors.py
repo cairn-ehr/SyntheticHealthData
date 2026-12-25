@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import random
 from bisect import bisect_right
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from typing import Any
@@ -132,6 +133,29 @@ def with_course(
         reason_stopped=NOT_COMPLETED if short else COMPLETED,
     ).recorded_on(end)
     held = sorted((*record.medications, course), key=lambda m: (m.started, m.drug))
+    return replace(record, medications=tuple(held))
+
+
+def beside_advised(
+    record: PatientRecord,
+    entry: MedicationEntry,
+    redrawn: Callable[[PatientRecord], PatientRecord],
+) -> PatientRecord:
+    """The record once `entry` was started on a specialist's advice, which `with_course` could
+    not know of: where bupropion is not taken beside it, a course due to start later is drawn
+    again (`redrawn`, with the draws it had, so patches), and one running that day is stopped.
+    Nothing before the day changes."""
+    course = next((m for m in record.medications if m.drug_class == QUITTING), None)
+    apart = parameters()["risk_factors"]["quitting"]["bupropion_not_with"]
+    if course is None or course.drug != "bupropion" or entry.drug_class not in apart:
+        return record
+    others = tuple(m for m in record.medications if m is not course)
+    if course.started >= entry.started:
+        return redrawn(replace(record, medications=others))
+    if not course.active_on(entry.started):
+        return record
+    ended = replace(course, stopped=entry.started, reason_stopped=NOT_COMPLETED, planned_end=None)
+    held = sorted((*others, ended), key=lambda m: (m.started, m.drug))
     return replace(record, medications=tuple(held))
 
 

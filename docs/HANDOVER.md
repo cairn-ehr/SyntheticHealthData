@@ -411,7 +411,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
    a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
    out is #121, #143 and #144. Then children's later admissions for diabetes. Adult risk factors: S1 built, to judge (ROADMAP).
-2. **Run ReportTriage's check: owed for format 11**, once its `DATABASE_FORMATS` has 11 (the `finalcheck` skill
+2. **ReportTriage must accept format 11 first** (passed in a patched copy); then run its check (the `finalcheck` skill
    says how; last run 2026-12-25 with step K1, on 600 adults, seed 1, at its commit 5300d93: 9 database tests pass
    and its survey reads all 2,780 messages, none rejected). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in

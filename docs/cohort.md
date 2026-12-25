@@ -2729,9 +2729,13 @@ ReportTriage's `main`: `tests/test_cohort_database.py` passed its 9 tests on 1,2
 Aurukun and 300 of an ordinary cohort (both seed 1), and on 300 of Halls Creek (seed 2); the survey
 read every message, none rejected (4,588, 1,019 and 1,181).
 
-**Owed: format 11** (an adult's smoking status, 2026-12-25). ReportTriage's `DATABASE_FORMATS` must
-list 11 first, a merge-order dependency. The feed is unchanged by it: `feed.hl7` of 120 adults (seed 3)
-is byte for byte what it was.
+**On 2026-12-25, format 11** (an adult's smoking status), against ReportTriage's `main` (5300d93), which
+refuses the file: `DATABASE_FORMATS` must list 11 first, a merge-order dependency. In a copy of it with
+11 added and nothing else changed, two cohorts of 300 patients (seed 1; ordinary, and Maningrida): both
+tests that read a generated cohort passed, and the survey read every message, none rejected (1,036 and
+1,215). The one failure of the file's 9 tests is `test_a_file_that_is_not_a_cohort_is_refused`, which
+takes 11 as the format not known: ReportTriage's change has to move it on. **Owed**: the same check on
+its `main` once that is merged.
 
 ## What it does not do yet
 
