@@ -68,6 +68,10 @@ class Course:
     yearly: bool = False
     """Whether a ratio is added to the routine collections every year from the first day, for a
     patient who would have none otherwise (`kidney_albuminuria.followed`)."""
+    years: tuple[bool, ...] = ()
+    """For one who has a ratio in some years only (an adult of a remote community, with diabetes
+    or without): whether it comes with each routine collection at which it is due, in turn: one a
+    year, and none within 11 months of a ratio. Empty for every year."""
     ratio_responses: tuple[tuple[date, str], ...] = ()
     """(the collection of a first raised ratio, what the GP does with it: "repeat" or "none")."""
     collections: tuple[tuple[date, tuple[str, ...], str], ...] = ()

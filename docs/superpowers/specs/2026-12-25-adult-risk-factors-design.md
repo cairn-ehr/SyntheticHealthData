@@ -260,14 +260,14 @@ same conditions, other medicines, allergies, results, visits, observations and a
 lines that name smoking or a course are left out. One review differs besides: it said "No regular medicines", and the
 patient now has patches.
 
-**As drawn** (2,500 patients of each, seed 21; `out/review/adult_smoking_examples.md`):
+**As drawn** (2,500 patients of each, seed 21, on `main` with albuminuria's step K2; `out/review/adult_smoking_examples.md`):
 
 | | City | Maningrida |
 |---|---|---|
 | Adults with a status on record | 91% | 92% |
 | Current / former / never, of those | 12 / 27 / 61% | 53 / 21 / 26% |
 | The same with COPD | 31 / 56 / 13% | 68 / 30 / 2% |
-| Recorded smokers with a course in the three years | 22% | 43% |
+| Recorded smokers with a course in the three years | 22% | 44% |
 | Reviews of a recorded smoker: advice / on a medicine / neither | 46 / 2 / 53% | 61 / 3 / 37% |
 
 **Ruled after the build** (the maintainer, 2026-12-25): "Keep 8% and 17%", the smokers a year who start a medicine on

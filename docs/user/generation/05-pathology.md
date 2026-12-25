@@ -185,6 +185,7 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | Heart failure | Review | 3-monthly |
 | Diabetes, dyslipidaemia, or on a statin | Lipids | Annually |
 | Diabetes or CKD; 0.15 of those with high blood pressure alone; in a remote community, post-streptococcal glomerulonephritis in childhood | uACR | Annually (it can wait for the next review: issue 146) |
+| In a remote community, an Aboriginal or Torres Strait Islander adult with neither diabetes nor CKD | uACR | With a routine collection at a chance of 0.25, and 0.31 from 55, if none came in the 11 months before |
 | On warfarin | INR | Monthly |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |

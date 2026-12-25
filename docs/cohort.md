@@ -1844,9 +1844,9 @@ and 30 to 39, and 3.4 to 34 in 0.15, 0.23 and 0.46, and 0.19, 0.36 and 0.39. Fro
 shares are kept (accepted 2026-12-24: nobody that age was studied). Diabetes or kidney disease may already
 give a higher one, which then counts. Blood pressure and kidney function are as everyone's. These
 adults have the ACR once a year with their routine collection, as Kidney Health Australia's handbook
-and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; of the others
-of the community only those with diabetes do, and 0.15 of those with high blood pressure alone, as
-in a city (step K2 of issue 134 is not built).
+and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; the others
+of the community without kidney disease have it in some years, with diabetes or without
+("Albuminuria in the community", below).
 
 **Kidney disease found by the ratio (2026-12-24).** "Document CKD according to KDIGO" (ruled that
 day). In those adults a first ratio of 3.0 or more is repeated at 90 to 100 days for 0.55 and left to
@@ -1860,6 +1860,40 @@ the history (above): the ultrasound, the urine microscopy (for red cells and cas
 stops, the ACE inhibitor or ARB that starts low, and the action plan. Every other adult with a
 yearly ratio is followed in the same way (2026-12-25, above: "Kidney disease is also found by a
 urine albumin that stays raised").
+
+**Albuminuria in the community (2026-12-25, issue 134, step K2; `[rates.albuminuria]` of
+`data/remote.toml`).** Ruled that day, "all three" figures, for the Aboriginal and Torres Strait
+Islander adults of a remote practice. With diabetes and no kidney disease, half are raised on one
+test (69 of 140 tested in two rural Aboriginal health services, Hayes 2025): the median ratio is
+multiplied by 1.8, on top of the factor everyone with diabetes has. All adults of an age are raised
+as often as the survey found nationally, times remote over all areas (NATSIHMS 2022-24: 8.5%, 19.3%
+and 27.0% at 18 to 34, 35 to 54 and from 55, times 30.5 over 16.5; a judgement, as no figure by
+remoteness and age was found): 16%, 36% and 50%. For that the ratio of those with neither diabetes
+nor kidney disease is multiplied by 1.0, 1.4 and 2.2 from 18, 35 and 55, whether or not they have
+high blood pressure (never by less than 1: at 18 to 34 about 18% are raised, as the cohort's young
+adults have more diabetes than the survey's). Raised is the survey's 2.5 mg/mmol in men and 3.5 in
+women; both factors are fitted (`python -m synthetichealthdata.cohort.albuminuria_level remote`).
+Those without diabetes or kidney disease have the ratio with a routine collection at a chance of
+0.25, and 0.31 from 55, the rate of health checks (AIHW HPF Table D3.04.25: 42.8% and 53.0% of Very
+Remote services' regular clients in 24 months; that a health check has a ratio is assumed), not
+every year as the guidelines ask: each routine collection with no ratio in the 11 months before is
+one chance, drawn once for the patient. **With diabetes the chance is 0.54 a year** (changed
+2026-12-26: a ratio was recorded in 12 months for 53.5% and 54.2% of the regular clients with type
+2 diabetes of Remote and Very Remote services, AIHW nKPI PI18), not every year as in a city; the
+reviews of diabetes come twice a year, so a review without a ratio puts off the next for a year. A
+raised ratio is then followed as in a city (above): 0.30 repeated at three months, kidney disease
+by KDIGO once it has stayed raised, and 0.1 passed over. **Known when the history begins: 0.6 of
+those with diabetes whose ratio is usually raised and 0.2 of the others** (changed 2026-12-26, a
+judgement from three figures: the Territory's records code 39% of the Aboriginal adults who have
+kidney disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen
+2022; 49% of those with it have diabetes, CKD Consortium 2025). Of 9,077 such adults (12,000 adults
+of Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of them with diabetes, and
+958 are known at the start; 124 are referred for an uncertain cause and 81 for a ratio above 70.
+Kidney disease is on the problem list of 20% on the first day and 29% on the last, where 35% have
+it by their usual eGFR or ratio: more than the Territory's records hold (10% coded of 27%; issue
+152). Every figure was read again at its source (`research_notes/Open issues, November
+2026/albuminuria.md`, sections 5 and 6). The other patients of the practice are followed as in a
+city. The session's calls are in the design's "As built: K2".
 
 That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
 `[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
@@ -2729,12 +2763,17 @@ ReportTriage's `main`: `tests/test_cohort_database.py` passed its 9 tests on 1,2
 Aurukun and 300 of an ordinary cohort (both seed 1), and on 300 of Halls Creek (seed 2); the survey
 read every message, none rejected (4,588, 1,019 and 1,181).
 
-**On 2026-12-25, format 11** (an adult's smoking status), against ReportTriage's `main` (5300d93), which
-refuses the file: `DATABASE_FORMATS` must list 11 first, a merge-order dependency. In a copy of it with
-11 added and nothing else changed, two cohorts of 300 patients (seed 1; ordinary, and Maningrida): both
-tests that read a generated cohort passed, and the survey read every message, none rejected (1,036 and
-1,215). The one failure of the file's 9 tests is `test_a_file_that_is_not_a_cohort_is_refused`, which
-takes 11 as the format not known: ReportTriage's change has to move it on. **Owed**: the same check on
+**On 2026-12-25, with albuminuria in a remote community** (issue 134, step K2; format 10 still),
+against ReportTriage at its commit 09d93f1: its 9 database tests passed on 600 patients of Aurukun
+(seed 1), and the survey read all 2,580 messages, none rejected. An ordinary cohort is unchanged.
+Again on 2026-12-26, with fewer ratios in diabetes and more kidney disease known at the start, at
+the same commit: the 9 tests passed, and the survey read all 2,507 messages, none rejected.
+
+**On 2026-12-25, format 11** (an adult's smoking status), against ReportTriage's pull request 166, which
+adds 11 to `DATABASE_FORMATS` and has to be merged first: its `main` (5300d93) refuses the file. The 9
+database tests passed on 3,000 patients (seed 3), on 1,000 with identity noise, on 1,000 in the
+compatible profile and on 300 of Maningrida, and the survey rejected no message. The worker stored and
+triaged 34,621 reports of the 3,000 patients, and nothing on a second run. **Owed**: the same check on
 its `main` once that is merged.
 
 ## What it does not do yet
@@ -2765,10 +2804,15 @@ its `main` once that is merged.
   case of glomerulonephritis only the brothers and sisters who are patients are seen, and nothing is
   found in them; there are no outbreaks, no cases found by a urine test alone and no second
   episodes. An adult who had it as a child has a raised urine albumin more often, and kidney disease
-  by it, but no fall in kidney function, no serology and no biopsy. There is no rheumatic heart disease or scabies. Every condition but diabetes,
-  high blood pressure, kidney disease and back pain occurs at national rates. Otherwise new kidney
-  disease is found at the national rate, kidneys fail no faster than elsewhere, and there is far
-  less albumin in the urine than remote clinics measure. The record is a city general practice's: a
+  by it, but no fall in kidney function, no serology and no biopsy. There is no rheumatic heart
+  disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and back
+  pain occurs at national rates. New kidney disease by the eGFR is found at the national rate,
+  kidneys fail no faster than elsewhere, and those who already have kidney disease have less albumin
+  in the urine than remote clinics measure (the rest of issue 134). Kidney disease is on record for
+  29% of the community's adults on the last day, where the Northern Territory's records code 10%:
+  the cohort's adults have more diabetes, every low eGFR is on record, and nine in ten of those
+  with two raised ratios are recorded, so the share on record rises through a history (issue 152).
+  The record is a city general practice's: a
   GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the state's
   one synthetic hospital (the hospital each community sends its patients to is in the design and is
   not used), nobody is flown out, and names are the national lists. One patient in five has no

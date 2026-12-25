@@ -24,6 +24,7 @@ from __future__ import annotations
 import random
 from dataclasses import replace
 from datetime import date, datetime
+from typing import Any
 
 from synthetichealthdata.cohort import albuminuria_level, apsgn_adult, childdata, kidney_failure
 from synthetichealthdata.cohort.equations import kdigo_g
@@ -47,6 +48,13 @@ from synthetichealthdata.cohort.visits import REPEAT_UACR as REPEAT
 ALBUMINURIA = "albuminuria"
 """The kind of the visit at which the diagnosis is made (`kidney_diagnosis.Visit`)."""
 
+YEARS = 12
+"""How many times in a row a ratio that comes in some years only is drawn to come or not: once
+for each routine collection at which it is due, about one a year.
+
+shortcut: a history of more than about 9 years has the last of them for every later collection;
+draw as many as the history has years if one that long is ever wanted (the default is 3)."""
+
 
 def raised_at_start(record: PatientRecord, baseline: Baseline, start: date) -> bool:
     """Whether the patient's usual ratio is 3 mg/mmol or more on `start`, the first day of the
@@ -58,19 +66,24 @@ def followed(
     rng: random.Random,
     record: PatientRecord,
     baseline: Baseline,
-    yearly: bool,
+    yearly: float,
     diabetic: bool,
     start: date,
+    remote: dict[str, Any] | None = None,
 ) -> tuple[PatientRecord, Baseline]:
     """The record and the usual values of a patient whose ratio is followed from `start`, the
     first day of the history: with the course at its start or, for a share of those whose ratio
     is usually raised that day, with the kidney disease on record already
     (`albuminuria_level.known`). Unchanged for everyone else.
 
-    `yearly`: one with high blood pressure alone who has an ACR every year
-    (`albuminuria_level.usual`). `diabetic`: with type 2 diabetes, on record or found during the
-    history. An adult who had glomerulonephritis as a child is followed whatever else they have. A
-    patient with kidney disease on record is not: the action plan asks for the ratio.
+    `yearly`: the chance of an ACR each year it is due (`albuminuria_level.usual`): 1 with high
+    blood pressure alone and one every year, and 0 for everyone else in a city, where diabetes
+    brings one every year. Between 0 and 1 in a remote community, with diabetes or without: which
+    years have one is drawn here. `diabetic`: with type 2 diabetes, on record or found during the
+    history. `remote`: [rates.albuminuria] of remote.toml for an adult of a remote community, whose
+    shares on record already (`known_at_start`) take the place of the city's one. An adult who had
+    glomerulonephritis as a child is followed whatever else they have, every year. A patient with
+    kidney disease on record is not: the action plan asks for the ratio.
     """
     childhood = record.has(apsgn_adult.CONCEPT)
     place = rng.random()  # always drawn
@@ -79,18 +92,24 @@ def followed(
     shares = parameters()["onset"]["albuminuria"]
     if childhood:
         shares = shares | childdata.apsgn()["adult"]["ratio"]
-    # One whose diabetes is yet to be found has no ratio on the first day, and one drawn to
-    # cross an eGFR of 60 has kidney disease to be found: neither is known already.
-    tested = yearly or childhood or record.has("type_2_diabetes")
+    on_record = record.has("type_2_diabetes")
+    # One whose diabetes is yet to be found has no ratio before it is, and one drawn to cross an
+    # eGFR of 60 has kidney disease to be found: neither is known already.
+    before = yearly if on_record or not diabetic else 0.0
+    share = shares["known_at_start"]
+    if remote is not None and not childhood:
+        share = remote["known_at_start"]["with_diabetes" if on_record else "others"]
     if (
-        tested
-        and baseline.kidney is None
-        and place < shares["known_at_start"]
+        baseline.kidney is None
+        and (childhood or on_record or before)
+        and place < share
         and raised_at_start(record, baseline, start)
     ):
         return albuminuria_level.known(rng, record, baseline, start), baseline
     course = baseline.kidney or Course(None, parameters()["onset"][CONCEPT])
-    course = replace(course, ratio=shares, yearly=yearly or childhood)
+    some = not childhood and 0 < yearly < 1
+    years = tuple(rng.random() < yearly for _ in range(YEARS)) if some else ()
+    course = replace(course, ratio=shares, yearly=bool(before) or childhood, years=years)
     return record, replace(baseline, kidney=course)
 
 
