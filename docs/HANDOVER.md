@@ -410,7 +410,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
    is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
    a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
-   out is #121, #143 and #144. Then children's later admissions for diabetes.
+   out is #121, #143 and #144. Then children's later admissions for diabetes. Adult risk factors: rulings owed (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
    says how; last run 2026-12-25 with step K1, on 600 adults, seed 1, at its commit 5300d93: 9 database tests pass
    and its survey reads all 2,780 messages, none rejected). Every ruling asked

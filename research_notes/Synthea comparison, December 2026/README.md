@@ -67,6 +67,9 @@ the figures are already in `remote_practice.md`, 2d: daily smoking 46.3% remote 
 Drawn *before* the conditions, BMI and smoking would also be the shared cause that makes diabetes, high blood pressure
 and COPD come together, which is a principled route into #148. The conditions must then still meet their calibrated
 prevalence, so this belongs in that design.
+*Corrected the same day, when it was designed* (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`): a
+shared BMI alone would make high blood pressure 1.2 to 1.4 times as common with diabetes, against 1.8 to 2.1 published.
+#148 needs its direct links either way, so the design draws the risk factors after the conditions.
 
 **2. Adult immunisations (S to M).** The schedule machinery exists for children. Adults need influenza, pneumococcal,
 zoster and COVID-19, with the program's earlier ages for Aboriginal and Torres Strait Islander people.
