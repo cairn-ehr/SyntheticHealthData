@@ -158,9 +158,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       (`out/review/albuminuria_examples.md`) and the session's calls ("As built: K1"), above all call 12 (the ACE
       inhibitor or ARB at the diagnosis, ruled again on 2026-12-25: only at a pressure that allows it, and then in
       0.4; its wording and its calls) and a yearly test that can come two years apart (#146). Step K2, the remote
-      community, built 2026-12-25 on ruling 6: judge its examples (`out/review/remote_albuminuria_examples.md`) and
-      calls ("As built: K2": no factor below 1, a chance at each routine collection, known at the start by the
-      chance, the referral for an uncertain cause, and 32% of the adults with kidney disease on the problem list).
+      community, built 2026-12-25 on ruling 6 and changed 2026-12-26 after its calls were read (a ratio with diabetes
+      at 0.54 a year; 0.6 and 0.2 known at the start): judge its examples
+      (`out/review/remote_albuminuria_examples.md`) and calls ("As built: K2": 5, the shares known at the start, or
+      0.72 for everyone with diabetes; 9, what still does not match).
+- [ ] **(decision)** A remote practice has kidney disease on record for 29% of its Aboriginal and Torres Strait
+      Islander adults, where the Northern Territory's records code 10% (#152): more diabetes than the Territory's
+      adults have, every low eGFR on record, and nine in ten of those with two raised ratios recorded.
 - [ ] **(decision)** Chronic conditions come together too rarely (#148; research in
       `research_notes/Open issues, November 2026/comorbidity.md`): with diabetes, high blood pressure is less
       likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
@@ -294,8 +298,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
       APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
       community (#134, steps K1 and K2), 2026-12-25. Next: one found in an adult (D), the results of a glomerular
-      disease (B). Fewer yearly ratios in diabetes, as remote services record them (54%: AIHW nKPI PI18), waits on
-      a ruling.
+      disease (B).
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).

@@ -1822,9 +1822,9 @@ and 30 to 39, and 3.4 to 34 in 0.15, 0.23 and 0.46, and 0.19, 0.36 and 0.39. Fro
 shares are kept (accepted 2026-12-24: nobody that age was studied). Diabetes or kidney disease may already
 give a higher one, which then counts. Blood pressure and kidney function are as everyone's. These
 adults have the ACR once a year with their routine collection, as Kidney Health Australia's handbook
-and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; of the others
-of the community everyone with diabetes does, and those with neither diabetes nor kidney disease in
-some years ("Albuminuria in the community", below).
+and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; the others
+of the community without kidney disease have it in some years, with diabetes or without
+("Albuminuria in the community", below).
 
 **Kidney disease found by the ratio (2026-12-24).** "Document CKD according to KDIGO" (ruled that
 day). In those adults a first ratio of 3.0 or more is repeated at 90 to 100 days for 0.55 and left to
@@ -1855,15 +1855,23 @@ Those without diabetes or kidney disease have the ratio with a routine collectio
 0.25, and 0.31 from 55, the rate of health checks (AIHW HPF Table D3.04.25: 42.8% and 53.0% of Very
 Remote services' regular clients in 24 months; that a health check has a ratio is assumed), not
 every year as the guidelines ask: each routine collection with no ratio in the 11 months before is
-one chance, drawn once for the patient. A raised ratio is then followed as in a city (above): 0.30
-repeated at three months, kidney disease by KDIGO once it has stayed raised, 0.1 passed over, and
-0.25 known when the history begins (times the chance for those tested in some years only). Of 9,077
-such adults (12,000 adults of Aurukun, seed 4) 1,512 are found by the ratio in the three years,
-1,210 of them with diabetes, and 404 are known at the start; 127 are referred for an uncertain cause
-and 114 for a ratio above 70. On the last day 32% have kidney disease on the problem list. Every
-figure was read again at its source (`research_notes/Open issues, November 2026/albuminuria.md`,
-section 5). The other patients of the practice are followed as in a city. The session's calls are in
-the design's "As built: K2".
+one chance, drawn once for the patient. **With diabetes the chance is 0.54 a year** (changed
+2026-12-26: a ratio was recorded in 12 months for 53.5% and 54.2% of the regular clients with type
+2 diabetes of Remote and Very Remote services, AIHW nKPI PI18), not every year as in a city; the
+reviews of diabetes come twice a year, so a review without a ratio puts off the next for a year. A
+raised ratio is then followed as in a city (above): 0.30 repeated at three months, kidney disease
+by KDIGO once it has stayed raised, and 0.1 passed over. **Known when the history begins: 0.6 of
+those with diabetes whose ratio is usually raised and 0.2 of the others** (changed 2026-12-26, a
+judgement from three figures: the Territory's records code 39% of the Aboriginal adults who have
+kidney disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen
+2022; 49% of those with it have diabetes, CKD Consortium 2025). Of 9,077 such adults (12,000 adults
+of Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of them with diabetes, and
+958 are known at the start; 124 are referred for an uncertain cause and 81 for a ratio above 70.
+Kidney disease is on the problem list of 20% on the first day and 29% on the last, where 35% have
+it by their usual eGFR or ratio: more than the Territory's records hold (10% coded of 27%; issue
+152). Every figure was read again at its source (`research_notes/Open issues, November
+2026/albuminuria.md`, sections 5 and 6). The other patients of the practice are followed as in a
+city. The session's calls are in the design's "As built: K2".
 
 That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
 `[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
@@ -2736,6 +2744,8 @@ read every message, none rejected (4,588, 1,019 and 1,181).
 **On 2026-12-25, with albuminuria in a remote community** (issue 134, step K2; format 10 still),
 against ReportTriage at its commit 09d93f1: its 9 database tests passed on 600 patients of Aurukun
 (seed 1), and the survey read all 2,580 messages, none rejected. An ordinary cohort is unchanged.
+Again on 2026-12-26, with fewer ratios in diabetes and more kidney disease known at the start, at
+the same commit: the 9 tests passed, and the survey read all 2,507 messages, none rejected.
 
 ## What it does not do yet
 
@@ -2761,9 +2771,11 @@ against ReportTriage at its commit 09d93f1: its 9 database tests passed on 600 p
   disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and back
   pain occurs at national rates. New kidney disease by the eGFR is found at the national rate,
   kidneys fail no faster than elsewhere, and those who already have kidney disease have less albumin
-  in the urine than remote clinics measure (the rest of issue 134). Everyone with diabetes has a
-  urine albumin every year, where about half of a remote service's clients do, so more kidney
-  disease is on record than such a clinic's lists hold. The record is a city general practice's: a
+  in the urine than remote clinics measure (the rest of issue 134). Kidney disease is on record for
+  29% of the community's adults on the last day, where the Northern Territory's records code 10%:
+  the cohort's adults have more diabetes, every low eGFR is on record, and nine in ten of those
+  with two raised ratios are recorded, so the share on record rises through a history (issue 152).
+  The record is a city general practice's: a
   GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the state's
   one synthetic hospital (the hospital each community sends its patients to is in the design and is
   not used), nobody is flown out, and names are the national lists. One patient in five has no

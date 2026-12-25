@@ -146,9 +146,14 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   type 2 diabetes; its abstract only); ABS, *National Aboriginal and Torres Strait Islander Health
   Measures Survey 2022–24*, Tables 3.3 and 5.3 (albuminuria by age and by remoteness; read from the
   Internet Archive's copy); AIHW, *Aboriginal and Torres Strait Islander Health Performance
-  Framework*, Tables D3.04.25 and D3.04.4 (health checks). Not used yet: AIHW, national Key
-  Performance Indicators, PI18, Table S3.92 (a ratio recorded in 12 months for 54% of Very Remote
-  services' clients with type 2 diabetes).
+  Framework*, Tables D3.04.25 and D3.04.4 (health checks); AIHW, national Key Performance
+  Indicators, PI18, Table S3.92 (a ratio recorded in 12 months for 54% of Very Remote services'
+  clients with type 2 diabetes). How much of it is on record already: NT Health, *Prevalence of
+  chronic diseases in the Northern Territory, 2019*, fact sheet, December 2022, Tables 2 and 5 (the
+  Internet Archive's copy); Chen et al., *BMC Nephrol* 2022;23:320,
+  doi:10.1186/s12882-022-02947-9; *Comparative Analysis of Chronic Kidney Disease Management and
+  Digital Health Across Australia*, CKD Consortium Final Report, Menzies School of Health Research,
+  February 2025.
 - Skin sores in a remote community (`data/skin_sores.toml`): Hendrickx et al., *PLoS One* 2018,
   doi:10.1371/journal.pone.0203684 (visits under 6 years); Davis et al., *Rural Remote Health*
   2015;15:2804 (by age, as quoted by the Kimberley's situational analysis of 2021); Bowen et al.,

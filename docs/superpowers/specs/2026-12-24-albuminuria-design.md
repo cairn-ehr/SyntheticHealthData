@@ -1,7 +1,7 @@
 # Albuminuria with a normal eGFR: chronic kidney disease stages 1 and 2
 
 Status: **ruled on 2026-12-25** ("Ruled", below). **Steps K1 and K2 are built** (2026-12-25; "As built: K1" and "As
-built: K2", below). Issue #134.
+built: K2", below; K2 changed on 2026-12-26 after the maintainer read its calls). Issue #134.
 
 ## Intent
 
@@ -41,7 +41,8 @@ months (Li 2025). The statement is corrected with this design; the share waits f
 
 - A uACR for people with neither diabetes, high blood pressure nor kidney disease outside a remote community (obesity,
   smoking, vascular disease, age 60). Practice does few, and none can be drawn without a share for each.
-- Fewer uACRs in diabetes. Everyone with diabetes has one a year here, and 53% to 56% do in practice (note, 4).
+- Fewer uACRs in diabetes in a city. Everyone with diabetes has one a year there, and 53% to 56% do in practice
+  (note, 4). In a remote community they have one at a chance of 0.54 a year, from 2026-12-26 ("As built: K2", call 10).
 - Red cells in the urine outside the adults who had glomerulonephritis as a child: no share was found, and glomerular
   disease found in an adult is part D. `kidney_notes.py` draws them today for every kidney disease found by the ratio,
   so the draw is limited to those adults.
@@ -338,7 +339,7 @@ ratios 119 were repeated (27%; 30% of 433 at seed 9), and of 152 courses that me
       a medicine started at a visit had already lowered that visit's blood pressure (9.1/5.5 mmHg a class). Fixed in
       `visits.blood_pressure` for every visit, so a reading on the day a medicine starts differs from before.
 
-## As built: K2 (2026-12-25)
+## As built: K2 (2026-12-25, changed 2026-12-26)
 
 The remote community, by ruling 6, for the Aboriginal and Torres Strait Islander adults of a remote practice
 (`[rates.albuminuria]` of `data/remote.toml`). Drawn examples: `out/review/remote_albuminuria_examples.md` (12,000
@@ -346,19 +347,29 @@ adults of Aurukun, seed 4; the script beside it takes `<patients> <out.md> [seed
 
 | Aboriginal and Torres Strait Islander adults | Aurukun, seed 4 (9,077) | Fitzroy Crossing, seed 9 (6,234) | Ruled |
 |---|---:|---:|---:|
-| With diabetes and no kidney disease, raised on one test | 53% | 51% | 50% |
+| With diabetes and no kidney disease by the eGFR, raised on one test | 53% | 52% | 50% |
 | All adults at 18 to 34, raised on one test | 18% | 19% | 16% |
-| at 35 to 54 | 36% | 37% | 36% |
-| from 55 | 50% | 48% | 50% |
-| of these, with neither diabetes nor kidney disease | 4%, 8%, 22% | 5%, 9%, 24% | "3%, 9%, 27%" |
+| at 35 to 54 | 36% | 38% | 36% |
+| from 55 | 52% | 48% | 50% |
+| of these, with neither diabetes nor kidney disease | 4%, 8%, 23% | 5%, 9%, 24% | "3%, 9%, 27%" |
 | A ratio in a year without diabetes or kidney disease, under 55 | 25%, 24%, 23% | 27%, 22%, 23% | 25% |
 | from 55 | 32%, 26%, 27% | 32%, 27%, 27% | 31% |
-| Found by the ratio in the three years, per 6,000 | 999 | 1,007 | sketch: 1,120 |
-| With diabetes and no kidney disease by the eGFR: found, and known at the start | 36%, 11% | 35%, 11% | sketch: 48%, none |
+| A ratio in a year with diabetes and no kidney disease on record | 52%, 48%, 48% | 54%, 49%, 47% | 54% (nKPI) |
+| Found by the ratio in the three years, per 6,000 | 489 | 535 | sketch: 1,120 |
+| With diabetes and no kidney disease by the eGFR: found, and known at the start | 13%, 27% | 14%, 26% | sketch: 48%, none |
+| A usually raised ratio with diabetes on record: on record the first day, the last | 53%, 80% | 52%, 81% | 0.6 at the start |
+| Kidney disease on record, of all these adults: the first day, the last | 20%, 29% | 19%, 29% | see call 9 |
 
 The seed of the fit is 4; the other column is out of sample. **Every figure of ruling 6 was read again at its source**
 before it became a parameter (research note, section 5): all agree. The ABS tables were read from the Internet Archive,
 as its site was offline, and Hayes 2025 from its abstract only.
+
+**Changed on 2026-12-26**, on the maintainer's reading of the calls below ("Research the rate of kidney disease in
+remote adults a bit more and make the figures match accordingly"; of the share known at the start, "please research
+actual figures, I'd estimate them much higher"; calls 2, 4 and 8 accepted). As first built everyone with diabetes had
+a ratio every year and 0.25 of them were known at the start, so that the practice had kidney disease on record for 15%
+of these adults on the first day and 32% on the last: it found most of it within the three years of the history. The
+research is section 6 of the research note; calls 5, 9 and 10 are the result.
 
 **The session's calls, to judge:**
 
@@ -367,34 +378,50 @@ as its site was offline, and Hayes 2025 from its abstract only.
    and 2.2 from 18, 35 and 55 for those with neither diabetes nor kidney disease. Raised is the survey's (2.5 mg/mmol
    in men, 3.5 in women), as for the city's fit. Those with kidney disease by the eGFR, and the adults who had
    glomerulonephritis as a child, count towards "all adults" with the ratio they have.
-2. **No factor is below 1.** At 18 to 34 the fit asks for 0.8: the cohort's young adults have more diabetes than the
-   survey's, as four adults in five are drawn with a chronic condition. With 1.0 about 18% of them are raised on one
-   test, not 16%, and 4% of those with neither, where the ruling had 3%.
+2. **No factor is below 1** (accepted 2026-12-26). At 18 to 34 the fit asks for 0.8: the cohort's young adults have
+   more diabetes than the survey's, as four adults in five are drawn with a chronic condition. With 1.0 about 18% of
+   them are raised on one test, not 16%, and 4% of those with neither, where the ruling had 3%.
 3. **Whose they are.** Those of `remote.rates`: the Aboriginal and Torres Strait Islander adults, a status not stated
    included (step R2). The other patients of the practice are followed as in a city. High blood pressure alone has the
    community's chance and factor, not the city's 0.15 and its factor by sex.
-4. **A chance at each routine collection at which a ratio is due**, none having come in the 11 months before, not in
-   each calendar year. Routine collections are about a year apart, so a year has a little fewer than ruled (the table).
-   A year without a ratio does not put off the next, where a yearly ratio does (issue 146). Which of them have one is
-   drawn once, at the start (`Course.years`).
-5. **Known at the start** (ruling 5): 0.25 of those with diabetes whose ratio is usually raised, as in the city; for
-   those tested in some years only, 0.25 times their chance (0.06, and 0.08 from 55). Ruling 5 speaks of "those
-   tested": one tested a year in four is as much less likely to have been found.
+4. **A chance at each routine collection at which a ratio is due** (accepted 2026-12-26), none having come in the 11
+   months before, not in each calendar year. Routine collections are about a year apart, so a year has a little fewer
+   than ruled (the table). A year without a ratio does not put off the next, where a yearly ratio does (issue 146).
+   Which of them have one is drawn once, at the start (`Course.years`).
+5. **Known at the start: 0.6 with diabetes on record and 0.2 of the others** whose ratio is usually raised that day
+   (`[rates.albuminuria.known_at_start]`), in place of the city's 0.25 and of 0.25 times the chance of a year. A
+   judgement from three figures, each read at its source. Of the Aboriginal adults of the Northern Territory with kidney
+   disease, 39% have it coded in a record of NT Health (5,000 of 12,823 estimated by capture-recapture, the same share
+   under and over 50: NT Health 2022). Of those a clinician finds to have it on reading the record, 72% have a coded
+   diagnosis (Chen 2022, Territory Kidney Care). And 49.3% of those with kidney disease in Territory Kidney Care have
+   diabetes (CKD Consortium 2025). The two shares give the first figure (0.49 × 0.6 + 0.51 × 0.2 = 0.40) and are 0.72 of
+   0.83 and of 0.28, about the shares with two ratios on record after four or five years at the chances of a year. **The
+   other reading is 0.72 for everyone with diabetes**, whose record has had ratios for years. Those who had
+   glomerulonephritis as a child keep none, and none is known before diabetes is found.
 6. **The adults who had glomerulonephritis as a child keep what was ruled for them**: a ratio every year, 0.55
    repeated, none passed over, none known at the start.
 7. **Diabetes found during the history brings no ratio before its diagnosis**, as in the city (K1, call 4), though new
-   diabetes is common here (3 to 37 a year per 1,000).
-8. **Everything after the first raised ratio is the city's**: 0.30 repeated, 0.1 passed over, one usual ratio in eight
-   above 30, the ACE inhibitor or ARB at a pressure that allows it, the referral. **An uncertain cause refers everyone
-   found who has neither diabetes, high blood pressure nor heart failure** (ruled 2026-12-24 for the adults who had
-   glomerulonephritis): 127 of the 1,512 found at seed 4, and 114 for a ratio above 70. The letter comes from the
-   state's one synthetic renal clinic.
-9. **What it adds up to.** On the last day 32% of these adults have kidney disease on the problem list, by the eGFR
-   or the ratio (2,886 of 9,077). The survey finds a sign of kidney disease in 32.4% of remote adults, and nationally
-   only 13.0% of those with one said they had it. Two reasons: four adults in five of a cohort are drawn with a
-   chronic condition, and everyone with diabetes has a ratio every year, where 54% of the regular clients with type 2
-   diabetes of Very Remote services had one recorded in 12 months (AIHW, nKPI PI18, June 2025; research note, section
-   5). Fewer ratios in diabetes is a non-goal of this design.
+   diabetes is common here (3 to 37 a year per 1,000). After it the ratio has the chance of diabetes.
+8. **Everything after the first raised ratio is the city's** (accepted 2026-12-26): 0.30 repeated, 0.1 passed over,
+   one usual ratio in eight above 30, the ACE inhibitor or ARB at a pressure that allows it, the referral. **An
+   uncertain cause refers everyone found who has neither diabetes, high blood pressure nor heart failure** (ruled
+   2026-12-24 for the adults who had glomerulonephritis): 124 of the 740 found at seed 4, and 81 for a ratio above
+   70. The letter comes from the state's one synthetic renal clinic.
+9. **What it adds up to, and what still does not match.** Of these adults 35% have kidney disease (a usual eGFR under
+   60 or a usual ratio of 3 or more), 48% from 50: the Territory's estimate is 26.7%, and 46.4% from 50, and the
+   survey finds a sign of it in 32.4% of remote adults. The practice has it on record for 20% on the first day and 29%
+   on the last, 57% and 80% of those who have it, where the Territory's records code 10% of adults, 39% of those who
+   have it, and 72% of those whose record shows it. Three reasons, none of them this step's to change. Diabetes is on
+   record for 40% of these adults, 22.7% in the Territory (four adults in five of a cohort are drawn with a chronic
+   condition). Every low eGFR is on record, 10% of the adults (the kidney build). And once two raised ratios are in
+   front of the GP, nine in ten are recorded (ruling 4, the city's): a ratio in half the years finds 56% of those with
+   diabetes not yet known within the three years, so the share on record still rises through a history. Issue 152.
+10. **With diabetes a ratio in a year at a chance of 0.54** (`tested_with_diabetes`), not every year: a ratio was
+    recorded in 12 months for 53.5% of the regular clients with type 2 diabetes of Remote services and 54.2% of Very
+    Remote ones (AIHW nKPI PI18, June 2025), and screening of people with diabetes sat "around 50%" in Territory
+    Kidney Care (CKD Consortium 2025). The reviews of diabetes come twice a year, so the chance is one a year: a
+    review without a ratio puts off the next for a year. A year has 47% to 54% with one, and 87% have one in three
+    years. With kidney disease on record the action plan asks for the ratio, as before.
 
 ## How the figures were made
 

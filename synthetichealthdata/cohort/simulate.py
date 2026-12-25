@@ -315,8 +315,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     # course that follows it (issue 134): from a stream of its own.
     ratio = stream(spec.seed, "albuminuria", person.id)
     diabetic = bool(has.get(adult_onset.CONCEPT))
+    community = own.get("albuminuria")
     yearly, baseline = albuminuria_level.usual(
-        ratio, record, baseline, age, diabetic, stage, history_start, own.get("albuminuria")
+        ratio, record, baseline, age, diabetic, stage, history_start, community
     )
     if own:  # an Aboriginal or Torres Strait Islander adult of a remote community (issue 120)
         childhood = stream(spec.seed, "childhood apsgn", person.id)
@@ -324,7 +325,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             childhood, record, baseline, age, childdata.apsgn()
         )
     record, baseline = kidney_albuminuria.followed(
-        ratio, record, baseline, yearly, diabetic, history_start
+        ratio, record, baseline, yearly, diabetic, history_start, community
     )
     play = kidney_onset.played
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))

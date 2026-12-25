@@ -109,11 +109,16 @@ are about the same as per national figures".
   diabetes nor kidney disease (never below 1, so that about 18% of the youngest are raised). Those
   with neither have the ratio with a routine collection at a chance of 0.25, and 0.31 from 55, the
   rate of health checks (AIHW: 42.8% and 53.0% of the regular clients of Very Remote services in 24
-  months), where the guidelines ask for every year. A raised one is followed as below. Of 9,077 such
-  adults (12,000 adults of Aurukun, seed 4), 1,512 are found by the ratio in three years, 1,210 of
-  them with diabetes, and 404 are known when the history begins; on the last day 32% have kidney
-  disease on the problem list. Everyone with diabetes is tested every year here, where 54% of such
-  clients of Very Remote services had a ratio recorded in 12 months (AIHW, nKPI PI18).
+  months), where the guidelines ask for every year. Those with diabetes have it at a chance of 0.54
+  a year, as remote services record it (AIHW, nKPI PI18: 54% of such clients in 12 months), where
+  everyone with diabetes has one every year in a city. A raised one is followed as below, but more
+  are known when the history begins: 0.6 of those with diabetes whose ratio is usually raised and
+  0.2 of the others (a judgement: the Northern Territory's records code 39% of the Aboriginal
+  adults who have kidney disease, and 72% of those whose record shows it). Of 9,077 such adults
+  (12,000 adults of Aurukun, seed 4), 740 are found by the ratio in three years, 441 of them with
+  diabetes, and 958 are known when the history begins. Kidney disease is on the problem list of 20%
+  on the first day and 29% on the last, where 35% have it: more than the Territory's records hold
+  (10% coded of 27%; issue 152).
 
 ## Conditions that go together
 

@@ -355,15 +355,15 @@ how the data is generated and what it rests on, for users and reviewers, is in
   (`[onset.ckd]`; `acei_arb` of diabetes refitted, 0.29); a medicine started at a visit no longer lowers its reading.
   **The same seed gives another record to every adult with diabetes, to those newly tested, to kidney disease with an
   eGFR of 60 or more and to a reading on a medicine's first day** (18 of the 120 pinned, 370 of 3,000). Format 10.
-- **Albuminuria in a remote community, step K2 (#134; built 2026-12-25 on ruling 6).** For the Aboriginal and Torres
-  Strait Islander adults of a remote practice (`[rates.albuminuria]` of `data/remote.toml`, read by
-  `albuminuria_level.usual`): half of those with diabetes are raised on one test, all adults 16%, 36% and 50% from 18,
-  35 and 55 (two fitted factors on the usual ratio, none below 1), and those without diabetes or kidney disease have the
-  ratio at a chance of 0.25 (0.31 from 55) with each routine collection that has had none for 11 months (`Course.years`,
-  drawn once). Every figure was read again at its source. One adult in six is found by the ratio in three years; on the
-  last day 32% have kidney disease on the problem list. **The same seed gives another record to those adults of a remote
-  cohort only**; an ordinary cohort is unchanged. Format 10. The design's "As built: K2" has the calls.
-- **Gates:** 1276 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Albuminuria in a remote community, step K2 (#134; built 2026-12-25 on ruling 6, changed 2026-12-26 after its calls
+  were read).** For the Aboriginal and Torres Strait Islander adults of a remote practice (`[rates.albuminuria]` of
+  `data/remote.toml`): half of those with diabetes are raised on one test, all adults 16%, 36% and 50% from 18, 35 and
+  55 (two fitted factors, none below 1). Without kidney disease on record the ratio comes at a chance with a routine
+  collection (`Course.years`, drawn once): 0.54 a year with diabetes (nKPI PI18), 0.25 (0.31 from 55) without. Known at
+  the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
+  on the first day and 29% on the last (#152: the Territory's records code 10%). **The same seed gives another record
+  to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10. "As built: K2" has the calls.
+- **Gates:** 1281 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -399,22 +399,21 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    communities are confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's
    one synthetic hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is
    ruled and built** (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
-   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all what counts as an
-   uncertain cause for a referral (the shares from 40 on are accepted). **Albuminuria with a normal eGFR** (#134,
+   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult" (the shares from 40 on and what
+   counts as an uncertain cause are accepted). **Albuminuria with a normal eGFR** (#134,
    `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are built**
    (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the ACE
-   inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (above
-   all call 9: a third of the adults with kidney disease on the problem list, as everyone with diabetes has a yearly
-   ratio where 54% of remote clients do). **Comorbidity (#148)** waits on a design. **Next: part D** (a glomerular
-   disease in an adult), with a design of its own. Every figure of `remote_practice.md` is checked at its source first.
-   Found on the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney
-   disease is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A
-   medicine a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build
-   leaves out is #121, #143 and #144. Then children's later admissions for diabetes. Adult risk factors: rulings
-   owed (ROADMAP).
+   inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
+   the shares known at the start, and call 9 with #152, what still does not match). **Comorbidity (#148)** waits on a
+   design. **Next: part D** (a glomerular disease in an adult), with a design of its own. Every figure of
+   `remote_practice.md` is checked at its source first. Found on the way: #129 (too few dialysis patients under 65),
+   #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
+   fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
+   2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's
+   later admissions for diabetes. Adult risk factors: rulings owed (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-25 with step K2, on 600 patients of Aurukun, seed 1, at its commit 09d93f1: 9 database
-   tests pass and its survey reads all 2,580 messages, none rejected). Every ruling asked
+   says how; last run 2026-12-26 with step K2, on 600 patients of Aurukun, seed 1, at its commit 09d93f1: 9 database
+   tests pass and its survey reads all 2,507 messages, none rejected). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in
    `out/review/` were drawn again on 2026-12-12 on `main` after pull request 102; each script beside them takes
    `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the

@@ -89,7 +89,10 @@ def test_the_usual_ratio_has_the_factor_of_the_community_by_age(city: Drawn) -> 
     assert TABLE["factor"]["male"] == sorted(TABLE["factor"]["male"])  # more with age
 
 
-def test_diabetes_has_a_factor_of_its_own_and_no_chance(city: Drawn) -> None:
+def test_diabetes_has_a_factor_of_its_own_and_the_chance_of_remote_services(city: Drawn) -> None:
+    # AIHW nKPI PI18, June 2025: an ACR recorded in the last 12 months for 53.5% of the regular
+    # clients with type 2 diabetes of Remote services and 54.2% of Very Remote ones.
+    assert TABLE["tested_with_diabetes"] == pytest.approx(0.54, abs=0.01)
     record, baseline = _plain(city, "type_2_diabetes")
     chance, usual = albuminuria_level.usual(
         _Draws(0.9, 0.9, 0.9), record, baseline, 50, True, None, START, TABLE
@@ -97,7 +100,12 @@ def test_diabetes_has_a_factor_of_its_own_and_no_chance(city: Drawn) -> None:
     assert usual.chemistry is not None
     assert usual.chemistry.uacr == pytest.approx(TABLE["diabetes_factor"])
     assert TABLE["diabetes_factor"] > 1.0
-    assert chance == 0.0  # the ratio comes with the diabetes review, every year
+    assert chance == TABLE["tested_with_diabetes"]
+    # In a city the ratio comes with the review of diabetes, every year: no chance of its own.
+    chance, _ = albuminuria_level.usual(
+        _Draws(0.9, 0.9, 0.9), record, baseline, 50, True, None, START, None
+    )
+    assert chance == 0.0
 
 
 def test_kidney_disease_keeps_its_ratio(city: Drawn) -> None:
@@ -131,40 +139,68 @@ def test_which_years_have_a_ratio_is_drawn_once(city: Drawn) -> None:
     assert usual.kidney is not None and usual.kidney.yearly and usual.kidney.years == ()
 
 
-def test_one_tested_in_some_years_is_as_much_less_often_known_already(city: Drawn) -> None:
-    record, baseline = _plain(city)
+def test_diabetes_on_record_has_the_ratio_in_some_years_from_the_first_day(city: Drawn) -> None:
+    record, baseline = _plain(city, "type_2_diabetes")
+    draws = (0.99, 0.2, 0.9, *[0.5] * (kidney_albuminuria.YEARS - 2))
+    _, usual = kidney_albuminuria.followed(_Draws(*draws), record, baseline, 0.54, True, START)
+    assert usual.kidney is not None and usual.kidney.yearly
+    assert usual.kidney.years[:3] == (True, False, True)
+    # In a city: every year, by the review of diabetes, and no years drawn.
+    _, usual = kidney_albuminuria.followed(_Draws(0.99), record, baseline, 0.0, True, START)
+    assert usual.kidney is not None and usual.kidney.years == () and not usual.kidney.yearly
+
+
+def test_diabetes_yet_to_be_found_has_no_ratio_before_it_is(city: Drawn) -> None:
+    record, baseline = _plain(city)  # no diabetes on record on the first day
     assert baseline.chemistry is not None
     raised = replace(baseline, chemistry=replace(baseline.chemistry, uacr=A2 * 3))
-    limit = CFG["known_at_start"] * 0.25
+    draws = (0.0, 0.2, 0.9, *[0.5] * (kidney_albuminuria.YEARS - 2))
+    found, usual = kidney_albuminuria.followed(_Draws(*draws), record, raised, 0.54, True, START)
+    assert not found.has("ckd")  # never known already, however low the draw
+    assert usual.kidney is not None and not usual.kidney.yearly
+    assert usual.kidney.years[:2] == (True, False)  # those of the years after the diagnosis
+
+
+def test_the_community_s_share_is_known_already(city: Drawn) -> None:
+    known = TABLE["known_at_start"]
+    assert known["with_diabetes"] > known["others"] > 0
     later = [0.5] * kidney_albuminuria.YEARS
-    for place, known in ((limit - 0.001, True), (limit + 0.001, False)):
-        # `known` takes two more numbers: how long ago, and whether coded.
-        found, _ = kidney_albuminuria.followed(
-            _Draws(place, 0.5, 0.5, *later), record, raised, 0.25, False, START
-        )
-        assert found.has("ckd") == known
-    # Every year, as in a city: the whole share.
-    found, _ = kidney_albuminuria.followed(
-        _Draws(limit + 0.001, 0.5, 0.5), record, raised, 1.0, False, START
-    )
-    assert found.has("ckd")
+    for held, yearly, diabetic in (
+        (("type_2_diabetes",), 0.54, True),
+        ((), 0.25, False),
+    ):
+        record, baseline = _plain(city, *held)
+        assert baseline.chemistry is not None
+        raised = replace(baseline, chemistry=replace(baseline.chemistry, uacr=A2 * 3))
+        limit = known["with_diabetes" if diabetic else "others"]
+        for place, on_record in ((limit - 0.001, True), (limit + 0.001, False)):
+            # `known` takes two more numbers: how long ago, and whether coded.
+            found, _ = kidney_albuminuria.followed(
+                _Draws(place, 0.5, 0.5, *later), record, raised, yearly, diabetic, START, TABLE
+            )
+            assert found.has("ckd") == on_record, held
+
+
+def _routine_ratios(record: PatientRecord, years: tuple[bool, ...]) -> list[tuple[int, bool]]:
+    """(days into the history, whether it has a ratio) of each routine collection 11 months or
+    more after the last ratio, for a course with `years`."""
+    course = Course(None, parameters()["onset"]["ckd"], ratio=CFG, yearly=True, years=years)
+    out: list[tuple[int, bool]] = []
+    last = None
+    for day, panels, reasons, _ in _collection_times(
+        random.Random(5), record, START, CITY.as_of, kidney=course
+    ):
+        if "routine monitoring" in reasons and (last is None or (day - last).days >= 335):
+            out.append(((day - START).days, "ACR" in panels))
+            last = day if out[-1][1] else last
+    return out
 
 
 def test_the_ratio_comes_only_in_the_years_drawn(city: Drawn) -> None:
     record, _ = _plain(city)
-    cfg = parameters()["onset"]["ckd"]
 
     def ratios(years: tuple[bool, ...]) -> list[bool]:
-        """Whether each routine collection 11 months or more after the last ratio has one."""
-        course = Course(None, cfg, ratio=CFG, yearly=True, years=years)
-        out, last = [], None
-        for day, panels, reasons, _ in _collection_times(
-            random.Random(5), record, START, CITY.as_of, kidney=course
-        ):
-            if "routine monitoring" in reasons and (last is None or (day - last).days >= 335):
-                out.append("ACR" in panels)
-                last = day if out[-1] else last
-        return out
+        return [had for _, had in _routine_ratios(record, years)]
 
     every = ratios(())
     assert len(every) >= 2 and all(every)
@@ -175,7 +211,20 @@ def test_the_ratio_comes_only_in_the_years_drawn(city: Drawn) -> None:
     assert not any(ratios((False,) * 6))
 
 
+def test_with_diabetes_a_year_without_a_ratio_puts_off_the_next_for_a_year(city: Drawn) -> None:
+    """The reviews of diabetes come twice a year: the chance is one a year, not one a review."""
+    record, _ = _plain(city, "type_2_diabetes")
+    days = [day for day, had in _routine_ratios(record, (False, True, True)) if had]
+    passed = [day for day, had in _routine_ratios(record, (False, True, True)) if not had]
+    assert len(passed) >= 2  # the first review, and the one half a year later
+    assert days and days[0] >= passed[0] + 335
+    every = _routine_ratios(record, (True, True, True))
+    assert next(day for day, had in every if had) == passed[0]
+
+
 REMOTE = CohortSpec(seed=9, patients=4000, remote="Aurukun", child_share=0.0)  # not the fit's seed
+FIRST = REMOTE.as_of - timedelta(days=round(REMOTE.history_years * 365.25))
+"""The first day of its history."""
 
 
 @pytest.fixture(scope="module")
@@ -199,11 +248,13 @@ def _raised(record: PatientRecord) -> bool:
 
 
 def _first_day(record: PatientRecord, baseline: Baseline) -> tuple[bool, bool]:
-    """Whether the patient had diabetes, and kidney disease, when the history began."""
-    start = REMOTE.as_of - timedelta(days=round(REMOTE.history_years * 365.25))
-    held = {c.concept for c in record.conditions if c.onset <= start}
-    kidney = "ckd" in held or (baseline.kidney is not None and baseline.kidney.crosses is not None)
-    return "type_2_diabetes" in held, kidney
+    """Whether the patient had diabetes, and kidney disease by the eGFR, when the history began.
+    Kidney disease on record at stage G1 or G2 was found by the ratio (`albuminuria_level.known`)
+    and does not count: such a patient is one of those whose ratio is raised."""
+    held = {c.concept for c in record.conditions if c.onset <= FIRST}
+    by_ratio = "ckd" in held and record.ckd_stage in ("G1", "G2")
+    crosses = baseline.kidney is not None and baseline.kidney.crosses is not None
+    return "type_2_diabetes" in held, ("ckd" in held and not by_ratio) or crosses
 
 
 def test_half_of_those_with_diabetes_are_raised_on_one_test(own: Drawn) -> None:
@@ -241,6 +292,40 @@ def test_those_without_diabetes_or_kidney_disease_have_a_ratio_in_some_years(own
         years = [c.years[0] for c in courses]
         assert sum(years) / len(years) == pytest.approx(chance, abs=0.06)
         assert all(c.yearly and len(c.years) == kidney_albuminuria.YEARS for c in courses)
+
+
+def test_those_with_diabetes_have_a_ratio_in_some_years(own: Drawn) -> None:
+    courses = [
+        b.kidney
+        for r, b in own
+        if _first_day(r, b) == (True, False)
+        and not r.has(apsgn_adult.CONCEPT)
+        and b.kidney is not None
+        and b.kidney.diagnosed is None
+    ]
+    assert len(courses) > 400
+    assert all(c.yearly and len(c.years) == kidney_albuminuria.YEARS for c in courses)
+    # The years are drawn after the place among those known already: the first of those left.
+    share = sum(c.years[0] for c in courses) / len(courses)
+    assert share == pytest.approx(TABLE["tested_with_diabetes"], abs=0.05)
+
+
+def test_the_community_s_shares_have_kidney_disease_on_record_already(own: Drawn) -> None:
+    """Of those whose ratio is usually raised on the first day: more with diabetes, who have
+    had a ratio in most years, than without."""
+    for diabetes, name in ((True, "with_diabetes"), (False, "others")):
+        raised = [
+            r
+            for r, b in own
+            if _first_day(r, b) == (diabetes, False)
+            and b.diabetes is None
+            and not r.has(apsgn_adult.CONCEPT)
+            and kidney_albuminuria.raised_at_start(r, b, FIRST)
+        ]
+        assert len(raised) > 60, name
+        dated = [[c.onset for c in r.conditions if c.concept == "ckd"] for r in raised]
+        known = [onsets for onsets in dated if onsets and onsets[0] <= FIRST]
+        assert len(known) / len(raised) == pytest.approx(TABLE["known_at_start"][name], abs=0.1)
 
 
 def test_an_adult_who_had_glomerulonephritis_as_a_child_has_one_every_year(own: Drawn) -> None:

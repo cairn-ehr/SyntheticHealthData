@@ -72,9 +72,10 @@ def usual(
     drawn.
 
     `remote`: [rates.albuminuria] of remote.toml for an Aboriginal or Torres Strait Islander
-    adult of a remote community (ruled 2026-12-25). There everyone without diabetes or kidney
-    disease has the chance of their age, in place of the city's share of high blood pressure,
-    and the factors on the ratio are the community's.
+    adult of a remote community (ruled 2026-12-25 and 26). There everyone without kidney
+    disease has a chance: that of their age, in place of the city's share of high blood pressure,
+    or that of diabetes, in place of a ratio every year. The factors on the ratio are the
+    community's.
 
     shortcut: high blood pressure that begins during the history brings no yearly ACR; test from
     its first day if such patients come to matter (the ratio is followed from the first day of
@@ -86,7 +87,8 @@ def usual(
     free = not diabetic and not record.has(CONCEPT)
     sex = record.person.sex
     if remote is not None:
-        yearly = factor(age, sex, remote["tested"]) if free else 0.0
+        yearly = remote["tested_with_diabetes"] if diabetic else factor(age, sex, remote["tested"])
+        yearly = 0.0 if record.has(CONCEPT) else yearly
         times = remote["diabetes_factor"] if diabetic else factor(age, sex, remote["factor"])
     else:
         yearly = float(hypertensive and free and tested < cfg["tested_with_hypertension"])
@@ -140,11 +142,13 @@ def _drawn(spec: CohortSpec) -> list[tuple[PatientRecord, Baseline, Tested]]:
         (table, dict(table)),
         (remote, dict(remote)),
         (remote["factor"], dict(remote["factor"])),
+        (remote["known_at_start"], dict(remote["known_at_start"])),
     ]
     cfg.update(tested_with_hypertension=1.0, known_at_start=0.0, above_30=0.0)
     table.update(male=plain, female=plain)
     remote["diabetes_factor"] = 1.0
     remote["factor"].update(male=flat, female=flat)
+    remote["known_at_start"].update(with_diabetes=0.0, others=0.0)
     try:
         drawn = [draw_patient(spec, i) for i in range(1, spec.patients + 1)]
     finally:
