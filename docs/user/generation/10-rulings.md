@@ -323,6 +323,17 @@ On the review of pull request 130 (the remote practice and the kidney cause).
 | **White 2001's shares of raised urine albumin are not for older adults** (2026-12-24): "No, needs some research". | Replaced by the counts of Hoy 2012 by age and sex up to 39 (the maintainer supplied the paper); from 40 on the shares of 30 to 39 (accepted the same day, below). |
 | **Three points of the adult who had post-streptococcal glomerulonephritis as a child** (2026-12-24): "yes to all 3". | The shares of raised urine albumin from age 40 on stay those of 30 to 39. The urine at the diagnosis shows red cells in 13.0% of men and 18.8% of women (Hoy 2012). The GP refers to a nephrologist by KDIGO, who answers with a letter (`cohort/kidney_referral.py`): a ratio that stays above 70 mg/mmol, 30 or more with red cells, or an uncertain cause. The session reads "uncertain" as none of diabetes, high blood pressure and heart failure on the problem list, since every note says "cause not established". |
 
+### 2026-12-25
+
+| Ruling | Note |
+|---|---|
+| **Albuminuria with a normal eGFR: everyone who has a yearly urine albumin/creatinine ratio is followed by one rule** (the design's question 1, as proposed). | A first raised ratio is repeated or left, and kidney disease is recorded by KDIGO once it has stayed raised for 90 days. Every adult with diabetes and no kidney disease has other results for the same seed (issue 134; `docs/superpowers/specs/2026-12-24-albuminuria-design.md`). |
+| **Of people with high blood pressure alone, 0.15 have a yearly ratio** (question 2, as proposed). | Near practice (about 13%), the same people every year. No Australian figure for high blood pressure alone was found. |
+| **A first raised ratio is repeated at about three months in 0.30; 0.55 stays for the adults who had post-streptococcal glomerulonephritis as a child** (question 3). | Li 2025 counted 30.3% repeated within 6 months. The 0.55 for those adults is the maintainer's judgement: the design proposed 0.30 for them too. |
+| **The diagnosis is passed over in 0.1 until the next raised ratio, but in none of the adults who had post-streptococcal glomerulonephritis as a child** (question 4). | The share ruled for a low eGFR. The exception is the maintainer's: the design proposed 0.1 for them too. |
+| **Of those tested whose ratio is usually raised on the first day of the history, 0.25 have kidney disease on record already** (question 5, as proposed). | General practice's share at any stage (Kitsos 2019); none for stages 1 and 2 alone was found, and 0.25 is more likely too high than too low. |
+| **The remote community's three figures** (question 6, as proposed, "all three"). | With diabetes 50% raised on one test (Hayes 2025); all adults 16% at 18 to 34, 36% at 35 to 54 and 50% from 55 (a judgement); those without diabetes or kidney disease tested in a year with a chance of 0.25, and 0.31 from 55. About one adult in five then has kidney disease found by the ratio within three years, and 48% of those with diabetes and no kidney disease. Step K2, not built yet. |
+
 ## Standing rules of the project
 
 These are not dated rulings but the maintainer's standing rules for the generator, from the

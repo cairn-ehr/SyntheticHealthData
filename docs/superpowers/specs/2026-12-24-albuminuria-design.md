@@ -1,6 +1,6 @@
 # Albuminuria with a normal eGFR: chronic kidney disease stages 1 and 2
 
-Status: **draft, awaiting the maintainer's rulings** ("To rule", 1 to 6). Nothing is built. Issue #134.
+Status: **ruled on 2026-12-25** ("Ruled", below). Step K1 is being built. Issue #134.
 
 ## Intent
 
@@ -72,6 +72,22 @@ that was accepted for 17 patients in 6,000.
 four raised ratios in five stay raised. Published repeats find 52% to 56% with high blood pressure or diabetes on a
 first-morning urine (44% of all; a lower bound), and about 63% on two spot urines (note, 2). Approach A gives 63% to 67%
 in the city. With ruling 6 it gives 81% in the diabetes of a remote community.
+
+## Ruled
+
+The maintainer ruled on 2026-12-25, each question put on its own:
+
+| | Ruling |
+|---|---|
+| 1 | Everyone with a yearly uACR is followed (approach A). |
+| 2 | 0.15 of people with high blood pressure alone have a yearly uACR. |
+| 3 | A first raised ratio is repeated in 0.30. **The adults who had glomerulonephritis as a child keep 0.55.** |
+| 4 | The diagnosis is passed over in 0.1. **The adults who had glomerulonephritis as a child are passed over in none.** |
+| 5 | 0.25 of those whose ratio is usually raised at the start have kidney disease on record. |
+| 6 | All three figures of the remote community. |
+
+1, 2, 5 and 6 are as recommended. In 3 and 4 the maintainer kept what was built for the adults who had
+glomerulonephritis as a child, where the design recommended one rule for all. The questions follow as they were put.
 
 ## To rule
 
