@@ -237,7 +237,8 @@ The session's calls, to judge:
   ask for it in every Aboriginal and Torres Strait Islander adult; the rest wait for the part on albuminuria with a
   normal eGFR (ruled 2026-12-19).
 - **A first raised one** (3.0 or more) is repeated at 90 to 100 days for 0.55 and left to the next yearly one for the
-  rest: the shares ruled for a first low eGFR (`[onset.ckd]`), as no figure for the ACR was found.
+  rest: the shares ruled for a first low eGFR (`[onset.ckd]`). This said no figure for the ACR was found; there is
+  one, 30.3% within 6 months (Li 2025), and the change waits for a ruling (`2026-12-24-albuminuria-design.md`, 3).
 - **Kidney disease** is recorded once two raised ones are 90 days or more apart with none under 3.0 between them, at a
   visit within a week (KDIGO 2024, practice points 1.1.3.1 and 1.1.3.2; the handbook, p16). No one is passed over.
 - **The note** gives the stage as KDIGO does, "CKD G2 A2 by KDIGO, cause not established", then the conditions of the

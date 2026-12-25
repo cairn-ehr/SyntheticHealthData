@@ -146,6 +146,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Dialysis by age (#129; built 2026-12-20 on the ruling "Dialysis should depend on age"): judge the
       session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
+- [ ] **(decision)** Albuminuria with a normal eGFR (#134; `docs/superpowers/specs/2026-12-24-albuminuria-design.md`):
+      rule on 1 to 6 and judge the two draft notes; then steps K1 (the city) and K2 (the remote community).
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
@@ -269,8 +271,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
-      APSGN in the remote practice (R3), 2026-12-24. Next: albuminuria with a normal eGFR (#134), the results of a
-      glomerular disease (B), one found in an adult (D).
+      APSGN in the remote practice (R3), 2026-12-24. Next: albuminuria with a normal eGFR (#134; designed,
+      to rule), the results of a glomerular disease (B), one found in an adult (D).
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).

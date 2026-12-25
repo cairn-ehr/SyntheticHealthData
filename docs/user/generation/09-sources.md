@@ -81,9 +81,10 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   (2024): the diagnosis of kidney disease, its tests and its action plans. What a new kidney disease
   rests on, with how each source was read, is in `adult_onsets_ckd.md` and
   `adult_onsets_ckd_guidelines.md` in `research_notes/Open issues, November 2026/`; the main ones
-  are Li et al. 2025, doi:10.1136/bmjopen-2024-096730 (repeats of a first low eGFR in general
-  practice), Kitsos et al. 2019, doi:10.1177/2150132719833298 (kidney disease on record) and
-  Wallace et al. 2025, doi:10.1016/j.lanwpc.2025.101541 (tests and medicines after it).
+  are Li et al. 2025, doi:10.1136/bmjopen-2024-096730 (repeats of a first low eGFR or raised uACR
+  in general practice), Kitsos et al. 2019, doi:10.1177/2150132719833298 (kidney disease on
+  record) and Wallace et al. 2025, doi:10.1016/j.lanwpc.2025.101541 (tests and medicines after
+  it).
 - AIHW, *Type 2 diabetes* (2021): new diagnoses by age and sex. The rest of what a new diabetes
   rests on, with how each source was read, is in
   `research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md`; the main ones are

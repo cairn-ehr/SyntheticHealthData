@@ -1765,9 +1765,10 @@ of the community do not yet.
 
 **Kidney disease found by the ratio (2026-12-24).** "Document CKD according to KDIGO" (ruled that
 day). In those adults a first ratio of 3.0 or more is repeated at 90 to 100 days for 0.55 and left to
-the next yearly one for the rest (the shares of a first low eGFR, `[onset.ckd]`; a judgement). Two
-raised ones 90 days or more apart, with none under 3.0 between them, put kidney disease on record at a
-visit within a week, whatever the eGFR. The note gives the stage, "CKD G2 A2 by KDIGO, cause not
+the next yearly one for the rest (the shares of a first low eGFR, `[onset.ckd]`; a judgement. Li 2025
+counted 30.3% repeated within 6 months for the ratio, which waits for a ruling: issue 134). Two raised
+ones 90 days or more apart, with none under 3.0 between them, put kidney disease on record at a visit
+within a week, whatever the eGFR. The note gives the stage, "CKD G2 A2 by KDIGO, cause not
 established", and names those of diabetes, high blood pressure, heart failure and the illness of
 childhood that the patient has as what to consider. The rest is as for any kidney disease found during
 the history (above): the ultrasound, the urine microscopy (for red cells and casts), the NSAID that

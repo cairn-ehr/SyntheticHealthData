@@ -498,4 +498,5 @@ island-wide oral co-trimoxazole to children 12 months–17 years. — Hempenstal
 - **Against it**: Pinto 2015, doi:10.1371/journal.pone.0125313 [abstract], 60 Brazilian patients, most of them adults,
   ten years after an outbreak of another streptococcus (*S. zooepidemicus*): an eGFR under 60 or albuminuria in 13.8%
   against 12.2% of controls. Not used: adults at the time, and another population.
-- **How a GP follows a first raised ACR**: no figure was found.
+- **How a GP follows a first raised ACR**: no figure was found. (Wrong: 30.3% are repeated within 6 months, Li 2025, in
+  `adult_onsets_ckd.md`, section 2, and `albuminuria.md`, section 3.)

@@ -1,0 +1,252 @@
+# Albuminuria with a normal eGFR: chronic kidney disease stages 1 and 2
+
+Status: **draft, awaiting the maintainer's rulings** ("To rule", 1 to 6). Nothing is built. Issue #134.
+
+## Intent
+
+Kidney Health Australia and KDIGO call a urine albumin/creatinine ratio (uACR) that stays at 3 mg/mmol or more for three
+months kidney disease, whatever the eGFR. About 9% of Australian adults have that on one test, more than have an eGFR
+below 60. The cohort shows it only in adults of a remote community who had post-streptococcal glomerulonephritis as a
+child. The maintainer ruled it a part of its own (2026-12-19) and that it is documented by KDIGO (2026-12-24).
+
+The research is `research_notes/Open issues, November 2026/albuminuria.md` ("note" below, with its section).
+
+## What the cohort holds today
+
+Measured on 6,000 adults (seed 4, `main` at 6c257c2):
+
+- **Diabetes without kidney disease: 500 people, each with a uACR every year. In 80 of them the ratio stays at 3 or more
+  for 90 days or longer, and no diagnosis or plan follows.** The note lists the ratio among its results, no more.
+- **High blood pressure alone: 1,162 people, and none ever has a uACR.** The handbook asks for one every year.
+- **No one with diabetes and no kidney disease has a ratio above 30.** In general practice 13% of first raised ratios
+  are that high (note, 3).
+- A remote community (`--remote Aurukun`): a ratio stays raised in 319 of 2,151 people with diabetes, again with nothing
+  recorded. On one test about 18% of them are raised, against 50% in two Aboriginal health services; all Aboriginal and
+  Torres Strait Islander adults together 19%, against the survey's 30.5%.
+
+**An error in what was built on 2026-12-24.** For the adults who had glomerulonephritis as a child, a first raised ratio
+is repeated in 0.55, "as no figure for the ratio was found". There was one, in the project's own notes: 30.3% within 6
+months (Li 2025). The statement is corrected with this design; the share waits for ruling 3.
+
+## Goals
+
+- **A raised ratio is acted on**: a repeat or none, a diagnosis once KDIGO's rule is met, "CKD G2 A2 by KDIGO".
+- **The results decide**, as for a low eGFR: the first raised ratio, a repeat that may be normal, two raised ones 90
+  days or more apart.
+- **The levels are the survey's**, by age and sex, with some ratios above 30.
+- **The two cases in #134's comment are closed** ("Design", 6).
+
+## Non-goals
+
+- A uACR for people with neither diabetes, high blood pressure nor kidney disease outside a remote community (obesity,
+  smoking, vascular disease, age 60). Practice does few, and none can be drawn without a share for each.
+- Fewer uACRs in diabetes. Everyone with diabetes has one a year here, and 53% to 56% do in practice (note, 4).
+- Red cells in the urine outside the adults who had glomerulonephritis as a child: no share was found, and glomerular
+  disease found in an adult is part D. `kidney_notes.py` draws them today for every kidney disease found by the ratio,
+  so the draw is limited to those adults.
+- An SGLT2 inhibitor or finerenone started at the diagnosis; a third test after a normal repeat; a first-morning urine.
+- A faster fall in eGFR with albuminuria.
+- The rest of #134: the albumin of remote patients who already have kidney disease, kidneys that fail faster there, and
+  a remote rate of new kidney disease by the eGFR.
+
+## Anti-goals
+
+- A document that treats the patient as having kidney disease before the day of the diagnosis: "CKD" in a problem
+  list, a stage. "CKD if it stays raised" does not.
+- A note that calls the cause established, or states a result the feed does not hold.
+- A change to a child, or to an adult who has no uACR and is not newly given one: their records stay byte-identical.
+
+## Approaches
+
+**A. One rule for everyone whose ratio is measured every year (recommended).** `kidney_albuminuria.played`, built for
+the adults who had glomerulonephritis, follows every adult without kidney disease who has a yearly uACR. How high the
+ratio usually is comes from the way diabetes has it now: a factor on the median. Little new code, and one GP with one
+habit. The cost: every adult with diabetes and no kidney disease (8% of adults) has other results for the same seed, as
+a followed patient's collections are each measured from a stream of their own day.
+
+**B. Follow only patients drawn to have lasting albuminuria.** Fewer records change, but some of the 80 patients with
+diabetes whose results already meet the rule would stay without a word, which is the fault to be fixed. For a low eGFR
+that was accepted for 17 patients in 6,000.
+
+**C. Draw who has lasting albuminuria, and its height from general practice's figures.** Tried in a sketch. It makes
+four raised ratios in five stay raised. Published repeats find 52% to 56% with high blood pressure or diabetes on a
+first-morning urine (44% of all; a lower bound), and about 63% on two spot urines (note, 2). Approach A gives 63% to 67%
+in the city. With ruling 6 it gives 81% in the diabetes of a remote community.
+
+## To rule
+
+Each has a recommendation; "yes to all" is an answer.
+
+1. **Who is followed: everyone with a yearly uACR (approach A)?** *Recommended: yes.*
+
+2. **How many people with high blood pressure alone have a yearly uACR?** Per 6,000 adults, over three years:
+
+   | | Tested | A first raised ratio | Kidney disease found |
+   |---|---:|---:|---:|
+   | Diabetes, everyone tested (as now) | 477 | 132 | 73 |
+   | High blood pressure, **0.15** tested, near practice (about 13%) | 169 | 35 | 18 |
+   | High blood pressure, everyone tested, by the handbook | 1,152 | 237 | 120 |
+
+   *Recommended: 0.15*, the same people every year. No Australian figure for high blood pressure alone was found. With
+   0.15, 79% of first raised ratios are in people with diabetes; in general practice 45% are.
+
+3. **A first raised ratio is repeated at about three months in 0.30 (Li 2025), and otherwise waits for the next yearly
+   one?** This would replace 0.55 for the adults who had glomerulonephritis too. *Recommended: yes.* It changes when
+   more than whether: 91 are found with 0.30 and 96 with 0.55, as the next yearly test confirms most of the rest.
+
+4. **Is the diagnosis passed over in 0.1 until the next raised ratio, as ruled for a low eGFR?** Practice records about
+   a quarter of those who meet the rule, at any stage (ruling 5). *Recommended: 0.1*, as one habit for both tests. The
+   adults who had glomerulonephritis are passed over in none now, and would follow the same rule.
+
+5. **How many have it on record when the history starts?** Of 6,000 adults about 90 of those tested usually have a
+   raised ratio on their first day. If none has the diagnosis, every case is new. *Recommended: 0.25*, general
+   practice's share at any stage (23% of all; 29% with diabetes, at stages 3 to 5), so about 22 known at the start. No
+   share for stages 1 and 2 alone was found. The milder the disease the less it is recorded (16% at stage 3a, 33% at
+   3b; `adult_onsets_ckd.md`), so 0.25 is more likely too high than too low.
+
+6. **The remote community**, three figures for Aboriginal and Torres Strait Islander adults:
+   - with diabetes, 50% raised on one test (Hayes 2025; now about 18%);
+   - all adults of an age as many as the survey's national share times 30.5/16.5, remote over national: 16% at 18 to
+     34, 36% at 35 to 54 and 50% from 55. A judgement: no figure by remoteness and age together was found. It leaves 3%,
+     9% and 27% for those with neither diabetes nor kidney disease;
+   - those without diabetes or kidney disease have a uACR in a given year with a chance of 0.25, and 0.31 from 55, the
+     rate of health checks. The guideline asks for every year.
+
+   *Recommended: all three.* Of 6,000 such adults about 1,120 would then have kidney disease found by the ratio in three
+   years (1,280 with a yearly test for all), before ruling 5. Of them 1,068 have diabetes: 48% of the 2,245 with
+   diabetes and no kidney disease, as 81% of their raised ratios are raised again (approach C was set aside for four in
+   five). **You have worked in these communities: is one adult in five right, and one in two of those with diabetes?**
+
+**Already ruled, and applied here unless you say otherwise:** kidney disease by KDIGO, "cause not established", with the
+conditions to consider; an ACE inhibitor or ARB at its lowest strength for A2 or above if the potassium allows and none
+is taken; an NSAID stops; ultrasound and urine microscopy; the handbook's action plan. **The referral by KDIGO** follows
+too: above 70, or 30 or more with red cells, or an uncertain cause. Someone with diabetes or high blood pressure has a
+cause to consider, so a ratio that stays above 70 sends them. From 30 the plan says "Refer to nephrology if the urine
+shows red cells", and theirs shows none (non-goals). The handbook would refer from 30.
+
+## Design
+
+1. **The usual ratio.** `physiology.draw_chemistry` multiplies the median by a factor for diabetes (2.4). High blood
+   pressure without diabetes gets one too, by age and sex, fitted so that 13% are raised on one test (note, 1), spread
+   over the ages as the survey has it:
+
+   | Factor | 18–44 | 45–64 | 65–74 | 75+ |
+   |---|---:|---:|---:|---:|
+   | Men | 1.3 | 1.5 | 1.9 | 2.8 |
+   | Women | 2.0 | 2.0 | 2.4 | 2.9 |
+
+   It counts only for those who are tested. Refitted when built. The fit is at the survey's cut-offs (2.5 in men, 3.5
+   in women), where 15% of men and 11% of women are raised. At the 3.0 that makes the diagnosis 12.8% are: 11% of men
+   and 15% of women.
+2. **Above 30.** Of usual ratios of 3 or more in people without kidney disease, 0.125 are 30 to 200, evenly on a log
+   scale. The share is near Li 2025's 13.2%; the 200 is a judgement. In the sketch 9% of first raised ratios are above
+   30 and their median is 4.0 (Li 2025: 13.2% and 6.2), and 66.5% of people with diabetes meet the ratio's goal (survey
+   63.2%, cohort now 65.0%).
+3. **Who is tested**: a stream of its own per patient. `monitoring.py` adds the uACR to the yearly collection.
+4. **The course**: `kidney_albuminuria.followed` starts for anyone tested. Its share of repeats becomes a parameter of
+   its own in `[onset.albuminuria]`, no longer the sum of two from `[onset.ckd]`.
+5. **Known at the start**: kidney disease dated before the history, stage by the first results. It is added after the
+   medicines are drawn, so it moves none. The calibration of kidney disease to an eGFR below 60 must not count it, nor
+   may `kidney_cause`, which gives a cause to advanced disease only.
+6. **The two cases of #134's comment.** A patient also drawn to cross an eGFR of 60 has one course that reads both
+   tests; the first rule met makes the diagnosis. A ratio raised at 16 or 17 counts towards the three months, and the
+   diagnosis is made from 18.
+7. **The review note** says what is done about a first raised ratio, for everyone: "uACR raised: repeat uACR in 3
+   months, CKD if it stays raised" (today's line without the illness of childhood), or nothing where the GP leaves it.
+   As today, one review is written, after the latest routine collection (`documents.py`): a first raised ratio earlier
+   in the history has no note. `rendering.kdigo_stage` gives G1 and G2 to every patient, no longer only to those who had
+   glomerulonephritis.
+
+## What must follow the date
+
+The problem list, notes, letters and scan requests, the action plan's interval, and `cohort.sqlite`'s condition row: all
+follow a kidney disease found in the history now. No column changes, so format 10 stands; ReportTriage's check is run
+again. `docs/cohort.md`, chapters 3, 5, 9, 10 and 11, and the draft paper's section on kidney disease change with it.
+
+## Steps
+
+- **K1, the city**: rulings 1 to 5, with drawn examples in `out/review/albuminuria_examples.md`.
+- **K2, the remote community**: ruling 6, with drawn examples.
+
+## Tests first
+
+- The share raised on one test at the survey's cut-offs: high blood pressure alone 13% ± 2, by age and sex in the
+  survey's order; the diabetes goals still met; some above 30.
+- One raised ratio never makes a diagnosis; two raised ones 89 days apart do not; 90 days do; a normal one between them
+  starts the count again.
+- The repeat is at 90 to 100 days in 0.30, and in the rest no collection is added.
+- The diagnosis is passed over in 0.1, and made at the next raised ratio.
+- A ratio raised at 16 or 17 counts towards the 90 days; no diagnosis is made before 18.
+- No document has "CKD" in a problem list, or a stage, before the diagnosis; every ratio a note quotes is in the feed.
+- Red cells are drawn only for the adults who had glomerulonephritis as a child.
+- An adult with no uACR and a child are byte-identical to `main`, except those newly tested.
+- A patient whose ratio and eGFR both meet the rule has one diagnosis.
+- Kidney disease known at the start leaves the calibrated prevalence and the drawn medicines as they are.
+- K2: in a remote community, the shares raised on one test by age and with diabetes, and the share tested in a year.
+
+## Files
+
+| File | Change |
+|---|---|
+| `cohort/kidney_albuminuria.py` (118 lines) | anyone tested; the share of repeats; the overlooked; both tests in one course |
+| `cohort/kidney_onset.py`, `kidney_notes.py` | both tests in one course; red cells only after glomerulonephritis; the passed-over diagnosis's wording |
+| `cohort/albuminuria_level.py` (new) | the factor by age and sex, the ratios above 30, who is tested, who is known at the start |
+| `cohort/simulate.py` (458) | two calls; no other growth |
+| `cohort/physiology.py`, `monitoring.py`, `note_plans.py`, `rendering.py` | the factor on the median; the yearly uACR; the plan's line; the stage for everyone |
+| `data/cohort.toml`, `data/remote.toml` | `[onset.albuminuria]`, with each source |
+| `tests/test_albuminuria_level.py` (new), `tests/test_kidney_albuminuria.py` (449) | the tests above; a new file before one passes 500 lines |
+
+## Draft notes, to judge
+
+Written by hand for this design in the wording of the notes the generator draws now. The one new line is "uACR raised"
+in the second note's plan. Both patients are invented.
+
+### A man of 67 with type 2 diabetes: left until the next yearly test
+
+Every uACR (mg/mmol): 14/03/2024: 5.8; 20/03/2025: 7.1
+
+```text
+New diagnosis: chronic kidney disease
+S: Attends for results. Well. No urinary symptoms.
+Results: uACR (mg/mmol) 5.8 on 14/03/2024 and 7.1 on 20/03/2025: raised for 12 months. eGFR 78 on 20/03/2025. Potassium 4.4 mmol/L.
+O: BP 138/80, HR 72 regular.
+A/P:
+ - CKD G2 A2 by KDIGO, cause not established. To consider: type 2 diabetes and hypertension. Diagnosis discussed.
+ - Kidney ultrasound and urine M/C/S (?red cells ?casts) requested.
+ - Already on perindopril. BP target below 130/80.
+ - Avoid NSAIDs.
+ - Advised to stay well hydrated and to restrict salt in the diet.
+ - Sick day plan explained.
+ - Yellow action plan: review with eGFR and uACR every 12 months.
+```
+
+### A woman of 71 with high blood pressure: repeated at three months, and normal
+
+Every uACR (mg/mmol): 06/05/2025: 3.9; 11/08/2025: 2.2
+
+```text
+Chronic condition management review
+S: Attends to review results collected 06/05/2025. Taking medicines as prescribed. No new symptoms reported.
+Problems:
+ - Hypertension (since 2014)
+Medications:
+ - amlodipine 5 mg daily
+Allergies and adverse reactions:
+ - no known allergies
+O: BP 142/82, HR 70 regular.
+Results: eGFR 74; creatinine 71 umol/L; K 4.3 mmol/L; Na 140 mmol/L; uACR 3.9 mg/mmol
+A/P:
+ - Hypertension: BP above target; home BP readings requested.
+ - uACR raised: repeat uACR in 3 months, CKD if it stays raised.
+ - GPMP reviewed (MBS item 732); review in 3 months.
+```
+
+The repeat of 2.2 is under 3.0. No kidney disease is recorded, and the next uACR is the yearly one.
+
+## How the figures were made
+
+The tables of rulings 2, 3 and 6 and the factors come from a sketch: today's adults (12,000, seed 4), their ratios moved
+as described, and three yearly tests played with the generator's test-to-test variation of 0.35. The sketch leaves out
+visits, admissions and the medicine started at a diagnosis, does not apply rulings 4 and 5, and counts a medicine taken
+on the as-of date for all three years. The built cohort will differ a little; the fit is repeated then. The scripts are
+in `out/review/albuminuria_sketch/`, on the maintainer's computer only.
