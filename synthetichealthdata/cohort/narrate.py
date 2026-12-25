@@ -112,6 +112,10 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
         name = problem.split(" (since")[0].split(" stage")[0].lower()
         if name not in lowered:
             problems.append(f"problem dropped: {name}")
+    if smoking := doc.facts.get("smoking"):
+        status = smoking.split(" (")[0]
+        if status not in lowered:
+            problems.append(f"smoking status dropped: {status}")
     for action in doc.facts.get("gp_actions", []):
         if action["term"].lower() not in lowered:
             problems.append(f"GP action dropped: {action['key']}")

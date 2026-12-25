@@ -354,6 +354,18 @@ class Observation:
 
 
 @dataclass(frozen=True)
+class RiskFactor:
+    """What a practice recorded of how an adult lives, at a visit (risk_factors.py)."""
+
+    recorded: datetime
+    kind: str
+    """smoking; alcohol has a place in the files and is not drawn yet."""
+    status: str
+    """current, former or never."""
+    encounter_id: str
+
+
+@dataclass(frozen=True)
 class Document:
     """A narrative document about a patient, rendered from the record and never the source of it."""
 
@@ -417,6 +429,8 @@ class PatientRecord:
     registrations: tuple[Registration, ...] = field(default=())
     encounters: tuple[Encounter, ...] = field(default=())
     observations: tuple[Observation, ...] = field(default=())
+    risk_factors: tuple[RiskFactor, ...] = field(default=())
+    """What the practice has on record, for an adult: what it never asked is not here."""
     untreated_bp: tuple[float, float] = (122.0, 77.0)
     """The patient's usual blood pressure without medicines. Not written out: what is
     recorded is each reading."""

@@ -23,7 +23,7 @@ from synthetichealthdata.cohort.model import Clinician, Episode, PatientRecord
 
 APPLICATION_ID = 0x53484443
 """'SHDC': marks a SyntheticHealthData cohort in the SQLite header."""
-FORMAT = 10
+FORMAT = 11
 """The database's own format number, also PRAGMA user_version. Raised when a column is added."""
 
 
@@ -224,6 +224,11 @@ def _insert(db: sqlite3.Connection, records: list[PatientRecord], strict: bool =
                 (r.person.id, n, o.taken.isoformat(), o.kind, o.value, o.value2, o.unit,
                  o.encounter_id, o.document_id),
             )  # fmt: skip
+        for n, x in enumerate(r.risk_factors, 1):
+            db.execute(
+                "INSERT INTO risk_factor VALUES (?, ?, ?, ?, ?, ?)",
+                (r.person.id, n, x.recorded.isoformat(), x.kind, x.status, x.encounter_id),
+            )
         for n, i in enumerate(r.immunisations, 1):
             db.execute(
                 f"INSERT INTO immunisation VALUES ({', '.join('?' * 13)})",

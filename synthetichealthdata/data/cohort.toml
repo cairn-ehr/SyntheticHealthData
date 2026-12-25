@@ -407,6 +407,99 @@ usual_gp = 0.75
 # real ones here.
 blood_pressure_recorded = 0.2
 
+# Whether an adult smokes (cohort/risk_factors.py), ruled 2026-12-25: the design is
+# docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md, step S1, and the figures are
+# in research_notes/Open issues, November 2026/adult_risk_factors.md. MedicineInsight, financial
+# year 2022: 1,366,586 adults who attend regularly. The paper gives each status's spread over
+# the ages and the sexes, turned round here.
+[risk_factors.smoking]
+source = "MedicineInsight 2022, 1.4 million regular adult patients, doi:10.1186/s12875-026-03369-4"
+# The age each column starts at (the paper's 18-34, 35-49, 50-59, 60-70 and 71 and over).
+ages = [18, 35, 50, 60, 71]
+# Shares of those with a status on record.
+current = [0.150, 0.167, 0.164, 0.118, 0.047]
+former = [0.088, 0.202, 0.273, 0.330, 0.362]
+never = [0.763, 0.631, 0.563, 0.553, 0.591]
+# The share of patients with a status on record. Of regular clients of 15 and over nationally,
+# a wider group, 68.6% had one in July 2025 (Practice Incentives Program Quality Improvement).
+recorded = [0.862, 0.911, 0.923, 0.915, 0.909]
+
+# The same over all ages, by sex. A sex's share over everyone's is applied at every age: the
+# paper does not cross the two.
+[risk_factors.smoking.by_sex]
+all = { current = 0.127, former = 0.252, never = 0.621 }
+male = { current = 0.153, former = 0.307, never = 0.539 }
+female = { current = 0.108, former = 0.212, never = 0.680 }
+
+# How many times as often as people who never smoked the others have a condition: ages 50 to 70
+# in the same paper (492,849 people), not adjusted for age or sex within them, used at every
+# age. Its cardiovascular disease stands for ischaemic heart disease.
+[risk_factors.smoking.times_never]
+copd = { current = 10.5, former = 5.4 }
+ischaemic_heart_disease = { current = 1.69, former = 1.76 }
+type_2_diabetes = { current = 1.18, former = 1.31 }
+hypertension = { current = 1.04, former = 1.19 }
+
+# Advice and medicines to stop (the maintainer, 2026-12-25: "while recommended, not every visit
+# will record smoking cessation advice, and medications (such as Varenicline or Nicotine
+# replacement) are often used"). Sources and sums are in the research note above, part 6.
+[risk_factors.quitting]
+# The share of reviews of a patient on record as a current smoker that record advice to stop.
+# Of 565 Australian smokers aged 35 and over who had seen a GP, 48.8% said they had "always" or
+# "usually" been advised to quit at their practice in the last 12 months (31.5% "sometimes",
+# 19.6% "never"): doi:10.1017/S1463423625100273, table 2. What was said, not what was written.
+advised = 0.49
+# The share of smokers who start a medicine on prescription in a year: about 175,000 people in
+# 2025 (60,308 varenicline starter packs, 15,916 first bupropion packs, and 196,741 supplies of
+# nicotine patches at two a person, which is a judgement) of about 2.3 million smokers who see a
+# GP. Nicotine replacement bought without a prescription, most of it, is not on record.
+a_year = 0.08
+# Which medicine, from the same counts.
+shares = { varenicline = 0.35, nicotine = 0.56, bupropion = 0.09 }
+# Who takes nicotine patches instead, a judgement for clinical review: both tablets need a lower
+# dose in severe kidney disease; bupropion lowers the seizure threshold, as these do too, or is
+# an antidepressant itself.
+tablets_min_egfr = 30
+bupropion_not_with = ["antidepressant", "opioid", "insulin", "sulfonylurea"]
+
+# How long a course lasts: `days` for the share `early` who go no further, else `full` days.
+# Varenicline: 60.4% of 62,367 people did not go past the starter pack of four weeks
+# (doi:10.1111/add.15949). Patches: half stop after the first four weeks, which with the full
+# 12 weeks gives the two supplies a person above. Bupropion: the PBS's one course, nine weeks.
+[risk_factors.quitting.medicines.varenicline]
+drug = "varenicline"
+drug_class = "smoking_cessation"
+form = "Box containing 11 tablets 0.5 mg and 42 tablets 1 mg"
+strength = "1 mg"
+pbs = "9128K"
+directions = "twice daily, built up over the first week"
+days = 28
+early = 0.60
+full = 84
+
+[risk_factors.quitting.medicines.nicotine]
+drug = "nicotine"
+drug_class = "smoking_cessation"
+# As for the opioid patches, no `strength`: the item states what the patch contains (114 mg), and
+# what it gives, 21 mg in 24 hours, is in the directions.
+form = "Transdermal patch 114 mg"
+pbs = "5465P"
+directions = "patch 21 mg/24 hours, one daily"
+days = 28
+early = 0.50
+full = 84
+
+[risk_factors.quitting.medicines.bupropion]
+drug = "bupropion"
+drug_class = "smoking_cessation"
+form = "Tablet containing bupropion hydrochloride 150 mg (sustained release)"
+strength = "150 mg"
+pbs = "8465M"
+directions = "daily for 3 days, then twice daily"
+days = 63
+early = 0.0
+full = 63
+
 # Practices, their GPs and the laboratories they use. Practices are sized for the adults a
 # cohort is expected to hold (its size less its children, children.toml), so their number
 # follows from that.
@@ -863,6 +956,7 @@ apixaban = "3Z9Y7UWC1J"           # INN 8626
 atenolol = "50VV3VW0TI"           # INN 3801
 atorvastatin = "A0JWA85V8F"       # INN 7259
 bisoprolol = "Y41JS2NL6U"         # INN 5225
+bupropion = "01ZG3TPX31"          # INN 3562
 candesartan = "S8Q36MD2XX"        # INN 7239
 carvedilol = "0K47UL67F2"         # INN 5333
 chlortalidone = "Q0MQD1073Q"      # INN 1125
@@ -889,6 +983,7 @@ linagliptin = "3X29ZEJ4R2"        # INN 9039
 metformin = "9100L32L2N"          # INN 965
 metoprolol = "GEB06NHM23"         # INN 3471
 nebivolol = "030Y90569U"          # INN 5969
+nicotine = "6M3C89ZY6R"           # no INN: the base, not a salt
 nifedipine = "I9ZF7L6G2L"         # INN 3222
 olmesartan = "8W1IQP3U10"         # INN 8612
 perindopril = "Y5GMK36KGY"        # INN 5754
@@ -903,6 +998,7 @@ sitagliptin = "QFP0P1DV7Z"        # INN 8692
 spironolactone = "27O7W4T232"     # INN 987
 telmisartan = "U5SYW473RQ"        # INN 7144
 valsartan = "80M03YXJ7I"          # INN 7016
+varenicline = "W6HS99O8ZO"        # INN 8366
 warfarin = "5Q7ZVV76EI"           # INN 341
 # Medicines of the further conditions (issue 27), read from GSRS on 2026-11-29. Where the
 # record that bears the drug's name has no WHO INN of its own (the INN is on a salt, or the

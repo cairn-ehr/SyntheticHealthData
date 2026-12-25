@@ -55,6 +55,11 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 
 ### Adults
 
+- **Height, weight, BMI and alcohol** are not drawn for adults (a heart-failure discharge summary has a
+  weight). Of **smoking**: nobody starts or stops during the history; nicotine replacement bought
+  without a prescription, which is most of it, is not on record; an ex-smoker has no course of a
+  medicine; only the yearly review states it; and an Aboriginal or Torres Strait Islander adult of an
+  ordinary cohort has the national shares, although smoking is commoner.
 - **Type 1 diabetes in adults**, basal-bolus insulin, and weight and hypoglycaemia that respond to
   medicines.
 - **Conditions that begin during the history** for AF, heart failure and ischaemic heart disease; a

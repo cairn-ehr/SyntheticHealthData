@@ -148,5 +148,5 @@ def test_fewer_take_an_opioid_for_back_pain() -> None:
 def test_the_manifest_says_where_the_rates_come_from() -> None:
     ordinary, here = parameter_provenance(), parameter_provenance("Aurukun")
     changed = {c for c in ordinary if ordinary[c] != here[c]}
-    assert changed == {"type_2_diabetes", "hypertension", "ckd", "chronic_back_pain"}
+    assert changed == {"type_2_diabetes", "hypertension", "ckd", "chronic_back_pain", "smoking"}
     assert "10.1136/bmjopen-2021-059716" in here["type_2_diabetes"]

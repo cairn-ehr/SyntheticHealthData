@@ -2,7 +2,7 @@
 
 For anyone changing the code. It covers the project's rules, how a cohort flows through the code,
 a map of the modules, random streams, how a new part is added, and which documents each change
-must update. It describes `main` on 2026-12-18 (database format 10).
+must update. It describes `main` on 2026-12-25 (database format 11).
 
 What the work stands at, and what comes next, is in [HANDOVER](../HANDOVER.md); everything
 planned is in the [ROADMAP](../ROADMAP.md). What a cohort contains, column by column, is in the
@@ -143,6 +143,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `people.py`, `practice.py` | Who the patient is (name, status, household, next of kin); practices, GPs, nurses and laboratories sized to the cohort. |
 | `identifiers.py`, `namelist.py`, `translit.py` | Valid-in-form IHI, Medicare and provider numbers; the name lists and how they are built; names in ASCII for HL7. |
 | `medicines.py`, `history.py` | Current medicines by condition, drug, strength and coding; stopped and replaced medicines, allergies, an adult's adrenaline device. |
+| `risk_factors.py` | Whether an adult smokes, a course of a medicine to stop, what the practice has on record, and the smoking lines of the yearly review. |
 | `admissions.py`, `advice.py` | A hospital admission and what it does to the medicines; the specialist advice the GP follows. |
 | `adult_onset.py`, `onset_notes.py` | Type 2 diabetes found during the history: its course (`draw`, `unfold`) and the GP's notes. |
 | `kidney_onset.py`, `kidney_albuminuria.py` | Kidney disease found during the history: by an eGFR that stays below 60, or by a urine albumin that stays raised. `kidney_onset.played` takes the steps of both. |

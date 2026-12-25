@@ -18,7 +18,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   `kidney_albuminuria`, the kidney disease it shows during the history;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
-- `advice`: a medicine started on a specialist's letter.
+- `advice`: a medicine started on a specialist's letter;
+- `risk_factors`: whether they smoke, given all that, and what the practice recorded of it.
 
 Children are drawn in `children`.
 """
@@ -39,6 +40,7 @@ from synthetichealthdata.cohort import (
     kidney_diagnosis,
     kidney_onset,
     remote,
+    risk_factors,
 )
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
@@ -311,6 +313,14 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = with_adrenaline_device(
         record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
     )
+    # Who smokes, and a medicine some take to stop: before the documents, which list it.
+    smokes = risk_factors.smoking(
+        stream(spec.seed, "risk factors", index), age, sex, has, own or None
+    )
+    quits = stream(spec.seed, "quitting", person.id)
+    record = risk_factors.with_course(
+        quits, record, smokes, own or None, egfr_now, history_start, end
+    )
     # Who has a urine albumin/creatinine ratio every year, how high it usually is, and the
     # course that follows it (issue 134): from a stream of its own.
     ratio = stream(spec.seed, "albuminuria", person.id)
@@ -461,7 +471,8 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         parameters()["encounters"],
         parameters()["blood_pressure"],
     )
-    return record, usual
+    asked = stream(spec.seed, "risk factors recorded", person.id)
+    return risk_factors.recorded(asked, record, smokes, age, own or None), usual
 
 
 def draw_cohort(spec: CohortSpec) -> list[PatientRecord]:

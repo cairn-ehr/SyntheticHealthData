@@ -199,6 +199,22 @@ A replaced medicine ends the day its replacement starts, so results follow it: t
 electrolytes after starting the ARB is in the feed. None of the further conditions' medicines is
 yet stopped or changed.
 
+## Medicines to stop smoking
+
+Some adults on record as current smokers have one course of a medicine to stop during the history
+(`[risk_factors.quitting]`; ruled 2026-12-25). It is on the medicine lists of the time, and changes
+no result.
+
+| What | Ordinary | Remote community | Evidence |
+|---|---|---|---|
+| Start one in a year | 8% of smokers | 17% | PBS supply in 2025 over the smokers who see a GP, with two supplies of patches a person (a judgement); Talking About The Smokes 2012–13 |
+| Varenicline / nicotine patches / bupropion | 35 / 56 / 9% | 30 / 67 / 3% | The same |
+| Stop after the first pack | varenicline 60%, patches 50% | the same | Gobarani et al., *Addiction* 2022; the patches' follow from the two supplies |
+
+Below an eGFR of 30 patches are given instead of either tablet, and beside an antidepressant, an
+opioid, insulin or a sulfonylurea instead of bupropion (a judgement). Nicotine replacement bought
+without a prescription is not on record.
+
 ## Allergies and adverse reactions
 
 Each patient has an `allergy_status`: `recorded`, `none_known`, or `not_asked` (5%; the RACGP

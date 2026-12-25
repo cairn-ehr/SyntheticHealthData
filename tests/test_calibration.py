@@ -278,7 +278,8 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
     for m in drawn:
         if m.drug in added:  # drawn only with a condition, at a share cohort.toml gives
             continue
-        if m.drug_class == "adrenaline_autoinjector":  # by rule, not by dispensing share (#105)
+        # By rule, not by dispensing share of a class (#105; [risk_factors.quitting]).
+        if m.drug_class in ("adrenaline_autoinjector", "smoking_cessation"):
             continue
         assert m.drug in meds[m.drug_class]["drugs"]
         assert m.pbs_code in {s["code"] for s in meds[m.drug_class]["strengths"][m.drug]}

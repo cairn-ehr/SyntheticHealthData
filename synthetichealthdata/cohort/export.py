@@ -169,6 +169,15 @@ def context_of(record: PatientRecord) -> dict[str, Any]:
             }
             for o in record.observations
         ],
+        "risk_factors": [
+            {
+                "recorded": x.recorded.isoformat(),
+                "kind": x.kind,
+                "status": x.status,
+                "encounter_id": x.encounter_id,
+            }
+            for x in record.risk_factors
+        ],
         "heart_failure_type": heart_failure_type(record),
         "ckd_stage_at_start": record.ckd_stage,
         "immunisation_status": record.immunisation_status,
@@ -221,7 +230,8 @@ def medicine_provenance() -> dict[str, str]:
 
 
 def parameter_provenance(remote: str | None = None) -> dict[str, str]:
-    """Where each condition's prevalence came from: an ABS table, or the illustrative values.
+    """Where each condition's prevalence came from: an ABS table, or the illustrative values;
+    and where the smoking of adults did.
     In a `remote` cohort, also where the rates of its Aboriginal and Torres Strait Islander
     patients came from ([rates] of remote.toml)."""
     calibrated = calibration()
@@ -235,9 +245,11 @@ def parameter_provenance(remote: str | None = None) -> dict[str, str]:
         return "illustrative (synthetichealthdata/data/cohort.toml)"
 
     found = {concept: where(concept) for concept in CHRONIC}
+    found["smoking"] = str(parameters()["risk_factors"]["smoking"]["source"])
     if remote is not None:
         rates = remote_parameters()["rates"]
-        for concept, row in (rates["prevalence"] | rates["times_national"]).items():
+        smoking = {"smoking": remote_parameters()["risk_factors"]["smoking"]}
+        for concept, row in (rates["prevalence"] | rates["times_national"] | smoking).items():
             found[concept] += f"; Aboriginal and Torres Strait Islander patients: {row['source']}"
     return found
 

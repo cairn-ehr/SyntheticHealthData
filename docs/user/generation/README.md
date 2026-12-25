@@ -70,7 +70,7 @@ a test pass.
 ## Which version this guide describes
 
 This guide was written on 2026-12-04 and has been kept in step with `main` since; this edition
-describes `main` on 2026-12-18, at database format 10: adults with type 2 diabetes found during
+describes `main` on 2026-12-25, at database format 11: adults with a smoking status, adults with type 2 diabetes found during
 the history, and children with their tests, the letters of the fracture clinic, the ADHD
 paediatrician and the diabetes team, the summaries of the emergency department and the ward,
 and the admission at the diagnosis of type 1 diabetes, with the maintainer's rulings to

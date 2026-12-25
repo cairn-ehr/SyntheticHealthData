@@ -247,9 +247,9 @@ cd ReportTriage && uv sync
 The commands below are run from the ReportTriage folder, with the cohort at
 `../SyntheticHealthData/out/cohort1`.
 
-**A cohort is database format 10** (who requested each collection, from 2026-12-06).
-ReportTriage reads it from its pull request 129; an older ReportTriage refuses
-`cohort.sqlite` (with `--cohort`, and in its own tests), so update it first. The survey and
+**A cohort is database format 11** (an adult's smoking status, from 2026-12-25). ReportTriage
+reads it only once `DATABASE_FORMATS` in its `adapters/cohort_database.py` lists 11; until then
+it refuses `cohort.sqlite` (with `--cohort`, and in its own tests), so update it first. The survey and
 `--record` read the text files and are not affected.
 
 ### 4.1 Survey: no database needed

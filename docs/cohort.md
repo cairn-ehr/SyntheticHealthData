@@ -118,6 +118,8 @@ Each line records what the health record knows about a patient, in addition to t
 - conditions, with ReportTriage's concept keys and ICD-11 entity codes;
 - medicines, with concept keys, drugref moieties and PBS items;
 - the reason for each collection, and who requested it (`requested_by`, the GP's titled name);
+- `risk_factors`: an adult's smoking status on record (`recorded`, `kind`, `status`, `encounter_id`), empty
+  where the practice has none;
 - `immunisation_status` (`recorded`, `none_recorded`, `declined`, or `not_applicable` for an adult) and
   `immunisations`, oldest first: `given`, `vaccine`, `label`, `dose`, `point`, `brand`, `setting`,
   `batch`, `site`, `given_by` (the nurse's titled name, or null) and `encounter_id`; empty for an adult.
@@ -240,7 +242,9 @@ test holds them equal to what the database gives.
 **It says it is synthetic.** The identifiers in it are valid in form, so the marker is inside
 the file, and a reader should refuse a file without it:
 - `PRAGMA application_id` is `1397244995` (`0x53484443`, "SHDC");
-- `PRAGMA user_version` is the database format, now `10`. Format 10 added who requested each
+- `PRAGMA user_version` is the database format, now `11`. Format 11 added the `risk_factor` table
+  (an adult's smoking status on record; alcohol has its place in it but is not drawn yet).
+  Format 10 added who requested each
   collection (`collection.requested_by_id`: the patient's usual GP, or for a test sent from a
   child's visit the GP the child saw that day), and came with a child's telephone contacts (an
   `encounter` with the mode `telehealth` and the reason `results review`, and its note).
@@ -291,6 +295,7 @@ codes only. There are no priority bands.
 | `document` | a note, letter, imaging report or narrative pathology report | `id`, `patient_id`, `registration_n` (the registration its message was sent under, or null for the practice's record: every progress note, and every document without identity noise), `kind` (`progress_note`, `specialist_letter`, `imaging_report`, `pathology_report`, `discharge_summary`), `specialty`, `written`, `author_id`, `recipient_id`, `title`, `text`, `facts` (JSON) |
 | `encounter` | a visit to the GP, a telehealth consultation, or a child's visit to the practice nurse for immunisation | `id`, `patient_id`, `occurred`, `clinician_id`, `mode` (`in_person` or `telehealth`), `reason` (`pathology request`, `results review` (also a child's visit or telephone call that answers a result), `consultation`, `immunisation`, and a child's `acute illness` and `review`), `document_id` (the note written at it) |
 | `observation` | something measured | `patient_id`, `n`, `taken`, `kind` (`blood_pressure`, `heart_rate`, `lvef`, a child's `weight`, `height`, `head_circumference` and `temperature` (unit `Cel`), and a discharge summary's hospital results: `hospital_creatinine`, `hospital_potassium`, `nt_probnp`, `weight`, `hospital_crp`, `hospital_white_cell_count`, `curb65`), `value`, `value2` (diastolic, for a blood pressure), `unit`, `encounter_id`, `document_id` |
+| `risk_factor` | a status the practice has on record for an adult | `patient_id`, `n`, `recorded`, `kind` (`smoking`; `alcohol` is not drawn yet), `status` (`current`, `former` or `never`; for alcohol `does_not_drink`, `within_guideline` or `above_guideline`; the file refuses a status of the other kind), `encounter_id` (the visit it was recorded at). An adult with none has no row |
 | `immunisation` | a dose given to a patient, oldest first (`n`) | `patient_id`, `n`, `given`, `vaccine` (the schedule's key), `label`, `dose`, `point` (the schedule point), `brand`, `setting` (`practice`, `other_provider`, `school` or `hospital`), `batch`, `site`, `given_by_id` (the nurse), `encounter_id` (the visit, for a dose given at the practice). The file refuses a dose listed twice (`vaccine`, `dose` and `point` are unique within a patient), a `dose` below 1, a `batch` without its nurse and visit or for a dose given elsewhere, and a `site` without a `batch` |
 | `message` | an HL7 message | `seq` (place in the feed), `sent`, `collection_id` or `document_id`, `hl7` |
 | `letter_message` | a specialist letter or discharge summary as REF^I12 | `seq` (place in `letters.hl7`), `sent`, `document_id`, `hl7` |
@@ -344,7 +349,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 
 | Document | When | Content |
 |---|---|---|
-| GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
+| GP progress note | A few days after the latest routine results | Chronic condition management review in S/O/Results/A-P form: problems, medicines with strength and dosing, smoking (the status on record and its date, or "not recorded"), BP and pulse, results (HbA1c as `7.6% (60 mmol/mol)`), and a plan per problem. It names GPCCMP item 967 from 1 July 2025, and GPMP item 732 before that. A patient with no chronic condition has a plain "Results review" instead, with no item. |
 | Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. Large kidneys full of cysts where the record has polycystic kidney disease (no planted finding among them), small unequal scarred ones where it has reflux nephropathy. |
 | GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history, and 2 to 4 weeks later where an NSAID was stopped | The eGFRs the diagnosis rests on and the uACR, as printed; the stage, the tests requested, what is stopped and started, the action plan. The pain management review: what the NSAID was taken for, and the alternatives. |
 | Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no growth, and no red cells but in some adults of a remote community who had post-streptococcal glomerulonephritis as children (until issue 120). |
@@ -1206,6 +1211,23 @@ other patients since the name lists were replaced (see Names below).
   2012 position statement.
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
   and INR is checked monthly on warfarin.
+- **Smoking** (`cohort/risk_factors.py`, `[risk_factors]`; ruled 2026-12-25). Drawn after the conditions and
+  given them, on streams of its own, so it changes no condition, result or visit: by the shares of 1.4
+  million general-practice patients of 2022 by age and sex (MedicineInsight; current 15.0% at 18–34, 16.7%
+  at 35–49, 4.7% from 71), and its ratios for COPD (current smokers 10.5 times and former smokers 5.4 times
+  as often as people who never smoked), ischaemic heart disease, type 2 diabetes and high blood pressure.
+  An Aboriginal or Torres Strait Islander adult of a remote community has the shares of the 2018–19 survey's
+  remote areas (current 65.2% at 18–24, 39.7% from 55). The practice has a status on record for 86% to 92%
+  by age, taken at one visit in person. **What it does not know is in no file.**
+  - *Advice.* A review of a patient on record as a current smoker records advice to stop at 49% of reviews,
+    65% in a remote community, and nothing otherwise ("not every visit will record smoking cessation
+    advice": the maintainer, 2026-12-25).
+  - *Medicines to stop.* 8% of smokers a year start a course on prescription, 17% in a remote community:
+    varenicline, nicotine patches or bupropion (35%, 56% and 9%; remote 30%, 67% and 3%), from the PBS supply
+    of 2025 and the Talking About The Smokes survey. 60% of varenicline ends with the starter pack.
+    Below an eGFR of 30 only patches are drawn, and bupropion not beside an antidepressant, an opioid,
+    insulin or a sulfonylurea: patches instead, a judgement. The `drug_class` is `smoking_cessation`; its
+    `reason_stopped` is `course completed` or `course not completed`.
 
 ### Calibration
 
@@ -2707,7 +2729,19 @@ ReportTriage's `main`: `tests/test_cohort_database.py` passed its 9 tests on 1,2
 Aurukun and 300 of an ordinary cohort (both seed 1), and on 300 of Halls Creek (seed 2); the survey
 read every message, none rejected (4,588, 1,019 and 1,181).
 
+**Owed: format 11** (an adult's smoking status, 2026-12-25). ReportTriage's `DATABASE_FORMATS` must
+list 11 first, a merge-order dependency. The feed is unchanged by it: `feed.hl7` of 120 adults (seed 3)
+is byte for byte what it was.
+
 ## What it does not do yet
+
+- **Of an adult's risk factors only smoking is drawn.** Height, weight, BMI and alcohol wait for ABS tables (the design,
+  `docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`). Nobody starts or stops smoking during the history; a
+  smoker has at most one course of a medicine to stop in it, and an ex-smoker none; nicotine replacement bought without
+  a prescription, which is most of it, is not on record; who gets which medicine does not depend on age or illness;
+  there are no pack-years, cigarettes a day or vaping. Only the yearly review states smoking: not the notes of a new
+  diagnosis, a specialist's letter or a discharge summary. An Aboriginal or Torres Strait Islander adult of an
+  ordinary cohort has the national shares, although smoking is commoner.
 
 - **No priority bands.** They are clinical judgements: the expected band for a report is
   written by a clinician, as in ReportTriage's own cohort.

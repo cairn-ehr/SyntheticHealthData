@@ -139,3 +139,52 @@ To check against: mean BMI 33.4 in 13,589 people with type 2 diabetes in the Aus
   age or after a medicine, which was not looked for further.
 - The Health Performance Framework tables cited as D2.… are the data workbooks of measures 2.15 (tobacco), 2.16
   (alcohol) and 2.22 (overweight and obesity), <https://www.indigenoushpf.gov.au>.
+
+## 6. Advice and medicines to stop smoking
+
+Added later on 2026-12-25, for the maintainer's amendment ("while recommended, not every visit will record smoking
+cessation advice, and medications (such as Varenicline or Nicotine replacement) are often used").
+
+**Advice** [F]:
+
+- 565 Australian smokers of 35 and over who had seen a GP in the last year, December 2019 to January 2020: advised to
+  quit at their practice "always" 25.8%, "usually" 23.0%, "sometimes" 31.5%, "never" 19.6%
+  ([doi:10.1017/S1463423625100273](https://doi.org/10.1017/S1463423625100273), table 2). "Always" or "usually", **48.8%**,
+  is taken as the share of reviews that record it. It is what patients recall, recruited by social media, and not what
+  notes hold: no Australian count of notes was found.
+- Aboriginal and Torres Strait Islander daily smokers seen by a health professional in the past year, 2012–13: advised
+  75%, against 56.2% of other Australians
+  ([doi:10.5694/mja15.00293](https://doi.org/10.5694/mja15.00293)). So 48.8 × 75 / 56.2 = **65%** [C].
+
+**Medicines on the PBS in 2025** (calendar year, Date of Supply files, read 2026-12-25) [F]:
+
+| Medicine | Items | Prescriptions |
+|---|---|---:|
+| Varenicline, starter pack (four weeks) | 9128K | 60,308 |
+| Varenicline, later packs | 5469W, 9129L | 81,412 |
+| Nicotine patches, all strengths | 5465P, 3414Q, 5572G, 10076H, 5571F, 5573H, 4573Q | 196,741 |
+| Bupropion, first pack / later pack | 8465M / 8710K | 15,916 / 20,329 |
+
+- **People** [C]: a starter pack is taken as one person. For patches, two supplies a person is a **judgement**: about
+  98,400. Together about 175,000. Smokers who see a GP in a year: about 21.5 million adults × 84% × 12.7% current =
+  2.3 million (the adult population is rounded, from memory). So **7.6% a year, built as 8%**, and 35% varenicline, 56%
+  patches, 9% bupropion. At one supply of patches a person it would be 12%, at three 6%.
+- It fits what was found of prescribing before the varenicline shortage of June 2021, which has not fully recovered
+  ([doi:10.1111/add.70682](https://doi.org/10.1111/add.70682)) [A]: among 94,532 first-time users in 2011–2019,
+  varenicline 66%, nicotine replacement 32%, bupropion 2%
+  ([doi:10.1111/add.15949](https://doi.org/10.1111/add.15949)) [F].
+- **How long** [F], the same paper: 60.4% of those who start varenicline are not supplied a second pack. Not modelled from
+  it: people given patches were older and had more illness (varenicline's odds 0.49 at 61 and over, 0.87 with COPD).
+- **Bought without a prescription**: PBS supply was only 7% of all nicotine replacement in 2019 (the same paper). In the
+  2022–23 household survey 22% of people who tried to quit had used nicotine replacement, 6% a medicine, and 12% had
+  asked their doctor ([Tobacco in Australia, 7.6][tia]). None of the bought part is in the cohort: a GP's medicine list
+  seldom has it. **So the cohort shows fewer smokers with a medicine than would say they had used one.**
+- Aboriginal and Torres Strait Islander daily smokers, 2012–13 [F]: 23% had used one in the past year; 74% of people had
+  got their last nicotine replacement at no cost; ever used: patches 24%, varenicline 11%, bupropion 1%
+  ([doi:10.5694/mja15.00205](https://doi.org/10.5694/mja15.00205)). So **17% a year** [C]. National, not remote, and 12
+  years old. Of those who had stopped using nicotine replacement only 9% had used it for more than two months, so its
+  courses may be shorter than the 0.50 of the ordinary cohort, which is used here too.
+- UNIIs, FDA's Global Substance Registration System, read 2026-12-25: varenicline W6HS99O8ZO (INN 8366), bupropion
+  01ZG3TPX31 (INN 3562), nicotine 6M3C89ZY6R (no INN).
+
+[tia]: https://www.tobaccoinaustralia.org.au/chapter-7-cessation/7-6-how-people-go-about-quitting
