@@ -142,7 +142,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
-      calls in the design's "As built: S1", first the 8% of smokers a year on a prescribed medicine. Next S2 (height,
+      nine open calls in the design's "As built: S1" (the 8% and 17% a year on a medicine are ruled). Next S2 (height,
       weight, BMI, the heart-failure discharge weight) and S3 (alcohol), on ABS tables (its site is offline until 4
       January 2027).
 - [ ] **(decision)** What to take from Synthea (`research_notes/Synthea comparison, December 2026/README.md`, 2026-12-25):

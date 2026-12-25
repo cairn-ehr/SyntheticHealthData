@@ -452,7 +452,8 @@ advised = 0.49
 # The share of smokers who start a medicine on prescription in a year: about 175,000 people in
 # 2025 (60,308 varenicline starter packs, 15,916 first bupropion packs, and 196,741 supplies of
 # nicotine patches at two a person, which is a judgement) of about 2.3 million smokers who see a
-# GP. Nicotine replacement bought without a prescription, most of it, is not on record.
+# GP. Nicotine replacement bought without a prescription, most of it, is not on record. Ruled by
+# the maintainer, 2026-12-25 ("Keep 8% and 17%", 17% being remote.toml's).
 a_year = 0.08
 # Which medicine, from the same counts.
 shares = { varenicline = 0.35, nicotine = 0.56, bupropion = 0.09 }

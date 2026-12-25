@@ -122,7 +122,8 @@ never = [0.309, 0.212, 0.232, 0.187, 0.307]
 # so cohort.toml's 0.49 times 75/56.2. A year: 23% had used nicotine replacement or a medicine,
 # and 74% of people had got their last nicotine replacement at no cost, from a service
 # (doi:10.5694/mja15.00205). Shares: patches had been used by 24%, varenicline by 11% and
-# bupropion by 1%. For the maintainer's review.
+# bupropion by 1%. The 0.17 a year is ruled by the maintainer, 2026-12-25 ("Keep 8% and 17%");
+# the others are for the maintainer's review.
 [risk_factors.quitting]
 advised = 0.65
 a_year = 0.17

@@ -270,9 +270,12 @@ patient now has patches.
 | Recorded smokers with a course in the three years | 22% | 43% |
 | Reviews of a recorded smoker: advice / on a medicine / neither | 46 / 2 / 53% | 61 / 3 / 37% |
 
+**Ruled after the build** (the maintainer, 2026-12-25): "Keep 8% and 17%", the smokers a year who start a medicine on
+prescription, in the city and in a remote community. That settles call 1; the other nine are open.
+
 **Calls of the session, for the maintainer to confirm or change**:
 
-1. **Two supplies of patches a person**, which the 8% a year rests on. One would make it 12%, three 6%.
+1. **Two supplies of patches a person**, which the 8% a year rests on. One would make it 12%, three 6%. *Settled: 8% kept.*
 2. **At most one course in the three years of the history**, and none in an ex-smoker's: people try more often.
 3. **Patches instead of either tablet below an eGFR of 30, and instead of bupropion** beside an antidepressant, an opioid,
    insulin or a sulfonylurea. Who gets which is otherwise the same at every age and with every condition, where in fact
