@@ -4,7 +4,9 @@ Research note, 25 December 2026, on how often the cohort's sixteen adult chronic
 research agent of a Claude Code session; every source was opened that day and nothing is from memory. Anything marked
 "my calculation" is the agent's arithmetic on the source's figures, shown in full. The note sets out what the figures
 are. It does not choose the cohort's parameters: that is the maintainer's call. It extends section 5 of
-`conditions_and_treatment.md` and checks that section's figures against the same ABS table.
+`conditions_and_treatment.md` and checks that section's figures against the same ABS table. Section 1.4 was added
+later the same day by the session itself, from a workbook the maintainer downloaded; it changes points 7 and 10 of
+"Read this first".
 
 ## How to read the tables
 
@@ -73,7 +75,10 @@ All rows are detailed in the sections that follow. "The cohort" figures are thos
    way, asthma given COPD, 5.0 and 3.8; COPD given heart, stroke and vascular disease 4.7 and 2.1 (2.3 for
    ischaemic heart disease); osteoporosis given arthritis 1.8 and 1.2 (1.5). Anxiety given depression: the earlier
    note's figures (7.6%, 17.2%, both 5.0%) give a PR of 5.0 (my calculation), against a factor of 8.0 and an OR of
-   12.6.
+   12.6. **The AIHW data tables (section 1.4) put two of these differently.** They name depression and anxiety, not
+   the wide group, at the same age and sex: depression given back problems is 2.2 to 2.6 at 25 to 64, which is the
+   factor in use (2.5) and not below it; anxiety given depression is 4.8 and 5.4 in women and 7.9 and 7.8 in men (a
+   factor of 8.0). Depression given osteoarthritis is not in those tables.
 8. **Mental health conditions go with every physical condition, not only pain.** ABS 2022, same age band: PR of a
    mental and behavioural condition is 1.3 to 2.1 given diabetes, heart disease, COPD, asthma, kidney disease or
    osteoporosis.
@@ -83,7 +88,10 @@ All rows are detailed in the sections that follow. "The cohort" figures are thos
 10. **Counts.** ABS 2022 (ten condition groups): share with 0, 1, 2, 3 or more is 54.6/31.5/10.4/3.4 at 15 to 44,
     40.3/29.4/17.6/12.7 at 45 to 64 and 21.0/28.7/23.5/26.7 at 65 and over. If the ten groups were independent
     within each band the shares would be 48.9/39.8/10.2/1.2, 29.3/40.4/22.5/7.8 and 13.1/31.6/31.3/23.9 (my
-    calculation): the real distribution has more people with none and more with three or more.
+    calculation): the real distribution has more people with none and more with three or more. AIHW's count of 72
+    conditions from the same survey (section 2) has 0, 1, 2 or more at 41.3/25.6/33.1 at 25 to 44, 26.4/26.0/47.6
+    at 45 to 64 and 12.2/19.4/68.4 at 65 and over. On both lists the share with exactly one condition is 19% to
+    32% in each of the three adult age bands.
 11. **Not found**: an Australian same-age ratio for dyslipidaemia with hypertension, for atrial fibrillation with
     anything except CKD, for GORD or hypothyroidism with anything, and the count of conditions by age from
     MedicineInsight. See "Not found".
@@ -130,6 +138,8 @@ vascular disease, "mental" is any mental or behavioural condition, "kidney" is s
 | Asthma | COPD | 5.0 (52.9 / 10.6) at 45 to 64; 3.8 (37.7 / 9.9) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Back problems | arthritis | 1.9 (36.9 / 19.3) at 45 to 64; 1.9 (37.2 / 19.5) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Mental condition | back problems | 1.7 (49.3 / 28.4) at 15 to 44; 2.0 (44.8 / 22.1) at 45 to 64; 1.7 (34.1 / 19.9) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
+| Back problems | osteoarthritis | 1.9 (33.3 / 17.7) women 45 to 64; 1.8 (45.2 / 25.1) men 65+; 1.7 (36.1 / 20.7) women 65+ | same sex, within band | self-report | yes | [AIHW data tables][aihwmmdata], section 1.4 |
+| Depression | back problems | 2.4 (24.0 / 9.9) men 25 to 44; 2.2 (29.0 / 13.2) women 25 to 44; 2.6 (27.6 / 10.7) men 45 to 64 | same sex, within band | self-report | yes | [AIHW data tables][aihwmmdata], section 1.4 |
 | Mental condition | arthritis | 2.05 (45.2 / 22.0) at 45 to 64; 1.7 (30.9 / 18.1) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Mental condition | diabetes | 1.6 (41.4 / 26.1) at 45 to 64; 1.3 (28.9 / 22.8) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Depression | type 2 diabetes | 1.6 (12.4 / 7.7) | matched on age and sex | GP record | no, England | [Zghebi 2020][zghebi] |
@@ -137,6 +147,10 @@ vascular disease, "mental" is any mental or behavioural condition, "kidney" is s
 | Mental condition | COPD | 1.8 (49.1 / 26.7) at 45 to 64; 1.9 (41.7 / 22.5) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Mental condition | asthma | 1.7 (49.5 / 28.9) at 15 to 44; 1.5 (39.1 / 25.8) at 45 to 64; 1.5 (34.2 / 22.4) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Anxiety | depression | PR 5.0 (65.8 / 13.2); OR 12.6 | 16 to 85, crude | diagnostic interview, 12-month disorders | yes | earlier note, section 5 (ABS mental health survey, not re-opened) |
+| Anxiety | depression | 7.9 (71.4 / 9.1) men 25 to 44; 4.8 (84.4 / 17.6) women 25 to 44; 7.8 (71.7 / 9.1) men 45 to 64; 5.4 (70.8 / 13.1) women 45 to 64 | same sex, within band | self-report (anxiety includes "feeling anxious nervous or tense") | yes | [AIHW data tables][aihwmmdata], section 1.4 |
+| Anxiety | back problems | 1.9 (28.1 / 14.5) men 25 to 44; 1.8 (44.1 / 25.0) women 25 to 44; 2.6 (33.9 / 13.1) men 45 to 64; 2.3 (40.6 / 18.0) women 45 to 64 | same sex, within band | self-report | yes | [AIHW data tables][aihwmmdata], section 1.4 |
+| Anxiety | osteoarthritis | 2.1 (40.5 / 19.0) women 45 to 64 | same sex, within band | self-report | yes | [AIHW data tables][aihwmmdata], section 1.4 |
+| Anxiety | asthma | 2.0 (49.4 / 24.8) women 25 to 44 | same sex, within band | self-report | yes | [AIHW data tables][aihwmmdata], section 1.4 |
 | Osteoporosis | arthritis | 1.8 (5.5 / 3.0) at 45 to 64; 1.2 (15.7 / 13.2) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Osteoporosis | COPD | 1.4 (19.7 / 13.9) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
 | Osteoporosis | diabetes | 0.85 (12.4 / 14.7) at 65+ | within band | self-report | yes | [ABS Table 16.3][abs16] |
@@ -229,7 +243,7 @@ same-age ratio.
 | All patients at GP encounters, all ages (43,501 patients, 2012 to 2016), GP-reported diagnosed conditions: hypertension 26.5%, osteoarthritis 22.7%, hyperlipidaemia 16.6%, depression 16.3%, anxiety 11.9%, GORD 11.3%, type 2 diabetes 9.6%, chronic back pain 9.7%, asthma 8.3%, ischaemic heart disease 7.8%, osteoporosis 5.8%, COPD 4.5%, congestive heart failure 2.6%. | [Harrison et al, PLoS One 2017;12:e0172935, Table 3][harrison17] (BEACH). DOI 10.1371/journal.pone.0172935 | full text | High. Same method as the heart failure study but all ages, so it is context for the row above, not a same-age comparison. |
 | 20,219 active patients with "definite" or "probable" heart failure in 43 general practices, 2013 to 2018 (SHAPE): recorded comorbidities were hypertension 33%, COPD 20%, depression or anxiety 19%, diabetes 9%; almost 37% had no comorbidity recorded. | [Liew et al, ESC Heart Fail 2020;7:3871][shape]. DOI 10.1002/ehf2.12979 | full text | Low as a measure of comorbidity: far below BEACH for the same conditions, so recording in the extracted records was incomplete. |
 | People with a self-reported mental illness against people without, 2021 Census, all ages: arthritis 19% against 8.2%, asthma 19% against 7.8%, diabetes 8.6% against 4.8%, heart disease 7.0% against 4.0%, kidney disease 2.0% against 0.9%, lung condition 4.7% against 1.6%. General practice records, severe mental illness against none (Belcher et al 2021, as reported by AIHW): GORD 29% against 15%, back pain 35% against 19%, hypertension 27% against 22%, dyslipidaemia 25% against 18%, arthritis 27% against 19%. | [AIHW, Physical health of people with mental illness][aihwpmh] | full text | Medium. Crude, all ages: the Census ratios (1.8 to 2.9, my calculation) are not same-age ratios, and mental illness is commoner in younger adults while the physical conditions are commoner in older ones. The Belcher figures were not read in the original paper. |
-| 2022 NHS, 72 conditions, all ages, crude: "32% of people living with asthma were also living with anxiety" against 19% of all people; "43% of people with COPD were also living with asthma"; type 2 diabetes in 25% of people with coronary heart disease, 24% with heart failure, 24% with chronic kidney disease, 13% with osteoarthritis; 43% of people with heart failure "were living with the effects of CHD". Anxiety and depression together 9.3% of people; osteoarthritis with back problems 3.3%. | [AIHW, Multimorbidity in Australia 2025, Patterns of multimorbidity][aihwmmpat] and report PDF | full text | High for the figures; crude and all ages, so they give shares, not same-age ratios. The report's data tables (MM06, MM07), which hold every pair, could not be downloaded. |
+| 2022 NHS, 72 conditions, all ages, crude: "32% of people living with asthma were also living with anxiety" against 19% of all people; "43% of people with COPD were also living with asthma"; type 2 diabetes in 25% of people with coronary heart disease, 24% with heart failure, 24% with chronic kidney disease, 13% with osteoarthritis; 43% of people with heart failure "were living with the effects of CHD". Anxiety and depression together 9.3% of people; osteoarthritis with back problems 3.3%. | [AIHW, Multimorbidity in Australia 2025, Patterns of multimorbidity][aihwmmpat] and report PDF | full text | High for the figures; crude and all ages, so they give shares, not same-age ratios. The report's data tables are read in section 1.4: they do not hold every pair. |
 | Older Australian studies gathered in a systematic review. People with diabetes aged 65 and over at GP encounters (O'Halloran 2003): hypertension 52.7%, dyslipidaemia 22.2%, ischaemic heart disease 23.6%, osteoarthritis 20.1%, depression 9.0%. AusDiab 1999 to 2000 (Kemp 2005): hypertension 53.8%, dyslipidaemia 47.1%. Blue Mountains (Mitchell 1998, age 49 and over): hypertension 57.6%. Fremantle Diabetes Study (Bruce 2005): hypertension 51.1%, depression 31.5%. "Hypertension was the most prevalent comorbidity (51–58%) whether determined from clinical examination, self-report or hypertension medications". | [Caughey et al, BMC Public Health 2008;8:221, Table 4][caughey]. DOI 10.1186/1471-2458-8-221 | full text | Medium. A review; the original papers were not opened. Data from the 1990s to 2005, before today's treatment thresholds. No comparison groups. |
 
 ### 1.3 International (fallback, all labelled)
@@ -246,6 +260,97 @@ same-age ratio.
 | Hypothyroidism and depression, 25 studies: "Hypothyroidism and clinical depression were associated (OR, 1.30 [95% CI, 1.08-1.57])"; overt 1.77, subclinical 1.13; women 1.48, men 0.71 (not significant). | [Bode et al, JAMA Psychiatry 2021;78:1375][bode]. DOI 10.1001/jamapsychiatry.2021.2506 | full text (abstract only) | High for the pooled figure. **International**. |
 | From the earlier note, not re-read: coronary heart disease with diabetes hazard ratio 2.00 (Emerging Risk Factors Collaboration 2010); myocardial infarction with hypertension OR 1.91 (INTERHEART 2004); reflux symptoms with NSAID use OR 1.44 (Eusebi 2018). | `conditions_and_treatment.md`, section 5 | not re-read | As stated there. |
 
+### 1.4 AIHW Multimorbidity in Australia 2025, supplementary data tables (self-report, by age and sex)
+
+Read on 25 December 2026 from the workbook the maintainer downloaded from the report's [Data page][aihwmmdata]
+(`AIHW-PHE-358_Data-tables_Multimorbidity-in-Australia_1.xlsx`, "Last updated: 15 July, 2025"; AIHW analysis of the
+ABS National Health Survey 2022 microdata); tables MM01 to MM08 were read cell by cell. The workbook is not in the
+repository. It holds less than this note expected:
+
+- **Its 72 conditions (Table MM01) do not include hypertension, high cholesterol or thyroid conditions**, and
+  osteoporosis is not named. High blood pressure appears only as a risk factor (Table MM08: a measured reading of
+  140/90 or more, "It excludes self-reported hypertension"). The workbook says nothing on hypertension or
+  dyslipidaemia with diabetes.
+- **Table MM06 is not every pair.** It gives the five commonest pairs for each sex in four age groups (0 to 24, 25
+  to 44, 45 to 64, 65 and over), as the share of all people of that sex and age who have both. "Not all condition
+  combinations can be shown due to small numbers."
+- **Table MM03** gives the five commonest single conditions for each sex in six age groups. **Table MM02** gives the
+  share with 0, 1 and 2 or more of the 72 conditions by age and sex (section 2); it has no "3 or more".
+- **Table MM07** gives, for 31 index conditions, the share of people with that condition who also have each of its
+  commonest comorbidities: persons, all ages, crude.
+
+**Same age and sex (my calculation).** Where both conditions of a pair in MM06 are also in MM03 for that sex and
+age, the prevalence ratio follows from the three shares:
+
+    P(X | Y) = P(X and Y) / P(Y);   P(X | not Y) = (P(X) - P(X and Y)) / (1 - P(Y));   PR = P(X | Y) / P(X | not Y)
+
+For 65 and over, P(X) is the sum of MM03's numbers of people at 65 to 74 and at 75 and over, divided by the people of
+that sex aged 65 and over in MM02; that works only where the condition is among the five commonest in both age
+groups. The range in brackets is the ratio at the lower and the upper 95% limit of the pair's share, with the two
+single shares held fixed, so it understates the uncertainty. "Cohort as drawn" is the ratio found in a drawn cohort
+(60,000 adults, seed 4, both sexes, bands 18 to 44, 45 to 64 and 65 and over; figures from issue 148's run), which
+is not the factor in `cohort.toml`.
+
+| X given Y | Sex and age | PR (P(X given Y) / P(X given not Y) in per cent; range) | Cohort as drawn | Factor in use |
+|---|---|---|---|---|
+| Depression given back problems | men 25 to 44 | 2.4 (24.0 / 9.9; 1.6 to 3.5) | 1.06 | 2.5 |
+| | women 25 to 44 | 2.2 (29.0 / 13.2; 1.5 to 3.1) | 1.06 | |
+| | men 45 to 64 | 2.6 (27.6 / 10.7; 1.7 to 4.0) | 1.76 | |
+| Anxiety given depression | men 25 to 44 | 7.9 (71.4 / 9.1; 5.5 to 11.2) | 3.19 | 8.0 |
+| | women 25 to 44 | 4.8 (84.4 / 17.6; 3.5 to 6.5) | 3.19 | |
+| | men 45 to 64 | 7.8 (71.7 / 9.1; 5.3 to 12.0) | 5.59 | |
+| | women 45 to 64 | 5.4 (70.8 / 13.1; 3.9 to 7.5) | 5.59 | |
+| Back problems given osteoarthritis | women 45 to 64 | 1.9 (33.3 / 17.7; 1.3 to 2.6) | 0.66 | none |
+| | men 65 and over | 1.8 (45.2 / 25.1; 1.3 to 2.4) | 0.77 | |
+| | women 65 and over | 1.7 (36.1 / 20.7; 1.3 to 2.4) | 0.77 | |
+| Anxiety given back problems | men 25 to 44 | 1.9 (28.1 / 14.5; 1.3 to 2.7) | 0.66 | none |
+| | women 25 to 44 | 1.8 (44.1 / 25.0; 1.3 to 2.3) | 0.66 | |
+| | men 45 to 64 | 2.6 (33.9 / 13.1; 1.7 to 4.0) | 1.20 | |
+| | women 45 to 64 | 2.3 (40.6 / 18.0; 1.6 to 3.0) | 1.20 | |
+| Anxiety given osteoarthritis | women 45 to 64 | 2.1 (40.5 / 19.0; 1.6 to 2.8) | 1.05 | none |
+| Anxiety given asthma | women 25 to 44 | 2.0 (49.4 / 24.8; 1.4 to 2.7) | 0.42 | none |
+| Deafness or hearing loss given osteoarthritis (not a condition of the cohort; for comparison) | men 65 and over | 1.1 (42.5 / 39.5; 0.8 to 1.4) | | |
+| Deafness or hearing loss given back problems | men 45 to 64; men 65 and over | 1.6 (20.8 / 13.1; 1.0 to 2.4); 1.4 (50.0 / 36.0; 1.1 to 1.7) | | |
+
+What the table shows, without choosing anything:
+
+- Depression given back problems is 2.2 to 2.6 at the same age and sex. That is the factor in use (2.5), and above
+  the 1.7 to 2.0 of section 1.1, which is for any mental or behavioural condition and both sexes together. The
+  cohort as drawn gives 1.06 and 1.76 at these ages with that factor in place (2.16 at 65 and over).
+- Anxiety given depression is 4.8 and 5.4 in women and 7.9 and 7.8 in men, against a factor of 8.0 and the 5.0 of
+  the diagnostic-interview survey. The survey's "anxiety" includes "feeling anxious nervous or tense", and anxiety
+  is commoner in women (28.0% and 22.5% against 16.6% and 18.7% in men); the commoner a condition is, the less
+  room there is for a high ratio (my reading).
+- Back problems given osteoarthritis is 1.7 to 1.9, as in the ABS table (1.9 given any arthritis). The cohort has
+  no link and draws 0.66 to 0.77.
+- Anxiety goes with back problems, osteoarthritis and asthma at about 1.8 to 2.6; the cohort has none of these links.
+- Not every pair is raised: deafness given osteoarthritis in men aged 65 and over is 1.1.
+
+**All ages, crude (Table MM07).** Share of people with the index condition who also have each condition, persons of
+all ages. In brackets after the index condition is its share of all people, which is my calculation (the number
+with both divided by the share, over the 25,428 thousand people of MM02; for the four commonest it matches MM03's
+18.9%, 15.7%, 12.4% and 10.8%). `*` marks AIHW's flag for a relative standard error of 25% to 50%, `#` its flag
+for a margin of error above 10 points. These are shares inside a disease group, not same-age ratios: across all
+ages they mix the effect of age with the link (point 2 of "How to read the tables").
+
+| Index condition (share of all people) | Also have, per cent of people with the index condition |
+|---|---|
+| Type 2 diabetes (4.6%) | back problems 28.8; osteoarthritis 23.7; anxiety 23.5; depression 23.4; asthma 16.6; ischaemic heart diseases 12.5; gout 12.4; COPD 6.6; kidney disease 5.2; stroke 3.5; heart failure 3.0 |
+| Kidney disease (1.0%) | back problems 29.1; osteoarthritis 24.6; type 2 diabetes 24.3; anxiety 24.0; depression 22.6; asthma 20.9; gout 14.4; ischaemic heart diseases 10.9; COPD 10.8*; stroke 8.1*; heart failure 5.6* |
+| Ischaemic heart diseases (2.4%) | back problems 33.9; type 2 diabetes 24.6; osteoarthritis 24.2; anxiety 24.0; depression 23.8; asthma 16.1; gout 13.1; COPD 11.4; heart failure 10.6; stroke 5.7; kidney disease 4.6 |
+| Heart failure (0.6%) | ischaemic heart diseases 43.0#; back problems 30.3#; type 2 diabetes 24.3; depression 21.7#; anxiety 21.7#; osteoarthritis 20.3; gout 15.3*; asthma 15.1*; COPD 12.0*; kidney disease 9.7* |
+| COPD (2.5%) | asthma 43.1; back problems 41.4; anxiety 32.9; depression 32.4; osteoarthritis 25.0; type 2 diabetes 12.3; ischaemic heart diseases 10.7; kidney disease 4.3 |
+| Asthma (10.8%) | anxiety 32.2; back problems 24.7; depression 21.5; osteoarthritis 13.5; COPD 10.0; type 2 diabetes 7.1; ischaemic heart diseases 3.5 |
+| Osteoarthritis (8.2%) | back problems 39.7; anxiety 30.3; depression 23.3; asthma 17.7; type 2 diabetes 13.3; COPD 7.6; ischaemic heart diseases 6.9 |
+| Back problems (15.7%) | anxiety 33.5; depression 25.7; osteoarthritis 20.9; asthma 17.1; type 2 diabetes 8.5; COPD 6.6; ischaemic heart diseases 5.1 |
+| Depression (12.4%) | anxiety 74.8; back problems 32.4; asthma 18.8; osteoarthritis 15.5; type 2 diabetes 8.7; COPD 6.5; ischaemic heart diseases 4.5 |
+| Anxiety (18.9%) | depression 49.1; back problems 27.8; asthma 18.5; osteoarthritis 13.2; type 2 diabetes 5.8; COPD 4.4 |
+| GORD (1.2%; MM01 lists it as "Diseases of the oesophagus") | anxiety 29.5; depression 26.5; back problems 24.7; osteoarthritis 17.9; asthma 15.7; type 2 diabetes 9.7* |
+
+Confidence: high for the published shares (read from the workbook directly); medium for the ratios, which rest on
+three survey estimates each. Self-reported kidney disease (1.0% of people) and GORD (1.2%) are far below what a
+GP's record or a blood test finds, so their rows describe people who know they have the condition.
+
 ---
 
 ## 2. How many conditions
@@ -256,7 +361,9 @@ same-age ratio.
 | Same table by disadvantage, aged 45 to 64, per cent with 3 or more: most disadvantaged fifth 25.1, least disadvantaged fifth 7.4. Aged 65 and over, 2 or more: major cities 48.7, outer regional and remote 59.0. | [ABS Table 15.3][abs15], rows 50, 54, 75, 77 | full text | High. Relevant to remote practices. |
 | Among people with each condition, number of the ten groups they have (1 = that condition only / 2 / 3 or more), all ages: diabetes 21.6 / 31.3 / 46.8; heart, stroke and vascular disease 15.5 / 27.4 / 57.1; kidney disease 21.5 / 25.9 / 55.6; COPD 14.0 / 16.3 / 70.1; arthritis 25.7 / 30.9 / 43.5; mental and behavioural 48.1 / 28.0 / 23.7. | [ABS Table 16.3][abs16], rows 10 to 19 | full text | High. Crude, all ages. |
 | Observed against expected if the ten groups were independent within the age band (my calculation: the distribution of a sum of ten independent yes/no draws at the band's prevalences from Table 16.3). 15 to 44: expected 48.9 / 39.8 / 10.2 / 1.2, observed 54.6 / 31.5 / 10.4 / 3.4. 45 to 64: expected 29.3 / 40.4 / 22.5 / 7.8, observed 40.3 / 29.4 / 17.6 / 12.7. 65 and over: expected 13.1 / 31.6 / 31.3 / 23.9, observed 21.0 / 28.7 / 23.5 / 26.7. | [ABS Tables 15.3 and 16.3][abs15] | full text, my calculation | Medium. More people with none and more with three or more than chance gives, in every band. Part of the gap is the width of the bands (a 64-year-old and a 45-year-old share a band), part is real clustering; the two cannot be separated from published tables. |
-| 72 conditions, 2022, self-report: 38% of people of all ages had 2 or more; "11% of people aged 0–14 years to 79% of people aged 85 and over"; no condition in "72% of people aged 0–14" and "5.8% of those aged 85 and over". Two or more, females and males: 15 to 24 35% and 25%; 25 to 44 36% and 30%; 45 to 64 49% and 46%; 65 to 74 60% and 65%; 75 and over 73% and 80%. The ABS ten-group count gives 22% against this report's 38% from the same survey. | [AIHW, Multimorbidity in Australia 2025, How common is multimorbidity][aihwmmhow] | full text | High. The count depends on the list: depression and anxiety count separately here. The 0 / 1 / 2 or more split by age is in Figure 3 and data table MM02, which could not be downloaded. |
+| 72 conditions, 2022, self-report: 38% of people of all ages had 2 or more; "11% of people aged 0–14 years to 79% of people aged 85 and over"; no condition in "72% of people aged 0–14" and "5.8% of those aged 85 and over". Two or more, females and males: 15 to 24 35% and 25%; 25 to 44 36% and 30%; 45 to 64 49% and 46%; 65 to 74 60% and 65%; 75 and over 73% and 80%. The ABS ten-group count gives 22% against this report's 38% from the same survey. | [AIHW, Multimorbidity in Australia 2025, How common is multimorbidity][aihwmmhow] | full text | High. The count depends on the list: depression and anxiety count separately here. The 0 / 1 / 2 or more split by age is in the next row. |
+| The same 72 conditions, persons, per cent with 0 / 1 / 2 or more. 15 to 24: 47.8 / 22.3 / 29.9. 25 to 44: 41.3 / 25.6 / 33.1. 45 to 64: 26.4 / 26.0 / 47.6. 65 to 74: 15.1 / 22.5 / 62.4. 75 and over: 8.4 / 15.2 / 76.4. 85 and over: 5.8 / 15.4 / 78.9. All ages: 39.4 / 22.5 / 38.0. 65 and over (my calculation, the male and female rows added): 12.2 / 19.4 / 68.4. For comparison, the cohort as drawn (its own list of conditions, issue 148): 18 to 44 19.6 / 59.8 / 20.6; 45 to 64 5.9 / 50.6 / 43.4; 65 and over 1.7 / 25.5 / 72.8. | [AIHW data tables][aihwmmdata], Table MM02 | full text | High for the survey figures. The lists differ: the 72 include hearing, vision, migraine and skin conditions and leave out hypertension, high cholesterol and thyroid conditions, so the two counts are not like for like. What does not depend on the list: in the survey the share with exactly one condition is 22% to 26% from 15 to 74 and 15% at 75 and over (29% to 32% on the ABS ten groups), against 60%, 51% and 26% in the cohort's three bands. |
+| Adults aged 18 and over with a measured blood pressure of 140/90 or more against those without: 2 or more of the 72 conditions in 53.9% against 42.2% (crude), 47.1% against 42.6% age-standardised, "age-standardised rate ratio" 1.11. "In 2022, 39.0% of respondents aged 18 years and over did not have their blood pressure measured. For these respondents, imputation was used". | [AIHW data tables][aihwmmdata], Table MM08 | full text | High for the figures. A reading, not a diagnosis: a treated, controlled person counts as without. The only place hypertension appears in the workbook. |
 | On chance: "How common conditions are will influence multimorbidity with common conditions more likely to co-occur, purely by chance, than rare conditions." The report gives no observed against expected figures. | [AIHW, Multimorbidity in Australia 2025][aihwmmpdf], report PDF, "Common conditions" | full text | High that AIHW does not test clustering against chance. |
 | Patients at GP encounters, 2005 (9,156 patients, 305 GPs), morbidity in 1 or more / 2 or more / 3 or more / 4 or more of the Cumulative Illness Rating Scale domains. Under 25: 20.2% / 2.6% / 0.6% / 0.2%. 25 to 44: 43.9% / 14.7% / 3.9% / 1.1%. 45 to 64: 76.9% / 46.5% / 22.7% / 9.1%. 65 to 74: 92.3% / 74.6% / 46.0% / 22.6%. 75 and over: 96.2% / 83.2% / 58.2% / 33.4%. Overall "39.6% had no illness in any of the morbidity domains, and 23.3% had illness in only one domain"; 37.1% had two or more; 29.0% of people who saw a GP that year and 25.5% of the population. Commonest pairs of domains: arthritis or chronic back pain with vascular disease 15.0% of the sample; psychological problem with vascular disease 10.6%; arthritis or back pain with psychological problem 10.6%. | [Britt et al, Med J Aust 2008;189:72, Box 4 and text][britt] (BEACH). DOI 10.5694/j.1326-5377.2008.tb01919.x | full text | High. GP-reported. Counts domains, not conditions (hypertension, heart disease and stroke are one "vascular" domain), and patients at encounters are sicker than the practice list. No observed against expected figures. |
 | Patients at GP encounters, 2012 to 2016: "About half (51.6%) the patients at GP encounters had two or more diagnosed chronic conditions and over one third (37.4%) had three or more." Population estimates after weighting for attendance: 25.7% two or more, 15.8% three or more. | [Harrison et al, PLoS One 2017][harrison17] | full text | High. All ages together; the split by age is in a figure that was not readable as text. |
@@ -303,6 +410,8 @@ same-age ratio.
 |---|---|---|---|---|
 | ABS Table 16.3 ratios | self-report, ten wide groups | crude within three wide age bands; persons (sex rows exist) | 15 to 44, 45 to 64, 65+ | Somewhat above a true same-age ratio. Kidney disease is 0.8% to 3.2% (self-report) against 14.2% measured in adults. Cells randomly adjusted; margins of error 2 to 20 points. |
 | ABS Table 15.3 counts | self-report | within band | as above | Ten groups, mental conditions counted once, hypertension and lipids not counted. |
+| AIHW data tables MM03 with MM06 (section 1.4) | self-report, named conditions (depression, anxiety, back problems, osteoarthritis) | within an age group, by sex | 25 to 44, 45 to 64, 65 and over | Only the five commonest pairs of each sex and age, so only mental and musculoskeletal pairs. Ratios rest on three estimates each; the ranges given understate the uncertainty. Anxiety includes feeling anxious. |
+| AIHW data table MM07 (section 1.4) | self-report | crude | all ages | Shares inside a disease group, not ratios. Self-reported kidney disease 1.0% of people. |
 | AIHW risk-factor pages (NHMS 2022 to 2024) | measured CKD, diabetes, lipids, blood pressure; self-reported heart disease | age-standardised, both sexes | 18 and over | Reads "Y given X" (for example diabetes given CKD). Blood pressure is a reading of 140/90 or more, not diagnosed or treated hypertension. Wide intervals. |
 | AIHW Venn shares (NHMS) | as above | crude | 18 and over | Overstates. |
 | AIHW 2008 (AusDiab) | measured, treated counted | age-standardised | 25 and over | 1999 to 2000. |
@@ -347,6 +456,7 @@ Archive copy of the address given (for example
 [aihwmmhow]: https://www.aihw.gov.au/reports/chronic-disease/multimorbidity-in-australia/contents/how-common-is-multimorbidity
 [aihwmmpat]: https://www.aihw.gov.au/reports/chronic-disease/multimorbidity-in-australia/contents/patterns-of-multimorbidity
 [aihwmmpdf]: https://www.aihw.gov.au/getContentAsset/d3a229b5-2dc3-4ff2-b45e-c4f46429323b/dfc3d011-8f63-43f6-9ed8-4b444333a1d0/Multimorbidity-in-Australia.pdf?language=en-AU&inline=true
+[aihwmmdata]: https://www.aihw.gov.au/reports/chronic-disease/multimorbidity-in-australia/data
 [aihwpmh]: https://www.aihw.gov.au/mental-health/topic-areas/health-wellbeing/physical-health
 [daf08]: https://www.aihw.gov.au/getmedia/7d5de303-72d6-405f-806b-fc79196b7914/daf08-c03.pdf.aspx
 [anda]: https://nadc.net.au/wp-content/uploads/2023/03/ANDA-2022-Final-Annual-Report.pdf
@@ -383,11 +493,12 @@ PubMed (PMIDs 22579043, 18637770, 27027989, 17682001, 18689591, 26208998).
   Study of Mental Health and Wellbeing tables behind the earlier note's anxiety and depression figures. The ABS
   survey has no published table crossing hypertension or high cholesterol with other conditions; that would need
   TableBuilder or microdata.
-- **AIHW Multimorbidity in Australia data tables** (MM02 count by age; MM06 and MM07 every pair of 72 conditions,
-  including hypertension, high cholesterol, osteoarthritis, GORD and thyroid conditions, by age group). The report
-  says "Data tables: Multimorbidity in Australia XLSX 272kB" but the download link is not in the served page and
-  the charts are Tableau views with no export. This is the most useful missing source: a person with a browser
-  can download it from the report's Data page.
+- **AIHW Multimorbidity in Australia data tables**: since obtained and read (section 1.4). An earlier version of
+  this note expected them to hold every pair of 72 conditions by age, including hypertension, high cholesterol and
+  thyroid conditions. They do not: those three are not among the 72 conditions, pairs by age are the five commonest
+  for each sex only, and the full table of comorbidities is crude across all ages. So the workbook does not fill
+  the gaps below for hypertension, dyslipidaemia, atrial fibrillation or hypothyroidism. AIHW worked from the
+  survey's "detailed microdata"; every pair by age would need the same (see the ABS entry above).
 - **MedicineInsight General Practice Insights Reports** (2017-18 to 2019-20): the nps.org.au addresses now return a
   web page, not the PDFs, and the Internet Archive index was offline when tried. No MedicineInsight count of
   conditions by age was found.
@@ -400,7 +511,8 @@ PubMed (PMIDs 22579043, 18637770, 27027989, 17682001, 18689591, 26208998).
   with type 2 diabetes.
 - **Heart failure with a comparison group at the same age**: not found for Australia. Heart failure with COPD has
   only the meta-analysis range ("two to five times").
-- **GORD** with asthma, COPD or osteoarthritis in Australian data: not found. ABS does not publish GORD.
+- **GORD** with asthma, COPD or osteoarthritis in Australian data: no same-age ratio found. ABS does not publish
+  GORD; AIHW's Table MM07 gives crude shares for self-reported diseases of the oesophagus (section 1.4).
 - **Hypothyroidism and osteoporosis in general practice records**: no Australian pairwise source. Osteoporosis is
   in the ABS matrix (self-report, includes osteopenia); hypothyroidism has only the English matched figure with
   type 2 diabetes and the depression meta-analysis.
