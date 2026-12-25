@@ -188,7 +188,7 @@ The authors of the Queensland study put its figure down to the social determinan
 
 ### What the option changes
 
-The option was built in three steps between 19 and 23 December 2026: the place and its people, four conditions of adults, then two of children.
+The option was built in three steps between 19 and 23 December 2026: the place and its people, four conditions of adults, then two of children. The urine albumin of its adults followed on 25 December.
 
 |  | Default cohort | Remote community | Rests on |
 | --- | --- | --- | --- |
@@ -202,6 +202,9 @@ The option was built in three steps between 19 and 23 December 2026: the place a
 | eGFR below 60, same age bands | National survey figures \[11\] | 2%, 13%, 24% | ABS health measures survey 2022–24 \[43\] |
 | Stage of kidney disease: 3a, 3b, 4, 5 | 55%, 30%, 12%, 3% | 49%, 23%, 14%, 14% | Remote Territory clinics, with people on dialysis added \[35\] |
 | Chronic low back pain on the problem list | National rate | 0.55 times the national rate where Very Remote | ABS surveys \[10, 43\] |
+| Urine albumin raised on one test | 13% with high blood pressure alone | Half of those with diabetes; of all adults 16% at 18–34, 36% at 35–54 and 50% from 55 | Two Aboriginal health services \[56\]; ABS health measures survey 2022–24 \[43\], the figure by age for remote areas is arithmetic |
+| A urine albumin for adults without kidney disease on record | Every year with diabetes, and for 15% of those with high blood pressure alone | With diabetes in about one year in two; without, in about one year in four, one in three from 55 | A ratio recorded in 12 months for 54% of remote services' clients with type 2 diabetes \[58\]; the rate of health checks \[57\] |
+| Kidney disease by the urine albumin on record when the history begins | A quarter of those whose ratio is usually raised | 0.6 of those with diabetes, 0.2 of the others | The Northern Territory's records code 39% of the Aboriginal adults who have kidney disease \[59\], and 72% of those whose record shows it \[60\]; half of them have diabetes \[61\]. The two shares are the reviewing session's arithmetic |
 | Children’s skin sores, visits a year | Impetigo at national rates | 0.78 under 5, 0.66 at 5–9, 0.54 at 10–17 | Western Desert clinics \[37\] |
 | APSGN, cases per 100,000 children under 15 a year | None | 390 in Cape York and the Torres Strait, 155 elsewhere | Surveillance in Queensland and the Northern Territory \[39, 40\] |
 
@@ -366,7 +369,7 @@ The code, the parameter files and the documentation are at [github.com/cairn-ehr
 
 ## References
 
-References 1 to 5, 8, 13, 16 and 19 to 22 were checked against PubMed on 9 December 2026, and 26, 28, 30, 31, 33 to 40, 44 to 46 and 48 to 55 on 23 December 2026. A PubMed check confirms the citation and what the abstract states; a figure taken from a paper’s tables or full text is as read in the project's research notes \[7\]. Those marked † are as cited in the project's documentation and have not been checked against the originals.
+References 1 to 5, 8, 13, 16 and 19 to 22 were checked against PubMed on 9 December 2026, 26, 28, 30, 31, 33 to 40, 44 to 46 and 48 to 55 on 23 December 2026, 56 on 25 December 2026, and 60 on 26 December 2026. A PubMed check confirms the citation and what the abstract states; a figure taken from a paper’s tables or full text is as read in the project's research notes \[7\]. Those marked † are as cited in the project's documentation and have not been checked against the originals.
 
 1. Callen JL, Westbrook JI, Georgiou A, Li J. Failure to follow-up test results for ambulatory patients: a systematic review. *J Gen Intern Med* 2012;27:1334–48. [doi:10.1007/s11606-011-1949-5](https://doi.org/10.1007/s11606-011-1949-5)
 2. Casalino LP, Dunham D, Chin MH, et al. Frequency of failure to inform patients of clinically significant outpatient test results. *Arch Intern Med* 2009;169:1123–9. [doi:10.1001/archinternmed.2009.130](https://doi.org/10.1001/archinternmed.2009.130)
@@ -423,3 +426,9 @@ References 1 to 5, 8, 13, 16 and 19 to 22 were checked against PubMed on 9 Decem
 53. Wang G, Bennamoun H, Kwok WH, et al. The world’s oldest living culture leads the way with interpretable generative AI: Aboriginal women shaping the future of perinatal mental health services. *PLOS Digit Health* 2026;5:e0001709. [doi:10.1371/journal.pdig.0001709](https://doi.org/10.1371/journal.pdig.0001709)
 54. Huria T, Palmer SC, Pitama S, et al. Consolidated criteria for strengthening reporting of health research involving indigenous peoples: the CONSIDER statement. *BMC Med Res Methodol* 2019;19:173. [doi:10.1186/s12874-019-0815-8](https://doi.org/10.1186/s12874-019-0815-8)
 55. Mercado CI, Gregg E, Gillespie C, Loustalot F. Trends in lipid profiles and descriptive characteristics of U.S. adults with and without diabetes and cholesterol-lowering medication use: National Health and Nutrition Examination Survey, 2003–2012, United States. *PLoS One* 2018;13:e0193756. [doi:10.1371/journal.pone.0193756](https://doi.org/10.1371/journal.pone.0193756)
+56. Hayes AG, Pearson O, Marathe CS, Jesudason D. Diabetes and cardiometabolic care, pharmacotherapy, and patient outcomes in two regional Aboriginal primary care health centres: lessons to be learnt. *Heart Lung Circ* 2025;34:1069–77. [doi:10.1016/j.hlc.2025.06.1019](https://doi.org/10.1016/j.hlc.2025.06.1019)
+57. † Australian Institute of Health and Welfare. Aboriginal and Torres Strait Islander Health Performance Framework, measure 3.04 Early detection and early treatment, data tables D3.04.4 and D3.04.25.
+58. † Australian Institute of Health and Welfare. Aboriginal and Torres Strait Islander specific primary health care: results from the nKPI and OSR collections, June 2025, indicator PI18 Kidney function test recorded, Table S3.92.
+59. Health Statistics and Informatics, NT Health. Prevalence of chronic diseases in the Northern Territory, 2019. Fact sheet. Darwin: Northern Territory Government; December 2022. Tables 2 and 5, read from the Internet Archive's copy of 15 June 2025.
+60. Chen W, Abeyaratne A, Gorham G, et al. Development and validation of algorithms to identify patients with chronic kidney disease and related chronic diseases across the Northern Territory, Australia. *BMC Nephrol* 2022;23:320. [doi:10.1186/s12882-022-02947-9](https://doi.org/10.1186/s12882-022-02947-9)
+61. CKD Consortium. Comparative analysis of chronic kidney disease management and digital health across Australia: final report. Darwin: Menzies School of Health Research; February 2025.

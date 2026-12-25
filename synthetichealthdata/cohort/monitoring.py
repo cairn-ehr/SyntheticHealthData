@@ -133,6 +133,9 @@ def _collection_times(
     # One who has a ratio every year for high blood pressure alone, or as an adult of a remote
     # community who had glomerulonephritis as a child (kidney_albuminuria.followed).
     tested = kidney is not None and kidney.yearly
+    # In a remote community that ratio comes in some years only: `asked` counts the routine
+    # collections at which it was due, each of them one chance of it.
+    some, asked = (kidney.years if kidney is not None else ()), 0
     last: dict[str, date] = {}
 
     def due(panel: str, every: int) -> bool:
@@ -152,6 +155,13 @@ def _collection_times(
                 last[panel] = max(last.get(panel, date.min), course.first_tests[0])
         lipids_due = record.has("dyslipidaemia") or diabetic(day) or on_statin
         acr_due = tested or diabetic(day) or staged(day)[0] is not None
+        # Not before diabetes yet to be found is, and every year once there is kidney disease.
+        chance = bool(some) and due("ACR", yearly) and staged(day)[0] is None
+        if chance and (course is None or diabetic(day)):
+            acr_due, asked = some[min(asked, len(some) - 1)], asked + 1
+            if diabetic(day) and not acr_due:
+                # Reviews of diabetes come twice a year: the chance is one a year, not one each.
+                last["ACR"] = day
         plan(day, "EUC", "routine monitoring")
         for panel, every, wanted in (
             ("FBC", fbc_every, True),

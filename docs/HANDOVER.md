@@ -311,33 +311,24 @@ how the data is generated and what it rests on, for users and reviewers, is in
   seed gives another record to these patients only** (148 of 5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3
   of the 120 pinned adults). Format 10 still. One test's tolerance was widened for one share, with the maintainer's
   permission (2026-12-18): `OUTLIERS` in `tests/test_treatment.py` (a SABA with COPD).
-- **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, merged as pull request
-  128).** `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure
-  or an eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney
-  disease or reflux nephropathy, at ANZDATA's shares for a patient on dialysis and CKD.QLD's for the others
-  (`[kidney_cause]`). It is a condition of its own, read by the nephrologist's letter and the renal ultrasound; a
-  diabetic, hypertensive or uncertain cause is still read off the problem list. **The cause follows the patient's age,
-  and a glomerular disease the patient's sex** (ruled 2026-12-20; `[kidney_cause.by_age]`, `glomerular_age`,
-  `glomerular_male`; research `kidney_cause_age.md`): the median age of those with one is 66 where it was 78, still old
-  because the cohort's patients with an eGFR below 30 are. **Lupus nephritis has hydroxychloroquine and, for some,
-  prednisolone on the medicine list** (A2, ruled 2026-12-20), and the letter suggests no SGLT2 inhibitor where the PBS
-  excludes the cause. `simulate.py` reaches it through `kidney_cause.on_record`, which also records stage 5. **The same
-  seed gives another record only to the patients a cause is drawn for** (49 of 5,000 adults at seed 11; one of the 120
-  pinned). **Dialysis follows age** (ruled 2026-12-20, #129): the share of patients at stage 5 on dialysis is AIHW's
-  treated share of new kidney failure at that age (0.93 under 55 to 0.18 at 75 and over; `[conditions.haemodialysis]`,
-  `prevalence.dialysis_share`), where it was half. The dialysis patients' median age is 69 where it was 77 (the
-  registry's is about 65), and only a patient at stage 5 whose dialysis changes has another record (6 of 5,000 adults at
-  seed 11; none of the 120 pinned). Format 10 still; ReportTriage's check run again after each step.
-- **A remote practice, step R1 (#120; built 2026-12-20, merged as pull request 130).** `--remote [COMMUNITY]`
+- **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, pull request 128).**
+  `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
+  eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
+  or reflux nephropathy, at ANZDATA's shares for a patient on dialysis and CKD.QLD's for the others (`[kidney_cause]`),
+  by the patient's age and, for a glomerular disease, sex (ruled 2026-12-20). It is a condition of its own, read by the
+  nephrologist's letter and the renal ultrasound; a diabetic, hypertensive or uncertain cause is still read off the
+  problem list. Lupus nephritis has hydroxychloroquine and, for some, prednisolone (A2), and the letter suggests no
+  SGLT2 inhibitor where the PBS excludes the cause. `simulate.py` reaches it through `kidney_cause.on_record`, which
+  also records stage 5. **Dialysis follows age** (ruled 2026-12-20, #129): the share of patients at stage 5 on dialysis
+  is AIHW's treated share of new kidney failure at that age (0.93 under 55 to 0.18 at 75 and over;
+  `prevalence.dialysis_share`). Format 10 still.
+- **A remote practice, step R1 (#120; built 2026-12-20, pull request 130).** `--remote [COMMUNITY]`
   (`CohortSpec.remote`, `data/remote.toml`, `cohort/remote.py`) makes the cohort the one clinic of one of 31 remote
   Aboriginal and Torres Strait Islander communities, named or drawn by the seed: every patient lives there, has the
   community's share and origin of Aboriginal and Torres Strait Islander status (2021 Census) and the ages of remote
-  residents (34.8% children; 62% of adults aged 18 to 44). Every figure was read at its source. **The record is a city
-  general practice's**. An ordinary cohort is unchanged by `--remote` (the pinned digests stand); format 10 still. The
-  session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22** with the kidney cause: a twin and a
-  same-name relative have the status of the patient they are drawn with, in every cohort (#131), and the nephrologist
-  continues no SGLT2 inhibitor where the PBS excludes the cause (#132). Six towns were added to the 25 communities
-  (ruled the same day).
+  residents (34.8% children). **The record is a city general practice's**. An ordinary cohort is unchanged by
+  `--remote`; format 10 still. A twin and a same-name relative have the status of the patient they are drawn with
+  (#131), and the nephrologist continues no SGLT2 inhibitor where the PBS excludes the cause (#132).
 - **A remote practice, step R2 (#120; built 2026-12-22, pull request 135).** The Aboriginal and Torres Strait Islander
   adults of a remote cohort have rates of their own for type 2 diabetes, high blood pressure, kidney disease (more
   severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`, `remote.rates`,
@@ -364,9 +355,17 @@ how the data is generated and what it rests on, for users and reviewers, is in
   (`[onset.ckd]`; `acei_arb` of diabetes refitted, 0.29); a medicine started at a visit no longer lowers its reading.
   **The same seed gives another record to every adult with diabetes, to those newly tested, to kidney disease with an
   eGFR of 60 or more and to a reading on a medicine's first day** (18 of the 120 pinned, 370 of 3,000). Format 10.
-- **Gates:** 1263 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Albuminuria in a remote community, step K2 (#134; built 2026-12-25 on ruling 6, changed 2026-12-26 after its calls
+  were read).** For the Aboriginal and Torres Strait Islander adults of a remote practice (`[rates.albuminuria]` of
+  `data/remote.toml`): half of those with diabetes are raised on one test, all adults 16%, 36% and 50% from 18, 35 and
+  55 (two fitted factors, none below 1). Without kidney disease on record the ratio comes at a chance with a routine
+  collection (`Course.years`, drawn once): 0.54 a year with diabetes (nKPI PI18), 0.25 (0.31 from 55) without. Known at
+  the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
+  on the first day and 29% on the last (#152: the Territory's records code 10%). **The same seed gives another record
+  to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10. "As built: K2" has the calls.
+- **Gates:** 1281 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
-  the three checks are required on `main`.
+  the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner (#153): rerun it.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 - **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's
   rulings of 2026-12-15): eleven chapters explaining the pipeline, each domain's method and sources, a consolidated
@@ -400,20 +399,21 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    communities are confirmed (2026-12-20, the list in the design; not used yet: a discharge summary names the state's
    one synthetic hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is
    ruled and built** (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
-   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all what counts as an
-   uncertain cause for a referral (the shares from 40 on are accepted). **Albuminuria with a normal eGFR** (#134,
-   `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, is built** (2026-12-25). **To judge**:
-   `out/review/albuminuria_examples.md` and the design's "As built: K1" (above all call 12, the ACE inhibitor or ARB
-   at the diagnosis, and #146). **Comorbidity (#148)** waits on a design. **Next: K2**, the remote community (ruling
-   6: the shares raised on one test and the share tested, in `data/remote.toml`, with drawn examples), then **part D**
-   (a glomerular disease in an adult). Every figure of `remote_practice.md` is checked at its source first. Found on
-   the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
-   is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
-   a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
-   out is #121, #143 and #144. Then children's later admissions for diabetes. Adult risk factors: rulings owed (ROADMAP).
+   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult" (the shares from 40 on and what
+   counts as an uncertain cause are accepted). **Albuminuria with a normal eGFR** (#134,
+   `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are built**
+   (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the ACE
+   inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
+   the shares known at the start, and call 9 with #152, what still does not match). **Comorbidity (#148)** waits on a
+   design. **Next: part D** (a glomerular disease in an adult), with a design of its own. Every figure of
+   `remote_practice.md` is checked at its source first. Found on the way: #129 (too few dialysis patients under 65),
+   #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
+   fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
+   2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's
+   later admissions for diabetes. Adult risk factors: rulings owed (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-25 with step K1, on 600 adults, seed 1, at its commit 5300d93: 9 database tests pass
-   and its survey reads all 2,780 messages, none rejected). Every ruling asked
+   says how; last run 2026-12-26 with step K2, on 600 patients of Aurukun, seed 1, at its commit 09d93f1: 9 database
+   tests pass and its survey reads all 2,507 messages, none rejected). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in
    `out/review/` were drawn again on 2026-12-12 on `main` after pull request 102; each script beside them takes
    `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the

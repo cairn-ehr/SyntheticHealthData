@@ -8,8 +8,8 @@ difference. A ratio that stays raised is recorded as kidney disease (`kidney_alb
 
 These adults have the ACR once a year (monitoring.py): Kidney Health Australia's handbook (5th
 edition, 2024, p15) and the Kimberley's guideline (April 2025) ask for it in every Aboriginal and
-Torres Strait Islander adult. The others of the community wait for the part that brings albuminuria
-with a normal eGFR (ruled 2026-12-19).
+Torres Strait Islander adult. The others of the community have it in some years
+(`albuminuria_level.usual`, issue 134, step K2).
 
 The figures are [adult] of data/apsgn.toml, with their sources; the design is
 docs/superpowers/specs/2026-12-23-apsgn-design.md.

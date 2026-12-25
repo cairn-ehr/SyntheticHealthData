@@ -100,6 +100,25 @@ are about the same as per national figures".
   thirties. No study has older people who had it, and they keep the shares of the thirties. One
   that stays raised for three months is recorded as kidney disease (below). Kidney function and
   blood pressure do not differ.
+- **Albumin in the urine** (ruled 2026-12-25, "all three" figures; `[rates.albuminuria]`; issue 134,
+  step K2). Half of those with diabetes and no kidney disease are raised on one test (Hayes 2025: 69
+  of 140 in two rural Aboriginal health services). All adults of an age are raised as often as the
+  survey found nationally, times remote over all areas: 16% at 18 to 34, 36% at 35 to 54 and 50%
+  from 55 (a judgement on NATSIHMS 2022–24: no figure by remoteness and age was found). Two fitted
+  factors on the usual ratio give that: 1.8 with diabetes, and 1.0, 1.4 and 2.2 by age with neither
+  diabetes nor kidney disease (never below 1, so that about 18% of the youngest are raised). Those
+  with neither have the ratio with a routine collection at a chance of 0.25, and 0.31 from 55, the
+  rate of health checks (AIHW: 42.8% and 53.0% of the regular clients of Very Remote services in 24
+  months), where the guidelines ask for every year. Those with diabetes have it at a chance of 0.54
+  a year, as remote services record it (AIHW, nKPI PI18: 54% of such clients in 12 months), where
+  everyone with diabetes has one every year in a city. A raised one is followed as below, but more
+  are known when the history begins: 0.6 of those with diabetes whose ratio is usually raised and
+  0.2 of the others (a judgement: the Northern Territory's records code 39% of the Aboriginal
+  adults who have kidney disease, and 72% of those whose record shows it). Of 9,077 such adults
+  (12,000 adults of Aurukun, seed 4), 740 are found by the ratio in three years, 441 of them with
+  diabetes, and 958 are known when the history begins. Kidney disease is on the problem list of 20%
+  on the first day and 29% on the last, where 35% have it: more than the Territory's records hold
+  (10% coded of 27%; issue 152).
 
 ## Conditions that go together
 
@@ -276,8 +295,9 @@ from finding it can move the routine collection it is found at.
 (uACR) of 3.0 mg/mmol or more that lasts three months is kidney disease whatever the eGFR. Every
 adult without kidney disease who has the ratio each year is followed for it: everyone with type 2
 diabetes, 0.15 of those with high blood pressure and no diabetes when the history begins, and in a
-remote community an adult who had post-streptococcal glomerulonephritis as a child. That is 1,318 of
-12,000 adults (seed 4).
+remote community an adult who had post-streptococcal glomerulonephritis as a child, and in some
+years its other Aboriginal and Torres Strait Islander adults ([above](#in-a-remote-community)). That
+is 1,318 of 12,000 adults in a city (seed 4).
 
 With high blood pressure alone the ratio is raised on one test in 13%, more often with age, as the
 National Health Measures Survey 2022–24 has it; a factor by age and sex is fitted to that

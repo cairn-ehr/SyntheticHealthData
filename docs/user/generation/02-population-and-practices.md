@@ -72,7 +72,8 @@ community (the maintainer's rulings of 2026-12-19, issue 120; `data/remote.toml`
 place and its people; step R2, built on 2026-12-22, the rates of four diseases ([chapter
 3](03-conditions.md#in-a-remote-community)); step R3, built on 2026-12-23 and 24, the children's
 skin sores and glomerulonephritis ([chapter 7](07-children.md#skin-sores-in-a-remote-community)) and
-the adults who had it as children ([chapter 3](03-conditions.md#in-a-remote-community)).
+the adults who had it as children ([chapter 3](03-conditions.md#in-a-remote-community)); step K2 of
+issue 134, built on 2026-12-25, the urine albumin of its adults (the same section).
 
 - **Which community.** One of 31: the seventeen towns the generator already knew where half or
   more of the residents are Aboriginal or Torres Strait Islander, and fourteen discrete
