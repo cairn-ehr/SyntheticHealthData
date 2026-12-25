@@ -42,18 +42,28 @@ New = list[tuple[PatientRecord, Course]]
 def everyone() -> list[tuple[PatientRecord, Baseline]]:
     """Every adult who could have been drawn: at stage 3a when the history starts, or drawn."""
     drawn = (draw_patient(SPEC, i) for i in range(1, SPEC.patients + 1))
-    return [(r, b) for r, b in drawn if r.ckd_stage == "G3a" or b.kidney is not None]
+    return [(r, b) for r, b in drawn if r.ckd_stage == "G3a" or _crosses(b)]
 
 
 @pytest.fixture(scope="module")
 def new(everyone: list[tuple[PatientRecord, Baseline]]) -> New:
     """The patients whose eGFR crosses 60 during the history, diagnosed in it or not."""
-    return [(r, b.kidney) for r, b in everyone if b.kidney is not None]
+    return [(r, b.kidney) for r, b in everyone if b.kidney is not None and _crosses(b)]
 
 
 @pytest.fixture(scope="module")
 def diagnosed(new: New) -> New:
-    return [(r, c) for r, c in new if c.diagnosed is not None]
+    """Those diagnosed by their eGFR: one who has a urine albumin/creatinine ratio every year may
+    be diagnosed by that first (kidney_albuminuria.py, test_albuminuria_course.py)."""
+    return [(r, c) for r, c in new if c.diagnosed is not None and not _by_ratio(c)]
+
+
+def _crosses(b: Baseline) -> bool:
+    return b.kidney is not None and b.kidney.crosses is not None
+
+
+def _by_ratio(c: Course) -> bool:
+    return bool(c.visits) and c.visits[0].kind == "albuminuria"
 
 
 def _onset(r: PatientRecord) -> date | None:
@@ -94,7 +104,7 @@ def test_the_share_drawn_is_the_published_rate(
         p = adult_onset.chance(age, sex, years / share, marginal("ckd", sex, _band(age)), CFG)
         expected += p
         variance += p * (1 - p)
-    found = sum(b.kidney is not None for _, b in everyone)
+    found = sum(_crosses(b) for _, b in everyone)
     assert abs(found - expected) < 3 * variance**0.5, (found, expected)
     assert found > 150
 
@@ -106,7 +116,7 @@ def test_the_usual_egfr_is_60_on_the_drawn_day(
     raised = parameters()["effects"]["creatinine_relative"]
     plain = treated = 0
     for r, b in everyone:
-        if b.kidney is None:
+        if b.kidney is None or not _crosses(b):
             continue
         assert b.egfr_decline >= CFG["least_decline"]
         day = b.kidney.crosses
@@ -152,7 +162,8 @@ def test_the_plan_of_kidney_disease_starts_at_the_diagnosis(new: New) -> None:
     for r, c in new:
         known = c.diagnosed or date.max
         routine = [e for e in r.episodes if "routine monitoring" in e.reasons]
-        if not any(x.concept in ("type_2_diabetes", "heart_failure") for x in r.conditions):
+        alone = not any(x.concept in ("type_2_diabetes", "heart_failure") for x in r.conditions)
+        if alone and not c.yearly:  # nor one with high blood pressure who has a yearly uACR
             # Before the diagnosis: once a year, and no uACR with it.
             before = [e.collected.date() for e in routine if e.collected.date() < known]
             for a, b in pairwise(before):
@@ -225,7 +236,7 @@ def test_without_two_low_results_three_months_apart_there_is_no_diagnosis(new: N
     for r, c in new:
         confirmed = kidney_failure.confirmed_on(kidney_failure.egfr_results(r), BELOW, APART)
         if confirmed is None:
-            assert _onset(r) is None, r.person.id
+            assert _onset(r) is None or _by_ratio(c), r.person.id
         elif c.diagnosed is None:
             cut += 1  # confirmed too late for the visit, or overlooked and not seen again
         for e in r.episodes:
@@ -386,10 +397,12 @@ def test_nobody_takes_an_nsaid_from_the_diagnosis_on(diagnosed: New) -> None:
     assert stopped > 3
 
 
-def test_a_pain_management_review_follows_every_stopped_nsaid(diagnosed: New) -> None:
+def test_a_pain_management_review_follows_every_stopped_nsaid(new: New) -> None:
     reviewed = started = 0
     low, high = CFG["pain_review_days"]
-    for r, c in diagnosed:
+    for r, c in new:  # however the disease was found
+        if c.diagnosed is None:
+            continue
         assert c.diagnosed is not None
         reviews = [v for v in c.visits if v.kind == "pain review"]
         if c.stopped is None:

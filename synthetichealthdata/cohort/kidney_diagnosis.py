@@ -57,11 +57,18 @@ class Course:
 
     crosses: date | None
     """The day the usual eGFR is 60; None for a course that follows the albumin/creatinine ratio
-    (`kidney_albuminuria`)."""
+    alone (`kidney_albuminuria`)."""
     cfg: dict[str, Any]
     responses: tuple[tuple[date, str], ...] = ()
-    """(the collection of a first low result, what the GP does with it: `kidney_onset.response`,
-    or "repeat" or "none" for a raised ratio)."""
+    """(the collection of a first low result, what the GP does with it: `kidney_onset.response`)."""
+    ratio: dict[str, Any] | None = None
+    """The shares by which the patient's albumin/creatinine ratio is followed ([onset.albuminuria],
+    or those of an adult who had glomerulonephritis as a child); None where it is not followed."""
+    yearly: bool = False
+    """Whether a ratio is added to the routine collections every year from the first day, for a
+    patient who would have none otherwise (`kidney_albuminuria.followed`)."""
+    ratio_responses: tuple[tuple[date, str], ...] = ()
+    """(the collection of a first raised ratio, what the GP does with it: "repeat" or "none")."""
     collections: tuple[tuple[date, tuple[str, ...], str], ...] = ()
     """(day, panels, reason) of the collections the course adds: the repeats, and the tests
     requested at the diagnosis."""

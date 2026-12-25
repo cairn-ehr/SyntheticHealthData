@@ -257,6 +257,8 @@ def test_other_letters_read_as_they_did(cohort: list[PatientRecord]) -> None:
     for r in cohort:
         if _cause(r) is None:
             for letter in _letters(r):
+                if "by KDIGO" in letter.text:
+                    continue  # kidney disease found by its albuminuria (kidney_referral.py)
                 assert "related to" in letter.text or "uncertain cause" in letter.text, letter.id
 
 

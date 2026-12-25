@@ -10,7 +10,6 @@ from datetime import date
 
 from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.model import PatientRecord, Result
-from synthetichealthdata.cohort.spec import parameters
 
 GPCCMP_START = date(2025, 7, 1)
 """GP chronic condition management plans (MBS 965/967) replaced GPMP/TCA (721/723/732)."""
@@ -98,11 +97,14 @@ def condition_plans(
     return out
 
 
-def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) -> list[str]:
+def result_plans(
+    record: PatientRecord, day: date, recent: dict[str, Result], repeat_uacr: bool = False
+) -> list[str]:
     """What a review says of an added test outside its interval. Illustrative wording, not
     guidance. A man, or a woman of 50 or more, with a low ferritin is referred to look for
     a source of bleeding (Pasricha et al., Med J Aust 2010;193:525-32,
-    doi:10.5694/j.1326-5377.2010.tb04038.x)."""
+    doi:10.5694/j.1326-5377.2010.tb04038.x). `repeat_uacr`: the latest albumin/creatinine ratio
+    is a first raised one that the GP repeats (`kidney_albuminuria.repeated`)."""
     out = []
     person = record.person
     held = {c.concept for c in record.conditions if c.active_on(day)}
@@ -111,19 +113,13 @@ def result_plans(record: PatientRecord, day: date, recent: dict[str, Result]) ->
         return analyte in recent and recent[analyte].flag == flag
 
     # KDIGO 2024: kidney disease is what has lasted three months, so the repeat is at three and not
-    # before (kidney_albuminuria.py). With kidney disease on record the note's line for it asks for
-    # the next uACR.
-    raised = parameters()["monitoring"]["albuminuria_a2"]
-    if (
-        apsgn_adult.CONCEPT in held
-        and "ckd" not in held
-        and "uacr" in recent
-        and recent["uacr"].value >= raised
-    ):
-        out.append(
-            "uACR raised, post-streptococcal glomerulonephritis in childhood: repeat uACR in 3 "
-            "months, CKD if it stays raised."
-        )
+    # before (kidney_albuminuria.py). Where the GP leaves a first raised ratio to the next yearly
+    # one, the note says nothing of it. With kidney disease on record the note's line for it asks
+    # for the next uACR.
+    if repeat_uacr and "ckd" not in held:
+        childhood = apsgn_adult.CONCEPT in held
+        history = ", post-streptococcal glomerulonephritis in childhood" if childhood else ""
+        out.append(f"uACR raised{history}: repeat uACR in 3 months, CKD if it stays raised.")
     if flagged("tsh", "H") and "hypothyroidism" not in held:
         out.append(
             "TSH above range, no thyroid disease recorded: repeat with free T4 in 6-8 weeks."

@@ -109,10 +109,12 @@ def referral_letter(
     # Only of the kidney disease: the scan may report something else beside it (findings.py). The
     # letter leaves that out (to rule), but does not deny it.
     scan = "normal size and echogenicity" if course.ultrasound[1] else "mildly echogenic kidneys"
+    consider = to_consider(record, day)
+    cause = f"; {_listed(consider)} to be considered" if consider else ""
+    clear = "" if obstructed else ", no obstruction"
     impression = (
-        f"CKD {stage} {category} by KDIGO. The cause remains uncertain; "
-        f"{_listed(to_consider(record, day))} to be considered. Urine microscopy {urine} and no "
-        f"casts. Kidney ultrasound: {scan}{'' if obstructed else ', no obstruction'}."
+        f"CKD {stage} {category} by KDIGO. The cause remains uncertain{cause}. Urine microscopy "
+        f"{urine} and no casts. Kidney ultrasound: {scan}{clear}."
     )
     taken = [m for m in record.taking(day) if m.drug_class == "acei_arb"]
     # The words the GP's side reads the advice by (advice._nephrologist_advises).

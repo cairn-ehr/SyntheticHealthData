@@ -88,7 +88,13 @@ def test_the_chest_xray_a_discharge_summary_asks_for_is_done(cohort) -> None:  #
 
 
 def test_cultures_and_histology_carry_the_hard_cases(cohort) -> None:  # type: ignore[no-untyped-def]
-    cultures = [d for _, d in _reports(cohort) if d.facts["procedure"] == "URINEMCS"]
+    # Not the urine sent at a new diagnosis of kidney disease, which never grows anything
+    # (kidney_notes.py).
+    cultures = [
+        d
+        for _, d in _reports(cohort)
+        if d.facts["procedure"] == "URINEMCS" and "New diagnosis of chronic kidney" not in d.text
+    ]
     outcomes = Counter(d.facts["outcome"] for d in cultures)
     weights = {o["key"]: o["weight"] for o in parameters()["reports"]["urine_culture"]["results"]}
     assert set(outcomes) == set(weights)

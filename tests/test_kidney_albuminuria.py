@@ -8,7 +8,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 from dataclasses import replace
-from datetime import date
+from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
@@ -50,7 +50,6 @@ def _raised(record: PatientRecord, until: date = date.max) -> list[tuple[date, b
         if (r := _of(e, "uacr")) is not None
         and unsettled(record, e.collected.date()) is None
         and e.collected.date() <= until
-        and record.person.age_on(e.collected.date()) >= 18
     ]
 
 
@@ -68,19 +67,35 @@ def everyone() -> Drawn:
 
 @pytest.fixture(scope="module")
 def found(everyone: Drawn) -> Found:
-    """Those whose kidney disease is found by a raised ACR during the history."""
+    """Those with the history whose kidney disease is found by a raised ACR during it."""
     return [
         (r, b.kidney)
         for r, b in everyone
-        if b.kidney is not None and b.kidney.crosses is None and b.kidney.diagnosed
+        if b.kidney is not None
+        and r.has(apsgn_adult.CONCEPT)
+        and b.kidney.diagnosed
+        and b.kidney.visits[0].kind == kidney_albuminuria.ALBUMINURIA
     ]
 
 
-def test_only_those_with_the_history_and_no_kidney_disease_have_the_course(everyone: Drawn) -> None:
+def _with_history(everyone: Drawn) -> list[Course]:
+    """The courses of those with the history."""
+    return [b.kidney for r, b in everyone if r.has(apsgn_adult.CONCEPT) and b.kidney is not None]
+
+
+def test_those_with_the_history_and_no_kidney_disease_have_the_course(everyone: Drawn) -> None:
     for r, b in everyone:
-        if b.kidney is not None and b.kidney.crosses is None:
-            assert r.has(apsgn_adult.CONCEPT)
-            assert r.ckd_stage is None
+        if r.has(apsgn_adult.CONCEPT):
+            assert (b.kidney is not None and b.kidney.ratio is not None) != (
+                r.ckd_stage is not None
+            )
+    # Ruled 2026-12-25: the shares built for them stay, and none is passed over.
+    courses = _with_history(everyone)
+    assert len(courses) > 100
+    for c in courses:
+        assert c.ratio is not None and c.yearly
+        assert c.ratio["repeated"] == 0.55 and c.ratio["overlooked"] == 0.0
+        assert not c.overlooked or c.crosses is not None  # only an eGFR may be passed over
 
 
 def test_it_takes_two_raised_ratios_three_months_apart(everyone: Drawn, found: Found) -> None:
@@ -98,7 +113,7 @@ def test_it_takes_two_raised_ratios_three_months_apart(everyone: Drawn, found: F
         assert ckd.onset == c.diagnosed
     # And one raised ratio is never kidney disease.
     for r, b in everyone:
-        if b.kidney is not None and b.kidney.crosses is None and not b.kidney.diagnosed:
+        if b.kidney is not None and not b.kidney.diagnosed:
             assert not r.has("ckd")
 
 
@@ -106,7 +121,7 @@ def test_a_first_raised_ratio_is_repeated_at_three_months_or_left(found: Found) 
     answers: Counter[str] = Counter()
     for r, c in found:
         on = {e.collected.date(): e for e in r.episodes}
-        for first, answer in c.responses:
+        for first, answer in c.ratio_responses:
             answers[answer] += 1
             repeats = [
                 d
@@ -116,19 +131,16 @@ def test_a_first_raised_ratio_is_repeated_at_three_months_or_left(found: Found) 
             assert len(repeats) == (answer == "repeat")
             for d in repeats:
                 assert (d - first).days >= 90
-                assert _of(on[d], "uacr") is not None and _of(on[d], "egfr") is not None
+                assert _of(on[d], "uacr") is not None
+                # With an eGFR, which the laboratory reports from 18 on.
+                assert _of(on[d], "egfr") is not None or r.person.recorded_age_on(d) < 18
     assert answers["repeat"] and answers["none"]
 
 
-def test_as_many_are_repeated_as_a_first_low_egfr(everyone: Drawn) -> None:
-    cfg = parameters()["onset"]["ckd"]
-    share = cfg["by_the_handbook"] + cfg["one_repeat"]
-    course = [
-        a
-        for _, b in everyone
-        if b.kidney is not None and b.kidney.crosses is None
-        for _, a in b.kidney.responses
-    ]
+def test_their_first_raised_ratio_is_repeated_more_often_than_others(everyone: Drawn) -> None:
+    share = CFG["adult"]["ratio"]["repeated"]
+    assert share > parameters()["onset"]["albuminuria"]["repeated"]
+    course = [a for c in _with_history(everyone) for _, a in c.ratio_responses]
     assert len(course) > 100
     within = 2.5 * (share * (1 - share) / len(course)) ** 0.5
     assert course.count("repeat") / len(course) == pytest.approx(share, abs=within)
@@ -236,15 +248,14 @@ def test_the_collections_after_it_follow_the_action_plan(found: Found) -> None:
     assert checked > 100
 
 
-def test_no_stage_1_or_2_without_kidney_disease_or_the_history(
-    everyone: Drawn, found: Found
-) -> None:
+def test_no_stage_1_or_2_without_kidney_disease(everyone: Drawn, found: Found) -> None:
     for r, _ in everyone:
         if not r.has("ckd"):
             assert Context(r, AURUKUN.as_of).kdigo_stage() is None
+    # With it, whoever the patient is (issue 134): it was for those with the history only.
     record = next(r for r, _ in found if Context(r, AURUKUN.as_of).kdigo_stage())
     others = tuple(c for c in record.conditions if c.concept != apsgn_adult.CONCEPT)
-    assert Context(replace(record, conditions=others), AURUKUN.as_of).kdigo_stage() is None
+    assert Context(replace(record, conditions=others), AURUKUN.as_of).kdigo_stage()
 
 
 def test_an_acute_illness_does_not_stage(found: Found) -> None:
@@ -276,13 +287,12 @@ def test_an_acute_illness_does_not_stage(found: Found) -> None:
 
 
 def test_a_step_changes_no_earlier_result(found: Found) -> None:
-    record, course = next((r, c) for r, c in found if c.responses[0][1] == "repeat")
-    first = course.responses[0][0]
+    record, course = next((r, c) for r, c in found if c.ratio_responses[0][1] == "repeat")
+    first = course.ratio_responses[0][0]
     with pytest.MonkeyPatch.context() as patch:
         patch.setitem(CFG["adult"], "share", 1.0)
         # The same patient, whose GP never repeats the ratio.
-        patch.setitem(course.cfg, "by_the_handbook", 0.0)
-        patch.setitem(course.cfg, "one_repeat", 0.0)
+        patch.setitem(CFG["adult"]["ratio"], "repeated", 0.0)
         index = int(record.person.id.removeprefix("SHD"))
         other, _ = draw_patient(AURUKUN, index)
     before = [replace(e, reasons=()) for e in record.episodes if e.collected.date() <= first]
@@ -447,3 +457,30 @@ def test_the_nephrologist_suggests_an_sglt2_inhibitor_only_where_the_pbs_has_it(
         seen["suggested"] += paid and not already
         seen["above 90"] += egfr.comparator is not None and uacr >= 22.6 and bool(taken)
     assert seen["suggested"] and seen["above 90"], seen
+
+
+def test_a_ratio_raised_before_18_counts_towards_the_three_months(found: Found) -> None:
+    """Issue 134: the course counted ratios from the 18th birthday on, so that one raised at 16 or
+    17 was lost. It counts, and the diagnosis is made from 18."""
+    seen = 0
+    for r, c in found:
+        stated = c.visits[0].tests
+        if c.overlooked or len(stated) != 2:
+            continue
+        seen += 1
+        at = {e.collected.date(): e.collected for e in r.episodes}
+        upto = tuple(e for e in r.episodes if e.collected.date() <= stated[-1])
+        start = replace(c, ratio_responses=(), confirmed=None)
+
+        def aged_18_by(day: date, r: PatientRecord = r) -> PatientRecord:
+            """18 on `day` or up to 3 days before it (no 29 February)."""
+            born = date(day.year - 18, day.month, min(day.day, 28))
+            return replace(r, person=replace(r.person, birth_date=born, true_birth_date=born))
+
+        # 17 at the first raised ratio, 18 soon after: the second one confirms as it did.
+        young = aged_18_by(stated[0] + timedelta(days=4))
+        assert kidney_albuminuria.read(start, young, upto)[1] == at[stated[-1]]
+        # Still 17 at the second: nothing is confirmed yet.
+        younger = aged_18_by(stated[-1] + timedelta(days=4))
+        assert kidney_albuminuria.read(start, younger, upto)[1] is None
+    assert seen > 20

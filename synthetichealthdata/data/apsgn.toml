@@ -223,6 +223,16 @@ female = [
     [[0.333, 34, 500], [0.394, 3.4, 34]],
 ]
 
+# How the ratio of these adults is followed, where it differs from everyone's ([onset.albuminuria] of
+# cohort.toml; ruled 2026-12-25). A first raised ratio is repeated at three months in 0.55, the share
+# built for them on 2026-12-24 (that of a first low eGFR), and the diagnosis is passed over in none:
+# the maintainer kept both for a patient whose problem list names the illness. None has the kidney
+# disease on record when the history begins, as built on 2026-12-24: not ruled, to judge.
+[adult.ratio]
+repeated = 0.55
+overlooked = 0.0
+known_at_start = 0.0
+
 # Red cells in the urine sent when the kidney disease is found: the share with blood on the dipstick
 # among those of the same study with the history (Table 3: 12 of 92 males, 16 of 85 females; 7.1 and
 # 11.5% of those without it). Taken the same at every ACR (a judgement: the study gives no share by

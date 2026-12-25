@@ -1392,6 +1392,63 @@ normal_ultrasound = 0.8
 nsaid_stopped = "stopped at diagnosis of chronic kidney disease"
 pain_review_days = [14, 28]
 
+# Albuminuria with a normal eGFR: kidney disease stages 1 and 2 (issue 134; ruled 2026-12-25, the
+# six questions of docs/superpowers/specs/2026-12-24-albuminuria-design.md). KDIGO 2024
+# (doi:10.1016/j.kint.2023.10.018): a urine albumin/creatinine ratio (uACR) of 3 mg/mmol or more
+# ([monitoring] `albuminuria_a2`) that lasts three months is kidney disease whatever the eGFR. An
+# adult without kidney disease who has a uACR every year is followed for it
+# (cohort/kidney_albuminuria.py): everyone with diabetes, and those drawn here. The days are those
+# of [onset.ckd]; the research is research_notes/Open issues, November 2026/albuminuria.md.
+[onset.albuminuria]
+# Ruling 2: the share of people with high blood pressure and neither diabetes nor kidney disease
+# who have a uACR every year, the same people each year. Near practice: about 13% of people at
+# risk without type 2 diabetes had the whole kidney check in time (Jones 2023,
+# doi:10.1177/20552076231194948; calculated in the research, section 4). No Australian figure for
+# high blood pressure alone was found.
+tested_with_hypertension = 0.15
+# Ruling 3: a first raised ratio is repeated at about three months ([onset.ckd]
+# `second_repeat_days`) in this share, and otherwise waits for the next yearly one. Li 2025
+# (doi:10.1136/bmjopen-2024-096730): 30.3% repeated within 6 months.
+repeated = 0.30
+# Ruling 4: two raised ratios three months apart are in front of the GP and nothing is recorded
+# until the next raised routine one. The share ruled for a low eGFR ([onset.ckd] `overlooked`).
+overlooked = 0.1
+# Ruling 5: of those tested whose ratio is usually raised on the first day of the history, the
+# share with kidney disease on record already. General practice records 23.2% of patients whose
+# results meet the rule, at any stage (Kitsos 2019, doi:10.1177/2150132719833298), and 29.4% with
+# diabetes at stages 3 to 5 (Bezabhe 2020). No figure for stages 1 and 2 alone was found; milder
+# disease is recorded less, so this is more likely too high than too low.
+known_at_start = 0.25
+# How many years before the history that kidney disease was recorded: a judgement.
+known_years_before = [0.25, 5.0]
+# Of usual ratios of 3 mg/mmol or more in those followed, the share that is severely raised, and
+# the range it is then drawn from, every doubling as likely as another. In general practice 13.2%
+# of first raised ratios are above 30 (Li 2025); the share was chosen so that the cohort's first
+# raised ratios come near it, and the 200 is a judgement.
+above_30 = 0.125
+above_30_range = [30, 200]
+
+# The usual uACR of a person with high blood pressure, without diabetes or kidney disease, who is
+# tested: the median everyone has (physiology.draw_chemistry) times this, by sex and from each age
+# on. Diabetes has a factor of its own ([diabetes] `uacr_factor`). Derived: fitted so that 13% of
+# them are raised on one test, at the survey's cut-offs of 2.5 mg/mmol in men and 3.5 in women,
+# spread over age and sex as the survey has albuminuria in all adults (ABS, National Health
+# Measures Survey 2022-24; the 13% is calculated in the research, section 1: 16.5% of adults with
+# a measured blood pressure of 140/90 or more, less those with diabetes).
+# `uv run python -m synthetichealthdata.cohort.albuminuria_level` fits them again; refit if the
+# survey's figures, the diabetes factor, [prescribing] or the spread of a uACR change.
+[onset.albuminuria.hypertension_factor]
+ages = [18, 45, 65, 75]
+male = [1.0, 1.4, 1.8, 2.4]
+female = [1.7, 1.8, 2.0, 2.5]
+# What they are fitted to: the share raised on one test, the survey's cut-offs in mg/mmol, and
+# its percentage of all adults with albuminuria by sex, from each age on.
+raised_on_one_test = 0.13
+survey_cut = { male = 2.5, female = 3.5 }
+survey_ages = [18, 25, 35, 45, 55, 65, 75]
+survey_male = [5.4, 6.1, 8.8, 8.3, 12.8, 19.5, 34.4]
+survey_female = [5.3, 5.8, 10.3, 8.2, 9.2, 11.9, 21.6]
+
 # Who is treated with what: the probability that a class is drawn for a patient because of
 # the condition. A class already drawn for another condition is not drawn again, and a
 # medicine below its eGFR limit is not drawn at all, so these are not the shares of patients
@@ -1414,7 +1471,11 @@ sglt2_inhibitor = 0.23
 glp1_ra = 0.13
 insulin = 0.13
 statin = 0.50
-acei_arb = 0.32
+# Fitted again on 2026-12-25 (it was 0.32), when kidney disease came to be found by the urine
+# albumin during the history ([onset.albuminuria]): that diagnosis starts an ACE inhibitor or ARB
+# in about one person with diabetes in ten, and the target is the share on the last day. At seeds
+# 3, 5 and 7 with 12,000 adults each, 0.520 of 3,251 people with diabetes then take one.
+acei_arb = 0.18
 
 [treatment.dyslipidaemia]
 statin = 0.64

@@ -49,14 +49,18 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
     """The share of patients with a condition who take a class, whatever it was prescribed
     for, against [treatment_targets]: within 5 points, or sampling error if that is wider.
     Diabetes diagnosed during the history is left out: it has metformin or nothing yet. With
-    it the shares among 2,037 people with diabetes were still within 5 points (2026-12-17)."""
+    it the shares among 2,037 people with diabetes were still within 5 points (2026-12-17).
+    Kidney disease is that of the targets, with an eGFR below 60: not the stages 1 and 2 that
+    the urine albumin shows (kidney_albuminuria.py)."""
     targets = parameters()["treatment_targets"]
     assert set(targets) == set(parameters()["treatment"])
     for condition, wanted in targets.items():
         patients = [
             r
             for r, b in drawn
-            if _has(r, condition) and not (condition == "type_2_diabetes" and b.diabetes)
+            if _has(r, condition)
+            and not (condition == "type_2_diabetes" and b.diabetes)
+            and not (condition == "ckd" and _by_albumin(r, b))
         ]
         taking = Counter(c for r in patients for c in _classes(r))
         assert set(wanted) >= set(parameters()["treatment"][condition]), condition
@@ -67,6 +71,13 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
                 condition,
                 drug_class,
             )
+
+
+def _by_albumin(record: PatientRecord, usual: Baseline) -> bool:
+    """Whether the patient's kidney disease is known by the urine albumin alone: on record at
+    stage 1 or 2 when the history starts, or found by a ratio that stayed raised."""
+    course = usual.kidney
+    return record.ckd_stage in ("G1", "G2") or (course is not None and course.crosses is None)
 
 
 def _has(record: PatientRecord, condition: str) -> bool:

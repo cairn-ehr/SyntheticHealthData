@@ -165,11 +165,16 @@ def test_outpatient_care_keeps_to_working_days(drawn) -> None:  # type: ignore[n
 
 
 def test_patients_without_ckd_rarely_measure_below_60(drawn) -> None:  # type: ignore[no-untyped-def]
-    """CKD prevalence is calibrated to measured eGFR below 60, so the rest must not add to it."""
+    """CKD prevalence is calibrated to measured eGFR below 60, so the rest must not add to it.
+    Kidney disease found by the urine albumin during the history is not the rest: it starts an
+    ACE inhibitor or ARB, which lowers the eGFR (kidney_albuminuria.py)."""
     low = [
         (v := _latest(r, "egfr")) is not None and v < 60  # None: every eGFR was ">90"
-        for r, _ in drawn
-        if r.ckd_stage is None and r.person.age_on(SPEC.as_of) >= 65 and r.episodes
+        for r, b in drawn
+        if r.ckd_stage is None
+        and r.person.age_on(SPEC.as_of) >= 65
+        and r.episodes
+        and not (b.kidney is not None and b.kidney.crosses is None and b.kidney.diagnosed)
     ]
     assert len(low) > 500 and sum(low) / len(low) < 0.08
 

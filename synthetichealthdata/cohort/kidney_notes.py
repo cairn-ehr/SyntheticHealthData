@@ -87,12 +87,13 @@ def kidney_documents(
     lasts = {v.tests[-1] for v in course.visits if v.tests}
     out = [*beside_the_notes(written, record, lasts), *notes]
     # The urine of the diagnosis: no casts and no growth, and red cells only in some of those found
-    # by their albuminuria, until the diseases that lead to kidney failure are modelled (issue 120).
+    # by their albuminuria who had glomerulonephritis as a child: no share for anyone else was
+    # found, and a glomerular disease found in an adult is a part of its own (issue 120).
     adult = childdata.apsgn()["adult"]
     for_red_cells, for_letter = random.Random(rng.random()), random.Random(rng.random())
     red_cells = (
         apsgn_adult.red_cells(for_red_cells, record.person.sex, adult)
-        if _by_ratio(course)
+        if _by_ratio(course) and record.has(apsgn_adult.CONCEPT)
         else None
     )
     cfg = parameters()["reports"]["urine_culture"]
@@ -203,6 +204,10 @@ def _diagnosis(
         latest, taken_at = known["egfr"]
         egfr = f"{printed(latest)} on {_day(taken_at.collected)}"
         shown = f"uACR (mg/mmol) {_listed(values)}: raised for {months} months. eGFR {egfr}."
+        if course.overlooked:  # as for a low eGFR that was passed over, below
+            verb = "was" if len(values) == 2 else "were"
+            passed = f"{values[-1]}; {_listed(values[:-1])} {verb} not acted on"
+            shown = f"uACR (mg/mmol) {passed}. eGFR {egfr}."
     elif visit.kind == "diagnosis":
         shown = f"eGFR {_listed(values)}: below 60 for 3 months."
     else:
@@ -233,13 +238,12 @@ def _diagnosis(
     opening += f", with {_listed(beside)}." if beside else "."
     if by_ratio:
         consider = kidney_referral.to_consider(record, day)
-        opening = (
-            f"CKD {course.stage} {course.category} by KDIGO, cause not established. To consider: "
-            f"{_listed(consider)}."
-        )
+        opening = f"CKD {course.stage} {course.category} by KDIGO, cause not established."
+        if consider:  # none for one whose diabetes has gone into remission
+            opening += f" To consider: {_listed(consider)}."
     opening += (
         " Diagnosis discussed, and the delay explained."
-        if visit.kind == "overlooked"
+        if course.overlooked
         else " Diagnosis discussed."
     )
     panels = next((p for _, p, reason in course.collections if reason == NEW), ())
@@ -278,7 +282,7 @@ def _diagnosis(
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]
-    late = visit.kind in ("late", "overlooked")
+    late = visit.kind == "late" or course.overlooked
     return _note(
         record,
         1,
