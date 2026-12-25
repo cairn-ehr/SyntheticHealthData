@@ -249,12 +249,17 @@ of 2026-12-17 and 2026-12-18 in [chapter 10](10-rulings.md).
    disease is not on record.
 5. **At the diagnosis**: a midstream urine for microscopy and culture that asks for casts (always
    unremarkable, until the diseases that lead to kidney failure are modelled); a full blood count,
-   lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An ACE
-   inhibitor or ARB starts where the uACR is A2 or above, the potassium is below 5.0 and the patient
-   has had neither, at the lowest strength the PBS lists for it (irbesartan at 75 mg), with
-   electrolytes checked 1 to 2 weeks later. The note advises to stay well hydrated and to restrict
-   salt. A patient with heart failure has the fluid restriction reinforced instead, with the signs
-   of dehydration to recognise, and the salt restriction emphasised.
+   lipids and uACR where not recent; a kidney ultrasound, normal for 0.8. An NSAID is stopped. An
+   ACE inhibitor or ARB may start where the uACR is A2 or above, the potassium is below 5.0 and the
+   patient has had neither: with high blood pressure on record or 130/80 and over at the visit, with
+   A3 at a normal pressure too, and never with a systolic under 100 (ruled 2026-12-25; Kidney Health
+   Australia's algorithm starts none below 130/80). Of those who may start, 0.4 do at that visit
+   (ruled; 40.9% within six months in Pennsylvania, 27% to 45% within a year in Stockholm), at the
+   lowest strength the PBS lists for it (irbesartan at 75 mg), with electrolytes checked 1 to 2
+   weeks later. Where the pressure allows none the note says so: "BP 128/73: no ACE inhibitor or ARB
+   for now". The note advises to stay well hydrated and to restrict salt. A patient with heart
+   failure has the fluid restriction reinforced instead, with the signs of dehydration to recognise,
+   and the salt restriction emphasised.
 6. **The pain management review** follows a stopped NSAID 2 to 4 weeks later: what it was taken
    for, and the alternatives. Paracetamol starts there where the patient takes none.
 7. **After the diagnosis** the routine collections follow the action plan of that day's stage and
@@ -266,23 +271,45 @@ Each course is played until it has read what the other did. The day the diabetes
 chosen beside the kidney course as it would be without the diabetes, so that nothing which follows
 from finding it can move the routine collection it is found at.
 
-**By the urine albumin, in a remote community.** An adult who had post-streptococcal
-glomerulonephritis as a child is also followed by the albumin/creatinine ratio
-(`cohort/kidney_albuminuria.py`; ruled 2026-12-24: "Document CKD according to KDIGO"). A first ratio
-of 3.0 mg/mmol or more is repeated at about three months for 55% and left to the next yearly one for
-the rest. The 55% is the share for a low eGFR; for the ratio Li et al. 2025 counted 30% within 6
-months, and the change waits for a ruling. Two raised ones three months apart, with none under 3.0
-between them, make the diagnosis, whatever the eGFR: "CKD G2 A2 by KDIGO, cause not established". The
-note names the patient's diabetes, high blood pressure, heart failure and illness of childhood as what
-to consider, asks for an ultrasound and a urine microscopy, and treats as above. The urine shows red
-cells in 13% of men and 19% of women, as Hoy 2012 counted.
+**By the urine albumin** (`cohort/kidney_albuminuria.py`, `cohort/albuminuria_level.py`; ruled
+2026-12-24: "Document CKD according to KDIGO", and 2026-12-25). A urine albumin/creatinine ratio
+(uACR) of 3.0 mg/mmol or more that lasts three months is kidney disease whatever the eGFR. Every
+adult without kidney disease who has the ratio each year is followed for it: everyone with type 2
+diabetes, 0.15 of those with high blood pressure and no diabetes when the history begins, and in a
+remote community an adult who had post-streptococcal glomerulonephritis as a child. That is 1,318 of
+12,000 adults (seed 4).
+
+With high blood pressure alone the ratio is raised on one test in 13%, more often with age, as the
+National Health Measures Survey 2022–24 has it; a factor by age and sex is fitted to that
+(`[onset.albuminuria.hypertension_factor]`). An eighth of the usual ratios of 3.0 or more are 30 to
+200 (Li et al. 2025: 13.2% of first raised ratios are above 30).
+
+A first raised ratio is repeated at about three months for 0.30 (Li et al. 2025: 30.3% within 6
+months) and left to the next yearly one for the rest; the review of those results says "uACR raised:
+repeat uACR in 3 months, CKD if it stays raised" where the GP repeats. Two raised ones three months
+apart, with none under 3.0 between them, make the diagnosis: "CKD G2 A2 by KDIGO, cause not
+established". 0.1 are passed over until the next raised routine ratio, and the note then names the
+results that were not acted on. The note names the patient's diabetes, high blood pressure, heart
+failure and illness of childhood as what to consider, asks for an ultrasound and a urine microscopy,
+and treats as above. Of the 12,000, 147 are found so, and 19 of them start an ACE inhibitor or ARB.
+A patient whose eGFR also crosses 60 has one course that reads both tests, and the first rule met
+makes the diagnosis (58 of the 365 by the ratio).
+
+Of those whose usual ratio is 3.0 or more when the history begins, 0.25 have the kidney disease on
+record already, at stage G1 or G2 (49 of the 12,000). It is dated up to 5 years before, and their
+medicines are as they were drawn.
+
+The adults who had glomerulonephritis as a child keep what was built for them: 0.55 are repeated,
+none is passed over, and none is known at the start. Their urine shows red cells in 13% of men and
+19% of women, as Hoy 2012 counted; nobody else's does.
 
 The GP refers to a nephrologist by KDIGO's criteria (`cohort/kidney_referral.py`; ruled 2026-12-24):
 a ratio that stays above 70 mg/mmol, one that stays at 30 or more with red cells in the urine, or an
 uncertain cause. As no note calls a cause established, "uncertain" is read as none of diabetes, high
-blood pressure and heart failure on the problem list. Of 308 such patients with a recorded
-Aboriginal or Torres Strait Islander status, in twelve cohorts of four communities, 172 were referred
-([chapter 6](06-documents.md) has the letter).
+blood pressure and heart failure on the problem list. Of 308 adults who had glomerulonephritis as a
+child and a recorded Aboriginal or Torres Strait Islander status, in twelve cohorts of four
+communities, 172 were referred ([chapter 6](06-documents.md) has the letter). In a city only a ratio
+that stays above 70 leads to a referral: 4 of the 12,000.
 
 ## The cause of advanced kidney disease
 

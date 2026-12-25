@@ -756,30 +756,91 @@ other patients since the name lists were replaced (see Names below).
   (the handbook's 5th edition), at a visit within a week; 0.1 are passed over until the next
   low routine result. A repeat of 60 or more starts the count again.
 
-  About half are diagnosed before the history ends (188 of the 365). The others have low
-  results, or none yet, and no kidney disease on record: results that a reader is to notice.
-  So about 15% fewer adults have kidney disease on record than before (1,003 against 1,180;
-  issue 121). At the diagnosis come the note (`-NOTE-CKD1`), which states the results it
+  More than half are diagnosed before the history ends (215 of the 365, 58 of them by the
+  urine albumin, below). The others have low results, or none yet, and no kidney disease on
+  record: results that a reader is to notice. So fewer adults had kidney disease on record
+  than before (1,003 against 1,180; issue 121), until the urine albumin came to find it
+  (1,226). At the diagnosis come the note (`-NOTE-CKD1`), which states the results it
   rests on; a midstream urine for microscopy and culture that asks for casts (no casts, red
   cells or growth until issue 120 is built); a full blood count, lipids and uACR where not
   recent; and a kidney ultrasound, normal for 0.8. An NSAID is stopped, and a pain management
   review follows 2 to 4 weeks later (`-NOTE-CKD2`), where paracetamol starts if none is
-  taken. An ACE inhibitor or ARB starts where the uACR of the last year is A2 or above, the
-  potassium is below 5.0 and the patient has had neither (40 of the 188), at the lowest
-  strength the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
-  electrolytes. The note advises to stay well hydrated and to restrict salt; a patient with
-  heart failure has the fluid restriction reinforced instead, with the signs of dehydration
-  (darker urine, dry mucous membranes, reduced skin turgor), and the salt restriction
-  emphasised (both ruled the same day). From the diagnosis the routine collections follow the action plan of that day;
-  before it the patient is monitored and treated as one without kidney disease, and
-  `ckd_stage_at_start` is empty. A patient whose type 2 diabetes is found in the same
-  history has both managed (ruled 2026-12-18; 8 of the 12,000): each course is played until
-  it has read what the other did, and the day the diabetes is found on is chosen beside the
-  kidney course as it would be without it. The days in `[onset.ckd]` that are marked as
-  judgements await the maintainer. Such a patient's collections are measured each from a
-  stream of its own, so that no step moves an earlier result. The
-  design, with the rulings and what was built, is
+  taken. An ACE inhibitor or ARB may start where the uACR of the last year is A2 or above,
+  the potassium is below 5.0, the patient has had neither and the blood pressure allows it
+  (ruled 2026-12-25, amending 2026-12-18): with high blood pressure on record or a reading
+  of 130/80 or more at the visit, in either number (Kidney Health Australia's algorithm
+  starts none below that); with A3 at a normal pressure too; and never with a systolic under
+  100 (KDIGO 2021's "excessively low"; `[onset.ckd]` `acei_arb_from_pressure`,
+  `acei_arb_not_below_systolic`). Of those who may start, 0.4 do at that visit
+  (`acei_arb_started`, ruled: 40.9% within six months in Pennsylvania and 27% to 45% within
+  a year in Stockholm, no Australian figure found; 10 of the 215), at the lowest strength
+  the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
+  electrolytes. Where the pressure allows none the note says so ("BP 128/73: no ACE
+  inhibitor or ARB for now"); where it allows one and none starts, the note says nothing of
+  it. The reading of that note is taken before the medicine starts. The research is
+  `acei_arb_normal_blood_pressure.md` and `acei_arb_use_in_diabetes.md`
+  (`research_notes/Open issues, November 2026/`). The note advises to stay well hydrated and
+  to restrict salt; a patient with heart failure has the fluid restriction reinforced
+  instead, with the signs of dehydration (darker urine, dry mucous membranes, reduced skin
+  turgor), and the salt restriction emphasised (both ruled the same day). From the diagnosis
+  the routine collections follow the action plan of that day; before it the patient is
+  monitored and treated as one without kidney disease, and `ckd_stage_at_start` is empty. A
+  patient whose type 2 diabetes is found in the same history has both managed (ruled
+  2026-12-18; 8 of the 12,000): each course is played until it has read what the other did,
+  and the day the diabetes is found on is chosen beside the kidney course as it would be
+  without it. The days in `[onset.ckd]` that are marked as judgements await the maintainer.
+  Such a patient's collections are measured each from a stream of its own, so that no step
+  moves an earlier result. The design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
+
+  **Kidney disease is also found by a urine albumin that stays raised** (2026-12-25, issue
+  134, step K1; `cohort/albuminuria_level.py`, `cohort/kidney_albuminuria.py`,
+  `[onset.albuminuria]`). KDIGO and Kidney Health Australia call a urine albumin/creatinine
+  ratio (uACR) of 3.0 mg/mmol or more that lasts three months kidney disease, whatever the
+  eGFR. Every adult without kidney disease who has a uACR each year is followed for it
+  (ruled 2026-12-25): everyone with type 2 diabetes, and 0.15 of those who have high blood
+  pressure and no diabetes when the history begins, who have the ratio with their routine
+  collection (ruled; the others have none, as before). That is about 260 of the 2,400 adults
+  of a default cohort (1,318 of 12,000, seed 4).
+
+  With diabetes the ratio is as high as it was. With high blood pressure alone the median is
+  multiplied by a factor by age and sex (1.0 to 2.5,
+  `[onset.albuminuria.hypertension_factor]`), fitted so that 13% are raised on one test and
+  spread over age and sex as the National Health Measures Survey 2022-24 has albuminuria. Of
+  the usual ratios of 3.0 or more in those followed, 0.125 are 30 to 200 (in general
+  practice 13.2% of first raised ratios are above 30, Li 2025; the 200 is a judgement).
+
+  A first raised ratio is repeated at 90 to 100 days for 0.30 (ruled; Li 2025 counted 30.3%
+  within 6 months) and left to the next yearly one for the rest. The review of those results
+  says "uACR raised: repeat uACR in 3 months, CKD if it stays raised" where the GP repeats,
+  and nothing of it otherwise. A ratio under 3.0 starts the count again. Two raised ones 90
+  days or more apart, with none of an acute admission or the 60 days after it, make the
+  diagnosis at a visit within a week; 0.1 are passed over until the next raised routine
+  ratio (ruled), and the note then says which results were not acted on and that the delay
+  was explained. The note gives KDIGO's stage and names no cause: "CKD G2 A2 by KDIGO, cause
+  not established. To consider: type 2 diabetes and hypertension". The rest is as above: the
+  ultrasound, the urine microscopy (no red cells or casts), the NSAID that stops, the ACE
+  inhibitor or ARB that may start, the action plan. The GP refers where the ratio stays
+  above 70 mg/mmol (KDIGO's Figure 48). Of the 12,000, 147 are found so (47 at G1 and 100 at
+  G2; 16 with A3), 19 of them start an ACE inhibitor or ARB and 3 are referred. A patient
+  whose eGFR also crosses 60 (108 of the 365) has one course that reads both tests, and the
+  first rule met makes the diagnosis.
+
+  **Some have it on record when the history begins**: 0.25 of those whose usual ratio is 3.0
+  or more on the first day (ruled; 49 of the 12,000). The condition is dated 3 months to 5
+  years before the history (a judgement), `ckd_stage_at_start` is KDIGO's G1 or G2 of the
+  usual eGFR, and the routine collections follow the action plan from the first day. It is
+  added after the medicines are drawn and moves none.
+
+  The prevalence of kidney disease is calibrated to an eGFR below 60 and does not count
+  these, nor do the treatment shares of kidney disease (`[treatment_targets.ckd]`). A
+  diagnosis by the ratio starts an ACE inhibitor or ARB in some people with diabetes, so
+  `[treatment.type_2_diabetes] acei_arb` was fitted again (0.29, from 0.32): 0.518 of people
+  with diabetes take one on the last day, against a target of 0.52. For the same seed,
+  every adult with diabetes and those newly tested have other results than before, and
+  people with diabetes may have other medicines; a child and every other adult are what they
+  were. A yearly ratio can come two years apart (issue 146). The design, with the rulings
+  and the session's calls, is `docs/superpowers/specs/2026-12-24-albuminuria-design.md`.
 
   **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
   `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
@@ -940,8 +1001,9 @@ other patients since the name lists were replaced (see Names below).
   several GPs a quarter of consultations are with another GP (a knob). Only the review has
   a note. A child's only visits are the practice nurse's (see Children).
 - **Blood pressure and pulse** are observations in the record, taken at visits in person. A
-  patient has a usual untreated pressure, each blood-pressure-lowering class taken on the day
-  lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009), and each reading varies. The
+  patient has a usual untreated pressure, each blood-pressure-lowering class taken before
+  the day lowers it by 9.1/5.5 mmHg (Law, Morris and Wald, *BMJ* 2009; a medicine started at
+  the visit has not lowered its reading, fixed 2026-12-25), and each reading varies. The
   progress note states the reading of its own visit. Tuned so that 54% of treated patients
   read below 140/90, as in May Measurement Month Australia 2017 to 2021 (53.2% to 54.7%;
   Carnagarin et al.) and MedicineInsight 2017 (54.9% of diagnosed hypertension; Roseleur et
@@ -1066,18 +1128,18 @@ other patients since the name lists were replaced (see Names below).
     harmonised decision limits (2018).
   - Diabetes moves lipids and albuminuria (`[diabetes]` in `cohort.toml`): higher
     triglycerides and uACR, lower HDL and untreated total cholesterol. Diabetic patients take
-    a statin with or without recorded dyslipidaemia (57% do). Together these are tuned so
+    a statin with or without recorded dyslipidaemia (56% do). Together these are tuned so
     that the share of diabetic patients meeting each RACGP goal on their latest result matches
     ABS NHMS 2022–24 for adults with known diabetes:
 
     | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 806 with diabetes) |
     |---|---|---|
-    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.0% |
-    | Total cholesterol < 4.0 mmol/L | 48.3% | 43.2% |
-    | Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 65.2% |
-    | HDL ≥ 1.0 mmol/L | 80.6% | 82.2% |
-    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 65.0% |
-    | LDL < 2.0 mmol/L (fasting) | 45.2% | 48.7% |
+    | HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 52.6% |
+    | Total cholesterol < 4.0 mmol/L | 48.3% | 43.5% |
+    | Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 64.9% |
+    | HDL ≥ 1.0 mmol/L | 80.6% | 81.5% |
+    | uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 64.6% |
+    | LDL < 2.0 mmol/L (fasting) | 45.2% | 49.7% |
 
     A test holds every row to within 8 points. The LDL and triglyceride figures are the
     survey's shares of the people who fasted (data cube Table 14.3). Its Table 15.3, which
@@ -1129,8 +1191,8 @@ other patients since the name lists were replaced (see Names below).
     quote them.
 - **Monitoring.** LFTs are done annually with the routine check, lipids annually with
   dyslipidaemia, diabetes or a statin, HbA1c at every diabetes review, and uACR annually with
-  diabetes or CKD, or in a remote adult who had post-streptococcal glomerulonephritis as a
-  child. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
+  diabetes or CKD, in 0.15 of those with high blood pressure alone, and in a remote adult who
+  had post-streptococcal glomerulonephritis as a child. Otherwise monitoring follows the condition: annual for everyone, 6-monthly
   for diabetes, 3-monthly for heart failure. CKD follows Kidney Health Australia's colour-coded
   clinical action plans (*CKD Management in Primary Care*, 5th edition, 2024), by eGFR category
   and the albuminuria category of the patient's usual uACR at the start of the history (for
@@ -1760,20 +1822,22 @@ and 30 to 39, and 3.4 to 34 in 0.15, 0.23 and 0.46, and 0.19, 0.36 and 0.39. Fro
 shares are kept (accepted 2026-12-24: nobody that age was studied). Diabetes or kidney disease may already
 give a higher one, which then counts. Blood pressure and kidney function are as everyone's. These
 adults have the ACR once a year with their routine collection, as Kidney Health Australia's handbook
-and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; the others
-of the community do not yet.
+and the Kimberley's guideline ask of every Aboriginal and Torres Strait Islander adult; of the others
+of the community only those with diabetes do, and 0.15 of those with high blood pressure alone, as
+in a city (step K2 of issue 134 is not built).
 
 **Kidney disease found by the ratio (2026-12-24).** "Document CKD according to KDIGO" (ruled that
 day). In those adults a first ratio of 3.0 or more is repeated at 90 to 100 days for 0.55 and left to
-the next yearly one for the rest (the shares of a first low eGFR, `[onset.ckd]`; a judgement. Li 2025
-counted 30.3% repeated within 6 months for the ratio, which waits for a ruling: issue 134). Two raised
-ones 90 days or more apart, with none under 3.0 between them, put kidney disease on record at a visit
-within a week, whatever the eGFR. The note gives the stage, "CKD G2 A2 by KDIGO, cause not
+the next yearly one for the rest, and no diagnosis is passed over (ruled 2026-12-25, where everyone
+else has 0.30 and 0.1: `[adult.ratio]`). None has the kidney disease on record when the history
+begins (not ruled). Two raised ones 90 days or more apart, with none under 3.0 between them, put
+kidney disease on record at a visit within a week, whatever the eGFR. The note gives the stage, "CKD G2 A2 by KDIGO, cause not
 established", and names those of diabetes, high blood pressure, heart failure and the illness of
 childhood that the patient has as what to consider. The rest is as for any kidney disease found during
 the history (above): the ultrasound, the urine microscopy (for red cells and casts), the NSAID that
-stops, the ACE inhibitor or ARB that starts low, and the action plan. In every other adult kidney
-disease still takes an eGFR under 60.
+stops, the ACE inhibitor or ARB that starts low, and the action plan. Every other adult with a
+yearly ratio is followed in the same way (2026-12-25, above: "Kidney disease is also found by a
+urine albumin that stays raised").
 
 That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
 `[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
@@ -2663,8 +2727,7 @@ read every message, none rejected (4,588, 1,019 and 1,181).
   case of glomerulonephritis only the brothers and sisters who are patients are seen, and nothing is
   found in them; there are no outbreaks, no cases found by a urine test alone and no second
   episodes. An adult who had it as a child has a raised urine albumin more often, and kidney disease
-  by it, but no fall in kidney function, no serology and no biopsy; nobody else has kidney disease
-  with a normal eGFR. There is no rheumatic heart disease or scabies. Every condition but diabetes,
+  by it, but no fall in kidney function, no serology and no biopsy. There is no rheumatic heart disease or scabies. Every condition but diabetes,
   high blood pressure, kidney disease and back pain occurs at national rates. Otherwise new kidney
   disease is found at the national rate, kidneys fail no faster than elsewhere, and there is far
   less albumin in the urine than remote clinics measure. The record is a city general practice's: a
@@ -2906,11 +2969,15 @@ read every message, none rejected (4,588, 1,019 and 1,181).
   and ischaemic heart disease), and but for type 2 diabetes and chronic kidney disease a new
   diagnosis has no consultation or note of its own: it is a date in the record.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
-  diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back raised,
-  and its urine never shows casts (issue 120). Only the remote adults above can have blood in it,
-  or an SGLT2 inhibitor on the nephrologist's letter. A medicine's dose never changes. A
-  medicine's start date can be earlier than the medicine was available: only the direct oral
-  anticoagulants are held to their PBS listing.
+  diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back
+  raised or at a later visit where none started at the diagnosis (the figures behind the 0.4
+  count six months to a year), and its urine never shows casts (issue 120). Only the remote
+  adults above can have blood in it. Kidney disease found by the urine albumin is referred
+  only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and no
+  diabetes, 0.15 have a yearly uACR and the others never one; high blood pressure that
+  begins during the history brings none. A yearly test can come two years apart (issue 146).
+  A medicine's dose never changes. A medicine's start date can be earlier than the medicine
+  was available: only the direct oral anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
   list (an opioid entry is not drawn for a patient with an opioid), and nothing tests a
   reader's allergy check with a contraindicated prescription.

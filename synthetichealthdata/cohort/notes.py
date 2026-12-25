@@ -6,7 +6,8 @@ Rendered from the record on the day (see rendering.py), with the plan lines of n
 from __future__ import annotations
 
 import random
-from datetime import timedelta
+from collections.abc import Collection
+from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import apsgn_adult
@@ -23,7 +24,11 @@ from synthetichealthdata.cohort.rendering import (
 from synthetichealthdata.cohort.spec import parameters
 
 
-def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
+def progress_note(
+    ctx: Context, rng: random.Random, zone: ZoneInfo, repeated: Collection[date] = ()
+) -> Document:
+    """The yearly review of the latest results. `repeated`: the days on which a first raised
+    albumin/creatinine ratio was collected that the GP repeats at three months."""
     record = ctx.record
     results = ctx.results()
     collected = max((e.collected for _, e in results.values()), default=None)
@@ -127,7 +132,8 @@ def progress_note(ctx: Context, rng: random.Random, zone: ZoneInfo) -> Document:
         if beside:
             plan.append(f"On {taken['nsaid']} with {beside}: NSAID use to be reviewed.")
     plan.extend(condition_plans(record, ctx.day, recent))
-    plan.extend(result_plans(record, ctx.day, recent))
+    repeat_uacr = "uacr" in results and results["uacr"][1].collected.date() in repeated
+    plan.extend(result_plans(record, ctx.day, recent, repeat_uacr))
     if chronic:
         plan.append(plan_item + "; review in 3 months.")
     else:

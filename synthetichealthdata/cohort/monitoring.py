@@ -18,7 +18,6 @@ from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
@@ -128,10 +127,12 @@ def _collection_times(
     interval = _interval(record, *staged(history_start), reviewed(history_start))
     day = history_start + timedelta(days=walk.randint(0, interval))
     on_statin = any(x.drug_class == "statin" for x in record.medications)
-    fbc_every = m["fbc_every"] if not record.ckd_stage or record.ckd_stage in ("G3a", "G3b") else 90
+    advanced = record.ckd_stage in ("G4", "G5")
+    fbc_every = 90 if advanced else m["fbc_every"]
     yearly = m["fbc_every"]
-    # Asked for every year in a remote community (the module says by whom).
-    childhood = record.has(apsgn_adult.CONCEPT)
+    # One who has a ratio every year for high blood pressure alone, or as an adult of a remote
+    # community who had glomerulonephritis as a child (kidney_albuminuria.followed).
+    tested = kidney is not None and kidney.yearly
     last: dict[str, date] = {}
 
     def due(panel: str, every: int) -> bool:
@@ -150,7 +151,7 @@ def _collection_times(
             for panel in course.first_tests[1]:
                 last[panel] = max(last.get(panel, date.min), course.first_tests[0])
         lipids_due = record.has("dyslipidaemia") or diabetic(day) or on_statin
-        acr_due = childhood or diabetic(day) or staged(day)[0] is not None
+        acr_due = tested or diabetic(day) or staged(day)[0] is not None
         plan(day, "EUC", "routine monitoring")
         for panel, every, wanted in (
             ("FBC", fbc_every, True),

@@ -20,12 +20,15 @@ from synthetichealthdata.cohort.rendering import unsettled
 from synthetichealthdata.cohort.workdays import working_day
 
 
-def lasted(results: Iterable[tuple[datetime, bool]], days: int) -> datetime | None:
+def lasted(
+    results: Iterable[tuple[datetime, bool]], days: int, not_before: date = date.min
+) -> datetime | None:
     """When the result was collected that shows an abnormality to have lasted, or None.
 
     `results` are (when collected, whether abnormal), in any order. It is the first abnormal one
     collected `days` or more days after an earlier one, with every result between them abnormal too.
-    A normal result starts the count again.
+    A normal result starts the count again. A result before `not_before` counts towards the days
+    but does not show it: the next abnormal one from that day on does.
     """
     since: datetime | None = None
     for at, abnormal in sorted(results):
@@ -33,7 +36,7 @@ def lasted(results: Iterable[tuple[datetime, bool]], days: int) -> datetime | No
             since = None
         elif since is None:
             since = at
-        elif (at.date() - since.date()).days >= days:
+        elif (at.date() - since.date()).days >= days and at.date() >= not_before:
             return at
     return None
 

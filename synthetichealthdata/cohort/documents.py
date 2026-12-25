@@ -17,6 +17,7 @@ everything else in the cohort.
 from __future__ import annotations
 
 import random
+from collections.abc import Collection
 from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -61,10 +62,13 @@ def documents_for(
     zone: ZoneInfo,
     as_of: date,
     diabetes_letter_from: date = date.min,
+    repeated: Collection[date] = (),
 ) -> tuple[Document, ...]:
     """Every document the record calls for, oldest first. No endocrinologist is written to
     about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
-    has its first months with the GP."""
+    has its first months with the GP. `repeated`: the days on which a first raised
+    albumin/creatinine ratio was collected that the GP repeats (`kidney_albuminuria.repeated`),
+    for the review's plan."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -161,7 +165,7 @@ def documents_for(
     routine = [e for e in record.episodes if "routine monitoring" in e.reasons]
     review_day = after(routine[-1], 3, 10) if routine else None
     if review_day is not None:
-        docs.append(progress_note(Context(record, review_day), rng, zone))
+        docs.append(progress_note(Context(record, review_day), rng, zone, repeated))
 
     return tuple(sorted(docs, key=lambda d: d.written))
 

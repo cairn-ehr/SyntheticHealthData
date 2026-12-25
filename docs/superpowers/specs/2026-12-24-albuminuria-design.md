@@ -1,6 +1,7 @@
 # Albuminuria with a normal eGFR: chronic kidney disease stages 1 and 2
 
-Status: **draft, awaiting the maintainer's rulings** ("To rule", 1 to 6). Nothing is built. Issue #134.
+Status: **ruled on 2026-12-25** ("Ruled", below). **Step K1 is built** (2026-12-25; "As built: K1", below); K2 is
+not. Issue #134.
 
 ## Intent
 
@@ -72,6 +73,22 @@ that was accepted for 17 patients in 6,000.
 four raised ratios in five stay raised. Published repeats find 52% to 56% with high blood pressure or diabetes on a
 first-morning urine (44% of all; a lower bound), and about 63% on two spot urines (note, 2). Approach A gives 63% to 67%
 in the city. With ruling 6 it gives 81% in the diabetes of a remote community.
+
+## Ruled
+
+The maintainer ruled on 2026-12-25, each question put on its own:
+
+| | Ruling |
+|---|---|
+| 1 | Everyone with a yearly uACR is followed (approach A). |
+| 2 | 0.15 of people with high blood pressure alone have a yearly uACR. |
+| 3 | A first raised ratio is repeated in 0.30. **The adults who had glomerulonephritis as a child keep 0.55.** |
+| 4 | The diagnosis is passed over in 0.1. **The adults who had glomerulonephritis as a child are passed over in none.** |
+| 5 | 0.25 of those whose ratio is usually raised at the start have kidney disease on record. |
+| 6 | All three figures of the remote community. |
+
+1, 2, 5 and 6 are as recommended. In 3 and 4 the maintainer kept what was built for the adults who had
+glomerulonephritis as a child, where the design recommended one rule for all. The questions follow as they were put.
 
 ## To rule
 
@@ -242,6 +259,84 @@ A/P:
 ```
 
 The repeat of 2.2 is under 3.0. No kidney disease is recorded, and the next uACR is the yearly one.
+
+## As built: K1 (2026-12-25)
+
+The city, by rulings 1 to 5. Drawn examples: `out/review/albuminuria_examples.md` (12,000 adults, seed 4; the script
+beside it takes `<patients> <out.md> [seed]`).
+
+| 12,000 adults, seed 4 | diabetes | high blood pressure alone |
+|---|---:|---:|
+| Kidney disease known by the ratio when the history begins | 44 | 5 |
+| Followed, the ratio never raised | 633 | 246 |
+| A first raised ratio, no diagnosis by the end | 148 | 36 |
+| Found by the ratio during the history | 129 | 18 |
+| of these, after two raised ratios were passed over | 7 | 1 |
+| Also drawn to cross an eGFR of 60: one course reads both tests | 90 | 18 |
+
+Of 2,110 people with high blood pressure alone when the history begins, 321 are tested (15%). Of 443 first raised
+ratios 119 were repeated (27%; 30% of 433 at seed 9), and of 152 courses that met the rule 13 were passed over (9%;
+13% of 142 at seed 9). The figures were counted again after the ruling of call 12, which moved a few patients.
+
+**The session's calls, to judge:**
+
+1. **The factors of high blood pressure were fitted again**, as the design said: men 1.0, 1.4, 1.8 and 2.4, women
+   1.7, 1.8, 2.0 and 2.5 (the sketch had 1.3 to 2.8 and 2.0 to 2.9). They are printed by
+   `python -m synthetichealthdata.cohort.albuminuria_level`. Out of sample (seed 9, 6,000 adults, everyone tested)
+   14.4% of 1,027 are raised on one test, and 9.0% of first raised ratios are above 30 (Li 2025: 13.2%).
+2. **Known at the start is dated 3 months to 5 years before the history** (`known_years_before`, a judgement), and its
+   stage is KDIGO's of the usual eGFR on the first day, where the design said "by the first results". It moves no
+   medicine, as designed: a patient with kidney disease on record for years and a ratio of 5 may take no ACE inhibitor
+   or ARB (SHD002276 of the examples).
+3. **An adult who had glomerulonephritis as a child is never known at the start** (`[adult.ratio]` of `apsgn.toml`):
+   not ruled, kept as built on 2026-12-24.
+4. **High blood pressure that begins during the history brings no yearly ratio**, and a patient whose diabetes is
+   found during the history is followed from that diagnosis and is never known at the start.
+5. **The ACE inhibitor or ARB of type 2 diabetes was fitted again**: `[treatment.type_2_diabetes] acei_arb` from 0.32 to
+   0.29 (it was 0.18 while every diagnosis started one: call 12). A diagnosis in the history starts one in some
+   people with diabetes, and the target is the share on the last day: 0.518 against 0.52 (`[treatment_targets]`; seeds
+   3, 5 and 7, 12,000 adults each). **Everyone with diabetes may have other medicines for the same seed, also those
+   with kidney disease on record**, whom nothing else here touches. The research of 2026-12-25
+   (`acei_arb_use_in_diabetes.md`) found the target at the low end of what is published (48% to 66%; 69% with
+   albuminuria), and that 26% of the cohort's people with diabetes have high blood pressure on record against 61% to
+   67% in general practice: issue 148, not changed here.
+6. **The calibration of kidney disease's medicines counts an eGFR below 60 only** (`tests/test_treatment.py`), as its
+   target does. Kidney disease on record rises by about 200 in 12,000 adults.
+7. **A yearly ratio can be late** (issue 146, not built here). The ratio comes with a routine collection, and one is
+   due from 11 months after the last. High blood pressure alone is reviewed every 10 to 14 months, so about 3 in 10
+   yearly ratios wait for the next review and come two years apart; and a repeat at three months counts as the last
+   one, so the next is 15 to 21 months after it. Both are how the routine collections worked before.
+8. **One course for both tests** (design, 6): the earliest unanswered first result of either test is answered first;
+   the first rule met makes the diagnosis, the eGFR's where both are met on one day. A diagnosis that is passed over
+   waits for the next abnormal result of its own test (`shortcut:` in `kidney_onset.py`).
+9. **The stage of every kidney disease is KDIGO's** (design, 7): a patient with kidney disease on record whose eGFR is
+   60 or more reads "stage G2 A1" in the problem list, where the stage was left out before.
+10. **The referral is as built on 2026-12-24** (`[adult.referral]` of `apsgn.toml`, used for everyone): a ratio that
+    stays above 70. With diabetes or high blood pressure the cause is never "uncertain", and no urine shows red cells,
+    so "Refer to nephrology if the urine shows red cells" (from 30) is never followed by a referral in the city.
+11. **Wording.** The review's line is the design's, written only where the GP repeats. A diagnosis that was passed
+    over reads: "uACR (mg/mmol) 6.1 on 05/02/2026; 3.0 on 22/01/2024 and 4.3 on 04/02/2025 were not acted on", "S:
+    Attends to review results" and "Diagnosis discussed, and the delay explained" (the last as for the eGFR).
+12. **The ACE inhibitor or ARB at the diagnosis was ruled again on 2026-12-25**, after the examples. As first built it
+    started whatever the blood pressure, as for an eGFR below 60 (2026-12-18). The maintainer: "starting an ACEI or ARB
+    regardless of blood pressure is not blanket warranted". The research (`acei_arb_normal_blood_pressure.md`,
+    `acei_arb_use_in_diabetes.md`) found the guidelines split, Kidney Health Australia's own algorithm starting none
+    below 130/80, no trial of A2 at a normal pressure, and a start within six months to a year in 27% to 45% of those
+    with a raised ratio overseas. Ruled: one may start with high blood pressure on record or 130/80 and over at the
+    visit, with A3 at a normal pressure too, never with a systolic under 100; and of those who may, 0.4 do at that visit
+    (`[onset.ckd]`). Of the 12,000, 248 are diagnosed with a ratio of A2 or above: 91 take one already, had one or have
+    one drawn for a later day, 8 have a potassium of 5.0 or more, 62 have a pressure that allows none (3 of them a
+    systolic under 100), and of the 87 who may start 29 do (3 with A3). **The calls made in building it:**
+    - The rule holds for a diagnosis by the eGFR too, and the 0.4 for A3 as for A2.
+    - The 100 holds for everyone, also with high blood pressure on record.
+    - A reading counts where either number is at or over 130/80. People without high blood pressure read 122/77 on
+      average, and 47% of them are at or over it on a given day (516 of 1,099, seed 9).
+    - Where the pressure allows none the note reads "BP 128/73: no ACE inhibitor or ARB for now. BP target below
+      130/80." Where one may start and none does, the note says nothing of it.
+    - Who starts none at the diagnosis starts none later (the published figures count six months to a year).
+    - The note of the diagnosis states the reading the decision was made on. That showed an error in every reading:
+      a medicine started at a visit had already lowered that visit's blood pressure (9.1/5.5 mmHg a class). Fixed in
+      `visits.blood_pressure` for every visit, so a reading on the day a medicine starts differs from before.
 
 ## How the figures were made
 

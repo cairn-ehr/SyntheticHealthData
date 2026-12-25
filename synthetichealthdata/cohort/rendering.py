@@ -140,11 +140,9 @@ class Context:
         return None
 
     def kdigo_stage(self) -> str | None:
-        """KDIGO's stage where the eGFR is 60 or more: "G2 A2". For kidney disease on record in an
-        adult who had post-streptococcal glomerulonephritis as a child, however it was found, and
-        None for any other patient (ruled 2026-12-19: stages 1 and 2 are for those with a
-        glomerular disease only, until issue 134)."""
-        if self.ckd_stage() or not self.record.has(apsgn_adult.CONCEPT):
+        """KDIGO's stage where the eGFR is 60 or more: "G2 A2". For kidney disease on record,
+        however it was found (issue 134), and None without it."""
+        if self.ckd_stage():
             return None
         if not any(c.concept == "ckd" and c.active_on(self.day) for c in self.record.conditions):
             return None

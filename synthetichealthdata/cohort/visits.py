@@ -54,8 +54,10 @@ def blood_pressure(
     record: PatientRecord, day: date, rng: random.Random, cfg: dict[str, Any]
 ) -> tuple[int, int]:
     """A reading on `day`: the usual untreated pressure, less the fall for each lowering
-    class taken that day, with the variation of one reading."""
-    classes = {m.drug_class for m in record.taking(day)} & set(cfg["classes"])
+    class taken before that day, with the variation of one reading. A medicine that starts
+    on `day` has not lowered it: the reading is the one the medicine was started on."""
+    taken = {m.drug_class for m in record.taking(day) if m.started < day}
+    classes = taken & set(cfg["classes"])
     fall_s, fall_d = cfg["fall_per_class"]
     sd_s, sd_d = cfg["reading_sd"]
     low_s, low_d = cfg["floor"]

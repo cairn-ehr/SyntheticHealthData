@@ -87,12 +87,13 @@ def kidney_documents(
     lasts = {v.tests[-1] for v in course.visits if v.tests}
     out = [*beside_the_notes(written, record, lasts), *notes]
     # The urine of the diagnosis: no casts and no growth, and red cells only in some of those found
-    # by their albuminuria, until the diseases that lead to kidney failure are modelled (issue 120).
+    # by their albuminuria who had glomerulonephritis as a child: no share for anyone else was
+    # found, and a glomerular disease found in an adult is a part of its own (issue 120).
     adult = childdata.apsgn()["adult"]
     for_red_cells, for_letter = random.Random(rng.random()), random.Random(rng.random())
     red_cells = (
         apsgn_adult.red_cells(for_red_cells, record.person.sex, adult)
-        if _by_ratio(course)
+        if _by_ratio(course) and record.has(apsgn_adult.CONCEPT)
         else None
     )
     cfg = parameters()["reports"]["urine_culture"]
@@ -154,9 +155,12 @@ def _note(
     facts: dict[str, Any],
     rng: random.Random,
     zone: ZoneInfo,
+    pressure: tuple[int, int] | None = None,
 ) -> Document:
-    """A note of the course, with the reading of its own visit."""
-    systolic, diastolic = blood_pressure(record, day, rng, parameters()["blood_pressure"])
+    """A note of the course, with the reading of its own visit: `pressure`, where the course
+    took one at it (the diagnosis, before any medicine started)."""
+    cfg = parameters()["blood_pressure"]
+    systolic, diastolic = pressure or blood_pressure(record, day, rng, cfg)
     pulse = round(rng.gauss(72, 9))
     fibrillation = any(
         c.concept == "atrial_fibrillation" and c.active_on(day) for c in record.conditions
@@ -203,6 +207,10 @@ def _diagnosis(
         latest, taken_at = known["egfr"]
         egfr = f"{printed(latest)} on {_day(taken_at.collected)}"
         shown = f"uACR (mg/mmol) {_listed(values)}: raised for {months} months. eGFR {egfr}."
+        if course.overlooked:  # as for a low eGFR that was passed over, below
+            verb = "was" if len(values) == 2 else "were"
+            passed = f"{values[-1]}; {_listed(values[:-1])} {verb} not acted on"
+            shown = f"uACR (mg/mmol) {passed}. eGFR {egfr}."
     elif visit.kind == "diagnosis":
         shown = f"eGFR {_listed(values)}: below 60 for 3 months."
     else:
@@ -233,13 +241,12 @@ def _diagnosis(
     opening += f", with {_listed(beside)}." if beside else "."
     if by_ratio:
         consider = kidney_referral.to_consider(record, day)
-        opening = (
-            f"CKD {course.stage} {course.category} by KDIGO, cause not established. To consider: "
-            f"{_listed(consider)}."
-        )
+        opening = f"CKD {course.stage} {course.category} by KDIGO, cause not established."
+        if consider:  # none for one whose diabetes has gone into remission
+            opening += f" To consider: {_listed(consider)}."
     opening += (
         " Diagnosis discussed, and the delay explained."
-        if visit.kind == "overlooked"
+        if course.overlooked
         else " Diagnosis discussed."
     )
     panels = next((p for _, p, reason in course.collections if reason == NEW), ())
@@ -257,6 +264,9 @@ def _diagnosis(
         pressure = f"Already on {taken[0].drug}. {target}"
     elif albuminuric and potassium.value >= limit:
         pressure = f"Potassium {printed(potassium)}: no ACE inhibitor or ARB for now. {target}"
+    elif course.barred and course.pressure is not None:
+        reading = f"{course.pressure[0]}/{course.pressure[1]}"
+        pressure = f"BP {reading}: no ACE inhibitor or ARB for now. {target}"
     else:
         pressure = target
     colour = ckd_plan(course.stage, course.category) if course.category else None
@@ -278,7 +288,7 @@ def _diagnosis(
         "Sick day plan explained.",
         PLANS[colour] if colour else "Action plan to be set when the uACR is back.",
     ]
-    late = visit.kind in ("late", "overlooked")
+    late = visit.kind == "late" or course.overlooked
     return _note(
         record,
         1,
@@ -290,6 +300,7 @@ def _diagnosis(
         {"results": facts},
         rng,
         zone,
+        course.pressure,
     )
 
 

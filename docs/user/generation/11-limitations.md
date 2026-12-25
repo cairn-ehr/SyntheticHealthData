@@ -61,14 +61,16 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   consultation or note for a new diagnosis of any condition but type 2 diabetes and chronic kidney
   disease; no other adult condition resolves.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
-  once a uACR requested at the diagnosis comes back raised, and its urine never shows casts, as the
-  diseases that lead to kidney failure are not modelled (issue 120). Only in the adults of a remote
-  community who had post-streptococcal glomerulonephritis as a child can the urine show blood, or a
-  nephrologist's letter at the diagnosis lead to an SGLT2 inhibitor.
-  About half of the patients whose eGFR crosses 60 are diagnosed before the history ends, so about
-  15% fewer adults have kidney disease on record than its measured prevalence (accepted on
-  2026-12-18). An ACE inhibitor or ARB started in hospital is not started low, and no adult dose
-  is titrated (issue 123).
+  once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
+  the diagnosis, and its urine never shows casts, as the diseases that lead to kidney failure are
+  not modelled (issue 120). Only in the adults of a remote community who had post-streptococcal
+  glomerulonephritis as a child can the urine show blood. Kidney disease found by the urine albumin
+  is referred only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and
+  no diabetes 0.15 have a yearly uACR and the others never one, and a yearly test can come two years
+  apart (issue 146). Over half of the patients whose eGFR crosses 60 are diagnosed before the
+  history ends, so fewer adults have kidney disease with an eGFR below 60 on record than its
+  measured prevalence (accepted on 2026-12-18). An ACE inhibitor or ARB started in hospital is not
+  started low, and no adult dose is titrated (issue 123).
 - **The named cause of advanced kidney disease** (issue 120) is a line of the problem list, in the
   nephrologist's letter and on the ultrasound, with the medicines of lupus nephritis, and nothing
   more yet: no red cells or casts in the urine, no C3 or ANCA. A patient who already took an SGLT2
@@ -166,8 +168,8 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   brothers and sisters who are patients are examined. An adult who had it as a child has a raised
   urine albumin more often, and kidney disease on record once it lasts; past 39 how often is not
   known from a study, and the nephrologist they are referred to orders no serology or biopsy.
-  Without diabetes or kidney disease only these adults have the yearly urine test that guidelines
-  ask of all, and only they have kidney disease with a normal eGFR. Everything else occurs at
+  Without diabetes, kidney disease or (for 0.15) high blood pressure only these adults have the
+  yearly urine test that guidelines ask of all (step K2 of issue 134). Everything else occurs at
   national rates, new kidney disease included, and the other diseases of remote communities
   (rheumatic heart disease, scabies) are absent. Kidneys fail no faster than elsewhere, and there is
   less albumin in the urine than remote clinics measure. The record reads as a city general

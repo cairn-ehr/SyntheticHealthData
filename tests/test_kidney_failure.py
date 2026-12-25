@@ -6,7 +6,12 @@ import random
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 
-from synthetichealthdata.cohort.kidney_failure import confirmed_on, egfr_results, recorded
+from synthetichealthdata.cohort.kidney_failure import (
+    confirmed_on,
+    egfr_results,
+    lasted,
+    recorded,
+)
 from synthetichealthdata.cohort.model import (
     Admission,
     ConditionEntry,
@@ -39,6 +44,15 @@ def test_stage_5_is_confirmed_by_a_second_low_result_three_months_on() -> None:
     assert confirmed_on(_days((0, 14), (89, 14)), 15, 90) is None
     # In whatever order the results are given.
     assert confirmed_on(_days((105, 12), (0, 20), (60, 13), (10, 14)), 15, 90) == _at(105)
+
+
+def test_a_result_before_a_given_day_counts_but_does_not_confirm() -> None:
+    start = datetime(2025, 1, 6, 9)
+    abnormal = [(start + timedelta(days=n), True) for n in (0, 100, 200)]
+    assert lasted(abnormal, 90) == abnormal[1][0]
+    # The second is before the day: the third confirms, counted from the first.
+    assert lasted(abnormal, 90, not_before=date(2025, 6, 1)) == abnormal[2][0]
+    assert lasted(abnormal[:2], 90, not_before=date(2025, 6, 1)) is None
 
 
 def test_a_result_of_15_or_more_starts_the_three_months_again() -> None:

@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from synthetichealthdata.cohort import simulate
+from synthetichealthdata.cohort import simulate, visits
 from synthetichealthdata.cohort.medicines import _strengths, min_egfr, strength_of
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import Context
@@ -108,6 +108,18 @@ def test_nothing_before_the_new_medicine_changes(pairs: list[Pair]) -> None:
             assert before[0] or kept == "episodes"
 
 
+def _course_acts(record: PatientRecord) -> bool:
+    """Whether the course of a kidney test that is followed adds a collection or makes the
+    diagnosis during the history (kidney_onset.py, kidney_albuminuria.py)."""
+    start = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+    found = any(c.concept == "ckd" and c.onset >= start for c in record.conditions)
+    return found or any(
+        reason in (visits.REPEAT, visits.REPEAT_UACR)
+        for e in record.episodes
+        for reason in e.reasons
+    )
+
+
 def _day(item):  # type: ignore[no-untyped-def]
     """The day of a collection or of a document."""
     return (item.collected if hasattr(item, "collected") else item.written).date()
@@ -121,6 +133,10 @@ def test_only_the_check_of_electrolytes_is_added_to_the_collections(pairs: list[
     for with_advice, without, new in pairs:
         if len(new) != 1:
             continue  # With two, the second letter may itself differ.
+        if _course_acts(with_advice) or _course_acts(without):
+            # The medicine lowers the urine albumin/creatinine ratio, and a ratio that is followed
+            # decides its repeats, the diagnosis and the action plan after it.
+            continue
         [m] = new
         times = {e.collected: [p.code for p in e.panels] for e in without.episodes}
         extra = [e for e in with_advice.episodes if e.collected not in times]

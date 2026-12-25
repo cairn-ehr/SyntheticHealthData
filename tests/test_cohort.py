@@ -198,9 +198,11 @@ def test_panels_are_ordered_for_the_right_patients(cohort) -> None:  # type: ign
         if "HBA1C" in codes:
             assert r.has("type_2_diabetes")
         if "ACR" in codes:
-            # With diabetes or kidney disease, or to repeat a first low eGFR (kidney_onset.py).
+            # With diabetes or kidney disease, to repeat a first low eGFR (kidney_onset.py), or
+            # every year in some with high blood pressure (albuminuria_level.py).
             repeated = any(REPEAT in e.reasons for e in r.episodes)
-            assert r.has("type_2_diabetes") or r.ckd_stage or r.has("ckd") or repeated
+            known = r.has("type_2_diabetes") or r.ckd_stage or r.has("ckd")
+            assert known or repeated or r.has("hypertension")
         if "LIPIDS" in codes:
             assert (
                 r.has("dyslipidaemia")

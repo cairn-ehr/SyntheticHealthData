@@ -14,8 +14,9 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
-- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child, and
-  `kidney_albuminuria`, the kidney disease their urine albumin shows during the history;
+- `albuminuria_level`: who has a urine albumin every year and how high it usually is, and
+  `kidney_albuminuria`, the kidney disease it shows during the history;
+- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 
@@ -30,6 +31,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import (
     adult_onset,
+    albuminuria_level,
     apsgn_adult,
     childdata,
     kidney_albuminuria,
@@ -309,13 +311,22 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     record = with_adrenaline_device(
         record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
     )
+    # Who has a urine albumin/creatinine ratio every year, how high it usually is, and the
+    # course that follows it (issue 134): from a stream of its own.
+    ratio = stream(spec.seed, "albuminuria", person.id)
+    diabetic = bool(has.get(adult_onset.CONCEPT))
+    yearly, baseline = albuminuria_level.usual(
+        ratio, record, baseline, age, diabetic, stage, history_start
+    )
     if own:  # an Aboriginal or Torres Strait Islander adult of a remote community (issue 120)
         childhood = stream(spec.seed, "childhood apsgn", person.id)
         record, baseline = apsgn_adult.with_history(
             childhood, record, baseline, age, childdata.apsgn()
         )
-        baseline = kidney_albuminuria.followed(record, baseline)
-    play = kidney_onset.played if crosses else kidney_albuminuria.played
+    record, baseline = kidney_albuminuria.followed(
+        ratio, record, baseline, yearly, diabetic, history_start
+    )
+    play = kidney_onset.played
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
     def with_diabetes(
@@ -382,8 +393,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         letters_from = date.min
         if diabetes is not None and diabetes.diagnosed:
             letters_from = diabetes.diagnosed + timedelta(days=found_cfg["no_letter_days"])
+        asked = kidney_albuminuria.repeated(usual.kidney)
         written = documents_for(
-            record, stream(spec.seed, "documents", person.id), zone, end, letters_from
+            record, stream(spec.seed, "documents", person.id), zone, end, letters_from, asked
         )
         if diabetes is not None:
             notes = onset_notes(

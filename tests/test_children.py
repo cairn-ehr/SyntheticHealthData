@@ -83,10 +83,24 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # nephropathy where he had polycystic kidney disease; the other 119 are what they were.
     # And on 2026-12-23 (issue 133): the cholesterol, triglycerides and LDL of the 13 patients
     # with diabetes who have lipids, and the notes that quote them; the other 107 were compared
-    # one by one and are what they were.
+    # one by one and are what they were. And on 2026-12-25 (issue 134, step K1): every adult
+    # with a yearly uACR and no kidney disease is followed for a ratio that stays raised
+    # (kidney_albuminuria.py), and the probability of an ACE inhibitor or ARB in type 2
+    # diabetes was fitted again. 15 differ. Twelve have diabetes and had no kidney disease on
+    # record: SHD000022's is now known when the history begins, SHD000087's and SHD000108's
+    # is found in it, and so is that of SHD000110, whose eGFR also crosses 60 later; the
+    # other eight are followed and not found. SHD000001, SHD000071 and SHD000103 have high
+    # blood pressure alone and now a yearly uACR. The other 105 were compared one by one and
+    # are what they were. And the same day, on the maintainer's ruling: an ACE inhibitor or ARB
+    # starts at the diagnosis only where the blood pressure allows it, and then in 0.4
+    # ([onset.ckd]); the note of the diagnosis states the reading taken before it; a medicine
+    # started at a visit has not lowered that visit's reading (visits.blood_pressure); and the
+    # probability in type 2 diabetes was fitted once more. Three more differ: SHD000049 and
+    # SHD000113 (the reading, pulse and time of the note of their diagnosis) and SHD000088 (the
+    # reading of the day indapamide starts). The other 102 are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "2339c0a85e3f10490e7483b117cda17e0b33a1d93fbc0f905c67a675fceeef35"
+        _adult_digest(records) == "1ac80788d1cf82199df5184593640bd619ffdd237259d7b010e9776ca946d617"
     )
 
 
@@ -440,7 +454,10 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     kidney disease of SHD000057, in the letter and the ultrasound), and on 2026-12-20 (that letter
     suggests no SGLT2 inhibitor: the PBS does not list one for polycystic kidney disease; and the
     cause follows age and sex, so SHD000057 has IgA nephropathy and not polycystic kidneys), and on
-    2026-12-23 (issue 133: the lipids of the 13 patients with diabetes who have them). Not pinned:
+    2026-12-23 (issue 133: the lipids of the 13 patients with diabetes who have them), and on
+    2026-12-25 (issue 134, step K1: the 15 patients whose urine albumin is followed for kidney
+    disease, named in the test above, and the note of the diagnosis of SHD000049 and SHD000113).
+    Not pinned:
     `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
     record does."""
     from synthetichealthdata.cohort.__main__ import main
@@ -449,4 +466,4 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "263324365f22b6c0004b53650347bd318597f1550de48cc043c90f93a86a1ea0"
+    assert digest == "40407202438465e05b7b06b2665f95fe47473d3dee132d84cabb3a75263d2a51"
