@@ -146,8 +146,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] **(decision)** Dialysis by age (#129; built 2026-12-20 on the ruling "Dialysis should depend on age"): judge the
       session's calls (AIHW's treated share of new kidney failure stands for those living with stage 5; the age is the
       patient's today; `2026-12-19-kidney-cause-design.md`, "As built: dialysis by age").
-- [ ] **(decision)** Albuminuria with a normal eGFR (#134; `docs/superpowers/specs/2026-12-24-albuminuria-design.md`):
-      rule on 1 to 6 and judge the two draft notes; then steps K1 (the city) and K2 (the remote community).
+- [ ] **(decision)** Albuminuria with a normal eGFR (#134; `docs/superpowers/specs/2026-12-24-albuminuria-design.md`;
+      ruled 2026-12-25, step K1, the city, built that day): judge the drawn examples
+      (`out/review/albuminuria_examples.md`) and the session's calls ("As built: K1"), above all the ACE inhibitor or
+      ARB of diabetes fitted again (0.18, from 0.32) and a yearly test that can come two years apart (#146). Then
+      step K2 (the remote community).
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
@@ -261,6 +264,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       uACR (#121). An ACE inhibitor or ARB started in hospital does not start low, and no adult dose is titrated
       (#123). One planned for later stops one being started at the diagnosis (#143). An SGLT2 inhibitor started for
       kidney disease has the general PBS items (#144).
+- [ ] A yearly test can come two years apart: a routine collection a little early skips it, and a repeat at three
+      months counts as the yearly one (#146; a judgement on how a yearly test is scheduled).
 - [ ] After type 2 diabetes: a statin or blood pressure medicine after the diagnosis, one medicine at a time (#113);
       HbA1c screening of people at risk, with a fasting glucose or a glucose tolerance test where HbA1c is unsuitable,
       and a relapse after remission (#114).
@@ -271,8 +276,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       each with a design of its own. Built: the named cause of advanced kidney disease (part A1, 2026-12-19), the
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
-      APSGN in the remote practice (R3), 2026-12-24. Next: albuminuria with a normal eGFR (#134; designed,
-      to rule), the results of a glomerular disease (B), one found in an adult (D).
+      APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city (#134, step K1),
+      2026-12-25. Next: albuminuria in the remote community (K2), the results of a glomerular disease (B), one found
+      in an adult (D).
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).

@@ -96,16 +96,16 @@ The untreated HbA1c, and the way diabetes moves lipids and albuminuria (`[diabet
 triglycerides and uACR, lower HDL and untreated total cholesterol), are tuned so that the share
 of diabetic patients meeting each RACGP goal on their latest result matches the ABS *National
 Health Measures Survey 2022–24* for adults with known diabetes. Diabetic patients take a statin
-with or without recorded dyslipidaemia (57% do).
+with or without recorded dyslipidaemia (56% do).
 
 | Goal | NHMS 2022–24 | Cohort (seed 3, 8,000 patients, 806 with diabetes) |
 |---|---|---|
-| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 55.0% |
+| HbA1c ≤ 7.0% (53 mmol/mol) | 50.9% | 52.7% |
 | Total cholesterol < 4.0 mmol/L | 48.3% | 43.2% |
-| Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 65.2% |
-| HDL ≥ 1.0 mmol/L | 80.6% | 82.2% |
-| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 65.0% |
-| LDL < 2.0 mmol/L (fasting) | 45.2% | 48.7% |
+| Triglycerides < 2.0 mmol/L (fasting) | 69.2% | 64.9% |
+| HDL ≥ 1.0 mmol/L | 80.6% | 81.5% |
+| uACR < 2.5 (male), < 3.5 (female) mg/mmol | 63.2% | 66.3% |
+| LDL < 2.0 mmol/L (fasting) | 45.2% | 49.4% |
 
 A test holds every row to within 8 points. The LDL and triglyceride figures are the survey's
 shares of the people who fasted (data cube Table 14.3). Its Table 15.3, which gives the other
@@ -184,7 +184,7 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | Diabetes | Review with HbA1c | 6-monthly; 3-monthly in the first year after a diagnosis made during the history, yearly after remission |
 | Heart failure | Review | 3-monthly |
 | Diabetes, dyslipidaemia, or on a statin | Lipids | Annually |
-| Diabetes or CKD; in a remote community, post-streptococcal glomerulonephritis in childhood | uACR | Annually |
+| Diabetes or CKD; 0.15 of those with high blood pressure alone; in a remote community, post-streptococcal glomerulonephritis in childhood | uACR | Annually (it can wait for the next review: issue 146) |
 | On warfarin | INR | Monthly |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |

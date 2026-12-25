@@ -126,7 +126,9 @@ A tenth of first raised results wait for the next routine collection before anyo
 
 **Chronic kidney disease.** About 3% of adults have an eGFR that crosses 60 mL/min/1.73 m² during the history (365 of 12,000), at the rates of the AusDiab cohort by age and sex \[27\]. Results hover around the threshold, as real ones do. A first low result is followed up as Kidney Health Australia advises for 15% of patients, repeated once at three months for 40%, and left to the next routine collection for 45%; in Australian general practice 55% are repeated within six months \[28\].
 
-The diagnosis needs two results below 60 at least three months apart \[14\], and about half of these patients reach it before the history ends. At that visit the GP requests urine microscopy, an albumin-to-creatinine ratio and a kidney ultrasound, and stops any NSAID. An ACE inhibitor or ARB starts at the lowest listed strength where albuminuria and potassium allow, and a pain review follows a stopped NSAID two to four weeks later.
+The diagnosis needs two results below 60 at least three months apart \[14\], and over half of these patients reach it before the history ends. At that visit the GP requests urine microscopy, an albumin-to-creatinine ratio and a kidney ultrasound, and stops any NSAID. An ACE inhibitor or ARB starts at the lowest listed strength where albuminuria and potassium allow, and a pain review follows a stopped NSAID two to four weeks later.
+
+Kidney disease is also found with a normal eGFR, by a urine albumin-to-creatinine ratio of 3 mg/mmol or more that lasts three months \[14\]. Everyone with diabetes has the ratio each year, and so do 15% of those with high blood pressure alone, by the reviewing clinician's ruling. In them the ratio is raised on one test in 13%, spread over age and sex as the national survey found albuminuria \[11\]. A first raised ratio is repeated at three months for 30%, against 30.3% within six months in Australian general practice \[28\], and otherwise waits for the next yearly test. Two raised ratios three months apart make the diagnosis, which one GP in ten passes over until the next raised result. About 1% of adults are diagnosed this way during the history (152 of 12,000), and a quarter of those whose ratio is raised when it begins have the diagnosis on record already.
 
 **The cause of advanced kidney disease.** Patients with kidney failure or an eGFR below 30 now carry a cause. About one in seven has a named one: a glomerular disease, polycystic kidney disease or reflux nephropathy. The shares are those of the Australia and New Zealand Dialysis and Transplant Registry for patients on dialysis \[29\] and of Queensland’s public kidney clinics for the others \[30\], and a named cause is likelier the younger the patient \[31\].
 
@@ -237,7 +239,7 @@ The option gives a clinic the right people and some of the right conditions. It 
 
 - **The record reads as a city general practice’s.** No remote area nurse or Aboriginal health practitioner writes a note. There is no point-of-care testing, no medicine supplied by the clinic without a prescription, no retrieval by air and no visiting specialist.
 - **Conditions are missing.** Rheumatic fever and rheumatic heart disease follow the same streptococcus \[50\] and are absent, as are scabies, ear disease, anaemia and trachoma. Aboriginal infants in five remote communities had a median of 21 clinic presentations in their first year \[51\]; apart from skin sores, the cohort’s children attend at national rates.
-- **Kidney disease is incomplete.** No adult carries a childhood episode of APSGN, and no household is examined when a child has it. Albuminuria with a normal eGFR is absent, though the national survey finds it in about a quarter of remote adults \[43\]. Kidneys fail no faster than elsewhere.
+- **Kidney disease is incomplete.** Of the household of a child with APSGN only the brothers and sisters who are patients are examined, and nothing is found in them. Albuminuria is as common as in a city but for adults who had APSGN as children, though the national survey finds it in about a quarter of remote adults \[43\]. Kidneys fail no faster than elsewhere.
 - **One region’s figure can stand for another’s.** Diabetes rates from the Northern Territory are applied in Cape York and the Kimberley, and the parameter file says so. No clinic-record prevalence was found for Cape York, the Pilbara or far-west New South Wales.
 - **Names are the national lists.**
 
@@ -261,12 +263,12 @@ Where an Australian measurement exists, the cohort is tuned to reproduce it and 
 
 | Measure | Published Australian figure | Synthetic cohort |
 | --- | --- | --- |
-| Known diabetes: HbA1c 7.0% (53 mmol/mol) or less | 50.9% | 55.0% |
+| Known diabetes: HbA1c 7.0% (53 mmol/mol) or less | 50.9% | 52.7% |
 | Known diabetes: total cholesterol below 4.0 mmol/L | 48.3% | 43.2% |
-| Known diabetes, fasting: triglycerides below 2.0 mmol/L | 69.2% | 65.2% |
-| Known diabetes: HDL 1.0 mmol/L or more | 80.6% | 82.2% |
-| Known diabetes: no albuminuria | 63.2% | 65.0% |
-| Known diabetes, fasting: LDL below 2.0 mmol/L | 45.2% | 48.7% |
+| Known diabetes, fasting: triglycerides below 2.0 mmol/L | 69.2% | 64.9% |
+| Known diabetes: HDL 1.0 mmol/L or more | 80.6% | 81.5% |
+| Known diabetes: no albuminuria | 63.2% | 66.3% |
+| Known diabetes, fasting: LDL below 2.0 mmol/L | 45.2% | 49.4% |
 | Treated hypertension: blood pressure below 140/90 mmHg | 53% to 55% | 54% to 56% |
 | Fully immunised at 12 months | 90.5% | 92.1% to 92.6% |
 | Fully immunised at 24 months | 88.4% | 89.5% to 89.8% |

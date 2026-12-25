@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-24)
+## State (2026-12-25)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -280,59 +280,49 @@ how the data is generated and what it rests on, for users and reviewers, is in
   seed 13). A child with type 1 diabetes may have another letter (the LDL's wording, or an ACR that prints as 3.0);
   none of 4,000 children at seed 3 differs. Format 10 still. ReportTriage (a968886): 9 database tests pass and its
   survey reads all 2,454 messages of 600 patients (seed 13), none rejected, in both profiles and with noise.
-- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 25
-  of 2,400 adults, at AIHW's rates. `adult_onset.py` draws the course (`draw`) and plays it out step by step
-  (`unfold`); `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The rulings
-  are in the guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a
-  patient is measured from a stream of its own day and panel, so that a later step never moves an earlier result:
-  **keep it so**, as the steps rest on it. Readers of an adult's diabetes follow its dates (`ConditionEntry.active_on`),
-  as it can go into remission; `has()` does not. **The same seed gives another record to these patients only** (15 of
-  2,000 patients at seed 13, 7 of 1,000 adults at seed 2, none of 4,000 children at seed 3). Format 10 still.
-  ReportTriage (its `main`, 805a8b3): 9 database tests pass and its survey reads all 9,166 messages of 2,400 patients
-  (seed 1), none rejected, in both profiles and with noise.
-- **Albuminuria by the handbook's 5th edition (#116, 2026-12-17):** A2 is a uACR from 3.0 mg/mmol and A3 one above
-  30, for men and women alike (`[monitoring]` of `cohort.toml`; the maintainer: "use the 5th's"). The 4th edition's
-  cut-offs by sex stood there under a citation of the 5th. They decide the colour of the kidney action plan, and so
-  the days between collections, and the ACE inhibitor or ARB a GP starts on a nephrologist's advice; the laboratory's
-  flag keeps the ranges by sex. **The same seed gives other collections to a patient with kidney disease whose usual
-  uACR lies between the two sets** (14 of 321 at seed 13, 3,000 patients; 36 of 596 at seed 4, 6,000 adults); nobody
-  else changes. Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass and its survey reads all
-  1,021 messages of 300 patients (seed 1), none rejected.
+- **Type 2 diabetes found during an adult's history (#20, 2026-12-17)**, the first of the five adult onsets: about 25 of
+  2,400 adults, at AIHW's rates. `adult_onset.py` draws the course (`draw`) and plays it out step by step (`unfold`);
+  `onset_notes.py` writes its notes (`-NOTE-DMn`); `monitoring._plan_course` its collections. The rulings are in the
+  guide, chapter 10, and the design's "As built" has what was measured. Every collection of such a patient is measured
+  from a stream of its own day and panel, so that a later step never moves an earlier result: **keep it so**, as the
+  steps rest on it. Readers of an adult's diabetes follow its dates (`ConditionEntry.active_on`), as it can go into
+  remission; `has()` does not. **The same seed gives another record to these patients only**. Format 10 still.
+- **Albuminuria by the handbook's 5th edition (#116, 2026-12-17):** A2 is a uACR from 3.0 mg/mmol and A3 one above 30,
+  for men and women alike (`[monitoring]` of `cohort.toml`; the maintainer: "use the 5th's"). The 4th edition's cut-offs
+  by sex stood there under a citation of the 5th. They decide the colour of the kidney action plan, and so the days
+  between collections, and the ACE inhibitor or ARB a GP starts on a nephrologist's advice; the laboratory's flag keeps
+  the ranges by sex. **The same seed gives other collections to a patient with kidney disease whose usual uACR lies
+  between the two sets** (14 of 321 at seed 13, 3,000 patients; 36 of 596 at seed 4, 6,000 adults); nobody else changes.
+  Format 10 still.
 - **Chronic kidney disease found during an adult's history (#20, 2026-12-18)**, the second of the five: about 70 of
-  2,400 adults at stage 3a have an eGFR that crosses 60 during it (AusDiab's rate), and about half are diagnosed in
-  it. `kidney_onset.py` draws the day (`day_drawn`, `crossing`: 60 as measured on the medicines of that day) and
-  plays the course step by step (`played`): each first low result is answered (handbook, one repeat, nothing) before
-  the results after it are read; two low results 90 days apart make the diagnosis (`kidney_failure.confirmed_on`);
-  then the tests, the stopped NSAID and its pain management review, and an ACE inhibitor or ARB for albuminuria.
-  `kidney_notes.py` writes the notes (`-NOTE-CKDn`), the urine report (`reports.urine_culture`, with `casts`) and the
-  ultrasound (`scans.renal_ultrasound`, with `normal`); `monitoring._collection_times` takes the course's collections
-  and, from the diagnosis, its action plan. Every collection of such a patient is measured from a stream of its own
-  day and panel, as for diabetes: **keep it so**. A patient whose diabetes is found in the same history has both
-  managed (ruled 2026-12-18): `kidney_onset.beside` plays the two courses in turn until the kidney course is the one
-  the diabetes course read, and raises an error if they do not settle (the day diabetes is found on is chosen beside
-  the kidney course without it: the design's "As built" says why). An ACE inhibitor or ARB a GP starts in the
-  history, here or on a nephrologist's advice, starts at its lowest strength (`_dosed(..., lowest=True)`; #123 for
-  what does not). `PatientRecord.ckd_stage` is None for a drawn patient; readers
-  of kidney disease on a day use `active_on`. **The same seed gives another record to these patients only** (148 of
-  5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3 of the 120 pinned adults), **and about 15% fewer adults
-  have kidney disease on record** (#121). Format 10 still. ReportTriage (its `main`, 09d93f1): 9 database tests pass
-  and its survey reads all 2,096 messages of 600 patients (seed 1), none rejected; not run in the compatible profile
-  or with identity noise (run again after the rulings of the examples were built, with the same counts). One test's
-  tolerance was widened for one share, with the maintainer's permission (2026-12-18): `OUTLIERS` in
-  `tests/test_treatment.py` (a SABA with COPD at seed 11, 3.1 standard errors out by chance; 0.606 against a target
-  of 0.60 at two other seeds).
-- **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, merged as pull request 128).**
-  `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
-  eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
-  or reflux nephropathy, at ANZDATA's shares for a patient on dialysis and CKD.QLD's for the others (`[kidney_cause]`).
-  It is a condition of its own, read by the nephrologist's letter and the renal ultrasound; a diabetic, hypertensive or
-  uncertain cause is still read off the problem list. **The cause follows the patient's age, and a glomerular disease
-  the patient's sex** (ruled 2026-12-20; `[kidney_cause.by_age]`, `glomerular_age`, `glomerular_male`; research
-  `kidney_cause_age.md`): the median age of those with one is 66 where it was 78, still old because the cohort's
-  patients with an eGFR below 30 are. **Lupus nephritis has hydroxychloroquine and, for some, prednisolone on the
-  medicine list** (A2, ruled 2026-12-20), and the letter suggests no SGLT2 inhibitor where the PBS excludes the cause.
-  `simulate.py` (499 lines) reaches it through `kidney_cause.on_record`, which also records stage 5. **The same seed
-  gives another record only to the patients a cause is drawn for** (49 of 5,000 adults at seed 11; one of the 120
+  2,400 adults at stage 3a have an eGFR that crosses 60 during it (AusDiab's rate), and about half are diagnosed in it.
+  `kidney_onset.py` draws the day (`day_drawn`, `crossing`: 60 as measured on the medicines of that day) and plays the
+  course step by step (`played`): each first low result is answered (handbook, one repeat, nothing) before the results
+  after it are read; two low results 90 days apart make the diagnosis (`kidney_failure.confirmed_on`); then the tests,
+  the stopped NSAID and its pain management review, and an ACE inhibitor or ARB for albuminuria. `kidney_notes.py`
+  writes the notes (`-NOTE-CKDn`), the urine report (`reports.urine_culture`, with `casts`) and the ultrasound
+  (`scans.renal_ultrasound`, with `normal`); `monitoring._collection_times` takes the course's collections and, from the
+  diagnosis, its action plan. Every collection of such a patient is measured from a stream of its own day and panel, as
+  for diabetes: **keep it so**. A patient whose diabetes is found in the same history has both managed (ruled
+  2026-12-18): `kidney_onset.beside` plays the two courses in turn until the kidney course is the one the diabetes
+  course read, and raises an error if they do not settle. An ACE inhibitor or ARB a GP starts in the history, here or on
+  a nephrologist's advice, starts at its lowest strength (`_dosed(..., lowest=True)`; #123 for what does not).
+  `PatientRecord.ckd_stage` is None for a drawn patient; readers of kidney disease on a day use `active_on`. **The same
+  seed gives another record to these patients only** (148 of 5,000 adults at seed 11; 59 of 3,000 patients at seed 13; 3
+  of the 120 pinned adults). Format 10 still. One test's tolerance was widened for one share, with the maintainer's
+  permission (2026-12-18): `OUTLIERS` in `tests/test_treatment.py` (a SABA with COPD).
+- **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, merged as pull request
+  128).** `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure
+  or an eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney
+  disease or reflux nephropathy, at ANZDATA's shares for a patient on dialysis and CKD.QLD's for the others
+  (`[kidney_cause]`). It is a condition of its own, read by the nephrologist's letter and the renal ultrasound; a
+  diabetic, hypertensive or uncertain cause is still read off the problem list. **The cause follows the patient's age,
+  and a glomerular disease the patient's sex** (ruled 2026-12-20; `[kidney_cause.by_age]`, `glomerular_age`,
+  `glomerular_male`; research `kidney_cause_age.md`): the median age of those with one is 66 where it was 78, still old
+  because the cohort's patients with an eGFR below 30 are. **Lupus nephritis has hydroxychloroquine and, for some,
+  prednisolone on the medicine list** (A2, ruled 2026-12-20), and the letter suggests no SGLT2 inhibitor where the PBS
+  excludes the cause. `simulate.py` reaches it through `kidney_cause.on_record`, which also records stage 5. **The same
+  seed gives another record only to the patients a cause is drawn for** (49 of 5,000 adults at seed 11; one of the 120
   pinned). **Dialysis follows age** (ruled 2026-12-20, #129): the share of patients at stage 5 on dialysis is AIHW's
   treated share of new kidney failure at that age (0.93 under 55 to 0.18 at 75 and over; `[conditions.haemodialysis]`,
   `prevalence.dialysis_share`), where it was half. The dialysis patients' median age is 69 where it was 77 (the
@@ -344,11 +334,10 @@ how the data is generated and what it rests on, for users and reviewers, is in
   community's share and origin of Aboriginal and Torres Strait Islander status (2021 Census) and the ages of remote
   residents (34.8% children; 62% of adults aged 18 to 44). Every figure was read at its source. **The record is a city
   general practice's**. An ordinary cohort is unchanged by `--remote` (the pinned digests stand); format 10 still. The
-  session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22**, with the kidney cause (pull request
-  128's part, which had no review): a twin and a same-name relative now have the status of the patient they are drawn
-  with, in every cohort (#131; ruled 2026-12-22, a few patients of an ordinary cohort differ); the nephrologist no
-  longer continues an SGLT2 inhibitor "for kidney protection" where the PBS excludes the cause (#132); and R2's figures
-  for blood pressure and kidney disease were corrected. Six towns were added to the 25 communities (ruled the same day).
+  session's calls are in the design's "As built: R1". **Reviewed on 2026-12-22** with the kidney cause: a twin and a
+  same-name relative have the status of the patient they are drawn with, in every cohort (#131), and the nephrologist
+  continues no SGLT2 inhibitor where the PBS excludes the cause (#132). Six towns were added to the 25 communities
+  (ruled the same day).
 - **A remote practice, step R2 (#120; built 2026-12-22, pull request 135).** The Aboriginal and Torres Strait Islander
   adults of a remote cohort have rates of their own for type 2 diabetes, high blood pressure, kidney disease (more
   severe, half of stage 5 on dialysis) and back pain (`[rates]` of `data/remote.toml`, `remote.rates`,
@@ -366,7 +355,16 @@ how the data is generated and what it rests on, for users and reviewers, is in
   adults only.** The design's four "As built" sections have the calls. Format 10 still.
 - **Lipids in diabetes (#133; built 2026-12-23).** The survey's LDL and triglyceride targets were read from a table that
   counts people who had not fasted as misses; corrected, one smaller shift meets every goal (guide, chapter 5).
-- **Gates:** 1232 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Albuminuria with a normal eGFR, step K1 (#134; ruled and built 2026-12-25).** Every adult without kidney disease who
+  has a yearly uACR is followed for one that stays raised (`kidney_albuminuria.py`; `kidney_onset.played` takes the
+  steps of both tests): everyone with diabetes, and 0.15 of those with high blood pressure alone, whose testing and
+  level are in `albuminuria_level.py` (`[onset.albuminuria]`). 0.30 of first raised ratios are repeated, 0.1 of
+  diagnoses passed over, 0.25 known at the start; the adults who had glomerulonephritis keep 0.55 and none.
+  `[treatment.type_2_diabetes] acei_arb` was fitted again (0.18). **The same seed gives another record to every adult
+  with diabetes, to those newly tested, and two more lines of a note to kidney disease with an eGFR of 60 or more** (15
+  of the 120 pinned adults, 330 of 3,000 at seed 4); nobody else changes. Format 10 still; ReportTriage's check was run
+  again (item 2 of "Next").
+- **Gates:** 1251 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -403,17 +401,19 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    one synthetic hospital). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is
    ruled and built** (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
    `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult", above all what counts as an
-   uncertain cause for a referral (the shares from 40 on are accepted). **Next: albuminuria with a normal eGFR** (kidney
-   disease stages 1 and 2, #134): designed on 2026-12-24, **to rule: `2026-12-24-albuminuria-design.md`, 1 to 6** (3
-   would replace the 0.55 of `kidney_albuminuria.py`). Then build K1 and K2, then **part D** (a glomerular disease in
-   an adult). Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
+   uncertain cause for a referral (the shares from 40 on are accepted). **Albuminuria with a normal eGFR** (#134,
+   `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, is built** (2026-12-25). **To judge**:
+   `out/review/albuminuria_examples.md` and the design's "As built: K1" (above all the ACE inhibitor or ARB of diabetes
+   fitted again, and #146: a yearly test can come two years apart). **Next: K2**, the remote community (ruling 6: the
+   shares raised on one test and the share tested, in `data/remote.toml`, with drawn examples), then **part D** (a
+   glomerular disease in an adult). Every figure of `remote_practice.md` is checked at its source before it becomes a parameter. Found on
    the way: #129 (too few dialysis patients under 65), #127 (no patient has a kidney transplant), #124 (kidney disease
    is tied to hypertension too loosely). Atrial fibrillation follows, with research and a design of its own. A medicine
    a GP starts in a history starts low (ruled 2026-12-18; #123 for what does not yet). What the kidney build leaves
    out is #121, #143 and #144. Then children's later admissions for diabetes.
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-24 with kidney disease by KDIGO, on 600 patients of `--remote Aurukun`, seed 1, at its
-   commit 5300d93: 9 database tests pass and its survey reads all 2,379 messages, none rejected). Every ruling asked
+   says how; last run 2026-12-25 with step K1, on 600 adults, seed 1, at its commit 5300d93: 9 database tests pass
+   and its survey reads all 2,754 messages, none rejected). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in
    `out/review/` were drawn again on 2026-12-12 on `main` after pull request 102; each script beside them takes
    `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the

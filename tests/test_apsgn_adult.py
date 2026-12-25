@@ -170,16 +170,15 @@ def test_the_note_repeats_a_raised_ratio() -> None:
     past = ConditionEntry(apsgn_adult.CONCEPT, CFG["adult"]["label"], None, date(1990, 5, 1))
     ckd = ConditionEntry("ckd", "Chronic kidney disease", None, date(2015, 5, 1))
 
-    def plans(value: float, *conditions: ConditionEntry) -> list[str]:
-        found = Result("uacr", value, "mg/mmol", None, 3.5, "H")
-        return [
-            p
-            for p in result_plans(replace(record, conditions=conditions), day, {"uacr": found})
-            if "uACR" in p
-        ]
+    def plans(repeats: bool, *conditions: ConditionEntry) -> list[str]:
+        found = Result("uacr", 45.0, "mg/mmol", None, 3.5, "H")
+        held = replace(record, conditions=conditions)
+        return [p for p in result_plans(held, day, {"uacr": found}, repeats) if "uACR" in p]
 
-    assert len(plans(3.0, past)) == 1
-    assert "repeat uACR in 3 months" in plans(45.0, past)[0]
-    assert plans(2.9, past) == []
-    assert plans(45.0, past, ckd) == []  # the line of the kidney disease has it
-    assert plans(45.0) == []
+    # The line is written where the GP repeats a first raised ratio (`kidney_albuminuria.repeated`).
+    assert len(plans(True, past)) == 1
+    assert "glomerulonephritis" in plans(True, past)[0]
+    assert "repeat uACR in 3 months" in plans(True, past)[0]
+    assert plans(False, past) == []
+    assert plans(True, past, ckd) == []  # the line of the kidney disease has it
+    assert "glomerulonephritis" not in plans(True)[0]

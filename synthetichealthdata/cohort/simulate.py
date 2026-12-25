@@ -14,8 +14,9 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
-- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child, and
-  `kidney_albuminuria`, the kidney disease their urine albumin shows during the history;
+- `albuminuria_level`: who has a urine albumin every year and how high it usually is, and
+  `kidney_albuminuria`, the kidney disease it shows during the history;
+- `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter.
 

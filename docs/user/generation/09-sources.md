@@ -84,7 +84,12 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   are Li et al. 2025, doi:10.1136/bmjopen-2024-096730 (repeats of a first low eGFR or raised uACR
   in general practice), Kitsos et al. 2019, doi:10.1177/2150132719833298 (kidney disease on
   record) and Wallace et al. 2025, doi:10.1016/j.lanwpc.2025.101541 (tests and medicines after
-  it).
+  it). Kidney disease by the urine albumin (`[onset.albuminuria]`) rests on `albuminuria.md` in the
+  same folder: KDIGO's guideline of 2024 (the rule), the ABS National Health Measures Survey 2022–24
+  (albuminuria by age and sex, and with a raised blood pressure), Li et al. 2025 (a first raised
+  uACR: how many are repeated, how many are above 30), Jones et al. 2023,
+  doi:10.1177/20552076231194948 (who has the kidney check in time) and Kitsos et al. 2019 (kidney
+  disease on record).
 - AIHW, *Type 2 diabetes* (2021): new diagnoses by age and sex. The rest of what a new diabetes
   rests on, with how each source was read, is in
   `research_notes/Open issues, November 2026/adult_onsets_type_2_diabetes.md`; the main ones are

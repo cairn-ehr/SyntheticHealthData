@@ -1,6 +1,7 @@
 # Albuminuria with a normal eGFR: chronic kidney disease stages 1 and 2
 
-Status: **ruled on 2026-12-25** ("Ruled", below). Step K1 is being built. Issue #134.
+Status: **ruled on 2026-12-25** ("Ruled", below). **Step K1 is built** (2026-12-25; "As built: K1", below); K2 is
+not. Issue #134.
 
 ## Intent
 
@@ -258,6 +259,64 @@ A/P:
 ```
 
 The repeat of 2.2 is under 3.0. No kidney disease is recorded, and the next uACR is the yearly one.
+
+## As built: K1 (2026-12-25)
+
+The city, by rulings 1 to 5. Drawn examples: `out/review/albuminuria_examples.md` (12,000 adults, seed 4; the script
+beside it takes `<patients> <out.md> [seed]`).
+
+| 12,000 adults, seed 4 | diabetes | high blood pressure alone |
+|---|---:|---:|
+| Kidney disease known by the ratio when the history begins | 45 | 5 |
+| Followed, the ratio never raised | 628 | 246 |
+| A first raised ratio, no diagnosis by the end | 147 | 36 |
+| Found by the ratio during the history | 134 | 18 |
+| of these, after two raised ratios were passed over | 7 | 1 |
+| Also drawn to cross an eGFR of 60: one course reads both tests | 90 | 18 |
+
+Of 2,110 people with high blood pressure alone when the history begins, 321 are tested (15%). Of 449 first raised
+ratios 116 were repeated (26%; 30% of 447 at seed 9), and of 157 courses that met the rule 13 were passed over (8%;
+14% of 145 at seed 9).
+
+**The session's calls, to judge:**
+
+1. **The factors of high blood pressure were fitted again**, as the design said: men 1.0, 1.4, 1.8 and 2.4, women
+   1.7, 1.8, 2.0 and 2.5 (the sketch had 1.3 to 2.8 and 2.0 to 2.9). They are printed by
+   `python -m synthetichealthdata.cohort.albuminuria_level`. Out of sample (seed 9, 6,000 adults, everyone tested)
+   14.4% of 1,027 are raised on one test, and 8.8% of first raised ratios are above 30 (Li 2025: 13.2%).
+2. **Known at the start is dated 3 months to 5 years before the history** (`known_years_before`, a judgement), and its
+   stage is KDIGO's of the usual eGFR on the first day, where the design said "by the first results". It moves no
+   medicine, as designed: a patient with kidney disease on record for years and a ratio of 5 may take no ACE inhibitor
+   or ARB (SHD002276 of the examples).
+3. **An adult who had glomerulonephritis as a child is never known at the start** (`[adult.ratio]` of `apsgn.toml`):
+   not ruled, kept as built on 2026-12-24.
+4. **High blood pressure that begins during the history brings no yearly ratio**, and a patient whose diabetes is
+   found during the history is followed from that diagnosis and is never known at the start.
+5. **The ACE inhibitor or ARB of type 2 diabetes was fitted again**: `[treatment.type_2_diabetes] acei_arb` from 0.32 to
+   0.18. A diagnosis by the ratio starts one in about one person with diabetes in ten, which took the share on the last
+   day to 0.60 against a target of 0.52 (`[treatment_targets]`); with 0.18 it is 0.520 (seeds 3, 5 and 7, 12,000 adults
+   each). So fewer people with diabetes take one when the history begins, and **everyone with diabetes may have other
+   medicines for the same seed, also those with kidney disease on record**, whom nothing else here touches. The other
+   way is to leave 0.32 and accept 0.60.
+6. **The calibration of kidney disease's medicines counts an eGFR below 60 only** (`tests/test_treatment.py`), as its
+   target does. Kidney disease on record rises by about 200 in 12,000 adults.
+7. **A yearly ratio can be late** (issue 146, not built here). The ratio comes with a routine collection, and one is
+   due from 11 months after the last. High blood pressure alone is reviewed every 10 to 14 months, so about 3 in 10
+   yearly ratios wait for the next review and come two years apart; and a repeat at three months counts as the last
+   one, so the next is 15 to 21 months after it. Both are how the routine collections worked before.
+8. **One course for both tests** (design, 6): the earliest unanswered first result of either test is answered first;
+   the first rule met makes the diagnosis, the eGFR's where both are met on one day. A diagnosis that is passed over
+   waits for the next abnormal result of its own test (`shortcut:` in `kidney_onset.py`).
+9. **The stage of every kidney disease is KDIGO's** (design, 7): a patient with kidney disease on record whose eGFR is
+   60 or more reads "stage G2 A1" in the problem list, where the stage was left out before.
+10. **The referral is as built on 2026-12-24** (`[adult.referral]` of `apsgn.toml`, used for everyone): a ratio that
+    stays above 70. With diabetes or high blood pressure the cause is never "uncertain", and no urine shows red cells,
+    so "Refer to nephrology if the urine shows red cells" (from 30) is never followed by a referral in the city.
+11. **Wording.** The review's line is the design's, written only where the GP repeats. A diagnosis that was passed
+    over reads: "uACR (mg/mmol) 6.1 on 05/02/2026; 3.0 on 22/01/2024 and 4.3 on 04/02/2025 were not acted on", "S:
+    Attends to review results" and "Diagnosis discussed, and the delay explained" (the last as for the eGFR).
+12. **An ACE inhibitor or ARB starts at the diagnosis whatever the blood pressure**, as for an eGFR below 60 (built
+    2026-12-18): SHD005154 of the examples starts perindopril 2 mg at 109/59.
 
 ## How the figures were made
 
