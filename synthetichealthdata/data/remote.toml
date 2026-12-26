@@ -181,6 +181,32 @@ female = [0.25, 0.31]
 [rates.treatment.chronic_back_pain]
 opioid = 0.07
 
+# Whether an Aboriginal or Torres Strait Islander adult smokes (ruled 2026-12-25; the design is
+# 2026-12-25-adult-risk-factors-design.md). People in Remote and Very Remote areas together, by
+# age, both sexes; clinics in very remote areas had 55.1%, 13.4% and 31.6% on record in December
+# 2018 (table D2.15.12), and the survey of 2022-23 has 53.4% smoking at 15 and over. The links
+# with conditions, and the share on record, are those of cohort.toml: no remote figure was found.
+[risk_factors.smoking]
+source = "NATSIHS 2018-19, Health Performance Framework, table D2.15.4 (remote areas, by age)"
+ages = [18, 25, 35, 45, 55]
+current = [0.652, 0.635, 0.646, 0.608, 0.397]
+former = [0.039, 0.141, 0.122, 0.199, 0.285]
+never = [0.309, 0.212, 0.232, 0.187, 0.307]
+
+# Advice and medicines to stop (cohort.toml's [risk_factors.quitting]), from the Talking About
+# The Smokes survey of Aboriginal and Torres Strait Islander people, 2012-13, remote or not: no
+# later or remote figure was found. Advised: 75% of daily smokers who had seen a health
+# professional in the past year, against 56.2% of other Australians (doi:10.5694/mja15.00293),
+# so cohort.toml's 0.49 times 75/56.2. A year: 23% had used nicotine replacement or a medicine,
+# and 74% of people had got their last nicotine replacement at no cost, from a service
+# (doi:10.5694/mja15.00205). Shares: patches had been used by 24%, varenicline by 11% and
+# bupropion by 1%. The 0.17 a year is ruled by the maintainer, 2026-12-25 ("Keep 8% and 17%");
+# the others are for the maintainer's review.
+[risk_factors.quitting]
+advised = 0.65
+a_year = 0.17
+shares = { varenicline = 0.30, nicotine = 0.67, bupropion = 0.03 }
+
 # What the clinic is called after its community's name. Wording, a call of the session: an
 # ordinary practice is a "Medical Centre" or a "Family Practice" (practice.PRACTICE_KINDS).
 [practice]

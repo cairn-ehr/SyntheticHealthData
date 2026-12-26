@@ -10,6 +10,7 @@ from synthetichealthdata.cohort import simulate, visits
 from synthetichealthdata.cohort.medicines import _strengths, min_egfr, strength_of
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import Context
+from synthetichealthdata.cohort.risk_factors import QUITTING
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
 
@@ -55,7 +56,19 @@ def test_a_gp_starts_what_the_specialist_advised(pairs: list[Pair]) -> None:
     low, high = cfg["days"]
     # A medicine a hospital withheld and the GP restarted is in the record twice: the entry
     # that began on advice, and the one that begins on the day of the restart.
-    started = [(r, m) for r, _, new in pairs for m in new if not _is_restart(r, m)]
+    # Bupropion to stop smoking, due after insulin was started, is given as patches instead:
+    # that is no advice, and nothing else may be new.
+    swapped = [(r, b, m) for r, b, new in pairs for m in new if m.drug_class == QUITTING]
+    for r, b, m in swapped:
+        assert m.drug == "nicotine"
+        assert [x.drug for x in b.medications if x.drug_class == QUITTING] == ["bupropion"]
+        assert any(x.drug_class == "insulin" and x.started <= m.started for x in r.medications)
+    started = [
+        (r, m)
+        for r, _, new in pairs
+        for m in new
+        if not _is_restart(r, m) and m.drug_class != QUITTING
+    ]
     assert len(started) > 25
     by_class = {m.drug_class for _, m in started}
     assert by_class <= set(cfg["endocrinology"]) | set(cfg["nephrology"])

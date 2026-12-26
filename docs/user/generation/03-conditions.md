@@ -156,6 +156,14 @@ Because most of the cohort is drawn from people with a condition, each condition
 in the cohort than in the ABS figure. That is intended. The prevalence test above checks the
 draw of conditions itself, before this selection.
 
+## Smoking, given the conditions
+
+An adult is a current smoker, an ex-smoker or never smoked, by their age, sex and conditions: nearly
+nine in ten people with COPD have smoked, against two in five of all adults. A practice has the status
+on record for about nine in ten, and the yearly review states it or says "not recorded". In a remote
+community more than half of the Aboriginal and Torres Strait Islander adults smoke. Sources are in
+[chapter 9](09-sources.md#smoking), medicines to stop in [chapter 4](04-medicines.md#medicines-to-stop-smoking).
+
 ## Chronic kidney disease and stage 5
 
 A patient with CKD has an eGFR category at entry: G3a 55%, G3b 30%, G4 12%, G5 3% (illustrative).

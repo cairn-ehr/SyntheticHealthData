@@ -209,6 +209,10 @@ def _context(db: sqlite3.Connection, pid: str) -> dict[str, Any]:
             }
             for x in q("SELECT * FROM registration WHERE patient_id = ? ORDER BY n")
         ],
+        "risk_factors": [
+            {k: x[k] for k in ("recorded", "kind", "status", "encounter_id")}
+            for x in q("SELECT * FROM risk_factor WHERE patient_id = ? ORDER BY n")
+        ],
         "encounters": [
             {
                 "id": v["id"],

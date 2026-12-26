@@ -232,6 +232,17 @@ CREATE TABLE observation (
     document_id TEXT REFERENCES document (id),
     PRIMARY KEY (patient_id, n)
 ) STRICT;
+CREATE TABLE risk_factor (
+    patient_id TEXT NOT NULL REFERENCES patient (id),
+    n INTEGER NOT NULL,
+    recorded TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('smoking', 'alcohol')),
+    status TEXT NOT NULL,
+    encounter_id TEXT NOT NULL REFERENCES encounter (id),
+    PRIMARY KEY (patient_id, n),
+    CHECK (CASE kind WHEN 'smoking' THEN status IN ('current', 'former', 'never')
+           ELSE status IN ('does_not_drink', 'within_guideline', 'above_guideline') END)
+) STRICT;
 CREATE TABLE immunisation (
     patient_id TEXT NOT NULL REFERENCES patient (id),
     n INTEGER NOT NULL,
@@ -324,6 +335,7 @@ KEYS = {
     "document": "id",
     "encounter": "id",
     "observation": "patient_id, n",
+    "risk_factor": "patient_id, n",
     "immunisation": "patient_id, n",
     "message": "seq",
     "letter_message": "seq",

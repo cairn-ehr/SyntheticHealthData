@@ -206,6 +206,19 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Schaffer et al., *BJGP Open* 2021, PMID 33172853: pregabalin.
 - ABS *National Health Survey 2022*, Table 27.3: daily paracetamol.
 
+## Smoking
+
+- MedicineInsight, financial year 2022, 1.4 million adults (doi:10.1186/s12875-026-03369-4): status by age
+  and sex, what is on record, and its ratios for four conditions.
+- *National Aboriginal and Torres Strait Islander Health Survey 2018–19*, by the Health Performance
+  Framework, table D2.15.4: smoking in remote areas by age.
+- Impact of advice to quit, a survey of 2019–20 (doi:10.1017/S1463423625100273): how often smokers are
+  advised at their practice.
+- Talking About The Smokes, 2012–13, *Med J Aust* 2015 (doi:10.5694/mja15.00293 and
+  doi:10.5694/mja15.00205): advice to and medicines of Aboriginal and Torres Strait Islander smokers.
+- PBS Date of Supply, calendar 2025: varenicline, nicotine patches and bupropion. Gobarani et al.,
+  *Addiction* 2022 (doi:10.1111/add.15949): how long varenicline is taken.
+
 ## Past medicines and allergies
 
 - Talic et al., *Cardiovasc Drugs Ther* 2022: statin switching.

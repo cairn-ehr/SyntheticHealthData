@@ -79,7 +79,7 @@ def test_format_10_holds_who_requested_each_collection(tmp_path: Path) -> None:
     records = draw_cohort(spec)
     write_cohort(records, spec, tmp_path)
     db = sqlite3.connect(f"file:{tmp_path / 'cohort.sqlite'}?mode=ro", uri=True)
-    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT == 10
+    assert db.execute("PRAGMA user_version").fetchone()[0] == FORMAT >= 10
     stored = dict(
         db.execute(
             "SELECT c.id, k.provider_number FROM collection c "

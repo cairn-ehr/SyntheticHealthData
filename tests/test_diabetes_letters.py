@@ -395,7 +395,8 @@ def test_letters_straddling_the_start() -> None:
 
 # repr(draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)), a child without type 1
 # diabetes, before the diabetes clinic's letters were added (2026-12-09), and so before the
-# record's `kept_free` (2026-12-16), which the test leaves out of the repr.
+# record's `kept_free` (2026-12-16) and `risk_factors` (2026-12-25, empty for a child), which the
+# test leaves out of the repr.
 FROZEN = "1ddd31de718914f0976bb7741cf7221b5ba89b717f8c591bce28513b8d5347cd"
 
 
@@ -403,7 +404,7 @@ def test_child_without_diabetes_unchanged() -> None:
     record = draw_child(CohortSpec(seed=5, patients=1, child_share=1.0), 1)
     assert not any(c.concept == "type_1_diabetes" for c in record.conditions)
     assert record.kept_free == frozenset()
-    text = repr(record).replace(", kept_free=frozenset()", "")
+    text = repr(record).replace(", kept_free=frozenset()", "").replace(", risk_factors=()", "")
     assert hashlib.sha256(text.encode()).hexdigest() == FROZEN
 
 

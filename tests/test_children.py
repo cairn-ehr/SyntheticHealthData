@@ -20,15 +20,23 @@ from synthetichealthdata.cohort.immunisation import KINDS, due
 from synthetichealthdata.cohort.model import NextOfKin
 from synthetichealthdata.cohort.people import _relation, cohort_practices
 from synthetichealthdata.cohort.practice import number_of_practices
+from synthetichealthdata.cohort.risk_factors import QUITTING
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
 from synthetichealthdata.cohort.spec import ZONES, CohortSpec, child_share, is_child, parameters
 
 
 def _adult_digest(records) -> str:  # type: ignore[no-untyped-def]
-    """What this work must not move. Clinicians are left out: they gain a field."""
+    """What this work must not move. Clinicians are left out: they gain a field. So is smoking
+    (risk_factors.py, 2026-12-25): a course to stop, and each line that names it or smoking."""
+
+    def text(r, d) -> str:  # type: ignore[no-untyped-def]
+        named = ["Smoking: ", *(m.line for m in r.medications if m.drug_class == QUITTING)]
+        return "\n".join(x for x in d.text.split("\n") if not any(n in x for n in named))
+
     kept = [
-        (r.person, r.conditions, r.medications, r.allergies, r.episodes, r.observations,
-         [(d.id, d.written, d.text) for d in r.documents],
+        (r.person, r.conditions, tuple(m for m in r.medications if m.drug_class != QUITTING),
+         r.allergies, r.episodes, r.observations,
+         [(d.id, d.written, text(r, d)) for d in r.documents],
          [(e.id, e.when, e.mode, e.reason) for e in r.encounters],
          [(a.admitted, a.discharged) for a in r.admissions], r.registrations)
         for r in records
@@ -456,8 +464,9 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     cause follows age and sex, so SHD000057 has IgA nephropathy and not polycystic kidneys), and on
     2026-12-23 (issue 133: the lipids of the 13 patients with diabetes who have them), and on
     2026-12-25 (issue 134, step K1: the 15 patients whose urine albumin is followed for kidney
-    disease, named in the test above, and the note of the diagnosis of SHD000049 and SHD000113).
-    Not pinned:
+    disease, named in the test above, and the note of the diagnosis of SHD000049 and SHD000113;
+    and the smoking lines of the 117 yearly reviews, with the nicotine patches of SHD000084:
+    `feed.hl7` did not change). Not pinned:
     `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
     record does."""
     from synthetichealthdata.cohort.__main__ import main
@@ -466,4 +475,4 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "40407202438465e05b7b06b2665f95fe47473d3dee132d84cabb3a75263d2a51"
+    assert digest == "c315222183c7ff7a8cb3d6e02a99887dd95b59d8c8a90e7fcdc1a68ffa41cc5d"

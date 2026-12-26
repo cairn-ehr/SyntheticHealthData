@@ -1,6 +1,7 @@
 # Adult risk factors: smoking, height, weight, BMI and alcohol
 
-Status: **draft, awaiting the maintainer's rulings** ("To rule", 1 to 9). Nothing is built. Proposal 1 of
+Status: **ruled on 2026-12-25** ("Ruled", below). **Step S1, smoking, is built** ("As built: S1", at the end); S2 and S3
+wait for the ABS tables. Proposal 1 of
 `research_notes/Synthea comparison, December 2026/README.md`, chosen by the maintainer on 2026-12-25. Beside #148.
 
 ## Intent
@@ -29,7 +30,7 @@ Measured on 1,000 patients, 787 of them adults (seed 1, commit 01bd457):
 ## Non-goals
 
 - Making conditions come together more often. That is #148 (see approach B).
-- Medicines to stop smoking or lose weight, and weight change: a patient's usual weight stays the same for the whole
+- Medicines to lose weight, and weight change (medicines to stop smoking are in since ruling 8's amendment): a patient's usual weight stays the same for the whole
   history, also on a GLP-1 receptor agonist (18 of the 787). No figure was looked for.
 - Someone who starts or stops smoking during the history; pack-years; vaping; waist circumference; drinks per day.
 - Pregnancy, and children (their growth exists).
@@ -38,7 +39,8 @@ Measured on 1,000 patients, 787 of them adults (seed 1, commit 01bd457):
 ## Anti-goals
 
 - **A change to any condition, medicine, result, visit or blood pressure**: the same seed keeps them all. Only notes,
-  the summaries of ruling 7 and the new entries differ.
+  the summaries of ruling 7 and the new entries differ. A course of a medicine to stop smoking (ruling 8, amended) is a
+  new entry: it is added to a smoker's medicines and to the lists of the time, and changes none of the others.
 - A national figure built from a search engine's summary, or a gap in a table filled by guessing.
 - A remote community described by city figures, or by a figure its source marks as unreliable without saying so.
 
@@ -70,9 +72,14 @@ What A gives, in a sketch of 20,000 adults (seed 4; how, at the end), age 45 and
 
 The obesity column rests on a **provisional** national table (ruling 4) and shows the size of the effect only.
 
-## To rule
+## Ruled
 
-Each has a recommendation; "yes to all" is an answer.
+On 2026-12-25 the maintainer accepted all nine recommendations below ("the 9 recommendations accepted"), and amended
+ruling 8 the same day: "one amendment re smoking: while recommended, not every visit will record smoking cessation
+advice, and medications (such as Varenicline or Nicotine replacement) are often used". So advice is recorded at a share
+of reviews, not at every one, and some smokers have a course of a medicine.
+
+## The nine questions, as put
 
 1. **Drawn after the conditions (approach A)?** *Recommended: yes.*
 
@@ -124,6 +131,8 @@ Each has a recommendation; "yes to all" is an answer.
    age and sex are not, and it is linked to fewer of the cohort's conditions.
 
 ## Design
+
+As proposed. Where S1 was built otherwise, "As built: S1" holds.
 
 1. **`cohort/risk_factors.py`**, new: `draw(spec, index, age, sex, has, own)` returns the true smoking status, height and
    usual weight, from a stream "risk factors". It weighs each class by its share at that age and sex and by how well it
@@ -226,3 +235,61 @@ smoking and BMI class each patient would have under approach A.
 - Remote: 18,521 Aboriginal and Torres Strait Islander adults of `--remote Maningrida`.
 
 The built cohort will differ a little, and the tests hold it to the sources, not to the sketch.
+
+## As built: S1
+
+`cohort/risk_factors.py`, `[risk_factors]` in `data/cohort.toml` and `data/remote.toml`, `tests/test_risk_factors.py`;
+2026-12-25. Every figure and sum is in the research note, sections 1, 4 and 6.
+
+**What an adult has.** A true status, in no file; for about nine in ten a recorded one, in the table `risk_factor` and
+`context.jsonl`; a line in the yearly review, "Smoking: ex-smoker (recorded 14/03/2025)." or "Smoking: not recorded.".
+
+**The amendment.** For a patient on record as a current smoker the plan of the review has one of three things:
+
+- on a course that day: "Smoking: on nicotine patches to stop; continue." (or varenicline, or bupropion);
+- else, at 49% of reviews (65% for an Aboriginal or Torres Strait Islander adult of a remote community), "Smoking:
+  advised to stop, Quitline offered.";
+- else nothing.
+
+A smoker starts a course with a chance of 8% a year (17% remote): varenicline, nicotine patches or bupropion, with its PBS
+item, its directions, an end, and "course completed" or "course not completed". 60% of varenicline ends with the starter
+pack. It is on the medicines of the day in the note, the letters and a discharge summary.
+
+**Proof that nothing else moved.** 700 ordinary patients (seed 3) and 500 of Maningrida (seed 12), before and after: the
+same conditions, other medicines, allergies, results, visits, observations and admissions, and the same documents once the
+lines that name smoking or a course are left out. One review differs besides: it said "No regular medicines", and the
+patient now has patches.
+
+**As drawn** (2,500 patients of each, seed 21, on `main` with albuminuria's step K2; `out/review/adult_smoking_examples.md`):
+
+| | City | Maningrida |
+|---|---|---|
+| Adults with a status on record | 91% | 92% |
+| Current / former / never, of those | 12 / 27 / 61% | 53 / 21 / 26% |
+| The same with COPD | 31 / 56 / 13% | 68 / 30 / 2% |
+| Recorded smokers with a course in the three years | 22% | 44% |
+| Reviews of a recorded smoker: advice / on a medicine / neither | 46 / 2 / 53% | 61 / 3 / 37% |
+
+**Ruled after the build** (the maintainer, 2026-12-25): "Keep 8% and 17%", the smokers a year who start a medicine on
+prescription, in the city and in a remote community. That settles call 1; the other nine are open.
+
+**Calls of the session, for the maintainer to confirm or change**:
+
+1. **Two supplies of patches a person**, which the 8% a year rests on. One would make it 12%, three 6%. *Settled: 8% kept.*
+2. **At most one course in the three years of the history**, and none in an ex-smoker's: people try more often.
+3. **Patches instead of either tablet below an eGFR of 30, and instead of bupropion** beside an antidepressant, an opioid,
+   insulin or a sulfonylurea. Who gets which is otherwise the same at every age and with every condition, where in fact
+   older and sicker people get patches more often.
+4. One strength of patch, 21 mg/24 hours, with no step down; bupropion always for its nine weeks.
+5. Whoever takes a course is on record as a smoker by the review: the prescriber knew.
+6. Smoking is recorded at one visit in person in the two years before the last one, so a review never repeats an older
+   status. The date is the visit's; the visit's reason does not say so.
+7. A sex's share over everyone's is applied at every age, as the paper does not cross the two. Its ratios for ages 50 to 70
+   are used at every age, and those of cardiovascular disease stand for ischaemic heart disease.
+8. **Remote**: the survey's shares by age, for both sexes alike (men smoke more: 65% against 52% very remote). The ratios
+   and the share on record are the national ones, as no remote figure was found.
+9. An Aboriginal or Torres Strait Islander adult of an *ordinary* cohort has the national figures, though smoking is
+   commoner: S1 was ruled for the city and the remote community only.
+10. The notes of a new diagnosis (diabetes, kidney disease) and the specialists' letters do not state smoking.
+
+**Database format 11**: the table `risk_factor`, for smoking and, later, alcohol.
