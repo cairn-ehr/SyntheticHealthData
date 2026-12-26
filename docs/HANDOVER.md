@@ -363,7 +363,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
   on the first day and 29% on the last (#152, researched: of its residents 14% and 21%, a clinic's own list 19%). **The
   same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
-- **Gates:** 1281 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1300 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner (#153): rerun it.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
