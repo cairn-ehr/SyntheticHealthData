@@ -407,15 +407,22 @@ research is section 6 of the research note; calls 5, 9 and 10 are the result.
    uncertain cause refers everyone found who has neither diabetes, high blood pressure nor heart failure** (ruled
    2026-12-24 for the adults who had glomerulonephritis): 124 of the 740 found at seed 4, and 81 for a ratio above
    70. The letter comes from the state's one synthetic renal clinic.
-9. **What it adds up to, and what still does not match.** Of these adults 35% have kidney disease (a usual eGFR under
-   60 or a usual ratio of 3 or more), 48% from 50: the Territory's estimate is 26.7%, and 46.4% from 50, and the
-   survey finds a sign of it in 32.4% of remote adults. The practice has it on record for 20% on the first day and 29%
-   on the last, 57% and 80% of those who have it, where the Territory's records code 10% of adults, 39% of those who
-   have it, and 72% of those whose record shows it. Three reasons, none of them this step's to change. Diabetes is on
-   record for 40% of these adults, 22.7% in the Territory (four adults in five of a cohort are drawn with a chronic
-   condition). Every low eGFR is on record, 10% of the adults (the kidney build). And once two raised ratios are in
-   front of the GP, nine in ten are recorded (ruling 4, the city's): a ratio in half the years finds 56% of those with
-   diabetes not yet known within the three years, so the share on record still rises through a history. Issue 152.
+9. **What it adds up to** (researched again on 2026-12-26: the note's section 7). Of these adults 35% have kidney
+   disease (a usual eGFR under 60 or a usual ratio of 3 or more), and the practice has it on record for 20% on the
+   first day and 29% on the last, where the Territory estimates 26.7% and its records code 10%. A third of that gap is
+   the cohort's design: four adults in five are drawn with a chronic condition. As the community's residents
+   (`--chronic-share 0`) 26% have it, diabetes is on record for 27% and 31% (28.6% of adults from 20 on the lists of
+   the Territory's remote clinics, Hare 2022), and kidney disease for 14% and 21%. The Territory's 10% is a code in NT
+   Health's own four collections, over every Aboriginal adult of the Territory. The one remote clinic whose own list
+   is published had kidney disease on record about as often as diabetes at every age (Fitzroy Valley 2011, Davis 2015:
+   14% of those over 15, which is 19% at the cohort's ages), and a community with screening had 29% (Gador-Whyte
+   2014). The share rises through a history because a cohort's adults are all alive on its last day: 24 per 1,000
+   residents a year, where Fitzroy Valley's record gained about 16 per 1,000 aged 15 and over. **What still differs,
+   for the maintainer:** every usual eGFR under 60 is on record (the kidney build, in a city too), where general
+   practice has a term for 16% at stage 3a to 65% at stage 5 (Kitsos 2019); and of a ratio usually raised alone 38% is
+   on record on the first day and 71% on the last, where no remote clinic's figure was found and general practice's
+   are far lower. Chen's 72% is of a sample chosen for kidney disease, and its rows by stage are the stage a code
+   names. Issue 152.
 10. **With diabetes a ratio in a year at a chance of 0.54** (`tested_with_diabetes`), not every year: a ratio was
     recorded in 12 months for 53.5% of the regular clients with type 2 diabetes of Remote services and 54.2% of Very
     Remote ones (AIHW nKPI PI18, June 2025), and screening of people with diabetes sat "around 50%" in Territory
