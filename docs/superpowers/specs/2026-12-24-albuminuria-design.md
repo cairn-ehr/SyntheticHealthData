@@ -418,11 +418,11 @@ research is section 6 of the research note; calls 5, 9 and 10 are the result.
    14% of those over 15, which is 19% at the cohort's ages), and a community with screening had 29% (Gador-Whyte
    2014). The share rises through a history because a cohort's adults are all alive on its last day: 24 per 1,000
    residents a year, where Fitzroy Valley's record gained about 16 per 1,000 aged 15 and over. **What still differs,
-   for the maintainer:** every usual eGFR under 60 is on record (the kidney build, in a city too), where general
-   practice has a term for 16% at stage 3a to 65% at stage 5 (Kitsos 2019); and of a ratio usually raised alone 38% is
-   on record on the first day and 71% on the last, where no remote clinic's figure was found and general practice's
-   are far lower. Chen's 72% is of a sample chosen for kidney disease, and its rows by stage are the stage a code
-   names. Issue 152.
+   and stays** (ruled 2026-12-26: "leave both as they are for the remote practice"): every usual eGFR under 60 is on
+   record (the kidney build, in a city too), where general practice has a term for 16% at stage 3a to 65% at stage 5
+   (Kitsos 2019); and of a ratio usually raised alone 38% is on record on the first day and 71% on the last, where no
+   remote clinic's figure was found and general practice's are far lower. Chen's 72% is of a sample chosen for kidney
+   disease, and its rows by stage are the stage a code names. Issue 152 keeps the first, for the whole cohort.
 10. **With diabetes a ratio in a year at a chance of 0.54** (`tested_with_diabetes`), not every year: a ratio was
     recorded in 12 months for 53.5% of the regular clients with type 2 diabetes of Remote services and 54.2% of Very
     Remote ones (AIHW nKPI PI18, June 2025), and screening of people with diabetes sat "around 50%" in Territory

@@ -2814,10 +2814,11 @@ its `main` once that is merged.
   in the urine than remote clinics measure (the rest of issue 134). Every usual eGFR under 60 is on
   record, as in a city, where general practice has a term for 16% at stage 3a to 65% at stage 5
   (Kitsos 2019); and no remote clinic's figure was found for how often a raised ratio alone is
-  recorded, which the cohort has for 38% on the first day and 71% on the last (issue 152). The
-  record is a city general practice's: a GP writes every note, medicines are PBS prescriptions, a
-  discharge summary comes from the state's one synthetic hospital (the hospital each community sends
-  its patients to is in the design and is not used), nobody is flown out, and names are the national
+  recorded, which the cohort has for 38% on the first day and 71% on the last. Both stay for a
+  remote practice (ruled 2026-12-26); the first, for every practice, is issue 152. The record is a
+  city general practice's: a GP writes every note, medicines are PBS prescriptions, a discharge
+  summary comes from the state's one synthetic hospital (the hospital each community sends its
+  patients to is in the design and is not used), nobody is flown out, and names are the national
   lists. One patient in five has no status recorded, as everywhere. The ages are one set for all 31
   communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and

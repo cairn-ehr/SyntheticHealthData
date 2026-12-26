@@ -162,9 +162,9 @@ those whose record holds the evidence; 23% to 28% in general practice, the city'
 most (a ratio in half of them a year), and their diabetes is coded far more often than kidney disease is.
 
 **What was made of it** (the design's "As built: K2", calls 5, 9 and 10): a ratio in a year with diabetes at 0.54, and
-0.6 of those with diabetes and 0.2 of the others known at the start, which give the 39% over the Territory's mix (0.49
-× 0.6 + 0.51 × 0.2) and are 0.72 of 0.83 and 0.28. What the cohort then has, and why it still records twice the
-Territory's share of adults, is issue 152.
+0.6 of those with diabetes and 0.2 of the others known at the start, which give the 39% over the Territory's mix (0.49 ×
+0.6 + 0.51 × 0.2) and are 0.72 of 0.83 and 0.28. What the cohort then has, and why it still records twice the
+Territory's share of adults, is section 7.
 
 **Not found:** pathology against coded diagnosis in one remote clinic's own population; the share of remote adults
 without diabetes who ever had an ACR; a regional audit of the Kimberley; the nKPI's results by stage and remoteness
@@ -238,6 +238,9 @@ by stage, and Li 2025. The rest is as the agents read it: [F] agent at the full 
 often a remote clinic repeats a first raised ratio; a remote clinic's recorded kidney disease at two dates; the
 Territory's indicators by year (its sites refused); anything for Cape York or the Torres Strait later than 2003.
 Hoy 2010 and Zhao 2008 could not be opened in full.
+
+**Ruled** (2026-12-26, of points 4 and 5): "leave both as they are for the remote practice". Point 4 for the whole
+cohort is not ruled (issue 152).
 
 ## Not found
 
