@@ -150,10 +150,12 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   Indicators, PI18, Table S3.92 (a ratio recorded in 12 months for 54% of Very Remote services'
   clients with type 2 diabetes). How much of it is on record already: NT Health, *Prevalence of
   chronic diseases in the Northern Territory, 2019*, fact sheet, December 2022, Tables 2 and 5 (the
-  Internet Archive's copy); Chen et al., *BMC Nephrol* 2022;23:320,
-  doi:10.1186/s12882-022-02947-9; *Comparative Analysis of Chronic Kidney Disease Management and
-  Digital Health Across Australia*, CKD Consortium Final Report, Menzies School of Health Research,
-  February 2025.
+  Internet Archive's copy); Chen et al., *BMC Nephrol* 2022;23:320, doi:10.1186/s12882-022-02947-9;
+  *Comparative Analysis of Chronic Kidney Disease Management and Digital Health Across Australia*,
+  CKD Consortium Final Report, Menzies School of Health Research, February 2025. Compared with, and
+  behind no parameter: Davis et al., *Rural Remote Health* 2015;15:2804 (the record of the Fitzroy
+  Valley, 2011); Gador-Whyte et al., *Med J Aust* 2014;200(11) (a Central Australian community, 2010
+  to 2011); Kitsos 2019 (terms for kidney disease in general practice).
 - Skin sores in a remote community (`data/skin_sores.toml`): Hendrickx et al., *PLoS One* 2018,
   doi:10.1371/journal.pone.0203684 (visits under 6 years); Davis et al., *Rural Remote Health*
   2015;15:2804 (by age, as quoted by the Kimberley's situational analysis of 2021); Bowen et al.,

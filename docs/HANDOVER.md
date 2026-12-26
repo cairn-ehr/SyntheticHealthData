@@ -361,9 +361,9 @@ how the data is generated and what it rests on, for users and reviewers, is in
   55 (two fitted factors, none below 1). Without kidney disease on record the ratio comes at a chance with a routine
   collection (`Course.years`, drawn once): 0.54 a year with diabetes (nKPI PI18), 0.25 (0.31 from 55) without. Known at
   the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
-  on the first day and 29% on the last (#152: the Territory's records code 10%). **The same seed gives another record
-  to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10. "As built: K2" has the calls.
-- **Gates:** 1281 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+  on the first day and 29% on the last (#152, ruled to stay: residents 14% and 21%, Fitzroy Valley 17% and 19%). **The
+  same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
+- **Gates:** 1300 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner (#153): rerun it.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -404,9 +404,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are built**
    (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the ACE
    inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
-   the shares known at the start, and call 9 with #152, what still does not match). **Comorbidity (#148)** waits on a
-   design. **Next: part D** (a glomerular disease in an adult), with a design of its own. Every figure of
-   `remote_practice.md` is checked at its source first. Found on the way: #129 (too few dialysis patients under 65),
+   the shares known at the start; what is on record is ruled there; #152 asks it of every practice).
+   **Comorbidity (#148)** waits on a design. **Next: part D** (a glomerular disease in an adult), with its own design.
+   Every figure of `remote_practice.md` is checked at its source first. Found: #129 (too few on dialysis under 65),
    #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
    fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
    2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's

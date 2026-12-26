@@ -1878,22 +1878,27 @@ Those without diabetes or kidney disease have the ratio with a routine collectio
 Remote services' regular clients in 24 months; that a health check has a ratio is assumed), not
 every year as the guidelines ask: each routine collection with no ratio in the 11 months before is
 one chance, drawn once for the patient. **With diabetes the chance is 0.54 a year** (changed
-2026-12-26: a ratio was recorded in 12 months for 53.5% and 54.2% of the regular clients with type
-2 diabetes of Remote and Very Remote services, AIHW nKPI PI18), not every year as in a city; the
+2026-12-26: a ratio was recorded in 12 months for 53.5% and 54.2% of the regular clients with type 2
+diabetes of Remote and Very Remote services, AIHW nKPI PI18), not every year as in a city; the
 reviews of diabetes come twice a year, so a review without a ratio puts off the next for a year. A
-raised ratio is then followed as in a city (above): 0.30 repeated at three months, kidney disease
-by KDIGO once it has stayed raised, and 0.1 passed over. **Known when the history begins: 0.6 of
-those with diabetes whose ratio is usually raised and 0.2 of the others** (changed 2026-12-26, a
-judgement from three figures: the Territory's records code 39% of the Aboriginal adults who have
-kidney disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen
-2022; 49% of those with it have diabetes, CKD Consortium 2025). Of 9,077 such adults (12,000 adults
-of Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of them with diabetes, and
-958 are known at the start; 124 are referred for an uncertain cause and 81 for a ratio above 70.
-Kidney disease is on the problem list of 20% on the first day and 29% on the last, where 35% have
-it by their usual eGFR or ratio: more than the Territory's records hold (10% coded of 27%; issue
-152). Every figure was read again at its source (`research_notes/Open issues, November
-2026/albuminuria.md`, sections 5 and 6). The other patients of the practice are followed as in a
-city. The session's calls are in the design's "As built: K2".
+raised ratio is then followed as in a city (above): 0.30 repeated at three months, kidney disease by
+KDIGO once it has stayed raised, and 0.1 passed over. **Known when the history begins: 0.6 of those
+with diabetes whose ratio is usually raised and 0.2 of the others** (changed 2026-12-26, a judgement
+from three figures: the Territory's records code 39% of the Aboriginal adults who have kidney
+disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen 2022, a
+sample chosen for kidney disease; 49% of those with it have diabetes, CKD Consortium 2025). Of 9,077
+such adults (12,000 adults of Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of
+them with diabetes, and 958 are known at the start; 124 are referred for an uncertain cause and 81
+for a ratio above 70. Kidney disease is on the problem list of 20% on the first day and 29% on the
+last, where 35% have it by their usual eGFR or ratio. A cohort has more disease than the community
+has, as four adults in five are drawn with a chronic condition: as its residents
+(`--chronic-share 0`) 26% have it, where the Northern Territory estimates 26.7%, and 14% and 21%
+have it on record, where the shared record of the Fitzroy Valley's communities had 17% and 19% at
+these ages (2011, Davis 2015) and that of a Central Australian community with screening 29%
+(Gador-Whyte 2014; issue 152). Every figure behind a parameter was read again at its source; how
+each of the others was read is marked in `research_notes/Open issues, November 2026/albuminuria.md`,
+sections 5 to 7. The other patients of the practice are followed as in a city. The session's calls
+are in the design's "As built: K2".
 
 That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
 `[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
@@ -2810,15 +2815,16 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and back
   pain occurs at national rates. New kidney disease by the eGFR is found at the national rate,
   kidneys fail no faster than elsewhere, and those who already have kidney disease have less albumin
-  in the urine than remote clinics measure (the rest of issue 134). Kidney disease is on record for
-  29% of the community's adults on the last day, where the Northern Territory's records code 10%:
-  the cohort's adults have more diabetes, every low eGFR is on record, and nine in ten of those
-  with two raised ratios are recorded, so the share on record rises through a history (issue 152).
-  The record is a city general practice's: a
-  GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the state's
-  one synthetic hospital (the hospital each community sends its patients to is in the design and is
-  not used), nobody is flown out, and names are the national lists. One patient in five has no
-  status recorded, as everywhere. The ages are one set for all 31 communities.
+  in the urine than remote clinics measure (the rest of issue 134). Every usual eGFR under 60 when
+  the history begins is on record, as in a city, where general practice has a term for 16% at stage
+  3a to 65% at stage 5 (Kitsos 2019); and no remote clinic's figure was found for how often a raised
+  ratio alone is recorded, which the cohort has for 41% on the first day and 73% on the last (38%
+  and 71% of the residents, `--chronic-share 0`). Both stay for a remote practice (ruled
+  2026-12-26); the first, for every practice, is issue 152. The record is a city general practice's:
+  a GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the
+  state's one synthetic hospital (the hospital each community sends its patients to is in the design
+  and is not used), nobody is flown out, and names are the national lists. One patient in five has
+  no status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):
