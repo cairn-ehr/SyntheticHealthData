@@ -2770,11 +2770,13 @@ Again on 2026-12-26, with fewer ratios in diabetes and more kidney disease known
 the same commit: the 9 tests passed, and the survey read all 2,507 messages, none rejected.
 
 **On 2026-12-25, format 11** (an adult's smoking status), against ReportTriage's pull request 166, which
-adds 11 to `DATABASE_FORMATS` and has to be merged first: its `main` (5300d93) refuses the file. The 9
+adds 11 to `DATABASE_FORMATS`: an older ReportTriage (5300d93) refuses the file. The 9
 database tests passed on 3,000 patients (seed 3), on 1,000 with identity noise, on 1,000 in the
 compatible profile and on 300 of Maningrida, and the survey rejected no message. The worker stored and
-triaged 34,621 reports of the 3,000 patients, and nothing on a second run. **Owed**: the same check on
-its `main` once that is merged.
+triaged 34,621 reports of the 3,000 patients, and nothing on a second run. On 2026-12-26, with that
+merged (its `main`, f7d0e74) and albuminuria's step K2 in the cohort: the 9 tests passed on 600 patients of
+Aurukun and on 300 each of an ordinary cohort, of one in the compatible profile with identity noise, and of
+Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,036, 1,036 and 1,235).
 
 ## What it does not do yet
 
