@@ -411,9 +411,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
    2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's
    later admissions for diabetes. Adult risk factors: S1 built, to judge (ROADMAP).
-2. **ReportTriage's pull request 166 (format 11) merges first**; then run its check on its `main` (the `finalcheck` skill
-   says how; last run 2026-12-26 with step K2, on 600 patients of Aurukun, seed 1, at its commit 09d93f1: 9 database
-   tests pass and its survey reads all 2,507 messages, none rejected). Every ruling asked
+2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
+   says how; last run 2026-12-26 at format 11, on 600 patients of Aurukun and three cohorts of 300, seed 1, at its
+   `main` f7d0e74: 9 database tests pass and its survey rejects no message). Every ruling asked
    of 4b, 4c and 4d is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in
    `out/review/` were drawn again on 2026-12-12 on `main` after pull request 102; each script beside them takes
    `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000 for the
