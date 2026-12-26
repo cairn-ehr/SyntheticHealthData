@@ -174,15 +174,17 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   urine albumin more often, and kidney disease on record once it lasts; past 39 how often is not
   known from a study, and the nephrologist they are referred to orders no serology or biopsy.
   Its other adults have as much albumin in the urine as remote surveys find, and those without
-  diabetes or kidney disease the urine test in about one year in four; everyone with diabetes has it
-  every year, where about half of a remote service's clients do, so more kidney disease is on record
-  than such a clinic's lists hold. Everything else occurs at national rates, new kidney disease by
-  the eGFR included, and the other diseases of remote communities (rheumatic heart disease, scabies)
-  are absent. Kidneys fail no faster than elsewhere, and those who already have kidney disease have
-  less albumin in the urine than remote clinics measure. The record reads as a city general
-  practice's: no remote area nurse or Aboriginal health practitioner, no supply without a
-  prescription, no retrieval, the state's one synthetic hospital. Later parts change this (issue
-  120).
+  diabetes or kidney disease the urine test in about one year in four; those with diabetes have it
+  in about one year in two, as remote services record it. Every eGFR usually under 60 when the
+  history begins is on record as kidney disease, as in a city, where general practice has a term for
+  16% to 65% by stage; and how often a remote clinic records a raised ratio alone is not known. Both
+  stay for a remote practice (ruled 2026-12-26); the first, for every practice, is issue 152.
+  Everything else occurs at national rates, new kidney disease by the eGFR included, and the other
+  diseases of remote communities (rheumatic heart disease, scabies) are absent. Kidneys fail no
+  faster than elsewhere, and those who already have kidney disease have less albumin in the urine
+  than remote clinics measure. The record reads as a city general practice's: no remote area nurse
+  or Aboriginal health practitioner, no supply without a prescription, no retrieval, the state's one
+  synthetic hospital. Later parts change this (issue 120).
 
 ## Questions the cohort cannot answer well
 

@@ -393,11 +393,12 @@ research is section 6 of the research note; calls 5, 9 and 10 are the result.
    judgement from three figures, each read at its source. Of the Aboriginal adults of the Northern Territory with kidney
    disease, 39% have it coded in a record of NT Health (5,000 of 12,823 estimated by capture-recapture, the same share
    under and over 50: NT Health 2022). Of those a clinician finds to have it on reading the record, 72% have a coded
-   diagnosis (Chen 2022, Territory Kidney Care). And 49.3% of those with kidney disease in Territory Kidney Care have
-   diabetes (CKD Consortium 2025). The two shares give the first figure (0.49 × 0.6 + 0.51 × 0.2 = 0.40) and are 0.72 of
-   0.83 and of 0.28, about the shares with two ratios on record after four or five years at the chances of a year. **The
-   other reading is 0.72 for everyone with diabetes**, whose record has had ratios for years. Those who had
-   glomerulonephritis as a child keep none, and none is known before diabetes is found.
+   diagnosis (Chen 2022, Territory Kidney Care; a sample chosen for kidney disease, not a clinic's patients: call 9).
+   And 49.3% of those with kidney disease in Territory Kidney Care have diabetes (CKD Consortium 2025). The two shares
+   give the first figure (0.49 × 0.6 + 0.51 × 0.2 = 0.40) and are 0.72 of 0.83 and of 0.28, about the shares with two
+   ratios on record after four or five years at the chances of a year. **The other reading is 0.72 for everyone with
+   diabetes**, whose record has had ratios for years. Those who had glomerulonephritis as a child keep none, and none is
+   known before diabetes is found.
 6. **The adults who had glomerulonephritis as a child keep what was ruled for them**: a ratio every year, 0.55
    repeated, none passed over, none known at the start.
 7. **Diabetes found during the history brings no ratio before its diagnosis**, as in the city (K1, call 4), though new
@@ -408,21 +409,24 @@ research is section 6 of the research note; calls 5, 9 and 10 are the result.
    2026-12-24 for the adults who had glomerulonephritis): 124 of the 740 found at seed 4, and 81 for a ratio above
    70. The letter comes from the state's one synthetic renal clinic.
 9. **What it adds up to** (researched again on 2026-12-26: the note's section 7). Of these adults 35% have kidney
-   disease (a usual eGFR under 60 or a usual ratio of 3 or more), and the practice has it on record for 20% on the
-   first day and 29% on the last, where the Territory estimates 26.7% and its records code 10%. A third of that gap is
-   the cohort's design: four adults in five are drawn with a chronic condition. As the community's residents
-   (`--chronic-share 0`) 26% have it, diabetes is on record for 27% and 31% (28.6% of adults from 20 on the lists of
-   the Territory's remote clinics, Hare 2022), and kidney disease for 14% and 21%. The Territory's 10% is a code in NT
-   Health's own four collections, over every Aboriginal adult of the Territory. The one remote clinic whose own list
-   is published had kidney disease on record about as often as diabetes at every age (Fitzroy Valley 2011, Davis 2015:
-   14% of those over 15, which is 19% at the cohort's ages), and a community with screening had 29% (Gador-Whyte
-   2014). The share rises through a history because a cohort's adults are all alive on its last day: 24 per 1,000
-   residents a year, where Fitzroy Valley's record gained about 16 per 1,000 aged 15 and over. **What still differs,
-   and stays** (ruled 2026-12-26: "leave both as they are for the remote practice"): every usual eGFR under 60 is on
-   record (the kidney build, in a city too), where general practice has a term for 16% at stage 3a to 65% at stage 5
-   (Kitsos 2019); and of a ratio usually raised alone 38% is on record on the first day and 71% on the last, where no
-   remote clinic's figure was found and general practice's are far lower. Chen's 72% is of a sample chosen for kidney
-   disease, and its rows by stage are the stage a code names. Issue 152 keeps the first, for the whole cohort.
+   disease (a usual eGFR under 60 or a usual ratio of 3 or more), and the practice has it on record for 20% on the first
+   day and 29% on the last, where the Territory estimates 26.7% and its records code 10%. Much of that gap is the
+   cohort's design, as four adults in five are drawn with a chronic condition: all of it in who has the disease, and in
+   what is on record three fifths on the first day and two fifths on the last. As the community's residents
+   (`--chronic-share 0`) 26% have it, diabetes is on record for 27% and 31% (28.6% of adults from 20 on the lists of the
+   Territory's remote clinics, Hare 2022), and kidney disease for 14% and 21%. The Territory's 10% is a code in NT
+   Health's own four collections, over every Aboriginal adult of the Territory, towns included. The shared record of the
+   Fitzroy Valley's 22 communities had kidney disease nearly as often as diabetes (2011, Davis 2015: 14% and 17% of
+   those over 15, which for kidney disease is 17% and 19% at the residents' ages on the first and the last day), and
+   that of a Central Australian community with screening had 29% (Gador-Whyte 2014). The share rises through a history
+   because a cohort's adults are all alive on its last day: 24 per 1,000 residents a year, where Fitzroy Valley's record
+   gained about 16 per 1,000 aged 15 and over. **What still differs, and stays** (ruled 2026-12-26: "leave both as they
+   are for the remote practice"): every usual eGFR under 60 when the history begins is on record (the kidney build, in a
+   city too), where general practice has a term for 16% at stage 3a to 65% at stage 5 (Kitsos 2019); and of the
+   residents with only a raised ratio 38% have it on record on the first day and 71% on the last (41% and 73% in a
+   default cohort), where no remote clinic's figure was found and those from elsewhere are far lower (1% to 19%, in the
+   United States and in the national survey). Chen's 72% is of a sample chosen for kidney disease, and its rows by stage
+   are the stage a code names. Issue 152 keeps the first, for the whole cohort.
 10. **With diabetes a ratio in a year at a chance of 0.54** (`tested_with_diabetes`), not every year: a ratio was
     recorded in 12 months for 53.5% of the regular clients with type 2 diabetes of Remote services and 54.2% of Very
     Remote ones (AIHW nKPI PI18, June 2025), and screening of people with diabetes sat "around 50%" in Territory

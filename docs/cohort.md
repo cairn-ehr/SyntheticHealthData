@@ -1885,18 +1885,20 @@ raised ratio is then followed as in a city (above): 0.30 repeated at three month
 KDIGO once it has stayed raised, and 0.1 passed over. **Known when the history begins: 0.6 of those
 with diabetes whose ratio is usually raised and 0.2 of the others** (changed 2026-12-26, a judgement
 from three figures: the Territory's records code 39% of the Aboriginal adults who have kidney
-disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen 2022; 49%
-of those with it have diabetes, CKD Consortium 2025). Of 9,077 such adults (12,000 adults of
-Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of them with diabetes, and 958
-are known at the start; 124 are referred for an uncertain cause and 81 for a ratio above 70. Kidney
-disease is on the problem list of 20% on the first day and 29% on the last, where 35% have it by
-their usual eGFR or ratio. A cohort has more disease than the community has, as four adults in five
-are drawn with a chronic condition: as its residents (`--chronic-share 0`) 26% have it, where the
-Northern Territory estimates 26.7%, and 14% and 21% have it on record, where the one remote clinic
-whose own list is published had 19% at these ages (Fitzroy Valley 2011, Davis 2015; issue 152).
-Every figure was read again at its source
-(`research_notes/Open issues, November 2026/albuminuria.md`, sections 5 to 7). The other patients of
-the practice are followed as in a city. The session's calls are in the design's "As built: K2".
+disease, NT Health 2022; 72% of those whose record shows it have a coded diagnosis, Chen 2022, a
+sample chosen for kidney disease; 49% of those with it have diabetes, CKD Consortium 2025). Of 9,077
+such adults (12,000 adults of Aurukun, seed 4) 740 are found by the ratio in the three years, 441 of
+them with diabetes, and 958 are known at the start; 124 are referred for an uncertain cause and 81
+for a ratio above 70. Kidney disease is on the problem list of 20% on the first day and 29% on the
+last, where 35% have it by their usual eGFR or ratio. A cohort has more disease than the community
+has, as four adults in five are drawn with a chronic condition: as its residents
+(`--chronic-share 0`) 26% have it, where the Northern Territory estimates 26.7%, and 14% and 21%
+have it on record, where the shared record of the Fitzroy Valley's communities had 17% and 19% at
+these ages (2011, Davis 2015) and that of a Central Australian community with screening 29%
+(Gador-Whyte 2014; issue 152). Every figure behind a parameter was read again at its source; how
+each of the others was read is marked in `research_notes/Open issues, November 2026/albuminuria.md`,
+sections 5 to 7. The other patients of the practice are followed as in a city. The session's calls
+are in the design's "As built: K2".
 
 That urine shows red cells in 13.0% of men and 18.8% of women (Hoy 2012, Table 3;
 `[adult.red_cells]`), with a finding `red_cells` in the report's facts. **The GP refers by KDIGO's
@@ -2813,16 +2815,16 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   disease or scabies. Every condition but diabetes, high blood pressure, kidney disease and back
   pain occurs at national rates. New kidney disease by the eGFR is found at the national rate,
   kidneys fail no faster than elsewhere, and those who already have kidney disease have less albumin
-  in the urine than remote clinics measure (the rest of issue 134). Every usual eGFR under 60 is on
-  record, as in a city, where general practice has a term for 16% at stage 3a to 65% at stage 5
-  (Kitsos 2019); and no remote clinic's figure was found for how often a raised ratio alone is
-  recorded, which the cohort has for 38% on the first day and 71% on the last. Both stay for a
-  remote practice (ruled 2026-12-26); the first, for every practice, is issue 152. The record is a
-  city general practice's: a GP writes every note, medicines are PBS prescriptions, a discharge
-  summary comes from the state's one synthetic hospital (the hospital each community sends its
-  patients to is in the design and is not used), nobody is flown out, and names are the national
-  lists. One patient in five has no status recorded, as everywhere. The ages are one set for all 31
-  communities.
+  in the urine than remote clinics measure (the rest of issue 134). Every usual eGFR under 60 when
+  the history begins is on record, as in a city, where general practice has a term for 16% at stage
+  3a to 65% at stage 5 (Kitsos 2019); and no remote clinic's figure was found for how often a raised
+  ratio alone is recorded, which the cohort has for 41% on the first day and 73% on the last (38%
+  and 71% of the residents, `--chronic-share 0`). Both stay for a remote practice (ruled
+  2026-12-26); the first, for every practice, is issue 152. The record is a city general practice's:
+  a GP writes every note, medicines are PBS prescriptions, a discharge summary comes from the
+  state's one synthetic hospital (the hospital each community sends its patients to is in the design
+  and is not used), nobody is flown out, and names are the national lists. One patient in five has
+  no status recorded, as everywhere. The ages are one set for all 31 communities.
 - **Children (issue 20) have a household, growth, immunisations, acute illnesses and
   long-term conditions** (see Children). Still to come, one pull request each (the design in
   `docs/superpowers/specs/`):

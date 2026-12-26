@@ -114,13 +114,15 @@ are about the same as per national figures".
   everyone with diabetes has one every year in a city. A raised one is followed as below, but more
   are known when the history begins: 0.6 of those with diabetes whose ratio is usually raised and
   0.2 of the others (a judgement: the Northern Territory's records code 39% of the Aboriginal adults
-  who have kidney disease, and 72% of those whose record shows it). Of 9,077 such adults (12,000
-  adults of Aurukun, seed 4), 740 are found by the ratio in three years, 441 of them with diabetes,
-  and 958 are known when the history begins. Kidney disease is on the problem list of 20% on the
-  first day and 29% on the last, where 35% have it. A cohort has more disease than the community has
-  (four adults in five are drawn with a chronic condition): of its residents 26% have it, as the
-  Northern Territory estimates, and 14% and 21% have it on record, where the one remote clinic whose
-  own list is published had 19% at these ages (Fitzroy Valley 2011; issue 152).
+  who have kidney disease, and 72% of those whose record shows it, in a sample chosen for kidney
+  disease). Of 9,077 such adults (12,000 adults of Aurukun, seed 4), 740 are found by the ratio in
+  three years, 441 of them with diabetes, and 958 are known when the history begins. Kidney disease
+  is on the problem list of 20% on the first day and 29% on the last, where 35% have it. A cohort
+  has more disease than the community has (four adults in five are drawn with a chronic condition):
+  of its residents 26% have it, as the Northern Territory estimates, and 14% and 21% have it on
+  record, where the shared record of the Fitzroy Valley's communities had 17% and 19% at these ages
+  (Davis 2015) and that of a Central Australian community with screening 29% (Gador-Whyte 2014;
+  issue 152).
 
 ## Conditions that go together
 

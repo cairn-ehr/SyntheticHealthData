@@ -152,7 +152,7 @@ summariser or a second source), not read again.
 | "around 60%" of Aboriginal clients over 30 screened in two years | Northern Territory, 2021 | NT PHN Needs Assessment 2024–2027 | [S] |
 | A dipstick in 24 months for 40% (2005–09) and 47% (2012–14; Territory 64.5%, Queensland 34.5%) of well adults; an ACR or a plan after 25% and 61% of those with protein | Aboriginal health centres, most of them remote | Bailie et al., *BMC Health Serv Res* 2011;11:139; Bailie et al., *Front Public Health* 2016;4:34 | [F] agent |
 | An ACR in 12 months for 64% (Torres Strait), 83% (Cape York) and 61% (Territory) of those on diabetes registers, 2002–03; 45% rising to 81% in Derby, 1999 to 2009 | remote clinics | McDermott et al., *Med J Aust* 2004;180:512; Marley et al., *Med J Aust* 2012;197:404 | [S] |
-| Renal disease recorded for 14% of those over 15 | Fitzroy Valley, the clinic's conditions field, 2011 | Davis et al., *Rural Remote Health* 2015;15:2804 | [S] |
+| Renal disease recorded for 14% of those over 15 | Fitzroy Valley, the clinics' conditions field, 2011 | Davis et al., *Rural Remote Health* 2015;15:2804 | [F], section 7 |
 | Told they have kidney disease: 3.7% remote, 1.7% non-remote | NATSIHS 2022–23 | AIHW HPF measure 1.10 | [S] |
 | A recorded diagnosis for 23.2% and 28.1% of those whose pathology shows it | Australian general practice | Kitsos 2019 (above); Petzke et al., *BMC Nephrol* 2025;26:405 | [F] agent |
 
@@ -163,8 +163,8 @@ most (a ratio in half of them a year), and their diabetes is coded far more ofte
 
 **What was made of it** (the design's "As built: K2", calls 5, 9 and 10): a ratio in a year with diabetes at 0.54, and
 0.6 of those with diabetes and 0.2 of the others known at the start, which give the 39% over the Territory's mix (0.49 ×
-0.6 + 0.51 × 0.2) and are 0.72 of 0.83 and 0.28. What the cohort then has, and why it still records twice the
-Territory's share of adults, is section 7.
+0.6 + 0.51 × 0.2) and are 0.72 of 0.83 and 0.28. What the cohort then has, and why it still records two to three times
+the Territory's share of adults, is section 7.
 
 **Not found:** pathology against coded diagnosis in one remote clinic's own population; the share of remote adults
 without diabetes who ever had an ACR; a regional audit of the Kimberley; the nKPI's results by stage and remoteness
@@ -180,16 +180,17 @@ by stage, and Li 2025. The rest is as the agents read it: [F] agent at the full 
 
 **The cohort, like for like.** A cohort redraws four adults in five until they have a chronic condition
 (`--chronic-share`), and the Territory's figures count every resident. Aboriginal and Torres Strait Islander adults of
-12,000 drawn for Aurukun, seed 4 (Fitzroy Crossing, seed 9, is within a point), on the first and the last day:
+12,000 drawn for Aurukun, seed 4 (Fitzroy Crossing, seed 9, is within about a point for all adults, within four in any
+age band, and gains two more per 1,000 a year), on the first and the last day:
 
 | | A default cohort | The residents (`--chronic-share 0`) | Published |
 |---|---:|---:|---|
 | Have kidney disease (usual eGFR under 60 or usual ratio of 3 or more) | 35% | 26% | 26.7% (NT Health 2022); a sign of it in 32.4% of remote adults (NATSIHMS 2022-24) |
 | The same at 18 to 49, and from 50 | 26%, 48% | 17%, 45% | 20.1%, 46.4% (NT Health 2022) |
-| A usual eGFR under 60 | 10% | 7% | 7.0% of remote adults (NATSIHMS 2022-24) |
-| Diabetes on record | 40%, 46% | 27%, 31% (from 20: 29%, 32%) | 28.6% from 20 (Hare 2022); 29.2% from 15 (White 2024); 17% from 15 (Davis 2015) |
-| Kidney disease on record | 20%, 29% | 14%, 21% | 14% from 15 and 19% at the cohort's ages (Davis 2015); 29% (Gador-Whyte 2014); 10% (NT Health 2022) |
-| The same at 18 to 24, 25 to 39, 40 to 54 and from 55, first day | 6%, 11%, 23%, 31% | 3%, 6%, 19%, 29% | 2%, 8%, 24.5%, 42.5% (Davis 2015, from 15) |
+| A usual eGFR under 60 | 10% | 7% | 7.0% of remote adults (NATSIHMS 2022-24, the source of the rate) |
+| Diabetes on record | 40%, 46% | 27%, 31% (from 20: 29%, 32%) | 28.6% from 20 (Hare 2022, the source of the rate); 29.2% from 15 (White 2024); 17% from 15 (Davis 2015) |
+| Kidney disease on record | 20%, 29% | 14%, 21% | 14% from 15; at the residents' ages 17% and 19% (Davis 2015); 29% (Gador-Whyte 2014); 10% (NT Health 2022) |
+| The same at 18 to 24, 25 to 39, 40 to 54 and from 55 (ages on the last day), first day | 6%, 11%, 23%, 31% | 3%, 6%, 19%, 29% | 2%, 8%, 24.5%, 42.5% (Davis 2015, from 15) |
 | The same on the last day | 10%, 18%, 32%, 43% | 6%, 11%, 27%, 41% | |
 | Newly on record a year, per 1,000 adults | 30 | 24 | about 16 per 1,000 aged 15 and over (Davis 2015) |
 
@@ -215,24 +216,28 @@ by stage, and Li 2025. The rest is as the agents read it: [F] agent at the full 
 
 **What it supports.**
 
-1. **A third of the gap is the cohort's design.** As residents, 26% have kidney disease and diabetes is on record for
-   29% to 32% from 20: the Territory's 26.7% and Hare's 28.6%.
+1. **Much of the gap is the cohort's design**: all of it in who has kidney disease (35%, and 26% as residents, against
+   the Territory's 26.7%), and in what is on record, against the Territory's 10%, about three fifths on the first day
+   (20%, and 14% as residents) and two fifths on the last (29%, and 21%). As residents diabetes is on record for 29% to
+   32% from 20, as in Hare (28.6%), from whom the rate is taken.
 2. **The Territory's 10% is not what a clinic's record holds.** It is a code in NT Health's own four collections, over
-   every Aboriginal adult of the Territory. The one remote clinic whose own list is published had kidney disease on
-   record about as often as diabetes at every age: at the cohort's ages that is 19% of adults (the session's
-   arithmetic on Figure 3), where the residents of the cohort have 14% on the first day and 21% on the last. A
-   community with screening had 29%.
+   every Aboriginal adult of the Territory. Two records of remote communities themselves are published. The Fitzroy
+   Valley's, shared by its 22 communities, had kidney disease nearly as often as diabetes (14% and 17% from 15; as often
+   from 55): at the residents' ages that is 17% of adults on the first day and 19% on the last (the session's arithmetic
+   on Figure 3), where the residents of the cohort have 14% and 21%. That of a Central Australian community, with
+   screening, had 29%.
 3. **A cohort's share must rise through a history.** Its adults are all alive on the last day and nobody joins, so
    what is newly recorded only adds. Fitzroy Valley's record gained about 38 a year among some 2,340 aged 15 and over
    (67% of 3,495), 16 per 1,000; the residents of the cohort gain 24 per 1,000 adults, who are older (31% from 50,
    where the valley had 20% of those from 15). Its diabetes gained 13 per 1,000, the cohort's 11.
-4. **What differs is which kidney disease is on record.** Every usual eGFR under 60 is, where general practice has a
-   term for 16% at stage 3a to 65% at stage 5, and a fifth to seven in ten First Nations adults say they have it.
-   Over the remote community's stages Kitsos's shares come to a third. This is the cohort's design everywhere
-   (`adult_onsets_ckd.md`, finding 4), not the remote practice's.
-5. **For a raised ratio alone the sources disagree.** General practice and surveys have it recorded or known rarely
-   (1% to 19%); the remote clinics' records hold kidney disease as often as diabetes. The cohort's residents have 38%
-   of it on record on the first day and 71% on the last.
+4. **What differs is which kidney disease is on record.** Every usual eGFR under 60 when the history begins is, where
+   general practice has a term for 16% at stage 3a to 65% at stage 5, and a fifth to seven in ten First Nations adults
+   say they have it. Over the remote community's stages Kitsos's shares come to a third. This is the cohort's design
+   everywhere (`adult_onsets_ckd.md`, finding 4), not the remote practice's.
+5. **For a raised ratio alone the sources disagree.** Practices and veterans in the United States and the national
+   survey have it recorded or known rarely (1% to 19%; no figure of Australian general practice was found); the remote
+   communities' records hold kidney disease nearly as often as diabetes, or more often. The cohort's residents have 38%
+   of it on record on the first day and 71% on the last, a default cohort's adults 41% and 73%.
 
 **Not found:** a remote clinic's coded diagnoses against its own pathology, by stage or for the ratio alone; how
 often a remote clinic repeats a first raised ratio; a remote clinic's recorded kidney disease at two dates; the
