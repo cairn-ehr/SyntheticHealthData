@@ -165,9 +165,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
       at 0.54 a year; 0.6 and 0.2 known at the start): judge its examples
       (`out/review/remote_albuminuria_examples.md`) and calls ("As built: K2": 5, the shares known at the start, or
       0.72 for everyone with diabetes; 9, what still does not match).
-- [ ] **(decision)** A remote practice has kidney disease on record for 29% of its Aboriginal and Torres Strait
-      Islander adults, where the Northern Territory's records code 10% (#152): more diabetes than the Territory's
-      adults have, every low eGFR on record, and nine in ten of those with two raised ratios recorded.
+- [ ] **(decision)** Which kidney disease a practice has on record (#152, researched 2026-12-26; `albuminuria.md`,
+      section 7). The share of adults fits a remote clinic's own list once the cohort's surplus of chronic disease is
+      taken out. But every usual eGFR under 60 is on record, in a city too, where general practice has a term for 16% at
+      stage 3a to 65% at stage 5; and a raised ratio alone is for 38% to 71% in a remote practice, with no clinic's
+      figure found.
 - [ ] **(decision)** Chronic conditions come together too rarely (#148; research in
       `research_notes/Open issues, November 2026/comorbidity.md`): with diabetes, high blood pressure is less
       likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
