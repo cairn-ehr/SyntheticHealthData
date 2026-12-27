@@ -1127,6 +1127,7 @@ uncoded_combinations = [
     "oxycodone + naloxone",
     "trimethoprim + sulfamethoxazole",  # a child's (acute.toml)
     "amoxicillin + clavulanic acid",  # a child's (acute.toml)
+    "calcium + colecalciferol",  # with prednisolone (glomerular.toml)
 ]
 # Share of medicines otherwise left uncoded. A knob for test data, not an estimate: Australian
 # prescribing software picks a medicine from its drug database, so a medicine is uncoded only

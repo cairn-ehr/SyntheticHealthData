@@ -65,6 +65,16 @@ def main(argv: list[str] | None = None) -> int:
         "the record says what differs. Other values scale the rates.",
     )
     p.add_argument(
+        "--glomerular-disease",
+        type=float,
+        default=1.0,
+        metavar="N",
+        help="new glomerular disease in adults, at N times the published rates (default 1: one "
+        "cohort of 3,000 patients in fourteen has such a patient; 50 gives three or four in each; "
+        "0 gives none; at most 1000). A cohort at more than 1 is for testing and does not show how "
+        "common the disease is. None with --remote",
+    )
+    p.add_argument(
         "--narrate",
         metavar="MODEL",
         help="rewrite documents with this local model; a rewrite that changes a fact "
@@ -96,6 +106,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     if args.child_share is not None and not 0 <= args.child_share <= 1:
         p.error(f"--child-share must be from 0 to 1, not {args.child_share}")
+    if not 0 <= args.glomerular_disease <= 1000:
+        p.error(f"--glomerular-disease must be from 0 to 1000, not {args.glomerular_disease}")
     place = args.remote
     if place is not None:
         if args.practices not in (None, 1):
@@ -114,6 +126,7 @@ def main(argv: list[str] | None = None) -> int:
         child_share=args.child_share,
         identity_noise=args.identity_noise,
         remote=place,
+        glomerular_disease=args.glomerular_disease,
     )
     records = draw_cohort(spec)
     if args.narrate:

@@ -215,6 +215,23 @@ Below an eGFR of 30 patches are given instead of either tablet, and beside an an
 opioid, insulin or a sulfonylurea instead of bupropion (a judgement). Nicotine replacement bought
 without a prescription is not on record.
 
+## Medicines of IgA nephropathy
+
+For a patient whose IgA nephropathy is found during the history ([chapter
+3](03-conditions.md#a-glomerular-disease-found-during-the-history)). The ACE inhibitor or ARB is one of
+those of the class, at its lowest strength. The nephrologist starts the rest on one day, for nine
+months (`[iga.medicines]` in `data/glomerular.toml`; ruled 2026-12-27):
+
+| Medicine | Directions | Who |
+|---|---|---|
+| Prednisolone 5 mg tablets (PBS 1917X) | 40 mg once daily for 2 months, then 5 mg less each month | 0.4 of those the rule allows |
+| Trimethoprim 160 mg with sulfamethoxazole 800 mg (PBS 2951H) | one tablet three times a week | with prednisolone, unless the allergy list has sulfonamides |
+| Calcium with colecalciferol | one tablet daily | with prednisolone |
+
+The dose is KDIGO's reduced one, at 80 kg and over. The list has the prednisolone as one row with its
+whole plan in the directions and no strength of its own. Nobody starts an SGLT2 inhibitor for the
+kidneys with prednisolone or after it.
+
 ## Allergies and adverse reactions
 
 Each patient has an `allergy_status`: `recorded`, `none_known`, or `not_asked` (5%; the RACGP

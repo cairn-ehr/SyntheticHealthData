@@ -22,7 +22,7 @@ from synthetichealthdata.cohort import apsgn_adult
 from synthetichealthdata.cohort.identity import RENAL_CLINIC
 from synthetichealthdata.cohort.kidney_diagnosis import Course
 from synthetichealthdata.cohort.letters import _letter
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import ckd_plan
 from synthetichealthdata.cohort.note_plans import CONDITION_NAMES
 from synthetichealthdata.cohort.onset_notes import _listed
@@ -79,6 +79,30 @@ def plan_line(record: PatientRecord, course: Course, cfg: dict[str, Any]) -> lis
     return []
 
 
+def sglt2_advice(
+    record: PatientRecord, day: date, egfr: Result, uacr: float, rule: dict[str, Any]
+) -> list[str]:
+    """What a nephrologist's letter of `day` says of an SGLT2 inhibitor for the kidneys: one line,
+    or none. `rule` is [adult.referral] `sglt2_inhibitor`, the PBS's: an eGFR and a uACR in its
+    limits, and an ACE inhibitor or ARB for long enough. The words are those the GP's side reads the
+    advice by (advice._nephrologist_advises)."""
+    low, high = rule["egfr"]
+    taking = record.taking(day)
+    if any(m.drug_class == "sglt2_inhibitor" for m in taking):
+        return ["Continue the SGLT2 inhibitor for kidney protection."]
+    if (
+        egfr.comparator is None  # ">90" is held as 90 with a comparator
+        and low <= egfr.value <= high
+        and uacr >= rule["uacr"]
+        and any(
+            m.drug_class == "acei_arb" and (day - m.started).days >= rule["after_days"]
+            for m in taking
+        )
+    ):
+        return ["Suggest an SGLT2 inhibitor for kidney protection."]
+    return []
+
+
 def referral_letter(
     record: PatientRecord,
     course: Course,
@@ -123,17 +147,7 @@ def referral_letter(
         if taken
         else "Consider an ACE inhibitor or ARB if albuminuric and potassium allows."
     ]
-    sglt2 = cfg["sglt2_inhibitor"]
-    low, high = sglt2["egfr"]
-    if any(m.drug_class == "sglt2_inhibitor" for m in record.taking(day)):
-        recommendations.append("Continue the SGLT2 inhibitor for kidney protection.")
-    elif (
-        egfr.comparator is None  # ">90" is held as 90 with a comparator
-        and low <= egfr.value <= high
-        and uacr >= sglt2["uacr"]
-        and any((day - m.started).days >= sglt2["after_days"] for m in taken)
-    ):
-        recommendations.append("Suggest an SGLT2 inhibitor for kidney protection.")
+    recommendations += sglt2_advice(record, day, egfr, uacr, cfg["sglt2_inhibitor"])
     every = "3 months" if ckd_plan(stage, category) == "red" else "12 months"
     recommendations += [
         f"EUC and uACR every {every} with the practice.",

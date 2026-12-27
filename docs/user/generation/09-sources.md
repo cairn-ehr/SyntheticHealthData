@@ -123,6 +123,12 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.1186/s12882-019-1605-6, Table 1 (ANZDATA: all glomerulonephritis). For the ages of the
   whole group: ANZDATA *49th Annual Report*, Chapter 2, Table 2.7, and Jose et al., *Med J Aust*
   2022;216:140, doi:10.5694/mja2.51361.
+- IgA nephropathy found in an adult (`data/glomerular.toml`; `kidney_causes_glomerular.md` there):
+  Jegatheesan et al. 2016, doi:10.1111/nep.12559 (Queensland's kidney biopsies: the rate); Pitcher et
+  al. 2023, doi:10.2215/CJN.0000000000000135 (the United Kingdom's registry: age, sex, the fall of the
+  eGFR); Coppo et al. 2014, doi:10.1038/ki.2014.63 (VALIGA: eGFR, protein, blood pressure, Oxford
+  score, treatment); doi:10.1159/000183673 (the first sign, 68 patients); KDIGO's guideline of 2025
+  (treatment). The population by age: World Bank, 2024 (CC BY 4.0).
 - AIHW, *Chronic kidney disease: Australian facts* (web report, updated 27 May 2026), "Treatment of
   kidney failure", Figure 1 (linked ANZDATA and death records, 2021): new kidney failure with and
   without dialysis or a transplant, by age; the share of patients at stage 5 who are on dialysis.

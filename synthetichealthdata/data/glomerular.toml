@@ -1,0 +1,136 @@
+# Glomerular disease found in an adult (issue 120, part D). Read by cohort/glomerular.py, used by
+# cohort/glomerular*.py.
+#
+# The design is docs/superpowers/specs/2026-12-27-glomerular-adult-design.md: its eight questions
+# were ruled on 2026-12-27, to stand until evidence speaks against one. The research is
+# "research_notes/Open issues, November 2026/kidney_causes_glomerular.md". Short names of the sources:
+# - Jegatheesan: Jegatheesan et al. 2016, doi:10.1111/nep.12559, every biopsy of a Queensland adult,
+#   2002 to 2011.
+# - Pitcher: Pitcher et al. 2023, doi:10.2215/CJN.0000000000000135, the United Kingdom's registry of
+#   rare kidney diseases, 2,299 adults with IgA nephropathy.
+# - Victoria: doi:10.1111/imj.16127, ANCA-associated vasculitis with kidney disease in rural and
+#   regional Victoria, 2013 to 2021, 28 patients.
+# - PEXIVAS: doi:10.1056/NEJMoa1803537, the trial of plasma exchange and of steroid doses in severe
+#   ANCA-associated vasculitis, 704 people.
+
+[rates.iga_nephropathy]
+# New cases a year per 100,000 adults (Jegatheesan).
+per_100000_adults = 1.41
+# The age at diagnosis: median and quartiles, read as a normal distribution cut at 18 (Pitcher).
+ages = [41, 31, 52]
+# Share who are men (Pitcher).
+male = 0.71
+
+[rates.anca_vasculitis]
+# 0.93 a year per 100,000 people (Victoria), all taken as adults: times the 27,194,286 people of
+# Australia over its 21,350,441 adults, by the source of [population].
+per_100000_adults = 1.18
+ages = [68, 59, 77]
+# Share who are men (PEXIVAS).
+male = 0.56
+
+[population]
+# The people of Australia in 2024, by the age a band begins at: what a share of the cases is divided
+# by to give a rate at an age. World Bank, population by sex and five-year age group (CC BY 4.0). 18
+# and 19 are taken as two fifths of the group from 15 to 19.
+from_age = [18, 30, 40, 50, 60, 70, 80]
+male = [2136273, 1978957, 1748066, 1621692, 1424854, 1052513, 528000]
+female = [2028144, 2000877, 1779705, 1677190, 1526017, 1149347, 698807]
+
+# IgA nephropathy, from the first visit on. More short names:
+# - VALIGA: Coppo et al. 2014, doi:10.1038/ki.2014.63, 1,147 Europeans at their biopsy.
+# - 1986: doi:10.1159/000183673, the first sign of 68 patients, mean age 25 (abstract).
+[iga]
+# The share whose first sign is visible blood, with a sore throat; the rest are found by a dipstick at
+# a visit for something else (1986; ruled, question 2).
+visible = 0.25
+# The usual eGFR on the first day, mean and standard deviation (VALIGA), and the least it is, on that
+# day and to the end of the history (the design; most medicines' kidney limits are at 30).
+egfr = [73, 30]
+egfr_least = 30
+# How much it falls a year: the median of 2,299 adults (Pitcher).
+decline = 2.4
+# The usual uACR from the first day, before any medicine lowers it: median and quartiles in mg/mmol,
+# from the protein of VALIGA's patients (1.3 g a day, 0.6 to 2.6) at 70 mg/mmol to the gram (KDIGO),
+# and the least it is.
+uacr = [95, 37, 190]
+uacr_least = 30
+# The share with high blood pressure at the diagnosis (VALIGA). Where it is not on record before, the
+# patient's usual pressure is one of a person with it, and the readings show it.
+high_blood_pressure = 0.65
+# The urine: the share with red cell casts, and the red cells, x10^6/L (judgements).
+casts = 0.3
+red_cells = [50, 500]
+# Of those who may start an ACE inhibitor or ARB at the diagnosis, the share who do (VALIGA: 86% had
+# one in the end; ruled, question 6). Who may is as in cohort.toml's [onset.ckd] and [advice].
+acei_arb = 0.86
+# Anti-MPO, anti-PR3 and anti-GBM are normal: drawn evenly between these shares of each upper limit (a
+# judgement). C3 and C4 are drawn within their intervals.
+antibodies = [0.1, 0.8]
+# The biopsy the nephrologist's second letter reports: how many glomeruli it has (a judgement), and
+# the share with each lesion of the Oxford score (VALIGA): `t` has tubular atrophy of T1 or T2, and
+# `t2` of T2. Each is drawn by itself.
+glomeruli = [12, 30]
+oxford = { m = 0.28, e = 0.11, s = 0.70, t = 0.21, t2 = 0.036, c = 0.11 }
+# Another urine culture of the same patient, sent for something else, has `red_cells` too. There is none
+# from this many days before the first visit until its results are known: it would have found the
+# disease (a judgement).
+no_culture_days = 14
+# Findings the first ultrasound does not have, since a biopsy follows (imaging_findings.toml).
+not_on_ultrasound = ["solid_renal_lesion", "hydronephrosis"]
+# Why an NSAID stopped at the visit for the results.
+nsaid_stopped = "stopped: suspected glomerular disease"
+
+# Prednisolone, started by the nephrologist at the third letter (ruled, question 5): this share of
+# those with a uACR above `uacr_above` mg/mmol after an ACE inhibitor or ARB for `acei_arb_days`, an
+# eGFR of `egfr_least` or more, no diabetes and no SGLT2 inhibitor. For nine months, each month taken
+# as 30.4 days, with EUC and FBC every 30 days.
+[iga.steroid]
+share = 0.4
+uacr_above = 70
+acei_arb_days = 90
+egfr_least = 30
+days = 274
+tests_every_days = 30
+completed = "course completed"
+
+# What starts that day. KDIGO's reduced dose, at 80 kg and over: 40 mg a day for two months, then 5 mg
+# less each month. The PBS items were read at pbs.gov.au: 1917X "prednisolone 5 mg tablet, 60" on
+# 2026-12-20, 2951H "trimethoprim 160 mg + sulfamethoxazole 800 mg tablet, 10" on 2026-12-06. Calcium
+# with colecalciferol is bought without a prescription. The prednisolone has no `strength`: its dose
+# changes, and is in the directions.
+[iga.medicines.prednisolone]
+drug_class = "corticosteroid"
+pbs = "1917X"
+form = "Tablet 5 mg"
+directions = "40 mg once daily for 2 months, then 5 mg less each month"
+
+[iga.medicines."trimethoprim + sulfamethoxazole"]
+drug_class = "antibiotic"
+concepts = ["antibiotic", "trimethoprim"]  # the second is ReportTriage's key: it raises potassium
+pbs = "2951H"
+form = "Tablet 160 mg-800 mg"
+strength = "160 mg + 800 mg"
+directions = "one tablet three times a week"
+not_with_allergy = "sulfonamide_antibiotics"
+
+[iga.medicines."calcium + colecalciferol"]
+drug_class = "calcium_vitamin_d"
+directions = "one tablet daily"
+
+[iga.days]
+# Each is a range in days, drawn evenly, from what the comment names; then the next working day. All
+# judgements, but the reports of a laboratory: 3 to 7 days for the serology, 2 to 3 for a urine culture
+# (as in apsgn.toml).
+collected = [1, 1]            # the first visit: never the same day, or it could be hours before it
+serology = [3, 7]             # the collection, to the report
+urine = [2, 3]                # the collection, to the report
+ultrasound = [2, 7]           # the first visit
+results = [1, 3]              # the last of these three reports
+repeat = [28, 28]             # the visit for the results: "Repeat EUC and uACR in 4 weeks"
+first_letter = [28, 70]       # the visit for the results, at which the GP refers
+biopsy = [14, 42]             # the first letter
+second_letter = [14, 28]      # the biopsy
+diagnosis = [3, 14]           # the second letter, to the visit about it
+third_letter = [100, 150]     # that visit
+before_third = [-10, -7]      # the third letter: the last tests before it, 90 days or more on the medicine

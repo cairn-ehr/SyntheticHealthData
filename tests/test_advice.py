@@ -6,7 +6,7 @@ from datetime import timedelta
 
 import pytest
 
-from synthetichealthdata.cohort import simulate, visits
+from synthetichealthdata.cohort import advice, visits
 from synthetichealthdata.cohort.medicines import _strengths, min_egfr, strength_of
 from synthetichealthdata.cohort.model import CEASED, WITHHELD, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import Context
@@ -23,12 +23,12 @@ def pairs() -> list[Pair]:
     """Each patient as drawn, the same patient with no advice followed, and the medicines
     that following it added."""
     followed = [draw_patient(SPEC, i)[0] for i in range(1, SPEC.patients + 1)]
-    real = simulate._advised
-    simulate._advised = lambda *args, **kwargs: ()  # type: ignore[assignment]
+    real = advice._advised
+    advice._advised = lambda *args, **kwargs: ()  # type: ignore[assignment]
     try:
         plain = [draw_patient(SPEC, i)[0] for i in range(1, SPEC.patients + 1)]
     finally:
-        simulate._advised = real
+        advice._advised = real
     return [
         (a, b, [m for m in a.medications if m not in b.medications])
         for a, b in zip(followed, plain, strict=True)

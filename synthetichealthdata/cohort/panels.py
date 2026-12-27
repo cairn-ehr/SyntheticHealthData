@@ -39,6 +39,9 @@ PANELS = {
     "COELIAC": ("Coeliac serology", "CH", ("ttg_iga", "iga")),
     "COMPLEMENT": ("Complement C3 and C4", "CH", ("c3", "c4")),
     "STREP": ("Streptococcal serology", "CH", ("asot", "anti_dnase_b")),
+    # What a GP asks for, with the complement, when an adult's urine shows glomerular bleeding.
+    "ANCA": ("ANCA: antibodies to MPO and PR3", "CH", ("anti_mpo", "anti_pr3")),
+    "GBM": ("Glomerular basement membrane antibody", "CH", ("anti_gbm",)),
 }
 REQUESTED = ("TFT", "IRON", "VITD", "B12", "CRP", "PSA")
 """The panels a GP adds to a routine collection. Their results come from a patient's

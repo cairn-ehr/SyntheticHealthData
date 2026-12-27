@@ -16,6 +16,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
 - `albuminuria_level`: who has a urine albumin every year and how high it usually is, and
   `kidney_albuminuria`, the kidney disease it shows during the history;
+- `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
+  brings, and `glomerular_notes`, its documents;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;
@@ -32,9 +34,11 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import (
     adult_onset,
+    advice,
     albuminuria_level,
     apsgn_adult,
     childdata,
+    glomerular_course,
     kidney_albuminuria,
     kidney_cause,
     kidney_diagnosis,
@@ -44,16 +48,12 @@ from synthetichealthdata.cohort import (
 )
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
-from synthetichealthdata.cohort.advice import (
-    ADVISING,
-    _advised,
-    _started_on_advice,
-    _started_on_metformin,
-)
+from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
+from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
 from synthetichealthdata.cohort.history import (
     allergy_list,
     past_medicines,
@@ -342,6 +342,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         ratio, record, baseline, yearly, diabetic, history_start, community
     )
     play = kidney_onset.played
+    # A glomerular disease that shows during the history (issue 120, part D).
+    if found is None:
+        high = prevalence("hypertension", sex, age, own)
+        record, baseline = glomerular_course.drawn(
+            spec, record, baseline, age, high, history_start, end
+        )
+        if baseline.glomerular is not None:
+            play = glomerular_course.played
+            egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
     def with_diabetes(
@@ -394,6 +403,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
+        if usual.glomerular is not None:
+            taken = stream(spec.seed, "glomerular values", person.id, "serology")
+            episodes = glomerular_course.with_serology(
+                taken, record, usual.glomerular, episodes, end
+            )
         # Each collection is sent under the laboratory's registration of the day, if any.
         record = replace(
             record,
@@ -418,7 +432,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             )
             lasts = {v.tests[-1] for v in diabetes.visits}
             written = (*beside_the_notes(written, record, lasts), *notes)
-        if usual.kidney is not None:
+        if usual.glomerular is not None:
+            for_these = stream(spec.seed, "glomerular notes", person.id)
+            written = glomerular_documents(record, usual.glomerular, written, for_these, zone, end)
+        elif usual.kidney is not None:
             for_these = stream(spec.seed, "kidney notes", person.id)
             written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
         record = replace(record, documents=written)
@@ -433,6 +450,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             _band(age),
             parameters()["reports"],
         )
+        if usual.glomerular is not None:
+            for_urine = stream(spec.seed, "glomerular notes", person.id, "cultures")
+            further = cultures(usual.glomerular, further, for_urine)
         record = replace(
             record,
             documents=tuple(sorted((*record.documents, *further), key=lambda d: d.written)),
@@ -444,28 +464,16 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     if crosses:
         # Now that the medicines are known: 60 as measured on those of the day.
         baseline = kidney_onset.crossing(baseline, history_start, crosses, record)
-    first, usual = course(record)
-    # What a specialist advised and the GP then started. Letters are weighed oldest first,
-    # and after each medicine the history is run again, so that a later letter is the one
-    # the record has with that medicine in it (an SGLT2 inhibitor lowers the HbA1c that an
-    # endocrinologist's letter would have followed). A medicine changes nothing before its
-    # first day: its class adds no draw to the tests' stream (see _collection_times), so
-    # the letter that advised it, and the results it rests on, are what they were.
-    advice = stream(spec.seed, "advice", person.id)
     held = frozenset({c for c, present in has.items() if present} | kinds)
-    weighed = 0
-    while True:
-        letters = [
-            d for d in first.documents if d.kind == "specialist_letter" and d.specialty in ADVISING
-        ]
-        if weighed >= len(letters):
-            break
-        entry = _advised(advice, first, letters[weighed], held, egfr_now, end)
-        weighed += 1
-        if entry:
-            record = _started_on_advice(record, entry)
-            record = risk_factors.beside_advised(record, entry, quitting)
-            first, usual = course(record)
+    first, usual = advice.followed(
+        stream(spec.seed, "advice", person.id),
+        record,
+        course,
+        lambda r, entry: risk_factors.beside_advised(r, entry, quitting),
+        held,
+        egfr_now,
+        end,
+    )
     record = visits(
         stream(spec.seed, "visits", person.id),
         first,

@@ -67,9 +67,8 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   disease; no other adult condition resolves.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
   once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
-  the diagnosis, and its urine never shows casts, as the diseases that lead to kidney failure are
-  not modelled (issue 120). Only in the adults of a remote community who had post-streptococcal
-  glomerulonephritis as a child can the urine show blood. Kidney disease found by the urine albumin
+  the diagnosis. Its urine never shows casts, and shows blood only in the adults of a remote community
+  who had post-streptococcal glomerulonephritis as a child. Kidney disease found by the urine albumin
   is referred only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and
   no diabetes 0.15 have a yearly uACR and the others never one, and a yearly test can come two years
   apart (issue 146). Over half of the patients whose eGFR crosses 60 are diagnosed before the
@@ -84,9 +83,20 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   the cohort's dialysis patients are still older than a registry's, though dialysis follows age
   (issue 129) and nobody has a kidney transplant (issue 127). The ages by cause off dialysis are
   measured from one clinic's chart, the ages of each glomerular disease are a United States
-  registry's, and reflux nephropathy has no age. Nobody with an eGFR of 30 or more has a cause, and
-  no glomerular disease is found during the history. The clinic's shares are one state's, and the
+  registry's, and reflux nephropathy has no age. Nobody with an eGFR of 30 or more has a cause,
+  but for the IgA nephropathy found during the history. The clinic's shares are one state's, and the
   registry's are of people starting dialysis.
+- **IgA nephropathy found during the history** (issue 120, step D1) is the only glomerular disease that
+  is: vasculitis is to come (step D2), and lupus nephritis, membranous nephropathy and the others are not
+  planned. About 0.85 of the cases that the rate gives are there, as it is never drawn beside other
+  kidney disease or an admission. Few begin with an eGFR under 60 (5%; about a third by a European
+  cohort's mean of 73 and SD of 30), since nobody has a low result that was passed over. High blood pressure of the disease
+  is not on the problem list, and has no note before the first visit. The treatment does not act on the
+  disease: prednisolone lowers no uACR and raises no glucose, which an adult's tests do not have, and
+  trimethoprim moves neither creatinine nor potassium. The letters ask for a uACR every 3 months; the
+  practice does one a year, as in all kidney disease (issue 146). The lesions of the Oxford score are
+  drawn one by one, whatever the eGFR. The yearly review has no plan line for the
+  disease or for prednisolone. Nobody has a flare, a second bleed or a biopsy that goes wrong.
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no

@@ -175,6 +175,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
       redraw for `--chronic-share` and missing links. A design first: how patients are selected, which links and
       factors, and what to check against. Includes #124.
+- [ ] **(decision)** IgA nephropathy found in an adult (#120, step D1; built 2026-12-27): judge the remaining calls
+      in the design's "As built: D1" (three questions on the drawn examples were ruled that day).
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
@@ -302,8 +304,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
       APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
-      community (#134, steps K1 and K2), 2026-12-25. Next: one found in an adult (D), with the results of a
-      glomerular disease (B): designed and ruled 2026-12-27; to build: D1, IgA nephropathy, then D2, vasculitis.
+      community (#134, steps K1 and K2), 2026-12-25. One found in an adult (D), with the results of a glomerular
+      disease (B), designed and ruled 2026-12-27: D1, IgA nephropathy, built that day. Next: D2, vasculitis.
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).

@@ -23,11 +23,14 @@ def renal_ultrasound(
     number: int,
     stage: str | None = None,
     normal: bool = False,
+    history: str | None = None,
 ) -> Document:
     """The ultrasound of chronic kidney disease. `stage` is the stage the request gives,
     where it is not that of the latest eGFR, and `normal` a scan that shows nothing of it:
-    most of those requested at a new diagnosis (kidney_notes.py). A patient whose kidney
-    disease has a named structural cause (`kidney_cause`) has the scan of that cause."""
+    most of those requested at a new diagnosis (kidney_notes.py). `history` is the request's
+    reason where no kidney disease is known yet (glomerular_notes.py), and no stage is given.
+    A patient whose kidney disease has a named structural cause (`kidney_cause`) has the scan of
+    that cause."""
     record = ctx.record
     stage = stage or ctx.ckd_stage() or "G3b"
     small = stage in ("G4", "G5", "G5D") and not normal
@@ -104,11 +107,11 @@ def renal_ultrasound(
             "renal_us", rng, findings, conclusion, {"small" if small else "normal_size"}
         )
     radiologist = _person(rng, IMAGING.format(state=record.person.state))
+    known = f"Chronic kidney disease {stage}. Assess renal size and exclude obstruction."
     text = "\n".join(
         [
             "ULTRASOUND KIDNEYS AND BLADDER",
-            f"Clinical history: Chronic kidney disease {stage}. Assess renal size and exclude "
-            "obstruction.",
+            f"Clinical history: {history or known}",
             "Technique: Real-time ultrasound of the kidneys and bladder.",
             "Findings:",
             *body,
@@ -131,7 +134,7 @@ def renal_ultrasound(
             "section": "RUS",
             "procedure": "USKIDNEY",
             "kidney_lengths_cm": [right, left],
-            "stage": stage,
+            "stage": None if history else stage,
             **_planted_facts(planted),
         },
     )

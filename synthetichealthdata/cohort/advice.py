@@ -2,13 +2,14 @@
 
 `_advised` reads one endocrinologist's or nephrologist's letter and decides whether the GP starts
 a medicine it advises ([advice] in cohort.toml); `_started_on_advice` puts that medicine in the
-record, with what a later acute kidney injury does to it. `simulate.draw_patient` weighs the
-letters oldest first and runs the history again after each medicine.
+record, with what a later acute kidney injury does to it. `followed` weighs the letters oldest
+first and runs the history again after each medicine.
 """
 
 from __future__ import annotations
 
 import random
+from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 
@@ -21,6 +22,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.monitoring import CHECKED_AFTER_START
+from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
@@ -174,3 +176,38 @@ def _started_on_metformin(
     if rng.random() < parameters()["coding"]["uncoded_medicines"]:
         dosed = replace(dosed, drugref=None)
     return _started_on_advice(record, dosed)
+
+
+def followed(
+    rng: random.Random,
+    record: PatientRecord,
+    course: Callable[[PatientRecord], tuple[PatientRecord, Baseline]],
+    beside: Callable[[PatientRecord, MedicationEntry], PatientRecord],
+    held: frozenset[str],
+    egfr_now: float,
+    end: date,
+) -> tuple[PatientRecord, Baseline]:
+    """What a specialist advised and the GP then started: the last history, and its usual values.
+
+    `course` runs the history of a record (its tests and documents), `beside` changes what a
+    medicine started on advice makes unnecessary, and `held` are the conditions the choice of a
+    medicine depends on. Letters are weighed oldest first, and after each medicine the history is
+    run again, so that a later letter is the one the record has with that medicine in it (an
+    SGLT2 inhibitor lowers the HbA1c that an endocrinologist's letter would have followed). A
+    medicine changes nothing before its first day: its class adds no draw to the tests' stream
+    (see monitoring._collection_times), so the letter that advised it, and the results it rests
+    on, are what they were.
+    """
+    first, usual = course(record)
+    weighed = 0
+    while True:
+        letters = [
+            d for d in first.documents if d.kind == "specialist_letter" and d.specialty in ADVISING
+        ]
+        if weighed >= len(letters):
+            return first, usual
+        entry = _advised(rng, first, letters[weighed], held, egfr_now, end)
+        weighed += 1
+        if entry:
+            record = beside(_started_on_advice(record, entry), entry)
+            first, usual = course(record)

@@ -156,9 +156,12 @@ def _note(
     rng: random.Random,
     zone: ZoneInfo,
     pressure: tuple[int, int] | None = None,
+    key: str = "CKD",
+    examined: str = "",
 ) -> Document:
-    """A note of the course, with the reading of its own visit: `pressure`, where the course
-    took one at it (the diagnosis, before any medicine started)."""
+    """A note of a course of kidney disease, with the reading of its own visit: `pressure`, where
+    the course took one at it (the diagnosis, before any medicine started). `key` names the course
+    in the note's id, and `examined` is what else the GP found, after the pulse."""
     cfg = parameters()["blood_pressure"]
     systolic, diastolic = pressure or blood_pressure(record, day, rng, cfg)
     pulse = round(rng.gauss(72, 9))
@@ -171,13 +174,14 @@ def _note(
             f"S: {subjective}",
             *([f"Results: {shown}"] if shown else []),
             f"O: BP {systolic}/{diastolic}, HR {pulse} "
-            f"{'irregularly irregular' if fibrillation else 'regular'}.",
+            f"{'irregularly irregular' if fibrillation else 'regular'}."
+            + (f" {examined}" if examined else ""),
             "A/P:",
             *(f" - {line}" for line in plan),
         ]
     )
     return Document(
-        id=f"{record.person.id}-NOTE-CKD{n}",
+        id=f"{record.person.id}-NOTE-{key}{n}",
         kind="progress_note",
         written=_moment(rng, day, zone),
         author=record.gp,
