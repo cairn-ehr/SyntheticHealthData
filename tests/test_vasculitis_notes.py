@@ -65,6 +65,26 @@ def test_no_document_names_the_disease_early(ill: Anca) -> None:
     assert suspected == len(_with(ill, "-NOTE-AAV2"))
 
 
+def test_no_request_names_the_disease_early(ill: Anca) -> None:
+    """Nor does the reason on a request form, which the laboratory prints on its report."""
+    early = 0
+    for r, _, c in ill.values():
+        for e in r.episodes:
+            if c.first <= e.collected.date() < c.discharged:
+                early += 1
+                assert not any(NAMED.search(reason) for reason in e.reasons), (e.id, e.reasons)
+    assert early > 40
+
+
+def test_the_notes_ask_for_the_tests_that_are_done(ill: Anca) -> None:
+    for _, _, d in _with(ill, "-NOTE-AAV1"):
+        assert "EUC, LFT, FBC, CRP and urine M/C/S requested." in d.facts["plan"]
+    for _, c, d in _with(ill, "-NOTE-AAV2"):
+        added = f"ANCA and anti-GBM added to the sample of {c.collected:%d/%m/%Y}."
+        assert added in d.facts["plan"]
+        assert "Urine dipstick: blood +++, protein ++." in d.text
+
+
 def test_no_note_asks_for_ana(ill: Anca) -> None:
     for r, _, _ in ill.values():
         for d in r.documents:

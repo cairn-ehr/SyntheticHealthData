@@ -2839,10 +2839,11 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   (issue 120, step D2; issue 159): nobody stays on dialysis, dies of it or relapses, and no kidney
   failure goes on record though a quarter begin with an eGFR under 15; the creatinine steps up in a
   day; the uACR stays the patient's own; everyone has rituximab, and the treatment moves no result.
-  Only an ACE inhibitor or ARB, a diuretic and metformin are withheld at the admission: an
-  anticoagulant stays. The cohort has about 0.7 of the cases the rate gives, the old fewest. With
-  identity noise the hospital has no registration of the patient. A visit to the practice or a
-  routine collection can fall in the stay, as in every adult admission.
+  Only an ACE inhibitor or ARB, a diuretic and metformin are withheld at the admission, and only
+  an NSAID and an SGLT2 inhibitor stopped: an anticoagulant stays. The cohort has about 0.7 of the
+  cases the rate gives, the old fewest. With identity noise the hospital has no registration of the
+  patient. A visit to the practice or a routine collection can fall in the stay, as in every adult
+  admission.
 - **IgA nephropathy and ANCA-associated vasculitis are the only glomerular diseases found during the
   history** (issue 120, steps D1 and D2). Of IgA nephropathy the cohort has about 0.85 of the cases
   the rate gives, few with an eGFR under 60 at the start (5%), and none in a remote community. Its

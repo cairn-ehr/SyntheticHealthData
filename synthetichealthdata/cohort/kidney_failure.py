@@ -15,6 +15,7 @@ from dataclasses import replace
 from datetime import date, datetime, timedelta
 from typing import Any
 
+from synthetichealthdata.cohort import glomerular
 from synthetichealthdata.cohort.model import ConditionEntry, PatientRecord
 from synthetichealthdata.cohort.rendering import unsettled
 from synthetichealthdata.cohort.workdays import working_day
@@ -101,7 +102,7 @@ def recorded(record: PatientRecord, esrf: dict[str, Any], end: date) -> PatientR
     # `[anca]` `egfr_least`), and the low results of its first months are an acute illness.
     # The admission marks it, not the condition: that may be the named cause of kidney disease of
     # years ago (`kidney_cause`), whose kidneys may fail.
-    if record.has("esrf") or any(a.reason == "anca_vasculitis" for a in record.admissions):
+    if record.has("esrf") or any(a.reason == glomerular.ANCA for a in record.admissions):
         return record
     at = confirmed_on(egfr_results(record), esrf["egfr_below"], esrf["confirmed_after_days"])
     if at is None:

@@ -163,7 +163,8 @@ red_cells = [50, 500]
 # one is drawn evenly between these, in IU/mL (design).
 mpo = 0.59
 positive = [10, 100]
-# Days in hospital (design).
+# Days in hospital (design). The stay lasts until the day after the antibodies are reported where
+# it would end sooner: the summary states them.
 stay = [8, 16]
 # The creatinine at the discharge, as a share of the highest (design, a judgement). The usual
 # creatinine then settles over `settles_days` (design: "over three months") at a level drawn evenly
@@ -180,7 +181,7 @@ no_prophylaxis_below_egfr = 15
 glomeruli = [12, 30]
 crescents = [0.2, 0.7]
 # The first dose of rituximab, in days after the admission (the session's call). The second is 14
-# days later: 1 g at weeks 0 and 2 (KDIGO 2024).
+# days later, on the next working day: 1 g at weeks 0 and 2 (KDIGO 2024).
 rituximab_day = [3, 6]
 # Prednisolone ends this many days after the first methylprednisolone, the day after the admission:
 # week 52 of the reduced dose (KDIGO 2024, Figure 9).
@@ -200,8 +201,9 @@ no_culture_days = 14
 completed = "course completed"
 
 [anca.days]
-# Each is a range in days, drawn evenly, from what the comment names; then the next working day on
-# which the patient is not in hospital.
+# Each of the first five and `kidney_review` is a range in days, drawn evenly, from what the comment
+# names. A visit or a collection then moves to the next working day on which the patient is not in
+# hospital; a laboratory's report (`urine`, `serology`) to the next working day.
 collected = [1, 1]            # the first visit: never the same day, as in [iga.days]
 admitted = [1, 1]             # the collection: the result is seen the next day (design)
 urine = [2, 3]                # the collection, to the report
@@ -212,10 +214,12 @@ review = [1, 7]               # the discharge (design: "within 7")
 # 6 months).
 tests_every = [14, 30]
 tests_until = [84, 183]
-# The nephrologist's two letters, after the discharge (design: at 6 to 8 weeks and at 6 months).
+# The nephrologist's two letters, after the discharge (design: at 6 to 8 weeks and at 6 months). Not
+# on a day of those tests nor the day after one: a letter quotes the results on file.
 letters = [[42, 56], [175, 195]]
-# The visit after the first of those tests that is collected 90 days or more after the admission (as
-# [onset.ckd] `seen_days` of cohort.toml).
+# The visit after the first of those tests that is collected 90 days or more after the admission
+# (the session's call; [onset.ckd] `seen_days` of cohort.toml is 1 to 7 from the result). Then the
+# next day on which no blood is collected and no report is still to come.
 kidney_review = [3, 10]
 
 # What the hospital starts, from the day of the discharge (KDIGO 2024, its reduced dose of

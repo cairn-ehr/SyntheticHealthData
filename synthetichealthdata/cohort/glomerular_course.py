@@ -112,6 +112,7 @@ def drawn(
         return record, baseline
     if onset.disease == glomerular.ANCA:
         return vasculitis_course.begun(spec.seed, record, baseline, onset, start, end)
+    assert onset.disease == glomerular.IGA  # a third disease needs a course of its own
     return begun(spec.seed, record, baseline, onset, hypertension, start, end)
 
 
@@ -371,7 +372,8 @@ def with_serology(
 ) -> tuple[Episode, ...]:
     """`episodes` with the complement, ANCA and anti-GBM of the first tests, all normal: a report of
     its own (`-G001`) some days after the others of that collection. Without it where the history
-    ends before the report."""
+    ends before the report. A patient with vasculitis has the report of
+    `vasculitis_course.with_reports`."""
     if isinstance(course, vasculitis.Course):  # its own antibodies, one of them raised
         return vasculitis_course.with_reports(rng, record, course, episodes, end)
     drawn = next((e for e in episodes if e.collected.date() == course.collected), None)

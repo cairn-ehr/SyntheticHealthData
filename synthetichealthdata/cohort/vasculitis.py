@@ -2,11 +2,11 @@
 any day of it (issue 120, step D2).
 
 The patient has been unwell for weeks when the first tests show kidneys that are failing fast. The
-GP sends them to hospital that day; a biopsy, corticosteroids and rituximab follow, and the kidneys
-recover in part over three months. This module holds the `Course` and the pure functions that turn
-it into the usual values of a day (`usual`), which every collection is measured from.
-`vasculitis_course` draws and plays the course, `vasculitis_notes` and `vasculitis_summary` write
-its documents.
+GP sees the result the next working day and sends them to hospital then; a biopsy, corticosteroids
+and rituximab follow, and the kidneys recover in part over three months. This module holds the
+`Course` and the pure functions that turn it into the usual values of a day (`usual`), which every
+collection is measured from. `vasculitis_course` draws and plays the course, `vasculitis_notes` and
+`vasculitis_summary` write its documents.
 
 The design, with the maintainer's rulings, is
 docs/superpowers/specs/2026-12-27-glomerular-adult-design.md; the values are in
@@ -73,7 +73,7 @@ class Course:
     """The nephrologist's: six to eight weeks after the discharge, and at six months."""
     kidney_review: date
     """The GP's visit 90 days or more after the admission: kidney disease that has lasted goes on
-    record."""
+    record. Moved past a day with a result still to come when the course is played."""
     times: float
     """The creatinine from the first tests to the discharge, as a multiple of the patient's own."""
     out: float
@@ -81,7 +81,8 @@ class Course:
     leaves_with: float
     """The usual creatinine on the day of the discharge, umol/L: what the summary states."""
     settled: float
-    """And once the kidneys have settled, `settles_days` after the discharge."""
+    """The multiple once the kidneys have settled, `settles_days` after the discharge: between 1
+    and `out`."""
     settles_days: int
     haemoglobin: float
     """The usual haemoglobin during the illness, before what kidney function takes from it."""
@@ -126,7 +127,8 @@ def egfr(course: Course, own: float, day: date) -> float:
 
 def usual(baseline: Baseline, day: date) -> Baseline:
     """The patient's usual values on `day`, with what the illness does to them from the first tests
-    on: the eGFR, the haemoglobin and the CRP. `baseline` itself before that.
+    on: the eGFR, the haemoglobin and the CRP. `baseline` itself before that, and for a patient
+    without the disease.
 
     The eGFR returned is that of the day, with no further fall a year: `physiology.measure`
     subtracts the fall since the start of the history, which is counted here already.

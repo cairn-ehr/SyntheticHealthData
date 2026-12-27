@@ -146,5 +146,9 @@ def test_the_parameters_are_in_order() -> None:
     for share in ("nose", "cough", "rash", "mpo"):
         assert 0 < cfg[share] < 1
     assert cfg["creatinine_times"][0] > 1  # the kidneys fail
+    # The classes the design names: a list that lost one would let that medicine run on.
+    withheld = ["acei_arb", "loop_diuretic", "metformin", "mra", "thiazide_diuretic"]
+    assert sorted(cfg["withheld"]) == withheld
+    assert sorted(cfg["ceased"]) == ["nsaid", "sglt2_inhibitor"]
     assert cfg["discharge_creatinine"][1] < 1  # and are better at the discharge
     assert not set(cfg["withheld"]) & set(cfg["ceased"])

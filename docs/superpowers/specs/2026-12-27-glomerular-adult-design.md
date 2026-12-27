@@ -440,8 +440,10 @@ The session's calls, to judge, but for the two marked as ruled:
 
 ## As built: D2
 
-Built on 2026-12-27 by `docs/superpowers/plans/2026-12-27-anca-vasculitis.md`. 20,000 adults of a city at 1,000 times
-the rate (seed 20; `out/review/glomerular_anca_examples.py`):
+Built on 2026-12-27 by `docs/superpowers/plans/2026-12-27-anca-vasculitis.md`, in four modules where "Files" has
+two (`vasculitis.py`, `vasculitis_course.py`, `vasculitis_notes.py`, `vasculitis_summary.py`); `admissions.py` and
+`discharge.py` are not touched. 20,000 adults of a city at 1,000 times the rate (seed 20;
+`out/review/glomerular_anca_examples.py`):
 
 | | Drawn | Published or ruled |
 |---|---|---|
@@ -455,7 +457,7 @@ the rate (seed 20; `out/review/glomerular_anca_examples.py`):
 | First CRP; haemoglobin, quartiles | 38, 59, 88 mg/L; 89, 94, 100 g/L | 14 to 107; 84 to 105, drawn evenly |
 | Days in hospital, quartiles | 10, 12, 14 | 8 to 16 |
 | Trimethoprim with sulfamethoxazole at the discharge | 668 of 686; 15 allergic to sulfonamides | all but those and an eGFR under 15 |
-| Withheld, and back at the first letter | ACE inhibitor or ARB 91 of 100; thiazide 24 of 24; loop diuretic 3 of 3; metformin 21 of 34 | by the eGFR and the potassium of the day |
+| Withheld, and back at the first letter | ACE inhibitor or ARB 91 of 100; thiazide 24 of 24; loop diuretic 3 of 3; metformin 21 of 34 | by the latest eGFR and potassium on file that day |
 | Chronic kidney disease at the kidney review | 424 of 623 (68%): G3a 171, G3b 164, G4 89 | an eGFR under 60 |
 | Kidney failure on record | 0 | nobody stays on dialysis |
 
@@ -475,19 +477,22 @@ The session's calls, to judge:
 4. **The first tests are collected the working day after the first visit** (as D1's call 11) and reported that
    day, so the admission is two working days after the first visit.
 5. **Values the design does not give**: 2 to 6 kg lost; a temperature of 37.2 to 37.8; crescents in 20% to 70% of 12
-   to 30 glomeruli; the first rituximab 3 to 6 days after the admission, the second 14 days later; the kidney review
-   3 to 10 days after the first tests that are 90 days or more after the admission.
+   to 30 glomeruli; the first rituximab 3 to 6 days after the admission, the second 14 days later, on the next
+   working day (the summary sends the patient to a day unit); the kidney review 3 to 10 days after the first tests
+   that are 90 days or more after the admission, then on the next day with no blood collected and no report still to
+   come, as it stages by the latest results on file.
 6. **A mineralocorticoid antagonist is read as a diuretic**, and withheld.
 7. **A medicine the record would have started from the admission on** is left out if it is an NSAID or an SGLT2
    inhibitor, if it is of a withheld class and would start before the nephrologist's first letter or after a
    medicine of its class that did not come back, or if the lowest usual eGFR from its first day is under its limit.
    **A medicine taken already that has a kidney limit and is not of a withheld class stays**, an anticoagulant for
    one (issue 159).
-8. **What comes back is the same medicine at the strength it had**, until the day it was to stop anyway (changed
-   for another of its class, which then follows it), each with an EUC of its own one to two weeks later, as every
-   medicine started on advice has: two medicines, two collections on following days. **A medicine that was to stop
-   before the first letter does not come back**, and nothing of its class follows it: an adverse effect that the
-   record dates in those weeks stays on the allergy list (issue 159).
+8. **What comes back is the same medicine at the strength it had**, until the day it was to stop anyway (changed for
+   another of its class, which then follows it). An ACE inhibitor or ARB or a diuretic that comes back has an EUC of its
+   own one to two weeks later, as such a medicine started on advice has (metformin has none): two medicines, two
+   collections on following days. **A medicine that was to stop before the first letter does not come back**, and
+   nothing of its class follows it: an adverse effect that the record dates in those weeks stays on the allergy list
+   (issue 159).
 9. **The EUC "after hospital discharge" that every admission brings is kept**, beside the fortnightly tests.
 10. **The medicines of the discharge are on the list from the day of the discharge; the disease is on the problem
     list from the visit after it.** A history that ends between the two has the one without the other.
@@ -508,11 +513,17 @@ The session's calls, to judge:
     the haemoglobin returns over three months.
 18. **With identity noise the summary is sent under the practice's record of the patient**: a hospital has a
     registration only of a patient who was admitted before this draw (issue 159).
-19. **A letter is not written on a day of the course's tests**, but on the next working day: it quotes the results
-    on file. A routine collection of another kind can still fall on its day (issue 159).
+19. **A letter is not written on a day of the course's tests nor the day after one**, but on the next working day:
+    it quotes the results on file, and a laboratory can take until the next day to report. A routine collection of
+    another kind can still fall on its day or the day before (issue 159).
 20. **A course that runs past the end of the history is open in the record**, its end planned (`planned_end`), as
     an antibiotic's is: the prednisolone and calcium here, and the nine months of prednisolone of IgA nephropathy,
     which had a stop after the end on record (4 of the 80 patients with IgA nephropathy of 2,400 adults, seed 1).
+21. **The stay lasts until the day after the antibodies are reported** where it would end sooner (the shortest stay
+    with the slowest report over Christmas; 41 of 251,292 courses of a sweep): the summary states them. The stay is
+    still 8 to 16 days.
+22. **Trimethoprim with sulfamethoxazole has no stop**: the design ends it six months after the last rituximab, and
+    rituximab runs to the end of the history.
 
 Found on the way, and not this step's: a visit to the practice or a routine collection can fall on a day of a
 hospital stay, for every adult admission (17 visits and 3 collections for 80 of these patients; 6 and 2 for 56

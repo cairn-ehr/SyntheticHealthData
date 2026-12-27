@@ -1,6 +1,6 @@
 """The hospital's side of ANCA-associated vasculitis found in an adult's history (issue 120, step
-D2): the discharge summary of the admission, and the nephrologist's two letters, about six weeks
-and six months after the discharge.
+D2): the discharge summary of the admission, and the nephrologist's two letters, six to eight
+weeks and six months after the discharge.
 
 Rendered from the record and its course (vasculitis_course.py), after the draft of the design
 (docs/superpowers/specs/2026-12-27-glomerular-adult-design.md), ruled on 2026-12-27. The summary is
@@ -38,6 +38,7 @@ from synthetichealthdata.cohort.rendering import (
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.vasculitis import Course
 from synthetichealthdata.cohort.vasculitis_course import REASON
+from synthetichealthdata.cohort.workdays import working_day
 
 UNIT = "Nephrology"
 DISEASE = "ANCA-associated vasculitis"
@@ -45,8 +46,8 @@ NAMED = {
     "anti_mpo": "microscopic polyangiitis, anti-MPO positive",
     "anti_pr3": "granulomatosis with polyangiitis, anti-PR3 positive",
 }
-"""The disease by its antibody, as the summary names it: almost all of each antibody in the
-biopsy series the antibodies' shares are from ([anca] `mpo`)."""
+"""The disease by its antibody, as the summary names it, for everyone: the two are not drawn
+apart from the antibody (the design's "As built: D2", call 12)."""
 ACTIONS = (
     ("repeat_bloods", "Please check EUC, FBC and CRP every 2 weeks, results to the renal clinic.",
      "EUC, FBC and CRP", 14),
@@ -69,7 +70,8 @@ def _first_tests(record: PatientRecord, course: Course) -> dict[str, Result]:
 
 
 def summary(record: PatientRecord, course: Course, rng: random.Random, zone: ZoneInfo) -> Document:
-    """The discharge summary of the admission, written on the day of the discharge."""
+    """The discharge summary of the admission, written on the day of the discharge. `record` has
+    the admission, the first tests and the report of the antibodies (`vasculitis_course`)."""
     cfg, p = glomerular.parameters()["anca"], record.person
     # Numbered by the admission's place among the record's, as documents.py numbers the others.
     number, a = next((n, a) for n, a in enumerate(record.admissions, 1) if a.reason == REASON)
@@ -141,7 +143,8 @@ def summary(record: PatientRecord, course: Course, rng: random.Random, zone: Zon
                 "placement": placement,
             }
         )
-    second = course.rituximab + timedelta(days=14)
+    # Two weeks after the first, as an outpatient: on a day the day unit works.
+    second = working_day(course.rituximab + timedelta(days=14))
     follow_up += [
         f"Rituximab: second dose {_day(second)}, day unit, then every six months.",
         "Renal clinic in 6 weeks.",
@@ -266,7 +269,8 @@ def _latest(known: Context, analyte: str) -> str:
 
 
 def _first(known: Context, course: Course) -> tuple[str, list[str]]:
-    """Six weeks on: what was withheld comes back, or stays off (vasculitis_course.played)."""
+    """Six to eight weeks on: what was withheld comes back, or stays off
+    (vasculitis_course.played)."""
     record, cfg = known.record, glomerular.parameters()["anca"]
     weeks = (known.day - course.rituximab).days // 7
     creatinine = printed(known.results()["creatinine"][0])

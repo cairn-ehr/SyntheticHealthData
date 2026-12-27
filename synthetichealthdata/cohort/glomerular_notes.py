@@ -220,7 +220,8 @@ def cultures(
 ) -> tuple[Document, ...]:
     """`reports`, those of the patient's other illnesses (reports.further_reports), with urine
     cultures that agree with the disease: none around the first visit, which would have found it
-    sooner, and red cells in each one since. They are known by then: no finding of the report."""
+    sooner, and red cells in each one since. They are known by then: no finding of the report.
+    For vasculitis only the first holds (`vasculitis_notes.cultures`)."""
     if isinstance(course, vasculitis.Course):
         from synthetichealthdata.cohort import vasculitis_notes
 

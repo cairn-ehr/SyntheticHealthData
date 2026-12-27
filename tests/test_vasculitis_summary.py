@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import random
 from dataclasses import replace
+from datetime import timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -18,11 +19,13 @@ from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.kidney_notes import printed
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.simulate import draw_cohort
-from synthetichealthdata.cohort.vasculitis_course import REASON
+from synthetichealthdata.cohort.vasculitis_course import MONITORING, REASON
 from synthetichealthdata.cohort.vasculitis_summary import letters, summary
+from synthetichealthdata.cohort.workdays import working_day
 from tests.glomerular_cohort import SPEC, Anca, anca, end_of, results
 
 Have = list[tuple[PatientRecord, vasculitis.Course, Document]]
+CONTINUE = "Trimethoprim with sulfamethoxazole to continue."
 
 
 @pytest.fixture(scope="module")
@@ -66,6 +69,10 @@ def test_the_summary_is_written_on_the_day_of_discharge(ill: Anca) -> None:
         assert f"Length of stay: {about['length_of_stay_days']} days" in d.text
         assert f"crescents in {c.crescents} of {c.glomeruli} glomeruli" in d.text
         assert f"rituximab 1 g on {c.rituximab:%d/%m/%Y}" in d.text
+        # The second dose is given as an outpatient: two weeks on, on a working day.
+        second = working_day(c.rituximab + timedelta(days=14))
+        assert f"Rituximab: second dose {second:%d/%m/%Y}, day unit" in d.text
+        assert c.discharged < second and second.weekday() < 6
         assert f"{c.weeks} weeks" in d.text and f"about {c.weight_loss} kg" in d.text
         # Numbered by the admission's place among the record's, as the others' summaries are.
         assert d.id == f"{r.person.id}-DS-{[a.reason for a in r.admissions].index(REASON) + 1}"
@@ -133,6 +140,12 @@ def test_the_diagnosis_names_the_antibody_of_the_report(ill: Anca) -> None:
         (raised,) = [x for e, x in results(r, c.antibody) if e.id.endswith("-G001")]
         assert f"{antibody} {printed(raised)} IU/mL" in d.text and raised.flag == "H"
         assert "anti-GBM negative" in d.text
+        crp, haemoglobin = (
+            next(printed(x) for e, x in results(r, k) if e.collected.date() == c.collected)
+            for k in ("crp", "haemoglobin")
+        )
+        on = f"on the GP's tests of {c.collected:%d/%m/%Y}"
+        assert f"CRP {crp} mg/L and haemoglobin {haemoglobin} g/L {on}" in d.text
 
 
 def test_the_actions_for_the_gp(ill: Anca) -> None:
@@ -206,6 +219,8 @@ def test_the_first_letter_says_what_came_back(ill: Anca) -> None:
             (x, e) for e, x in results(r, "egfr") if e.collected.date() <= c.letters[0]
         ][-1]
         assert f"eGFR {printed(egfr)} on {taken.collected:%d/%m/%Y}" in d.facts["impression"]
+        creatinine = [x for e, x in results(r, "creatinine") if e.collected.date() <= c.letters[0]]
+        assert f"Creatinine {printed(creatinine[-1])} umol/L, eGFR" in d.facts["impression"]
     assert back > 10 and stay_off >= 1
     # Few stay off, so also by hand: the same letter for a course in which nothing came back.
     r, c = next((r, c) for r, _, c in ill.values() if c.back and _letters(r))
@@ -222,7 +237,10 @@ def test_the_second_letter_states_the_stage_on_record(ill: Anca) -> None:
         if len(ours) < 2:
             continue
         impression = ours[1].facts["impression"]
-        egfr = [x for e, x in results(r, "egfr") if e.collected.date() <= c.letters[1]][-1]
+        egfr, taken = [(x, e) for e, x in results(r, "egfr") if e.collected.date() <= c.letters[1]][
+            -1
+        ]
+        assert f"eGFR {printed(egfr)} on {taken.collected:%d/%m/%Y}" in impression
         assert ("CKD" in impression) == r.has("ckd") == (c.stage is not None)
         if c.stage is not None:
             staged += 1
@@ -236,7 +254,30 @@ def test_the_second_letter_states_the_stage_on_record(ill: Anca) -> None:
         )
         assert last is not None
         assert f"Prednisolone 5 mg daily until {last:%d/%m/%Y}." in ours[1].facts["recommendations"]
+        covered = any("sulfamethoxazole" in m.drug for m in r.taking(c.letters[1]))
+        assert (CONTINUE in ours[1].facts["recommendations"]) == covered
     assert staged > 20 and clear > 5
+    # Few are without the prophylaxis, so also by hand: the same letter with it off the list.
+    r, c = next((r, c) for r, _, c in ill.values() if len(_letters(r)) == 2)
+    kept = tuple(m for m in r.medications if "sulfamethoxazole" not in m.drug)
+    zone = _zone(_letters(r)[1])
+    (_, bare) = letters(replace(r, medications=kept), c, 0.5, zone, end_of(r), 1)
+    assert CONTINUE not in bare.facts["recommendations"]
+
+
+def test_a_letter_quotes_only_results_that_are_out(ill: Anca) -> None:
+    """Each of the course's own tests collected by the day of a letter was issued before the
+    letter was written: a laboratory takes up to 30 hours."""
+    quoted = 0
+    for r, _, _ in ill.values():
+        for d in _letters(r):
+            ours = [
+                e for e in r.episodes
+                if MONITORING in e.reasons and e.collected.date() <= d.written.date()
+            ]  # fmt: skip
+            assert all(e.issued < d.written for e in ours), d.id
+            quoted += bool(ours)
+    assert quoted > 80
 
 
 def test_the_feed_is_written_in_both_profiles_with_noise(tmp_path: Path) -> None:

@@ -278,8 +278,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       updates").
 
 - [ ] Split a module before it passes 500 lines, by a verbatim move, test count unchanged: none is over;
-      `cohort/calibrate.py` (498), `cohort/analytes.py` and `cohort/diabetes_course.py` (477) and five test files
-      (479 to 490) are close.
+      `cohort/calibrate.py` (498), `cohort/simulate.py` (495), `cohort/reports.py` (490), `cohort/export.py` (480)
+      and five test files (486 to 496) are closest.
 
 ## The record (#20)
 

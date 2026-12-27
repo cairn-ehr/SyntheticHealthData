@@ -377,6 +377,7 @@ def test_every_drug_that_can_be_drawn_has_a_substance_or_is_a_named_combination(
         drawable |= {d for cls in conditions.values() for d in cls}
     drawable |= set(childdata.acute()["medicines"])  # a child's short courses
     drawable |= set(glomerular.parameters()["iga"]["medicines"])
+    drawable |= set(glomerular.parameters()["anca"]["medicines"])
     combinations = set(p["coding"]["uncoded_combinations"])
     assert combinations <= drawable
     for drug in sorted(drawable):

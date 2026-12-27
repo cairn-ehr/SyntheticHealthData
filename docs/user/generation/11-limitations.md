@@ -91,10 +91,12 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   or diabetes found in the history, which the old have most. Nobody stays on dialysis, dies of it or
   relapses, and no kidney failure goes on record, though a quarter begin with an eGFR under 15. The
   creatinine steps up in a day: a routine collection of the weeks before shows the patient's own. The
-  uACR stays the patient's own. A medicine taken already is withheld only if it is an ACE inhibitor or
-  ARB, a diuretic or metformin: an anticoagulant stays. Everyone has rituximab, nobody
-  cyclophosphamide or plasma exchange, and the treatment moves no result. With identity noise the
-  hospital has no registration of the patient, so the summary names them as the practice does.
+  uACR stays the patient's own. A medicine taken already is withheld or stopped only if it is of a
+  class [chapter 4](04-medicines.md#medicines-of-anca-associated-vasculitis) names: an anticoagulant
+  stays. Everyone has rituximab, nobody cyclophosphamide or plasma exchange, and the treatment moves
+  no result. With identity noise the hospital has no registration of the patient, so the summary
+  names them as the practice does. A visit to the practice or a routine collection can fall in the
+  stay, as in every adult admission. What else is left is issue 159.
 - **IgA nephropathy and ANCA-associated vasculitis** (issue 120, steps D1 and D2) are the only
   glomerular diseases found during the history: lupus nephritis, membranous nephropathy and the others
   are not planned. Of IgA nephropathy about 0.85 of the cases that the rate gives are there, as it is

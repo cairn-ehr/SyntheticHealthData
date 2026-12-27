@@ -44,7 +44,7 @@ from synthetichealthdata.cohort.rendering import Context, albuminuria_category
 from synthetichealthdata.cohort.spec import parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 
-REASON = "anca_vasculitis"
+REASON = glomerular.ANCA
 """The admission's reason: the key of the disease, as the other reasons are keys of cohort.toml."""
 FIRST = "unwell with weight loss"
 """The reason of the first tests. No reason names the disease before the practice knows it."""
@@ -58,7 +58,8 @@ def _days(
 ) -> tuple[dict[str, Any], Admission]:
     """The days of the course that starts with the visit of `first`, by name, and its admission.
     One draw each, in this order. A visit or a collection is on a working day outside the stay; a
-    laboratory's report on any working day."""
+    laboratory's report on any working day. The stay lasts until the day after the antibodies are
+    reported, where it would end sooner (the slowest report over Christmas)."""
     d = cfg["days"]
 
     def some(days: list[int]) -> timedelta:
@@ -66,9 +67,11 @@ def _days(
 
     collected = free_day(record, first + some(d["collected"]))
     admitted = free_day(record, collected + some(d["admitted"]))
-    discharged = admitted + some(cfg["stay"])
+    stay = some(cfg["stay"])
     urine = working_day(collected + some(d["urine"]))
     serology = working_day(collected + some(d["serology"]))
+    # The summary states the antibodies, so they are reported before it is written.
+    discharged = max(admitted + stay, serology + timedelta(days=1))
     rituximab = admitted + some(cfg["rituximab_day"])
     admission = Admission(REASON, admitted, discharged)
     # With the stay known, the days after it keep clear of it.
@@ -79,13 +82,14 @@ def _days(
     tests = tuple(free_day(staying, discharged + timedelta(days=n)) for n in offsets)
 
     def letter(days: list[int]) -> date:
-        """The day of a letter: none of the tests', whose results it would quote as on file."""
+        """The day of a letter, which quotes the results on file: not a day of the tests nor the
+        day after one, when the laboratory may not have issued its report yet."""
         day = free_day(staying, discharged + some(days))
-        while day in tests:
+        while any(0 <= (day - test).days <= 1 for test in tests):
             day = free_day(staying, day + timedelta(days=1))
         return day
 
-    letters = tuple(letter(days) for days in d["letters"])
+    first_letter, second_letter = (letter(days) for days in d["letters"])
     # Kidney disease is chronic once it has lasted three months: the first tests that late.
     late = next(t for t in tests if t >= admitted + timedelta(days=90))
     return {
@@ -98,7 +102,7 @@ def _days(
         "rituximab": rituximab,
         "review": review,
         "tests": tests,
-        "letters": letters,
+        "letters": (first_letter, second_letter),
         "kidney_review": free_day(staying, late + some(d["kidney_review"])),
     }, admission
 
@@ -233,6 +237,7 @@ def _admitted(
         allowed = _lowest(baseline, course, m.started, end) >= min_egfr(m.drug, m.drug_class)
         if m.drug_class not in cfg["ceased"] and not too_early and allowed:
             kept.append(m)
+    # The admission names the ceased classes with the withheld ones: the summary tells them apart.
     classes = tuple(sorted({m.drug_class for m in stopped}))
     admissions = tuple(
         replace(a, withheld=classes) if a.reason == REASON else a for a in record.admissions
@@ -282,7 +287,9 @@ def played(
     seed: int, record: PatientRecord, baseline: Baseline, history_start: date, end: date
 ) -> tuple[PatientRecord, Baseline]:
     """The record with what the course brings before `end`, and the usual values with the course as
-    far as it got: the same shape as `glomerular_course.played`. `baseline` is that of `begun`."""
+    far as it got: the same shape as `glomerular_course.played`. `baseline` is that of `begun`, and
+    `history_start` the first day of the history. Both unchanged where the admission is not before
+    `end`."""
     course, kidney = baseline.glomerular, baseline.kidney
     assert isinstance(course, vasculitis.Course) and kidney is not None
     cfg, p, person = glomerular.parameters()["anca"], parameters(), record.person
@@ -321,8 +328,8 @@ def played(
     if course.review < end:
         record = adult_onset.with_condition(record, condition(glomerular.ANCA, course.review))
 
-    # What was withheld comes back with the nephrologist's first letter, if the results of that
-    # day allow it: the eGFR by the medicine's own limit, and the potassium for an ACE inhibitor or
+    # What was withheld comes back with the nephrologist's first letter, if the latest results on
+    # file allow it: the eGFR by the medicine's own limit, and the potassium for an ACE inhibitor or
     # ARB. The same medicine again, at the strength it had and until the day it was to stop anyway
     # (changed for another of its class, say): one that was to stop by now does not come back.
     # What does not come back is stopped, and nothing of its class follows it.
@@ -361,7 +368,12 @@ def played(
 
     # Three months on: kidney disease that has lasted is chronic, and goes on record with KDIGO's
     # stage. It follows the vasculitis: no search for a cause. Kidneys that recovered: nothing.
-    day = course.kidney_review
+    # The visit reads the latest results on file, so it is on a day with none to come: no blood
+    # is collected on it, and no report of an earlier collection is still to be issued.
+    day, episodes = course.kidney_review, _episodes(seed, record, baseline, history_start, end)
+    while any(e.collected.date() <= day <= e.issued.date() for e in episodes):
+        day = free_day(record, day + timedelta(days=1))
+    course = replace(course, kidney_review=day)
     if day < end:
         latest = known(day)
         egfr, uacr = latest["egfr"][0].value, latest["uacr"][0].value

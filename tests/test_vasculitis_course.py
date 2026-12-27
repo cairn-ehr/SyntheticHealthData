@@ -11,19 +11,21 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort import glomerular, vasculitis
-from synthetichealthdata.cohort.equations import creatinine_for
+from synthetichealthdata.cohort.equations import creatinine_for, kdigo_g
 from synthetichealthdata.cohort.glomerular import ANCA, Onset
 from synthetichealthdata.cohort.medicines import _entry, min_egfr
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.rendering import Context
+from synthetichealthdata.cohort.rendering import Context, albuminuria_category
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.vasculitis_course import REASON, begun, played, with_reports
 from tests.glomerular_cohort import SPEC, START, Anca, Drawn, anca, end_of, near, results
 
 CFG = glomerular.parameters()["anca"]
 DISCHARGE_DRUGS = ("prednisolone", "calcium + colecalciferol", "rituximab")
+TESTS_AFTER = (14, 28, 42, 56, 70, 84, 114, 144, 174)
+"""The days after the discharge of the tests the design asks for."""
 PROPHYLAXIS = "trimethoprim + sulfamethoxazole"
 
 
@@ -60,17 +62,23 @@ def test_the_days_follow_each_other(ill: Anca) -> None:
     for r, _, c in ill.values():
         assert START <= c.first < end_of(r)
         assert r.person.age_on(c.first) >= 18
-        assert c.first < c.collected < c.admitted <= c.collected + timedelta(days=5)
-        assert c.collected < c.urine and c.collected < c.serology
+        # Each day is so many days after another, then up to 4 more to the next working day
+        # (a weekend and Christmas), and a letter or the kidney review 2 more past a collection.
+        assert c.first < c.collected <= c.first + timedelta(days=1 + 4)
+        assert c.collected < c.admitted <= c.collected + timedelta(days=1 + 4)
+        assert c.collected < c.urine <= c.collected + timedelta(days=3 + 4)
+        assert c.collected < c.serology <= c.collected + timedelta(days=7 + 4)
         assert 8 <= (c.discharged - c.admitted).days <= 16
         assert c.admitted < c.rituximab < c.discharged
         assert c.discharged < c.review <= c.discharged + timedelta(days=7 + 4)
-        assert list(c.tests) == sorted(set(c.tests)) and len(c.tests) == 9
-        assert c.discharged + timedelta(days=14) <= c.tests[0]
-        assert c.tests[-1] <= c.discharged + timedelta(days=183 + 4)
-        assert c.discharged + timedelta(days=42) <= c.letters[0] < c.letters[1]
-        assert c.kidney_review >= c.admitted + timedelta(days=90)
-        assert c.kidney_review > min(t for t in c.tests if t >= c.admitted + timedelta(days=90))
+        # Every 2 weeks for 3 months, then monthly to 6 months.
+        assert len(c.tests) == len(TESTS_AFTER)
+        for after, day in zip(TESTS_AFTER, c.tests, strict=True):
+            assert 0 <= (day - c.discharged).days - after <= 4
+        first, second = ((day - c.discharged).days for day in c.letters)
+        assert 42 <= first <= 56 + 6 and 175 <= second <= 195 + 6
+        late = min(t for t in c.tests if t >= c.admitted + timedelta(days=90))
+        assert late + timedelta(days=3) <= c.kidney_review <= late + timedelta(days=10 + 6)
 
 
 def test_the_first_creatinine_is_two_to_five_times_the_patient_s_own(ill: Anca) -> None:
@@ -127,9 +135,7 @@ def test_exactly_one_antibody_is_raised(ill: Anca) -> None:
 
 
 def test_the_antibodies_come_back_during_the_stay(ill: Anca) -> None:
-    during = [c.serology < c.discharged for _, _, c in ill.values()]
-    assert all(c.serology > c.admitted for _, _, c in ill.values())
-    assert sum(during) >= 0.8 * len(during)
+    assert all(c.admitted < c.serology < c.discharged for _, _, c in ill.values())
 
 
 def test_what_stops_at_the_admission(ill: Anca) -> None:
@@ -241,10 +247,11 @@ def test_a_medicine_that_comes_back_keeps_the_stop_it_had(ill: Anca) -> None:
     assert kept > 3 and gone > 3
 
 
-def test_no_letter_is_written_on_a_day_of_the_tests(ill: Anca) -> None:
-    """A letter quotes the results on file: none of the course's own is collected on its day."""
+def test_no_letter_is_written_on_a_day_of_the_tests_or_the_day_after(ill: Anca) -> None:
+    """A letter quotes the results on file: none of the course's own is collected on its day,
+    nor the day before, when the laboratory may not have issued it yet."""
     for _, _, c in ill.values():
-        assert not set(c.letters) & set(c.tests)
+        assert not any(0 <= (day - t).days <= 1 for day in c.letters for t in c.tests)
 
 
 def test_nothing_starts_below_its_kidney_limit(ill: Anca) -> None:
@@ -380,6 +387,12 @@ def test_kidney_disease_is_on_record_only_if_it_lasts(ill: Anca) -> None:
         assert dated == [c.kidney_review] * low
         assert (c.stage is not None) == low == (b.kidney.diagnosed == c.kidney_review)
         assert "uacr" in latest  # collected for the stage
+        # Read at the visit: each was issued on an earlier day.
+        assert all(latest[k][1].issued.date() < c.kidney_review for k in ("egfr", "uacr"))
+        if low:
+            egfr, uacr = (latest[k][0].value for k in ("egfr", "uacr"))
+            assert c.stage == (kdigo_g(egfr), albuminuria_category(uacr))
+            assert (b.kidney.stage, b.kidney.category) == c.stage
         lasting += low
         recovered += not low
     assert lasting > 10 and recovered > 0

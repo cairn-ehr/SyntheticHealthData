@@ -80,6 +80,8 @@ def test_the_urine_report_has_the_course_s_cells_and_casts(patients: Found) -> N
     casts = 0
     for _, c, d in _with(patients, "-GNU-1"):
         assert f"Erythrocytes {c.red_cells} x10^6/L, dysmorphic" in d.text
+        asked = "Visible haematuria with sore throat" if c.visible else "Blood, protein on dipstick"
+        assert f"Clinical notes: {asked}. ?glomerular" in d.text
         assert 50 <= c.red_cells <= 500
         assert ("Red cell casts seen." in d.text) == c.casts
         assert ("No casts seen." in d.text) != c.casts

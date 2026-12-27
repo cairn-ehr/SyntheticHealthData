@@ -6,9 +6,9 @@ and the nephrologist's letters are in vasculitis_summary.py.
 
 Rendered from the record and its course (vasculitis_course.py), after the draft notes of the design
 (docs/superpowers/specs/2026-12-27-glomerular-adult-design.md), ruled on 2026-12-27. No document
-names the disease, or kidney disease that is chronic, before the discharge summary: the note that
-sends the patient in says "?ANCA vasculitis". Wording for test data, not clinical guidance (see
-documents.py).
+names the disease before the discharge summary, nor chronic kidney disease before the note of the
+kidney review: the note that sends the patient in says "?ANCA vasculitis". Wording for test data,
+not clinical guidance (see documents.py).
 """
 
 from __future__ import annotations
@@ -45,7 +45,8 @@ def documents(
 ) -> tuple[Document, ...]:
     """`written` with the documents of the course that are written before `end`, and without two
     that the course has its own of: the yearly review of results that its visits already follow,
-    and a letter from a nephrologist who would not know of the illness."""
+    and a letter from a nephrologist who would not know of the illness. `record` is the played
+    one, with the course's episodes and the report of the antibodies."""
     # Each from a stream of its own, so that none moves the draws of another.
     streams = [random.Random(rng.random()) for _ in range(6)]
     out = [
