@@ -1,11 +1,13 @@
-"""The adults with IgA nephropathy whom the tests of issue 120, step D1, look at: 2,400 adults at
-1,000 times the published rate, drawn once for all of those test files."""
+"""The adults with IgA nephropathy or ANCA-associated vasculitis whom the tests of issue 120, steps
+D1 and D2, look at: 2,400 adults at 1,000 times the published rates, drawn once for all of those
+test files."""
 
 from __future__ import annotations
 
 from datetime import date, timedelta
 from functools import cache
 
+from synthetichealthdata.cohort import vasculitis
 from synthetichealthdata.cohort.glomerular import Course
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord, Result
 from synthetichealthdata.cohort.physiology import Baseline
@@ -16,6 +18,7 @@ SPEC = CohortSpec(seed=1, patients=2400, child_share=0.0, glomerular_disease=100
 START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
 Drawn = dict[int, tuple[PatientRecord, Baseline]]
 Found = dict[int, tuple[PatientRecord, Baseline, Course]]
+Anca = dict[int, tuple[PatientRecord, Baseline, vasculitis.Course]]
 
 
 @cache
@@ -25,9 +28,19 @@ def everyone() -> Drawn:
 
 @cache
 def found() -> Found:
-    """Those with the disease, with its course."""
+    """Those with IgA nephropathy, with its course."""
     drawn = everyone().items()
-    return {i: (r, b, b.glomerular) for i, (r, b) in drawn if b.glomerular is not None}
+    return {i: (r, b, b.glomerular) for i, (r, b) in drawn if isinstance(b.glomerular, Course)}
+
+
+@cache
+def anca() -> Anca:
+    """Those with ANCA-associated vasculitis, with its course."""
+    return {
+        i: (r, b, b.glomerular)
+        for i, (r, b) in everyone().items()
+        if isinstance(b.glomerular, vasculitis.Course)
+    }
 
 
 def end_of(record: PatientRecord) -> date:

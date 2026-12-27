@@ -27,7 +27,7 @@ from datetime import date, datetime, time, timedelta
 from statistics import NormalDist
 from typing import Any
 
-from synthetichealthdata.cohort import adult_onset, glomerular, kidney_diagnosis
+from synthetichealthdata.cohort import adult_onset, glomerular, kidney_diagnosis, vasculitis
 from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_results import from_quartiles, healthy, panel, result
@@ -234,7 +234,7 @@ def played(
     which a medicine started must allow.
     """
     course, kidney = baseline.glomerular, baseline.kidney
-    assert course is not None and kidney is not None
+    assert isinstance(course, glomerular.Course) and kidney is not None
     cfg, person = glomerular.parameters()["iga"], record.person
     episodes = _episodes(seed, record, baseline, history_start, end)
     # Not on a day blood is collected: what starts at the visit acts from its day on, and would move
@@ -354,13 +354,15 @@ def immunosuppression(
 def with_serology(
     rng: random.Random,
     record: PatientRecord,
-    course: glomerular.Course,
+    course: glomerular.Course | vasculitis.Course,
     episodes: tuple[Episode, ...],
     end: date,
 ) -> tuple[Episode, ...]:
     """`episodes` with the complement, ANCA and anti-GBM of the first tests, all normal: a report of
     its own (`-G001`) some days after the others of that collection. Without it where the history
     ends before the report."""
+    if isinstance(course, vasculitis.Course):
+        return episodes
     drawn = next((e for e in episodes if e.collected.date() == course.collected), None)
     if drawn is None or course.serology >= end:
         return episodes

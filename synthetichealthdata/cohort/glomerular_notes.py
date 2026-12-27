@@ -20,7 +20,7 @@ from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort import glomerular, vasculitis
 from synthetichealthdata.cohort.glomerular import Course
 from synthetichealthdata.cohort.glomerular_course import staged
 from synthetichealthdata.cohort.glomerular_letters import letters
@@ -52,7 +52,7 @@ NO_NSAIDS = "NSAIDs to be avoided from now on"
 
 def glomerular_documents(
     record: PatientRecord,
-    course: Course,
+    course: Course | vasculitis.Course,
     written: tuple[Document, ...],
     rng: random.Random,
     zone: ZoneInfo,
@@ -61,6 +61,8 @@ def glomerular_documents(
     """`written` with the documents of the course that are written before `end`, and without two
     that the course has its own of: the yearly review of results that its visits already follow,
     and another nephrologist's letter."""
+    if isinstance(course, vasculitis.Course):
+        return written
     # Each from a stream of its own, so that none moves the draws of another.
     streams = [random.Random(rng.random()) for _ in range(5)]
     # The course's nephrologist is the only one: no letter of an eGFR under 30 (letters.py).
@@ -192,11 +194,13 @@ def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: Zone
 
 
 def cultures(
-    course: Course, reports: tuple[Document, ...], rng: random.Random
+    course: Course | vasculitis.Course, reports: tuple[Document, ...], rng: random.Random
 ) -> tuple[Document, ...]:
     """`reports`, those of the patient's other illnesses (reports.further_reports), with urine
     cultures that agree with the disease: none around the first visit, which would have found it
     sooner, and red cells in each one since. They are known by then: no finding of the report."""
+    if isinstance(course, vasculitis.Course):
+        return reports
     cfg = glomerular.parameters()["iga"]
     low, high = (n // 10 for n in cfg["red_cells"])
     unseen = course.first - timedelta(days=cfg["no_culture_days"])
