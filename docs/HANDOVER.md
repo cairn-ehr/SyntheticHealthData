@@ -406,8 +406,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    5, the shares known at the start; what is on record is ruled there; #152 asks it of every practice). **Comorbidity
    (#148)** waits on a design. **Part D**, a glomerular disease in an adult (`2026-12-27-glomerular-adult-design.md`):
    **D1, IgA nephropathy, is built** (2026-12-27; `--glomerular-disease N`, `glomerular*.py`; a cohort at 0 is as
-   before). **To judge**: `out/review/glomerular_iga_examples.md` and "As built: D1". **Next: D2, vasculitis**: write
-   its plan from the design; `glomerular.drawn` draws it already, and `glomerular_course.drawn` passes it over. Found:
+   before). **To judge**: the calls of "As built: D1" not marked as ruled. **Next: D2, vasculitis**: write its plan
+   from the design; `glomerular.drawn` draws it already, and `glomerular_course.drawn` passes it over. Found:
    #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
    fibrillation follows, with a design of its own. A medicine a GP starts in a history starts low (#123 for what does
    not yet). What the kidney build leaves out is #121, #143 and #144. Then children's later admissions for diabetes.

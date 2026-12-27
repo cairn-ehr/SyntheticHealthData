@@ -401,9 +401,10 @@ the rate (seed 20; `out/review/glomerular_iga_examples.py`):
 
 The rate is not met by 15%, because nobody has it beside other kidney disease, an admission or diabetes found in the
 history. The uACR is drawn from a symmetrical log-normal curve through the median and with the published spread, whose
-quartiles are 42 and 217 (60,000 draws) and not 37 and 190; one usual ratio in forty is above 1,000 mg/mmol.
+quartiles are 42 and 217 (60,000 draws) and not 37 and 190; one usual ratio in forty is above 1,000 mg/mmol. The
+maintainer ruled that acceptable on 2026-12-27, so there is no cap.
 
-The session's calls, to judge:
+The session's calls, to judge, but for the two marked as ruled:
 
 1. **The usual eGFR stays at 30 or more to the end of the history**, not only on the first day, so that no medicine
    taken comes under its kidney limit. The first eGFR is then 30 to 37 at the least.
@@ -417,11 +418,14 @@ The session's calls, to judge:
 6. **The letters' own lines**: the first letter's advice; "Corticosteroids discussed: not for now." where the uACR is
    above 70 and none start; "No ACE inhibitor or ARB for now: to be discussed again at the next review.". The second
    letter speaks of corticosteroids only where the uACR is above 70. Tests are every 3 months with a red action plan and
-   every 12 otherwise, as in the other nephrologist's letter.
+   every 12 otherwise, as in the other nephrologist's letter. **Ruled 2026-12-27**: the wording where no ACE inhibitor
+   or ARB, or no corticosteroid, is started reads right, "as far as I could see".
 7. **Prednisolone has no strength on the list**, so that the row reads "prednisolone 40 mg once daily for 2 months, then
    5 mg less each month". Its form is "Tablet 5 mg".
 8. **Trimethoprim with sulfamethoxazole is left out only for an allergy to sulfonamides**, not for a patient on
-   warfarin, whose INR it raises, nor on spironolactone, with which it raises the potassium.
+   warfarin, whose INR it raises, nor on spironolactone, with which it raises the potassium. **Ruled 2026-12-27**: no
+   rule leaves it out for either, as "for each case pros and cons have to be weighed". Of the 73 patients who start it
+   in the cohort above, none takes warfarin, spironolactone or eplerenone, and no letter speaks of the weighing.
 9. **The lesions of the Oxford score are drawn one by one**, whatever the eGFR: no joint figures were found.
 10. **The letters ask for a uACR every 3 months and the practice does one a year**, as in all kidney disease of the
     cohort (issue 146).

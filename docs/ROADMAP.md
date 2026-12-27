@@ -175,8 +175,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       likely than without (26% of people with diabetes have it on record, 61% to 67% in practice), because of the
       redraw for `--chronic-share` and missing links. A design first: how patients are selected, which links and
       factors, and what to check against. Includes #124.
-- [ ] **(decision)** IgA nephropathy found in an adult (#120, step D1; built 2026-12-27): judge the drawn examples
-      (`out/review/glomerular_iga_examples.md`) and the calls in the design's "As built: D1".
+- [ ] **(decision)** IgA nephropathy found in an adult (#120, step D1; built 2026-12-27): judge the remaining calls
+      in the design's "As built: D1" (three questions on the drawn examples were ruled that day).
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
