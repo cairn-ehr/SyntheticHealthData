@@ -47,6 +47,7 @@ def course(**changes: object) -> vasculitis.Course:
         kidney_review=date(2024, 6, 20),
         times=3.0,
         out=1.8,
+        leaves_with=120.0,
         settled=1.4,
         settles_days=90,
         haemoglobin=95.0,

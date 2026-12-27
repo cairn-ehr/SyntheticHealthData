@@ -152,6 +152,7 @@ def begun(
         titre=titre,
         times=times,
         out=out,
+        leaves_with=out * creatinine_for(own(days["discharged"]), age, sex),
         settled=settled,
         settles_days=cfg["settles_days"],
         haemoglobin=haemoglobin,

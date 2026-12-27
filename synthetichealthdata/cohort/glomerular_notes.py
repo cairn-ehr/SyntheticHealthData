@@ -62,7 +62,10 @@ def glomerular_documents(
     that the course has its own of: the yearly review of results that its visits already follow,
     and another nephrologist's letter."""
     if isinstance(course, vasculitis.Course):
-        return written
+        # Imported here: that module uses this one's urine report.
+        from synthetichealthdata.cohort import vasculitis_notes
+
+        return vasculitis_notes.documents(record, course, written, rng, zone, end)
     # Each from a stream of its own, so that none moves the draws of another.
     streams = [random.Random(rng.random()) for _ in range(5)]
     # The course's nephrologist is the only one: no letter of an eGFR under 30 (letters.py).
@@ -146,14 +149,33 @@ def _first_visit(
 
 def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: ZoneInfo) -> Document:
     """The microscopy and culture of the first urine: red cells from the glomeruli, no growth."""
-    by = _person(rng, record.laboratory)
     asked = (
         "Visible haematuria with sore throat" if course.visible else "Blood, protein on dipstick"
     )
-    cells = "Dysmorphic red cells" + (" and casts suggest" if course.casts else " suggest")
+    return urine_report(
+        record, rng, zone, f"{record.person.id}-GNU-1", course.urine, course.collected,
+        course.red_cells, course.casts, f"{asked}. ?glomerular",
+    )  # fmt: skip
+
+
+def urine_report(
+    record: PatientRecord,
+    rng: random.Random,
+    zone: ZoneInfo,
+    id_: str,
+    reported: date,
+    collected: date,
+    red_cells: int,
+    casts: bool,
+    asked: str,
+) -> Document:
+    """A urine's microscopy and culture with `red_cells` from the glomeruli and no growth, of
+    either glomerular disease: `asked` is the request's clinical notes."""
+    by = _person(rng, record.laboratory)
+    cells = "Dysmorphic red cells" + (" and casts suggest" if casts else " suggest")
     finding = {
         "key": "dysmorphic_red_cells",
-        "finding": f"Dysmorphic red cells in the urine, {course.red_cells} x10^6/L",
+        "finding": f"Dysmorphic red cells in the urine, {red_cells} x10^6/L",
         "term": "dysmorphic",
         "actionable": True,
         "decoy": False,
@@ -161,9 +183,9 @@ def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: Zone
     }
     title = "Urine microscopy and culture"
     return Document(
-        id=f"{record.person.id}-GNU-1",
+        id=id_,
         kind="pathology_report",
-        written=_moment(rng, course.urine, zone),
+        written=_moment(rng, reported, zone),
         author=by,
         recipient=record.gp,
         specialty="Microbiology",
@@ -171,10 +193,10 @@ def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: Zone
         text="\n".join(
             [
                 title.upper(),
-                f"Specimen: Midstream urine. Collected {_day(course.collected)}.",
-                f"Clinical notes: {asked}. ?glomerular",
-                f"Microscopy: Leucocytes <10 x10^6/L. Erythrocytes {course.red_cells} x10^6/L, "
-                f"dysmorphic. {'Red cell casts' if course.casts else 'No casts'} seen.",
+                f"Specimen: Midstream urine. Collected {_day(collected)}.",
+                f"Clinical notes: {asked}",
+                f"Microscopy: Leucocytes <10 x10^6/L. Erythrocytes {red_cells} x10^6/L, "
+                f"dysmorphic. {'Red cell casts' if casts else 'No casts'} seen.",
                 "Culture: No growth.",
                 f"Comment: {cells} bleeding from the glomeruli.",
                 f"Reported by Dr {by.given} {by.family}, microbiologist.",
@@ -183,7 +205,7 @@ def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: Zone
         facts={
             "section": "MB",
             "procedure": "URINEMCS",
-            "collected": course.collected.isoformat(),
+            "collected": collected.isoformat(),
             "outcome": finding["key"],
             "organism": None,
             "susceptible": [],
@@ -200,7 +222,9 @@ def cultures(
     cultures that agree with the disease: none around the first visit, which would have found it
     sooner, and red cells in each one since. They are known by then: no finding of the report."""
     if isinstance(course, vasculitis.Course):
-        return reports
+        from synthetichealthdata.cohort import vasculitis_notes
+
+        return vasculitis_notes.cultures(course, reports)
     cfg = glomerular.parameters()["iga"]
     low, high = (n // 10 for n in cfg["red_cells"])
     unseen = course.first - timedelta(days=cfg["no_culture_days"])

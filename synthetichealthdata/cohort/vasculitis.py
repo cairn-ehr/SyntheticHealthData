@@ -78,6 +78,8 @@ class Course:
     """The creatinine from the first tests to the discharge, as a multiple of the patient's own."""
     out: float
     """That multiple at the discharge."""
+    leaves_with: float
+    """The usual creatinine on the day of the discharge, umol/L: what the summary states."""
     settled: float
     """And once the kidneys have settled, `settles_days` after the discharge."""
     settles_days: int
