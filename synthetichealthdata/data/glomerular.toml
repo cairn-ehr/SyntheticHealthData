@@ -196,6 +196,8 @@ not_restarted = "stopped: kidney function after vasculitis"
 # No other urine culture from this many days before the first visit to the admission: it would have
 # shown the blood (as [iga]).
 no_culture_days = 14
+# Why the prednisolone, and the calcium with it, stop.
+completed = "course completed"
 
 [anca.days]
 # Each is a range in days, drawn evenly, from what the comment names; then the next working day on
@@ -215,3 +217,36 @@ letters = [[42, 56], [175, 195]]
 # The visit after the first of those tests that is collected 90 days or more after the admission (as
 # [onset.ckd] `seen_days` of cohort.toml).
 kidney_review = [3, 10]
+
+# What the hospital starts, from the day of the discharge (KDIGO 2024, its reduced dose of
+# prednisolone for 50 to 75 kg, weeks counted from the methylprednisolone; ruled with the design, and
+# on 2026-12-19: an immunosuppressant that is prescribed is on the medicine list, rituximab too, with
+# its prophylaxis and bone protection). `with_prednisolone`: it stops when the prednisolone does.
+# `not_if_low`: not below `no_prophylaxis_below_egfr` at the discharge. The PBS items are those of
+# [iga.medicines]. Rituximab is given by the hospital (section 100): no PBS item of the practice's.
+[anca.medicines.prednisolone]
+drug_class = "corticosteroid"
+pbs = "1917X"
+form = "Tablet 5 mg"
+directions = "reducing by the renal unit's plan: 30 mg daily in week 2, 25 mg in weeks 3 and 4, 20 mg in weeks 5 and 6, then 15, 12.5, 10 and 7.5 mg for two weeks each, 5 mg from week 15 to week 52"
+with_prednisolone = true
+
+[anca.medicines."trimethoprim + sulfamethoxazole"]
+drug_class = "antibiotic"
+concepts = ["antibiotic", "trimethoprim"]  # the second is ReportTriage's key: it raises potassium
+pbs = "2951H"
+form = "Tablet 160 mg-800 mg"
+strength = "160 mg + 800 mg"
+directions = "one tablet three times a week"
+not_with_allergy = "sulfonamide_antibiotics"
+not_if_low = true
+
+[anca.medicines."calcium + colecalciferol"]
+drug_class = "calcium_vitamin_d"
+directions = "one tablet daily"
+with_prednisolone = true
+
+[anca.medicines.rituximab]
+drug_class = "immunosuppressant"
+form = "Intravenous infusion"
+directions = "six-monthly, renal unit"

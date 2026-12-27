@@ -152,11 +152,12 @@ def documents_for(
             )
         )
 
-    # A discharge summary for each hospital admission, on the day of discharge.
-    from synthetichealthdata.cohort.discharge import discharge_summary
+    # A discharge summary for each hospital admission, on the day of discharge. Not for one whose
+    # course writes its own (vasculitis_summary.py), which has no diagnosis here.
+    from synthetichealthdata.cohort.discharge import DIAGNOSES, discharge_summary
 
     for n, admission in enumerate(record.admissions, 1):
-        if admission.discharged < as_of:
+        if admission.discharged < as_of and admission.reason in DIAGNOSES:
             docs.append(
                 discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
             )

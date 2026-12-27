@@ -27,7 +27,13 @@ from datetime import date, datetime, time, timedelta
 from statistics import NormalDist
 from typing import Any
 
-from synthetichealthdata.cohort import adult_onset, glomerular, kidney_diagnosis, vasculitis
+from synthetichealthdata.cohort import (
+    adult_onset,
+    glomerular,
+    kidney_diagnosis,
+    vasculitis,
+    vasculitis_course,
+)
 from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_results import from_quartiles, healthy, panel, result
@@ -88,8 +94,7 @@ def drawn(
     followed has this course instead. The caller leaves out those whose diabetes is found in the
     history.
 
-    shortcut: vasculitis is drawn but not played, so its patients are as if they had no disease;
-    step D2 of the design adds its course.
+    IgA nephropathy begins here (`begun`), ANCA-associated vasculitis in `vasculitis_course`.
     """
     person, kidney = record.person, baseline.kidney
     crosses = kidney is not None and kidney.crosses is not None
@@ -103,8 +108,10 @@ def drawn(
         max(start, adult_from(record)),
         end,
     )
-    if onset is None or onset.disease != glomerular.IGA:
+    if onset is None:
         return record, baseline
+    if onset.disease == glomerular.ANCA:
+        return vasculitis_course.begun(spec.seed, record, baseline, onset, start, end)
     return begun(spec.seed, record, baseline, onset, hypertension, start, end)
 
 
@@ -231,9 +238,12 @@ def played(
     far as it got: the same shape as `kidney_onset.played`.
 
     `baseline` is that of `begun`, and `egfr_now` the kidney function at the end of the history,
-    which a medicine started must allow.
+    which a medicine started must allow. A patient with vasculitis has the course of
+    `vasculitis_course.played`.
     """
     course, kidney = baseline.glomerular, baseline.kidney
+    if isinstance(course, vasculitis.Course):
+        return vasculitis_course.played(seed, record, baseline, history_start, end)
     assert isinstance(course, glomerular.Course) and kidney is not None
     cfg, person = glomerular.parameters()["iga"], record.person
     episodes = _episodes(seed, record, baseline, history_start, end)
@@ -361,8 +371,8 @@ def with_serology(
     """`episodes` with the complement, ANCA and anti-GBM of the first tests, all normal: a report of
     its own (`-G001`) some days after the others of that collection. Without it where the history
     ends before the report."""
-    if isinstance(course, vasculitis.Course):
-        return episodes
+    if isinstance(course, vasculitis.Course):  # its own antibodies, one of them raised
+        return vasculitis_course.with_reports(rng, record, course, episodes, end)
     drawn = next((e for e in episodes if e.collected.date() == course.collected), None)
     if drawn is None or course.serology >= end:
         return episodes

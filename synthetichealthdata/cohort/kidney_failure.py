@@ -86,7 +86,8 @@ def recorded(record: PatientRecord, esrf: dict[str, Any], end: date) -> PatientR
     """The record with stage 5 added once its results confirm it, if they do before `end`.
 
     `esrf` is cohort.toml's `[conditions.esrf]`, and `end` is the day the history ends. A
-    record that has stage 5 already is left as it is.
+    record that has stage 5 already is left as it is, and so is one with ANCA-associated
+    vasculitis.
 
     The row is dated the working day after the confirming result was issued: the GP reads the
     result, then records the diagnosis. So that result is still one of a patient without
@@ -96,7 +97,9 @@ def recorded(record: PatientRecord, esrf: dict[str, Any], end: date) -> PatientR
     was (`medicines._leave_uncoded`): the same clinician recorded both. A patient with no CKD
     row gets a coded one.
     """
-    if record.has("esrf"):
+    # Nor one with ANCA-associated vasculitis: its kidneys settle above stage 5 (glomerular.toml,
+    # `[anca]` `egfr_least`), and the low results of its first months are an acute illness.
+    if record.has("esrf") or record.has("anca_vasculitis"):
         return record
     at = confirmed_on(egfr_results(record), esrf["egfr_below"], esrf["confirmed_after_days"])
     if at is None:
