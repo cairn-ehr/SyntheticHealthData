@@ -302,8 +302,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       medicines of lupus nephritis (A2), the cause by age and sex, dialysis by age (#129) and the remote practice's
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
       APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
-      community (#134, steps K1 and K2), 2026-12-25. Next: one found in an adult (D), the results of a glomerular
-      disease (B).
+      community (#134, steps K1 and K2), 2026-12-25. Next: one found in an adult (D), with the results of a
+      glomerular disease (B): designed and ruled 2026-12-27; to build: D1, IgA nephropathy, then D2, vasculitis.
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
