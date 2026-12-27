@@ -1,0 +1,38 @@
+# Glomerular disease found in an adult (issue 120, part D). Read by cohort/glomerular.py, used by
+# cohort/glomerular*.py.
+#
+# The design is docs/superpowers/specs/2026-12-27-glomerular-adult-design.md: its eight questions
+# were ruled on 2026-12-27, to stand until evidence speaks against one. The research is
+# "research_notes/Open issues, November 2026/kidney_causes_glomerular.md". Short names of the sources:
+# - Jegatheesan: Jegatheesan et al. 2016, doi:10.1111/nep.12559, every biopsy of a Queensland adult,
+#   2002 to 2011.
+# - Pitcher: Pitcher et al. 2023, doi:10.2215/CJN.0000000000000135, the United Kingdom's registry of
+#   rare kidney diseases, 2,299 adults with IgA nephropathy.
+# - Victoria: doi:10.1111/imj.16127, ANCA-associated vasculitis with kidney disease in rural and
+#   regional Victoria, 2013 to 2021, 28 patients.
+# - PEXIVAS: doi:10.1056/NEJMoa1803537, the trial of plasma exchange and of steroid doses in severe
+#   ANCA-associated vasculitis, 704 people.
+
+[rates.iga_nephropathy]
+# New cases a year per 100,000 adults (Jegatheesan).
+per_100000_adults = 1.41
+# The age at diagnosis: median and quartiles, read as a normal distribution cut at 18 (Pitcher).
+ages = [41, 31, 52]
+# Share who are men (Pitcher).
+male = 0.71
+
+[rates.anca_vasculitis]
+# 0.93 a year per 100,000 people (Victoria), all taken as adults: times the 27,194,286 people of
+# Australia over its 21,350,441 adults, by the source of [population].
+per_100000_adults = 1.18
+ages = [68, 59, 77]
+# Share who are men (PEXIVAS).
+male = 0.56
+
+[population]
+# The people of Australia in 2024, by the age a band begins at: what a share of the cases is divided
+# by to give a rate at an age. World Bank, population by sex and five-year age group (CC BY 4.0). 18
+# and 19 are taken as two fifths of the group from 15 to 19.
+from_age = [18, 30, 40, 50, 60, 70, 80]
+male = [2136273, 1978957, 1748066, 1621692, 1424854, 1052513, 528000]
+female = [2028144, 2000877, 1779705, 1677190, 1526017, 1149347, 698807]
