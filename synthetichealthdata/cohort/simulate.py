@@ -32,6 +32,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import (
     adult_onset,
+    advice,
     albuminuria_level,
     apsgn_adult,
     childdata,
@@ -44,12 +45,7 @@ from synthetichealthdata.cohort import (
 )
 from synthetichealthdata.cohort import identifiers as ids
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
-from synthetichealthdata.cohort.advice import (
-    ADVISING,
-    _advised,
-    _started_on_advice,
-    _started_on_metformin,
-)
+from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
@@ -444,28 +440,16 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     if crosses:
         # Now that the medicines are known: 60 as measured on those of the day.
         baseline = kidney_onset.crossing(baseline, history_start, crosses, record)
-    first, usual = course(record)
-    # What a specialist advised and the GP then started. Letters are weighed oldest first,
-    # and after each medicine the history is run again, so that a later letter is the one
-    # the record has with that medicine in it (an SGLT2 inhibitor lowers the HbA1c that an
-    # endocrinologist's letter would have followed). A medicine changes nothing before its
-    # first day: its class adds no draw to the tests' stream (see _collection_times), so
-    # the letter that advised it, and the results it rests on, are what they were.
-    advice = stream(spec.seed, "advice", person.id)
     held = frozenset({c for c, present in has.items() if present} | kinds)
-    weighed = 0
-    while True:
-        letters = [
-            d for d in first.documents if d.kind == "specialist_letter" and d.specialty in ADVISING
-        ]
-        if weighed >= len(letters):
-            break
-        entry = _advised(advice, first, letters[weighed], held, egfr_now, end)
-        weighed += 1
-        if entry:
-            record = _started_on_advice(record, entry)
-            record = risk_factors.beside_advised(record, entry, quitting)
-            first, usual = course(record)
+    first, usual = advice.followed(
+        stream(spec.seed, "advice", person.id),
+        record,
+        course,
+        lambda r, entry: risk_factors.beside_advised(r, entry, quitting),
+        held,
+        egfr_now,
+        end,
+    )
     record = visits(
         stream(spec.seed, "visits", person.id),
         first,
