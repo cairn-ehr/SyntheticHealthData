@@ -3,7 +3,8 @@ step D1).
 
 `drawn` says who has it, and `begun` draws every day of the course and the patient's usual values,
 once. `played` then takes the results so far and adds what depends on them: the diagnosis at the
-visit for the nephrologist's second letter, its stage, and the ACE inhibitor or ARB started there.
+visit for the nephrologist's second letter, its stage, the ACE inhibitor or ARB started there, and
+the prednisolone some are given at the third.
 `with_serology` adds the report of the complement and the antibodies.
 
 The course uses the shared machinery of kidney disease found in a history where it fits
@@ -40,7 +41,13 @@ from synthetichealthdata.cohort.kidney_diagnosis import (
     pressure_allows,
     span,
 )
-from synthetichealthdata.cohort.model import ConditionEntry, Episode, PatientRecord
+from synthetichealthdata.cohort.medicines import moiety_of
+from synthetichealthdata.cohort.model import (
+    ConditionEntry,
+    Episode,
+    MedicationEntry,
+    PatientRecord,
+)
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import NON_CKD_FLOOR, Baseline
 from synthetichealthdata.cohort.rendering import Context, albuminuria_category
@@ -51,6 +58,7 @@ FOUND = "blood and protein in the urine"
 """The reason of the first tests. No reason names the disease before the practice knows it."""
 REPEAT = "repeat after blood and protein in the urine"
 BEFORE_CLINIC = "before the renal clinic"
+ON_PREDNISOLONE = "monitoring on prednisolone"
 
 
 def adult_from(record: PatientRecord) -> date:
@@ -249,6 +257,7 @@ def played(
     uncoded = {concept: rng.random() for concept in (glomerular.IGA, kidney_diagnosis.CONCEPT)}
     prescribed = rng.random() < cfg["acei_arb"]
     for_pressure, for_acei = random.Random(rng.random()), random.Random(rng.random())
+    steroid, uncoded_medicines = rng.random(), [rng.random() for _ in cfg["medicines"]]
 
     # Both conditions, dated on the day the practice was told, as a clinician would type them.
     p = parameters()
@@ -270,15 +279,78 @@ def played(
     # the blood pressure must allow it, as at any diagnosis of kidney disease; the disease itself is
     # the reason, so a normal pressure does not stop it ("A3").
     pressure = blood_pressure(record, day, for_pressure, p["blood_pressure"])
-    had = any(m.drug_class == "acei_arb" for m in record.medications)
+    # One the GP would have started later for something else is this one, sooner.
+    later = [m for m in record.medications if m.drug_class == "acei_arb" and m.started > day]
+    had = any(m.drug_class == "acei_arb" and m.started <= day for m in record.medications)
     potassium = known.results()["potassium"][0].value
     allowed = potassium < _potassium_limit() and pressure_allows(False, pressure, "A3", kidney.cfg)
-    begun = _start(record, "acei_arb", day, for_acei, egfr_now, low=True)
+    others = replace(record, medications=tuple(m for m in record.medications if m not in later))
+    begun = _start(others, "acei_arb", day, for_acei, egfr_now, low=True)
     started = begun if prescribed and allowed and not had else []
     for entry in started:
-        record = _started_on_advice(record, entry)
+        record = _started_on_advice(others, entry)
     course = replace(course, pressure=pressure, started=tuple(started))
-    return record, replace(baseline, kidney=kidney, glomerular=course)
+    baseline = replace(baseline, kidney=kidney, glomerular=course)
+
+    # Prednisolone at the third letter, by the results it quotes.
+    third, rule = course.letters[2], cfg["steroid"]
+    if third >= end or steroid >= rule["share"]:
+        return record, baseline
+    episodes = _episodes(seed, record, baseline, history_start, end)
+    if not steroid_allowed(Context(replace(record, episodes=episodes), third)):
+        return record, baseline
+    ours = immunosuppression(record, third, uncoded_medicines)
+    both = sorted((*record.medications, *ours), key=lambda m: (m.started, m.drug))
+    for days in range(rule["tests_every_days"], rule["days"], rule["tests_every_days"]):
+        day = free_day(record, third + timedelta(days=days))
+        kidney = added(kidney, day, ("EUC", "FBC"), ON_PREDNISOLONE)
+    course = replace(course, started=(*started, *ours), steroid=True)
+    return (
+        replace(record, medications=tuple(both)),
+        replace(baseline, kidney=kidney, glomerular=course),
+    )
+
+
+def steroid_allowed(known: Context) -> bool:
+    """Whether the results and medicines of a day are ones at which some patients are given
+    prednisolone ([iga.steroid]; ruled 2026-12-27, question 5)."""
+    rule, latest = glomerular.parameters()["iga"]["steroid"], known.results()
+    long = timedelta(days=rule["acei_arb_days"])
+    return (
+        latest["uacr"][0].value > rule["uacr_above"]
+        and latest["egfr"][0].value >= rule["egfr_least"]
+        and not known.record.has(adult_onset.CONCEPT)
+        and any(
+            m.drug_class == "acei_arb" and m.started + long <= known.day
+            for m in known.record.taking(known.day)
+        )
+    )
+
+
+def immunosuppression(
+    record: PatientRecord, day: date, uncoded: Sequence[float]
+) -> list[MedicationEntry]:
+    """Prednisolone and what goes with it from `day` on, for nine months ([iga.medicines]): without
+    trimethoprim and sulfamethoxazole where the record has an allergy to sulfonamides. `uncoded` is
+    a uniform draw for each medicine of the table: whether its row is left without a code."""
+    cfg, share = glomerular.parameters()["iga"], parameters()["coding"]["uncoded_medicines"]
+    return [
+        MedicationEntry(
+            drug=drug,
+            drug_class=m["drug_class"],
+            concepts=(m["drug_class"],),
+            started=day,
+            stopped=day + timedelta(days=cfg["steroid"]["days"]),
+            reason_stopped=cfg["steroid"]["completed"],
+            drugref=None if u < share else moiety_of(drug),
+            pbs_code=m.get("pbs"),
+            form=m.get("form"),
+            strength=m.get("strength"),
+            directions=m["directions"],
+        )
+        for (drug, m), u in zip(cfg["medicines"].items(), uncoded, strict=True)
+        if not record.allergic_to(m.get("not_with_allergy", ""))
+    ]
 
 
 def with_serology(

@@ -1,7 +1,7 @@
 """The documents of IgA nephropathy found in an adult's history (issue 120, step D1): the GP's notes
 of the first visit (`-NOTE-GN1`), of the visit for the results (`GN2`) and of the one for the
 nephrologist's second letter (`GN3`), the urine's microscopy and culture (`-GNU-1`) and the
-ultrasound.
+ultrasound. The nephrologist's letters are in glomerular_letters.py.
 
 Rendered from the record and its course (glomerular_course.py), after the draft notes of the design
 (docs/superpowers/specs/2026-12-27-glomerular-adult-design.md), which the maintainer accepted on
@@ -20,6 +20,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.glomerular import Course
 from synthetichealthdata.cohort.glomerular_course import staged
+from synthetichealthdata.cohort.glomerular_letters import letters
 from synthetichealthdata.cohort.kidney_diagnosis import _potassium_limit, pressure_allows
 from synthetichealthdata.cohort.kidney_notes import (
     ADVICE,
@@ -54,11 +55,17 @@ def glomerular_documents(
     zone: ZoneInfo,
     end: date,
 ) -> tuple[Document, ...]:
-    """`written` with the documents of the course that are written before `end`, and without the
-    yearly review of results that the course's own visits already follow."""
+    """`written` with the documents of the course that are written before `end`, and without two
+    that the course has its own of: the yearly review of results that its visits already follow,
+    and another nephrologist's letter."""
     # Each from a stream of its own, so that none moves the draws of another.
     streams = [random.Random(rng.random()) for _ in range(5)]
-    out = [d for d in written if not _followed_already(record, course, d)]
+    # The course's nephrologist is the only one: no letter of an eGFR under 30 (letters.py).
+    out = [
+        d
+        for d in written
+        if d.specialty != "Nephrology" and not _followed_already(record, course, d)
+    ]
     scans = 1 + sum(d.kind == "imaging_report" for d in out)
     planned: tuple[tuple[date, Callable[[random.Random], Document]], ...] = (
         (course.first, lambda r: _first_visit(record, course, r, zone)),
@@ -68,6 +75,8 @@ def glomerular_documents(
         (course.diagnosis, lambda r: _diagnosis(record, course, r, zone)),
     )
     out += [write(r) for (day, write), r in zip(planned, streams, strict=True) if day < end]
+    numbers = [int(d.id.rsplit("-", 1)[1]) for d in out if d.kind == "specialist_letter"]
+    out += letters(record, course, rng.random(), zone, end, 1 + max(numbers, default=0))
     return tuple(sorted(out, key=lambda d: d.written))
 
 

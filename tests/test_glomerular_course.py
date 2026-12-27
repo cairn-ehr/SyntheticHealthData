@@ -138,9 +138,9 @@ def test_both_conditions_are_dated_at_the_visit(ill: Found) -> None:
     assert told > 40
 
 
-def test_acei_or_arb(ill: Found) -> None:
-    may = started = 0
-    for r, _, c in ill.values():
+def test_acei_or_arb(ill: Found, without: Drawn) -> None:
+    may = started = sooner = 0
+    for i, (r, _, c) in ill.items():
         entries = [m for m in r.medications if m.drug_class == "acei_arb"]
         if c.diagnosis >= end_of(r):
             assert not any(m.started >= c.first for m in entries)
@@ -149,11 +149,16 @@ def test_acei_or_arb(ill: Found) -> None:
         assert c.pressure is not None
         begun = [m for m in entries if m.started == c.diagnosis]
         assert tuple(begun) == tuple(m for m in c.started if m.drug_class == "acei_arb")
-        if len(entries) > len(begun) or potassium >= 5.0 or c.pressure[0] < 100:
+        before = any(m.started < c.diagnosis for m in entries)
+        if before or potassium >= 5.0 or c.pressure[0] < 100:
             assert not begun
             continue
         may += 1
         started += len(begun)
+        # One that the GP would have started later for something else is not started twice.
+        assert not begun or entries == begun
+        own = [m for m in without[i][0].medications if m.drug_class == "acei_arb"]
+        sooner += bool(begun and own)
         for m in begun:
             options = [o["form"] for o in _strengths()[m.drug]]
             lowest = min(float(STRENGTH.findall(form)[0][0]) for form in options)
@@ -162,6 +167,7 @@ def test_acei_or_arb(ill: Found) -> None:
             if c.diagnosis + timedelta(days=m.check_after + 5) < end_of(r):
                 assert any(f"after starting {m.drug}" in e.reasons for e in r.episodes)
     assert may > 30 and near(started, may, 0.86)
+    assert sooner
 
 
 def test_an_nsaid_stops_at_theresults(ill: Found, without: Drawn) -> None:

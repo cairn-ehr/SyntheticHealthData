@@ -135,6 +135,8 @@ class Course:
     """The blood pressure at the diagnosis, before a medicine started; None until it is made."""
     started: tuple[MedicationEntry, ...] = ()
     """The medicines the course started, oldest first."""
+    steroid: bool = False
+    """Whether the nephrologist started prednisolone at the third letter."""
 
 
 def usual(baseline: Baseline, day: date) -> Baseline:

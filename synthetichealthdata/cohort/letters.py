@@ -35,13 +35,18 @@ def _letter(
     impression: str,
     recommendations: list[str],
     number: int,
+    opening: str | None = None,
 ) -> Document:
+    """A specialist's letter, as every specialty writes it. `opening` is the first sentence of a
+    review, with "{called}" for the patient's name; None for a first letter, which thanks the GP for
+    the referral about `reason`."""
     record = ctx.record
     p = record.person
     specialist = _person(rng, clinic)
     heading, called = patient_named(record, clinic, ctx.day)
     results = ctx.results()
     investigations, _ = result_summary(results)
+    opening = opening or f"Thank you for referring {{called}}, whom I saw today regarding {reason}."
     text = "\n".join(
         [
             f"{clinic}",
@@ -54,7 +59,7 @@ def _letter(
             "",
             f"Re: {heading}",
             "",
-            f"Thank you for referring {called}, whom I saw today regarding {reason}.",
+            opening.format(called=called),
             "",
             "Diagnoses:",
             *_listed(ctx.problems(), "none recorded"),

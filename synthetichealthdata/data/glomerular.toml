@@ -67,8 +67,49 @@ acei_arb = 0.86
 # Anti-MPO, anti-PR3 and anti-GBM are normal: drawn evenly between these shares of each upper limit (a
 # judgement). C3 and C4 are drawn within their intervals.
 antibodies = [0.1, 0.8]
+# The biopsy the nephrologist's second letter reports: how many glomeruli it has (a judgement), and
+# the share with each lesion of the Oxford score (VALIGA): `t` has tubular atrophy of T1 or T2, and
+# `t2` of T2. Each is drawn by itself.
+glomeruli = [12, 30]
+oxford = { m = 0.28, e = 0.11, s = 0.70, t = 0.21, t2 = 0.036, c = 0.11 }
 # Why an NSAID stopped at the visit for the results.
 nsaid_stopped = "stopped: suspected glomerular disease"
+
+# Prednisolone, started by the nephrologist at the third letter (ruled, question 5): this share of
+# those with a uACR above `uacr_above` mg/mmol after an ACE inhibitor or ARB for `acei_arb_days`, an
+# eGFR of `egfr_least` or more, and no diabetes. For nine months, each month taken as 30.4 days, with
+# EUC and FBC every 30 days.
+[iga.steroid]
+share = 0.4
+uacr_above = 70
+acei_arb_days = 90
+egfr_least = 30
+days = 274
+tests_every_days = 30
+completed = "course completed"
+
+# What starts that day. KDIGO's reduced dose, at 80 kg and over: 40 mg a day for two months, then 5 mg
+# less each month. The PBS items were read at pbs.gov.au: 1917X "prednisolone 5 mg tablet, 60" on
+# 2026-12-20, 2951H "trimethoprim 160 mg + sulfamethoxazole 800 mg tablet, 10" on 2026-12-06. Calcium
+# with colecalciferol is bought without a prescription. The prednisolone has no `strength`: its dose
+# changes, and is in the directions.
+[iga.medicines.prednisolone]
+drug_class = "corticosteroid"
+pbs = "1917X"
+form = "Tablet 5 mg"
+directions = "40 mg once daily for 2 months, then 5 mg less each month"
+
+[iga.medicines."trimethoprim + sulfamethoxazole"]
+drug_class = "antibiotic"
+pbs = "2951H"
+form = "Tablet 160 mg-800 mg"
+strength = "160 mg + 800 mg"
+directions = "one tablet three times a week"
+not_with_allergy = "sulfonamide_antibiotics"
+
+[iga.medicines."calcium + colecalciferol"]
+drug_class = "calcium_vitamin_d"
+directions = "one tablet daily"
 
 [iga.days]
 # Each is a range in days, drawn evenly, from what the comment names; then the next working day. All
