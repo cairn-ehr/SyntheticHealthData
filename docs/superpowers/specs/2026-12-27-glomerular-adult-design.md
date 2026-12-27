@@ -1,6 +1,6 @@
 # A glomerular disease found in an adult (part D)
 
-Status: **to rule** (eight questions, below). Nothing is built. Issue 120: part D of
+Status: **ruled on 2026-12-27** ("Ruled", below). Nothing is built. Issue 120: part D of
 `2026-12-18-kidney-causes-design.md`, with the tests of part B it needs.
 
 ## Intent
@@ -89,9 +89,11 @@ and it cannot do the vasculitis.
 goes on after it: the medicines, the yearly tests and the action plan would each have to be told, which is what A
 shares.
 
-## To rule
+## Ruled
 
-Each has a recommendation; "yes to all" is an answer.
+The maintainer accepted all eight recommendations on 2026-12-27: "accepted - at least until either of us can gather
+contradictory evidence". So each stands until evidence speaks against it, and new evidence is brought back to the
+maintainer, not built in silently. The questions as they were put:
 
 1. **These rates and ages?** *Recommended: 1.41 per 100,000 adults and 0.93 per 100,000 people, with the ages and
    sexes above.* Queensland's is the latest rate of IgA nephropathy for all adults; Victoria's of the 1990s is three

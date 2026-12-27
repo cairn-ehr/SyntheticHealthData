@@ -406,7 +406,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
    the shares known at the start; what is on record is ruled there; #152 asks it of every practice).
    **Comorbidity (#148)** waits on a design. **Next: part D**, a glomerular disease in an adult
-   (`2026-12-27-glomerular-adult-design.md`): get its eight questions ruled, then plan and build D1. Found: #127 (no
+   (`2026-12-27-glomerular-adult-design.md`): ruled 2026-12-27; build D1, then D2. Found: #127 (no
    patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
    fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
    2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's
