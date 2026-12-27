@@ -203,6 +203,14 @@ def begun(
     return record, replace(baseline, egfr=egfr + fall * years, egfr_decline=fall)
 
 
+def staged(known: Context) -> tuple[str, str]:
+    """KDIGO's stage and albuminuria category ("G2", "A3") by the latest results of a day. Asked for
+    only after the first tests, which measured both."""
+    egfr, uacr = known.settled("egfr"), known.settled("uacr")
+    assert egfr is not None and uacr is not None
+    return kdigo_g(egfr.value), albuminuria_category(uacr.value)
+
+
 def played(
     seed: int,
     record: PatientRecord,
@@ -254,12 +262,8 @@ def played(
 
     # KDIGO's stage by the latest results, which the action plan and the note go by.
     known = Context(replace(record, episodes=episodes), day)
-    egfr, uacr = known.settled("egfr"), known.settled("uacr")
-    assert egfr is not None and uacr is not None  # measured at the first visit and after
-    category = albuminuria_category(uacr.value)
-    kidney = replace(
-        kidney, diagnosed=day, stage=kdigo_g(egfr.value), category=category, plan_category=category
-    )
+    stage, category = staged(known)
+    kidney = replace(kidney, diagnosed=day, stage=stage, category=category, plan_category=category)
     kidney = added(kidney, course.before_third, ("EUC", "ACR"), BEFORE_CLINIC)
 
     # The ACE inhibitor or ARB the nephrologist asked for, at its lowest strength. The potassium and

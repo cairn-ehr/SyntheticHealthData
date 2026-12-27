@@ -16,7 +16,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
 - `albuminuria_level`: who has a urine albumin every year and how high it usually is, and
   `kidney_albuminuria`, the kidney disease it shows during the history;
-- `glomerular`: who gets IgA nephropathy during it, and `glomerular_course`, what it brings;
+- `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
+  brings, and `glomerular_notes`, its documents;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;
@@ -52,6 +53,7 @@ from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
+from synthetichealthdata.cohort.glomerular_notes import glomerular_documents
 from synthetichealthdata.cohort.history import (
     allergy_list,
     past_medicines,
@@ -430,7 +432,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             )
             lasts = {v.tests[-1] for v in diabetes.visits}
             written = (*beside_the_notes(written, record, lasts), *notes)
-        if usual.kidney is not None and usual.glomerular is None:
+        if usual.glomerular is not None:
+            for_these = stream(spec.seed, "glomerular notes", person.id)
+            written = glomerular_documents(record, usual.glomerular, written, for_these, zone, end)
+        elif usual.kidney is not None:
             for_these = stream(spec.seed, "kidney notes", person.id)
             written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
         record = replace(record, documents=written)
