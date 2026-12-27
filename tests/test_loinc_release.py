@@ -36,6 +36,7 @@ PROPERTIES = {
     "mmol/mol": {"SFr"},
     "mg/mmol": {"Ratio", "MRto"},
     "U/mL": {"ACnc"},
+    "[IU]/mL": {"ACnc"},
     "{INR}": {"RelTime"},
     "mL/min/{1.73_m2}": {"ArVRat"},
 }
@@ -84,6 +85,9 @@ WORDS = {
     "c4": ("complement c4",),
     "asot": ("streptolysin o",),
     "anti_dnase_b": ("dnase b",),
+    "anti_mpo": ("myeloperoxidase",),
+    "anti_pr3": ("proteinase 3",),
+    "anti_gbm": ("basement membrane",),
 }
 
 

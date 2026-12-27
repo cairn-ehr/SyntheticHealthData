@@ -450,6 +450,11 @@ ANALYTES: dict[str, Analyte] = {
             (None, 366),
             by_age=_bands((5, None, 499), (15, None, 473), (25, None, 390), (35, None, 265)),
         ),
+        # The antibodies of vasculitis (ANCA) and of anti-GBM disease, "under" each limit: Monash
+        # Pathology WIN-QS-19 v13 (2024), the same for both sexes; no child's interval in it.
+        Analyte("anti_mpo", "Anti-MPO", "[IU]/mL", (None, 3.5), (None, 3.5), decimals=1),
+        Analyte("anti_pr3", "Anti-PR3", "[IU]/mL", (None, 2.0), (None, 2.0), decimals=1),
+        Analyte("anti_gbm", "Anti-GBM", "U/mL", (None, 7), (None, 7), decimals=1),
         Analyte(
             "psa",
             "PSA",

@@ -9,7 +9,10 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.glomerular import ANCA, IGA, Onset, drawn, rate
+from synthetichealthdata.cohort.hl7_codes import LOINC
+from synthetichealthdata.cohort.panels import PANELS
 from synthetichealthdata.cohort.spec import stream
 
 START, END = date(2023, 11, 1), date(2026, 11, 1)
@@ -89,3 +92,27 @@ def test_none_before_the_18th_birthday() -> None:
 
 def test_none_where_no_day_is_left() -> None:
     assert drawn(stream(1, "glomerular", 1), 1000, 18, "male", END, END) is None
+
+
+@pytest.mark.parametrize(
+    ("key", "highest_normal", "unit", "loinc"),
+    [
+        ("anti_mpo", 3.5, "[IU]/mL", "6969-0"),
+        ("anti_pr3", 2.0, "[IU]/mL", "6968-2"),
+        ("anti_gbm", 7.0, "U/mL", "49774-3"),
+    ],
+)
+def test_the_laboratory_reports_the_antibodies(
+    key: str, highest_normal: float, unit: str, loinc: str
+) -> None:
+    """Normal just under the laboratory's limit and high just over it, for both sexes."""
+    analyte = ANALYTES[key]
+    assert (analyte.unit, analyte.decimals, LOINC[key]) == (unit, 1, loinc)
+    for sex in ("female", "male"):
+        assert analyte.flag(highest_normal - 0.1, sex, 45) == "N"
+        assert analyte.flag(highest_normal + 0.1, sex, 45) == "H"
+
+
+def test_the_panels_of_the_antibodies() -> None:
+    assert PANELS["ANCA"][1:] == ("CH", ("anti_mpo", "anti_pr3"))
+    assert PANELS["GBM"][1:] == ("CH", ("anti_gbm",))

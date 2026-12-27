@@ -76,6 +76,11 @@ LOINC = {
     "c4": "4498-2",
     "asot": "5370-2",
     "anti_dnase_b": "5133-4",
+    # The antibodies of vasculitis and of anti-GBM disease, in units per volume of serum. All
+    # ACTIVE in LOINC 2.83, read from its table on 2026-12-27; the RCPA SPIA set was not checked.
+    "anti_mpo": "6969-0",
+    "anti_pr3": "6968-2",
+    "anti_gbm": "49774-3",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no
