@@ -4,6 +4,9 @@ IgA nephropathy and ANCA-associated vasculitis come at the published rates for t
 sex, times `CohortSpec.glomerular_disease`. At the published rates about one default cohort in six
 has a patient with either; a user who needs them for a test asks for more.
 
+This module also holds what the later steps share: the `Course` of IgA nephropathy, which
+`glomerular_course` draws and plays, and the usual values it changes (`usual`).
+
 The design is docs/superpowers/specs/2026-12-27-glomerular-adult-design.md, and every value is in
 data/glomerular.toml.
 """
@@ -14,12 +17,17 @@ import math
 import random
 import tomllib
 from bisect import bisect_right
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from functools import cache
 from importlib.resources import files
 from statistics import NormalDist
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+from synthetichealthdata.cohort.model import MedicationEntry
+
+if TYPE_CHECKING:  # physiology.py holds a Course, so it is only needed for the type
+    from synthetichealthdata.cohort.physiology import Baseline
 
 IGA = "iga_nephropathy"
 ANCA = "anca_vasculitis"
@@ -84,3 +92,56 @@ def drawn(
         if needs < times:  # so 0 draws nobody
             found.append((needs, Onset(disease, start + timedelta(days=int(place * days)))))
     return min(found, key=lambda f: f[0])[1] if found else None
+
+
+@dataclass(frozen=True)
+class Course:
+    """IgA nephropathy found in the history: its days, and what the documents state of it.
+
+    The days are drawn at the start (`glomerular_course.begun`), whether or not the history lasts
+    that long. What depends on results is added when the course is played up to the diagnosis.
+    """
+
+    first: date
+    """The first visit. The urine's albumin is raised from this day on."""
+    visible: bool
+    """Whether the patient came with visible blood; if not, a dipstick at a visit found it."""
+    collected: date
+    """The first tests: blood, and urine for its ratio and for microscopy."""
+    serology: date
+    """The day the complement and the antibodies are reported."""
+    urine: date
+    """The day the microscopy and culture of the urine are reported."""
+    ultrasound: date
+    results: date
+    """The visit about all of these, at which the GP refers and an NSAID stops."""
+    repeat: date
+    """EUC and uACR again, four weeks later."""
+    letters: tuple[date, date, date]
+    """The nephrologist's: before the biopsy, with its result, and three months later."""
+    biopsy: date
+    diagnosis: date
+    """The visit about the second letter: both conditions go on record, and treatment starts."""
+    before_third: date
+    """The tests before the third letter."""
+    uacr: float
+    """The usual uACR from `first` on, before any medicine lowers it (`usual`)."""
+    casts: bool
+    red_cells: int
+    """x10^6/L, in the first urine."""
+    stopped: str | None = None
+    """The NSAID stopped at `results`."""
+    pressure: tuple[int, int] | None = None
+    """The blood pressure at the diagnosis, before a medicine started; None until it is made."""
+    started: tuple[MedicationEntry, ...] = ()
+    """The medicines the course started, oldest first."""
+
+
+def usual(baseline: Baseline, day: date) -> Baseline:
+    """The patient's usual values on `day`: with the disease's albumin from its first day on. The
+    eGFR is not changed here: the disease was there before it showed, so one line runs through the
+    whole history (`Baseline.egfr`)."""
+    course, chemistry = baseline.glomerular, baseline.chemistry
+    if course is None or chemistry is None or day < course.first:
+        return baseline
+    return replace(baseline, chemistry=replace(chemistry, uacr=course.uacr))

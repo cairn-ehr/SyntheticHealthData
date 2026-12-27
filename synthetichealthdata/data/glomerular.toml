@@ -36,3 +36,53 @@ male = 0.56
 from_age = [18, 30, 40, 50, 60, 70, 80]
 male = [2136273, 1978957, 1748066, 1621692, 1424854, 1052513, 528000]
 female = [2028144, 2000877, 1779705, 1677190, 1526017, 1149347, 698807]
+
+# IgA nephropathy, from the first visit on. More short names:
+# - VALIGA: Coppo et al. 2014, doi:10.1038/ki.2014.63, 1,147 Europeans at their biopsy.
+# - 1986: doi:10.1159/000183673, the first sign of 68 patients, mean age 25 (abstract).
+[iga]
+# The share whose first sign is visible blood, with a sore throat; the rest are found by a dipstick at
+# a visit for something else (1986; ruled, question 2).
+visible = 0.25
+# The usual eGFR on the first day, mean and standard deviation (VALIGA), and the least it is, on that
+# day and to the end of the history (the design; most medicines' kidney limits are at 30).
+egfr = [73, 30]
+egfr_least = 30
+# How much it falls a year: the median of 2,299 adults (Pitcher).
+decline = 2.4
+# The usual uACR from the first day, before any medicine lowers it: median and quartiles in mg/mmol,
+# from the protein of VALIGA's patients (1.3 g a day, 0.6 to 2.6) at 70 mg/mmol to the gram (KDIGO),
+# and the least it is.
+uacr = [95, 37, 190]
+uacr_least = 30
+# The share with high blood pressure at the diagnosis (VALIGA). Where it is not on record before, the
+# patient's usual pressure is one of a person with it, and the readings show it.
+high_blood_pressure = 0.65
+# The urine: the share with red cell casts, and the red cells, x10^6/L (judgements).
+casts = 0.3
+red_cells = [50, 500]
+# Of those who may start an ACE inhibitor or ARB at the diagnosis, the share who do (VALIGA: 86% had
+# one in the end; ruled, question 6). Who may is as in cohort.toml's [onset.ckd] and [advice].
+acei_arb = 0.86
+# Anti-MPO, anti-PR3 and anti-GBM are normal: drawn evenly between these shares of each upper limit (a
+# judgement). C3 and C4 are drawn within their intervals.
+antibodies = [0.1, 0.8]
+# Why an NSAID stopped at the visit for the results.
+nsaid_stopped = "stopped: suspected glomerular disease"
+
+[iga.days]
+# Each is a range in days, drawn evenly, from what the comment names; then the next working day. All
+# judgements, but the reports of a laboratory: 3 to 7 days for the serology, 2 to 3 for a urine culture
+# (as in apsgn.toml).
+collected = [0, 1]            # the first visit
+serology = [3, 7]             # the collection, to the report
+urine = [2, 3]                # the collection, to the report
+ultrasound = [2, 7]           # the first visit
+results = [1, 3]              # the last of these three reports
+repeat = [28, 28]             # the visit for the results: "Repeat EUC and uACR in 4 weeks"
+first_letter = [28, 70]       # the visit for the results, at which the GP refers
+biopsy = [14, 42]             # the first letter
+second_letter = [14, 28]      # the biopsy
+diagnosis = [3, 14]           # the second letter, to the visit about it
+third_letter = [100, 150]     # that visit
+before_third = [-10, -7]      # the third letter: the last tests before it, 90 days or more on the medicine

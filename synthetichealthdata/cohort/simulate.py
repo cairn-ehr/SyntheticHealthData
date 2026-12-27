@@ -16,6 +16,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
 - `albuminuria_level`: who has a urine albumin every year and how high it usually is, and
   `kidney_albuminuria`, the kidney disease it shows during the history;
+- `glomerular`: who gets IgA nephropathy during it, and `glomerular_course`, what it brings;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;
@@ -36,6 +37,7 @@ from synthetichealthdata.cohort import (
     albuminuria_level,
     apsgn_adult,
     childdata,
+    glomerular_course,
     kidney_albuminuria,
     kidney_cause,
     kidney_diagnosis,
@@ -338,6 +340,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         ratio, record, baseline, yearly, diabetic, history_start, community
     )
     play = kidney_onset.played
+    # A glomerular disease that shows during the history (issue 120, part D).
+    if found is None:
+        high = prevalence("hypertension", sex, age, own)
+        record, baseline = glomerular_course.drawn(
+            spec, record, baseline, age, high, history_start, end
+        )
+        if baseline.glomerular is not None:
+            play = glomerular_course.played
+            egfr_now = baseline.egfr - baseline.egfr_decline * spec.history_years
     zone = ZoneInfo(ZONES.get(person.state, "Australia/Sydney"))
 
     def with_diabetes(
@@ -390,6 +401,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
+        if usual.glomerular is not None:
+            taken = stream(spec.seed, "glomerular values", person.id, "serology")
+            episodes = glomerular_course.with_serology(
+                taken, record, usual.glomerular, episodes, end
+            )
         # Each collection is sent under the laboratory's registration of the day, if any.
         record = replace(
             record,
@@ -414,7 +430,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             )
             lasts = {v.tests[-1] for v in diabetes.visits}
             written = (*beside_the_notes(written, record, lasts), *notes)
-        if usual.kidney is not None:
+        if usual.kidney is not None and usual.glomerular is None:
             for_these = stream(spec.seed, "kidney notes", person.id)
             written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
         record = replace(record, documents=written)

@@ -134,6 +134,17 @@ class CohortSpec:
     """None for an ordinary cohort. The name of a community of `data/remote.toml` makes the
     cohort the one clinic of that remote Aboriginal and Torres Strait Islander community: its
     patients live there and have its residents' status, origin and ages (`cohort/remote.py`)."""
+    glomerular_disease: float = 1.0
+    """1 for the published rates of new IgA nephropathy and ANCA-associated vasculitis in adults,
+    0 for none; other values, up to 1000, multiply the rates, for a test that needs such patients.
+    A patient drawn at one value has the disease on the same day at every higher one
+    (`cohort/glomerular.py`). None in a remote community."""
+
+    def __post_init__(self) -> None:
+        if not 0 <= self.glomerular_disease <= 1000:  # nor "nan", which is in no range
+            raise ValueError(
+                f"glomerular_disease must be from 0 to 1000, not {self.glomerular_disease}"
+            )
 
 
 def child_share(spec: CohortSpec) -> float:

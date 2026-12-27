@@ -18,6 +18,7 @@ from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import glomerular
 from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
@@ -328,7 +329,7 @@ def _episodes(
         # earlier result.
         alone = ("advised check", record.person.id, day.isoformat())
         source = stream(seed, *alone) if own or stepped else rng
-        usual = baseline
+        usual = glomerular.usual(baseline, day)
         if course is not None:
             usual = course.usual(baseline, record, day, effects["hba1c"])
         collected = datetime.combine(
