@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-25)
+## State (2026-12-27)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -405,9 +405,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the ACE
    inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
    the shares known at the start; what is on record is ruled there; #152 asks it of every practice).
-   **Comorbidity (#148)** waits on a design. **Next: part D** (a glomerular disease in an adult), with its own design.
-   Every figure of `remote_practice.md` is checked at its source first. Found: #129 (too few on dialysis under 65),
-   #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
+   **Comorbidity (#148)** waits on a design. **Next: part D**, a glomerular disease in an adult
+   (`2026-12-27-glomerular-adult-design.md`): get its eight questions ruled, then plan and build D1. Found: #127 (no
+   patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). Atrial
    fibrillation follows, with research and a design of its own. A medicine a GP starts in a history starts low (ruled
    2026-12-18; #123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Then children's
    later admissions for diabetes. Adult risk factors: S1 built, to judge (ROADMAP).

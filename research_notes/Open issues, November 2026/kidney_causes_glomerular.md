@@ -385,3 +385,62 @@ text):
 - [Ford14] Ford SL et al. Am J Kidney Dis 2014;63:227–35. PMID 24183110. https://doi.org/10.1053/j.ajkd.2013.08.025
 - [PBS-6369F] https://www.pbs.gov.au/medicine/item/6369F ; [PBS-14605Q] https://www.pbs.gov.au/medicine/item/14605Q
   (item pages and restriction text read 18 December 2026).
+
+## Added 27 December 2026, for part D (a glomerular disease found in an adult)
+
+By the session that wrote `docs/superpowers/specs/2026-12-27-glomerular-adult-design.md`. "Full text" and "abstract"
+as above; the abstracts and papers were read through PubMed and PubMed Central.
+
+### How often, read again
+
+- **IgA nephropathy**: Queensland adults 1.41 per 100,000 a year ([Jeg16], abstract). [Agarwal26], Table 3 (full text)
+  gives 2.2 (1.5 to 3.2) at 45 and over in New South Wales, from 29 people, and prints 4.3 for Victoria and 1.41 for
+  Queensland beside it. Ten European countries together: 0.76, from national biopsy registries (Willey 2023, abstract,
+  doi:10.1093/ndt/gfad082). [Briganti01] still not opened (HTTP 403): the 10.5 of the search snippets stays
+  unresolved.
+- **ANCA-associated vasculitis with a kidney biopsy, rural and regional Victoria, 2013 to 2021**: 28 people, 9.3 per
+  million a year (6.2 to 13.5); **median age 68 (59 to 77)**; microscopic polyangiitis 17, granulomatosis with
+  polyangiitis 11; 7 relapsed over a median of 3.3 years and 6 needed ongoing dialysis or a transplant (abstract,
+  doi:10.1111/imj.16127). [Agarwal26] has 2.0 per 100,000 (1.2 to 2.8) at 45 and over, with or without the kidneys.
+- **Already known**, 45 and over (full text, [Agarwal26], Table 1): 61 people with IgA nephropathy among about
+  215,000, 28 per 100,000 (the session's division), and 15 with ANCA-associated vasculitis, 7 per 100,000. Of all 195
+  with a known glomerular disease 68% had kidney disease at stage 3 or worse and 95% high blood pressure.
+
+### How IgA nephropathy shows
+
+- **Age and sex at diagnosis** ([Pitcher23], full text, Table 1): 2,299 adults, median 41 (31 to 52), 71% men. Their
+  eGFR fell by a median of 2.4 a year (quartiles 0.6 and 5.7).
+- **At the biopsy**, 1,147 Europeans of the whole spectrum, 15% of them children (Coppo 2014, VALIGA, full text, Table
+  1, doi:10.1038/ki.2014.63): eGFR 73 (SD 30); protein 1.3 g a day (0.6 to 2.6), under 0.5 in 20% and 3 or more in
+  21%; high blood pressure 65%; an ACE inhibitor or ARB already 39%. Later 86% had one and 43% oral corticosteroids.
+  Most of that treatment is older than the trial of the reduced dose (TESTING, 2022).
+- **The first sign**: 68 patients with protein in the urine, mean age 25: 46 (68%) with blood and protein found on a
+  test, 17 (25%) with visible blood, 5 (7%) with nephrotic syndrome (abstract, 1986, doi:10.1159/000183673). At 65 and
+  over, 151 Spaniards: 55% found on a test, 40% with acute kidney injury (35% with visible blood), 4% nephrotic (full
+  abstract, doi:10.2215/CJN.13251118). No Australian figure found, and none for all adults together.
+
+### How ANCA-associated vasculitis with kidney disease shows
+
+- **PEXIVAS** (full text, Table 1, doi:10.1056/NEJMoa1803537), 704 people chosen for an eGFR under 50 or bleeding in
+  the lungs, so sicker than all: age 63 (SD 14); 56% men; antibodies to MPO 59%, to PR3 41%; creatinine about 330
+  umol/L (208 to 493); on dialysis 20%; CRP 45 mg/L (14 to 107); haemoglobin 95 g/L (84 to 105); lungs 42%, ear, nose
+  and throat 28%, skin 11%, nerves 9%.
+- **How long before the diagnosis**: a median of 153 days (90 to 366) from the first symptom for microscopic
+  polyangiitis in one German rheumatology centre, shorter with kidney disease (abstract,
+  doi:10.1007/s10067-026-08057-3).
+- No unselected creatinine at presentation was found.
+
+### Laboratory intervals
+
+Monash Pathology, *Pathology Reference Interval Master List*, WIN-QS-19 version 13 (6 August 2024), read in the PDF:
+anti-MPO under 3.5 IU/mL, anti-PR3 under 2.0 IU/mL, anti-GBM under 7 U/mL, ANA a titre under 160, anti-dsDNA under 10
+IU/mL; the same for both sexes. The project's C3 and C4 intervals are from the same list. LOINC 2.83 has ACTIVE terms
+for the three: 6969-0 (anti-MPO), 6968-2 (anti-PR3) and 49774-3 (anti-GBM), all units per volume in serum.
+
+### Still not found
+
+- The share of adults with IgA nephropathy whose first sign was visible blood, in Australia or at every age.
+- Whether an Australian GP receives a copy of the kidney biopsy report.
+- How long a referral for haematuria with albuminuria waits, and how long after it the biopsy is.
+- The rate of IgA nephropathy in Aboriginal and Torres Strait Islander adults. One review calls it uncommon (Mestecky
+  2023, abstract, doi:10.3389/fimmu.2023.1085922); [Hoy12] found other patterns in their biopsies.
