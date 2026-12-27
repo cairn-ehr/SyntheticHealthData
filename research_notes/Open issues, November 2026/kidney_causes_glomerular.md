@@ -437,6 +437,12 @@ anti-MPO under 3.5 IU/mL, anti-PR3 under 2.0 IU/mL, anti-GBM under 7 U/mL, ANA a
 IU/mL; the same for both sexes. The project's C3 and C4 intervals are from the same list. LOINC 2.83 has ACTIVE terms
 for the three: 6969-0 (anti-MPO), 6968-2 (anti-PR3) and 49774-3 (anti-GBM), all units per volume in serum.
 
+### Population, for the rates by age
+
+World Bank, population of Australia in 2024 by five-year age group and sex (CC BY 4.0, indicators SP.POP.2024.MA and so
+on, read through its API on 27 December 2026): 27,194,286 people, about 21,350,000 of them 18 or over, taking two fifths
+of those aged 15 to 19. The ABS, whose table the project uses for children, had closed its website until 4 January 2027.
+
 ### Still not found
 
 - The share of adults with IgA nephropathy whose first sign was visible blood, in Australia or at every age.

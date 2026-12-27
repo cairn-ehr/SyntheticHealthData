@@ -35,10 +35,10 @@ design; the medicines are in `kidney_causes_immunosuppression.md`.
 | Kidneys | eGFR 73 (SD 30); protein 1.3 g a day (0.6 to 2.6); 1,147 Europeans | creatinine about 330 umol/L (208 to 493), in a trial that chose the severe |
 | Treatment | an ACE inhibitor or ARB for all (KDIGO 2025); 43% had corticosteroids, before today's guideline | corticosteroids with rituximab or cyclophosphamide for all (KDIGO 2024) |
 
-**What that means for a cohort** (the session's arithmetic, on the 2,400 adults of seed 1 and approximate national
-ages). Over three years, 0.09 people with new IgA nephropathy and 0.11 with new vasculitis: **about one default cohort
-in five has one patient with either**. With a multiplier of 20, about four: two of each. All glomerular disease
-together would be 0.4 to 0.9; the other types are not drawn (non-goals).
+**What that means for a cohort** (counted on the 2,400 adults of seed 1, with the national population of 2024 by age
+and sex). Over three years, 0.08 people with new IgA nephropathy and 0.12 with new vasculitis, or 0.09 after those
+left out below: **about one default cohort in six has one patient with either**. With a multiplier of 20, about three
+or four. All glomerular disease together would be 0.4 to 0.9; the other types are not drawn (non-goals).
 
 ## Goals
 
@@ -99,7 +99,7 @@ maintainer, not built in silently. The questions as they were put:
    sexes above.* Queensland's is the latest rate of IgA nephropathy for all adults; Victoria's of the 1990s is three
    times it. The 0.93 is the latest for vasculitis with kidney disease, and lies between Queensland's 0.47 and
    Victoria's 1.5. With Victoria's older two a default cohort would have a patient about one time in three, not one in
-   five. The ages of IgA nephropathy are British, since no Australian ones were found, and the share of men with
+   six. The ages of IgA nephropathy are British, since no Australian ones were found, and the share of men with
    vasculitis is a trial's.
 
 2. **How does IgA nephropathy first come to you?** *Recommended: visible blood with a sore throat in 1 of 4, and in 3
@@ -170,20 +170,21 @@ Aboriginal and Torres Strait Islander patients of an ordinary practice have the 
 
 - **Kidney function**: the eGFR on the first day is drawn (normal, mean 73, SD 30), never above the patient's own
   usual one nor under 30, and falls by 2.4 a year (the British median). It does not drop on that day: the disease was
-  there before, so earlier results lie on the same line. A patient with an earlier result has at least 60 on the first
-  day, so that no low eGFR was passed over in the history.
+  there before, so earlier results lie on the same line. For a patient with an earlier result it is drawn from 70 up,
+  the cohort's floor for people without kidney disease, so that no low eGFR was passed over. So fewer begin under 60
+  than in Europe.
 - **Albumin**: the uACR on the first day is log-normal with quartiles 37, 95 and 190 mg/mmol, from VALIGA's protein (1
   g a day is near 70 mg/mmol by KDIGO), and never under 30. An earlier ratio is the patient's own usual one: the
   albumin came after that test.
 - **Blood pressure**: high in 65% at the diagnosis. Someone without high blood pressure on record is given a usual
   pressure of someone with it at the chance that makes 65%, and the notes state the reading. It does not become a row
   of the problem list: the ACE inhibitor or ARB treats it.
-- **One start of the ACE inhibitor or ARB**, at the visit for the second letter. `advice.py` does not act on this
-  course's letters, or it could start a second.
+- **One start of the ACE inhibitor or ARB**, at the visit for the second letter. That letter says "Please start", and
+  not "Consider" as the draft below has it: `advice.py` reads that word, and could start a second one.
 - **The SGLT2 inhibitor** is suggested by the third letter and followed as any other of a nephrologist's advice (0.4).
   Not for someone on prednisolone, or after it in the history: the PBS excludes recent immunosuppression.
 - **Prednisolone** starts at the third letter, prescribed by the nephrologist and on the practice's list as one row
-  with its reducing plan. EUC, FBC and glucose monthly while it lasts.
+  with its reducing plan. EUC and FBC monthly while it lasts; no glucose, which an adult's tests do not have.
 - **On the record**: both conditions are dated at the visit for the second letter, the day the practice was told,
   because every document lists a condition from its date. The note and the letter give the day of the biopsy.
 
