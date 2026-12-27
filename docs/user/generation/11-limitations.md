@@ -89,13 +89,14 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **IgA nephropathy found during the history** (issue 120, step D1) is the only glomerular disease that
   is: vasculitis is to come (step D2), and lupus nephritis, membranous nephropathy and the others are not
   planned. About 0.85 of the cases that the rate gives are there, as it is never drawn beside other
-  kidney disease or an admission. Few begin with an eGFR under 60 (4%, where a European cohort had a
-  mean of 73), since nobody has a low result that was passed over. High blood pressure of the disease
+  kidney disease or an admission. Few begin with an eGFR under 60 (5%; about a third by a European
+  cohort's mean of 73 and SD of 30), since nobody has a low result that was passed over. High blood pressure of the disease
   is not on the problem list, and has no note before the first visit. The treatment does not act on the
   disease: prednisolone lowers no uACR and raises no glucose, which an adult's tests do not have, and
   trimethoprim moves neither creatinine nor potassium. The letters ask for a uACR every 3 months; the
   practice does one a year, as in all kidney disease (issue 146). The lesions of the Oxford score are
-  drawn one by one, whatever the eGFR. Nobody has a flare, a second bleed or a biopsy that goes wrong.
+  drawn one by one, whatever the eGFR. The yearly review has no plan line for the
+  disease or for prednisolone. Nobody has a flare, a second bleed or a biopsy that goes wrong.
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no

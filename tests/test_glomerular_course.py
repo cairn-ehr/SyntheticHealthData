@@ -69,7 +69,8 @@ def test_the_days_follow_each_other(ill: Found) -> None:
     for r, _, c in ill.values():
         assert START <= c.first < end_of(r)
         assert r.person.age_on(c.first) >= 18
-        assert c.first <= c.collected < min(c.serology, c.urine, c.ultrasound)
+        assert c.first < c.collected < min(c.serology, c.urine)
+        assert c.first < c.ultrasound
         assert max(c.serology, c.urine, c.ultrasound) < c.results < c.repeat
         assert c.results < c.letters[0] < c.biopsy < c.letters[1] < c.diagnosis
         assert c.diagnosis + timedelta(days=90) <= c.before_third < c.letters[2]

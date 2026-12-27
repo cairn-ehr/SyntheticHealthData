@@ -2821,7 +2821,7 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   during the history.
 - **IgA nephropathy is the only glomerular disease found during the history** (issue 120, step D1):
   vasculitis is drawn but not played (step D2). The cohort has about 0.85 of the cases the rate gives,
-  few with an eGFR under 60 at the start (4%), and none in a remote community. Its high blood pressure
+  few with an eGFR under 60 at the start (5%), and none in a remote community. Its high blood pressure
   is in the readings, without a note before the first visit or a line on the problem list. Prednisolone
   moves no result, and no glucose is tested. The letters ask for a uACR every 3 months, and the practice
   does one a year, as in all kidney disease (issue 146).

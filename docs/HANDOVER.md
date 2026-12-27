@@ -363,7 +363,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
   on the first day and 29% on the last (#152, ruled to stay: residents 14% and 21%, Fitzroy Valley 17% and 19%). **The
   same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
-- **Gates:** 1349 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
+- **Gates:** 1353 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where `seed_data/LOINC/`
   holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on Python 3.11 and 3.13;
   the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner (#153): rerun it.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
@@ -433,7 +433,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide.
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
-5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `simulate.py` (492),
+5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `simulate.py` (495),
    `test_diabetes_course.py` (490), `test_adhd_letters.py` (489), `test_database.py` (483), `analytes.py`,
    `test_acute_tests.py` and `test_immunisation.py` (479) and `diabetes_course.py` (477) are close. A verbatim move by
    exact line ranges, test count unchanged, and the same seed must give byte-identical files before and after.

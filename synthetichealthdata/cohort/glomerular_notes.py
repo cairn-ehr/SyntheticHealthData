@@ -13,11 +13,14 @@ guidance (see documents.py).
 from __future__ import annotations
 
 import random
+import re
 from collections.abc import Callable
-from datetime import date
+from dataclasses import replace
+from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import glomerular
 from synthetichealthdata.cohort.glomerular import Course
 from synthetichealthdata.cohort.glomerular_course import staged
 from synthetichealthdata.cohort.glomerular_letters import letters
@@ -188,12 +191,39 @@ def _urine(record: PatientRecord, course: Course, rng: random.Random, zone: Zone
     )
 
 
+def cultures(
+    course: Course, reports: tuple[Document, ...], rng: random.Random
+) -> tuple[Document, ...]:
+    """`reports`, those of the patient's other illnesses (reports.further_reports), with urine
+    cultures that agree with the disease: none around the first visit, which would have found it
+    sooner, and red cells in each one since. They are known by then: no finding of the report."""
+    cfg = glomerular.parameters()["iga"]
+    low, high = (n // 10 for n in cfg["red_cells"])
+    unseen = course.first - timedelta(days=cfg["no_culture_days"])
+    out = []
+    for d in reports:
+        if d.facts.get("procedure") == "URINEMCS":
+            cells, day = rng.randint(low, high) * 10, date.fromisoformat(d.facts["collected"])
+            if unseen <= day <= course.results:
+                continue
+            if day > course.results:
+                text = re.sub(r"Erythrocytes <?\d+", f"Erythrocytes {cells}", d.text)
+                d = replace(d, text=text, facts=d.facts | {"red_cells": cells})
+        out.append(d)
+    return tuple(out)
+
+
 def _ultrasound(
     record: PatientRecord, course: Course, rng: random.Random, zone: ZoneInfo, number: int
 ) -> Document:
+    """The ultrasound, normal, drawn until it has none of the findings that would stop a biopsy."""
     history = "Blood and protein in the urine. Assess renal size and exclude obstruction."
     context = Context(record, course.ultrasound)
-    return renal_ultrasound(context, rng, zone, number, normal=True, history=history)
+    never = glomerular.parameters()["iga"]["not_on_ultrasound"]
+    while True:
+        scan = renal_ultrasound(context, rng, zone, number, normal=True, history=history)
+        if not any(f["key"] in never for f in scan.facts["findings"]):
+            return scan
 
 
 def _first_results(record: PatientRecord, course: Course) -> dict[str, Result]:
@@ -243,7 +273,10 @@ def _acei_line(record: PatientRecord, course: Course, potassium: Result) -> str:
     """What the note of the diagnosis says of the ACE inhibitor or ARB the nephrologist asked for:
     started, already taken, or why not."""
     day = course.diagnosis
-    begun = next((m for m in course.started if m.drug_class == "acei_arb"), None)
+    # By the record: the course's own, or one it starts that day for something else.
+    begun = next(
+        (m for m in record.medications if m.drug_class == "acei_arb" and m.started == day), None
+    )
     if begun is not None:
         fertile = record.person.sex == "female" and record.person.age_on(day) < CONTRACEPTION_UNTIL
         pregnancy = " Not to be taken in pregnancy: contraception discussed." if fertile else ""

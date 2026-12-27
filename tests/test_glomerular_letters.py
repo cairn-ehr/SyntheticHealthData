@@ -136,6 +136,7 @@ def test_prednisolone_only_where_the_rule_allows(patients: Found) -> None:
             and began is not None
             and (day - began).days >= 90
             and not r.has("type_2_diabetes")
+            and "sglt2_inhibitor" not in _taken(r, day)
         )
         assert may or not c.steroid
         assert (STARTED in d.text) == c.steroid
@@ -191,13 +192,14 @@ def test_no_sulfamethoxazole_with_an_allergy_to_sulfonamides(patients: Found) ->
     assert with_it[1].concepts == ("antibiotic", "trimethoprim")
 
 
-def test_no_sglt2_inhibitor_starts_with_or_after_prednisolone(patients: Found) -> None:
+def test_no_sglt2_inhibitor_beside_or_after_prednisolone(patients: Found) -> None:
     suggested = followed = 0
     for r, c, d in _nth(patients, 2):
         day = d.written.date()
         begun = [m.started for m in r.medications if m.drug_class == "sglt2_inhibitor"]
         later = [x for x in begun if x >= day]
-        assert not (c.steroid and (later or SUGGESTED in d.text))
+        assert not (c.steroid and (later or "SGLT2" in d.text))
+        assert not (c.steroid and "sglt2_inhibitor" in _taken(r, day))
         assert not later or SUGGESTED in d.text
         suggested += SUGGESTED in d.text
         followed += bool(later)

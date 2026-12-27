@@ -5,13 +5,17 @@ docs/superpowers/specs/2026-12-27-glomerular-adult-design.md, accepted on 2026-1
 from __future__ import annotations
 
 import re
+from dataclasses import replace
+from datetime import date, timedelta
 
 import pytest
 
 from synthetichealthdata.cohort.glomerular import Course
+from synthetichealthdata.cohort.glomerular_notes import _acei_line
 from synthetichealthdata.cohort.kidney_notes import PLANS, printed
 from synthetichealthdata.cohort.model import Document, PatientRecord
 from synthetichealthdata.cohort.monitoring import ckd_plan
+from synthetichealthdata.cohort.rendering import Context
 from tests.glomerular_cohort import Found, document, end_of, found, near, results
 
 NAMED = re.compile(r"\bIgA\b|\bCKD\b|[Cc]hronic kidney disease")
@@ -186,3 +190,46 @@ def test_nobody_is_given_paracetamol_twice(patients: Found) -> None:
         seen += takes and c.visible
         assert (" - Paracetamol for the throat" in d.text) == (c.visible and not takes)
     assert seen
+
+
+def test_the_tests_are_collected_after_the_visit_that_asks_for_them(patients: Found) -> None:
+    for r, c, d in _with(patients, "-NOTE-GN1"):
+        asked = [e for e in r.episodes if "blood and protein in the urine" in e.reasons]
+        assert all(d.written < e.collected for e in asked), (d.id, c.collected)
+
+
+def test_other_urine_cultures_agree_with_the_disease(patients: Found) -> None:
+    """None around the first visit, which would be the one that found it; and from then on red
+    cells in every one, without a finding of its own: they are known."""
+    seen = 0
+    for r, _, c in patients.values():
+        for d in r.documents:
+            if d.facts.get("procedure") != "URINEMCS" or d.id.endswith("-GNU-1"):
+                continue
+            day = date.fromisoformat(d.facts["collected"])
+            assert not c.first - timedelta(days=14) <= day <= c.results, d.id
+            if day > c.results:
+                seen += 1
+                cells = re.search(r"Erythrocytes (\d+) x10", d.text)
+                assert cells and 50 <= int(cells[1]) <= 500, d.text
+                assert d.facts["red_cells"] == int(cells[1])
+                assert (d.facts["incidental"] or {}).get("key") != "red_cells"
+    assert seen
+
+
+def test_no_biopsy_past_a_solid_lesion_or_an_obstruction(patients: Found) -> None:
+    keys = set()
+    for r, _, _ in patients.values():
+        for d in r.documents:
+            if d.facts.get("procedure") == "USKIDNEY":
+                keys.add((d.facts["incidental"] or {}).get("key"))
+    assert not keys & {"solid_renal_lesion", "hydronephrosis"}, keys
+
+
+def test_a_medicine_that_starts_on_the_day_is_in_its_note(patients: Found) -> None:
+    """Also one the record starts then for something else, and the course does not."""
+    r, c, _ = next(x for x in _with(patients, "-NOTE-GN3") if x[1].started)
+    acei = next(m for m in c.started if m.drug_class == "acei_arb")
+    potassium = Context(r, c.diagnosis).results()["potassium"][0]
+    line = _acei_line(r, replace(c, started=()), potassium)
+    assert line.startswith(f"Start {acei.line}.")

@@ -72,13 +72,19 @@ antibodies = [0.1, 0.8]
 # `t2` of T2. Each is drawn by itself.
 glomeruli = [12, 30]
 oxford = { m = 0.28, e = 0.11, s = 0.70, t = 0.21, t2 = 0.036, c = 0.11 }
+# Another urine culture of the same patient, sent for something else, has `red_cells` too. There is none
+# from this many days before the first visit until its results are known: it would have found the
+# disease (a judgement).
+no_culture_days = 14
+# Findings the first ultrasound does not have, since a biopsy follows (imaging_findings.toml).
+not_on_ultrasound = ["solid_renal_lesion", "hydronephrosis"]
 # Why an NSAID stopped at the visit for the results.
 nsaid_stopped = "stopped: suspected glomerular disease"
 
 # Prednisolone, started by the nephrologist at the third letter (ruled, question 5): this share of
 # those with a uACR above `uacr_above` mg/mmol after an ACE inhibitor or ARB for `acei_arb_days`, an
-# eGFR of `egfr_least` or more, and no diabetes. For nine months, each month taken as 30.4 days, with
-# EUC and FBC every 30 days.
+# eGFR of `egfr_least` or more, no diabetes and no SGLT2 inhibitor. For nine months, each month taken
+# as 30.4 days, with EUC and FBC every 30 days.
 [iga.steroid]
 share = 0.4
 uacr_above = 70
@@ -116,7 +122,7 @@ directions = "one tablet daily"
 # Each is a range in days, drawn evenly, from what the comment names; then the next working day. All
 # judgements, but the reports of a laboratory: 3 to 7 days for the serology, 2 to 3 for a urine culture
 # (as in apsgn.toml).
-collected = [0, 1]            # the first visit
+collected = [1, 1]            # the first visit: never the same day, or it could be hours before it
 serology = [3, 7]             # the collection, to the report
 urine = [2, 3]                # the collection, to the report
 ultrasound = [2, 7]           # the first visit

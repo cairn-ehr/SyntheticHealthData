@@ -53,7 +53,7 @@ from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
-from synthetichealthdata.cohort.glomerular_notes import glomerular_documents
+from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
 from synthetichealthdata.cohort.history import (
     allergy_list,
     past_medicines,
@@ -450,6 +450,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             _band(age),
             parameters()["reports"],
         )
+        if usual.glomerular is not None:
+            for_urine = stream(spec.seed, "glomerular notes", person.id, "cultures")
+            further = cultures(usual.glomerular, further, for_urine)
         record = replace(
             record,
             documents=tuple(sorted((*record.documents, *further), key=lambda d: d.written)),

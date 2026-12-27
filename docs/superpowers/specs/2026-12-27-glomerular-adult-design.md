@@ -392,12 +392,12 @@ the rate (seed 20; `out/review/glomerular_iga_examples.py`):
 | Men | 65% | 71%, in a population with as many men as women |
 | Age at the first visit, quartiles | 35, 45, 54 | 31, 41, 52; the cohort is older than the population |
 | Visible blood first; casts | 24%; 30% | 25%; 3 in 10 |
-| First eGFR, quartiles | 73, 82, 90; 21 of 592 under 60 | mean 73, SD 30 |
-| First uACR, quartiles | 47, 102, 257 mg/mmol | 37, 95, 190 |
+| First eGFR, quartiles | 74, 82, 90; 27 of 592 under 60 | mean 73, SD 30 |
+| First uACR, quartiles | 47, 109, 265 mg/mmol | 37, 95, 190 |
 | Systolic 140 or more at the diagnosis | 52% | 65% with high blood pressure, by any measure |
-| On an ACE inhibitor or ARB after the diagnosis | 460 of 538 (86%) | 0.86 of those who may start |
-| Prednisolone, of those with the third letter | 74 of 464 (16%) | "about one in five" |
-| SGLT2 inhibitor suggested at the third letter; taken | 226 of 464; 82 of 226 (36%) | 0.4 taken |
+| On an ACE inhibitor or ARB after the diagnosis | 459 of 537 (85%) | 0.86 of those who may start |
+| Prednisolone, of those with the third letter | 75 of 464 (16%) | "about one in five" |
+| SGLT2 inhibitor suggested at the third letter; taken | 226 of 464; 81 of 226 (36%) | 0.4 taken |
 
 The rate is not met by 15%, because nobody has it beside other kidney disease, an admission or diabetes found in the
 history. The uACR is drawn from a symmetrical log-normal curve through the median and with the published spread, whose
@@ -421,10 +421,17 @@ The session's calls, to judge:
 7. **Prednisolone has no strength on the list**, so that the row reads "prednisolone 40 mg once daily for 2 months, then
    5 mg less each month". Its form is "Tablet 5 mg".
 8. **Trimethoprim with sulfamethoxazole is left out only for an allergy to sulfonamides**, not for a patient on
-   warfarin, whose INR it raises.
+   warfarin, whose INR it raises, nor on spironolactone, with which it raises the potassium.
 9. **The lesions of the Oxford score are drawn one by one**, whatever the eGFR: no joint figures were found.
 10. **The letters ask for a uACR every 3 months and the practice does one a year**, as in all kidney disease of the
     cohort (issue 146).
+11. **The first tests are collected on the working day after the first visit**, never on its day: the sample could be
+    hours before the visit that asks for it.
+12. **The first ultrasound has no solid lesion and no hydronephrosis planted**, as a biopsy follows. An aortic aneurysm
+    or a cyst can be there.
+13. **A urine culture sent for something else** has 50 to 500 red cells too after the results are known, and none is sent
+    from 14 days before the first visit until then.
+14. **No prednisolone beside an SGLT2 inhibitor** taken already, by "Tests first".
 
 ## Risks
 

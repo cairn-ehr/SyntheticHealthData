@@ -372,8 +372,13 @@ The course, each step some days or weeks after the last ([chapter
    take none, have a potassium under 5.0 and a systolic pressure of 100 or more.
 5. **A third letter** three to five months later: prednisolone for nine months in 0.4 of those whose
    uACR is still above 70 mg/mmol after 90 days of the ACE inhibitor or ARB, with an eGFR of 30 or
-   more and no diabetes ([chapter 4](04-medicines.md#medicines-of-iga-nephropathy)); otherwise an SGLT2
+   more, no diabetes and no SGLT2 inhibitor ([chapter 4](04-medicines.md#medicines-of-iga-nephropathy)); otherwise an SGLT2
    inhibitor where the PBS pays for one, which 0.4 then start.
+
+The first tests are collected on the working day after the first visit. The first ultrasound never
+has a solid lesion or an obstruction, which would stop the biopsy. A urine culture sent for something
+else shows red cells too from then on, and none is sent in the two weeks before the first visit or
+until its results are known.
 
 The usual eGFR lies on one line through the whole history, falling by 2.4 a year, and stays at 30 or
 more. A patient with an earlier result had one of 70 or more on the first day, so no low result was
@@ -382,8 +387,8 @@ readings, and is a line of the problem list only where it was one before.
 
 Of 20,000 adults at 1,000 times the rate (seed 20), 592 have it: 65% men (the cohort has more women
 than men in its older ages), a median age of 45, visible blood first in 24%, a first eGFR with
-quartiles of 73, 82 and 90 (21 patients under 60) and a first uACR of 47, 102 and 257 mg/mmol. Of
-the 464 whose third letter was written, 74 were given prednisolone (16%). The drawn patients are in
+quartiles of 74, 82 and 90 (27 patients under 60) and a first uACR of 47, 109 and 265 mg/mmol. Of
+the 464 whose third letter was written, 75 were given prednisolone (16%). The drawn patients are in
 `out/review/glomerular_iga_examples.md`.
 
 ## The cause of advanced kidney disease

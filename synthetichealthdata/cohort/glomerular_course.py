@@ -315,15 +315,13 @@ def steroid_allowed(known: Context) -> bool:
     """Whether the results and medicines of a day are ones at which some patients are given
     prednisolone ([iga.steroid]; ruled 2026-12-27, question 5)."""
     rule, latest = glomerular.parameters()["iga"]["steroid"], known.results()
-    long = timedelta(days=rule["acei_arb_days"])
+    long, taking = timedelta(days=rule["acei_arb_days"]), known.record.taking(known.day)
     return (
         latest["uacr"][0].value > rule["uacr_above"]
         and latest["egfr"][0].value >= rule["egfr_least"]
         and not known.record.has(adult_onset.CONCEPT)
-        and any(
-            m.drug_class == "acei_arb" and m.started + long <= known.day
-            for m in known.record.taking(known.day)
-        )
+        and not any(m.drug_class == "sglt2_inhibitor" for m in taking)
+        and any(m.drug_class == "acei_arb" and m.started + long <= known.day for m in taking)
     )
 
 
