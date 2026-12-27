@@ -230,7 +230,7 @@ def test_the_second_letter_states_the_stage_on_record(ill: Anca) -> None:
         else:
             clear += 1
         last = next(
-            m.stopped
+            m.stopped or m.planned_end
             for m in r.medications
             if m.drug == "prednisolone" and m.started == c.discharged
         )

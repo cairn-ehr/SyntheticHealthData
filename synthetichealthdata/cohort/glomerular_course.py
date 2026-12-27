@@ -309,7 +309,8 @@ def played(
     episodes = _episodes(seed, record, baseline, history_start, end)
     if not steroid_allowed(Context(replace(record, episodes=episodes), third)):
         return record, baseline
-    ours = immunosuppression(record, third, uncoded_medicines)
+    # A course that runs past the end is open in the record, its end planned.
+    ours = [m.recorded_on(end) for m in immunosuppression(record, third, uncoded_medicines)]
     both = sorted((*record.medications, *ours), key=lambda m: (m.started, m.drug))
     for days in range(rule["tests_every_days"], rule["days"], rule["tests_every_days"]):
         day = free_day(record, third + timedelta(days=days))

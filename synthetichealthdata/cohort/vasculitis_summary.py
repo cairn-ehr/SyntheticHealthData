@@ -300,7 +300,7 @@ def _second(known: Context, course: Course) -> tuple[str, list[str]]:
         chronic = f", CKD {kdigo_g(egfr)} {albuminuria_category(uacr)} by KDIGO"
     impression = f"{DISEASE} in remission on rituximab. eGFR {_latest(known, 'egfr')}{chronic}."
     last = next(
-        m.stopped
+        m.stopped or m.planned_end  # planned: the history ends before the prednisolone does
         for m in record.medications
         if m.drug == "prednisolone" and m.started == course.discharged
     )

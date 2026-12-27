@@ -157,8 +157,11 @@ def test_what_goes_with_prednisolone(patients: Found) -> None:
         beside = "trimethoprim with sulfamethoxazole, " if prophylaxis else ""
         assert f"started today, with {beside}calcium and vitamin D." in d.text
         assert ("sulfamethoxazole" in d.text) == prophylaxis
+        # A stop the history does not reach is planned, not on record (`recorded_on`).
+        last = day + timedelta(days=274)
         for m in ours.values():
-            assert m.stopped is None or m.stopped == day + timedelta(days=274)
+            reached = last <= end_of(r)
+            assert (m.stopped, m.planned_end) == ((last, None) if reached else (None, last))
             assert m.line in d.text
         # Every month while it lasts, by the working day after.
         for panel in ("creatinine", "haemoglobin"):

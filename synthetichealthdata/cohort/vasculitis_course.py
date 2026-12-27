@@ -77,7 +77,15 @@ def _days(
     (often, monthly), (until, last) = d["tests_every"], d["tests_until"]
     offsets = (*range(often, until + 1, often), *range(until + monthly, last + 1, monthly))
     tests = tuple(free_day(staying, discharged + timedelta(days=n)) for n in offsets)
-    letters = tuple(free_day(staying, discharged + some(days)) for days in d["letters"])
+
+    def letter(days: list[int]) -> date:
+        """The day of a letter: none of the tests', whose results it would quote as on file."""
+        day = free_day(staying, discharged + some(days))
+        while day in tests:
+            day = free_day(staying, day + timedelta(days=1))
+        return day
+
+    letters = tuple(letter(days) for days in d["letters"])
     # Kidney disease is chronic once it has lasted three months: the first tests that late.
     late = next(t for t in tests if t >= admitted + timedelta(days=90))
     return {
@@ -197,8 +205,8 @@ def _admitted(
 
     A medicine of a class the hospital withholds or ceases stops that day. Of the medicines that
     would start from that day on, three kinds are left out: one of a class that is ceased for good;
-    one of a class that was withheld, as the medicine withheld may come back in its place (an ACE
-    inhibitor that was to be changed for an ARB); and any other that the kidneys will not allow
+    one of a class that is withheld, if it would start before the nephrologist's first letter,
+    which decides on that class (`played`); and any that the kidneys will not allow
     ([prescribing.min_egfr]).
     """
     cfg, day = glomerular.parameters()["anca"], course.admitted
@@ -215,15 +223,15 @@ def _admitted(
         and m.started < day
         and (m.stopped is None or m.stopped > day)
     ]
-    never = {*cfg["ceased"], *(m.drug_class for m in stopped)}
     ours = {(m.drug, m.started): m for m in stopped}
     kept: list[MedicationEntry] = []
     for m in record.medications:
         if m.started < day:
             kept.append(ours.get((m.drug, m.started), m))
-        elif m.drug_class not in never and _lowest(baseline, course, m.started, end) >= min_egfr(
-            m.drug, m.drug_class
-        ):
+            continue
+        too_early = m.drug_class in cfg["withheld"] and m.started < course.letters[0]
+        allowed = _lowest(baseline, course, m.started, end) >= min_egfr(m.drug, m.drug_class)
+        if m.drug_class not in cfg["ceased"] and not too_early and allowed:
             kept.append(m)
     classes = tuple(sorted({m.drug_class for m in stopped}))
     admissions = tuple(
@@ -297,13 +305,17 @@ def played(
 
     if course.admitted >= end:
         return record, baseline
+    # The stop each medicine had before the admission took it over: one that comes back keeps it.
+    planned = {(m.drug, m.started): m for m in record.medications}
     record, stopped = _admitted(record, baseline, course, end)
     course = replace(course, stopped=tuple(m.drug for m in stopped))
 
     if course.discharged < end:
         low = _lowest(baseline, course, course.discharged, course.discharged)
         low_now = low < cfg["no_prophylaxis_below_egfr"]
-        record = _listed(record, discharge_medicines(record, course, low_now, uncoded_medicines))
+        new = discharge_medicines(record, course, low_now, uncoded_medicines)
+        # A course that runs past the end is open in the record, its end planned.
+        record = _listed(record, [m.recorded_on(end) for m in new])
 
     # The disease goes on the problem list on the day the practice files the summary.
     if course.review < end:
@@ -311,7 +323,9 @@ def played(
 
     # What was withheld comes back with the nephrologist's first letter, if the results of that
     # day allow it: the eGFR by the medicine's own limit, and the potassium for an ACE inhibitor or
-    # ARB. The same medicine again, at the strength it had. What may not come back is stopped.
+    # ARB. The same medicine again, at the strength it had and until the day it was to stop anyway
+    # (changed for another of its class, say): one that was to stop by now does not come back.
+    # What does not come back is stopped, and nothing of its class follows it.
     day = course.letters[0]
     held = [m for m in stopped if m.drug_class in cfg["withheld"]]
     after = [checks.randint(*p["monitoring"]["after_start_days"]) for _ in held]
@@ -320,16 +334,17 @@ def played(
         egfr, potassium = latest["egfr"][0].value, latest["potassium"][0].value
         again = []
         for m, check in zip(held, after, strict=True):
+            was = planned[m.drug, m.started]
             allowed = egfr >= min_egfr(m.drug, m.drug_class)
+            allowed = allowed and (was.stopped is None or was.stopped > day)
             if m.drug_class == "acei_arb":
                 allowed = allowed and potassium < _potassium_limit()
             if allowed:
                 # Its check of electrolytes is planned here, so the tests' stream takes no draw.
                 checked = check if m.drug_class in CHECKED_AFTER_START else None
-                again.append(
-                    replace(m, started=day, stopped=None, reason_stopped=None, check_after=checked)
-                )
+                again.append(replace(was, started=day, check_after=checked))
         names = {m.drug for m in again}
+        refused = {m.drug_class for m in held if m.drug not in names}
         record = replace(
             record,
             medications=tuple(
@@ -337,6 +352,7 @@ def played(
                 if m in held and m.drug not in names
                 else m
                 for m in record.medications
+                if m.started < course.admitted or m.drug_class not in refused
             ),
         )
         record = _listed(record, again)

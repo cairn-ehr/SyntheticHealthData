@@ -164,13 +164,96 @@ def as_begun(i: int, c: vasculitis.Course, end: date) -> tuple[PatientRecord, Ba
     return begun(SPEC.seed, replace(record, documents=()), usual, Onset(ANCA, c.first), START, end)
 
 
+def _in_the_window(record: PatientRecord, c: vasculitis.Course) -> list[str]:
+    """The medicines of a class the hospital withholds or ceases that are taken on some day from
+    the admission to the nephrologist's first letter."""
+    return [
+        m.drug
+        for m in record.medications
+        if m.drug_class in (*CFG["withheld"], *CFG["ceased"])
+        and m.started < c.letters[0]
+        and (m.stopped is None or m.stopped > c.admitted)
+    ]
+
+
+def test_nothing_withheld_starts_before_the_first_letter(ill: Anca) -> None:
+    """A medicine of a class the hospital withholds, which the record was to start during the stay
+    or soon after it, is not started: the nephrologist's first letter decides on that class."""
+    tried = 0
+    for i, (r, _, c) in ill.items():
+        end = end_of(r)
+        assert c.admitted >= end or not _in_the_window(r, c)
+        if c.discharged >= end:
+            continue
+        record, usual = as_begun(i, c, end)
+        in_hospital, soon_after = c.admitted + timedelta(days=2), c.discharged + timedelta(days=5)
+        made_up = (
+            _entry("hydrochlorothiazide", "thiazide_diuretic", in_hospital, None),
+            _entry("irbesartan", "acei_arb", soon_after, None),
+        )
+        record = replace(record, medications=(*record.medications, *made_up))
+        record, _ = played(SPEC.seed, record, usual, START, end)
+        assert not _in_the_window(record, c)
+        tried += 1
+    assert tried > 20
+
+
+def test_a_medicine_that_comes_back_keeps_the_stop_it_had(ill: Anca) -> None:
+    """A withheld medicine that was to stop later (changed for another of its class, say) stops
+    that day once it is back, and the other follows it. One that was to stop before the first
+    letter does not come back, and nothing follows it."""
+    kept = gone = 0
+    for i, (r, b, c) in ill.items():
+        end = end_of(r)
+        for days, comes_back in (((c.letters[0] - c.admitted).days + 30, True), (10, False)):
+            change = c.admitted + timedelta(days=days)
+            if not c.back or change >= end:
+                continue
+            record, usual = as_begun(i, c, end)
+            old = next(
+                m for m in record.medications if m.drug == c.back[0] and m.active_on(c.admitted)
+            )
+            other = replace(old, drug="another of its class", started=change)
+            rest = [
+                m
+                for m in record.medications
+                if m.drug_class != old.drug_class or m.started < old.started
+            ]
+            changed = replace(old, stopped=change, reason_stopped="adverse effect")
+            record = replace(record, medications=(*rest, changed, other))
+            record, _ = played(SPEC.seed, record, usual, START, end)
+            later = [
+                m
+                for m in record.medications
+                if m.drug_class == old.drug_class and m.started >= c.admitted
+            ]
+            if not comes_back:
+                assert not later
+                gone += 1
+            elif any(m.drug == old.drug for m in later):
+                again = next(m for m in later if m.drug == old.drug)
+                assert (again.started, again.stopped) == (c.letters[0], change)
+                assert again.reason_stopped == "adverse effect"
+                lowest = min(usual_egfr(b, c, change), usual_egfr(b, c, end))
+                allowed = lowest >= min_egfr(other.drug, other.drug_class)
+                assert [m.drug for m in later if m is not again] == [other.drug] * allowed
+                kept += 1
+    assert kept > 3 and gone > 3
+
+
+def test_no_letter_is_written_on_a_day_of_the_tests(ill: Anca) -> None:
+    """A letter quotes the results on file: none of the course's own is collected on its day."""
+    for _, _, c in ill.values():
+        assert not set(c.letters) & set(c.tests)
+
+
 def test_nothing_starts_below_its_kidney_limit(ill: Anca) -> None:
-    """A medicine that would start after the stay (on a specialist's advice, say) is not started
-    below its kidney limit, and an SGLT2 inhibitor never."""
+    """A medicine that would start after the nephrologist's first letter (on a specialist's advice,
+    say) is not started below its kidney limit, and an SGLT2 inhibitor never."""
     kept = dropped = 0
     for i, (r, b, c) in ill.items():
         end = end_of(r)
-        day = c.discharged + timedelta(days=20)
+        day = c.letters[0] + timedelta(days=20)
         if day >= end:
             continue
         record, usual = as_begun(i, c, end)
@@ -183,8 +266,9 @@ def test_nothing_starts_below_its_kidney_limit(ill: Anca) -> None:
         lowest = min(usual_egfr(b, c, day), usual_egfr(b, c, end))
         starts = {m.drug for m in record.medications if m.started == day}
         assert "dapagliflozin" not in starts
-        # Not where metformin was withheld either: that one may come back in its place.
-        allowed = lowest >= min_egfr("metformin", "metformin") and "metformin" not in c.stopped
+        # Not where metformin was withheld and did not come back either.
+        refused = "metformin" in c.stopped and "metformin" not in c.back
+        allowed = lowest >= min_egfr("metformin", "metformin") and not refused
         assert ("metformin" in starts) == allowed
         kept += "metformin" in starts
         dropped += "metformin" not in starts
@@ -192,6 +276,7 @@ def test_nothing_starts_below_its_kidney_limit(ill: Anca) -> None:
 
 
 def test_the_medicines_of_the_discharge(ill: Anca) -> None:
+    done = running = 0
     for r, _, c in ill.values():
         ours = {m.drug: m for m in r.medications if m.drug in (*DISCHARGE_DRUGS, PROPHYLAXIS)}
         if c.discharged >= end_of(r):
@@ -200,11 +285,19 @@ def test_the_medicines_of_the_discharge(ill: Anca) -> None:
         assert set(DISCHARGE_DRUGS) <= set(ours)
         assert {m.started for m in ours.values()} == {c.discharged}
         last = c.admitted + timedelta(days=1 + CFG["prednisolone_days"])
-        assert ours["prednisolone"].stopped == ours["calcium + colecalciferol"].stopped == last
+        # A stop the history does not reach is planned, not on record (`recorded_on`).
+        reached = last <= end_of(r)
+        for name in ("prednisolone", "calcium + colecalciferol"):
+            m = ours[name]
+            assert (m.stopped, m.planned_end) == ((last, None) if reached else (None, last))
+            assert m.reason_stopped == (CFG["completed"] if reached else None)
+        done += reached
+        running += not reached
         assert "30 mg daily in week 2" in str(ours["prednisolone"].directions)
         rituximab = ours["rituximab"]
         assert (rituximab.stopped, rituximab.pbs_code) == (None, None)
         assert rituximab.directions == "six-monthly, renal unit"
+    assert done and running
 
 
 def test_no_prophylaxis_with_the_allergy_or_a_low_egfr(ill: Anca) -> None:

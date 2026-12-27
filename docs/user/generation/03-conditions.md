@@ -394,11 +394,12 @@ the 464 whose third letter was written, 75 were given prednisolone (16%). The dr
 ### ANCA-associated vasculitis
 
 The second disease of the design (`cohort/vasculitis*.py`, `[anca]` in `data/glomerular.toml`; ruled
-and built 2026-12-27; step D2). It comes at 0.93 new cases a year per 100,000 adults (rural and
-regional Victoria, 2013 to 2021), by age and sex (median 68, 56% men), times the same
-`--glomerular-disease N`: about one default cohort in twelve has a patient with it, and one in six a
-patient with either disease. The same people are left out as for IgA nephropathy, who are more
-among the old: the cohort has about 0.7 of the cases that the rate gives.
+and built 2026-12-27; step D2). It comes at 1.18 new cases a year per 100,000 adults (0.93 per
+100,000 people in rural and regional Victoria, 2013 to 2021, all taken as adults), by age and sex
+(median 68, 56% men), times the same `--glomerular-disease N`: about one default cohort in twelve
+has a patient with it, and one in six a patient with either disease. The same people are left out as
+for IgA nephropathy, who are more among the old: the cohort has about 0.7 of the cases that the rate
+gives.
 
 1. **The first visit**: 3 to 12 weeks of tiredness and weight loss with aching joints; a bleeding
    nose in 28%, a cough in 42%, a rash on the shins in 11%. The GP asks for EUC, LFT, FBC, CRP and the
@@ -416,8 +417,9 @@ among the old: the cohort has about 0.7 of the cases that the rate gives.
    at the discharge, and the medicines ([chapter 4](04-medicines.md#medicines-of-anca-associated-vasculitis)).
 6. **The visit after it**, within a week: the disease goes on the problem list.
 7. **EUC, FBC and CRP** every 2 weeks for 3 months, then monthly to 6 months. The nephrologist
-   writes at 6 to 8 weeks, when what was withheld comes back if the eGFR of the day allows it by the
+   writes at 6 to 8 weeks, when what was withheld comes back if the latest eGFR allows it by the
    medicine's own limit (and a potassium under 5.0 for an ACE inhibitor or ARB), and at 6 months.
+   Neither letter is written on a day of these tests: it quotes the results on file.
 8. **The kidney review**, the first visit 90 days or more after the admission: with an eGFR still
    under 60, chronic kidney disease goes on the problem list with KDIGO's stage, as following the
    vasculitis. No search for a cause, and no ultrasound.
@@ -430,7 +432,7 @@ results, and no yearly review takes them for news.
 Of 20,000 adults at 1,000 times the rate (seed 20), 696 have it: 53% men, a median age of 65, a
 first creatinine with quartiles of 200, 251 and 321 umol/L (an eGFR under 15 in 26%), and chronic
 kidney disease at the kidney review in 424 of 623 (68%), none at stage 5. Of the medicines
-withheld, 92 of 101 ACE inhibitors or ARBs and 21 of 34 metformins came back. The drawn patients are
+withheld, 91 of 100 ACE inhibitors or ARBs and 21 of 34 metformins came back. The drawn patients are
 in `out/review/glomerular_anca_examples.md`.
 
 ## The cause of advanced kidney disease

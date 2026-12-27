@@ -864,17 +864,18 @@ other patients since the name lists were replaced (see Names below).
   session's calls.
 
   **ANCA-associated vasculitis may be found during the history** (2026-12-27, issue 120, step D2;
-  `cohort/vasculitis*.py`, `[anca]` in `data/glomerular.toml`): 0.93 new cases a year per 100,000
-  adults, by age and sex, times the same `--glomerular-disease N`. Weeks of feeling unwell, a
-  creatinine of 2 to 5 times the patient's own, the admission the next working day with ANCA and
-  anti-GBM added to the sample, a discharge summary 8 to 16 days later, prednisolone, rituximab and
-  what goes with them, tests every two weeks and then monthly to six months, two nephrologist's
-  letters, and chronic kidney disease on the problem list where the eGFR is still under 60 three
-  months on (68% of them). An NSAID and an SGLT2 inhibitor stop for good; an ACE inhibitor or ARB, a
-  diuretic and metformin are withheld and come back where the kidneys allow. The same people are left
-  out as for IgA nephropathy, and a cohort at `0` or a patient without the disease is as before. The
-  guide's [chapter 3](user/generation/03-conditions.md#anca-associated-vasculitis) has the course, and
-  the design's "As built: D2" the session's calls.
+  `cohort/vasculitis*.py`, `[anca]` in `data/glomerular.toml`): 1.18 new cases a year per 100,000
+  adults (0.93 per 100,000 people, all taken as adults), by age and sex, times the same
+  `--glomerular-disease N`. Weeks of feeling unwell, a creatinine of 2 to 5 times the patient's own,
+  the admission the next working day with ANCA and anti-GBM added to the sample, a discharge summary
+  8 to 16 days later, prednisolone, rituximab and what goes with them, tests every two weeks and
+  then monthly to six months, two nephrologist's letters, and chronic kidney disease on the problem
+  list where the eGFR is still under 60 three months on (68% of them). An NSAID and an SGLT2
+  inhibitor stop for good; an ACE inhibitor or ARB, a diuretic and metformin are withheld and come
+  back where the kidneys allow. The same people are left out as for IgA nephropathy, and a cohort at
+  `0` or a patient without the disease is as before. The guide's
+  [chapter 3](user/generation/03-conditions.md#anca-associated-vasculitis) has the course, and the
+  design's "As built: D2" the session's calls.
 
   **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
   `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
