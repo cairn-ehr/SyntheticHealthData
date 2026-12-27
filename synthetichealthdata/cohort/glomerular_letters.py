@@ -160,14 +160,10 @@ def _on_treatment(known: Context, course: Course) -> tuple[str, list[str]]:
 def _prednisolone(course: Course) -> list[str]:
     """What the third letter says of the prednisolone and of the medicines that start with it: just
     those the record has."""
-    given = {m.drug for m in course.started}
-    prophylaxis = "trimethoprim + sulfamethoxazole" in given
+    prophylaxis = any(m.drug == "trimethoprim + sulfamethoxazole" for m in course.started)
     beside = "trimethoprim with sulfamethoxazole, " if prophylaxis else ""
-    out = [
+    return [
         "Prednisolone 40 mg daily for 2 months, then 5 mg less each month, 9 months in all, "
         f"started today, with {beside}calcium and vitamin D.",
         "EUC and FBC every month while on prednisolone.",
     ]
-    if not prophylaxis:
-        out.insert(1, "No trimethoprim with sulfamethoxazole: allergy list has sulfonamides.")
-    return out

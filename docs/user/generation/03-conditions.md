@@ -343,6 +343,49 @@ child and a recorded Aboriginal or Torres Strait Islander status, in twelve coho
 communities, 172 were referred ([chapter 6](06-documents.md) has the letter). In a city only a ratio
 that stays above 70 leads to a referral: 4 of the 12,000.
 
+## A glomerular disease found during the history
+
+IgA nephropathy can show in an adult during the history (`cohort/glomerular*.py`,
+`data/glomerular.toml`; ruled 2026-12-27, built the same day; issue 120, part D, step D1). It comes
+at its published rate, 1.41 new cases a year per 100,000 adults (every biopsy of a Queensland adult,
+2002 to 2011), spread by age and sex as in the United Kingdom's registry (median 41, 71% men). At
+that rate about one default cohort in fourteen has a patient with it. `--glomerular-disease N`
+multiplies the rate, up to 1,000, for a user who needs such patients. ANCA-associated vasculitis,
+the second disease of the design, is drawn and not yet played: its patients are as if well.
+
+A resident of a remote community does not have it (no rate was found), nor does a patient with
+kidney disease on record or found by the eGFR in the history, with an admission, or with diabetes
+found in the history. So the cohort has about 0.85 of the cases that the rate gives.
+
+The course, each step some days or weeks after the last ([chapter
+6](06-documents.md#which-documents-and-when) has the documents):
+
+1. **The first visit**: visible blood with a sore throat (1 in 4), or blood and protein on a dipstick
+   at a visit for blood pressure. The GP asks for the urine's microscopy, uACR, EUC, FBC, C3, C4,
+   ANCA, anti-GBM and an ultrasound.
+2. **The results**: dysmorphic red cells, casts in 3 of 10, normal antibodies. The GP refers and stops
+   an NSAID. EUC and uACR again four weeks later.
+3. **The nephrologist** plans a biopsy, and writes again with its result and the Oxford score. No
+   document names the disease before that letter; until then it is "to be considered".
+4. **The visit about that letter**: IgA nephropathy and chronic kidney disease go on the problem list,
+   with KDIGO's stage. An ACE inhibitor or ARB starts at its lowest strength in 0.86 of those who
+   take none, have a potassium under 5.0 and a systolic pressure of 100 or more.
+5. **A third letter** three to five months later: prednisolone for nine months in 0.4 of those whose
+   uACR is still above 70 mg/mmol after 90 days of the ACE inhibitor or ARB, with an eGFR of 30 or
+   more and no diabetes ([chapter 4](04-medicines.md#medicines-of-iga-nephropathy)); otherwise an SGLT2
+   inhibitor where the PBS pays for one, which 0.4 then start.
+
+The usual eGFR lies on one line through the whole history, falling by 2.4 a year, and stays at 30 or
+more. A patient with an earlier result had one of 70 or more on the first day, so no low result was
+passed over. The uACR is raised from the first visit on. High blood pressure in 65% shows in the
+readings, and is a line of the problem list only where it was one before.
+
+Of 20,000 adults at 1,000 times the rate (seed 20), 592 have it: 65% men (the cohort has more women
+than men in its older ages), a median age of 45, visible blood first in 24%, a first eGFR with
+quartiles of 73, 82 and 90 (21 patients under 60) and a first uACR of 47, 102 and 257 mg/mmol. Of
+the 464 whose third letter was written, 74 were given prednisolone (16%). The drawn patients are in
+`out/review/glomerular_iga_examples.md`.
+
 ## The cause of advanced kidney disease
 
 About 78 of the 2,400 adults of a default cohort have kidney disease on record before the history

@@ -101,6 +101,7 @@ directions = "40 mg once daily for 2 months, then 5 mg less each month"
 
 [iga.medicines."trimethoprim + sulfamethoxazole"]
 drug_class = "antibiotic"
+concepts = ["antibiotic", "trimethoprim"]  # the second is ReportTriage's key: it raises potassium
 pbs = "2951H"
 form = "Tablet 160 mg-800 mg"
 strength = "160 mg + 800 mg"

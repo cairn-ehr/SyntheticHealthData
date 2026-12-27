@@ -338,7 +338,7 @@ def immunosuppression(
         MedicationEntry(
             drug=drug,
             drug_class=m["drug_class"],
-            concepts=(m["drug_class"],),
+            concepts=tuple(m.get("concepts", [m["drug_class"]])),
             started=day,
             stopped=day + timedelta(days=cfg["steroid"]["days"]),
             reason_stopped=cfg["steroid"]["completed"],

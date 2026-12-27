@@ -353,6 +353,8 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history | Kidney lengths, echogenicity, obstruction. May carry a planted finding (see below). Normal for 0.8 of those after a new diagnosis. Large kidneys full of cysts where the record has polycystic kidney disease (no planted finding among them), small unequal scarred ones where it has reflux nephropathy. |
 | GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history, and 2 to 4 weeks later where an NSAID was stopped | The eGFRs the diagnosis rests on and the uACR, as printed; the stage, the tests requested, what is stopped and started, the action plan. The pain management review: what the NSAID was taken for, and the alternatives. |
 | Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no growth, and no red cells but in some adults of a remote community who had post-streptococcal glomerulonephritis as children (until issue 120). |
+| GP's notes, urine microscopy and ultrasound of an IgA nephropathy found during the history (`-NOTE-GN1` to `3`, `-GNU-1`) | The first visit, the visit about the results, the visit about the nephrologist's second letter; the two reports between the first and second | Visible blood or a dipstick and the tests asked for; the results, the referral, an NSAID stopped; the diagnosis with KDIGO's stage, an ACE inhibitor or ARB started or why not, the action plan. Dysmorphic red cells, casts in 3 of 10, no growth. No document names the disease before the second letter, but as "to be considered". |
+| Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
@@ -846,6 +848,18 @@ other patients since the name lists were replaced (see Names below).
   people with diabetes may have other medicines; a child and every other adult are what they
   were. A yearly ratio can come two years apart (issue 146). The design, with the rulings
   and the session's calls, is `docs/superpowers/specs/2026-12-24-albuminuria-design.md`.
+
+  **IgA nephropathy may be found during the history** (2026-12-27, issue 120, step D1;
+  `cohort/glomerular*.py`, `data/glomerular.toml`): 1.41 new cases a year per 100,000 adults, by age
+  and sex, times `--glomerular-disease N`. The first signs, the tests, the referral, the biopsy as the
+  nephrologist's letter gives it, both conditions on the problem list, an ACE inhibitor or ARB in 0.86
+  of those who may, and prednisolone for nine months or an SGLT2 inhibitor. Not in a remote community,
+  nor beside other kidney disease, an admission or diabetes found in the same history. Each draw has a
+  stream of its own: a cohort at `0` is the one of before, and every patient without the disease is the
+  same at any N. The guide's
+  [chapter 3](user/generation/03-conditions.md#a-glomerular-disease-found-during-the-history) has the
+  course, and `docs/superpowers/specs/2026-12-27-glomerular-adult-design.md` the rulings and the
+  session's calls.
 
   **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
   `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
@@ -2798,13 +2812,19 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
 - **The named cause of advanced kidney disease is a line of the problem list and nothing
   more yet, but for the medicines of lupus nephritis** (issue 120). A patient who already
   took an SGLT2 inhibitor keeps it whatever the cause (ruled 2026-12-22: "some will
-  (rare)"). The urine of a glomerular disease shows no red cells or casts, and no C3, ANCA
-  or other test of its work-up exists. The cause follows age and sex, but few young patients
+  (rare)"). Its urine shows no red cells or casts, and it has no C3, ANCA or
+  other test of its work-up. The cause follows age and sex, but few young patients
   have advanced kidney disease to carry one: the cohort's dialysis patients are still older
   than the registry's (a median of 69 against about 65, with too few under 65: issue 129)
   and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
-  every age. Nobody with an eGFR of 30 or more has a cause, and nobody is found to have a
-  glomerular disease during the history.
+  every age. Nobody with an eGFR of 30 or more has a cause, but for the IgA nephropathy found
+  during the history.
+- **IgA nephropathy is the only glomerular disease found during the history** (issue 120, step D1):
+  vasculitis is drawn but not played (step D2). The cohort has about 0.85 of the cases the rate gives,
+  few with an eGFR under 60 at the start (4%), and none in a remote community. Its high blood pressure
+  is in the readings, without a note before the first visit or a line on the problem list. Prednisolone
+  moves no result, and no glucose is tested. The letters ask for a uACR every 3 months, and the practice
+  does one a year, as in all kidney disease (issue 146).
 - **A remote practice (`--remote`) has its place, its people, their commonest long-term diseases,
   and its children's skin sores and post-streptococcal glomerulonephritis, and nothing else of a
   remote clinic yet** (issue 120). Its adults have no skin sores on record. Of the household of a
@@ -3061,7 +3081,7 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
   diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back
   raised or at a later visit where none started at the diagnosis (the figures behind the 0.4
-  count six months to a year), and its urine never shows casts (issue 120). Only the remote
+  count six months to a year), and its urine never shows casts, but in IgA nephropathy. Only the remote
   adults above can have blood in it. Kidney disease found by the urine albumin is referred
   only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and no
   diabetes, 0.15 have a yearly uACR and the others never one; high blood pressure that

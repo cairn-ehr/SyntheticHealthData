@@ -22,6 +22,7 @@ from synthetichealthdata.cohort.glomerular_course import (
     staged,
     with_serology,
 )
+from synthetichealthdata.cohort.glomerular_letters import _prednisolone
 from synthetichealthdata.cohort.glomerular_notes import glomerular_documents
 from synthetichealthdata.cohort.model import AllergyEntry, Document, PatientRecord
 from synthetichealthdata.cohort.monitoring import _episodes
@@ -152,9 +153,9 @@ def test_what_goes_with_prednisolone(patients: Found) -> None:
         prophylaxis = "trimethoprim + sulfamethoxazole" in ours
         assert "prednisolone" in ours and "calcium + colecalciferol" in ours
         assert prophylaxis != r.allergic_to("sulfonamide_antibiotics")
-        assert ("with trimethoprim with sulfamethoxazole, calcium and vitamin D" in d.text) == (
-            prophylaxis
-        )
+        beside = "trimethoprim with sulfamethoxazole, " if prophylaxis else ""
+        assert f"started today, with {beside}calcium and vitamin D." in d.text
+        assert ("sulfamethoxazole" in d.text) == prophylaxis
         for m in ours.values():
             assert m.stopped is None or m.stopped == day + timedelta(days=274)
             assert m.line in d.text
@@ -182,8 +183,12 @@ def test_no_sulfamethoxazole_with_an_allergy_to_sulfonamides(patients: Found) ->
         "calcium + colecalciferol",
     ]
     assert [m.drug for m in without] == ["prednisolone", "calcium + colecalciferol"]
+    advised = " ".join(_prednisolone(replace(c, started=tuple(without))))
+    assert "with calcium and vitamin D." in advised and "sulfa" not in advised
     assert with_it[0].drugref and with_it[0].pbs_code == "1917X"
     assert with_it[1].pbs_code == "2951H" and with_it[1].drugref is None
+    # ReportTriage weighs trimethoprim as a cause of a high potassium, by this key.
+    assert with_it[1].concepts == ("antibiotic", "trimethoprim")
 
 
 def test_no_sglt2_inhibitor_starts_with_or_after_prednisolone(patients: Found) -> None:

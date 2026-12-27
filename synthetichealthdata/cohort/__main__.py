@@ -70,8 +70,8 @@ def main(argv: list[str] | None = None) -> int:
         default=1.0,
         metavar="N",
         help="new glomerular disease in adults, at N times the published rates (default 1: one "
-        "cohort of 3,000 patients in six has such a patient; 20 gives three or four in each; 0 "
-        "gives none; at most 1000). A cohort at more than 1 is for testing and does not show how "
+        "cohort of 3,000 patients in fourteen has such a patient; 50 gives three or four in each; "
+        "0 gives none; at most 1000). A cohort at more than 1 is for testing and does not show how "
         "common the disease is. None with --remote",
     )
     p.add_argument(
