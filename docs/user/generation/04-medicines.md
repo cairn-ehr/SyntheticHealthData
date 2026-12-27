@@ -232,6 +232,31 @@ The dose is KDIGO's reduced one, at 80 kg and over. The list has the prednisolon
 whole plan in the directions and no strength of its own. Nobody starts an SGLT2 inhibitor for the
 kidneys with prednisolone or after it.
 
+## Medicines of ANCA-associated vasculitis
+
+For a patient whose vasculitis is found during the history ([chapter
+3](03-conditions.md#anca-associated-vasculitis)). The hospital starts them, and the record has them
+from the day of the discharge (`[anca.medicines]` in `data/glomerular.toml`; ruled 2026-12-27):
+
+| Medicine | Directions | Until |
+|---|---|---|
+| Prednisolone 5 mg tablets (PBS 1917X) | the renal unit's reducing plan: 30 mg daily in week 2, down to 5 mg from week 15 | week 52 |
+| Rituximab, intravenous | six-monthly, renal unit; no PBS item of the practice's | the end of the history |
+| Trimethoprim 160 mg with sulfamethoxazole 800 mg (PBS 2951H) | one tablet three times a week | the end of the history; none with an allergy to sulfonamides or an eGFR under 15 at the discharge |
+| Calcium with colecalciferol | one tablet daily | the prednisolone stops |
+
+The dose of prednisolone is KDIGO's reduced one for 50 to 75 kg, the weeks counted from the
+methylprednisolone in hospital. Cyclophosphamide is not drawn.
+
+**At the admission** an NSAID and an SGLT2 inhibitor stop for good ("stopped in hospital: vasculitis
+of the kidneys"), and an ACE inhibitor or ARB, a diuretic and metformin are withheld ("withheld in
+hospital: kidney function"). With the nephrologist's first letter each withheld medicine starts
+again, the same one at the strength it had, if the latest eGFR is at or above the medicine's own
+limit and, for an ACE inhibitor or ARB, the potassium is under 5.0; otherwise its reason becomes
+"stopped: kidney function after vasculitis". A medicine the record would have started later is left
+out if it is an NSAID or an SGLT2 inhibitor, if one of its class was withheld, or if the kidneys do
+not allow it.
+
 ## Allergies and adverse reactions
 
 Each patient has an `allergy_status`: `recorded`, `none_known`, or `not_asked` (5%; the RACGP

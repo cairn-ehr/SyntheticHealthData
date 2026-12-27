@@ -86,17 +86,27 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   registry's, and reflux nephropathy has no age. Nobody with an eGFR of 30 or more has a cause,
   but for the IgA nephropathy found during the history. The clinic's shares are one state's, and the
   registry's are of people starting dialysis.
-- **IgA nephropathy found during the history** (issue 120, step D1) is the only glomerular disease that
-  is: vasculitis is to come (step D2), and lupus nephritis, membranous nephropathy and the others are not
-  planned. About 0.85 of the cases that the rate gives are there, as it is never drawn beside other
-  kidney disease or an admission. Few begin with an eGFR under 60 (5%; about a third by a European
-  cohort's mean of 73 and SD of 30), since nobody has a low result that was passed over. High blood pressure of the disease
-  is not on the problem list, and has no note before the first visit. The treatment does not act on the
-  disease: prednisolone lowers no uACR and raises no glucose, which an adult's tests do not have, and
-  trimethoprim moves neither creatinine nor potassium. The letters ask for a uACR every 3 months; the
-  practice does one a year, as in all kidney disease (issue 146). The lesions of the Oxford score are
-  drawn one by one, whatever the eGFR. The yearly review has no plan line for the
-  disease or for prednisolone. Nobody has a flare, a second bleed or a biopsy that goes wrong.
+- **ANCA-associated vasculitis found during the history** (issue 120, step D2; issue 159) has about
+  0.7 of the cases that the rate gives, as it is never drawn beside other kidney disease, an admission
+  or diabetes found in the history, which the old have most. Nobody stays on dialysis, dies of it or
+  relapses, and no kidney failure goes on record, though a quarter begin with an eGFR under 15. The
+  creatinine steps up in a day: a routine collection of the weeks before shows the patient's own. The
+  uACR stays the patient's own. A medicine taken already is withheld only if it is an ACE inhibitor or
+  ARB, a diuretic or metformin: an anticoagulant stays. Everyone has rituximab, nobody
+  cyclophosphamide or plasma exchange, and the treatment moves no result. With identity noise the
+  hospital has no registration of the patient, so the summary names them as the practice does.
+- **IgA nephropathy and ANCA-associated vasculitis** (issue 120, steps D1 and D2) are the only
+  glomerular diseases found during the history: lupus nephritis, membranous nephropathy and the others
+  are not planned. Of IgA nephropathy about 0.85 of the cases that the rate gives are there, as it is
+  never drawn beside other kidney disease or an admission. Few of its patients begin with an eGFR under
+  60 (5%; about a third by a European cohort's mean of 73 and SD of 30), since nobody has a low result
+  that was passed over. Its high blood pressure is not on the problem list, and has no note before the
+  first visit. Its treatment does not act on the disease: prednisolone lowers no uACR and raises no
+  glucose, which an adult's tests do not have, and trimethoprim moves neither creatinine nor potassium.
+  The letters ask for a uACR every 3 months; the practice does one a year, as in all kidney disease
+  (issue 146). The lesions of the Oxford score are drawn one by one, whatever the eGFR. The yearly
+  review has no plan line for the disease or for prednisolone. Nobody has a flare, a second bleed or a
+  biopsy that goes wrong.
 - **Around a new type 2 diabetes**: an HbA1c is measured only in people with diabetes or about to be
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no
