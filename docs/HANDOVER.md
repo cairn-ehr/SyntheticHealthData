@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-27)
+## State (2026-12-28)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -170,24 +170,22 @@ how the data is generated and what it rests on, for users and reviewers, is in
   `feed.hl7` and `documents.jsonl` of 120 adults are pinned in `tests/test_children.py`) and #88 (dexamfetamine's lines
   state each dose's mg in brackets, the maintainer's wording of 2026-12-09). Its final review lodged #94 and #95
   (`diabetes.toml`'s values are not checked when read).
-- **Second debt sweep (pull request 97, 2026-12-10):** #94 (what follows a child's test, the visit or call that
-  answers a result and the course a result starts, draws on a stream of the illness's own, `"results"` and its number;
-  **the same seed gives other draws for a child with a test sent**, 420 of 3,000 children at seed 13: the result's visit
-  and call, and the child's later first visits and reviews, which are now those of the same child with no test sent;
-  every other child and the adults are unchanged), #95 (`cohort/diabetes_checks.py` refuses a `diabetes.toml` the screen
+- **Second debt sweep (pull request 97, 2026-12-10):** #94 (what follows a child's test, the visit or call that answers
+  a result and the course a result starts, draws on a stream of the illness's own, `"results"` and its number; **the
+  same seed gives other draws for a child with a test sent**, 420 of 3,000 children at seed 13: the result's visit and
+  call, and the child's later first visits and reviews, which are now those of the same child with no test sent; every
+  other child and the adults are unchanged), #95 (`cohort/diabetes_checks.py` refuses a `diabetes.toml` the screen
   cannot be drawn from, by table and key, when `childdata.diabetes()` reads it; the share of IgA-deficient children is
   tested), #82 (a department stay past midnight is held to the day it departs as to the day it arrives, on every route:
   the draws are the same and such a visit is dropped; at seed 3, 20,000 patients, 1,868 summaries where there were
   1,876, #94's changed notes among the causes; its second point, a referral dropped whole at the as-of date, is #96, the
   ward's too) and, of #86, a review of another presentation than pneumonia marked "hospital" is an error, with two tests
-  it asked for. The examples of 4c and 4d in `out/review/` were drawn again: their examples are unchanged, their counts
-  moved a little.
-- **Referrals in progress (#96, pull request 98, 2026-12-10):** a child the GP sent to the department or the ward
-  who is still there on the as-of date keeps the GP's visit and referral note; the summary and what it brings wait
-  for the departure. Rare: one more GP note at seed 3, 20,000 patients.
-- **Housekeeping (pull request 99, 2026-12-10):** the six modules over 500 lines were split by verbatim moves. Of
-  #86: route 3 takes its draws for a note whose review was attended, or that a 4c visit already follows, and then
-  drops it (**other route 3 draws** for such a child). #82 is closed.
+  it asked for.
+- **Referrals in progress and housekeeping (#96, pull requests 98 and 99, 2026-12-10):** a child the GP sent to the
+  department or the ward who is still there on the as-of date keeps the GP's visit and referral note; the summary and
+  what it brings wait for the departure. The six modules over 500 lines were split by verbatim moves. Of #86: route 3
+  takes its draws for a note whose review was attended, or that a 4c visit already follows, and then drops it (**other
+  route 3 draws** for such a child). #82 is closed.
 - **Third debt sweep (pull request 102, 2026-12-11):** #69 (a child diagnosed with asthma from the 2nd, 6th or 12th
   birthday on, or given an adrenaline device from the 5th, has no review for that birthday: the diagnosis gave the new
   age's medicine) and, found beside it, the device review now goes to the first allergy given a device before 5 and
@@ -381,23 +379,21 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
-   diabetes is built (2026-12-17) and **chronic kidney disease is built** (2026-12-18; the State entry above;
-   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`), its examples judged the next day. **Owed by the
+   diabetes (2026-12-17) and chronic kidney disease (2026-12-18) are built: the State entries above. **Owed by the
    maintainer**: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
-   `out/review/adult_diabetes_onset_examples.md`, still to judge. **Next: the diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120). **Ruled on 2026-12-19** (merged as pull
-   request 126; chapter 10): the design `docs/superpowers/specs/2026-12-18-kidney-causes-design.md` (five parts), and
-   two designs after it, both ruled the same day. `2026-12-19-kidney-cause-design.md` (part A) **is built**: the cause
-   (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and sex. **To judge**: the
-   redrawn examples `out/review/kidney_cause_examples.md` (median age 66, still old), the session's calls listed in
-   the design's "As built: the cause by age and sex", and the session's calls behind dialysis by age (built 2026-12-20
-   on the ruling "Dialysis should depend on age", #129: new cases stand for those living with stage 5, and the age is
-   the patient's today; the design's "As built: dialysis by age"). `2026-12-19-remote-practice-design.md` (`--remote`,
-   a remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place and people),
-   R2 (diabetes, kidney disease, blood pressure), R3 (APSGN); **R1 is built** (2026-12-20; to judge: the session's
-   calls in the design's "As built: R1", and a drawn cohort, `--remote Aurukun`; its hospitals are confirmed, and not
-   used yet). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled and
-   built** (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
+   `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney failure**
+   (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
+   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts). `2026-12-19-kidney-cause-design.md` (part
+   A) **is built**: the cause (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and
+   sex. **To judge**: the redrawn examples `out/review/kidney_cause_examples.md`, the session's calls listed in the
+   design's "As built: the cause by age and sex", and the session's calls behind dialysis by age (built 2026-12-20 on
+   the ruling "Dialysis should depend on age", #129: new cases stand for those living with stage 5, and the age is the
+   patient's today; the design's "As built: dialysis by age"). `2026-12-19-remote-practice-design.md` (`--remote`, a
+   remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place and people), R2
+   (diabetes, kidney disease, blood pressure), R3 (APSGN); **R1 is built** (2026-12-20; to judge: the session's calls
+   in the design's "As built: R1", and a drawn cohort, `--remote Aurukun`; its hospitals are confirmed, and not used
+   yet). **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled and built**
+   (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
    `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult" (the shares from 40 on and what
    counts as an uncertain cause are accepted). **Albuminuria with a normal eGFR** (#134,
    `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are built**
@@ -405,13 +401,17 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call
    5, the shares known at the start; what is on record is ruled there; #152 asks it of every practice). **Comorbidity
    (#148)** waits on a design. **Part D**, a glomerular disease in an adult (`2026-12-27-glomerular-adult-design.md`),
-   **is built** (2026-12-27; `--glomerular-disease N`): D1, IgA nephropathy (`glomerular*.py`), and D2, ANCA-associated
-   vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**: the calls of "As built: D1" not marked as
-   ruled, those of "As built: D2", and `out/review/glomerular_anca_examples.md`. What D2 leaves out is #159. Found:
-   #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). **Next: atrial
-   fibrillation**, with a design of its own. A medicine a GP starts in a history starts low (#123 for what does
-   not yet). What the kidney build leaves out is #121, #143 and #144. Then children's later admissions for diabetes.
-   Adult risk factors: S1 built, to judge (ROADMAP).
+   **is built** (2026-12-27; `--glomerular-disease N`): D1, IgA nephropathy (`glomerular*.py`), and D2,
+   ANCA-associated vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**: the calls of "As built:
+   D1" not marked as ruled, those of "As built: D2", and `out/review/glomerular_anca_examples.md`. What D2 leaves out
+   is #159. Found: #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too
+   loosely). **Atrial fibrillation is researched and designed, to rule** (2026-12-28;
+   `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`, ten questions, with its two research
+   notes): step F1, the GP finds it, in full; F2, a hospital finds it, and F3, paroxysmal and the cardiologist, with
+   designs of their own. **Next: the maintainer's rulings, then F1's plan and build.** Found: #160 (anticoagulation
+   ignores stroke risk), #161 (heart failure's beta blockers given without it), #162 (one prevalence from 45 to 64,
+   none for a remote community). A medicine a GP starts in a history starts low (#123 for what does not yet). What the
+   kidney build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-28 after D2, format 11, 300 patients at `--glomerular-disease 1000` in both profiles, its
    `main` a779436: 9 database tests pass, its survey rejects no message). Every ruling asked of 4b, 4c and 4d is given
