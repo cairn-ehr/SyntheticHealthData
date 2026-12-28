@@ -129,6 +129,11 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   eGFR); Coppo et al. 2014, doi:10.1038/ki.2014.63 (VALIGA: eGFR, protein, blood pressure, Oxford
   score, treatment); doi:10.1159/000183673 (the first sign, 68 patients); KDIGO's guideline of 2025
   (treatment). The population by age: World Bank, 2024 (CC BY 4.0).
+- ANCA-associated vasculitis found in an adult (`[anca]` there): doi:10.1111/imj.16127 (rural and
+  regional Victoria: the rate and the ages); Walsh et al. 2020, doi:10.1056/NEJMoa1803537 (PEXIVAS:
+  the share of men, the complaints, the antibodies, CRP and haemoglobin); KDIGO's guideline of 2024
+  (rituximab, the reduced dose of prednisolone, the prophylaxis). The antibodies' intervals: Monash
+  Pathology, 2024. Rituximab's UNII: GSRS, read on 2026-12-27.
 - AIHW, *Chronic kidney disease: Australian facts* (web report, updated 27 May 2026), "Treatment of
   kidney failure", Figure 1 (linked ANZDATA and death records, 2021): new kidney failure with and
   without dialysis or a transplant, by age; the share of patients at stage 5 who are on dialysis.

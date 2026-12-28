@@ -111,8 +111,9 @@ What is modelled:
 - **A remote practice, on request** (`--remote`): the one clinic of a remote Aboriginal and
   Torres Strait Islander community, with its residents' status, origin and ages, and a remote
   community's rates of diabetes, high blood pressure, kidney disease and back pain.
-- **More of a rare disease, on request** (`--glomerular-disease N`): IgA nephropathy found in an
-  adult comes at its published rate, one patient in fourteen cohorts of 3,000; this multiplies it.
+- **More of a rare disease, on request** (`--glomerular-disease N`): IgA nephropathy and
+  ANCA-associated vasculitis found in an adult come at their published rates, a patient with either
+  in one cohort of 3,000 in six; this multiplies them.
 - **Hard cases for triage:** recently started medicines, actionable imaging findings buried
   in the body of a report, alarming-sounding decoys, a melanoma where a benign lesion was
   expected, a urine culture growing a multi-resistant organism, and requests to the GP

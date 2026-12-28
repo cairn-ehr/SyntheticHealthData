@@ -22,6 +22,7 @@ from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import glomerular
 from synthetichealthdata.cohort.identity import DIABETES_CENTRE, HEART_CLINIC
 from synthetichealthdata.cohort.letters import _letter, _nephrology_letter
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
@@ -152,11 +153,13 @@ def documents_for(
             )
         )
 
-    # A discharge summary for each hospital admission, on the day of discharge.
+    # A discharge summary for each hospital admission, on the day of discharge. Not for the one
+    # whose course writes its own (vasculitis_summary.py). Any other reason has a diagnosis in
+    # discharge.py, or fails there.
     from synthetichealthdata.cohort.discharge import discharge_summary
 
     for n, admission in enumerate(record.admissions, 1):
-        if admission.discharged < as_of:
+        if admission.discharged < as_of and admission.reason != glomerular.ANCA:
             docs.append(
                 discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
             )

@@ -24,6 +24,7 @@ from importlib.resources import files
 from statistics import NormalDist
 from typing import TYPE_CHECKING, Any
 
+from synthetichealthdata.cohort import vasculitis
 from synthetichealthdata.cohort.model import MedicationEntry
 
 if TYPE_CHECKING:  # physiology.py holds a Course, so it is only needed for the type
@@ -142,8 +143,11 @@ class Course:
 def usual(baseline: Baseline, day: date) -> Baseline:
     """The patient's usual values on `day`: with the disease's albumin from its first day on. The
     eGFR is not changed here: the disease was there before it showed, so one line runs through the
-    whole history (`Baseline.egfr`)."""
+    whole history (`Baseline.egfr`). A patient with vasculitis has the values of
+    `vasculitis.usual`."""
     course, chemistry = baseline.glomerular, baseline.chemistry
+    if isinstance(course, vasculitis.Course):
+        return vasculitis.usual(baseline, day)
     if course is None or chemistry is None or day < course.first:
         return baseline
     return replace(baseline, chemistry=replace(chemistry, uacr=course.uacr))

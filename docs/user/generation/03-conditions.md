@@ -351,7 +351,7 @@ at its published rate, 1.41 new cases a year per 100,000 adults (every biopsy of
 2002 to 2011), spread by age and sex as in the United Kingdom's registry (median 41, 71% men). At
 that rate about one default cohort in fourteen has a patient with it. `--glomerular-disease N`
 multiplies the rate, up to 1,000, for a user who needs such patients. ANCA-associated vasculitis,
-the second disease of the design, is drawn and not yet played: its patients are as if well.
+the second disease of the design, is [below](#anca-associated-vasculitis).
 
 A resident of a remote community does not have it (no rate was found), nor does a patient with
 kidney disease on record or found by the eGFR in the history, with an admission, or with diabetes
@@ -390,6 +390,54 @@ than men in its older ages), a median age of 45, visible blood first in 24%, a f
 quartiles of 74, 82 and 90 (27 patients under 60) and a first uACR of 47, 109 and 265 mg/mmol. Of
 the 464 whose third letter was written, 75 were given prednisolone (16%). The drawn patients are in
 `out/review/glomerular_iga_examples.md`.
+
+### ANCA-associated vasculitis
+
+The second disease of the design (`cohort/vasculitis*.py`, `[anca]` in `data/glomerular.toml`; ruled
+and built 2026-12-27; step D2). It comes at 1.18 new cases a year per 100,000 adults (0.93 per
+100,000 people in rural and regional Victoria, 2013 to 2021, all taken as adults), by age and sex
+(median 68, 56% men), times the same `--glomerular-disease N`: about one default cohort in twelve
+has a patient with it, and one in six a patient with either disease. The same people are left out as
+for IgA nephropathy, who are more among the old: the cohort has about 0.7 of the cases that the rate
+gives.
+
+1. **The first visit**: 3 to 12 weeks of tiredness and weight loss with aching joints; a bleeding
+   nose in 28%, a cough in 42%, a rash on the shins in 11%. The GP asks for EUC, LFT, FBC, CRP and the
+   urine's microscopy, collected the next working day.
+2. **The result is reported that day**: a creatinine 2 to 5 times the patient's own, a CRP of 14 to
+   107 mg/L, a haemoglobin of 84 to 105 g/L. The urine's microscopy, with red cells and casts, is
+   reported 2 to 3 days after the collection, when the patient is in hospital; the second visit has
+   a dipstick.
+3. **The second visit**, the working day after: the GP speaks to the renal registrar, adds ANCA and
+   anti-GBM to the sample and sends the patient to hospital. The note says "?ANCA vasculitis". An
+   NSAID and an SGLT2 inhibitor stop for good; an ACE inhibitor or ARB, a diuretic and metformin are
+   withheld.
+4. **The antibodies** come to the practice 3 to 7 days after the sample, while the patient is in
+   hospital: anti-MPO (59%) or anti-PR3 raised, 10 to 100 IU/mL, the other and anti-GBM normal.
+5. **The discharge summary**, 8 to 16 days after the admission, is the first document that names the
+   disease: the biopsy, methylprednisolone, the first rituximab, the creatinine at its highest and
+   at the discharge, and the medicines ([chapter 4](04-medicines.md#medicines-of-anca-associated-vasculitis)).
+6. **The visit after it**, within a week: the disease goes on the problem list.
+7. **EUC, FBC and CRP** every 2 weeks for 3 months, then monthly to 6 months. The nephrologist
+   writes at 6 to 8 weeks, when what was withheld comes back if the latest eGFR on file allows it
+   by the medicine's own limit (and a potassium under 5.0 for an ACE inhibitor or ARB), and at 6
+   months. Neither letter is written on a day of these tests or the day after one: it quotes the
+   results on file, and a laboratory can take until the next day to report.
+8. **The kidney review**, the first visit 90 days or more after the admission, on a day with no
+   result still to come: with an eGFR still under 60, chronic kidney disease goes on the problem
+   list with KDIGO's stage, as following the vasculitis. No search for a cause, and no ultrasound.
+
+The creatinine is 0.5 to 0.8 of its highest at the discharge, and settles over three months at a
+level drawn between that and the patient's own. Nobody stays on dialysis: the usual eGFR settles at
+15 or more, and no kidney failure goes on record. No other nephrologist writes about the low
+results, and no yearly review of a routine collection before the kidney review is written (a later
+one can still take the illness's low results for news, issue 159).
+
+Of 20,000 adults at 1,000 times the rate (seed 20), 696 have it: 53% men, a median age of 65, a
+first creatinine with quartiles of 200, 251 and 321 umol/L (an eGFR under 15 in 26%), and chronic
+kidney disease at the kidney review in 424 of 623 (68%), none at stage 5. Of the medicines
+withheld, 91 of 100 ACE inhibitors or ARBs and 21 of 34 metformins came back. The drawn patients are
+in `out/review/glomerular_anca_examples.md`.
 
 ## The cause of advanced kidney disease
 

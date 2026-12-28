@@ -244,3 +244,17 @@ def test_in_a_cohort_the_record_has_stage_5_wherever_the_results_confirm_it() ->
                 after += listed
     assert followed > 0  # some patients reach stage 5 during the history
     assert before > 0 and after > 0
+
+
+def test_vasculitis_named_as_the_cause_of_old_kidney_disease_does_not_hide_stage_5() -> None:
+    """Only the admission with vasculitis marks the acute illness whose low results are passed
+    over. The condition alone may be the named cause of kidney disease of years ago
+    (`kidney_cause`), and that patient's kidneys may fail."""
+    record = _with_ckd_coded(_patient_with_ckd(), CKD_ENTITY)
+    low = tuple(_collection(n, START + timedelta(days=50 * n), 12.0) for n in range(4))
+    cause = ConditionEntry("anca_vasculitis", "ANCA-associated vasculitis", None, date(2015, 3, 2))
+    named = replace(record, episodes=low, conditions=(cause, *record.conditions))
+    assert _stage_5(recorded(named, ESRF, END)) is not None
+    stay = Admission("anca_vasculitis", START + timedelta(days=200), START + timedelta(days=210))
+    found = replace(named, admissions=(stay,))
+    assert recorded(found, ESRF, END) == found

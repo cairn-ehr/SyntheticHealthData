@@ -355,6 +355,8 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Urine microscopy and culture at a new chronic kidney disease | With the tests of the diagnosis | The request asks for casts: none seen, no growth, and no red cells but in some adults of a remote community who had post-streptococcal glomerulonephritis as children (until issue 120). |
 | GP's notes, urine microscopy and ultrasound of an IgA nephropathy found during the history (`-NOTE-GN1` to `3`, `-GNU-1`) | The first visit, the visit about the results, the visit about the nephrologist's second letter; the two reports between the first and second | Visible blood or a dipstick and the tests asked for; the results, the referral, an NSAID stopped; the diagnosis with KDIGO's stage, an ACE inhibitor or ARB started or why not, the action plan. Dysmorphic red cells, casts in 3 of 10, no growth. No document names the disease before the second letter, but as "to be considered". |
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
+| GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
+| Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
 | Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
@@ -860,6 +862,20 @@ other patients since the name lists were replaced (see Names below).
   [chapter 3](user/generation/03-conditions.md#a-glomerular-disease-found-during-the-history) has the
   course, and `docs/superpowers/specs/2026-12-27-glomerular-adult-design.md` the rulings and the
   session's calls.
+
+  **ANCA-associated vasculitis may be found during the history** (2026-12-27, issue 120, step D2;
+  `cohort/vasculitis*.py`, `[anca]` in `data/glomerular.toml`): 1.18 new cases a year per 100,000
+  adults (0.93 per 100,000 people, all taken as adults), by age and sex, times the same
+  `--glomerular-disease N`. Weeks of feeling unwell, a creatinine of 2 to 5 times the patient's own,
+  the admission the next working day with ANCA and anti-GBM added to the sample, a discharge summary
+  8 to 16 days later, prednisolone, rituximab and what goes with them, tests every two weeks and
+  then monthly to six months, two nephrologist's letters, and chronic kidney disease on the problem
+  list where the eGFR is still under 60 three months on (68% of them). An NSAID and an SGLT2
+  inhibitor stop for good; an ACE inhibitor or ARB, a diuretic and metformin are withheld and come
+  back where the kidneys allow. The same people are left out as for IgA nephropathy, and a cohort at
+  `0` or a patient without the disease is as before. The guide's
+  [chapter 3](user/generation/03-conditions.md#anca-associated-vasculitis) has the course, and the
+  design's "As built: D2" the session's calls.
 
   **Advanced kidney disease may have a named cause** (2026-12-19 and 20, issue 120;
   `cohort/kidney_cause.py`, `[kidney_cause]`). A cause is drawn for an adult whose kidney
@@ -2819,12 +2835,21 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   and nobody has a kidney transplant (issue 127). Reflux nephropathy keeps one share at
   every age. Nobody with an eGFR of 30 or more has a cause, but for the IgA nephropathy found
   during the history.
-- **IgA nephropathy is the only glomerular disease found during the history** (issue 120, step D1):
-  vasculitis is drawn but not played (step D2). The cohort has about 0.85 of the cases the rate gives,
-  few with an eGFR under 60 at the start (5%), and none in a remote community. Its high blood pressure
-  is in the readings, without a note before the first visit or a line on the problem list. Prednisolone
-  moves no result, and no glucose is tested. The letters ask for a uACR every 3 months, and the practice
-  does one a year, as in all kidney disease (issue 146).
+- **ANCA-associated vasculitis found during the history is milder and simpler than the disease**
+  (issue 120, step D2; issue 159): nobody stays on dialysis, dies of it or relapses, and no kidney
+  failure goes on record though a quarter begin with an eGFR under 15; the creatinine steps up in a
+  day; the uACR stays the patient's own; everyone has rituximab, and the treatment moves no result.
+  Only an ACE inhibitor or ARB, a diuretic and metformin are withheld at the admission, and only
+  an NSAID and an SGLT2 inhibitor stopped: an anticoagulant stays. The cohort has about 0.7 of the
+  cases the rate gives, the old fewest. With identity noise the hospital has no registration of the
+  patient. A visit to the practice or a routine collection can fall in the stay, as in every adult
+  admission.
+- **IgA nephropathy and ANCA-associated vasculitis are the only glomerular diseases found during the
+  history** (issue 120, steps D1 and D2). Of IgA nephropathy the cohort has about 0.85 of the cases
+  the rate gives, few with an eGFR under 60 at the start (5%), and none in a remote community. Its
+  high blood pressure is in the readings, without a note before the first visit or a line on the
+  problem list. Prednisolone moves no result, and no glucose is tested. The letters ask for a uACR
+  every 3 months, and the practice does one a year, as in all kidney disease (issue 146).
 - **A remote practice (`--remote`) has its place, its people, their commonest long-term diseases,
   and its children's skin sores and post-streptococcal glomerulonephritis, and nothing else of a
   remote clinic yet** (issue 120). Its adults have no skin sores on record. Of the household of a

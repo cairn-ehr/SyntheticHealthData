@@ -134,3 +134,123 @@ second_letter = [14, 28]      # the biopsy
 diagnosis = [3, 14]           # the second letter, to the visit about it
 third_letter = [100, 150]     # that visit
 before_third = [-10, -7]      # the third letter: the last tests before it, 90 days or more on the medicine
+
+# ANCA-associated vasculitis with failing kidneys, from the first visit on (step D2). "Design" is the
+# ruled design's section D2: its figures were accepted on 2026-12-27, the judgements among them. A
+# value marked "the session's call" is one the design does not give: listed in its "As built: D2" for
+# the maintainer to judge.
+[anca]
+# How long the patient has felt unwell at the first visit, in weeks (design, a judgement), and the
+# weight lost by then, in kg (the session's call).
+symptom_weeks = [3, 12]
+weight_loss_kg = [2, 6]
+# The share with each further complaint: ear, nose and throat 28%, lungs 42%, skin 11% (PEXIVAS,
+# Table 1). Each is drawn by itself.
+nose = 0.28
+cough = 0.42
+rash = 0.11
+# The creatinine at the first tests, as a multiple of the patient's own (design, a judgement that
+# starts below PEXIVAS, which chose the severe).
+creatinine_times = [2, 5]
+# The CRP in mg/L and the haemoglobin in g/L at the first tests: the quartiles of PEXIVAS, used as a
+# range and drawn evenly (design).
+crp = [14, 107]
+haemoglobin = [84, 105]
+# The red cells of the first urine, x10^6/L, with casts in everyone (design; the range is [iga]'s, a
+# judgement).
+red_cells = [50, 500]
+# The share with antibodies to MPO; the others have them to PR3 (PEXIVAS: 59% and 41%). The raised
+# one is drawn evenly between these, in IU/mL (design).
+mpo = 0.59
+positive = [10, 100]
+# Days in hospital (design). The stay lasts until the day after the antibodies are reported where
+# it would end sooner: the summary states them.
+stay = [8, 16]
+# The creatinine at the discharge, as a share of the highest (design, a judgement). The usual
+# creatinine then settles over `settles_days` (design: "over three months") at a level drawn evenly
+# between that and the patient's own.
+discharge_creatinine = [0.5, 0.8]
+settles_days = 90
+# The usual eGFR is never below this once settled: nobody stays on dialysis (the design's limitation),
+# so nobody is left at stage 5 either (the session's call).
+egfr_least = 15
+# No trimethoprim with sulfamethoxazole below this eGFR at the discharge (design).
+no_prophylaxis_below_egfr = 15
+# The biopsy the discharge summary reports: how many glomeruli it has (as [iga]) and the share of
+# them with crescents (the session's call).
+glomeruli = [12, 30]
+crescents = [0.2, 0.7]
+# The first dose of rituximab, in days after the admission (the session's call). The second is 14
+# days later, on the next working day: 1 g at weeks 0 and 2 (KDIGO 2024).
+rituximab_day = [3, 6]
+# Prednisolone ends this many days after the first methylprednisolone, the day after the admission:
+# week 52 of the reduced dose (KDIGO 2024, Figure 9).
+prednisolone_days = 364
+# The classes withheld at the admission, which may come back with the nephrologist's first letter,
+# and those stopped for good (design; a mineralocorticoid antagonist is read as a diuretic). The PBS
+# excludes vasculitis from an SGLT2 inhibitor for kidney disease.
+withheld = ["acei_arb", "loop_diuretic", "thiazide_diuretic", "mra", "metformin"]
+ceased = ["nsaid", "sglt2_inhibitor"]
+withheld_reason = "withheld in hospital: kidney function"
+ceased_reason = "stopped in hospital: vasculitis of the kidneys"
+not_restarted = "stopped: kidney function after vasculitis"
+# No other urine culture from this many days before the first visit to the admission: it would have
+# shown the blood (as [iga]).
+no_culture_days = 14
+# Why the prednisolone, and the calcium with it, stop.
+completed = "course completed"
+
+[anca.days]
+# Each of the first five and `kidney_review` is a range in days, drawn evenly, from what the comment
+# names. A visit or a collection then moves to the next working day on which the patient is not in
+# hospital; a laboratory's report (`urine`, `serology`) to the next working day.
+collected = [1, 1]            # the first visit: never the same day, as in [iga.days]
+admitted = [1, 1]             # the collection: the result is seen the next day (design)
+urine = [2, 3]                # the collection, to the report
+serology = [3, 7]             # the collection, to the report of the antibodies (design)
+review = [1, 7]               # the discharge (design: "within 7")
+# EUC, FBC and CRP after the discharge: every `tests_every[0]` days until `tests_until[0]`, then
+# every `tests_every[1]` until `tests_until[1]` (design: every 2 weeks for 3 months, then monthly to
+# 6 months).
+tests_every = [14, 30]
+tests_until = [84, 183]
+# The nephrologist's two letters, after the discharge (design: at 6 to 8 weeks and at 6 months). Not
+# on a day of those tests nor the day after one: a letter quotes the results on file.
+letters = [[42, 56], [175, 195]]
+# The visit after the first of those tests that is collected 90 days or more after the admission
+# (the session's call; [onset.ckd] `seen_days` of cohort.toml is 1 to 7 from the result). Then the
+# next day on which no blood is collected and no report is still to come.
+kidney_review = [3, 10]
+
+# What the hospital starts, from the day of the discharge (KDIGO 2024, its reduced dose of
+# prednisolone for 50 to 75 kg, weeks counted from the methylprednisolone; ruled with the design, and
+# on 2026-12-19: an immunosuppressant that is prescribed is on the medicine list, rituximab too, with
+# its prophylaxis and bone protection). `with_prednisolone`: it stops when the prednisolone does.
+# `not_if_low`: not below `no_prophylaxis_below_egfr` at the discharge. The PBS items are those of
+# [iga.medicines]. Rituximab is given by the hospital (section 100): no PBS item of the practice's.
+[anca.medicines.prednisolone]
+drug_class = "corticosteroid"
+pbs = "1917X"
+form = "Tablet 5 mg"
+directions = "reducing by the renal unit's plan: 30 mg daily in week 2, 25 mg in weeks 3 and 4, 20 mg in weeks 5 and 6, then 15, 12.5, 10 and 7.5 mg for two weeks each, 5 mg from week 15 to week 52"
+with_prednisolone = true
+
+[anca.medicines."trimethoprim + sulfamethoxazole"]
+drug_class = "antibiotic"
+concepts = ["antibiotic", "trimethoprim"]  # the second is ReportTriage's key: it raises potassium
+pbs = "2951H"
+form = "Tablet 160 mg-800 mg"
+strength = "160 mg + 800 mg"
+directions = "one tablet three times a week"
+not_with_allergy = "sulfonamide_antibiotics"
+not_if_low = true
+
+[anca.medicines."calcium + colecalciferol"]
+drug_class = "calcium_vitamin_d"
+directions = "one tablet daily"
+with_prednisolone = true
+
+[anca.medicines.rituximab]
+drug_class = "immunosuppressant"
+form = "Intravenous infusion"
+directions = "six-monthly, renal unit"

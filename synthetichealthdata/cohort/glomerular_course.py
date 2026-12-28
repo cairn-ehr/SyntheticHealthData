@@ -27,7 +27,13 @@ from datetime import date, datetime, time, timedelta
 from statistics import NormalDist
 from typing import Any
 
-from synthetichealthdata.cohort import adult_onset, glomerular, kidney_diagnosis
+from synthetichealthdata.cohort import (
+    adult_onset,
+    glomerular,
+    kidney_diagnosis,
+    vasculitis,
+    vasculitis_course,
+)
 from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.child_results import from_quartiles, healthy, panel, result
@@ -88,8 +94,7 @@ def drawn(
     followed has this course instead. The caller leaves out those whose diabetes is found in the
     history.
 
-    shortcut: vasculitis is drawn but not played, so its patients are as if they had no disease;
-    step D2 of the design adds its course.
+    IgA nephropathy begins here (`begun`), ANCA-associated vasculitis in `vasculitis_course`.
     """
     person, kidney = record.person, baseline.kidney
     crosses = kidney is not None and kidney.crosses is not None
@@ -103,8 +108,11 @@ def drawn(
         max(start, adult_from(record)),
         end,
     )
-    if onset is None or onset.disease != glomerular.IGA:
+    if onset is None:
         return record, baseline
+    if onset.disease == glomerular.ANCA:
+        return vasculitis_course.begun(spec.seed, record, baseline, onset, start, end)
+    assert onset.disease == glomerular.IGA  # a third disease needs a course of its own
     return begun(spec.seed, record, baseline, onset, hypertension, start, end)
 
 
@@ -231,10 +239,13 @@ def played(
     far as it got: the same shape as `kidney_onset.played`.
 
     `baseline` is that of `begun`, and `egfr_now` the kidney function at the end of the history,
-    which a medicine started must allow.
+    which a medicine started must allow. A patient with vasculitis has the course of
+    `vasculitis_course.played`.
     """
     course, kidney = baseline.glomerular, baseline.kidney
-    assert course is not None and kidney is not None
+    if isinstance(course, vasculitis.Course):
+        return vasculitis_course.played(seed, record, baseline, history_start, end)
+    assert isinstance(course, glomerular.Course) and kidney is not None
     cfg, person = glomerular.parameters()["iga"], record.person
     episodes = _episodes(seed, record, baseline, history_start, end)
     # Not on a day blood is collected: what starts at the visit acts from its day on, and would move
@@ -299,7 +310,8 @@ def played(
     episodes = _episodes(seed, record, baseline, history_start, end)
     if not steroid_allowed(Context(replace(record, episodes=episodes), third)):
         return record, baseline
-    ours = immunosuppression(record, third, uncoded_medicines)
+    # A course that runs past the end is open in the record, its end planned.
+    ours = [m.recorded_on(end) for m in immunosuppression(record, third, uncoded_medicines)]
     both = sorted((*record.medications, *ours), key=lambda m: (m.started, m.drug))
     for days in range(rule["tests_every_days"], rule["days"], rule["tests_every_days"]):
         day = free_day(record, third + timedelta(days=days))
@@ -354,13 +366,16 @@ def immunosuppression(
 def with_serology(
     rng: random.Random,
     record: PatientRecord,
-    course: glomerular.Course,
+    course: glomerular.Course | vasculitis.Course,
     episodes: tuple[Episode, ...],
     end: date,
 ) -> tuple[Episode, ...]:
     """`episodes` with the complement, ANCA and anti-GBM of the first tests, all normal: a report of
     its own (`-G001`) some days after the others of that collection. Without it where the history
-    ends before the report."""
+    ends before the report. A patient with vasculitis has the report of
+    `vasculitis_course.with_reports`."""
+    if isinstance(course, vasculitis.Course):  # its own antibodies, one of them raised
+        return vasculitis_course.with_reports(rng, record, course, episodes, end)
     drawn = next((e for e in episodes if e.collected.date() == course.collected), None)
     if drawn is None or course.serology >= end:
         return episodes

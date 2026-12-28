@@ -177,6 +177,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       factors, and what to check against. Includes #124.
 - [ ] **(decision)** IgA nephropathy found in an adult (#120, step D1; built 2026-12-27): judge the remaining calls
       in the design's "As built: D1" (three questions on the drawn examples were ruled that day).
+- [ ] **(decision)** ANCA-associated vasculitis found in an adult (#120, step D2; built 2026-12-27): judge the calls
+      in the design's "As built: D2" and the examples in `out/review/glomerular_anca_examples.md`. Left out: #159.
 - [ ] **(decision)** A remote practice, step R1 (#120; built 2026-12-20): judge the session's calls (origin by
       community, the share of those who stated a status, one set of ages, the residents' sex shares, the clinic's
       name; the design's "As built: R1") and a drawn cohort (`--remote Aurukun`).
@@ -276,8 +278,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       updates").
 
 - [ ] Split a module before it passes 500 lines, by a verbatim move, test count unchanged: none is over;
-      `cohort/calibrate.py` (498), `cohort/analytes.py` and `cohort/diabetes_course.py` (477) and five test files
-      (479 to 490) are close.
+      `cohort/calibrate.py` (498), `cohort/simulate.py` (495), `cohort/reports.py` (490), `cohort/export.py` (480)
+      and five test files (486 to 496) are closest.
 
 ## The record (#20)
 
@@ -305,7 +307,8 @@ do yet". Items marked **(decision)** wait on the maintainer.
       place and people (`--remote`, step R1), all 2026-12-20, and its commonest long-term diseases (R2, 2026-12-22).
       APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
       community (#134, steps K1 and K2), 2026-12-25. One found in an adult (D), with the results of a glomerular
-      disease (B), designed and ruled 2026-12-27: D1, IgA nephropathy, built that day. Next: D2, vasculitis.
+      disease (B), designed and ruled 2026-12-27: D1, IgA nephropathy, and D2, ANCA-associated vasculitis, built
+      that day. Next: atrial fibrillation.
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
