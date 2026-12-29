@@ -1,10 +1,10 @@
 # Adult onsets, part 3: atrial fibrillation diagnosed during the history
 
-Status: **ruled in part** (2026-12-29; "Ruled by the maintainer"). Still open there: the rates, how the age at
-onset is drawn (for every diagnosis), the contents of the coagulation profile, and in ruling 6 the form of the
-bleeding rule and the shares started on an anticoagulant (at a score of 1, and from 85). Nothing is built. Issue
-20; the third of the five adult onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and
-chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
+Status: **ruled** (2026-12-29, in two rounds: "Ruled by the maintainer" and "The open points, ruled"). "Design (step
+F1)" is brought into line with both and **awaits approval**, with the seven calls I made listed under "Calls made in
+bringing the design into line". Nothing is built. Issue 20; the third of the five adult onsets, after type 2
+diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
+(`2026-12-17-adult-onset-ckd-design.md`).
 
 ## Intent
 
@@ -90,6 +90,10 @@ heart failure, 4% take an antiplatelet.
 - Calcium and magnesium: the cohort measures neither. The ECG as data: it is a line of the note.
 - The patients who have it already. Their anticoagulant ignores the score (#160) and many take a beta blocker the PBS
   keeps for heart failure (#161); both are older faults, lodged.
+- A patient not started is not reconsidered when their score rises later in the history. Dementia, a stroke, a
+  past bleed, alcohol and liver disease do not count in either score or in the share, because no adult of the
+  cohort has one on record. Fewer starts in a remote community (the second round's ruling 4) wait for the remote
+  step.
 - A remote clinic's way of finding it (a nurse's ECG, a call to the doctor, an echocardiogram at a regional centre),
   and the rates of Aboriginal and Torres Strait Islander people, diagnosed about 15 years younger (#162). A remote
   cohort gets the city practice's event, as its record is a city practice's today.
@@ -122,7 +126,8 @@ Too much to judge on one set of examples.
 ## Ruled by the maintainer (2026-12-29)
 
 The ten questions under "The questions, as put" below were answered on 2026-12-29. The quotations are the
-maintainer's; "my reading" marks what I took from them.
+maintainer's; "my reading" marks what I took from them. What an item here leaves "to rule", "to confirm" or "to
+choose" was answered later that day: "The open points, ruled", below.
 
 1. **Not England's rates yet**: "try and find Australia's rates". Found in part. A second search (the research
    note, section 8) reached no Australian table; the maintainer then supplied the one that exists, Briffa 2016:
@@ -283,11 +288,86 @@ step however many courses come first.
 
 ### What the rulings change in the design below
 
-The design under "Design (step F1)" is as put on 2026-12-28 and is brought into line once the open points above
-are settled (the rates, the age at onset, the profile, the bleeding rule and the shares): a coagulation profile
-among the tests; HAS-BLED beside the stroke score, in the note and in the decision; the shares as ruled; the
-chance of a diagnosis in the history from the rates read backwards, if Onset B is chosen; no change to the doses,
-the rate control, the stopped antiplatelet and NSAID, the review or the example notes.
+The design under "Design (step F1)" was put on 2026-12-28 and has been brought into line with both rounds: a
+coagulation profile among the tests; HAS-BLED beside the stroke score, in the note and in the decision; the shares
+as ruled; the day of the diagnosis from the rates read backwards (Onset B); three example notes added (E to G). No
+change to the doses, the rate control, the stopped antiplatelet and NSAID or the review.
+
+## The open points, ruled (2026-12-29, second round)
+
+The six points left open above were answered the same day. The quotations are the maintainer's. Where an item above
+says "to rule", "to confirm" or "to choose", this section is the answer, and "Design (step F1)" follows it.
+
+1. **The rates are England's table times 1.35**: "yes".
+
+2. **The age at onset is drawn from yearly rates, given that the patient has the condition (Onset B), with deaths
+   at 0.07 a year for atrial fibrillation; atrial fibrillation first**: "yes". The other fifteen conditions follow
+   in a step of their own.
+
+3. **The coagulation profile is PT, INR, APTT and fibrinogen**: "yes - lab depends. In the hospital settings I work
+   in it is usually the Queensland Health affiliated pathology, in private practice more often Symbion or Sullivan
+   & Nicolaides". The cohort's laboratories are synthetic networks, so the three new tests need one printed source
+   for their intervals (call 1 below).
+
+4. **The bleeding score is weighed, as form (b), and refuses nobody by itself**: "b - but not as a blanket exclusion
+   of anticoagulation. More a careful weighing of risks and benefits, taking the patient's risk profile into
+   account. In my remote communities, risk of head injury is often very high (e.g. falling off horses) and
+   patients then tend to side on opting out of anticoagulation. In more sheltered urban communities patients risk
+   assessment is likely different". So both scores are in every deciding note; where HAS-BLED is higher than
+   CHA2DS2-VA the note says the bleeding risk was weighed against the benefit, and fewer start (call 2). **In a
+   remote community fewer start**, for the reason given. F1 gives a remote cohort the city practice's event
+   (non-goals), so this is recorded for the remote step, with the one measured figure: 61.4% started in remote
+   practices against 65.0% in major cities (Bezabhe 2021), a smaller gap than the maintainer describes, from few
+   remote practices.
+
+5. **"Much less" is at a score of 1**: "score of 1 or less (males), 2 or less for females. The most recent edition
+   of the Australian Therapeutic Guidelines states that for males with a score of 1 and females with a score of 2,
+   evidence of benefit for anticoagulation is less strong - should be considered but not blanket recommended".
+   Those are scores with the point for female sex; without it (CHA2DS2-VA, the cohort's score and the 2018
+   guideline's) both are a score of 1. So: none at 0; **0.2 at 1** (as put for "much less"; this design said 0.2
+   would stand on this reading; measured practice is 56.7%); 0.85 at 2 or more. Therapeutic Guidelines is the
+   maintainer's citation; I could not open it (a subscription).
+
+6. **Fewer start from 85, and fewer still with dementia**: "Fewer - 85+ with dementia falls more into the
+   'rationalising anticoagulants in palliative care' cluster where the recommendation is much less strong - also
+   because their bleeding risk (fractures, head injuries) is much higher". From 85 the share is lower (call 3). No
+   adult of the cohort has dementia on record, so that part is recorded for when one does (measured: 52.8% started,
+   adjusted odds 0.55; Bezabhe 2021), as the exception after a stent is (ruling 9).
+
+### Calls made in bringing the design into line (to correct)
+
+Each rests on a figure read in a source; none is drawn from memory. They are the maintainer's to change.
+
+1. **The intervals of the three new tests are Pathology Queensland's for adults, as two Queensland Clinical
+   Guidelines print them**: PT 9 to 13 seconds and APTT 25 to 38 seconds (Primary postpartum haemorrhage,
+   MN24.1-V13-R29, Table 31); fibrinogen 1.7 to 4.5 g/L (Hypertension and pregnancy, MN26.13-V10-R31, printed there
+   for pregnancy at any gestation). The INR keeps the cohort's 0.9 to 1.3 (Queensland prints 0.9 to 1.2). SA
+   Pathology prints PT 12 to 16, APTT 24 to 38 and fibrinogen 1.5 to 4.0 for adults (PUB-0816 v5): a PT in seconds
+   depends on the reagent. Sullivan Nicolaides' list refused the connection; QML's was not found (the care note,
+   9.8).
+2. **Where HAS-BLED is higher than CHA2DS2-VA, the odds of starting are multiplied by 0.53.** The one measured
+   figure: adjusted odds of starting of 1.87 at a low against a high bleeding category in Australian general
+   practice (Bezabhe 2021), turned over. That category is ORBIT's, not HAS-BLED's: a judgement. It makes 0.2 into
+   0.12 and 0.85 into 0.75, and touches fewer than 1 new patient in 100.
+3. **From 85 the share is 0.63 in place of 0.85**: 54.4% started from 85 against 73.4% at 75 to 84 (Bezabhe 2021),
+   so 0.85 x 54.4 / 73.4.
+4. **HAS-BLED counts what stays after what can be corrected is corrected** (the 2018 guideline: reversible factors
+   "should be identified and corrected"): a systolic pressure over 160, a creatinine of 200 or more or dialysis, a
+   haemoglobin under its interval, an age over 65; 1 each. An antiplatelet or a regular NSAID counts nothing,
+   because it stops the day an anticoagulant starts (ruling 9), and the INR item is 0 at a start. So the score is
+   0 to 4 here, and the note names its items.
+5. **The reason the note gives where none is started follows from the record, without a draw**, the first of
+   these that applies: HAS-BLED is the higher, so the bleeding risk weighs against it; from 85, the risk of
+   bleeding with a fall, weighed with the patient; a score of 1, so the benefit is less certain; otherwise the
+   patient prefers not to start. Examples E to G below. Nothing in a record says a patient falls or rides, so the
+   note does not.
+6. **A patient with heart failure and no beta blocker gets, for the rate, the beta blocker the cohort gives heart
+   failure** (bisoprolol, carvedilol, metoprolol succinate or nebivolol, at its lowest strength), not metoprolol
+   tartrate: `[prescribing.indicated.heart_failure]` allows no other, and a test holds it. Ruling 8's metoprolol
+   tartrate is for everyone else without asthma.
+7. **The rate at the ECG is drawn from the quartiles in "What the sources give"**: a median of 86 (72 to 110) with
+   symptoms and 80 (70 to 95) without (GARFIELD-AF), as the cohort draws from quartiles elsewhere, and kept at 110
+   or under, because a faster rate goes to hospital (F2).
 
 ## The questions, as put (2026-12-28)
 
@@ -387,20 +467,23 @@ and the facts. The wording is yours to change.
 >
 > A/P:
 > - New atrial fibrillation, well, rate under 90: no medicine for the rate.
-> - CHA2DS2-VA 2 (age 65 to 74, hypertension): an anticoagulant is recommended. Discussed; to start with the results.
-> - FBC, EUC, TFT and LFT requested. Echocardiogram requested.
+> - CHA2DS2-VA 2 (age 65 to 74, hypertension): an anticoagulant is recommended. Discussed; to decide with the
+>   results.
+> - FBC, EUC, TFT, LFT and coagulation profile requested. Echocardiogram requested.
 > - Review with results in one week; to attend at once with chest pain, breathlessness or a faint.
 
 **B. The results, a week later**
 
 > S: Attends for results. Remains well.
 >
-> Results: haemoglobin 139 g/L, creatinine 88 umol/L (eGFR 74), TSH 1.9 mIU/L, ALT 24 U/L.
+> Results: haemoglobin 139 g/L, creatinine 88 umol/L (eGFR 74), TSH 1.9 mIU/L, ALT 24 U/L, PT 11 s, INR 1.0,
+> APTT 31 s, fibrinogen 3.1 g/L.
 >
 > O: BP 138/84. Pulse 80, irregularly irregular.
 >
 > A/P:
-> - Atrial fibrillation, CHA2DS2-VA 2: start apixaban 5 mg twice daily. Bleeding advice given.
+> - Atrial fibrillation, CHA2DS2-VA 2 (age 65 to 74, hypertension), HAS-BLED 1 (age over 65): start apixaban 5 mg
+>   twice daily. Bleeding advice given.
 > - Echocardiogram booked. Review when it is back.
 
 **C. Symptoms, asthma, a score of 1** (68, asthma)
@@ -413,8 +496,9 @@ and the facts. The wording is yours to change.
 > A/P:
 > - New atrial fibrillation with symptoms.
 > - Start diltiazem controlled release 180 mg daily for the rate (asthma: no beta blocker).
-> - CHA2DS2-VA 1 (age 65 to 74): an anticoagulant may be considered. Discussed; to decide with the results.
-> - FBC, EUC, TFT and LFT requested. Echocardiogram requested.
+> - CHA2DS2-VA 1 (age 65 to 74): an anticoagulant may be considered; the benefit is less certain at this score.
+>   Discussed; to decide with the results.
+> - FBC, EUC, TFT, LFT and coagulation profile requested. Echocardiogram requested.
 > - Review with results in one week.
 
 **D. The review with the echocardiogram**
@@ -430,21 +514,52 @@ and the facts. The wording is yours to change.
 > - Atrial fibrillation, rate controlled. Continue diltiazem.
 > - Alcohol and exercise discussed.
 
+**E. The results for C: none started at a score of 1** (added with the second round; four in five at this score)
+
+> A/P:
+> - Atrial fibrillation, CHA2DS2-VA 1 (age 65 to 74), HAS-BLED 1 (age over 65): the benefit of an anticoagulant is
+>   less certain at this score. Risks and benefit discussed; not started.
+> - Echocardiogram booked. Review when it is back.
+
+**F. None started from 85** (88, high blood pressure; score 3)
+
+> A/P:
+> - Atrial fibrillation, CHA2DS2-VA 3 (age 75 or over, hypertension), HAS-BLED 1 (age over 65): an anticoagulant is
+>   recommended on the score. The risk of bleeding with a fall was weighed with the patient; not started.
+
+**G. The bleeding score higher than the stroke score** (68; haemoglobin 108 g/L)
+
+> A/P:
+> - Atrial fibrillation, CHA2DS2-VA 1 (age 65 to 74), HAS-BLED 2 (age over 65, haemoglobin 108 g/L): the bleeding
+>   risk weighs against an anticoagulant at this score; not started.
+
 ## Design (step F1)
 
-### Who, and when (`simulate.py`, `[onset.atrial_fibrillation]` in `cohort.toml`)
+### Who, and when (`cohort/onset_age.py`, new; `simulate.py`; `[onset.atrial_fibrillation]` in `cohort.toml`)
 
-A patient who has atrial fibrillation is diagnosed in the history with the chance
+Who has atrial fibrillation stays as drawn. The age at which it began is drawn from the yearly rates, given that the
+patient has it today (Onset B). Each year of life *a*, from 18 to today's age, has the weight
 
-    years of history x rate at risk(age, sex) x (1 - prevalence) / prevalence x the GP's share
+    rate(sex, a) x exp(-(the rates of the years before a, added up)) x exp(-excess deaths x (today's age - a))
 
-by `adult_onset.chance`, as for diabetes; the share is applied after its cap at 1. The draw already taken for the
-onset is mapped onto it (`place` in `draw_patient`), so no draw is added and nobody else moves. Below the chance, the
-day falls evenly inside the history; above it, the onset stays before the history exactly as today. The patient keeps
-atrial fibrillation in `has`, so heart failure, drawn twice as often with it, is drawn as before. The table has
-`ages`, `male`, `female`, `gp_share` and the course's values. A remote practice's `[rates.onset]` is not merged for
-it (non-goals). A patient under 65 drawn with symptoms keeps an onset before the history (ruling 4), and a patient is
-not drawn for both this and a glomerular disease (rare; the builder orders the two as diabetes does).
+and the onset falls in a year in proportion to its weight, evenly within the year. `onset_age.py` holds this as pure
+functions of a rate table, a yearly rate of excess deaths, the sex and the age, written for any condition; only
+atrial fibrillation calls it in F1. The table is England's times 1.35, per 1,000 a year: `ages` [18, 30, 40, 55, 65,
+75, 85], `male` [0.14, 0.41, 1.12, 4.32, 11.6, 24.3, 33.5], `female` [0.08, 0.14, 0.43, 2.05, 7.1, 18.5, 27.4]; with
+`excess_deaths = 0.07`, `gp_share = 0.30` and the course's values. The curve is cut at 25 years before the as-of
+date, the limit of today's draw, so that nothing that relies on that limit changes (my call).
+
+The draw already taken for the onset (`place` in `draw_patient`) is read off the curve, so no draw is added and nobody
+without atrial fibrillation moves. With *p* the curve's share inside the history: a `place` below *p* x `gp_share` is
+a diagnosis by the GP in the history, on the day the curve gives for `place` / (*p* x `gp_share`) of its part inside
+the history; any other `place` is an onset before the history, read the same way off the curve's part before it. (An
+onset inside the history that a hospital finds is F2's; until then it is placed before the history. Where the curve
+has no part before the history, as for a patient of 18 to 20, such an onset keeps the day today's draw gives it.)
+Every adult with atrial fibrillation so gets another day of onset, and with it other days for the medicines drawn for
+it; nobody else changes. The patient keeps atrial fibrillation in `has`, so heart failure, drawn twice as often with
+it, is drawn as before. A remote practice's `[rates.onset]` is not merged for it (non-goals). A patient under 65 drawn
+with symptoms keeps an onset before the history (ruling 4), and a patient is not drawn for both this and a glomerular
+disease (rare; the builder orders the two as diabetes does).
 
 `simulate.py` has 495 lines. The branch and the call go in the new module behind one function each; if they do not
 fit, the file is split first by a verbatim move, in a commit of its own.
@@ -458,33 +573,52 @@ the draw and the end of the history to the days of the event, on a stream `"fibr
 1. **The diagnosis**: a GP visit of its own on the drawn day. With symptoms the reason is the leading symptom;
    without, a visit for something else. The condition row's `onset` is this day. The score is read off the record on
    this day (`score(record, day)`: heart failure 1, hypertension 1, diabetes 1, coronary disease 1, age 65 to 74 1,
-   75 or over 2) and written in the note. Rate control starts here (ruling 8).
-2. **The tests**: one collection requested at that visit (ruling 5), of the tests not done in the 90 days before.
+   75 or over 2) and written in the note with its items. Rate control starts here (ruling 8, calls 6 and 7).
+2. **The tests**: one collection requested at that visit (ruling 5), of the tests not done in the 90 days before:
+   a full blood count, EUC and thyroid function, and at a score of 1 or more liver function and a coagulation
+   profile. The profile is a new panel of PT, INR, APTT and fibrinogen; PT, APTT and fibrinogen are new analytes
+   (call 1), drawn as the cohort draws any analyte no condition moves, and their codes are looked up as the other
+   analytes' were, not written from memory.
 3. **The echocardiogram**, 14 to 42 days later, from the heart clinic already registered. `scans.echocardiogram` is
    a heart failure report throughout (its indication, left ventricle, valves and conclusion), so this is a second
    form of it for atrial fibrillation without heart failure: a normal left ventricle (an ejection fraction drawn at
    55% to 65%), a left atrium mildly or moderately dilated, no significant valve disease. Its wording is judged on
    the drawn examples. A patient with heart failure and none in 24 months has the report they have today.
 4. **The results visit**, 4 to 8 days after the diagnosis: the note quotes the results as printed and names any
-   outside its interval; the anticoagulant starts (rulings 6 and 7) and an antiplatelet and an NSAID stop (ruling 9).
-   Where no test was owed there is no such visit, and the anticoagulant starts at the diagnosis.
+   outside its interval, and decides. A test of this collection outside its interval is asked for again 6 weeks later,
+   alone, and does not hold up the decision (question 5, accepted). Both scores are counted here and written with
+   their items: the stroke score again, and HAS-BLED (`bleeding_score(record, day)`, call 4) from the results this
+   note quotes, or the last on record where none was owed, and from the last blood pressure recorded up to this day,
+   which is the one this note prints if it prints one. An anticoagulant is started with the chance: none at a score of
+   0; 0.2 at 1; 0.85 at 2 or more, 0.63 from 85 (call 3); and where HAS-BLED is higher than the score, those odds
+   times 0.53 (call 2). Where one starts, an antiplatelet and an NSAID stop (ruling 9). Where none starts, the note
+   gives the reason (call 5) and an antiplatelet goes on. Where no test was owed there is no such visit, and the
+   decision is made at the diagnosis.
 5. **The review**, within two weeks of the echocardiogram's report, or 4 to 6 weeks after the diagnosis without one.
+6. **Kidney function afterwards** (ruling 10): at least yearly on a direct anticoagulant, and every 6 months where
+   the eGFR at the start was 30 to 50. The builder shortens that patient's monitoring interval; nothing else is
+   added.
 
 A step past the end of the history is left out, with everything after it: a patient diagnosed in the last week has
 the note, the request and no anticoagulant yet.
 
-The course is played after `kidney_onset.beside`. It reads the record and adds to it; its one collection and its
-medicines do not move a result the other courses read, and a test holds that. The patient is `stepped` in
-`monitoring._episodes`, so each collection is measured from a stream of its own day and panel: without that, a new
-medicine with tests would move every result the patient has. A patient whose diabetes or kidney disease is also
-found in the history has all the courses.
+The course is played after `kidney_onset.beside`. It reads the record and adds to it; its collections do not move a
+result the other courses read, and a test holds that. One medicine does: a regular NSAID that stops lowers every later
+creatinine (`[effects.creatinine_relative]`). Where that patient's kidney disease is also found in the history, the
+kidney course is played again after this one, as `kidney_onset.beside` does after diabetes. The patient is `stepped`
+in `monitoring._episodes`, so each collection is measured from a stream of its own day and panel: without that, a new
+medicine with tests would move every result the patient has. A patient whose diabetes or kidney disease is also found
+in the history has all the courses.
 
 ### The medicines
 
 For a drawn patient atrial fibrillation is taken out of the general draw (`unfound` in `draw_patient`), as diabetes
 is, so that no anticoagulant, beta blocker or digoxin is drawn for it on an arbitrary day. The course starts its
 medicines through `advice._started_on_advice`. Its anticoagulant is not dosed by `_dosed(..., lowest=True)` but by a
-rule of its own (`label_dose`, a pure function of the drug, the age, the creatinine and the eGFR on that day). A
+rule of its own (`label_dose`, a pure function of the drug, the age, the creatinine and the eGFR on that day: the
+result the deciding note quotes). The drug must also be allowed at the eGFR of the end of the history, as every
+other medicine started in a history is (`egfr_now` in `advice.py`; `test_no_medicine_is_taken_below_its_egfr_limit`
+holds it), because the drug is not changed later (non-goals). A
 patient who takes a beta blocker for another condition keeps it and gets no second one. The medicine list shows
 metoprolol as its 50 mg tablet with the direction "half a tablet twice daily". Diltiazem is new: its class, UNII and
 dosing go in `cohort.toml`, and its PBS items in `cohort_calibration.toml`, which is made from supply data; how they
@@ -493,7 +627,8 @@ get there is the builder's to find.
 The treatment targets (`[treatment_targets.atrial_fibrillation]`: an anticoagulant 0.60, a beta blocker 0.50, digoxin
 0.10 on the last day) are held by tests. One patient with atrial fibrillation in nine is treated by this course, at
 about 0.71, so the anticoagulant's share rises by about a point. It is measured after the build and reported, not
-refitted without a ruling.
+refitted without a ruling. (The 0.71 was the first design's; with 0.2 at a score of 1 and 0.63 from 85 it is
+nearer two in three.)
 
 ### What must follow the date
 
@@ -509,23 +644,32 @@ refitted without a ruling.
 
 ### Tests, first
 
-- The share of patients with atrial fibrillation who are diagnosed in the history is the table's times the GP's
-  share, within 3 standard errors, by age band.
+- `onset_age`: the weights on hand-made tables (one rate, no deaths: the textbook curve; deaths shift the onset
+  later); the ages drawn for many patients follow the weights; nobody's onset is more than 25 years back, or
+  earlier than today's draw allows.
+- The share of patients with atrial fibrillation who are diagnosed in the history is the curve's share inside the
+  history times the GP's share, and under 65 times the share without symptoms as well (0.4), within 3 standard
+  errors, by age band.
 - Nobody has an irregular pulse, an anticoagulant started for it or a problem-list line before the diagnosis.
 - Every result a note quotes is in the feed as printed; the echocardiogram the review quotes is in the feed.
-- `score` on hand-made records; nobody at 0 starts an anticoagulant; the shares at 1 and at 2 or more are the
-  parameters'.
+- `score` and `bleeding_score` on hand-made records; nobody at 0 starts an anticoagulant; the shares at 1, at 2 or
+  more and from 85 are the parameters', and lower where the bleeding score is the higher. Every deciding note names
+  both scores and their items, and where none starts, the reason call 5 gives.
+- The coagulation profile is requested at a score of 1 or more and at no other; its four results are in the feed as
+  the note quotes them.
 - `label_dose`: every row of the rule; no direct anticoagulant started below its kidney limit; warfarin only then.
 - Nobody takes an antiplatelet with the anticoagulant from the day it starts; nobody with asthma starts a beta
   blocker; nobody gets a second beta blocker; nobody with a rate under 90 starts a medicine for it.
 - A PBS item only where the restriction is met.
 - An event cut by the as-of date leaves what came before it and nothing after.
-- Every patient who is not drawn is byte-identical to `main`; the pinned 120 adults are named if one of them moves.
+- Every patient without atrial fibrillation is byte-identical to `main`. Every patient with it has another day of
+  onset; the pinned 120 adults who have it are named, and their pins are redrawn once.
 
 ### Files
 
-New: `cohort/fibrillation_course.py`, `cohort/fibrillation_notes.py` (notes `-NOTE-AFn`) and their tests. Touched:
-`simulate.py` (a branch and a call), `monitoring.py` (the course's collection, `stepped`), `notes.py`,
+New: `cohort/onset_age.py`, `cohort/fibrillation_course.py`, `cohort/fibrillation_notes.py` (notes `-NOTE-AFn`) and
+their tests. Touched: `simulate.py` (a branch and a call), `analytes.py` and `panels.py` (three analytes and the
+profile; `analytes.py` has 479 lines), `monitoring.py` (the course's collection, `stepped`), `notes.py`,
 `onset_notes.py`, `kidney_notes.py` and `scans.py` (the date, the pulse, the second form of the report),
 `cohort.toml`, `cohort_calibration.toml`. No column changes: the database format stays 11. The feed gains no new kind
 of report, but it gains reports for these patients, so ReportTriage's check is run before the merge. The same seed

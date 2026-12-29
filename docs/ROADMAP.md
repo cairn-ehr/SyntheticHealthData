@@ -140,12 +140,12 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Decisions owed
 
 - [ ] **(decision)** Atrial fibrillation diagnosed during an adult's history
-      (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): ruled in part on 2026-12-29.
-      Still to rule: the rates (England's table times 1.35, Western Australia's level: Briffa 2016, supplied by the
-      maintainer); how the age at onset is drawn, for every diagnosis (a rate for each year of life, read backwards,
-      with a term for deaths; atrial fibrillation first, the other fifteen conditions in a step of their own); what
-      a coagulation profile holds; the form of the bleeding rule; the shares started (0.2 or 0.45 at a score of
-      1; fewer from 85 and with dementia, or not). Four papers supplied in full are worked in.
+      (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): ruled in two rounds on
+      2026-12-29. Owed: approval of the design as brought into line, and its seven calls ("Calls made in bringing
+      the design into line": the intervals of PT, APTT and fibrinogen; fewer starts where HAS-BLED is the higher
+      and from 85; what HAS-BLED counts; the reason a note gives where none is started; the beta blocker with
+      heart failure; the rate at the ECG). Then F1's plan and build.
+      After F1: the age at onset from yearly rates for the other fifteen conditions, in a step of its own.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
@@ -296,7 +296,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       handbook's 5th edition, its tests, notes and medicine changes (2026-12-18).
 - [ ] The other conditions that never begin during the history (AF, heart failure, IHD), with a consultation and
       note of their own. Next (the maintainer, 2026-12-16), in that order. Atrial fibrillation is designed and
-      ruled in part (2026-12-29, `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`):
+      ruled (2026-12-29, `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`; to approve):
       step F1, the GP finds it; then F2, a hospital finds it, and F3, paroxysmal and the cardiologist.
 - [ ] Anticoagulation in atrial fibrillation ignores stroke risk, and no patient has a stroke or TIA to score (#160).
       A beta blocker the PBS keeps for heart failure is given without it, with a PBS item (#161). Atrial fibrillation

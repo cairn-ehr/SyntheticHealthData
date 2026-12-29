@@ -707,10 +707,25 @@ the papers' counts.
 | Started, by age: under 65 51.5%, 65 to 74 72.9%, 75 to 84 73.4%, **85 and over 54.4%**. Adjusted odds against under 65: 1.28, 1.32 and **0.58** (0.53 to 0.63) | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | From 85 about three quarters as many start as at 65 to 84 (54.4 / 73.4, **my calculation**) | High |
 | Started: men 65.6%, women 63.5% (adjusted odds for men 1.29); Aboriginal and Torres Strait Islander 62.2% against 67.4%; remote 61.4% against 65.0% in major cities | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | None proposed | High for the shares |
 | Bleeding risk by ORBIT (0 to 2 low, 3 medium, 4 or more high): low 51,526 (81.5%), medium 7,334 (11.6%), high 4,352 (6.9%). **Started: 64.6%, 65.7% and 63.6%**. Adjusted odds against high: low 1.87 (1.72 to 2.03), medium 1.05 (0.96 to 1.15) | Same | [14], methods, Tables 1 and 2; the shares of patients are **my calculation** | Full text, supplied by the maintainer | Corrects 9.4's row: the cut-offs are these, and the 1.87 is low against high. In the plain shares the bleeding category changes nothing; it shows only after adjusting for stroke risk and age | High |
-| Started with dementia 52.8% (adjusted odds 0.55), chronic liver disease 55.6% (0.54), prior bleeding 58.3% (381 patients; not in the model), a low haemoglobin 66.2%. By eGFR: under 30 68.9%, 30 to 44 73.6%, 45 to 59 74.3%, 60 and over 65.6% | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | Dementia and liver disease halve the odds; a low haemoglobin and a low eGFR do not lower the share | High. The cohort holds dementia; it holds no liver disease or past bleed |
+| Started with dementia 52.8% (adjusted odds 0.55), chronic liver disease 55.6% (0.54), prior bleeding 58.3% (381 patients; not in the model), a low haemoglobin 66.2%. By eGFR: under 30 68.9%, 30 to 44 73.6%, 45 to 59 74.3%, 60 and over 65.6% | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | Dementia and liver disease halve the odds; a low haemoglobin and a low eGFR do not lower the share | High. No adult of the cohort has dementia, liver disease or a past bleed on record |
 | Of all who started over the decade: warfarin 38.2%, apixaban 27.5%, rivaroxaban 25.4%, dabigatran 8.9%. **Of the 6,125 who started in 2018: apixaban 48.2%, rivaroxaban 33.3%, dabigatran 9.9%, warfarin 8.6%** | Same | [14], results and Table 3; the 2018 shares are **my calculation** | Full text, supplied by the maintainer | Check on the cohort's PBS shares (apixaban 0.63, rivaroxaban 0.32, dabigatran 0.05 of the three in 2025 to 2026): the same order, apixaban still rising | High |
 | In 2018 at 85 and over: apixaban 57.5%, rivaroxaban 21.7%, warfarin 13.6%, dabigatran 7.2%. At an eGFR under 30 (239 patients): **apixaban 43.5%, warfarin 37.7%**, rivaroxaban 12.6%, dabigatran 6.3%; adjusted odds of warfarin against a DOAC 9.14 under 30 and 1.67 at 30 to 44 | Same | [14], Tables 3 and 4 | Full text, supplied by the maintainer | Under 30, warfarin and apixaban share the patients about evenly; the oldest get apixaban | Medium at an eGFR under 30 (239 patients) |
 | In April 2019 a DOAC was 94.0% of starts; of the DOACs apixaban 59.3%, dabigatran 7.7% | Same | [14], results and Figure 3 | Full text, supplied by the maintainer | Warfarin about 1 start in 17 by 2019 | High |
+
+### 9.8 Reference intervals for the coagulation profile (29 December 2026)
+
+The maintainer confirmed the profile (PT, INR, APTT, fibrinogen) and named the laboratories: Queensland Health's in
+hospital, Symbion or Sullivan Nicolaides in private practice. The cohort's laboratories are synthetic networks, so
+the new analytes need one printed source. Sullivan Nicolaides' test reference pages refused the connection (HTTP
+403) and a search of snp.com.au and qml.com.au found no interval; Pathology Queensland's own list was not found, but
+two Queensland Clinical Guidelines print its intervals and cite it.
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| **APTT (adult) 25 to 38 seconds; INR (adult) 0.9 to 1.2; prothrombin time (adult) 9 to 13 seconds**. Fibrinogen is given there for term pregnancy only (5 to 6 g/L) | AU (Queensland), public laboratories | Queensland Clinical Guideline, Primary postpartum haemorrhage [72], Table 31, citing "Pathology Queensland haematology and coagulation reference ranges" | full text | **PT 9 to 13 s, APTT 25 to 38 s** | High that these are printed. Read in a maternity guideline, marked "Adult" |
+| Fibrinogen 1.7 to 4.5 g/L; APTT 25 to 38 seconds; INR 0.9 to 1.2 | Same | Queensland Clinical Guideline, Hypertension and pregnancy [73], laboratory table, citing the same Pathology Queensland list (2024) | full text | **Fibrinogen 1.7 to 4.5 g/L** | Medium. Printed for pregnancy at 0 to 42 weeks; whether it is also the list's adult interval was not confirmed |
+| From 17 years, not on an anticoagulant: prothrombin time 12 to 16 seconds; INR 0.8 to 1.2 (alert at 3.0 or more); APTT 24 to 38 seconds (alert over 38); fibrinogen 1.5 to 4.0 g/L (alert at 1.0 or less); thrombin clotting time 16 to 20 seconds | AU (South Australia), public laboratories | SA Pathology, Reference intervals, core laboratories [74] | full text | The alternative, already cited by the cohort for other tests. Its PT differs from Queensland's by the reagent | High |
+| **Not found**: the intervals Sullivan Nicolaides and QML print on a GP's report | | | | | 403 and no search result |
 
 ### Sources for section 9
 
@@ -786,3 +801,11 @@ the papers' counts.
 71. Lam SHM, et al. Stroke risk stratifications according to CHA2DS2-VASc vs. CHA2DS2-VA in patients with atrial
     fibrillation: insights from the GLORIA-AF registry. Eur Heart J Cardiovasc Pharmacother 2025. PMID 40289614.
     PMC12343043. doi:10.1093/ehjcvp/pvaf031.
+72. Queensland Clinical Guidelines. Primary postpartum haemorrhage (PPH). Guideline MN24.1-V13-R29. Queensland Health;
+    August 2024, amended July 2026. <https://www.health.qld.gov.au/__data/assets/pdf_file/0015/140136/g-pph.pdf>.
+    Read for Table 31 only.
+73. Queensland Clinical Guidelines. Hypertension and pregnancy. Guideline MN26.13-V10-R31. Queensland Health; September
+    2026. <https://www.health.qld.gov.au/__data/assets/pdf_file/0034/139948/g-hdp.pdf>. Read for its laboratory
+    table only.
+74. SA Pathology. Reference intervals, core laboratories. PUB-0816 v5, approved 30 July 2026.
+    <https://www.sapathology.sa.gov.au/assets/downloads/Clinicians-information/PUB-0816.pdf>.
