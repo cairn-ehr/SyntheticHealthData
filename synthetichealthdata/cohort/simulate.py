@@ -11,6 +11,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `people`: the person, their practice and household;
 - `medicines`: what they take, at what strength, with which codes;
 - `admissions`: a hospital admission and its medicine changes;
+- `record_past`: the past of the record: earlier medicines, admissions, registrations,
+  doses, allergies and the adrenaline device;
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
@@ -47,31 +49,14 @@ from synthetichealthdata.cohort import (
     risk_factors,
 )
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
-from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
 from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
-from synthetichealthdata.cohort.history import (
-    allergy_list,
-    past_medicines,
-    with_adrenaline_device,
-)
-from synthetichealthdata.cohort.identity import (
-    registrations,
-    unidentified,
-)
+from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.kidney_notes import kidney_documents
-from synthetichealthdata.cohort.medicines import (
-    _dose,
-    _leave_uncoded,
-    _medicines,
-    _past_entry,
-    class_drugs,
-    substance_moiety,
-)
+from synthetichealthdata.cohort.medicines import _medicines
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
@@ -82,13 +67,9 @@ from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
 from synthetichealthdata.cohort.prevalence import prevalence
+from synthetichealthdata.cohort.record_past import with_past
 from synthetichealthdata.cohort.reports import further_reports
-from synthetichealthdata.cohort.sending import (
-    _names_as_held,
-    _with_senders,
-    addressed,
-    sent_under,
-)
+from synthetichealthdata.cohort.sending import addressed, sent_under
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,
     STREETS,
@@ -255,64 +236,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         medications=medications,
         ckd_stage=None if crosses else stage,
     )
-    record = past_medicines(
-        stream(spec.seed, "past medicines", person.id),
-        record,
-        parameters()["past_medicines"],
-        class_drugs(),
-        _past_entry,
-        end,
-    )
-    record = _not_before_diagnosis(record)
-    record = _admit(
-        stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
-    )
-    # A patient who arrived at hospital unidentified has the hospital's placeholder among
-    # their registrations: after the laboratory's and a second chart, so that those keep
-    # their places.
-    for n, a in enumerate(record.admissions):
-        placeholder = unidentified(
-            stream(spec.seed, "identity", index, "unidentified", n),
-            person,
-            a.admitted,
-            a.discharged,
-            spec.identity_noise,
-            parameters()["identity"],
-        )
-        if placeholder is not None:
-            record = replace(record, registrations=(*record.registrations, placeholder))
-    # Then the registrations of the others who may send a document about the patient, so
-    # that every registration above keeps its place; and how each holder has the names.
-    record = replace(
-        record,
-        registrations=_names_as_held(
-            spec,
-            index,
-            person,
-            (*record.registrations, *_with_senders(spec, index, record, _band(age), old_home)),
-        ),
-    )
-    record = _dose(stream(spec.seed, "dose", person.id), record)
-    record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
-    record = _restart(record)
-    record = allergy_list(
-        stream(spec.seed, "allergies", person.id),
-        record,
-        age,
-        _band(age),
-        parameters()["allergies"],
-        parameters()["past_medicines"],
-        substance_moiety,
-        end,
-    )
-    # The device's code is left off as any medicine's may be, on a stream of its own.
-    coded = (
-        stream(spec.seed, "adrenaline device", person.id).random()
-        >= parameters()["coding"]["uncoded_medicines"]
-    )
-    record = with_adrenaline_device(
-        record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
-    )
+    record = with_past(spec, index, record, baseline, age, old_home, history_start, end)
     # Who smokes, and a medicine some take to stop: before the documents, which list it.
     smokes = risk_factors.smoking(
         stream(spec.seed, "risk factors", index), age, sex, has, own or None

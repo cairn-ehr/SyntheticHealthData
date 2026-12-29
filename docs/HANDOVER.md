@@ -434,7 +434,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
 5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `test_kidney_onset.py` (496),
-   `simulate.py` (495), `reports.py` and `test_diabetes_course.py` (490), `test_adhd_letters.py` (489),
+   `reports.py` and `test_diabetes_course.py` (490), `test_adhd_letters.py` (489),
    `test_database.py` (487), `test_kidney_albuminuria.py` (486) and `export.py` (480) are closest. A verbatim move by
    exact line ranges, test count unchanged, and the same seed must give byte-identical files before and after.
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe

@@ -133,6 +133,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `childdata.py` | The children's parameter files, each read once: `parameters()` (`children.toml`), `schedule()` and `influenza()` (`immunisation.toml`), `acute()`, `conditions()`, `letters()`, `ed()`, `ward()`, `diabetes()`, and the growth charts. |
 | `model.py` | The record: `Person`, `Registration`, `Clinician`, `ConditionEntry`, `MedicationEntry`, `AllergyEntry`, `Result`, `Panel`, `Episode` (a collection), `Encounter`, `Observation`, `Document`, `Admission`, `PatientRecord`. |
 | `simulate.py` | `draw_patient` (an adult, in order) and `draw_cohort`. |
+| `record_past.py` | `with_past`: an adult's past on the record (earlier medicines, admissions, allergies). |
 | `workdays.py` | `working_day`: a collection or visit due on a Sunday or a fixed national holiday, or on a day `away` (a child's `kept_free` days), moves to the next working day. |
 
 ### Adults
