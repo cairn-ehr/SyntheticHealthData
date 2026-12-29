@@ -50,13 +50,14 @@ def _within(k: int, start: float, stop: float) -> float:
 
 def share(weights: Sequence[float], start: float, stop: float) -> float:
     """The share of the whole curve between `start` and `stop` years ago; a part of a year
-    counts in proportion."""
+    counts in proportion. Needs a weight above 0: an age of 18 or over."""
     return sum(w * _within(k, start, stop) for k, w in enumerate(weights)) / sum(weights)
 
 
 def years_ago(weights: Sequence[float], start: float, stop: float, quantile: float) -> float:
     """How many years ago is the point, between `start` and `stop` years ago, with `quantile`
-    of that part's weight on its older side: 0 gives `stop`, 1 gives `start`."""
+    of that part's weight on its older side: 0 gives the oldest point of the part that has
+    weight, 1 gives `start`; a part with no weight gives `start`."""
     left = quantile * share(weights, start, stop) * sum(weights)
     for k in reversed(range(len(weights))):
         mass = weights[k] * _within(k, start, stop)
