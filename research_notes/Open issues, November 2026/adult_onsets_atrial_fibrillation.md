@@ -325,3 +325,64 @@ diagnosis, 30-day survivors [48], full text; GARFIELD-AF first 17,162 [24], full
 56. Weber C, et al. Heart Lung Circ 2024;33:55-64. PMID 38160127. doi:10.1016/j.hlc.2023.12.004
 57. Hytting J, et al. Front Cardiovasc Med 2024;11:1518297. PMID 39866801. PMC11757249.
     doi:10.3389/fcvm.2024.1518297
+
+## 8. A second search for Australian rates (29 December 2026)
+
+The maintainer's answer to England's table was "try and find Australia's rates". This is the second search, by other
+routes than the first: author manuscripts and repositories, PubMed's Australian and New Zealand titles on incidence,
+Australian cohorts by name, hospital papers whose counts could be turned into rates, modelled estimates, and New
+Zealand. Rates are per 1,000 person-years, men / women, unless a row says otherwise.
+
+**The answer.** No Australian table of new atrial fibrillation by age and sex exists in anything I could open, and
+the AIHW says the same of national data [1]. What Australia has is four checks on England's table, one of them new
+and one now read in full:
+
+1. First-ever admissions with AF in Western Australia [47], now read in full, agree with England's table to within
+   about 15% in both sexes at 20 to 54 and at 55 to 84 (**my calculation**, below).
+2. ASPREE at 70 and over fits (section 1, [5], [6]).
+3. **At 85 and over England's rates look too low.** Australian women followed from their late seventies into their
+   nineties were newly found with AF in hospital records at 30 to 50 per 1,000 a year [58]; New Zealand's cohort of
+   octogenarians gives 54 to 81 for non-Māori [60]. England's table has 24.8 / 20.3; Germany's claims have
+   33 to 37 / 29 to 30 [16].
+4. Below 40 the judged rates (German claims scaled down) sit inside Western Australia's figure for 20 to 54.
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| First-ever admission with AF (any diagnosis position, no AF admission in 15 years before), age-standardised to the 2006 Australian population, non-Aboriginal: **men 0.55 (0.53-0.57) at 20-54 and 8.88 (8.75-9.01) at 55-84; women 0.19 (0.18-0.20) and 5.71 (5.61-5.81)**. Aboriginal: men 1.97 and 11.51, women 1.22 and 10.50. Rates by ten-year age band exist only as Aboriginal to non-Aboriginal ratios in a chart | AU (WA), 2000-2009, 37,097 first admissions | Katzenellenbogen 2015 [47], author's manuscript | **Full text** (abstract only on 28 December) | The Australian level at two broad ages | High for what it counts. Hospital only, so a floor: AF found and kept by a GP is missed |
+| England's table averaged over the same ages: **55-84: men 8.63, women 5.65**, so WA / England = 1.03 and 1.01. With a younger population, as 2006 was, England's average falls and the ratio rises to about 1.1 to 1.15 | England [10] weighted by this cohort's resident adults (seed 4: men 1,493, 1,306, 869 and women 1,695, 1,417, 944 at 55-64, 65-74, 75-84) | **My calculation**. The ABS Data API, asked for the 2006 population by age, answered 503 | - | **England's table needs no scaling for Australia at 55 to 84** | Medium. The weights are 2025's age structure, not 2006's; the two sources count different things (GP record against hospital) and still agree |
+| England's 40-54 rate with the judged rates below 40, averaged over 20-54: **men 0.47, women 0.18**, so WA / England = 1.17 and 1.06 | As above; equal numbers at every year of age assumed | **My calculation** ((0.1 x 10 + 0.3 x 10 + 0.83 x 15) / 35; (0.06 x 10 + 0.1 x 10 + 0.32 x 15) / 35) | - | The judged rates below 40 stand | Low to medium. A crude average |
+| **Women newly found with AF each year: "between 3% and 5%"** throughout 2000 to 2015, as the women aged from 74-79 to 89-94; prevalence 2.71% in 2000, 24.83% in 2015; 1,827 of 6,671 women | AU, Australian Longitudinal Study on Women's Health, born 1921-26, AF from hospital admissions | Abbas 2020 [58] | Abstract | **At 85 and over, women at least 30** | Medium to low. The early years count old AF first seen in hospital then; the later years (ages 85 to 94) do not. Full text (Elsevier) not reached |
+| New AF per 1,000 person-years over 1, 2, 3, 4 and 5 years: non-Māori 63.5, 81.4, 68.3, 61.9, 53.7; Māori 124.4, 171.7, 160.0, 145.3, 128.4; all 82.6 at 5 years (213 cases in 2,579 person-years) | NZ, LiLACS NZ, 877 octogenarians (379 Māori, 498 non-Māori) followed 5 years | Teh 2023 [60] | Full text | Supports a higher rate at 85 and over. Not the level: a small cohort looked at closely | Medium |
+| 21,671 people with a first AF diagnosis between 2010 and June 2022 (none in 2004-2009), mean age 74.2, 45.9% women | AU (NSW), 45 and Up Study, linked hospital data | Belachew 2026 [61] | Abstract | Check only: mean age, share of women. No denominator by age, so **no rate** | High for the count |
+| 387 first AF admissions in 3,830 adults aged 25-84 over 20 years: men 179 of 1,641 (10.9%), women 208 of 2,189 (9.5%) | AU, Busselton 1994/95 cohort | Zhu 2018 [62] | Abstract | About 5 to 6 per 1,000 a year for a cohort of all adult ages if most were followed 20 years (**my calculation**, rough: person-years not given) | Low. No age bands |
+| 51,480 first admissions with AF, 1991-2008, median age 75.8, 48% women, 69.9% as a secondary diagnosis; the rate rose 0.2% a year under 65 and 2.6% a year from 65 | NZ, all public hospitals | Christensen 2012 [59] | Full text. Rates are in a chart, by under 65 and 65 and over only | Nothing by age and sex. The 70% secondary diagnoses agree with England's split of where AF is found | High |
+| Median age at the diagnosis in general practice: non-Māori, non-Pacific 71; Māori 60; Pacific 61. 67% at a CHA2DS2-VASc score of 2 or more at the diagnosis | NZ, 37 general practices, 135,840 adults, 1,769 with non-valvular AF | Gu 2018 [63] | Abstract | Check on the age at diagnosis in general practice | Medium |
+| 260,492 adults with an acute admission for AF or flutter as the principal diagnosis: 18-34 2.0%, 35-49 7.0%, 50-64 21.9%, 65-79 39.3%, 80 and over 29.8%; mean age 70.5, 49.6% women. Death 6.5 per 100 person-years; 9.4 in the first year, 5.7 in years 1 to 5; life expectancy 2.6 years shorter | AU and NZ, all public and most private hospitals, 2008-2017 | Ngo 2024 [64] | Full text | Not a rate of new AF (the first acute admission in the period, not the first ever). **The death rate is the figure a term for deaths in the age at onset would need** (design, "The age at onset") | High for what it counts |
+| Age-specific rates of first-ever AF admission, 35-64, 65-74, 75-84 by sex | AU (WA), 1995-2010 | Briffa 2016 [7] | **Not found**: abstract again (15 times higher at 75-84 than at 35-64). No open copy by web search; the publisher's page could not be read through the browser (the extension has no access to that site) | - | The one Australian table by age that is known to exist |
+| Rates by age and sex bands | AU, AusDiab [3] | **Not found**: abstract again; Monash's repository page has no open copy | - | - | - |
+| Incident first admissions by age group (25-44 to 85-94) and sex | AU (WA), 2000-2013, principal diagnosis only | Weber 2019 [8] | **Not found**: abstract gives rate ratios over time, no rates | - | - |
+| Rate of new AF in the Health In Men Study, the Dubbo Study, the Melbourne Collaborative Cohort Study, the Blue Mountains Eye Study | AU | **Not found**: one PubMed search by cohort name with "incident atrial fibrillation" (11 hits, none with a rate of new AF) | - | - | - |
+| MedicineInsight: a rate of newly recorded AF | AU general practice | **Not found** again: Bezabhe 2021 [9] counts patients, with no denominator in its abstract; Wiley's full text not reached | - | - | The source that would answer the question outright |
+| Modelled incidence for Australia by age and sex | Global Burden of Disease | **Not found**: the results tool needs a login; papers on it give Australasia's age-standardised figures only (search snippets, not opened) | - | - | Modelled, and would not add evidence of its own |
+| Rate of first presentations with AF to emergency departments | AU (Victoria) | **Not found**: Dawson 2024 (PMID 38219891) has no abstract; the ambulance paper (PMC13477368) counts attendances, not new AF | - | - | - |
+
+**What I would put to the maintainer.** Keep England's table as the shape and the level from 40 to 84: Australia's
+own first admissions match it to within about 15% at both broad ages and in both sexes, which is as close as two
+countries' records get. Keep the judged rates below 40. **At 85 and over, raise the rates to Germany's claims figures
+(men 33, women 30)**, a **judgement**: the one Australian figure for that age (women, 30 to 50) and New Zealand's
+cohort (54 to 81) both run well above England's 24.8 / 20.3, and Germany's is the nearest published rate by sex to
+the bottom of the Australian range. The reason is plausible too: at that age most AF is found in a hospital bed, and
+a general practice record misses some of it.
+
+If the age at onset is drawn from the rates given that the patient has AF today (the design's "Onset B"), the level
+of the table hardly matters, only its shape; a higher rate at 85 and over then makes a new diagnosis a little
+likelier in the oldest patients and changes nothing else.
+
+58. Abbas SS, et al. Ann Epidemiol 2020;44:31-37.e2. PMID 32249009. doi:10.1016/j.annepidem.2020.02.004
+59. Christensen AL, et al. BMJ Open 2012;2:e001210. PMID 22923628. PMC3432837. doi:10.1136/bmjopen-2012-001210
+60. Teh R, et al. LiLACS NZ. BMC Geriatr 2023. PMID 36997900. PMC10064671.
+    doi:10.1186/s12877-023-03902-5
+61. Belachew EA, et al. Geroscience 2026. PMID 42570194. doi:10.1007/s11357-026-02468-5
+62. Zhu K, et al. Busselton. Clin Biochem 2018;58:20-25. PMID 29746826. doi:10.1016/j.clinbiochem.2018.05.003
+63. Gu Y, et al. Intern Med J 2018;48:301-309. PMID 29034985. doi:10.1111/imj.13648
+64. Ngo L, et al. Eur Heart J 2024. PMID 38678737. PMC11212827. doi:10.1093/eurheartj/ehae204

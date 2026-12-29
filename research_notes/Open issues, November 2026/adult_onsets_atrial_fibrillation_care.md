@@ -474,3 +474,265 @@ Measured practice
 46. Sawant S, et al. Anticoagulation use in rheumatic heart disease-associated atrial fibrillation: a study of
     real-world practice in Central Australia. Int J Cardiol Heart Vasc 2025. PMID 40521047. PMC12164205.
     doi:10.1016/j.ijcha.2025.101711.
+
+## 9. Bleeding risk against stroke risk, the coagulation profile and the antiplatelet exception (29 December 2026)
+
+Added for the maintainer's ruling: weigh the stroke score against HAS-BLED in everybody, start where thromboembolic
+risk outweighs bleeding risk and the Australian guideline supports it, request a coagulation profile before an
+anticoagulant, and keep an antiplatelet only in special high-risk cases with a proton pump inhibitor (PPI). By a
+research agent of a Claude Code session; every source below was opened on 29 December 2026 and nothing is from memory.
+"How read" values are as defined at the top of this file. Numbers in square brackets from 47 on point to "Sources for
+section 9" at the end; lower numbers point to the main "Sources" list.
+
+**Could not be reached on this day.** The HAS-BLED paper itself (Chest; the repository copies sit behind a bot check),
+the SPORTIF validation (JACC), both Swedish cohort papers (Eur Heart J and Circulation), the two Thrombosis and
+Haemostasis net benefit papers, the ESC 2020 guideline, the RCPA Manual (HTTP 403) and the rivaroxaban product
+information (404 on medsinfo.com.au again). For those, only the PubMed abstract or a guideline that reproduces the
+content was read, and each row says so. The 2016 Australian acute coronary syndrome guideline was not opened because
+the 2025 guideline replaces it.
+
+**Three findings a reader could miss.**
+
+1. The Australian general practice studies do not use HAS-BLED. Every MedicineInsight paper and the Royal Hobart audit
+   score bleeding risk with ORBIT, which needs only age, haemoglobin, bleeding history, kidney function and
+   antiplatelet use [14, 17, 18, 29]. No Australian HAS-BLED distribution in general practice was found.
+2. The rule "bleeding outweighs benefit when HAS-BLED is higher than the stroke score" was proposed by the authors of
+   HAS-BLED against the older CHADS2 score and only for CHADS2 of 2 or more (read through a paper that cites it [57]).
+   No guideline opened here adopted it, and the Australian 2018, American 2023 and European 2024 guidelines all say a
+   bleeding score should not decide whether to anticoagulate [1, 8, 60].
+3. "Coagulation profile" has a written Queensland definition: APTT, PT, INR and fibrinogen [66]. The NSW guideline
+   asks for PT and APTT before any direct oral anticoagulant (DOAC) [65]. The national AF guideline does not [1].
+
+### 9.1 HAS-BLED as published
+
+| Statement | Source and section | How read | What it means for a generated record |
+|---|---|---|---|
+| The score: Hypertension 1 point; Abnormal renal and liver function "(1 point each)", 1 or 2; Stroke 1; Bleeding 1; Labile INRs 1; Elderly "(e.g. age >65 years)" 1; Drugs or alcohol "(1 point each)", 1 or 2. "Maximum 9 points". | [48] Table 10, "Adapted from Pisters et al."; the same table is in [6] Table 2 | full text of [48] and [6]. The original paper [47] was read as an abstract only. | Nine possible points. Score every patient at the anticoagulant decision. |
+| Hypertension "is defined as systolic blood pressure >160 mmHg". | [48] Table 10 footnote; [8] Figure 11 footnote ("uncontrolled hypertension (systolic blood pressure >160 mm Hg)") | full text. In the converted text of [48] the signs for greater-than and less-than came out as a full stop and a comma; they were restored by checking against [8], which converted cleanly. | Last recorded systolic pressure above 160, not a hypertension diagnosis. A treated patient at 140 scores 0. |
+| Abnormal kidney function "is defined as the presence of chronic dialysis or renal transplantation or serum creatinine ≥200 µmol/L". [8] gives "serum creatinine >2.26 mg/dL, dialysis, or kidney transplant". | [48] Table 10 footnote; [8] | full text | Creatinine of 200 µmol/L or more, dialysis or transplant. 2.26 mg/dL is 200 µmol/L (**my calculation**: 2.26 x 88.4 = 199.8). An eGFR of 45 does not score. |
+| Abnormal liver function "is defined as chronic hepatic disease (e.g. cirrhosis) or biochemical evidence of significant hepatic derangement (e.g. bilirubin >2 x upper limit of normal, in association with aspartate aminotransferase/alanine aminotransferase/alkaline phosphatase >3 x upper limit normal, etc.)". | [48] Table 10 footnote; [8] agrees | full text | Cirrhosis, or bilirubin above twice the upper limit together with an enzyme above three times. A mildly raised ALT does not score. |
+| Stroke: 1 point. [8] words it "stroke (hemorrhagic or ischemic)". | [48]; [8] | full text | Any previous stroke. |
+| "'Bleeding' refers to previous bleeding history and/or predisposition to bleeding, e.g. bleeding diathesis, anaemia, etc." | [48] Table 10 footnote | full text | Anaemia is included. A past major bleed or current anaemia scores 1. |
+| "'Labile INRs' refers to unstable/high INRs or poor time in therapeutic range (e.g. <60%)." The Australian Prescriber table words the item "Labile INRs (if on warfarin)". | [48] Table 10 footnote; [6] Table 2 | full text | Scores 0 for a patient not on warfarin, so 0 at a new diagnosis and 0 for a DOAC. The highest score before treatment is 8. |
+| How registries handle the INR item: GARFIELD-AF used a "'modified' HAS-BLED (excluding fluctuations in the international normalized ratio)"; a later GARFIELD-AF paper says the item "is not included in HAS-BLED score because it is not collected at baseline. As a result, maximum HAS-BLED score at baseline is 8 (not 9)". | [58] methods; [70] Table 1 footnote | full text | Same. |
+| Elderly: "(> 65 years)" in the abstract of the original paper, in [48] and in [6]. The American guideline writes "elderly age ≥65 years". | [47] abstract; [48]; [6]; [8] | abstract; full text | The sources differ by one year of age. Use over 65 (age 66 or more) as published. |
+| Drugs or alcohol: "concomitant use of drugs, such as antiplatelet agents, non-steroidal anti-inflammatory drugs, or alcohol abuse, etc." [8] puts a number on alcohol: "excessive alcohol intake (8 units/week)". The Australian guideline's own table of bleeding factors has "Excess alcohol (>8 drinks per week)". | [48] Table 10 footnote; [8]; [1] Table 4 | full text | 1 point for a current antiplatelet or NSAID, 1 point for alcohol above 8 drinks a week. Whether the number 8 is in the original paper is **not verified**. |
+| Risk bands: "a score of ≥3 indicates 'high risk'" [48]. "low risk=score 0, moderate risk=score 1–2, high risk=score ≥3" [8]. | [48] section 4.1.4; [8] Figure 11 footnote | full text | Three bands for the note: low 0, moderate 1 to 2, high 3 or more. |
+| Major bleeding in the derivation study was "intracranial, hospitalization, hemoglobin decrease > 2 g/L, and/or transfusion". | [47] | abstract | Only matters if bleeding events are generated. |
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| 53 major bleeds (1.5%) in one year among 3,978 patients; C statistic 0.72 overall, 0.91 on antiplatelets alone and 0.85 on no antithrombotic | EU, Euro Heart Survey on AF, derivation cohort | Pisters R, et al. [47], doi:10.1378/chest.10-0134 | abstract | None | High for the totals. |
+| Major bleeds per 100 patient-years by score: 0, 1.13; 1, 1.02; 2, 1.88; 3, 3.74; 4, 8.70; 5, 12.50; 6, 0 (two patients at risk); nobody scored 7 to 9 | Same | Reported by a review page and an UpToDate graphic that cite [47]; see [69] | web page via tool, and snippet only | Yearly major bleed on an anticoagulant about 1% at a score of 0 to 1, 2% at 2, 4% at 3, 9% at 4 or more | Low. **Not verified** against the paper; the review page gives 3,456 patients where the abstract gives 3,978. |
+| Major bleeding rose stepwise with the score (p for trend below 0.0001); C statistic 0.50 to 0.67, and 0.68 in the 769 patients new to warfarin | International, SPORTIF III and V trials, 7,329 anticoagulated patients | Lip GYH, et al. [49], doi:10.1016/j.jacc.2010.09.024 | abstract | None | Medium. Rates per score are not in the abstract. |
+| C statistics for HAS-BLED and HEMORR2HAGES about 0.6 for intracranial and major bleeding | Sweden, 182,678 hospital AF patients, 2005 to 2008 | Friberg L, et al. [50], doi:10.1093/eurheartj/ehr488 | abstract | None | Medium. The table of rates per score is behind a paywall. |
+| Major bleeding 0.70 per 100 person-years over two years (stroke or systemic embolism 1.25; death 3.83); rates rose with each HAS-BLED grade | 30 countries, GARFIELD-AF, 17,162 newly diagnosed patients, 2010 to 2013 | Bassand JP, et al. [58], doi:10.1093/eurheartj/ehw233 | full text | Overall bleed rate under 1 per 100 a year in new AF | High. Per-score rates are in a supplement that was not opened. |
+| DOAC era: 33 major bleeds, 1.04% a year; mean HAS-BLED 1.6 (SD 1.0); 53.5% low risk by HAS-BLED; area under the curve 0.770, with better calibration than ORBIT | Spain, EMIR registry, 1,433 patients on rivaroxaban, 2.5 years | Esteve-Pastor MA, et al. [61], doi:10.1093/ehjcvp/pvac060 | abstract | The score still ranks bleeding risk on a DOAC | Medium. Abstract only. |
+| DOAC era: major bleeding 4.2% over a median of 315 days; C index 0.62 for HAS-BLED and 0.64 for ORBIT | Japan, DIRECT registry, 2,216 patients on DOACs | Mori N, et al. [63], doi:10.1016/j.amjcard.2019.07.005 | abstract | None | Medium. |
+| Major bleeding 2.11 per 100 person-years; C statistic 0.66 for HAS-BLED | Thailand, COOL-AF, 2,568 anticoagulated patients, 91.1% on warfarin | Chichareon P, et al. [62], doi:10.1111/bcp.15716 | abstract | None | Medium. |
+| "The risk of bleeding with warfarin is 1.3% per year in patients with an INR of 2.0–3.0"; C statistics of all the bleeding scores "are modest at best (0.6)" | Stated by the Australian guideline | [1] section 6.2.1 | full text | Supports about 1% a year as the base rate | High as a guideline statement. |
+| **Not found**: bleeding rate at each HAS-BLED score in the SPORTIF and Swedish cohorts; a rate per score in a DOAC cohort | | | | | Publisher pages returned HTTP 403; Unpaywall showed no open copy that could be fetched. |
+
+### 9.2 Stroke rates by score without an anticoagulant
+
+All rates are events per 100 person-years. The Danish figures count stroke, peripheral artery embolism and pulmonary
+embolism in people who had been in hospital with AF, so they run higher than community cohorts.
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| By CHA2DS2-VASc at one year: 0, 0.78; 1, 2.01; 2, 3.71; 3, 5.92; 4, 9.27; 5, 15.26; 6, 19.74; 7, 21.50; 8, 22.38; 9, 23.64. At ten years: 0.66; 1.45; 2.92; 4.28; 6.46; 9.97; 12.52; 13.96; 14.10; 15.89 | Denmark, 73,538 hospitalised AF patients not on a vitamin K antagonist, 1997 to 2006 | Olesen JB, et al. [52] Table 2, doi:10.1136/bmj.d124 | full text | See the next row for the sexless score | High for what it measures; an upper bound for general practice. |
+| One risk factor alone, at one year and ten years: female sex 1.24 and 0.82; age 65 to 74, 2.88 and 2.09; hypertension 2.14 and 1.49; diabetes 3.47 and 2.02; heart failure 1.50 and 1.78; vascular disease 0.75 and 1.47. Age 75 or more alone 4.75 and 4.27; previous thromboembolism alone 16.07 and 6.98 | Same | [52] Table 6 | full text | CHA2DS2-VA 0: 0.7 to 1.2 (the rows for score 0 and for female sex alone). CHA2DS2-VA 1: 1.5 to 2.9, highest for age 65 to 74. CHA2DS2-VA 2 from age 75 alone: 4.3 to 4.8. **judgement** (reading the sexless score off the single-factor rows) | Medium. Wide intervals in the small single-factor groups. |
+| Among patients with CHADS2 of 0 to 1, by CHA2DS2-VASc at one year: 0, 0.84; 1, 1.79; 2, 3.67; 3, 5.75; 4, 8.18 | Denmark, 47,576 patients, 1997 to 2008 | Olesen JB, et al. [53], doi:10.1160/TH12-03-0175 | abstract | Agrees with the row above | Medium. Abstract only. |
+| "Adjusted stroke rate (%/year)" by CHA2DS2-VASc: 0, 0%; 1, 1.3%; 2, 2.2%; 3, 3.2%; 4, 4.0%; 5, 6.7%; 6, 9.8%; 7, 9.6%; 8, 6.7%; 9, 15.2%, in 7,329 patients | The table European and many Australian summaries quote; "Based on Lip et al." | [48] Table 8(c) | full text of the guideline | None. 7,329 is the size of the anticoagulated SPORTIF trial population in [49], so these do not look like untreated rates | Low for an untreated rate. The cited paper was not opened. |
+| Thromboembolism by CHA2DS2-VASc: 0, 0.04; 1, 0.55; 2, 0.83; 3, 1.66; 4, 2.80; 5, 4.31; 6, 4.77; 7, 4.82; 8, 7.82; 9, 16.62 | US, community cohort off anticoagulants (Singer et al. 2013), reproduced as Table 12 of the American guideline | [8] Table 12 | full text of the guideline. The value at 8 printed as "782" in the converted text and is read as 7.82 | A lower bound: community rates are a quarter to a half of the Danish hospital rates | Medium. |
+| Across 15 cohorts, patients with CHA2DS2-VASc 2 had yearly stroke rates below 1% in 4 cohorts, 1% to 2% in 6 and above 2% in 5 | Several countries | [8] section 6.1 | full text | The rate at a given score is uncertain by a factor of three | High as a caution. |
+| No thromboembolic event in patients the new scheme called low risk, against 1.4% of those CHADS2 called low risk; rate rose with the score (p for trend 0.003) | EU, Euro Heart Survey, 1,084 patients | Lip GYH, et al. [56], doi:10.1378/chest.09-1584 | abstract | None | Low. Small; rates per score not in the abstract. |
+| C statistic 0.67 for CHA2DS2-VASc; female sex hazard ratio 1.17 | Sweden, 90,490 patients never anticoagulated | Friberg L, et al. [50] | abstract | None | Medium. The table of rates per score was not readable. |
+| **Not found**: a table of stroke rates by CHA2DS2-VA in the 2018 Australian guideline (its Table 3 gives definitions and points only, full text checked); a published table of untreated rates by the sexless score. GLORIA-AF reports rates by CHA2DS2-VA only in a figure and a supplement, had no patient at a score of 0 and mostly treated patients [71]. The Australian figure already in section 7 stands: 0.4% a year at CHA2DS2-VA 0 in non-Aboriginal patients [45]. | | | | | PubMed searched for the two score names in titles. |
+
+### 9.3 When bleeding risk outweighs stroke risk
+
+| Statement | Source and section | How read | What it means for a generated record |
+|---|---|---|---|
+| "Pisters et al proposed that if HAS-BLED score is greater than CHADS2 score in patients with CHADS2 ≥2, then anticoagulation should not be given due to risk of bleeding." | Scowcroft AC, et al. [57], methods | full text of [57]. The proposal itself is in the body of [47], which was **not verified**. | The only published numeric rule found. It compares HAS-BLED with the older CHADS2 (no points for age 65 to 74 or vascular disease) and was stated for CHADS2 of 2 or more. |
+| The 2010 European guideline introduced HAS-BLED but did not adopt that rule: "a score of ≥3 indicates 'high risk', and some caution and regular review of the patient is needed following the initiation of antithrombotic therapy, whether with VKA or aspirin". It suggested dabigatran 110 mg rather than 150 mg at a score of 3 or more. | [48] section 4.1.4 and the footnote to Table 9. The text was searched for "outweigh" and for every use of HAS-BLED. | full text | A high score changes dose and review, not the decision. |
+| Earlier European wording (class IIa): "the HAS-BLED score should be considered to help address modifiable bleeding risk factors, and to identify patients at high risk of bleeding (HAS-BLED score ≥3) for early and more frequent clinical review and follow-up." | Quoted in the table of revised recommendations in [60]. The 2020 guideline itself was not opened. | full text of [60] | Score of 3 or more: earlier and more frequent review visits. |
+| European 2024: "Use of bleeding risk scores to decide on starting or withdrawing oral anticoagulation is not recommended in patients with AF to avoid under-use of anticoagulation." "Bleeding risk factors are rarely a reason to withdraw or withhold OAC in eligible patients, as the risk of stroke without anticoagulation often outweighs the risk of major bleeding." "This task force does not recommend a specific bleeding risk score". "There are very few absolute contraindications to OAC (especially DOAC therapy)": the examples given are primary intracranial tumours and an intracerebral bleed related to cerebral amyloid angiopathy. | [60] recommendation table 12 and section 6.7.1 | full text | The current European guideline has withdrawn any use of a score to withhold. |
+| American 2023: "a bleeding risk score cannot be interpreted in isolation because it does not assess the net clinical benefit of anticoagulation". "Population-based studies suggest that the benefits of stroke prevention with oral anticoagulation generally outweigh the risks of bleeding, even in patients determined to be at high risk for bleeding." Decisions should rest on "both benefits and harms, not by using bleeding risk scores in isolation". Factors that raise bleeding risk without raising stroke risk "(eg, previous bleeding, anemia, and certain medications) may better inform decision-making". | [8] section 6.1 | full text | The items that should tip a decision are previous bleeding, anaemia and bleeding-prone medicines, because age, hypertension and stroke raise both scores. |
+| Australian 2018, beyond the sentence already in section 1.1: the purpose of CHA2DS2-VA is "to define truly low-risk patients for whom stroke risk is too low to justify the risk of major bleeding from anticoagulant therapy". At 2 or more "the benefits of reduced stroke and reduced mortality from anticoagulation certainly outweigh the risk of major haemorrhage". "At a CHA2DS2-VA score of 1, the risk–benefit equation is more balanced, so other factors require greater consideration in the decision on anticoagulation". | [1] section 6.3, rationale | full text | This is where the Australian guideline places the bleeding balance: at a score of 1. At 0 bleeding wins; at 2 or more stroke wins. |
+| Australian 2018 on single factors: advanced age, "Stroke risk outweighs bleeding risk"; previous stroke, "Risk of recurrent stroke outweighs risk of bleeding"; cirrhotic liver disease, "Contraindication to NOACs"; dialysis, the role of anticoagulation "is controversial"; malignancy, "Individualise decisions". Older people "would have to fall almost 300 times a year" for the bleeding risk on warfarin to outweigh the benefit. In frail and older people "a high bleeding score should prompt a discussion between physician and patient". Symptomatic intracranial haemorrhage from amyloid angiopathy is "a relative contraindication"; recurrent bleeding from angiodysplasia "may be a contraindication". | [1] Table 4, sections 6.2.2 and 6.3.4.2 | full text | The factors that can stop a start at a score of 2 or more are specific conditions (cirrhosis, dialysis, amyloid bleed, untreatable gut bleeding), not a score. |
+| Australian Prescriber: "Scores ≥3 indicate a high risk of bleeding, the need for cautious management and regular review of the patient. It is not the intention to use HAS-BLED scores to exclude warfarin, but to allow the clinician to identify risk factors for bleeding and to correct those that are modifiable." | [6] | full text | Wording for the note at a score of 3 or more. |
+| NSW and Queensland hospital guidelines use the score only for dose: dabigatran 110 mg twice daily with high bleeding risk "(consider HAS-BLED score)". | [65] table of indications; [66] dabigatran dosing table | full text | Same. |
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| Net benefit (ischaemic strokes avoided minus 1.5 times the extra intracranial bleeds) "favored anticoagulation for almost all atrial fibrillation patients. The exceptions were patients at very low risk of ischemic stroke with a CHA2DS2-VASc score of 0 and moderately elevated bleeding risk (-1.7%/y)". 6,205 patients (3.9%) had no net benefit or some disadvantage | Sweden, 182,678 patients, warfarin, 2005 to 2008 | Friberg L, et al. [51], doi:10.1161/CIRCULATIONAHA.111.055079 | abstract | Net benefit negative only at a stroke score of 0 | Medium. The grid of score combinations is in the full text, which was blocked. |
+| "There was a neutral or positive net clinical benefit (ischaemic stroke vs. intracranial haemorrhage) with VKA alone in patients with a CHADS2 score of ≥ 0, and CHA2DS2-VASc score of ≥ 1." | Denmark, 132,372 patients | Olesen JB, et al. [54], doi:10.1160/TH11-05-0364 | abstract | Net benefit not negative from a score of 1 up, at any bleeding score | Medium. |
+| Modelled DOACs: "At CHA2DS2-VASc=1, apixaban and both doses of dabigatran (110 mg and 150 mg bid) had a positive net clinical benefit." At CHA2DS2-VASc of 2 or more all three DOACs beat warfarin "regardless of risk of bleeding". At CHADS2 of 0 with high bleeding risk, apixaban and dabigatran 110 mg were positive | Denmark, the same registry, trial effect sizes applied, 1997 to 2008 | Banerjee A, et al. [55], doi:10.1160/TH11-11-0784 | abstract | With a DOAC, net benefit is positive at a score of 1 | Medium. A model. |
+| A decision model put the tipping point for warfarin at a stroke risk of 1.7% a year; with DOACs "it is appropriate to designate a lower stroke risk threshold", about 1% a year | US guideline reasoning | [8] section 6.3.1 | full text | Supports starting at CHA2DS2-VA 1 on a DOAC | High as a guideline statement. |
+| When HAS-BLED was higher than CHADS2, fewer patients were started on warfarin in the first year. Age 70 to 79: CHADS2 1, 52% against 56%; CHADS2 2, 52% against 58%; CHADS2 3, 53% against 58%. Age 60 to 69: 56% against 60%; 55% against 65%; 52% against 69%. Age 80 or more: 25% against 29%; 30% against 33%; 26% against 34% | UK, General Practice Research Database, 81,381 AF patients aged 60 or more, 2000 to 2009 | [57] Table 3, doi:10.1136/heartjnl-2012-302843 | full text | In practice the rule lowers starting by 3 to 17 percentage points; it is a lean, not a switch | High for UK warfarin-era practice. |
+| **Not found**: net benefit at each combination of stroke score and HAS-BLED; any guideline that states a HAS-BLED number above which an anticoagulant is withheld | | | | | Full texts of [47], [51], [54], [55] blocked. |
+
+**Suggestion for the generator (a judgement resting on the rows above).** Treat "thromboembolic risk outweighs
+bleeding risk" as true when both of these hold.
+
+1. No listed contraindication: cirrhosis with coagulopathy, a previous intracranial haemorrhage from amyloid
+   angiopathy, untreatable recurrent gut bleeding, active major bleeding, or kidney function below every agent's limit
+   [1, 13, 60].
+2. HAS-BLED, counted after the correctable items are corrected, is not higher than CHA2DS2-VA. This is the Pisters
+   comparison [57] moved from CHADS2 to the sexless score (**judgement**). "After correction" follows the Australian
+   recommendation that reversible factors "should be identified and corrected" [1]: an antiplatelet or NSAID that
+   stops when the anticoagulant starts scores 0, the INR item scores 0, and a systolic pressure above 160 is treated
+   first.
+
+What this does: at CHA2DS2-VA 0 nobody starts. At 1 a start needs HAS-BLED of 0 or 1, so a 68-year-old with no other
+factor qualifies (1 against 1) and a 68-year-old with anaemia or a past bleed does not, which matches "more balanced"
+at a score of 1 [1]. At 2 or more the test fails only when bleeding-specific items pile up (for example age 76 with a
+past bleed, alcohol excess and creatinine above 200: HAS-BLED 4 against CHA2DS2-VA 2), which is rare, and the
+published net benefit studies say even those patients gain on average [51, 54, 55]. If the maintainer wants the
+guideline followed strictly at 2 or more, apply the comparison at a score of 1 only and let rule 1 alone decide at 2
+or more.
+
+### 9.4 Bleeding scores in real AF populations
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| Bleeding risk by ORBIT, not HAS-BLED: low (0 to 2) 66.3%, medium (3) 18.6%, high (4 or more) 15.1%; mean 1.9 (SD 1.4) | AU, MedicineInsight, 16,075 new anticoagulant users, 2013 to 2017 | Kefale AT, et al. [18] Table 1, doi:10.3390/jcm11206022 | full text | One in three treated patients is not low bleeding risk | High. Treated patients only. |
+| ORBIT low in 99.3%, mean 0.41 (SD 0.60). Each extra ORBIT point lowered the odds of an anticoagulant by 20% (adjusted odds ratio 0.80, 95% CI 0.68 to 0.94) | AU, MedicineInsight, 2,810 new AF patients at low stroke risk, 2011 to 2018 | Kefale AT, et al. [17], doi:10.3390/jcm12196182 | full text | At CHA2DS2-VA 0, multiply the odds of starting by 0.8 for each ORBIT point | High for its group. |
+| Low bleeding risk (ORBIT) raised the odds of starting: adjusted odds ratio 1.87 (95% CI 1.72 to 2.03) | AU, MedicineInsight, 63,212 new AF patients, 2009 to 2019 | Bezabhe WM, et al. [14], doi:10.1111/eci.13457 | abstract | High or medium against low bleeding risk: odds of starting about 0.53 (**my calculation**: 1 divided by 1.87) | Medium. Abstract only; the cut-off used is not in the abstract. |
+| ORBIT low 54.1%, medium 20.3%, high 25.6%; medium or high risk made correction of wrong therapy in hospital less likely (adjusted odds ratio 0.46) | AU, Royal Hobart Hospital, 902 inpatients with known AF, 2021 to 2022; mean age 76.8 | Kefale B, et al. [29], doi:10.1111/eci.70011 | full text | Hospital patients carry more bleeding risk than general practice patients | Medium. One hospital. |
+| How ORBIT was computed from GP records: 1 point each for age 75 or more, eGFR below 60 and antiplatelet treatment; 2 points each for bleeding history and low haemoglobin (below 13 g/dL in men, 12 in women) | AU | [17, 18, 29] methods | full text | Every item exists in a GP record, which is why these authors chose it | High. |
+| The ten-year trends paper reports no bleeding score at all | AU, MedicineInsight, 41,751 patients | Bezabhe WM, et al. [15] | full text (searched for HAS-BLED, ORBIT and bleed) | None | High. |
+| Newly diagnosed patients started on a DOAC had a HAS-BLED of 2 against 3 for those started on warfarin | AU, Royal Hobart Hospital, mid 2013 to mid 2015 | Alamneh EA, et al. [31] | abstract | Typical HAS-BLED of a newly treated hospital patient is 2 to 3 | Low. Abstract; no distribution. |
+| Mean HAS-BLED 2.97 (SD 1.04) at a mean age of 84.7 | AU, one Sydney hospital, 302 older inpatients with AF | Nguyen TN, et al. [68], doi:10.1111/imj.12912 | abstract | Upper end, very old inpatients | Low. |
+| Modified HAS-BLED (no INR item): mean 1.5 (SD 0.9). Score 0, 13.5%; 1, 40.8%; 2, 32.6%; 3, 11.2%; 4, 1.7%; 5, 0.2%; 6 or more, under 0.1% (of 10,863 with complete items). Scores of 3 or more: 13.2%; 0 to 1: 54.2% (**my calculation**: 1,430 and 5,891 of 10,863) | 30 countries, GARFIELD-AF, newly diagnosed AF with at least one stroke risk factor, 2010 to 2013; mean age 69.8; 15.8% enrolled in primary care | [58] Table 1 | full text | HAS-BLED at a new diagnosis: 0, 0.14; 1, 0.41; 2, 0.33; 3, 0.11; 4 or more, 0.02. A check on what the generator draws, not an input | High. Not Australian; 37% of patients had items missing (**my calculation**: 6,299 of 17,162). |
+| Anticoagulant use at diagnosis fell "from 76.5 to 49.8% for patients with scores of 0 and ≥4"; it rose with CHA2DS2-VASc from 41.6% at 0 to 67.5% at 5. Untreated patients had a higher mean HAS-BLED (1.7 against 1.5) | Same | [58] results and Figure 1 | full text; the bars for scores 1 to 3 are in a figure and were not read | Starting falls by about a third from the lowest to the highest bleeding score | High. Mostly warfarin era. |
+| HAS-BLED 0 to 2 in 87.3%, 86.6%, 89.1% and 90.4% of the four yearly cohorts; median 1 (quartiles 1 to 2) in each | GARFIELD-AF, 39,670 patients, 2010 to 2015 | Camm AJ, et al. [59] Table 1, doi:10.1136/heartjnl-2016-309832 | full text | About 0.1 at 3 or more | High. |
+| HAS-BLED 0 to 1 in 39% and 2 or more in 61%; 68% of those aged 80 or more scored 2 or more against 39% at 60 to 69. Adjusted odds of starting warfarin, men: score 2, 0.80; 3, 0.61; 4, 0.43. Women: 0.83; 0.71; 0.51 | UK, General Practice Research Database, 81,381 patients aged 60 or more, 2000 to 2009 | [57] Tables 1 and 2 | full text; the reference group is not printed in the table and is taken to be a score of 0 to 1 | Odds of starting about 0.8, 0.65 and 0.45 at HAS-BLED 2, 3 and 4 against 0 to 1 | Medium. UK, warfarin era, older patients only. |
+| How HAS-BLED was computed from UK GP records: hypertension as a diagnosis or a systolic reading of 160 or more in the last year; kidney as a code for dialysis, transplant or stage 5 disease, or creatinine of 200 or more; liver as chronic liver disease or cirrhosis; bleeding as "a serious bleed or anaemia in the previous year"; labile INR only if on warfarin in the year before with time in range under 60%; drugs as two or more scripts for an NSAID or antiplatelet in the year; alcohol as "a diagnosis of alcoholism in the latest year" | UK | [57] methods | full text | Every item can be measured in a GP record. The diagnosis-based hypertension item over-scores against the published definition, which may partly explain the UK share of 61% at 2 or more against 46% in GARFIELD-AF (**my calculation** from the GARFIELD-AF row; the UK cohort was also older). Use the blood pressure reading only | High. |
+| **Not found**: the share at each HAS-BLED score in Australian general practice; the share anticoagulated at each combination of stroke and bleeding score in Australia; HAS-BLED in the Giskes [35] and Orchard [36] screening studies (their full texts, read for section 5, contain neither HAS-BLED nor ORBIT) | | | | | PubMed searched for HAS-BLED with MedicineInsight (no result) and with Australia (38 results, none a general practice distribution). |
+
+### 9.5 Coagulation profile before starting an anticoagulant
+
+| Statement | Source and section | How read | What it means for a generated record |
+|---|---|---|---|
+| "The following baseline laboratory tests should be performed prior to commencing treatment. The patient should be further investigated if results are found to be abnormal." The list: full blood count, prothrombin time (PT), activated partial thromboplastin time (aPTT), liver function test, renal function (creatinine clearance by Cockcroft-Gault). | Clinical Excellence Commission NSW, NOAC guidelines, updated July 2017, section 3 [65] | full text (a copy hosted by a vascular practice; the CEC site returned a bot check) | A written Australian source for PT and APTT before a DOAC, as the maintainer does. |
+| "Recommended baseline tests for all anticoagulants are outlined in Table 25. If results are abnormal seek senior/specialist advice before prescribing." Table 25: full blood count; "Coagulation profile: Includes activated partial thromboplastin time (APTT), prothrombin time (PT), INR and fibrinogen. If requested, it may also include thrombin time (TT)"; INR; liver function tests; kidney function. Seek advice if platelets are below 100 x 10^9/L or haemoglobin is low. | Queensland Health, Anticoagulant Guideline for Hospitalised Adult Patients, last minor update June 2026, section 3.1 [66] | full text | The Queensland name and content of the test: one request, "Coagulation profile", returning PT, INR, APTT and fibrinogen. A hospital guideline, but it is the state's own definition. |
+| The national AF guideline lists full blood count, electrolytes, kidney function and thyroid function at diagnosis and no coagulation test. It says INR and APTT are "not helpful in determining the extent of anticoagulation" on a DOAC but "can be used to assess medication adherence, because levels are usually elevated when the patient has taken the drug". APTT, PT and thrombin time appear only as the laboratory assessment of a bleeding patient. | [1] sections 4.5, 6.3 practice advice and 6.3.2 | full text (searched for baseline, coagulation, APTT and prothrombin) | The coagulation profile is state guidance and clinician habit, not a national guideline item. |
+| European 2024 baseline bloods: "kidney function, serum electrolytes, liver function, full blood count, glucose/glycated haemoglobin [HbA1c], and thyroid tests". No coagulation test. | [60] section 3 (diagnostic evaluation) | full text | Same. |
+| Apixaban: "Prior to initiating ELIQUIS, liver function testing should be performed." Contraindicated "with hepatic disease associated with coagulopathy and clinically relevant bleeding risk". "Clotting tests (e.g. PT, INR, and aPTT) are affected as expected"; the changes "are small and subject to a high degree of variability" and are "not recommended to assess the pharmacodynamic effects of apixaban". | Eliquis product information, sections 4.3, 4.4 and 5.1 [13] | full text | Liver tests are a label requirement. A baseline coagulation profile is how a GP would see the "coagulopathy" the label excludes (**judgement**). |
+| Dabigatran: kidney function by creatinine clearance before starting. "The INR test is unreliable in patients on PRADAXA and false positive INR elevations have been reported. Therefore INR tests should not be performed." The aPTT "provides an approximation" of its activity. | Pradaxa product information, sections 4.2 and 4.4 [13] | full text | No INR after dabigatran starts. |
+| Warfarin: "When commencing warfarin it is important to measure the baseline INR. If this is 1.4 or above, without warfarin, liver function and nutrition status should be assessed and specialist advice sought". Queensland lists a "baseline INR greater than 1.4" among reasons for a lower starting dose. | [6]; [66] warfarin section | full text | A baseline INR is firm practice before warfarin. 1.4 is the action line. |
+| "Routine laboratory measurement of drug concentrations or relevant coagulation function assays is not required for safe and effective use of DOACs". For apixaban and rivaroxaban, coagulation assays "are not recommended because of insufficient sensitivity"; for dabigatran the thrombin clotting time is sensitive and "APTT and PT are not useful". The article says nothing on a baseline screen. | Chin and Doogue, Aust Prescr 2025 [5], summary and Table 2 | full text (searched for baseline, before starting, full blood and liver function) | No repeat coagulation profile during DOAC treatment. |
+| Effect of each DOAC on the routine tests. Dabigatran: thrombin time and APTT prolonged when the drug is present; normal APTT and thrombin time make a significant effect unlikely. Rivaroxaban: PT prolonged; a normal PT makes a significant effect unlikely. Apixaban: PT "prolonged or normal"; a normal PT "DOES NOT exclude presence of therapeutic apixaban". PT sensitivity varies with the laboratory reagent. | [65] Table 21 | full text | A coagulation profile taken after starting can come back with a raised PT or INR (rivaroxaban, sometimes apixaban) or a raised APTT (dabigatran). Request it before the first dose. |
+| "Usually, a normal PT (12 to 15 seconds) excludes presence of therapeutic factor Xa inhibitor levels." On dabigatran 150 mg twice daily the peak APTT is about twice baseline and the trough about one and a half times; a trough APTT above 80 seconds goes with more bleeding. | [66] monitoring tables | full text | The only reference interval read in full text: PT 12 to 15 seconds in Queensland. |
+| The RCPA Manual entry for APTT gives 24 to 36 seconds as a rough guide and says the interval depends on reagent and method; a separate "Coagulation profile" entry exists. | RCPA Manual [67] | snippet only (the pages returned HTTP 403). **Not verified.** | Take intervals from the laboratory table the generator already uses. |
+| **Not found**: adult reference intervals for INR and APTT from an Australian laboratory directory (two web searches returned none); NPS MedicineWise or THANZ advice on baseline tests (not searched for separately); the rivaroxaban product information (404). The American guideline has a figure titled "DOAC Laboratory Monitoring" whose content did not survive conversion [8]. | | | |
+
+For a generated record (**judgement**): before the first anticoagulant script the GP requests a coagulation profile
+(PT, INR, APTT, fibrinogen) with the full blood count, kidney function and liver function tests. In a patient without
+liver disease or another anticoagulant the result is normal. A raised baseline INR (1.4 or above [6]) points to liver
+disease or poor nutrition and delays the start.
+
+### 9.6 An antiplatelet continued with the anticoagulant
+
+The routine case is already in section 1.1: no antiplatelet for stroke prevention, and antiplatelets are a modifiable
+bleeding factor [1]. The exception is a recent acute coronary syndrome (ACS) or stent.
+
+| Statement | Source and section | How read | What it means for a generated record |
+|---|---|---|---|
+| "Duration of triple therapy (aspirin, P2Y12 inhibitor and OAC) should be as short as possible to minimise bleeding, while ensuring coverage of the initial period of high risk of stent thrombosis and/or recurrent coronary ischaemia." (Moderate evidence, strong.) | Australian AF guideline 2018 [1] section 6.3.3 | full text | Three drugs together only briefly. |
+| "Where DAPT is required in combination with OAC, low-dose aspirin (100 mg) and clopidogrel (75 mg) are recommended. Ticagrelor and prasugrel are not recommended in this situation." | [1] section 6.3.3 | full text | The antiplatelet kept with an anticoagulant is clopidogrel 75 mg, with aspirin 100 mg at first. A patient on ticagrelor is changed to clopidogrel. |
+| "Where OAC is used for AF, discontinuation of antiplatelet therapy should be considered 12 months after stent implantation, ACS, or both, with continuation of OAC alone." (Low evidence, weak.) | [1] section 6.3.3 | full text | The antiplatelet stops 12 months after the stent or ACS. |
+| After elective stenting with a newer drug-eluting stent, "early cessation (within 1 week of stenting) of aspirin may be considered, with continuation of single antiplatelet and OAC. In patients following an ACS with or without stenting, a longer duration of triple therapy (1–6 months) may be preferred." INR 2.0 to 2.5 if on warfarin; with antiplatelets the trial doses were rivaroxaban 15 mg daily and dabigatran 110 mg or 150 mg twice daily. | [1] section 6.3.3 practice advice and Table 5. Figure 8 is an image and was not readable. | full text | Elective stent: aspirin stops within a week. ACS: aspirin for 1 to 6 months. Rivaroxaban 15 mg, not 20 mg, while combined. |
+| "There are no studies evaluating the benefit of protein pump inhibitors in patients on combined antiplatelet and anticoagulant drugs." "The risk of GI bleeding in patients on triple therapy is therefore likely to be reduced by concomitant administration of protein pump inhibitors". ("protein" is the guideline's own misprint for proton.) The MJA summary repeats this as a practice point. | [1] section 6.3.3; [2] | full text | In 2018 a PPI was advice, not a graded recommendation. |
+| "In people with ACS with concomitant non-valvular atrial fibrillation and CHA2DS2VA score >1, give aspirin and clopidogrel, together with a non-vitamin K oral anticoagulant." (Strong; high certainty.) | Australian ACS guideline 2025 [64], recommendation table | full text. The greater-than sign came out as a full stop in the converted text and was restored. | Current Australian rule after an ACS: aspirin, clopidogrel and a DOAC, at a stroke score of 2 or more. |
+| Aspirin was stopped between one day and one week after the stent in the trials. "It may therefore be reasonable to continue aspirin for up to one month following PCI in people who are not at HBR, although this recommendation is based on consensus opinion". Elsewhere the guideline describes "an initial period (1–4 weeks) of triple therapy". | [64] section 4.3.1 and the acute management section | full text | Triple therapy for 1 to 4 weeks, then clopidogrel and the DOAC. (HBR is high bleeding risk.) |
+| "Antiplatelet therapy should be ceased and the DOAC continued at 12 months in people following an ACS with an indication for long-term OAC." "In people who have undergone PCI and are at HBR, de-escalating therapy to anticoagulation alone after 6 months may be reasonable". | [64] section 4.3.1 and practice points | full text | Clopidogrel stops at 12 months, or at 6 months in a patient at high bleeding risk. After that the DOAC alone. |
+| "In people receiving triple therapy, a proton pump inhibitor is recommended." Figure 16 note: "People receiving triple therapy should be given a proton pump inhibitor." For dual antiplatelet therapy alone: "In people receiving DAPT with high risk of gastrointestinal bleeding, a proton pump inhibitor is recommended." Figure footnotes: "DAPT: aspirin plus clopidogrel preferred", "SAPT: clopidogrel preferred". | [64] practice points and Figure 16 (the figure's time bars are an image and were not readable) | full text | A PPI is now a practice point for triple therapy. For the later phase of one antiplatelet with a DOAC the guideline is silent; the Queensland guideline (next row) covers it. |
+| "Consider prescribing a prophylactic dose of a proton pump inhibitor (e.g. pantoprazole) and screening for H. Pylori when placing an individual at greater risk for bleeding (i.e. antiplatelet therapy whilst taking an anticoagulant)." Patients needing both "should be referred to a cardiologist". "Note that PPIs may reduce bioavailability of dabigatran." | [66] sections 1.2.5 and 1.3.6 | full text | Pantoprazole at the prophylactic dose with any antiplatelet plus anticoagulant; the plan comes from the cardiologist. |
+| Australian Prescriber table: "After initial triple therapy, continue warfarin and a single antiplatelet drug until 12 months after stent placement". | [6] Table 1 | full text | Agrees. |
+| European 2024: stop aspirin early (within 1 week) and continue an anticoagulant with a P2Y12 inhibitor, preferably clopidogrel, "for up to 12 months" after ACS with uncomplicated stenting and "for up to 6 months" after other stenting. "Antiplatelet therapy beyond 12 months is not recommended in stable patients with chronic coronary or vascular disease treated with oral anticoagulation". "use of proton pump inhibitors is reasonable during combined antithrombotic therapy, although evidence in AF patients is limited". | [60] recommendation tables and section 9 (coronary syndromes) | full text | Same shape overseas. |
+| American 2023: "early discontinuation of aspirin (1–4 wk) and continuation of dual antithrombotic therapy with OAC and a P2Y12 inhibitor is preferred over triple therapy". Beyond one year after revascularisation, and with no history of stent thrombosis, "oral anticoagulation monotherapy is recommended". Triple therapy up to 30 days is an option when the risk of stent thrombosis is high. | [8] sections 6.8.1 and 6.8.2 | full text | Same. A history of stent thrombosis is the named reason to keep an antiplatelet past 12 months. |
+| **Not found**: how many Australian AF patients on an anticoagulant also take an antiplatelet in general practice, and how many of those have a PPI. The only figure is 31% of inpatients dispensed apixaban 2.5 mg [34]. The 2016 ACS guideline was not opened. | | | |
+
+For a generated record (**judgement** on top of the rows above): an antiplatelet stays only when a stent or ACS falls
+within the 12 months before the anticoagulant starts. The record then shows clopidogrel 75 mg with the DOAC
+(rivaroxaban 15 mg if rivaroxaban), aspirin 100 mg for the first 1 to 4 weeks after the event only, pantoprazole
+alongside, and a cardiologist letter giving the stop date. Clopidogrel stops at 12 months (6 months at high bleeding
+risk) and the DOAC continues alone. Outside that window an existing aspirin or clopidogrel stops on the day the
+anticoagulant starts.
+
+### Sources for section 9
+
+47. Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJ, Lip GY. A novel user-friendly score (HAS-BLED) to assess
+    1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest
+    2010;138:1093-100. PMID 20299623. doi:10.1378/chest.10-0134. Abstract only.
+48. Camm AJ, et al. Guidelines for the management of atrial fibrillation (European Society of Cardiology). Eur Heart J
+    2010;31:2369-429. doi:10.1093/eurheartj/ehq278. Read from
+    <https://orbi.uliege.be/bitstream/2268/109822/1/Camm_Eur%20Heart%20J_2010_31_2369.pdf>.
+49. Lip GYH, Frison L, Halperin JL, Lane DA. Comparative validation of a novel risk score for predicting bleeding risk
+    in anticoagulated patients with atrial fibrillation: the HAS-BLED score. J Am Coll Cardiol 2011;57:173-80. PMID
+    21111555. doi:10.1016/j.jacc.2010.09.024. Abstract only.
+50. Friberg L, Rosenqvist M, Lip GY. Evaluation of risk stratification schemes for ischaemic stroke and bleeding in
+    182 678 patients with atrial fibrillation: the Swedish Atrial Fibrillation cohort study. Eur Heart J
+    2012;33:1500-10. PMID 22246443. doi:10.1093/eurheartj/ehr488. Abstract only.
+51. Friberg L, Rosenqvist M, Lip GY. Net clinical benefit of warfarin in patients with atrial fibrillation: a report
+    from the Swedish atrial fibrillation cohort study. Circulation 2012;125:2298-307. PMID 22514252.
+    doi:10.1161/CIRCULATIONAHA.111.055079. Abstract only.
+52. Olesen JB, et al. Validation of risk stratification schemes for predicting stroke and thromboembolism in patients
+    with atrial fibrillation: nationwide cohort study. BMJ 2011;342:d124. PMID 21282258. PMC3031123.
+    doi:10.1136/bmj.d124.
+53. Olesen JB, et al. The value of the CHA2DS2-VASc score for refining stroke risk stratification in patients with
+    atrial fibrillation with a CHADS2 score 0-1: a nationwide cohort study. Thromb Haemost 2012;107:1172-9. PMID
+    22473219. doi:10.1160/TH12-03-0175. Abstract only.
+54. Olesen JB, et al. Risks of thromboembolism and bleeding with thromboprophylaxis in patients with atrial
+    fibrillation: a net clinical benefit analysis using a 'real world' nationwide cohort study. Thromb Haemost
+    2011;106:739-49. PMID 21789337. doi:10.1160/TH11-05-0364. Abstract only.
+55. Banerjee A, et al. Net clinical benefit of new oral anticoagulants (dabigatran, rivaroxaban, apixaban) versus no
+    treatment in a 'real world' atrial fibrillation population: a modelling analysis based on a nationwide cohort
+    study. Thromb Haemost 2012;107:584-9. PMID 22186961. doi:10.1160/TH11-11-0784. Abstract only.
+56. Lip GYH, et al. Refining clinical risk stratification for predicting stroke and thromboembolism in atrial
+    fibrillation using a novel risk factor-based approach: the Euro Heart Survey on atrial fibrillation. Chest
+    2010;137:263-72. PMID 19762550. doi:10.1378/chest.09-1584. Abstract only.
+57. Scowcroft AC, Lee S, Mant J. Thromboprophylaxis of elderly patients with AF in the UK: an analysis using the
+    General Practice Research Database (GPRD) 2000-2009. Heart 2013;99:127-32. PMID 23086966. PMC3551210.
+    doi:10.1136/heartjnl-2012-302843.
+58. Bassand JP, et al. Two-year outcomes of patients with newly diagnosed atrial fibrillation: results from
+    GARFIELD-AF. Eur Heart J 2016. PMID 27357359. PMC5070447. doi:10.1093/eurheartj/ehw233.
+59. Camm AJ, et al. Evolving antithrombotic treatment patterns for patients with newly diagnosed atrial fibrillation.
+    Heart 2017;103:307-14. PMID 27647168. PMC5293840. doi:10.1136/heartjnl-2016-309832.
+60. 2024 ESC Guidelines for the management of atrial fibrillation developed in collaboration with the European
+    Association for Cardio-Thoracic Surgery (EACTS). Eur Heart J 2024;45(36):3314. doi:10.1093/eurheartj/ehae176. Read
+    from the Erasmus University repository copy listed by Unpaywall (pure.eur.nl).
+61. Esteve-Pastor MA, et al. Predicting performance of the HAS-BLED and ORBIT bleeding risk scores in patients with
+    atrial fibrillation treated with rivaroxaban: observations from the prospective EMIR registry. Eur Heart J
+    Cardiovasc Pharmacother 2022;9:38-46. PMID 36318457. doi:10.1093/ehjcvp/pvac060. Abstract only.
+62. Chichareon P, et al. Comparative validation of HAS-BLED, GARFIELD-AF and ORBIT bleeding risk scores in Asian
+    people with atrial fibrillation treated with oral anticoagulant: a report from the COOL-AF registry. Br J Clin
+    Pharmacol 2023;89:2472-82. PMID 36942465. doi:10.1111/bcp.15716. Abstract only.
+63. Mori N, et al. External validation of the ORBIT bleeding score and the HAS-BLED score in nonvalvular atrial
+    fibrillation patients using direct oral anticoagulants (Asian data from the DIRECT registry). Am J Cardiol
+    2019;124:1044-8. PMID 31353002. doi:10.1016/j.amjcard.2019.07.005. Abstract only.
+64. Brieger D, et al. National Heart Foundation of Australia and Cardiac Society of Australia and New Zealand:
+    comprehensive Australian clinical guideline for diagnosing and managing acute coronary syndromes 2025. Heart Lung
+    Circ 2025 (journal reference S1443-9506(25)00163-5). Read from the April 2025 PDF on csanz.edu.au (Smart Library);
+    web version at <https://www.heartfoundation.org.au/for-professionals/acs-guideline>.
+65. Clinical Excellence Commission. Non-vitamin K antagonist oral anticoagulant (NOAC) guidelines, updated July 2017.
+    Sydney: CEC. Read from <https://www.harbourvascular.com.au/resources/referrers/pdf-noac-guidelines.pdf>.
+66. Queensland Health. Anticoagulant guideline for hospitalised adult patients, last minor update June 2026.
+    <https://www.health.qld.gov.au/__data/assets/pdf_file/0015/1152213/statewide-anticoagulant-guideline.pdf>.
+67. Royal College of Pathologists of Australasia. RCPA Manual, APTT.
+    <https://www.rcpa.edu.au/Manuals/RCPA-Manual/Pathology-Tests/A/APTT>. Search snippet only; the page returned HTTP
+    403.
+68. Nguyen TN, et al. Atrial fibrillation in older inpatients: are there any differences in clinical characteristics
+    and pharmacological treatment between the frail and the non-frail? Intern Med J 2016;46:86-95. PMID 26388116.
+    doi:10.1111/imj.12912. Abstract only.
+69. "Week 48: HAS-BLED", Medicine 52 in 52, <http://www.medicine52in52.com/week-48-has-bled/> (web page via tool);
+    UpToDate graphic "HAS-BLED bleeding risk score" (search snippet only). Both report the rates per score from [47].
+70. Cardioversion in patients with newly diagnosed non-valvular atrial fibrillation: observational study using
+    prospectively collected registry data (GARFIELD-AF). BMJ 2021. PMC8548918. doi:10.1136/bmj-2021-066450. Read for
+    its HAS-BLED footnote only.
+71. Lam SHM, et al. Stroke risk stratifications according to CHA2DS2-VASc vs. CHA2DS2-VA in patients with atrial
+    fibrillation: insights from the GLORIA-AF registry. Eur Heart J Cardiovasc Pharmacother 2025. PMID 40289614.
+    PMC12343043. doi:10.1093/ehjcvp/pvaf031.

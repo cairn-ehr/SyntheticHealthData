@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-28)
+## State (2026-12-29)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -405,13 +405,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    ANCA-associated vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**: the calls of "As built:
    D1" not marked as ruled, those of "As built: D2", and `out/review/glomerular_anca_examples.md`. What D2 leaves out
    is #159. Found: #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too
-   loosely). **Atrial fibrillation is researched and designed, to rule** (2026-12-28;
-   `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`, ten questions, with its two research
-   notes): step F1, the GP finds it, in full; F2, a hospital finds it, and F3, paroxysmal and the cardiologist, with
-   designs of their own. **Next: the maintainer's rulings, then F1's plan and build.** Found: #160 (anticoagulation
-   ignores stroke risk), #161 (heart failure's beta blockers given without it), #162 (one prevalence from 45 to 64,
-   none for a remote community). A medicine a GP starts in a history starts low (#123 for what does not yet). What the
-   kidney build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to judge (ROADMAP).
+   loosely). **Atrial fibrillation is designed and ruled in part** (2026-12-29;
+   `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`, "Ruled by the maintainer"): F1, the
+   GP finds it; F2, a hospital; F3, the cardiologist. **Still to rule, then F1's plan and build**: the rates at 85 and
+   over; how the age at onset is drawn for every diagnosis; the coagulation profile; the bleeding rule and the share
+   at a score of 1. Found beside it: #160, #161, #162 (ROADMAP). A medicine a GP starts in a history starts low (#123
+   for what does not yet). What the kidney build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to
+   judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-28 after D2, format 11, 300 patients at `--glomerular-disease 1000` in both profiles, its
    `main` a779436: 9 database tests pass, its survey rejects no message). Every ruling asked of 4b, 4c and 4d is given

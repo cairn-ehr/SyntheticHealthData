@@ -1,8 +1,9 @@
 # Adult onsets, part 3: atrial fibrillation diagnosed during the history
 
-Status: **to rule**. Ten questions for the maintainer are under "To rule". Nothing is built. Issue 20; the third of
-the five adult onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
-(`2026-12-17-adult-onset-ckd-design.md`).
+Status: **ruled in part** (2026-12-29; "Ruled by the maintainer"). Three points are still open there: the rates at
+85 and over, how the age at onset is drawn (for every diagnosis), and the share started on an anticoagulant at a
+score of 1. Nothing is built. Issue 20; the third of the five adult onsets, after type 2 diabetes
+(`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
 
 ## Intent
 
@@ -117,9 +118,137 @@ date moves and nothing describes the event.
 have one), a new reason for admission and a second admission for some patients, with shares that are not published.
 Too much to judge on one set of examples.
 
-## To rule
+## Ruled by the maintainer (2026-12-29)
 
-Each is one statement with what I recommend. Where a share is a judgement it says so.
+The ten questions under "The questions, as put" below were answered on 2026-12-29. The quotations are the
+maintainer's; "my reading" marks what I took from them.
+
+1. **Not England's rates yet**: "try and find Australia's rates". A second search (the research note, section 8)
+   found no Australian table by age and sex in anything that could be opened; the one known to exist (Western
+   Australia's first admissions, Briffa 2016) is behind a paywall. Australia's own figures check England's table
+   instead: Western Australia's first-ever admissions, now read in full, are within about 15% of it in both sexes
+   at 20 to 54 and at 55 to 84 (my calculation); ASPREE fits at 70 and over; and at 85 and over Australian women
+   were newly found with atrial fibrillation at 30 to 50 per 1,000 a year where England has 20.3. **To rule:
+   England's table from 40 to 84 and the judged rates below 40, as checked; at 85 and over Germany's claims rates,
+   men 33 and women 30** (a judgement: the nearest published rates by sex to the bottom of the Australian range).
+
+2. **Accepted for now, with a direction for every diagnosis**: "Eventually we'll need to adapt a more realistic
+   distribution for all diagnoses (probability of onset for each year of life, when drawn is when the diagnosis
+   starts). Perhaps we should start that already now, since retrofitting will be even more work." The ways to do it
+   are under "The age at onset, for every diagnosis" below, **to choose**.
+
+3. **Accepted**: "Not out of line: I do not have exact figures, but sounds realistic from what I see". The GP 0.30,
+   the emergency department 0.15, admitted for it 0.15, during another admission 0.40; the GP's route first.
+
+4. **Accepted**: "looks about right".
+
+5. **A coagulation profile is added where an anticoagulant is considered**: "when considering anticoagulation, I
+   would usually add a coagulation profile too". **To confirm: the profile is PT, INR, APTT and fibrinogen**
+   (Queensland Health's definition, the care note's section 9.5; New South Wales lists PT and APTT before a direct
+   anticoagulant), asked for with the liver function, where the score is 1 or more. PT, APTT and fibrinogen are new
+   to the feed; no Australian reference interval could be opened (the RCPA Manual refused), so the intervals are
+   found when F1 is built, or asked for. **No Holter**: "Holter only needed when considering a rare one off self
+   limiting episode, eg after ethanol excess in people who usually do not drink much alcohol". No such
+   episode is drawn (paroxysmal atrial fibrillation is step F3), so no patient of F1 has one. The rest of the
+   question stands as recommended (my reading: nothing in it was objected to), the echocardiogram for everyone
+   included. Whether an anaemia holds the anticoagulant back was not answered; by ruling 6 it counts through the
+   bleeding score: a haemoglobin under its interval is one point (HAS-BLED's "predisposition" includes anaemia).
+
+6. **The stroke risk is weighed against the bleeding risk in everybody**: "balance CHA2DS2 risk against HASBLED in
+   everybody. Of those, where thromboembolic risk outweighs bleeding risk, much less for < 1: go in line with the
+   Australian guidelines". My reading, **to confirm**:
+   - **Both scores are counted for every new patient and written in the note** of the visit that decides. HAS-BLED
+     from what a record holds: a systolic pressure over 160, a creatinine of 200 or more or dialysis, a haemoglobin
+     under its interval, an age over 65, and an antiplatelet or NSAID that will go on. The INR item is 0 at a
+     start. A stroke, a past bleed, alcohol and liver disease are 0, because no adult of the cohort has any on
+     record (`docs/cohort.md` will say so).
+   - **Where HAS-BLED is higher than CHA2DS2-VA, no anticoagulant is started**, and the note says the bleeding risk
+     outweighs the benefit. The comparison is the one the authors of HAS-BLED proposed against the older CHADS2
+     (read through a paper that cites it), moved to the sexless score: a **judgement**.
+   - **Otherwise the guideline: none at 0; at 1 far fewer than first put, 0.2 in place of 0.45** (a judgement, the
+     maintainer's to set: "much less"); **at 2 or more 0.85**, as put, the rest declining.
+   - Measured on today's cohort (`af_bleed.py`, a scratch script; the patients a new diagnosis falls on): HAS-BLED
+     is 0 in 17%, 1 in 75%, 2 in 7% and 3 in 1%; it is higher than the stroke score in 1.4% at a score of 1 and in
+     nobody at 2 or more. So the comparison changes little here, for want of the items that drive a real score,
+     and the 0.2 does the work of "much less". With 0.2, 67% of new patients start one, where 71% did with 0.45
+     (72.2% of new patients did in 2019).
+   - **This departs from the guidelines' wording, on the maintainer's judgement**: Australia's (2018) says bleeding
+     scores should not be used to avoid anticoagulation, and Europe's (2024) does not recommend using them to
+     decide on a start. Net benefit by score was negative only at a stroke score of 0 (the care note, 9.3).
+
+7. **Accepted**: "OK - initial loading depending on indication". My reading: atrial fibrillation has no loading dose,
+   so every start is at the maintenance dose of the question; a loading dose belongs to other indications (venous
+   thromboembolism), which no patient of the cohort is treated for. To be checked against each product information
+   when F1 is built.
+
+8. **Accepted**: "These are usual starting doses already". Metoprolol tartrate 25 mg twice daily, diltiazem
+   controlled release 180 mg daily with asthma, digoxin 62.5 micrograms daily added to a beta blocker already taken;
+   from a rate of 90.
+
+9. **Accepted as the routine, with an exception**: "Routinely yes - there are special high risk cases where
+   antiplatelet needs to continue, with gastric protection eg PPI". The exception is the patient with a recent
+   stent or acute coronary syndrome: aspirin for up to a month, clopidogrel with the direct anticoagulant to 12
+   months (6 at a high bleeding risk), then the anticoagulant alone, and "In people receiving triple therapy, a
+   proton pump inhibitor is recommended" (Australian guideline for acute coronary syndromes, 2025; the care note,
+   9.6). No adult of the cohort has a stent or an acute coronary syndrome with a date, so in F1 every antiplatelet
+   stops; the exception is built with the first such event, and recorded here so that it is.
+
+10. **Accepted**: "Yes". The review, the yearly kidney function, the pulse of later notes and the example notes.
+
+### The age at onset, for every diagnosis (to choose)
+
+Today an adult's condition begins at a day drawn evenly between the first day of the history and 25 years before
+the as-of date (`simulate.py`), whatever the condition and the patient's age; a condition with a course (type 2
+diabetes, kidney disease) adds a formula of its own for the chance that it begins in the history. Ruling 2 asks for
+a chance of onset for each year of life. Three ways:
+
+**Onset A. A life lived forward.** Every adult starts at 18 with no condition; each year of life has a chance of each
+diagnosis, by age and sex, and the year it is drawn is the year of the diagnosis. Who has what then follows from the
+rates: prevalence is no longer a parameter. It needs a yearly rate for all sixteen conditions that gives back the
+ABS prevalences the cohort is calibrated to, the links between conditions as rates (kidney disease is likelier with
+diabetes), and deaths (people with a condition die sooner, so fewer have it than the rates alone add up to). Who
+has what changes for every adult of every cohort.
+
+**Onset B. The same rates, read backwards (recommended).** Who has a condition on the as-of date stays as drawn, from
+the calibrated prevalence. The age at the diagnosis is drawn from the yearly rates, given that the patient has it by
+today's age: the chance it began by age *a* is C(*a*) / C(today's age), where C is the chance of a diagnosis by an
+age, added up from the yearly rates. For one condition that gives the ages A gives, and nobody gains or loses a
+condition. The rates are the published ones by age and sex where there are any (atrial fibrillation, type 2
+diabetes), else fitted to the prevalence by age, as `cohort/onset_fit.py` fits the children's. A diagnosis that
+falls in the history is played by the condition's course where it has one, and is moved before the history where
+it has none, as today. Two steps: **with F1, the function and atrial fibrillation alone**, so nobody without it
+changes; **then a step of its own for the other fifteen conditions**, which moves the onset, and with it the day
+each medicine began, for every adult with a chronic condition, so the pinned tests and the examples are redrawn
+once.
+
+**Onset C. As designed.** The diabetes design's formula for each course, the even draw for everything else. Nothing
+to build now; the work of changing over grows with each course added.
+
+Measured for atrial fibrillation (20,000 resident adults, seed 4, England's rates; `af_curve.py`, a scratch
+script): B gives 117 of the 518 adults a diagnosis within the three years (23%) where C gives 192 (37%). At 55 to 64
+B gives 21% to 29% where C gives 91% to 95%, so the artefact of question 2 goes. B's count is lower than the rates
+alone give because the cohort's prevalence is lower than the rates add up to: 2.6% of adults against 4.1%, a
+quarter to a half of it at 55 to 64 (#162) and a half or less from 85 (the rates count no deaths). So B is right
+about the ages and gives fewer new diagnoses: about 21 in a default cohort where C gives 35, and about 6 by the
+GP's route where C gives 10. Splitting the prevalence bands (#162) brings the count back; a term for deaths (a
+patient diagnosed long ago is less often still alive) would raise the recent share, and has a figure to start from:
+6.5 deaths per 100 person-years after an acute admission for it in Australia and New Zealand (the research note,
+section 8).
+
+*Recommended: B, its first step with F1.* It is what ruling 2 describes, for the price of one function; the second
+step is the retrofit the maintainer wants to keep small, and it stays one step however many courses come first.
+
+### What the rulings change in the design below
+
+The design under "Design (step F1)" is as put on 2026-12-28 and is brought into line once the three points above
+are settled (the rates at 85 and over, the age at onset, the share at a score of 1): a coagulation profile among
+the tests; HAS-BLED beside the stroke score, in the note and in the decision; 0.2 at a score of 1; the chance of a
+diagnosis in the history from the rates read backwards, if Onset B is chosen; no change to the doses, the rate
+control, the stopped antiplatelet and NSAID, the review or the example notes.
+
+## The questions, as put (2026-12-28)
+
+Each is one statement with what I recommended. Where a share is a judgement it says so. The answers are above.
 
 1. **England's rates stand in for Australia's.** *Recommended: the table above, and below 40 a judgement: men 0.1 a
    year per 1,000 at 18 to 29 and 0.3 at 30 to 39, women 0.06 and 0.1* (German insurance rates, scaled by how far
