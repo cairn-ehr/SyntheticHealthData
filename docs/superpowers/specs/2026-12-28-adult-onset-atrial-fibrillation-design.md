@@ -1,9 +1,10 @@
 # Adult onsets, part 3: atrial fibrillation diagnosed during the history
 
-Status: **ruled in part** (2026-12-29; "Ruled by the maintainer"). Three points are still open there: the rates at
-85 and over, how the age at onset is drawn (for every diagnosis), and the share started on an anticoagulant at a
-score of 1. Nothing is built. Issue 20; the third of the five adult onsets, after type 2 diabetes
-(`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
+Status: **ruled in part** (2026-12-29; "Ruled by the maintainer"). Still open there: the rates, how the age at
+onset is drawn (for every diagnosis), the contents of the coagulation profile, and in ruling 6 the form of the
+bleeding rule and the shares started on an anticoagulant (at a score of 1, and from 85). Nothing is built. Issue
+20; the third of the five adult onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and
+chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
 
 ## Intent
 
@@ -123,14 +124,17 @@ Too much to judge on one set of examples.
 The ten questions under "The questions, as put" below were answered on 2026-12-29. The quotations are the
 maintainer's; "my reading" marks what I took from them.
 
-1. **Not England's rates yet**: "try and find Australia's rates". A second search (the research note, section 8)
-   found no Australian table by age and sex in anything that could be opened; the one known to exist (Western
-   Australia's first admissions, Briffa 2016) is behind a paywall. Australia's own figures check England's table
-   instead: Western Australia's first-ever admissions, now read in full, are within about 15% of it in both sexes
-   at 20 to 54 and at 55 to 84 (my calculation); ASPREE fits at 70 and over; and at 85 and over Australian women
-   were newly found with atrial fibrillation at 30 to 50 per 1,000 a year where England has 20.3. **To rule:
-   England's table from 40 to 84 and the judged rates below 40, as checked; at 85 and over Germany's claims rates,
-   men 33 and women 30** (a judgement: the nearest published rates by sex to the bottom of the Australian range).
+1. **Not England's rates yet**: "try and find Australia's rates". Found in part. A second search (the research
+   note, section 8) reached no Australian table; the maintainer then supplied the one that exists, Briffa 2016:
+   first-ever admissions with atrial fibrillation in Western Australia, per 1,000 people a year without it, 1.46
+   at 35 to 64, 8.88 at 65 to 74 and 22.08 at 75 to 84 in 2007 to 2010; men 4.79, women 2.92. That is 1.3 to 1.4
+   times England's table at each age band (my calculation; the note also corrects my first comparison, which said
+   "within about 15%"). It is not by age and sex at once, stops at 84 and counts hospitals only. **To rule:
+   England's table times 1.35**, which is Western Australia's level with England's split by sex and its finer
+   ages: men / women 0.14 / 0.08 at 18 to 29, 0.41 / 0.14 at 30 to 39, 1.12 / 0.43 at 40 to 54, 4.32 / 2.05 at 55
+   to 64, 11.6 / 7.1 at 65 to 74, 24.3 / 18.5 at 75 to 84, 33.5 / 27.4 at 85 and over. The last fits the one
+   Australian figure for that age: women in Western Australia's hospital records, about 29 at 85 to 92 and 24
+   at 77 to 84 (Abbas 2020, read in full since: the maintainer supplied it; read off its chart).
 
 2. **Accepted for now, with a direction for every diagnosis**: "Eventually we'll need to adapt a more realistic
    distribution for all diagnoses (probability of onset for each year of life, when drawn is when the diagnosis
@@ -162,16 +166,40 @@ maintainer's; "my reading" marks what I took from them.
      under its interval, an age over 65, and an antiplatelet or NSAID that will go on. The INR item is 0 at a
      start. A stroke, a past bleed, alcohol and liver disease are 0, because no adult of the cohort has any on
      record (`docs/cohort.md` will say so).
-   - **Where HAS-BLED is higher than CHA2DS2-VA, no anticoagulant is started**, and the note says the bleeding risk
-     outweighs the benefit. The comparison is the one the authors of HAS-BLED proposed against the older CHADS2
-     (read through a paper that cites it), moved to the sexless score: a **judgement**.
-   - **Otherwise the guideline: none at 0; at 1 far fewer than first put, 0.2 in place of 0.45** (a judgement, the
-     maintainer's to set: "much less"); **at 2 or more 0.85**, as put, the rest declining.
+   - **Where the bleeding score outweighs the stroke score, no anticoagulant is started**, and the note says the
+     bleeding risk outweighs the benefit. The authors of HAS-BLED state the rule so (Pisters 2010, read in full
+     since: the maintainer supplied it): at a CHADS2 of 2 or more, when HAS-BLED exceeds CHADS2; at a CHADS2 of 1,
+     when HAS-BLED exceeds 2. In their survey it would have refused 38 of 1,613 anticoagulated patients (2.4%).
+     CHADS2 is the older stroke score, never higher than CHA2DS2-VA. **Three forms, to choose**, with the share of
+     this cohort's new patients each refuses (`af_pisters.py`, a scratch script): (a) as published, against CHADS2,
+     0.8%; (b) HAS-BLED higher than CHA2DS2-VA at a score of 1 or more, as I first put it, 0.2%; (c) the published
+     thresholds with CHA2DS2-VA in place of CHADS2, nobody. *Recommended: (b)*, a **judgement**: one stroke score
+     in the note, the guideline's, compared as the ruling says; it is stricter than the paper at a score of 1,
+     where it refuses at a HAS-BLED of 2. Whichever is chosen, fewer than 1 new patient in 100 is refused on it,
+     for want of the items that drive a real score, so the ruling shows mostly as two scores in every note.
+   - **Otherwise the guideline, and the shares, now beside what Australian general practice measured** (Bezabhe
+     2021, read in full since: the maintainer supplied it; the care note, 9.7). Of 63,212 newly diagnosed in 2009
+     to 2019, an anticoagulant was started in 32.0% at low stroke risk, 56.7% at moderate and 69.4% at high
+     (CHA2DS2-VASc; the paper does not state its cut-offs); in 64.6% of all, rising from 44.8% in 2009 to 74.9% in
+     2018. As put after the ruling: **none at 0; 0.2 at 1 in place of 0.45; 0.85 at 2 or more**. The 0.2 is far
+     under measured practice at the middle risk, and none at 0 is under the 32% (which I read mostly as cover for
+     a cardioversion; no source says so). **To rule: did "much less for < 1" mean a score of 0** (then the
+     guideline stands at 1, "consider", and 0.45 to 0.57 is what practice does) **or a score of 1** (then 0.2
+     stands, as the maintainer's judgement against measured practice)?
+   - **From 85 fewer start, which the design did not have**: 54.4%, against 72.9% at 65 to 74 and 73.4% at 75 to 84
+     (adjusted odds 0.58 against under 65); with dementia 52.8% (adjusted odds 0.55). **To rule: a lower share
+     from 85 and with dementia, or 0.85 for all.** Following the paper would give 0.85 x 54.4 / 73.4 = 0.63 from 85
+     (my calculation); I propose no figure unasked.
+   - **The bleeding category did not change the share started** in those practices: 64.6%, 65.7% and 63.6% at a
+     low, medium and high ORBIT score (adjusted for stroke risk and age, a low score raised the odds 1.87 times).
+     So a rule that refuses on a score is the maintainer's judgement, not a description of practice.
+   - **When**: the median was 6 days, the interquartile range 0 to 212: of those who start, a quarter start on the
+     day and a quarter later than seven months. The design starts everyone at the visit for the results, 4 to 8
+     days on (question 6); a late start would be a second deciding visit, which is not designed.
    - Measured on today's cohort (`af_bleed.py`, a scratch script; the patients a new diagnosis falls on): HAS-BLED
-     is 0 in 17%, 1 in 75%, 2 in 7% and 3 in 1%; it is higher than the stroke score in 1.4% at a score of 1 and in
-     nobody at 2 or more. So the comparison changes little here, for want of the items that drive a real score,
-     and the 0.2 does the work of "much less". With 0.2, 67% of new patients start one, where 71% did with 0.45
-     (72.2% of new patients did in 2019).
+     is 0 in 17%, 1 in 75%, 2 in 7% and 3 in 1% (the survey behind the score: 26%, 42%, 24%, 6%, and 2% higher),
+     for want of a stroke, a past bleed, alcohol and liver disease on record. With 0.2 at a score of 1, 67% of new
+     patients start one, where 71% did with 0.45 (74.9% of new patients did in 2018, 72.2% in early 2019).
    - **This departs from the guidelines' wording, on the maintainer's judgement**: Australia's (2018) says bleeding
      scores should not be used to avoid anticoagulation, and Europe's (2024) does not recommend using them to
      decide on a start. Net benefit by score was negative only at a stroke score of 0 (the care note, 9.3).
@@ -179,7 +207,9 @@ maintainer's; "my reading" marks what I took from them.
 7. **Accepted**: "OK - initial loading depending on indication". My reading: atrial fibrillation has no loading dose,
    so every start is at the maintenance dose of the question; a loading dose belongs to other indications (venous
    thromboembolism), which no patient of the cohort is treated for. To be checked against each product information
-   when F1 is built.
+   when F1 is built. The choice of drug (question 7) fits what general practice started in 2018: apixaban 48.2%,
+   rivaroxaban 33.3%, dabigatran 9.9%, warfarin 8.6%, and at an eGFR under 30 apixaban 43.5% and warfarin 37.7%
+   (Bezabhe 2021, of 6,125 and 239 patients; the care note, 9.7).
 
 8. **Accepted**: "These are usual starting doses already". Metoprolol tartrate 25 mg twice daily, diltiazem
    controlled release 180 mg daily with asthma, digoxin 62.5 micrograms daily added to a beta blocker already taken;
@@ -212,11 +242,13 @@ has what changes for every adult of every cohort.
 **Onset B. The same rates, read backwards (recommended).** Who has a condition on the as-of date stays as drawn, from
 the calibrated prevalence. The age at the diagnosis is drawn from the yearly rates, given that the patient has it by
 today's age: the chance it began by age *a* is C(*a*) / C(today's age), where C is the chance of a diagnosis by an
-age, added up from the yearly rates. For one condition that gives the ages A gives, and nobody gains or loses a
-condition. The rates are the published ones by age and sex where there are any (atrial fibrillation, type 2
-diabetes), else fitted to the prevalence by age, as `cohort/onset_fit.py` fits the children's. A diagnosis that
-falls in the history is played by the condition's course where it has one, and is moved before the history where
-it has none, as today. Two steps: **with F1, the function and atrial fibrillation alone**, so nobody without it
+age, added up from the yearly rates. A condition that shortens life has a term for deaths as well: a patient
+diagnosed *t* years ago is less often still alive, by a yearly rate of deaths above those of others of that age (none
+for most conditions). For one condition that gives the ages A gives, and nobody gains or loses a condition. The
+rates are the published ones by age and sex where there are any (atrial fibrillation, type 2 diabetes), else fitted
+to the prevalence by age, as `cohort/onset_fit.py` fits the children's. A diagnosis that falls in the history is
+played by the condition's course where it has one, and is moved before the history where it has none, as today.
+Two steps: **with F1, the function and atrial fibrillation alone**, so nobody without it
 changes; **then a step of its own for the other fifteen conditions**, which moves the onset, and with it the day
 each medicine began, for every adult with a chronic condition, so the pinned tests and the examples are redrawn
 once.
@@ -224,27 +256,38 @@ once.
 **Onset C. As designed.** The diabetes design's formula for each course, the even draw for everything else. Nothing
 to build now; the work of changing over grows with each course added.
 
-Measured for atrial fibrillation (20,000 resident adults, seed 4, England's rates; `af_curve.py`, a scratch
-script): B gives 117 of the 518 adults a diagnosis within the three years (23%) where C gives 192 (37%). At 55 to 64
-B gives 21% to 29% where C gives 91% to 95%, so the artefact of question 2 goes. B's count is lower than the rates
-alone give because the cohort's prevalence is lower than the rates add up to: 2.6% of adults against 4.1%, a
-quarter to a half of it at 55 to 64 (#162) and a half or less from 85 (the rates count no deaths). So B is right
-about the ages and gives fewer new diagnoses: about 21 in a default cohort where C gives 35, and about 6 by the
-GP's route where C gives 10. Splitting the prevalence bands (#162) brings the count back; a term for deaths (a
-patient diagnosed long ago is less often still alive) would raise the recent share, and has a figure to start from:
-6.5 deaths per 100 person-years after an acute admission for it in Australia and New Zealand (the research note,
-section 8).
+Measured for atrial fibrillation (20,000 resident adults, seed 4; `af_curve.py` and `af_wa.py`, scratch scripts): C
+gives 192 of the 518 adults a diagnosis within the three years (37%), and 91% to 95% of those aged 55 to 64. B
+without a term for deaths gives 116 (22%), which is too few: in Western Australia 42% to 48% of the people living
+with a hospital record of atrial fibrillation were first admitted with it in the last three years (an upper bound;
+my calculation from Briffa 2016), because 16.6% die within a year of a first admission and 27.1% within three. B
+with deaths at 0.05 a year gives 165 (32%), at 0.07 183 (35%), at 0.09 200 (39%). At 0.07 it is 40% at 55 to 64 and
+at 65 to 74, 37% at 75 to 84 and 25% from 85: the artefact of question 2 goes, and the count stays near C's, about
+33 in a default cohort and 10 by the GP's route. Under B only the shape of the rates matters, not their level, so
+ruling 1 then decides little; who has atrial fibrillation, and so #162, is untouched.
 
-*Recommended: B, its first step with F1.* It is what ruling 2 describes, for the price of one function; the second
-step is the retrofit the maintainer wants to keep small, and it stays one step however many courses come first.
+Against the ages of 63,212 patients newly diagnosed in Australian general practice (Bezabhe 2021: under 65 23.9%,
+65 to 74 27.7%, 75 to 84 30.6%, 85 and over 17.8%; mean 72.4; 53.7% men), measured with `af_bezabhe.py`: the rates
+on the cohort's residents without atrial fibrillation give 16.4%, 26.9%, 37.6% and 19.1% (mean 74.9; 55.7% men); B
+with deaths at 0.07 gives 12.8%, 29.4%, 45.9% and 11.9% (mean 73.9; 51.0% men). So B's new patients bunch at 75 to
+84 and are too few from 85 and under 65. The cause is the prevalence table, which B must follow: one figure from 75
+(14.9% of men, 12.2% of women) and one at 45 to 64 (1.0%, 0.5%). Australian women reach 11% by 81 to 86 and 25%
+by 89 to 94 (Abbas 2020). Finer prevalence bands would mend it and are not part of this design (#162); the
+paper's practices also served a younger population than the cohort's, by how much not measured.
+
+*Recommended: B, its first step with F1, with deaths at 0.07 a year for atrial fibrillation* (a judgement, to rule:
+Western Australia's 27.1% dead in three years, less the 5.7% the ABS death rates give those ages, over three
+years; atrial fibrillation found by a GP is the healthier half, so it may be high). It is what ruling 2 describes,
+for the price of one function; the second step is the retrofit the maintainer wants to keep small, and it stays one
+step however many courses come first.
 
 ### What the rulings change in the design below
 
-The design under "Design (step F1)" is as put on 2026-12-28 and is brought into line once the three points above
-are settled (the rates at 85 and over, the age at onset, the share at a score of 1): a coagulation profile among
-the tests; HAS-BLED beside the stroke score, in the note and in the decision; 0.2 at a score of 1; the chance of a
-diagnosis in the history from the rates read backwards, if Onset B is chosen; no change to the doses, the rate
-control, the stopped antiplatelet and NSAID, the review or the example notes.
+The design under "Design (step F1)" is as put on 2026-12-28 and is brought into line once the open points above
+are settled (the rates, the age at onset, the profile, the bleeding rule and the shares): a coagulation profile
+among the tests; HAS-BLED beside the stroke score, in the note and in the decision; the shares as ruled; the
+chance of a diagnosis in the history from the rates read backwards, if Onset B is chosen; no change to the doses,
+the rate control, the stopped antiplatelet and NSAID, the review or the example notes.
 
 ## The questions, as put (2026-12-28)
 

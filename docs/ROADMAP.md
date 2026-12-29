@@ -141,10 +141,11 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] **(decision)** Atrial fibrillation diagnosed during an adult's history
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): ruled in part on 2026-12-29.
-      Still to rule: the rates at 85 and over (Germany's claims rates, where the one Australian figure runs above
-      England's); how the age at onset is drawn, for every diagnosis (a rate for each year of life, read backwards;
-      atrial fibrillation first, the other fifteen conditions in a step of their own); what a coagulation profile
-      holds; no anticoagulant where HAS-BLED is higher than CHA2DS2-VA, and 0.2 started at a score of 1.
+      Still to rule: the rates (England's table times 1.35, Western Australia's level: Briffa 2016, supplied by the
+      maintainer); how the age at onset is drawn, for every diagnosis (a rate for each year of life, read backwards,
+      with a term for deaths; atrial fibrillation first, the other fifteen conditions in a step of their own); what
+      a coagulation profile holds; the form of the bleeding rule; the shares started (0.2 or 0.45 at a score of
+      1; fewer from 85 and with dementia, or not). Four papers supplied in full are worked in.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the

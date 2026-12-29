@@ -260,7 +260,7 @@ DOAC started and continued by a cardiologist is missed.
 
 | Figure | Population and year | Source | How read | Suggested parameter | Confidence and why |
 |---|---|---|---|---|---|
-| 64.6% (40,854 of 63,212) started an anticoagulant, at a median of 6 days after the recorded diagnosis | AU, MedicineInsight, new AF January 2009 to April 2019; mean age 72.4, 53.7% male | Bezabhe WM, et al. [14], doi:10.1111/eci.13457 | abstract | Median delay 6 days | Medium. Large; abstract only; the follow-up window is not stated in the abstract. |
+| 64.6% (40,854 of 63,212) started an anticoagulant, at a median of 6 days after the recorded diagnosis | AU, MedicineInsight, new AF January 2009 to April 2019; mean age 72.4, 53.7% male | Bezabhe WM, et al. [14], doi:10.1111/eci.13457 | abstract (full text since: section 9.7) | Median delay 6 days | Medium. Large; abstract only; the follow-up window is not stated in the abstract. |
 | Initiation rose from 44.8% (2009) to 72.2% (2019) | Same | [14] | abstract | About 0.75 of all new AF in 2025. **judgement** (trend continued slightly) | Medium. |
 | Higher odds of starting: high stroke risk 4.39, low bleeding risk 1.87, no dementia 1.81, male 1.29 (adjusted odds ratios) | Same | [14] | abstract | Fewer starts with dementia and in women | Medium. |
 | 25.1% (705 of 2,810) of low-risk patients were prescribed an anticoagulant within 60 days; 29.8% within 180 days; 33.1% within 365 days | AU, MedicineInsight, new AF 2011 to 2018 with CHA2DS2-VASc 0 (men) or 1 (women), which is CHA2DS2-VA 0; mean age 49.3 | Kefale AT, et al. [17], doi:10.3390/jcm12196182 | full text | 0.25 to 0.33 at CHA2DS2-VA 0 | High for what it measures. |
@@ -410,7 +410,8 @@ Rules and product information
 Measured practice
 
 14. Bezabhe WM, et al. Factors influencing oral anticoagulant use in patients newly diagnosed with atrial
-    fibrillation. Eur J Clin Invest 2021;51:e13457. PMID 33222261. doi:10.1111/eci.13457.
+    fibrillation. Eur J Clin Invest 2021;51:e13457. PMID 33222261. doi:10.1111/eci.13457. Abstract on the day; full text
+    supplied by the maintainer on 29 December 2026 (section 9.7).
 15. Bezabhe WM, et al. Ten-year trends in the use of oral anticoagulants in Australian general practice patients with
     atrial fibrillation. Front Pharmacol 2021;12:586370. PMID 33867975. PMC8044929. doi:10.3389/fphar.2021.586370.
 16. Bezabhe WM, et al. Eight-year trends in direct-acting oral anticoagulant dosing. J Patient Saf 2022. PMID
@@ -489,7 +490,8 @@ the SPORTIF validation (JACC), both Swedish cohort papers (Eur Heart J and Circu
 Haemostasis net benefit papers, the ESC 2020 guideline, the RCPA Manual (HTTP 403) and the rivaroxaban product
 information (404 on medsinfo.com.au again). For those, only the PubMed abstract or a guideline that reproduces the
 content was read, and each row says so. The 2016 Australian acute coronary syndrome guideline was not opened because
-the 2025 guideline replaces it.
+the 2025 guideline replaces it. The HAS-BLED paper and the MedicineInsight paper on new patients [14] were supplied by
+the maintainer later the same day: section 9.7.
 
 **Three findings a reader could miss.**
 
@@ -497,7 +499,8 @@ the 2025 guideline replaces it.
    score bleeding risk with ORBIT, which needs only age, haemoglobin, bleeding history, kidney function and
    antiplatelet use [14, 17, 18, 29]. No Australian HAS-BLED distribution in general practice was found.
 2. The rule "bleeding outweighs benefit when HAS-BLED is higher than the stroke score" was proposed by the authors of
-   HAS-BLED against the older CHADS2 score and only for CHADS2 of 2 or more (read through a paper that cites it [57]).
+   HAS-BLED against the older CHADS2 score and only for CHADS2 of 2 or more (read through a paper that cites it [57];
+   the paper itself, read since, adds that at a CHADS2 of 1 HAS-BLED must exceed 2: section 9.7).
    No guideline opened here adopted it, and the Australian 2018, American 2023 and European 2024 guidelines all say a
    bleeding score should not decide whether to anticoagulate [1, 8, 60].
 3. "Coagulation profile" has a written Queensland definition: APTT, PT, INR and fibrinogen [66]. The NSW guideline
@@ -523,7 +526,7 @@ the 2025 guideline replaces it.
 | Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
 |---|---|---|---|---|---|
 | 53 major bleeds (1.5%) in one year among 3,978 patients; C statistic 0.72 overall, 0.91 on antiplatelets alone and 0.85 on no antithrombotic | EU, Euro Heart Survey on AF, derivation cohort | Pisters R, et al. [47], doi:10.1378/chest.10-0134 | abstract | None | High for the totals. |
-| Major bleeds per 100 patient-years by score: 0, 1.13; 1, 1.02; 2, 1.88; 3, 3.74; 4, 8.70; 5, 12.50; 6, 0 (two patients at risk); nobody scored 7 to 9 | Same | Reported by a review page and an UpToDate graphic that cite [47]; see [69] | web page via tool, and snippet only | Yearly major bleed on an anticoagulant about 1% at a score of 0 to 1, 2% at 2, 4% at 3, 9% at 4 or more | Low. **Not verified** against the paper; the review page gives 3,456 patients where the abstract gives 3,978. |
+| Major bleeds per 100 patient-years by score: 0, 1.13; 1, 1.02; 2, 1.88; 3, 3.74; 4, 8.70; 5, 12.50; 6, 0 (two patients at risk); nobody scored 7 to 9 | Same | Reported by a review page and an UpToDate graphic that cite [47]; see [69] | web page via tool, and snippet only | Yearly major bleed on an anticoagulant about 1% at a score of 0 to 1, 2% at 2, 4% at 3, 9% at 4 or more | Low on the day. **Verified since** against the paper's Table 5 (section 9.7); the review page gives 3,456 patients where the abstract gives 3,978. |
 | Major bleeding rose stepwise with the score (p for trend below 0.0001); C statistic 0.50 to 0.67, and 0.68 in the 769 patients new to warfarin | International, SPORTIF III and V trials, 7,329 anticoagulated patients | Lip GYH, et al. [49], doi:10.1016/j.jacc.2010.09.024 | abstract | None | Medium. Rates per score are not in the abstract. |
 | C statistics for HAS-BLED and HEMORR2HAGES about 0.6 for intracranial and major bleeding | Sweden, 182,678 hospital AF patients, 2005 to 2008 | Friberg L, et al. [50], doi:10.1093/eurheartj/ehr488 | abstract | None | Medium. The table of rates per score is behind a paywall. |
 | Major bleeding 0.70 per 100 person-years over two years (stroke or systemic embolism 1.25; death 3.83); rates rose with each HAS-BLED grade | 30 countries, GARFIELD-AF, 17,162 newly diagnosed patients, 2010 to 2013 | Bassand JP, et al. [58], doi:10.1093/eurheartj/ehw233 | full text | Overall bleed rate under 1 per 100 a year in new AF | High. Per-score rates are in a supplement that was not opened. |
@@ -554,7 +557,7 @@ embolism in people who had been in hospital with AF, so they run higher than com
 
 | Statement | Source and section | How read | What it means for a generated record |
 |---|---|---|---|
-| "Pisters et al proposed that if HAS-BLED score is greater than CHADS2 score in patients with CHADS2 ≥2, then anticoagulation should not be given due to risk of bleeding." | Scowcroft AC, et al. [57], methods | full text of [57]. The proposal itself is in the body of [47], which was **not verified**. | The only published numeric rule found. It compares HAS-BLED with the older CHADS2 (no points for age 65 to 74 or vascular disease) and was stated for CHADS2 of 2 or more. |
+| "Pisters et al proposed that if HAS-BLED score is greater than CHADS2 score in patients with CHADS2 ≥2, then anticoagulation should not be given due to risk of bleeding." | Scowcroft AC, et al. [57], methods | full text of [57]. The proposal itself is in the body of [47], which was **not verified** on the day. Read since: it has a second arm at a CHADS2 of 1 (section 9.7). | The only published numeric rule found. It compares HAS-BLED with the older CHADS2 (no points for age 65 to 74 or vascular disease) and was stated for CHADS2 of 2 or more. |
 | The 2010 European guideline introduced HAS-BLED but did not adopt that rule: "a score of ≥3 indicates 'high risk', and some caution and regular review of the patient is needed following the initiation of antithrombotic therapy, whether with VKA or aspirin". It suggested dabigatran 110 mg rather than 150 mg at a score of 3 or more. | [48] section 4.1.4 and the footnote to Table 9. The text was searched for "outweigh" and for every use of HAS-BLED. | full text | A high score changes dose and review, not the decision. |
 | Earlier European wording (class IIa): "the HAS-BLED score should be considered to help address modifiable bleeding risk factors, and to identify patients at high risk of bleeding (HAS-BLED score ≥3) for early and more frequent clinical review and follow-up." | Quoted in the table of revised recommendations in [60]. The 2020 guideline itself was not opened. | full text of [60] | Score of 3 or more: earlier and more frequent review visits. |
 | European 2024: "Use of bleeding risk scores to decide on starting or withdrawing oral anticoagulation is not recommended in patients with AF to avoid under-use of anticoagulation." "Bleeding risk factors are rarely a reason to withdraw or withhold OAC in eligible patients, as the risk of stroke without anticoagulation often outweighs the risk of major bleeding." "This task force does not recommend a specific bleeding risk score". "There are very few absolute contraindications to OAC (especially DOAC therapy)": the examples given are primary intracranial tumours and an intracerebral bleed related to cerebral amyloid angiopathy. | [60] recommendation table 12 and section 6.7.1 | full text | The current European guideline has withdrawn any use of a score to withhold. |
@@ -583,7 +586,7 @@ bleeding risk" as true when both of these hold.
    comparison [57] moved from CHADS2 to the sexless score (**judgement**). "After correction" follows the Australian
    recommendation that reversible factors "should be identified and corrected" [1]: an antiplatelet or NSAID that
    stops when the anticoagulant starts scores 0, the INR item scores 0, and a systolic pressure above 160 is treated
-   first.
+   first. As published the comparison is looser at a score of 1, where HAS-BLED must exceed 2 (section 9.7).
 
 What this does: at CHA2DS2-VA 0 nobody starts. At 1 a start needs HAS-BLED of 0 or 1, so a 68-year-old with no other
 factor qualifies (1 against 1) and a 68-year-old with anaemia or a past bleed does not, which matches "more balanced"
@@ -599,7 +602,7 @@ or more.
 |---|---|---|---|---|---|
 | Bleeding risk by ORBIT, not HAS-BLED: low (0 to 2) 66.3%, medium (3) 18.6%, high (4 or more) 15.1%; mean 1.9 (SD 1.4) | AU, MedicineInsight, 16,075 new anticoagulant users, 2013 to 2017 | Kefale AT, et al. [18] Table 1, doi:10.3390/jcm11206022 | full text | One in three treated patients is not low bleeding risk | High. Treated patients only. |
 | ORBIT low in 99.3%, mean 0.41 (SD 0.60). Each extra ORBIT point lowered the odds of an anticoagulant by 20% (adjusted odds ratio 0.80, 95% CI 0.68 to 0.94) | AU, MedicineInsight, 2,810 new AF patients at low stroke risk, 2011 to 2018 | Kefale AT, et al. [17], doi:10.3390/jcm12196182 | full text | At CHA2DS2-VA 0, multiply the odds of starting by 0.8 for each ORBIT point | High for its group. |
-| Low bleeding risk (ORBIT) raised the odds of starting: adjusted odds ratio 1.87 (95% CI 1.72 to 2.03) | AU, MedicineInsight, 63,212 new AF patients, 2009 to 2019 | Bezabhe WM, et al. [14], doi:10.1111/eci.13457 | abstract | High or medium against low bleeding risk: odds of starting about 0.53 (**my calculation**: 1 divided by 1.87) | Medium. Abstract only; the cut-off used is not in the abstract. |
+| Low bleeding risk (ORBIT) raised the odds of starting: adjusted odds ratio 1.87 (95% CI 1.72 to 2.03) | AU, MedicineInsight, 63,212 new AF patients, 2009 to 2019 | Bezabhe WM, et al. [14], doi:10.1111/eci.13457 | abstract (full text since: section 9.7) | High or medium against low bleeding risk: odds of starting about 0.53 (**my calculation**: 1 divided by 1.87) | Medium. Abstract only; the cut-off used is not in the abstract. |
 | ORBIT low 54.1%, medium 20.3%, high 25.6%; medium or high risk made correction of wrong therapy in hospital less likely (adjusted odds ratio 0.46) | AU, Royal Hobart Hospital, 902 inpatients with known AF, 2021 to 2022; mean age 76.8 | Kefale B, et al. [29], doi:10.1111/eci.70011 | full text | Hospital patients carry more bleeding risk than general practice patients | Medium. One hospital. |
 | How ORBIT was computed from GP records: 1 point each for age 75 or more, eGFR below 60 and antiplatelet treatment; 2 points each for bleeding history and low haemoglobin (below 13 g/dL in men, 12 in women) | AU | [17, 18, 29] methods | full text | Every item exists in a GP record, which is why these authors chose it | High. |
 | The ten-year trends paper reports no bleeding score at all | AU, MedicineInsight, 41,751 patients | Bezabhe WM, et al. [15] | full text (searched for HAS-BLED, ORBIT and bleed) | None | High. |
@@ -663,11 +666,58 @@ alongside, and a cardiologist letter giving the stop date. Clopidogrel stops at 
 risk) and the DOAC continues alone. Outside that window an existing aspirin or clopidogrel stops on the day the
 anticoagulant starts.
 
+### 9.7 Two papers read in full afterwards (supplied by the maintainer, 29 December 2026)
+
+The HAS-BLED paper [47] and the MedicineInsight paper on new patients [14] are "abstract" in the rows above. The
+maintainer supplied both in full later the same day. The rows above stand as first written; where this section
+differs, this section is right. Neither file is in the repository. Percentages marked **my calculation** are from
+the papers' counts.
+
+**What changes.**
+
+1. **The published rule has two arms, and is against CHADS2.** At a CHADS2 of 2 or more the bleeding risk outweighs
+   the benefit when HAS-BLED exceeds CHADS2. At a CHADS2 of 1, HAS-BLED "must exceed 2". Section 9.3's suggestion
+   (HAS-BLED not higher than CHA2DS2-VA) is therefore stricter than the paper at a score of 1, where it withholds at
+   a HAS-BLED of 2.
+2. **The bleeds per score in 9.1 are right**: they match the paper's Table 5.
+3. **Australian general practice starts far more patients at the middle stroke risk than 0.2**: 56.7% over 2009 to
+   2019, and 32.0% at low risk. It starts fewer at 85 and over (54.4%, against 73% at 65 to 84), with dementia and
+   with chronic liver disease. The bleeding category makes no difference to the plain shares.
+
+**The HAS-BLED paper [47].**
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| The items as defined in the methods: systolic pressure over 160; chronic dialysis, a kidney transplant or a creatinine of 200 µmol/L or more; chronic liver disease (cirrhosis is the example) or a bilirubin over twice the upper limit with AST, ALT or ALP over three times; a previous stroke, "particularly lacunar"; a bleeding history or a predisposition (anaemia is the example); time in range under 60%; age over 65; an antiplatelet or NSAID; alcohol excess (8 or more units a week in the tables). Kidney and liver 1 point each; drugs and alcohol 1 point each | EU, Euro Heart Survey on AF, 2003 to 2004, 182 hospitals in 35 countries | Pisters 2010 [47], methods and Table 2, doi:10.1378/chest.10-0134 | Full text, supplied by the maintainer | As 9.1, now from the paper itself. Alcohol at 8 units a week, should the cohort ever draw it | High |
+| Who was counted: the abstract says 3,978 with complete follow-up; the results say 3,456 of 5,272 discharged alive (no mitral stenosis or valve surgery) had a known bleeding status; Table 3 has 53 with a bleed and 3,910 without; HAS-BLED could be counted in 3,071. Mean age 66.8 (SD 12.8), 59% men. 53 major bleeds in a year (1.5%), 9 of them intracerebral | Same | [47], abstract, results, Tables 3 and 5 | Full text, supplied by the maintainer | None. Explains the two totals 9.1 found | High that the paper gives all four numbers |
+| Major bleeds per 100 patient-years by HAS-BLED: 0, 1.13 (9 of 798); 1, 1.02 (13 of 1,286); 2, 1.88 (14 of 744); 3, 3.74 (7 of 187); 4, 8.70 (4 of 46); 5, 12.50 (1 of 8); 6, 0 (0 of 2); nobody at 7 to 9; all, 1.56 (48 of 3,071) | Same | [47], Table 5 | Full text, supplied by the maintainer | Verifies 9.1's row. Only if bleeds are ever generated | Medium. 48 bleeds; 7 or fewer at each score from 3 |
+| HAS-BLED of the survey's patients: 0 in 26.0%, 1 in 41.9%, 2 in 24.2%, 3 in 6.1%, 4 in 1.5%, 5 and 6 in 0.3% | Same, 3,071 patients | **My calculation** from Table 5 | Full text, supplied by the maintainer | The cohort's new patients score 0 in 17%, 1 in 75%, 2 in 7%, 3 in 1% (`af_bleed.py`): fewer at 2 or more, for want of a stroke, a past bleed, alcohol and liver disease on record | Medium. Hospital patients of 2003 to 2004, mean age 67 |
+| Items among patients discharged on an anticoagulant (2,115): systolic over 160 in 10.0%, kidney failure 5.3%, stroke 5.9%, prior major bleeding 1.7%, age over 65 53.3%, an antiplatelet 12.1%, alcohol 5.7% | Same | [47], Table 4 | Full text, supplied by the maintainer | Check for the cohort's items: systolic over 160 2.4%, kidney 3.8%, low haemoglobin 3.0%, over 65 82%, antiplatelet or NSAID 8.7% | Medium |
+| Four factors predicted a bleed on their own in this survey: a prior major bleed (odds ratio 7.51), age over 65 (2.66), kidney failure (2.86) and clopidogrel. Systolic over 160, stroke, alcohol and an antiplatelet of either kind (aspirin or clopidogrel, 0.81) did not, and came into the score from earlier reviews | Same | [47], Table 1, methods and discussion | Full text, supplied by the maintainer | None | High |
+| **The rule**: among patients who need an anticoagulant (CHADS2 2 or more), the bleeding risk outweighs the benefit if HAS-BLED exceeds the CHADS2 score; at a CHADS2 of 1 the HAS-BLED score "must exceed 2" | Same | [47], discussion | Full text, supplied by the maintainer | **The rule to apply, if one is applied**. CHADS2 gives no point for 65 to 74 or for vascular disease, and 1 for over 75, so it is never higher than CHA2DS2-VA | High that this is what the paper says. It is the authors' proposal from 48 bleeds, not a tested rule |
+| How often the rule would have withheld an anticoagulant: in 4 of 33 patients who bled (12%) and 34 of 1,580 who did not (2.2%), among those discharged on one at a CHADS2 of 1 or more. Together 38 of 1,613, **2.4%** | Same | [47], results; the total is **my calculation** | Full text, supplied by the maintainer | A rule of this kind should fire in about 1 patient in 40 | Medium |
+| On this cohort's new patients (weighted as in `af_bleed.py`): the rule as published fires in **0.8%** (1.0% of those at CHADS2 1 or more; 0.95% before the antiplatelet or NSAID stops); "HAS-BLED higher than CHA2DS2-VA" in **0.2%** (0.6% before); the published rule with CHA2DS2-VA in place of CHADS2 in **nobody**. CHADS2 of the new patients: 0 in 22.6%, 1 in 37.0%, 2 in 31.5%, 3 or more in 8.9% | This cohort's resident adults (seed 4, 20,000) | **My calculation** (`af_pisters.py`, a scratch script) | - | Whichever form is ruled, fewer than 1 new patient in 100 is refused on it, so in a default cohort it will seldom be seen | Medium. The cohort lacks four of the items |
+
+**The MedicineInsight paper on new patients [14].**
+
+| Figure | Population and year | Source (with DOI/URL) | How read | Suggested parameter | Confidence and why |
+|---|---|---|---|---|---|
+| 63,212 newly diagnosed; 40,854 (64.6%) started an anticoagulant, a median of 6 days after the recorded diagnosis, **interquartile range 0 to 212 days**. By year: 44.8% in 2009, 74.9% in 2018, 72.2% in the first four months of 2019 | AU, MedicineInsight, 429 practices, first recorded diagnosis 1 January 2009 to 25 April 2019; adults; none with venous thromboembolism or an anticoagulant before the diagnosis | Bezabhe 2021 [14], results and Figure 2, doi:10.1111/eci.13457 | Full text, supplied by the maintainer | Of those who start, a quarter start on the day of the diagnosis and a quarter later than seven months: one short delay does not describe it | High |
+| **Started, by stroke risk: low 2,016 of 6,299 (32.0%); moderate 2,848 of 5,023 (56.7%); high 35,990 of 51,890 (69.4%)**. Adjusted odds against low: moderate 2.16 (1.95 to 2.41), high 4.39 (3.99 to 4.83). Low is 10.0% of patients, moderate 7.9%, high 82.1% (**my calculation**) | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | Measured practice over the decade. The year 2018 by category is not given; all patients together rose from 64.6% (the decade) to 74.9% (2018) | High for the shares. The score is CHA2DS2-VASc, with the point for female sex; **the cut-offs of low, moderate and high are not stated** (the same group's paper [15] puts high at 2 or more) |
+| Started, by age: under 65 51.5%, 65 to 74 72.9%, 75 to 84 73.4%, **85 and over 54.4%**. Adjusted odds against under 65: 1.28, 1.32 and **0.58** (0.53 to 0.63) | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | From 85 about three quarters as many start as at 65 to 84 (54.4 / 73.4, **my calculation**) | High |
+| Started: men 65.6%, women 63.5% (adjusted odds for men 1.29); Aboriginal and Torres Strait Islander 62.2% against 67.4%; remote 61.4% against 65.0% in major cities | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | None proposed | High for the shares |
+| Bleeding risk by ORBIT (0 to 2 low, 3 medium, 4 or more high): low 51,526 (81.5%), medium 7,334 (11.6%), high 4,352 (6.9%). **Started: 64.6%, 65.7% and 63.6%**. Adjusted odds against high: low 1.87 (1.72 to 2.03), medium 1.05 (0.96 to 1.15) | Same | [14], methods, Tables 1 and 2; the shares of patients are **my calculation** | Full text, supplied by the maintainer | Corrects 9.4's row: the cut-offs are these, and the 1.87 is low against high. In the plain shares the bleeding category changes nothing; it shows only after adjusting for stroke risk and age | High |
+| Started with dementia 52.8% (adjusted odds 0.55), chronic liver disease 55.6% (0.54), prior bleeding 58.3% (381 patients; not in the model), a low haemoglobin 66.2%. By eGFR: under 30 68.9%, 30 to 44 73.6%, 45 to 59 74.3%, 60 and over 65.6% | Same | [14], Tables 1 and 2 | Full text, supplied by the maintainer | Dementia and liver disease halve the odds; a low haemoglobin and a low eGFR do not lower the share | High. The cohort holds dementia; it holds no liver disease or past bleed |
+| Of all who started over the decade: warfarin 38.2%, apixaban 27.5%, rivaroxaban 25.4%, dabigatran 8.9%. **Of the 6,125 who started in 2018: apixaban 48.2%, rivaroxaban 33.3%, dabigatran 9.9%, warfarin 8.6%** | Same | [14], results and Table 3; the 2018 shares are **my calculation** | Full text, supplied by the maintainer | Check on the cohort's PBS shares (apixaban 0.63, rivaroxaban 0.32, dabigatran 0.05 of the three in 2025 to 2026): the same order, apixaban still rising | High |
+| In 2018 at 85 and over: apixaban 57.5%, rivaroxaban 21.7%, warfarin 13.6%, dabigatran 7.2%. At an eGFR under 30 (239 patients): **apixaban 43.5%, warfarin 37.7%**, rivaroxaban 12.6%, dabigatran 6.3%; adjusted odds of warfarin against a DOAC 9.14 under 30 and 1.67 at 30 to 44 | Same | [14], Tables 3 and 4 | Full text, supplied by the maintainer | Under 30, warfarin and apixaban share the patients about evenly; the oldest get apixaban | Medium at an eGFR under 30 (239 patients) |
+| In April 2019 a DOAC was 94.0% of starts; of the DOACs apixaban 59.3%, dabigatran 7.7% | Same | [14], results and Figure 3 | Full text, supplied by the maintainer | Warfarin about 1 start in 17 by 2019 | High |
+
 ### Sources for section 9
 
 47. Pisters R, Lane DA, Nieuwlaat R, de Vos CB, Crijns HJ, Lip GY. A novel user-friendly score (HAS-BLED) to assess
     1-year risk of major bleeding in patients with atrial fibrillation: the Euro Heart Survey. Chest
-    2010;138:1093-100. PMID 20299623. doi:10.1378/chest.10-0134. Abstract only.
+    2010;138:1093-100. PMID 20299623. doi:10.1378/chest.10-0134. Abstract on the day; full text supplied by the
+    maintainer on 29 December 2026 (section 9.7).
 48. Camm AJ, et al. Guidelines for the management of atrial fibrillation (European Society of Cardiology). Eur Heart J
     2010;31:2369-429. doi:10.1093/eurheartj/ehq278. Read from
     <https://orbi.uliege.be/bitstream/2268/109822/1/Camm_Eur%20Heart%20J_2010_31_2369.pdf>.
