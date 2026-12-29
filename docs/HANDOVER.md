@@ -405,13 +405,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    ANCA-associated vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**: the calls of "As built:
    D1" not marked as ruled, those of "As built: D2", and `out/review/glomerular_anca_examples.md`. What D2 leaves out
    is #159. Found: #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too
-   loosely). **Atrial fibrillation is designed and ruled** (2026-12-29, two rounds;
+   loosely). **Atrial fibrillation is designed, ruled and approved** (2026-12-29;
    `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F1, the GP finds it; F2, a
-   hospital; F3, the cardiologist. **Next: the maintainer approves "Design (step F1)" and its seven calls; then F1's
-   plan (`superpowers:writing-plans`) and build.** F1 also brings the age at onset from yearly rates (`onset_age.py`),
-   for atrial fibrillation only; the other fifteen conditions follow in a step of their own. Found beside it: #160,
-   #161, #162 (ROADMAP). A medicine a GP starts in a history starts low (#123 for what does not yet). What the kidney
-   build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to judge (ROADMAP).
+   hospital; F3, the cardiologist. **Next: the maintainer reviews F1's plan and its nine calls
+   (`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`); then the build.** F1 also brings the
+   age at onset from yearly rates, for atrial fibrillation only (the other fifteen conditions later). Found beside
+   it: #160, #161, #162 (ROADMAP). A medicine a GP starts in a history starts low (#123 for what does not yet). What
+   the kidney build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2026-12-28 after D2, format 11, 300 patients at `--glomerular-disease 1000` in both profiles, its
    `main` a779436: 9 database tests pass, its survey rejects no message). Every ruling asked of 4b, 4c and 4d is given

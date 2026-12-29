@@ -1,9 +1,10 @@
 # Adult onsets, part 3: atrial fibrillation diagnosed during the history
 
-Status: **ruled** (2026-12-29, in two rounds: "Ruled by the maintainer" and "The open points, ruled"). "Design (step
-F1)" is brought into line with both and **awaits approval**, with the seven calls I made listed under "Calls made in
-bringing the design into line". Nothing is built. Issue 20; the third of the five adult onsets, after type 2
-diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
+Status: **approved** (2026-12-29: "design approved"), after two rounds of rulings ("Ruled by the maintainer" and "The
+open points, ruled"): "Design (step F1)" with the seven calls listed under "Calls made in bringing the design into
+line". Nothing is built. The plan of step F1, to review, makes nine calls of its own and lists them:
+`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Issue 20; the third of the five adult
+onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
 (`2026-12-17-adult-onset-ckd-design.md`).
 
 ## Intent
