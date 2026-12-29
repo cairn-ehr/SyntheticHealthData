@@ -18,7 +18,7 @@ from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort import coagulation, glomerular
 from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
@@ -350,6 +350,18 @@ def _episodes(
                 )
                 if not results:
                     continue  # PSA requested for a woman: never, but nothing to report
+            elif code == "COAG":
+                results = coagulation.measured(
+                    record,
+                    usual,
+                    history_start,
+                    day,
+                    analytes,
+                    effects,
+                    source,
+                    laboratory,
+                    stream(seed, "coagulation", record.person.id),
+                )
             else:
                 results = measure(
                     record, usual, history_start, day, analytes, effects, source, laboratory

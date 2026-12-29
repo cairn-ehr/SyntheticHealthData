@@ -256,6 +256,12 @@ ANALYTES: dict[str, Analyte] = {
             critical_by_age=((4, 50, 1000), (18, 20, None)),
         ),
         Analyte("inr", "INR", "{INR}", (0.9, 1.3), (0.9, 1.3), critical_high=8.0, decimals=1),
+        # The rest of a coagulation profile, adult intervals of Queensland Clinical Guidelines:
+        # PT and APTT are Pathology Queensland's ("Primary postpartum haemorrhage",
+        # MN24.1-V13-R29, Table 31), fibrinogen "Hypertension and pregnancy" (MN26.13-V10-R31).
+        Analyte("pt", "Prothrombin time", "s", (9, 13), (9, 13)),
+        Analyte("aptt", "APTT", "s", (25, 38), (25, 38)),
+        Analyte("fibrinogen", "Fibrinogen", "g/L", (1.7, 4.5), (1.7, 4.5), decimals=1),
         # Added for chronic disease monitoring. ALP, ALT, AST and GGT follow the Australasian
         # harmonised reference intervals for adults (AACB; Koerbin et al., Clin Chem Lab Med
         # 2019), ALT and AST as measured without pyridoxal phosphate. Urea follows the AACB's
