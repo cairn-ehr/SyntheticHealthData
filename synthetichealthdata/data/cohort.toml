@@ -1567,6 +1567,29 @@ survey_ages = [18, 25, 35, 45, 55, 65, 75]
 survey_male = [5.4, 6.1, 8.8, 8.3, 12.8, 19.5, 34.4]
 survey_female = [5.3, 5.8, 10.3, 8.2, 9.2, 11.9, 21.6]
 
+# Atrial fibrillation newly diagnosed in adults (issue 20). The design, with the maintainer's
+# rulings of 2026-12-29, is
+# docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md; every source is in
+# research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation.md ("research"
+# below, with its section).
+[onset.atrial_fibrillation]
+# New diagnoses a year per 1,000 people without atrial fibrillation, from each age on: England's
+# general-practice records, 2004 to 2018 (Mendonça 2020, doi:10.1136/bmjopen-2020-042518),
+# times 1.35 (ruled 2026-12-29), which is about the level of first admissions in Western Australia
+# (1.3 to 1.4 times; Briffa 2016, doi:10.1016/j.ijcard.2016.01.196; research, 8). The two bands
+# under 40 are not England's: a judgement from German rates (research, 1), times 1.35.
+ages = [18, 30, 40, 55, 65, 75, 85]
+male = [0.14, 0.41, 1.12, 4.32, 11.6, 24.3, 33.5]
+female = [0.08, 0.14, 0.43, 2.05, 7.1, 18.5, 27.4]
+# Deaths a year above those of others of the same age, for the age at onset (ruled 2026-12-29).
+# A judgement: 27.1% dead within three years of a first admission (Briffa 2016), less the 5.7%
+# the ABS death rates give those ages, over three years.
+excess_deaths = 0.07
+# The share of new diagnoses that the GP makes (ruled 2026-12-29). In England 41.9% were first in
+# the general practice record (Wu 2022, doi:10.1016/j.lanepe.2022.100386), which counts those
+# sent home from an emergency department; the 0.30 is a judgement.
+gp_share = 0.30
+
 # Who is treated with what: the probability that a class is drawn for a patient because of
 # the condition. A class already drawn for another condition is not drawn again, and a
 # medicine below its eGFR limit is not drawn at all, so these are not the shares of patients
