@@ -189,7 +189,7 @@ def diagnosed(
     entity = None if uncoded < share else row["icd11_entity"]
     entry = ConditionEntry(CONCEPT, row["label"], entity, day)
     record = adult_onset.with_condition(record, entry)
-    record, stopped = _without_nsaids(record, day, cfg["nsaid_stopped"])
+    record, stopped = without(record, "nsaid", day, cfg["nsaid_stopped"])
     started: list[MedicationEntry] = []
     # An ACE inhibitor or ARB for albuminuria, where the potassium and the blood pressure allow
     # it and the patient has had neither: one that was stopped is not tried again, as on a
@@ -270,7 +270,7 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord:
     if course.diagnosed is None or course.entry is None:
         return record
     record = adult_onset.with_condition(record, course.entry)
-    record, _ = _without_nsaids(record, course.diagnosed, course.cfg["nsaid_stopped"])
+    record, _ = without(record, "nsaid", course.diagnosed, course.cfg["nsaid_stopped"])
     for entry in course.started:
         record = _started_on_advice(record, entry)
     return record
@@ -286,15 +286,15 @@ def _potassium_limit() -> float:
     return float(parameters()["advice"]["acei_arb_potassium_below"])
 
 
-def _without_nsaids(
-    record: PatientRecord, day: date, reason: str
+def without(
+    record: PatientRecord, drug_class: str, day: date, reason: str
 ) -> tuple[PatientRecord, str | None]:
-    """The record with no NSAID from `day` on, and the one stopped that day, if any. One that
-    would have started later is never prescribed."""
+    """The record with no medicine of `drug_class` from `day` on, and the drug stopped that day,
+    if any, with `reason` on its row. One that would have started later is never prescribed."""
     kept: list[MedicationEntry] = []
     stopped = None
     for m in record.medications:
-        if m.drug_class != "nsaid" or (m.stopped is not None and m.stopped <= day):
+        if m.drug_class != drug_class or (m.stopped is not None and m.stopped <= day):
             kept.append(m)
         elif m.started < day:
             kept.append(replace(m, stopped=day, reason_stopped=reason))

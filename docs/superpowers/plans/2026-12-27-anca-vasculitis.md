@@ -147,13 +147,13 @@ def test_the_parameters_are_in_order():    # each range of [anca] and [anca.days
 **Files:**
 - Create: `synthetichealthdata/cohort/vasculitis_course.py`, `tests/test_vasculitis_course.py`
 - Modify: `cohort/glomerular_course.py` (`drawn`, `played`, `with_serology` pass a vasculitis on),
-  `cohort/kidney_diagnosis.py` (`_without_nsaids(record, day, reason, drug_class="nsaid")`),
+  `cohort/kidney_diagnosis.py` (`without(record, drug_class, day, reason)`),
   `cohort/documents.py` (no `discharge_summary` for an admission whose reason is not in `discharge.DIAGNOSES`),
   `cohort/kidney_failure.py` (`recorded`: no stage 5 for a record with `anca_vasculitis`),
   `data/glomerular.toml` (`[anca.medicines]`), `data/cohort.toml` (`[unii]`: rituximab)
 
 **Interfaces:**
-- Consumes: Task 1; `kidney_diagnosis.Course`, `added`, `free_day`, `span`, `_without_nsaids`, `_potassium_limit`;
+- Consumes: Task 1; `kidney_diagnosis.Course`, `added`, `free_day`, `span`, `without`, `_potassium_limit`;
   `medicines.min_egfr`, `moiety_of`; `monitoring._episodes`; `adult_onset.with_condition`.
 - Produces, in `vasculitis_course.py` (it does not import `glomerular_course`):
   - `begun(seed, record, baseline, onset: glomerular.Onset, start: date, end: date) -> tuple[PatientRecord, Baseline]`
@@ -181,7 +181,7 @@ def test_the_parameters_are_in_order():    # each range of [anca] and [anca.days
 **`played`**, each step only where its day is before `end`:
 
 1. **The admission.** Every medicine of a class in `withheld` or `ceased` that is taken on `admitted` stops that
-   day, with its reason; none of a `ceased` class starts later (`_without_nsaids` with the class). A medicine that
+   day, with its reason; none of a `ceased` class starts later (`without` with the class). A medicine that
    starts on or after `admitted` and whose `min_egfr` is above the lowest usual eGFR from its first day to `end`
    is left out. `Admission.withheld` lists the classes stopped; `Course.stopped` the drugs.
 2. **The discharge.** `[anca.medicines]`, all from `discharged`:

@@ -547,7 +547,7 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord: ...
   - `anticoagulated`: the entry at `strength` (`at_strength`), or for warfarin as `_dosed` draws it; its PBS item
     only where `pbs_met` (warfarin's is unrestricted and stays).
   - `without`: no medicine of the class from `day` on, and whether one stopped that day: the rule of
-    `kidney_diagnosis._without_nsaids` for any class.
+    `kidney_diagnosis.without` for any class.
   - `stopped`: the record without the classes in `course.stopped` from their day, by `without`, with
     `reason_stopped`.
   - `applied`: the condition, `stopped`, and `course.started` through `_started_on_advice`. The record itself where

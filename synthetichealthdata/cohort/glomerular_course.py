@@ -41,11 +41,11 @@ from synthetichealthdata.cohort.equations import kdigo_g
 from synthetichealthdata.cohort.kidney_diagnosis import (
     _potassium_limit,
     _start,
-    _without_nsaids,
     added,
     free_day,
     pressure_allows,
     span,
+    without,
 )
 from synthetichealthdata.cohort.medicines import moiety_of
 from synthetichealthdata.cohort.model import (
@@ -200,7 +200,7 @@ def begun(
 
     stopped = None
     if days["results"] < end:
-        record, stopped = _without_nsaids(record, days["results"], cfg["nsaid_stopped"])
+        record, stopped = without(record, "nsaid", days["results"], cfg["nsaid_stopped"])
     kidney = kidney_diagnosis.Course(None, parameters()["onset"]["ckd"])
     kidney = added(kidney, days["collected"], ("EUC", "FBC", "ACR"), FOUND)
     kidney = added(kidney, days["repeat"], ("EUC", "ACR"), REPEAT)

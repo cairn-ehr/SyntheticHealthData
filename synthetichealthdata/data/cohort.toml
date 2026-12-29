@@ -1662,7 +1662,9 @@ apixaban = { usual = "5 mg", reduced = "2.5 mg", age = 80, creatinine = 133 }
 # Reduced below an eGFR of 50 and not started below 30 (the guideline above, by creatinine
 # clearance; its product information was not opened).
 rivaroxaban = { usual = "20 mg", reduced = "15 mg", egfr_below = 50, least_egfr = 30 }
-# Reduced from 75, or at an eGFR of 50 or less (product information, Pradaxa).
+# Reduced from 75 (product information, Pradaxa), or at an eGFR of 50 or less: there the product
+# information says only that the reduced dose "may be considered" at a creatinine clearance of 30
+# to 50. Making that a rule, and reading the eGFR for the clearance, is the design's choice.
 dabigatran = { usual = "150 mg", reduced = "110 mg", age = 75, egfr_at_most = 50 }
 
 # Who is treated with what: the probability that a class is drawn for a patient because of

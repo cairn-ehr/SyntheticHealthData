@@ -3,6 +3,7 @@ records."""
 
 from __future__ import annotations
 
+import random
 from collections import Counter
 from collections.abc import Sequence
 from datetime import date, timedelta
@@ -10,14 +11,21 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort.fibrillation import (
+    CONCEPT,
+    Course,
+    Onset,
     anticoagulant,
+    anticoagulated,
+    applied,
     bleeding_score,
     chance,
     label_dose,
     pbs_met,
+    rate_control,
     reason,
     score,
 )
+from synthetichealthdata.cohort.medicines import _entry, at_strength
 from synthetichealthdata.cohort.model import (
     Clinician,
     ConditionEntry,
@@ -27,9 +35,11 @@ from synthetichealthdata.cohort.model import (
     Result,
 )
 from synthetichealthdata.cohort.spec import parameters
+from tests.test_kidney_onset import _lowest
 
 GP = Clinician("Lee", "Anna", "2345678A", "8003610000000001", "Synthetic Family Practice")
 LONG_AGO = date(2000, 1, 1)
+DAY = date(2025, 3, 3)
 
 
 def _record(
@@ -49,6 +59,11 @@ def _record(
 
 def _result(analyte: str, value: float, flag: str = "N") -> Result:
     return Result(analyte, value, "", None, None, flag)
+
+
+def _onset(due: date) -> Onset:
+    """The draws of an event found by the pulse alone, all in the middle."""
+    return Onset(due, None, 80, 0.5, 0.5, (0.5, 0.5, 0.5, 0.5), 0.5)
 
 
 CFG = parameters()["onset"]["atrial_fibrillation"]
@@ -147,3 +162,82 @@ def test_the_pbs_item_needs_one_of_the_restrictions_risk_factors() -> None:
     assert not pbs_met(_record(age=70, has=["ischaemic_heart_disease"]), day)
     assert pbs_met(_record(age=75), day)
     assert pbs_met(_record(age=50, has=["hypertension"]), day)
+
+
+def test_a_rate_under_90_is_left_alone() -> None:
+    assert rate_control(_record(age=70), DAY, 89, random.Random(1), 70.0) == []
+
+
+def test_metoprolol_starts_as_half_a_50_mg_tablet_twice_a_day() -> None:
+    (m,) = rate_control(_record(age=70), DAY, 90, random.Random(1), 70.0)
+    assert (m.drug, m.pbs_code, m.directions) == (
+        "metoprolol tartrate",
+        "1324Q",
+        "half a tablet twice daily",
+    )
+    assert (m.strength, m.started) == ("50 mg", DAY)
+
+
+def test_with_asthma_no_beta_blocker_starts() -> None:
+    # Diltiazem's own test comes with its data; until then the branch raises rather than give a
+    # beta blocker.
+    with pytest.raises((KeyError, ValueError, LookupError)):
+        rate_control(_record(age=70, has=["asthma"]), DAY, 104, random.Random(1), 70.0)
+
+
+def test_one_who_takes_a_beta_blocker_or_has_asthma_and_heart_failure_gets_digoxin() -> None:
+    for record in (
+        _record(age=70, takes=["beta_blocker"]),
+        _record(age=70, has=["asthma", "heart_failure"]),
+    ):
+        (m,) = rate_control(record, DAY, 100, random.Random(1), 70.0)
+        assert (m.drug, m.pbs_code, m.directions) == (
+            "digoxin",
+            "2605D",
+            "daily",
+        )  # 62.5 micrograms
+    assert rate_control(_record(age=70, takes=["digoxin"]), DAY, 100, random.Random(1), 70.0) == []
+
+
+def test_heart_failure_without_a_beta_blocker_gets_one_for_it_at_its_lowest_strength() -> None:
+    allowed = parameters()["prescribing"]["indicated"]["heart_failure"]["beta_blocker"]
+    for seed in range(40):
+        (m,) = rate_control(
+            _record(age=70, has=["heart_failure"]), DAY, 100, random.Random(seed), 70.0
+        )
+        assert m.drug in allowed
+        assert m.strength == _lowest(m.drug)  # as test_kidney_onset finds the lowest strength
+
+
+def test_the_anticoagulant_has_its_item_only_where_the_restriction_is_met() -> None:
+    covered = anticoagulated(_record(age=76), DAY, "apixaban", "5 mg", 0.5)
+    assert (covered.strength, covered.directions, covered.pbs_code) == (
+        "5 mg",
+        "twice daily",
+        "2735Y",
+    )
+    private = anticoagulated(
+        _record(age=70, has=["ischaemic_heart_disease"]), DAY, "apixaban", "5 mg", 0.5
+    )
+    assert private.pbs_code is None and private.strength == "5 mg"
+    assert anticoagulated(_record(age=60), DAY, "warfarin", None, 0.5).pbs_code is not None
+
+
+def test_applied_puts_the_course_on_a_record_and_nothing_before_its_days() -> None:
+    record = _record(age=72, has=["hypertension"], takes=["antiplatelet", "nsaid"])
+    entry = ConditionEntry(CONCEPT, "Atrial fibrillation", None, DAY)
+    drug = anticoagulated(record, DAY + timedelta(days=6), "apixaban", "5 mg", 0.5)
+    stops = (("antiplatelet", drug.started), ("nsaid", drug.started))
+    course = Course(_onset(DAY), CFG, diagnosed=DAY, entry=entry, started=(drug,), stopped=stops)
+    after = applied(record, course)
+    # By drug: the row of a medicine that stops later has its stop and the reason already.
+    assert [m.drug for m in after.taking(DAY)] == [m.drug for m in record.taking(DAY)]
+    assert {m.drug_class for m in after.taking(drug.started)} == {"anticoagulant"}
+    assert any(c.concept == CONCEPT and c.onset == DAY for c in after.conditions)
+    assert applied(record, Course(_onset(DAY), CFG)) == record
+
+
+def test_a_strength_the_pbs_does_not_list_is_refused() -> None:
+    entry = _entry("apixaban", "anticoagulant", DAY, None)
+    with pytest.raises(ValueError, match="apixaban"):
+        at_strength(entry, "10 mg")

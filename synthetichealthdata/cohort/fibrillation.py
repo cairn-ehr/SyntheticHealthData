@@ -1,22 +1,34 @@
 """Atrial fibrillation that the GP finds during an adult's history (issue 20): the course's
-dataclasses and its rules.
+dataclasses, its rules and its medicines.
 
 The rules are pure functions: the stroke score (CHA2DS2-VA) and the bleeding score, the chance
 of an anticoagulant and the reason where none starts, which anticoagulant and at what dose, and
-whether the PBS restriction is met. The design, with the maintainer's rulings, is
+whether the PBS restriction is met. `rate_control` and `anticoagulated` make the medicines that
+start, and `applied` puts what the course has done so far on a record. The design, with the
+maintainer's rulings, is
 docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md; the values, with
 their sources, are in cohort.toml, `[onset.atrial_fibrillation]`.
 """
 
 from __future__ import annotations
 
+import random
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from typing import Any
 
+from synthetichealthdata.cohort.adult_onset import with_condition
+from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.medicines import calibration_medicines, min_egfr
+from synthetichealthdata.cohort.kidney_diagnosis import _start, without
+from synthetichealthdata.cohort.medicines import (
+    _dosed,
+    _entry,
+    at_strength,
+    calibration_medicines,
+    min_egfr,
+)
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
     MedicationEntry,
@@ -28,6 +40,8 @@ from synthetichealthdata.cohort.spec import parameters
 CONCEPT = "atrial_fibrillation"
 NEW = "new atrial fibrillation"
 """The reason of the collection requested at the diagnosis."""
+FEWER_FROM = 85
+"""The age from which fewer start an anticoagulant (`anticoagulant_from_85` in cohort.toml)."""
 
 
 @dataclass(frozen=True)
@@ -175,7 +189,7 @@ def chance(stroke: int, bleeding: int, age: int, cfg: Mapping[str, Any]) -> floa
     shares = cfg["anticoagulant_at"]
     top = len(shares) - 1
     p = float(shares[min(stroke, top)])
-    if age >= 85 and stroke >= top:
+    if age >= FEWER_FROM and stroke >= top:
         p = float(cfg["anticoagulant_from_85"])
     if bleeding > stroke:
         odds = cfg["bleeding_higher_odds"] * p / (1 - p)
@@ -190,7 +204,7 @@ def reason(stroke: int, bleeding: int, age: int) -> str:
         return "score 0"
     if bleeding > stroke:
         return "bleeding"
-    if age >= 85:
+    if age >= FEWER_FROM:
         return "fall"
     return "score 1" if stroke == 1 else "prefers"
 
@@ -217,8 +231,8 @@ def anticoagulant(u: float, age: int, creatinine: float, egfr: float, egfr_now: 
     shares = calibration_medicines()["anticoagulant"]["drugs"]
     options = [
         (drug, share)
-        # The commonest first, whatever order the calibration file lists them in.
-        for drug, share in sorted(shares.items(), key=lambda item: -item[1])
+        # The commonest first and equal shares by name, whatever the calibration file's order.
+        for drug, share in sorted(shares.items(), key=lambda item: (-item[1], item[0]))
         if drug != "warfarin"
         and label_dose(drug, age, creatinine, egfr) is not None
         and egfr_now >= min_egfr(drug, "anticoagulant")
@@ -237,3 +251,65 @@ def pbs_met(record: PatientRecord, day: date) -> bool:
     which no adult of the cohort has)."""
     listed = {"hypertension", "type_1_diabetes", "type_2_diabetes", "heart_failure"}
     return record.person.age_on(day) >= 75 or bool(_active(record, day) & listed)
+
+
+def rate_control(
+    record: PatientRecord, day: date, rate: int, rng: random.Random, egfr_now: float
+) -> list[MedicationEntry]:
+    """The medicine the GP starts on `day` for a ventricular rate of `rate` a minute, as a list
+    of one; empty below `rate_treated_from`, and for a patient who takes digoxin already (call 7
+    of the plan).
+
+    Digoxin beside a beta blocker that is taken already, and for asthma with heart failure, which
+    bars both a beta blocker and diltiazem; diltiazem for asthma; for heart failure one of its
+    own beta blockers (call 6 of the design); metoprolol for everyone else. `egfr_now` is the
+    kidney function at the end of the history. One draw is taken from `rng` in every case.
+    """
+    p, own = parameters(), random.Random(rng.random())
+    has, takes = _active(record, day), {m.drug_class for m in record.taking(day)}
+    if rate < p["onset"][CONCEPT]["rate_treated_from"] or "digoxin" in takes:
+        return []
+    if "beta_blocker" in takes or {"asthma", "heart_failure"} <= has:
+        entry = at_strength(_entry("digoxin", "digoxin", day, None), "62.5 micrograms")
+    elif "asthma" in has:
+        # The calibration gets diltiazem in the next commit; until then this branch raises.
+        entry = at_strength(_entry("diltiazem", "rate_ccb", day, None), "180 mg")
+    elif "heart_failure" in has:
+        return _start(record, "beta_blocker", day, own, egfr_now, low=True)
+    else:
+        entry = _entry("metoprolol tartrate", "beta_blocker", day, None)
+        entry = at_strength(entry, "50 mg", "half a tablet twice daily")
+    if own.random() < p["coding"]["uncoded_medicines"]:
+        entry = replace(entry, drugref=None)
+    return [entry]
+
+
+def anticoagulated(
+    record: PatientRecord, day: date, drug: str, strength: str | None, u: float
+) -> MedicationEntry:
+    """The anticoagulant `drug` started on `day`: a direct one at `strength` (`label_dose`), with
+    its PBS item only where `pbs_met`; warfarin, whose `strength` is None and whose item has no
+    restriction, at the strength the uniform draw `u` picks."""
+    entry = _entry(drug, "anticoagulant", day, None)
+    if strength is None:
+        return _dosed(entry, u)
+    entry = at_strength(entry, strength)
+    return entry if pbs_met(record, day) else replace(entry, pbs_code=None)
+
+
+def stopped(record: PatientRecord, course: Course) -> PatientRecord:
+    """`record` without the classes the course stops, each from its day on."""
+    for drug_class, day in course.stopped:
+        record, _ = without(record, drug_class, day, course.cfg["reason_stopped"])
+    return record
+
+
+def applied(record: PatientRecord, course: Course) -> PatientRecord:
+    """`record` with what the course changes in it so far: the condition, the medicines that
+    stop and those that start. The record itself before the diagnosis."""
+    if course.entry is None:
+        return record
+    record = stopped(with_condition(record, course.entry), course)
+    for entry in course.started:
+        record = _started_on_advice(record, entry)
+    return record
