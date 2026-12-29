@@ -407,8 +407,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    is #159. Found: #127 (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too
    loosely). **Atrial fibrillation is designed, ruled and approved** (2026-12-29;
    `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F1, the GP finds it; F2, a
-   hospital; F3, the cardiologist. **Next: the maintainer reviews F1's plan and its nine calls
-   (`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`); then the build.** F1 also brings the
+   hospital; F3, the cardiologist. **Next: build F1 by its plan, reviewed 2026-12-29, task by task
+   (`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`; subagent-driven).** F1 also brings the
    age at onset from yearly rates, for atrial fibrillation only (the other fifteen conditions later). Found beside
    it: #160, #161, #162 (ROADMAP). A medicine a GP starts in a history starts low (#123 for what does not yet). What
    the kidney build leaves out is #121, #143 and #144. Adult risk factors: S1 built, to judge (ROADMAP).

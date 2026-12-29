@@ -39,7 +39,8 @@ with `kidney_diagnosis.py` and `kidney_notes.py` (kidney disease).
 - No document names atrial fibrillation, prints an irregular pulse or lists a medicine of the course before the day
   of the diagnosis. No note names a fall risk, a horse or alcohol: nothing in a record says so (call 5).
 - Not in F1 (the design's non-goals): a hospital finding it, a Holter, a cardiologist, a change of dose or drug
-  later, a second look at a patient not started, fewer starts in a remote community, dementia.
+  later, a second medicine for a rate that stays fast, a second look at a patient not started, fewer starts in a
+  remote community, dementia.
 - `cohort.sqlite` keeps format 11: no column changes.
 - Branch `atrial-fibrillation-f1`, from `main` once PR 163 is merged, else from `atrial-fibrillation-design`. Stage
   files by name.
@@ -61,7 +62,8 @@ with `kidney_diagnosis.py` and `kidney_notes.py` (kidney disease).
 
 ## Calls of this plan (to correct)
 
-The design leaves these to the builder. Each is marked where it is built and listed in "As built: F1".
+The design leaves these to the builder. Each is marked where it is built and listed in "As built: F1". The
+maintainer reviewed them on 2026-12-29 and ruled on calls 6 and 7; the others stand, to correct on the drawn examples.
 
 1. **A year of life is a year before today:** the year of life `age - k` lies k to k+1 years before the as-of date,
    for k from 0 to `longest - 1`, with `longest = min(25, max(1, age - 18))` as today's draw has it.
@@ -75,8 +77,12 @@ The design leaves these to the builder. Each is marked where it is built and lis
 5. **The pulse of a later note** is the ECG's rate, 15 lower from 14 days after a medicine for the rate starts, plus
    a third of the distance of the usual draw from 72.
 6. **A patient with an echocardiogram on record in the 24 months before** the course's would be due has no second
-   one; the review quotes the one there is.
-7. **A patient who already takes digoxin** gets no medicine for the rate.
+   one; the review quotes the one there is. *Ruled 2026-12-29:* "echo is repeated more often as needed - for
+   example, a decompensating heart failure without obvious reason, else the 24 months holds". The repeat at a
+   decompensation is heart failure's, the next onset, and is not built here.
+7. **A patient who already takes digoxin** gets no medicine for the rate. *Ruled 2026-12-29:* "Digoxin as
+   monotherapy OK for now, but not unusual to require more than one drug for rate control". A second medicine added
+   because the rate stays fast is not built here.
 8. **At a score of 0** the note says no anticoagulant is recommended at this score. Where one is recommended and the
    patient prefers not to start, the words are "The patient prefers not to start one; not started."
 9. **The targets of `tests/test_treatment.py`** leave out a patient whose atrial fibrillation the GP found in the

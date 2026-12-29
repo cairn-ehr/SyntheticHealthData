@@ -2,7 +2,7 @@
 
 Status: **approved** (2026-12-29: "design approved"), after two rounds of rulings ("Ruled by the maintainer" and "The
 open points, ruled"): "Design (step F1)" with the seven calls listed under "Calls made in bringing the design into
-line". Nothing is built. The plan of step F1, to review, makes nine calls of its own and lists them:
+line". The plan of step F1 makes nine calls of its own and lists them; the maintainer reviewed it the same day:
 `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Issue 20; the third of the five adult
 onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
 (`2026-12-17-adult-onset-ckd-design.md`).
@@ -91,6 +91,10 @@ heart failure, 4% take an antiplatelet.
 - Calcium and magnesium: the cohort measures neither. The ECG as data: it is a line of the note.
 - The patients who have it already. Their anticoagulant ignores the score (#160) and many take a beta blocker the PBS
   keeps for heart failure (#161); both are older faults, lodged.
+- A second medicine for the rate where one does not slow it enough ("not unusual to require more than one drug
+  for rate control", ruled 2026-12-29), and an echocardiogram repeated within 24 months because it is needed
+  ("for example, a decompensating heart failure without obvious reason"): the second with heart failure, the next
+  onset.
 - A patient not started is not reconsidered when their score rises later in the history. Dementia, a stroke, a
   past bleed, alcohol and liver disease do not count in either score or in the share, because no adult of the
   cohort has one on record. Fewer starts in a remote community (the second round's ruling 4) wait for the remote
