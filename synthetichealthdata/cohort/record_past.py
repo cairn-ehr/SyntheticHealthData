@@ -1,7 +1,7 @@
 """The past of an adult's record, put on it after its conditions and current medicines.
 
 `with_past` is the one step here: `simulate.draw_patient` calls it once, on the record it has
-just built, before anything is decided about smoking, urine albumin or the history's courses.
+just built, before the history's courses are applied to the record.
 """
 
 from __future__ import annotations

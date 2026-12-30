@@ -73,6 +73,10 @@ CFG = parameters()["onset"]["atrial_fibrillation"]
 def test_the_stroke_score_counts_what_is_on_record_that_day() -> None:
     day = date(2025, 3, 3)
     assert score(_record(age=60), day) == (0, ())
+    assert score(_record(age=64), day) == (0, ())
+    assert score(_record(age=65), day) == (1, ("age 65 to 74",))
+    assert score(_record(age=74), day) == (1, ("age 65 to 74",))
+    assert score(_record(age=75), day) == (2, ("age 75 or over",))
     assert score(_record(age=72, has=["hypertension"]), day) == (
         2,
         ("age 65 to 74", "hypertension"),

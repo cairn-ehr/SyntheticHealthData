@@ -132,3 +132,6 @@ def test_every_analyte_code_is_for_that_analyte(release) -> None:  # type: ignor
         # Every result is on blood, serum or plasma except the urine albumin/creatinine ratio.
         urine = release[code]["SYSTEM"] == "Urine"
         assert urine == (analyte == "uacr"), (analyte, code, release[code]["SYSTEM"])
+        # A clotting test is done on platelet poor plasma.
+        if analyte in ("pt", "inr", "aptt", "fibrinogen"):
+            assert release[code]["SYSTEM"] == "PPP", (analyte, code, release[code]["SYSTEM"])
