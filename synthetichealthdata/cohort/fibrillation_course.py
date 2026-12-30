@@ -4,8 +4,9 @@
 during the history, and if not when it began; `draw` takes every draw of the event. `played` then
 plays the course on the patient's record, step by step, each reading the results so far: the ECG
 and a medicine for the rate, the tests, the echocardiogram's day, the visit that decides about an
-anticoagulant, the pain management review after an NSAID it stops, and what is repeated. `beside`
-plays it together with the courses of diabetes and kidney disease found in the same history.
+anticoagulant, the pain management review after an NSAID it stops, what is repeated, and another
+anticoagulant where the kidneys no longer allow the first. `beside` plays it together with the
+courses of diabetes and kidney disease found in the same history.
 
 As for those two (adult_onset.py, kidney_onset.py), every collection of such a patient is measured
 from a stream of its own day, so a later step never changes an earlier result. The rules are in
@@ -46,15 +47,17 @@ from synthetichealthdata.cohort.fibrillation import (
 )
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, pain_review, span
 from synthetichealthdata.cohort.kidney_onset import ROUNDS
+from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
+    MedicationEntry,
     PatientRecord,
     _years_between,
 )
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.rendering import Context
+from synthetichealthdata.cohort.rendering import Context, unsettled
 from synthetichealthdata.cohort.spec import CohortSpec, _pick, parameters, stream
 from synthetichealthdata.cohort.visits import blood_pressure
 
@@ -167,6 +170,10 @@ def played(
     def measured(course: Course) -> tuple[Episode, ...]:
         return _episodes(seed, *reached(course), history_start, end)
 
+    # The days of the visits of the courses of diabetes and kidney disease beside this one: no
+    # visit about results is on one of them.
+    beside_it = {v.day for c in (usual.diabetes, usual.kidney) if c is not None for v in c.visits}
+
     course = Course(onset, cfg)
     day = free_day(record, onset.due)
     if day >= end:
@@ -195,11 +202,7 @@ def played(
     visit = day
     if asked:
         visit = free_day(record, day + span(onset.days[1], cfg["results_days"]))
-        # Nor on a day of a visit of the course of diabetes or kidney disease beside this one.
-        beside_it = [c for c in (usual.diabetes, usual.kidney) if c is not None]
-        taken = {e.collected.date() for e in episodes} | {
-            v.day for c in beside_it for v in c.visits
-        }
+        taken = {e.collected.date() for e in episodes} | beside_it
         issued = max((e.issued.date() for e in episodes if e.collected.date() == collected),
                      default=end)  # fmt: skip
         while visit <= issued or visit in taken:
@@ -207,9 +210,7 @@ def played(
         if visit >= end:
             return reached(course)
         course = replace(course, visits=(*course.visits, Visit(visit, "results", (collected,))))
-    course = _decided(
-        reached(course)[0], course, episodes, visit, for_pressure, strength, coded, egfr_now
-    )
+    course = _decided(reached(course)[0], course, episodes, visit, for_pressure, strength, coded)
 
     # 5. The pain management review, where an NSAID stopped.
     found, _ = reached(course)
@@ -233,7 +234,42 @@ def played(
     )
     if abnormal and repeated < end:
         course = replace(course, collections=(*course.collections, (repeated, abnormal, REPEAT)))
+
+    # 7. Another anticoagulant, each time the kidneys no longer allow the one taken.
+    while (due := barred(reached(course)[0], course, episodes := measured(course))) is not None:
+        result, seen = due
+        taken = {e.collected.date() for e in episodes} | {v.day for v in course.visits} | beside_it
+        while seen in taken:
+            seen = free_day(record, seen + timedelta(days=1))
+        if seen >= end:
+            break
+        course = _changed(reached(course)[0], course, result, seen, strength, coded)
     return reached(course)
+
+
+def barred(
+    record: PatientRecord, course: Course, episodes: tuple[Episode, ...]
+) -> tuple[Episode, date] | None:
+    """The first of `episodes` whose eGFR is below the limit of the direct anticoagulant that the
+    course started last ([prescribing.min_egfr]), while it is taken, and the day the GP acts on it:
+    the first free one after the report. None where there is none.
+
+    A result that a stay in hospital still moves (`rendering.unsettled`) decides nothing: the
+    guideline quoted in the ruling of 2026-12-30 calls the eGFR unreliable "while creatinine is
+    changing rapidly".
+    """
+    ours = [m for m in course.started if m.drug_class == "anticoagulant"]
+    if not ours:
+        return None
+    limit = min_egfr(ours[-1].drug, "anticoagulant")
+    for e in episodes:
+        on = e.collected.date()
+        low = any(r.analyte == "egfr" and r.value < limit for p in e.panels for r in p.results)
+        if low and on > ours[-1].started and unsettled(record, on) is None:
+            day = free_day(record, e.issued.date() + timedelta(days=1))
+            taken = {(m.drug, m.started) for m in record.taking(day)}
+            return (e, day) if (ours[-1].drug, ours[-1].started) in taken else None
+    return None
 
 
 def owed(record: PatientRecord, day: date, episodes: tuple[Episode, ...]) -> tuple[str, ...]:
@@ -263,7 +299,6 @@ def _decided(
     for_pressure: random.Random,
     strength: float,
     coded: float,
-    egfr_now: float,
 ) -> Course:
     """The course with what the GP decides about an anticoagulant on `day`, on `record` as the
     course has left it, and what follows from a start: what stops, and the kidneys watched.
@@ -280,14 +315,10 @@ def _decided(
     drug = None
     if onset.start < chance(stroke[0], bleeding[0], age, cfg):
         creatinine, egfr = results["creatinine"].value, results["egfr"].value
-        drug = anticoagulant(onset.drug, age, creatinine, egfr, egfr_now)
-        direct = drug != "warfarin"
-        dose = label_dose(drug, age, creatinine, egfr) if direct else None
-        entry = anticoagulated(record, day, drug, dose, strength)
-        if coded < parameters()["coding"]["uncoded_medicines"]:
-            entry = replace(entry, drugref=None)
+        entry = _prescribed(record, day, onset.drug, creatinine, egfr, strength, coded)
+        drug = entry.drug
         low, high = cfg["kidney_every_egfr"]
-        watched = direct and low <= egfr <= high
+        watched = drug != "warfarin" and low <= egfr <= high
         course = replace(
             course,
             started=(*course.started, entry),
@@ -298,6 +329,49 @@ def _decided(
         )
     why = None if drug else reason(stroke[0], bleeding[0], age)
     return replace(course, pressure=pressure, decision=Decision(day, stroke, bleeding, drug, why))
+
+
+def _prescribed(
+    record: PatientRecord,
+    day: date,
+    which: float,
+    creatinine: float,
+    egfr: float,
+    strength: float,
+    coded: float,
+) -> MedicationEntry:
+    """The anticoagulant for a patient with these results on `day`, at the label's dose. `which`,
+    `strength` and `coded` are the patient's draws: for the drug, for a warfarin tablet's strength
+    and for whether it is written without a code."""
+    age = record.person.age_on(day)
+    drug = anticoagulant(which, age, creatinine, egfr)
+    dose = label_dose(drug, age, creatinine, egfr) if drug != "warfarin" else None
+    entry = anticoagulated(record, day, drug, dose, strength)
+    if coded < parameters()["coding"]["uncoded_medicines"]:
+        entry = replace(entry, drugref=None)
+    return entry
+
+
+def _changed(
+    record: PatientRecord,
+    course: Course,
+    result: Episode,
+    day: date,
+    strength: float,
+    coded: float,
+) -> Course:
+    """The course with its anticoagulant changed on `day` for one that the kidneys of `result`
+    allow, and the visit that does so."""
+    values = {r.analyte: r.value for p in result.panels for r in p.results}
+    creatinine, egfr = values["creatinine"], values["egfr"]
+    new = _prescribed(record, day, course.onset.drug, creatinine, egfr, strength, coded)
+    why = course.cfg["reason_changed"].format(drug=new.drug)
+    old = [m for m in course.started if m.drug_class == "anticoagulant"][-1]
+    started = tuple(
+        replace(m, stopped=day, reason_stopped=why) if m is old else m for m in course.started
+    )
+    visit = Visit(day, "kidneys", (result.collected.date(),))
+    return replace(course, started=(*started, new), visits=(*course.visits, visit))
 
 
 def beside(

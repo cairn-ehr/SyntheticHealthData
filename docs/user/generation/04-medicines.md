@@ -239,11 +239,19 @@ and 152 an anticoagulant.
 | Dabigatran | 150 mg twice daily; 110 mg from 75 or at an eGFR of 50 or less | The same |
 | Warfarin | as directed by INR | Only where the kidneys allow none of the three |
 
+**The kidneys of the day decide** (ruled 2026-12-30). At the first later result below the drug's
+limit (an eGFR of 30 for dabigatran, 25 for apixaban, 15 for rivaroxaban) the GP changes it, the day
+after the report, for one by the same table: "changed to warfarin". Below 25 only rivaroxaban is
+within its label, and that with a specialist's review, so the GP's choice is warfarin. A result that
+a stay in hospital still moves changes nothing.
+
 The dose is the label's, not the lowest strength (ruled). The anticoagulant carries its PBS item
 only where the restriction is met (age 75 or over, high blood pressure, diabetes or heart failure on
 record); it is otherwise on the list without one. The day it starts an antiplatelet and an NSAID
-stop ("stopped when an anticoagulant started"). Paracetamol starts at the pain management review that
-follows a stopped NSAID, where none is taken or starts later.
+stop ("stopped when an anticoagulant started"). Paracetamol starts at the pain management review
+that follows a stopped NSAID, where none is taken that day. One that the record starts later takes
+over from it, also in a tablet with codeine: nobody has two (ruled 2026-12-30; the same after a new
+CKD).
 
 **One beta blocker at a time** (ruled 2026-12-30). Where the record starts a beta blocker of its own
 later, for heart failure or high blood pressure say, the one started here stops that day: "changed

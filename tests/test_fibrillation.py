@@ -150,13 +150,15 @@ def test_the_dose_is_the_labels_for_the_age_and_the_kidneys() -> None:
     assert label_dose("dabigatran", 60, 200, 29) is None
 
 
-def test_the_drug_is_one_the_kidneys_allow_then_and_at_the_end_and_warfarin_where_none_is() -> None:
-    assert anticoagulant(0.0, 70, 90, 74, 70) == "apixaban"
-    assert anticoagulant(0.999, 70, 90, 74, 70) == "dabigatran"
-    # dabigatran is not allowed at the end of the history
-    assert anticoagulant(0.999, 70, 110, 45, 28) == "rivaroxaban"
-    assert anticoagulant(0.5, 70, 300, 12, 10) == "warfarin"
-    drugs = Counter(anticoagulant((i + 0.5) / 1000, 70, 90, 74, 70) for i in range(1000))
+def test_the_drug_is_one_the_kidneys_allow_that_day_and_warfarin_where_none_is() -> None:
+    assert anticoagulant(0.0, 70, 90, 74) == "apixaban"
+    assert anticoagulant(0.999, 70, 90, 74) == "dabigatran"
+    # The guideline quoted in the ruling of 2026-12-30: from 25 to 29 apixaban is an option; at
+    # 15 to 24 only rivaroxaban, with a specialist's review, so the GP's is warfarin.
+    assert {anticoagulant(u / 10, 70, 200, 27) for u in range(10)} == {"apixaban"}
+    assert {anticoagulant(u / 10, 70, 250, 20) for u in range(10)} == {"warfarin"}
+    assert anticoagulant(0.5, 70, 300, 12) == "warfarin"
+    drugs = Counter(anticoagulant((i + 0.5) / 1000, 70, 90, 74) for i in range(1000))
     assert drugs["apixaban"] / 1000 == pytest.approx(0.63, abs=0.005)
     assert drugs["rivaroxaban"] / 1000 == pytest.approx(0.32, abs=0.005)
     assert "warfarin" not in drugs

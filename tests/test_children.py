@@ -111,10 +111,12 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # and the medicines that follow it: SHD000016, 29, 40 (found by the GP), 71, 86, 109 and
     # 117. The other 113 were compared one by one and are what they were. And the same day: a
     # note of that course gives the unit of a result outside its interval. One line of
-    # SHD000040's differs, and the other 119 are what they were.
+    # SHD000040's differs, and the other 119 are what they were. And the same day, on the
+    # maintainer's ruling: the review of that course repeats the conclusion of the echocardiogram.
+    # One line of SHD000040's differs again, and the other 119 are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "20e83862da07491d0da925d5f14955f86af451ad27f09fb1f57077018ff8b03f"
+        _adult_digest(records) == "4856d4bf7253060c2ccd0ce5db72939eaa3b3adf1dee0111477d5925b5eae36f"
     )
 
 
@@ -474,13 +476,13 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     and the smoking lines of the 117 yearly reviews, with the nicotine patches of SHD000084:
     `feed.hl7` did not change), and on 2026-12-30 (issue 20: the seven with atrial fibrillation,
     named in the test above, which began on another day; SHD000040's is found by the GP, with its
-    notes, tests and echocardiogram; and the same day the units in one line of those notes). Not
-    pinned: `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a
-    child's record does."""
+    notes, tests and echocardiogram; and the same day the units in one line of those notes, and the
+    conclusion of the echocardiogram in another). Not pinned: `context.jsonl`, `cohort.sqlite`
+    and the manifest, which gain a field or a code when a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "5e98c770b662bfa7d4121a8ef66ba36cf5912925b35c1d9df4a27f162c204559"
+    assert digest == "0f98401e675397ee061b393405e9adb03db631b9d25e98a613ec55233b4a2a7b"

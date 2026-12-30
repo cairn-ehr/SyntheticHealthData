@@ -357,7 +357,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` to `4`) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, or 4 to 6 weeks after the diagnosis where one was on file, and never within 14 days of the start of a medicine for the rate | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the echocardiogram, the pulse and what goes on. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, or 4 to 6 weeks after the diagnosis where one was on file, and never within 14 days of the start of a medicine for the rate; the day after a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
 | Echocardiogram | With heart failure; 2 to 6 weeks after a new atrial fibrillation, where none is on record in the 24 months before | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
@@ -766,41 +766,39 @@ other patients since the name lists were replaced (see Names below).
   (the handbook's 5th edition), at a visit within a week; 0.1 are passed over until the next
   low routine result. A repeat of 60 or more starts the count again.
 
-  More than half are diagnosed before the history ends (215 of the 365, 58 of them by the
-  urine albumin, below). The others have low results, or none yet, and no kidney disease on
-  record: results that a reader is to notice. So fewer adults had kidney disease on record
-  than before (1,003 against 1,180; issue 121), until the urine albumin came to find it
-  (1,226). At the diagnosis come the note (`-NOTE-CKD1`), which states the results it
-  rests on; a midstream urine for microscopy and culture that asks for casts (no casts, red
-  cells or growth until issue 120 is built); a full blood count, lipids and uACR where not
-  recent; and a kidney ultrasound, normal for 0.8. An NSAID is stopped, and a pain management
-  review follows 2 to 4 weeks later (`-NOTE-CKD2`), where paracetamol starts if none is
-  taken. An ACE inhibitor or ARB may start where the uACR of the last year is A2 or above,
-  the potassium is below 5.0, the patient has had neither and the blood pressure allows it
-  (ruled 2026-12-25, amending 2026-12-18): with high blood pressure on record or a reading
-  of 130/80 or more at the visit, in either number (Kidney Health Australia's algorithm
-  starts none below that); with A3 at a normal pressure too; and never with a systolic under
-  100 (KDIGO 2021's "excessively low"; `[onset.ckd]` `acei_arb_from_pressure`,
-  `acei_arb_not_below_systolic`). Of those who may start, 0.4 do at that visit
-  (`acei_arb_started`, ruled: 40.9% within six months in Pennsylvania and 27% to 45% within
-  a year in Stockholm, no Australian figure found; 10 of the 215), at the lowest strength
-  the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with its check of
-  electrolytes. Where the pressure allows none the note says so ("BP 128/73: no ACE
-  inhibitor or ARB for now"); where it allows one and none starts, the note says nothing of
-  it. The reading of that note is taken before the medicine starts. The research is
+  More than half are diagnosed before the history ends (215 of the 365, 58 of them by the urine
+  albumin, below). The others have low results, or none yet, and no kidney disease on record:
+  results that a reader is to notice. So fewer adults had kidney disease on record than before
+  (1,003 against 1,180; issue 121), until the urine albumin came to find it (1,226). At the
+  diagnosis come the note (`-NOTE-CKD1`), which states the results it rests on; a midstream urine
+  for microscopy and culture that asks for casts (no casts, red cells or growth until issue 120 is
+  built); a full blood count, lipids and uACR where not recent; and a kidney ultrasound, normal for
+  0.8. An NSAID is stopped, and a pain management review follows 2 to 4 weeks later (`-NOTE-CKD2`),
+  where paracetamol starts if none is taken that day (one the record starts later takes over from
+  it; ruled 2026-12-30). An ACE inhibitor or ARB may start where the uACR of the last year is A2 or
+  above, the potassium is below 5.0, the patient has had neither and the blood pressure allows it
+  (ruled 2026-12-25, amending 2026-12-18): with high blood pressure on record or a reading of 130/80
+  or more at the visit, in either number (Kidney Health Australia's algorithm starts none below
+  that); with A3 at a normal pressure too; and never with a systolic under 100 (KDIGO 2021's
+  "excessively low"; `[onset.ckd]` `acei_arb_from_pressure`, `acei_arb_not_below_systolic`). Of
+  those who may start, 0.4 do at that visit (`acei_arb_started`, ruled: 40.9% within six months in
+  Pennsylvania and 27% to 45% within a year in Stockholm, no Australian figure found; 10 of the
+  215), at the lowest strength the PBS lists for it (ruled 2026-12-18: irbesartan at 75 mg), with
+  its check of electrolytes. Where the pressure allows none the note says so ("BP 128/73: no ACE
+  inhibitor or ARB for now"); where it allows one and none starts, the note says nothing of it. The
+  reading of that note is taken before the medicine starts. The research is
   `acei_arb_normal_blood_pressure.md` and `acei_arb_use_in_diabetes.md`
-  (`research_notes/Open issues, November 2026/`). The note advises to stay well hydrated and
-  to restrict salt; a patient with heart failure has the fluid restriction reinforced
-  instead, with the signs of dehydration (darker urine, dry mucous membranes, reduced skin
-  turgor), and the salt restriction emphasised (both ruled the same day). From the diagnosis
-  the routine collections follow the action plan of that day; before it the patient is
-  monitored and treated as one without kidney disease, and `ckd_stage_at_start` is empty. A
-  patient whose type 2 diabetes is found in the same history has both managed (ruled
-  2026-12-18; 8 of the 12,000): each course is played until it has read what the other did,
-  and the day the diabetes is found on is chosen beside the kidney course as it would be
-  without it. The days in `[onset.ckd]` that are marked as judgements await the maintainer.
-  Such a patient's collections are measured each from a stream of its own, so that no step
-  moves an earlier result. The design, with the rulings and what was built, is
+  (`research_notes/Open issues, November 2026/`). The note advises to stay well hydrated and to
+  restrict salt; a patient with heart failure has the fluid restriction reinforced instead, with the
+  signs of dehydration (darker urine, dry mucous membranes, reduced skin turgor), and the salt
+  restriction emphasised (both ruled the same day). From the diagnosis the routine collections
+  follow the action plan of that day; before it the patient is monitored and treated as one without
+  kidney disease, and `ckd_stage_at_start` is empty. A patient whose type 2 diabetes is found in the
+  same history has both managed (ruled 2026-12-18; 8 of the 12,000): each course is played until it
+  has read what the other did, and the day the diabetes is found on is chosen beside the kidney
+  course as it would be without it. The days in `[onset.ckd]` that are marked as judgements await
+  the maintainer. Such a patient's collections are measured each from a stream of its own, so that
+  no step moves an earlier result. The design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
 
   **Atrial fibrillation can be found by the GP during the history** (2026-12-30;
@@ -827,19 +825,24 @@ other patients since the name lists were replaced (see Names below).
   named in the note and asked for again at six weeks (40% of patients).
 
   At the visit for the results the GP counts CHA2DS2-VA and HAS-BLED and decides (ruled): no
-  anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds
-  (0.53 times) where the bleeding score is the higher. Of the 234 it was decided for, 152 started
-  one. The drug follows the shares of the PBS among those the kidneys allow, at the label's
-  strength for the age and kidneys, and warfarin only where they allow no other. It carries a PBS
-  item only where the restriction is met. An antiplatelet and an NSAID stop the same day, and a
-  pain management review follows a stopped NSAID 2 to 4 weeks later, as at a new kidney disease
-  (paracetamol starts there where none is taken or starts later). Where none starts the note gives
-  the reason, and where one starts against a higher bleeding score, that the risk was weighed
-  against the benefit. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is
-  on record in the 24 months before, and then the review. On a direct anticoagulant the kidneys
-  are tested with the routine collections, about once a year (292 to 438 days apart) or more often
-  where another condition asks for it, and about every six months (146 to 218 days) where the eGFR
-  at the start was 30 to 50.
+  anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds (0.53
+  times) where the bleeding score is the higher. Of the 234 it was decided for, 152 started one. The
+  drug follows the shares of the PBS among those the kidneys allow, at the label's strength for the
+  age and kidneys, and warfarin only where they allow no other. Only the kidneys of that day count;
+  at the first later result below the drug's limit (an eGFR of 25 for apixaban, 30 for dabigatran,
+  15 for rivaroxaban) the GP changes it for one still allowed, or for warfarin, with a note (ruled
+  2026-12-30). It carries a PBS item only where the restriction is met. An antiplatelet and an NSAID
+  stop the same day, and a pain management review follows a stopped NSAID 2 to 4 weeks later, as at
+  a new kidney disease (paracetamol starts there where none is taken that day). Where none starts
+  the note gives the reason, and where one starts against a higher bleeding score, that the risk was
+  weighed against the benefit. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless
+  one is on record in the 24 months before, and then the review, which repeats the report's
+  conclusion and acts on it: a referral for a severe aortic stenosis, a cardiology review for a
+  reduced ejection fraction (ruled 2026-12-30). A visit on the day of the yearly review is on that
+  one note (`cohort/one_consultation.py`; the other courses' visits too). On a direct anticoagulant
+  the kidneys are tested with the routine collections, about once a year (292 to 438 days apart) or
+  more often where another condition asks for it, and about every six months (146 to 218 days) where
+  the eGFR at the start was 30 to 50.
 
   If the record itself starts another beta blocker later (for heart failure, say), the one started
   here stops that day, "changed to" the other: nobody has two (ruled 2026-12-30). Before the
@@ -1188,10 +1191,11 @@ other patients since the name lists were replaced (see Names below).
     profile of a patient without warfarin it is about 1 and has that interval.
   - PT is the INR as printed times 11 seconds, the middle of its interval (9–13 seconds). APTT
     (25–38 seconds) and fibrinogen (1.7–4.5 g/L) are drawn around the middle of theirs, with a
-    quarter of its width as the standard deviation. The three intervals are Pathology Queensland's,
-    as two Queensland Clinical Guidelines print them (MN24.1-V13-R29 and MN26.13-V10-R31; the
-    fibrinogen's is printed there for pregnancy at any gestation). The spread is illustrative: no
-    distribution was read. The LOINC codes are 5902-2, 14979-9 and 3255-7 (release 2.83).
+    quarter of its width as the standard deviation. No fibrinogen is below 1.0 g/L, as nobody has a
+    cause for one (ruled 2026-12-30). The three intervals are Pathology Queensland's, as two
+    Queensland Clinical Guidelines print them (MN24.1-V13-R29 and MN26.13-V10-R31; the fibrinogen's
+    is printed there for pregnancy at any gestation). The spread is illustrative: no distribution
+    was read. The LOINC codes are 5902-2, 14979-9 and 3255-7 (release 2.83).
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
     Its usual level and its reference interval rise with age and differ by sex, as the AACB
     recommends (men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0,
@@ -3178,23 +3182,20 @@ PT, APTT and fibrinogen. Its worker was not run.
   no antiplatelet goes on beside the anticoagulant after a stent.
 - **The course of a new atrial fibrillation is one plan, not adjusted.** Nobody gets a second
   medicine for a rate that stays fast, another dose, or a second look at an anticoagulant not
-  started. The pain management review after a stopped NSAID starts no paracetamol where the record
-  starts one later, as at a new kidney disease. The anticoagulant is chosen among those the
-  kidneys allow at the end of the history as well as at the start, so a later eGFR informs an
-  earlier choice (asked of the maintainer). An INR can be collected the day warfarin starts and
-  already reads about 2.5. Where an EUC is asked for in a patient whose kidney disease is known, a
-  result that is usual for them is still outside its interval and is asked for again at six weeks
-  (12 of the 40 who have it). A patient who already takes a beta blocker and has a rate under 90
-  reads "no medicine for the rate" at the diagnosis and "rate controlled" at the review. After a
-  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 355). Fibrinogen
-  has no floor: once in 355 patients it was 0.6 g/L without a cause. Diltiazem lowers no blood
-  pressure, as its class is not among those of `[blood_pressure]`.
+  started. An anticoagulant is changed when the kidneys fall below its limit, but not its dose when
+  they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. An INR
+  can be collected the day warfarin starts and already reads about 2.5. Where an EUC is asked for in
+  a patient whose kidney disease is known, a result that is usual for them is still outside its
+  interval and is asked for again at six weeks (12 of the 40 who have it). A patient who already
+  takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis and
+  "rate controlled" at the review. After a fast rate, "rate controlled" can stand beside a pulse of
+  100 to 109 (none of 355). Diltiazem lowers no blood pressure, as its class is not among those of
+  `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can meet others.** The echocardiogram that every patient
-  with heart failure has can follow the course's own within days. The review quotes an
-  echocardiogram already on file by its ejection fraction and left atrium only, not by a finding
-  such as severe aortic stenosis. Two GP notes can fall on one day, as with a new diabetes or kidney
-  disease: two pressures, and "No new symptoms reported" beside a symptom. The kidney course reads
-  the blood pressure of its visit without the fall of a beta blocker started for the rate.
+  with heart failure has can follow the course's own within days. The review asks for a cardiologist
+  where the report calls for one, and no letter comes back; a finding that the report's own
+  conclusion leaves out it does not mention. The kidney course reads the blood pressure of its visit
+  without the fall of a beta blocker started for the rate.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
   diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back
   raised or at a later visit where none started at the diagnosis (the figures behind the 0.4 count

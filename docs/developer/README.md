@@ -153,7 +153,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `kidney_referral.py` | Whether the GP refers kidney disease found by its albuminuria, and the nephrologist's letter. |
 | `onset_age.py` | The age at which a condition began, from yearly rates of new diagnoses, given that the person has it today. Used for atrial fibrillation; the other conditions are to follow. |
 | `fibrillation.py`, `fibrillation_course.py` | Atrial fibrillation that the GP finds during the history: the rules (scores, chances, doses, the medicine for the rate) and `applied`, which puts the course on a record; who is found and when (`begins`, `draw`), the course played (`played`), and beside those of diabetes and kidney disease (`beside`). |
-| `fibrillation_notes.py` | Its documents: the GP's notes of the diagnosis, the results, the pain management review (`kidney_notes.pain_review_note`) and the review, and the place of its echocardiogram (`scans.py` renders it). |
+| `fibrillation_notes.py` | Its documents: the GP's notes of the diagnosis, the results, the pain management review (`kidney_notes.pain_review_note`), the review and a change of the anticoagulant, and the place of its echocardiogram (`scans.py` renders it). |
 | `glomerular.py`, `glomerular_course.py` | IgA nephropathy found during the history: who has it (the rates of `data/glomerular.toml`), its `Course`; the days, values, diagnosis and treatment. Called by `simulate.draw_patient`; `played` stands in for `kidney_onset.played`. |
 | `glomerular_notes.py`, `glomerular_letters.py` | Its documents: the GP's notes, the urine report and the ultrasound; the nephrologist's three letters. |
 | `vasculitis.py`, `vasculitis_course.py` | ANCA-associated vasculitis found during the history (`[anca]` of `data/glomerular.toml`): its `Course` and the kidney function of each day (`usual`, reached through `glomerular.usual`); the days and values (`begun`), the admission, what stops and comes back, the conditions (`played`), the report of the antibodies (`with_reports`). The entry points of `glomerular_course.py` and `glomerular_notes.py` pass a `vasculitis.Course` on, so `simulate.py` does not know of it. |
@@ -168,6 +168,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | Module | What it does |
 |---|---|
 | `documents.py` | `documents_for`: which documents a record calls for, and when. |
+| `one_consultation.py` | The yearly review and a course's note of the same day as one note (`simulate.py` calls it on the finished documents). |
 | `rendering.py` | What every renderer shares: the `Context` of the day, dates, lists, result lines, who signs. |
 | `notes.py`, `note_plans.py` | The GP's chronic condition review and its plan lines. |
 | `letters.py`, `scans.py`, `reports.py`, `discharge.py` | Specialist letters; renal ultrasound and echo; films, CT, histology and urine culture; adult discharge summaries. |

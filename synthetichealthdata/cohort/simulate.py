@@ -68,6 +68,7 @@ from synthetichealthdata.cohort.model import (
     PatientRecord,
 )
 from synthetichealthdata.cohort.monitoring import _episodes
+from synthetichealthdata.cohort.one_consultation import one_consultation
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
@@ -399,7 +400,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             written = fibrillation_documents(
                 record, usual.fibrillation, written, for_these, zone, end
             )
-        record = replace(record, documents=written)
+        record = replace(record, documents=one_consultation(written))
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.
         further = further_reports(

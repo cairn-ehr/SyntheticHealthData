@@ -143,9 +143,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       rulings of 2026-12-29): judge the drawn examples (`out/review/adult_af_onset_examples.md`, 25 questions at its
       head) and the calls of the design's "As built: F1"
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): seven of the plan's nine, and
-      ten made while building. And rule: is the anticoagulant chosen by the kidneys of its start alone? Today it must
-      be allowed at the end of the history as well. And does a pain management review start paracetamol although the
-      record starts one later? Today it does not.
+      thirteen made while building. Questions 1 to 6 are ruled and built (2026-12-30); 7 to 25 are open.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the

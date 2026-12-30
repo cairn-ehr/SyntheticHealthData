@@ -27,6 +27,10 @@ USUAL_SPREAD = 0.8
 DAY_SPREAD = 0.6
 """The standard deviation of one day about the patient's usual value, in the same quarters.
 With USUAL_SPREAD the two add to one quarter, so about one result in twenty is outside."""
+LOWEST_FIBRINOGEN = 1.0
+"""No result is lower, in g/L: nobody in the cohort has a cause for one. Ruled 2026-12-30: "without
+a cause, a GP would not expect such low fibrinogen", of a 0.6, and "below 1, withholding
+anticoagulation would be considered"."""
 DRAWN = ("aptt", "fibrinogen")
 """The analytes drawn here, in the order they take their draws."""
 
@@ -58,5 +62,6 @@ def measured(
         value = (low + high) / 2 + quarter * (
             USUAL_SPREAD * own.gauss(0, 1) + DAY_SPREAD * rng.gauss(0, 1)
         )
+        value = max(value, LOWEST_FIBRINOGEN) if key == "fibrinogen" else value
         results[key] = result(key, value, sex, age)
     return tuple(results[key] for key in analytes)

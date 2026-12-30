@@ -69,20 +69,18 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
 - **Around a new AF** (issue 20): only what a GP finds is there, about 9% of all with AF. One that a
   hospital finds, one with a rate over 110, and AF that comes and goes, with a Holter and a
   cardiologist, are to come; those patients, and those under 65 with symptoms, have had it since
-  before the history. Nobody gets a second medicine for the rate, a change of dose, or a second look
-  at an anticoagulant not started. The pain management review after a stopped NSAID starts no
-  paracetamol where the record starts one later. The anticoagulant is chosen among those the kidneys
-  allow at the end of the history as well as at its start. An INR collected the day warfarin starts
-  already reads about 2.5. Where an EUC is asked for in a patient whose kidney disease is known, a
-  result that is usual for them is still outside its interval and is asked for again at six weeks
-  (12 of the 40 who have it). A patient who already takes a beta blocker and has a rate under 90
-  reads "no medicine for the rate" at the diagnosis and "rate controlled" at the review. After a
-  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 355). Diltiazem
-  lowers no blood pressure. The review does not quote a finding such as severe aortic stenosis of an
-  echocardiogram already on file, and in heart failure a second one can follow within days. Two
-  notes can fall on one day, with two pressures. The new patients are too few under 65 and from 85
-  against Australian general practice (issue 162). Nobody has a stroke, a TIA or dementia to weigh,
-  or an antiplatelet that goes on after a stent; a remote community has the city's rates.
+  before the history. Nobody gets a second medicine for the rate, a change of dose (an anticoagulant
+  is changed when the kidneys no longer allow it, but not reduced before that), or a second look at
+  an anticoagulant not started. An INR collected the day warfarin starts already reads about 2.5.
+  Where an EUC is asked for in a patient whose kidney disease is known, a result that is usual for
+  them is still outside its interval and is asked for again at six weeks (12 of the 40 who have it).
+  A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the
+  rate" at the diagnosis and "rate controlled" at the review. After a fast rate, "rate controlled"
+  can stand beside a pulse of 100 to 109 (none of 355). Diltiazem lowers no blood pressure. No
+  letter answers the cardiology referral of a review, and in heart failure a second echocardiogram
+  can follow within days. The new patients are too few under 65 and from 85 against Australian
+  general practice (issue 162). Nobody has a stroke, a TIA or dementia to weigh, or an antiplatelet
+  that goes on after a stent; a remote community has the city's rates.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
   once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
   the diagnosis. Its urine never shows casts, and shows blood only in the adults of a remote community

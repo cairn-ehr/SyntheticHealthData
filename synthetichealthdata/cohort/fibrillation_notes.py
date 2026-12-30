@@ -1,7 +1,7 @@
 """The documents of atrial fibrillation that the GP finds during an adult's history (issue 20): the
-notes of the diagnosis, of the results, of the pain management review after an NSAID is stopped and
-of the review (`-NOTE-AF1` and so on, in the order of their days), and the echocardiogram asked for
-at the diagnosis (scans.py).
+notes of the diagnosis, of the results, of the pain management review after an NSAID is stopped, of
+the review and of a change of the anticoagulant for the kidneys (`-NOTE-AF1` and so on, in the order
+of their days), and the echocardiogram asked for at the diagnosis (scans.py).
 
 Rendered from the record and its course (fibrillation_course.py), after the example notes A to G of
 the design (docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md). Every
@@ -27,10 +27,16 @@ from synthetichealthdata.cohort.fibrillation import (
 from synthetichealthdata.cohort.fibrillation_course import owed
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_notes import _note, pain_review_note, printed
+from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.onset_notes import _listed, beside_the_notes
 from synthetichealthdata.cohort.rendering import Context, _day
-from synthetichealthdata.cohort.scans import NO_VALVE_DISEASE, echocardiogram, left_atrium
+from synthetichealthdata.cohort.scans import (
+    NO_VALVE_DISEASE,
+    conclusion,
+    echocardiogram,
+    left_atrium,
+)
 
 KEY = "AF"
 """What the notes' ids say of the course, as kidney_notes.py has "CKD"."""
@@ -61,6 +67,15 @@ NOT_STARTED = {
 }
 """What the deciding note says for each reason of `fibrillation.reason`: the design's examples E, F
 and G, and call 8 of the plan."""
+ACTIONS = {
+    "severe_aortic_stenosis": "Severe aortic stenosis: referred to cardiology for consideration of "
+    "aortic valve intervention.",
+    "lv_thrombus": "Left ventricular thrombus: to be discussed with the treating cardiologist "
+    "today.",
+}
+"""What the review does about a finding that the conclusion of the echocardiogram states, by its key
+in imaging_findings.toml: what the report itself recommends. Ruled 2026-12-30: "the note should
+repeat the findings and action should be taken"."""
 
 
 def fibrillation_documents(
@@ -89,26 +104,32 @@ def fibrillation_documents(
     # One there already at the diagnosis is not asked for again; one from the end on is not in the
     # history, but was asked for.
     on_file = scan is not None and scan.written.date() < course.diagnosed
-    pain = next((v.day for v in course.visits if v.kind == "pain review"), None)
-    for n, visit in enumerate(course.visits, 1):
+    review = None
+    if scan is not None and course.decision is not None:
+        day = _review_day(record, course, scan, on_file)
+        review = day if day < end else None
+    # Each note has the number of its place, whatever the order they are written in here.
+    days = sorted([v.day for v in course.visits] + ([review] if review else []))
+    place = {day: n for n, day in enumerate(days, 1)}
+    for visit in course.visits:
+        n = place[visit.day]
         if visit.kind == "diagnosis":
             out.append(_diagnosis(record, course, visit, n, on_file, for_notes, zone))
         elif visit.kind == "results":
             out.append(_results_visit(record, course, visit, n, scan, on_file, for_notes, zone))
-    # The two reviews come in either order, and each has the number of its place.
-    last = len(course.visits)
-    if scan is not None and course.decision is not None:
-        day = _review_day(record, course, scan, on_file, pain)
-        if day < end:
-            first = pain is not None and day < pain
-            out.append(_review(record, course, day, last + (not first), scan, for_notes, zone))
-            last += first
-    if pain is not None:  # drawn last, so that the notes above are as they were without it
-        assert course.decision is not None
-        drug, since = nsaid_stopped(record, course), course.decision.day
-        out.append(
-            pain_review_note(record, last, pain, drug, since, WHEN, for_notes, zone, key=KEY)
-        )
+    if scan is not None and review is not None:
+        out.append(_review(record, course, review, place[review], scan, for_notes, zone))
+    # Drawn last, so that the notes above are as they were without them.
+    for visit in course.visits:
+        n = place[visit.day]
+        if visit.kind == "pain review":
+            assert course.decision is not None
+            drug, since = nsaid_stopped(record, course), course.decision.day
+            out.append(
+                pain_review_note(record, n, visit.day, drug, since, WHEN, for_notes, zone, key=KEY)
+            )
+        elif visit.kind == "kidneys":
+            out.append(_kidneys(record, course, visit, n, for_notes, zone))
     return tuple(sorted(out, key=lambda d: d.written))
 
 
@@ -127,14 +148,12 @@ def _recent_echocardiogram(
     return max(recent, key=lambda d: d.written, default=None)
 
 
-def _review_day(
-    record: PatientRecord, course: Course, scan: Document, on_file: bool, pain: date | None
-) -> date:
+def _review_day(record: PatientRecord, course: Course, scan: Document, on_file: bool) -> date:
     """The day of the review: soon after the report of the echocardiogram that was asked for, or
     some weeks after the diagnosis where one was on file; after the visit that decided about an
     anticoagulant, which a stay in hospital may have moved, and not before a medicine the course
-    started for the rate has lowered it (`fibrillation.pulse`). Not on the day of the pain
-    management review, `pain`."""
+    started for the rate has lowered it (`fibrillation.pulse`). Not on the day of another visit
+    of the course."""
     assert course.diagnosed is not None and course.decision is not None
     since, key = course.diagnosed, "review_days"
     if not on_file:
@@ -145,7 +164,9 @@ def _review_day(
         if m.drug_class in FOR_THE_RATE:
             day = max(day, m.started + timedelta(days=course.cfg["pulse_fall_days"]))
     day = free_day(record, day)
-    return day if day != pain else free_day(record, day + timedelta(days=1))
+    while day in {v.day for v in course.visits}:
+        day = free_day(record, day + timedelta(days=1))
+    return day
 
 
 def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | None, dict[str, str]]:
@@ -333,8 +354,10 @@ def _review(
     rng: random.Random,
     zone: ZoneInfo,
 ) -> Document:
-    """The review with the echocardiogram (example D): its findings as the report has them, how the
-    medicines are tolerated, and what goes on."""
+    """The review with the echocardiogram (example D): the report's conclusion and the left atrium,
+    what is done about a finding (`ACTIONS`) or a reduced ejection fraction, how the medicines are
+    tolerated, and what goes on. A finding that the conclusion leaves out stays unremarked: whether
+    a reader sees it is what it is there to test."""
     taken = record.taking(day)
     ours = {m.drug for m in course.started if m.drug_class != "paracetamol"}
     symptom = course.onset.symptom
@@ -347,17 +370,59 @@ def _review(
         subjective += f" Tolerating {_listed(tolerated)}."
     facts = {"lvef": str(scan.facts["lvef"]), "left_atrium": left_atrium(scan)}
     on = _day(scan.written)
-    shown = (
-        f"echocardiogram of {on}: left ventricular ejection fraction {facts['lvef']}%, left atrium "
-        f"{facts['left_atrium']} dilated"
-    )
+    atrium = f"{facts['left_atrium']} dilated"
+    # Joined to the sentence before it, so that the note prints the fact as it is recorded.
+    said = conclusion(scan).replace(f". {atrium.capitalize()}", f", {atrium}")
+    shown = f"echocardiogram of {on}: {said[0].lower()}{said[1:]}"
+    if "left atrium" not in shown:
+        shown += f" Left atrium {atrium}."
     if NO_VALVE_DISEASE in scan.text:
-        shown += ", no significant valve disease"
+        shown += f" {NO_VALVE_DISEASE}"
+    found = scan.facts["incidental"]
+    actions = [ACTIONS[found["key"]]] if found and found["placement"] == "conclusion" else []
+    if scan.facts["reduced"]:
+        actions.append(
+            f"Ejection fraction {facts['lvef']}% with new atrial fibrillation: cardiology review "
+            "requested."
+        )
     going_on = for_the_rate + [m.drug for m in taken if m.drug_class == "anticoagulant"]
     controlled = "rate controlled" if for_the_rate else "no medicine for the rate"
     continued = f" Continue {_listed(going_on)}." if going_on else ""
     return _note(
-        record, n, day, "Atrial fibrillation: review", subjective, f"{shown}.",
-        [f"Atrial fibrillation, {controlled}.{continued}", "Alcohol and exercise discussed."],
+        record, n, day, "Atrial fibrillation: review", subjective, shown,
+        [
+            f"Atrial fibrillation, {controlled}.{continued}",
+            *actions,
+            "Alcohol and exercise discussed.",
+        ],
         {"results": {"echocardiogram": on, **facts}}, rng, zone, key=KEY,
+    )  # fmt: skip
+
+
+def _kidneys(
+    record: PatientRecord, course: Course, visit: Visit, n: int, rng: random.Random, zone: ZoneInfo
+) -> Document:
+    """The note of the visit that changes the anticoagulant, because the kidneys no longer allow
+    the one taken (`fibrillation_course.barred`)."""
+    (collected,) = visit.tests
+    values = {
+        r.analyte: printed(r)
+        for e in record.episodes
+        if e.collected.date() == collected
+        for p in e.panels
+        for r in p.results
+        if r.analyte in ("creatinine", "egfr")
+    }
+    old = next(m for m in course.started if m.stopped == visit.day)
+    new = next(m for m in course.started if m.started == visit.day)
+    limit = min_egfr(old.drug, "anticoagulant")
+    return _note(
+        record, n, visit.day, "Atrial fibrillation: kidney function", "Attends for results.",
+        f"creatinine {values['creatinine']} umol/L (eGFR {values['egfr']}) on {_day(collected)}.",
+        [
+            f"Atrial fibrillation: {old.drug} is not taken below an eGFR of {limit:g}. Stopped; "
+            f"start {new.line}.",
+            "Bleeding advice given.",
+        ],
+        {"results": values}, rng, zone, key=KEY,
     )  # fmt: skip

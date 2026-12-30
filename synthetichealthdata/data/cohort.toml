@@ -1663,16 +1663,19 @@ pulse_fall = 15
 pulse_fall_days = 14
 # What the record gives as the reason a medicine stopped: a call of the plan.
 reason_stopped = "stopped when an anticoagulant started"
-# The same where the record itself starts another medicine of the class of the course's medicine for
-# the rate, or the same drug at another strength or with other directions: a call of the plan (10),
-# after the maintainer's ruling of 2026-12-30 (one of a class is changed for another, never a second
-# one added). The very same prescription is no change, and has neither.
+# The same where another medicine of the class takes over: one that the record itself starts, or an
+# anticoagulant that the kidneys still allow; or where the record starts the same drug at another
+# strength or with other directions: a call of the plan (10), after the maintainer's rulings of
+# 2026-12-30 (one of a class is changed for another, never a second one added). Also for the
+# paracetamol of a pain management review, after a new kidney disease too. The very same
+# prescription is no change, and has neither.
 reason_changed = "changed to {drug}"
 reason_dose_changed = "dose changed"
 
 # The strength a direct anticoagulant starts at, the label's for the patient's age and kidneys
 # (design, "The medicines"; rulings 7 and 8; care 2). Below the eGFR of
-# [prescribing.min_egfr] apixaban and dabigatran do not start.
+# [prescribing.min_egfr] apixaban and dabigatran do not start, and at the first result below it the
+# one taken is changed for one the kidneys allow, or for warfarin (ruled 2026-12-30).
 [onset.atrial_fibrillation.dose]
 # Reduced from 80 with a creatinine of 133 umol/L or more (product information, Eliquis; the
 # cohort records no weight for an adult, its third criterion).

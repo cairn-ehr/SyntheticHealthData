@@ -24,6 +24,13 @@ from synthetichealthdata.cohort.rendering import (
 from synthetichealthdata.cohort.spec import parameters
 
 
+def hypertension_line(systolic: int, diastolic: int) -> str:
+    """The plan line for high blood pressure on record, on the reading of the visit."""
+    if systolic < 140 and diastolic < 90:
+        return "Hypertension: BP at target."
+    return "Hypertension: BP above target; home BP readings requested."
+
+
 def progress_note(
     ctx: Context, rng: random.Random, zone: ZoneInfo, repeated: Collection[date] = ()
 ) -> Document:
@@ -110,14 +117,7 @@ def progress_note(
     if "potassium" in results and results["potassium"][0].value > 5.2:
         plan.append("Potassium above range: repeat EUC in 1-2 weeks.")
     if hypertensive:
-        plan.append(
-            "Hypertension: "
-            + (
-                "BP at target."
-                if systolic < 140 and diastolic < 90
-                else "BP above target; home BP readings requested."
-            )
-        )
+        plan.append(hypertension_line(systolic, diastolic))
     # An NSAID with an anticoagulant or heart failure is said to need review, as it is with
     # reduced kidney function above.
     taken = {m.drug_class: m.drug for m in record.taking(ctx.day)}

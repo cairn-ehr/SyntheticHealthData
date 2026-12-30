@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 import pytest
 
+from synthetichealthdata.cohort import fibrillation, kidney_diagnosis
 from synthetichealthdata.cohort.fibrillation import CONCEPT, Course
 from synthetichealthdata.cohort.kidney_diagnosis import pain_review
 from synthetichealthdata.cohort.model import Admission, MedicationEntry, PatientRecord
@@ -102,8 +103,7 @@ def test_a_pain_management_review_follows_every_nsaid_stopped_for_an_anticoagula
         begun = [m for m in taken if m.started == visit.day]
         ours = [m for m in c.started if "paracetamol" in m.drug]
         assert [m.drug for m in begun] == [m.drug for m in ours], who
-        # One that starts after the review is the record's own, and is not brought forward.
-        assert taken or any(m.started > visit.day for m in _paracetamol(r)), who
+        assert taken, who  # whatever the record starts later (ruled 2026-12-30)
         for m in taken:
             assert f"{'Start' if begun else 'Continue'} {m.line}." in note.text, who
         seen["reviewed"] += 1
@@ -145,15 +145,59 @@ def test_nobody_takes_paracetamol_twice(played: Played) -> None:
             assert len([x for x in _paracetamol(r) if x in r.taking(m.started)]) == 1, r.person.id
 
 
+@pytest.mark.parametrize("course", ["atrial fibrillation", "kidney disease"])
+@pytest.mark.parametrize(
+    ("drug", "drug_class", "same", "why"),
+    [
+        ("paracetamol", "paracetamol", True, None),
+        ("paracetamol", "paracetamol", False, "dose changed"),
+        ("paracetamol + codeine", "opioid", False, "changed to paracetamol + codeine"),
+    ],
+)
+def test_a_paracetamol_started_later_goes_on_from_the_one_of_the_review(
+    played: Played, course: str, drug: str, drug_class: str, same: bool, why: str | None
+) -> None:
+    """Ruled 2026-12-30: it starts at the review whatever comes later, and the later record "has to
+    stay congruent [...] (either ceased or continued, but not prescribed twice)"."""
+    r, _, c = next(x for x in played if any("paracetamol" in m.drug for m in x[2].started))
+    (ours,) = [m for m in c.started if "paracetamol" in m.drug]
+    later = replace(ours, drug=drug, drug_class=drug_class, started=ours.started + timedelta(300))
+    if not same:
+        later = replace(later, strength="another")
+    others = tuple(m for m in r.medications if "paracetamol" not in m.drug)
+    before = replace(r, medications=(*others, later))
+    review = pain_review(before, ours.started - timedelta(LOW), 0.0, random.Random(1), 80.0)
+    assert [m.drug for m in review[1]] == ["paracetamol"]
+    if course == "kidney disease":
+        entry = replace(c.entry, concept="ckd") if c.entry else None
+        kidney = kidney_diagnosis.Course(
+            None, parameters()["onset"]["ckd"], diagnosed=c.diagnosed, entry=entry, started=(ours,)
+        )  # type: ignore[arg-type]
+        after = kidney_diagnosis.applied(before, kidney)
+    else:
+        after = fibrillation.applied(before, replace(c, started=(ours,)))
+    if same:
+        assert _paracetamol(after) == [ours]
+    else:
+        assert _paracetamol(after) == [
+            replace(ours, stopped=later.started, reason_stopped=why),
+            later,
+        ]
+
+
 def test_the_review_with_the_echocardiogram_is_on_another_day_and_not_about_paracetamol(
     played: Played,
 ) -> None:
     both = Counter[bool]()
-    for r, _, _ in played:
+    for r, _, c in played:
         own = [d for d in r.documents if "-NOTE-AF" in d.id]
         days = [d.written.date() for d in own]
         assert days == sorted(set(days)), r.person.id
-        assert [d.id[-4:] for d in own] == [f"-AF{n}" for n in range(1, len(own) + 1)]
+        # One of the day of the yearly review is on that one note (one_consultation.py).
+        yearly = {d.written.date() for d in r.documents if d.id.endswith("-NOTE-1")}
+        gone = sum(v.day in yearly for v in c.visits)
+        numbers = [int(d.id.split("-AF")[1]) for d in own]
+        assert numbers == sorted(set(numbers)) and numbers[-1] <= len(own) + gone, r.person.id
         titles = [d.title for d in own]
         if {"Pain management review", "Atrial fibrillation: review"} <= set(titles):
             seen = own[titles.index("Atrial fibrillation: review")]

@@ -23,6 +23,7 @@ from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.kidney_notes import printed
 from synthetichealthdata.cohort.model import ConditionEntry, Document, PatientRecord
 from synthetichealthdata.cohort.panels import PANELS
+from synthetichealthdata.cohort.scans import NO_VALVE_DISEASE, conclusion
 from synthetichealthdata.cohort.simulate import draw_patient
 from tests import fibrillation_cohort
 from tests.fibrillation_cohort import (
@@ -378,18 +379,19 @@ def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
         note = _titled(r, "Atrial fibrillation: review")
         if note is None:
             continue
-        found = re.search(
-            r"Results: echocardiogram of (\S+): left ventricular ejection fraction (\d+)%, left "
-            r"atrium (\w+) dilated(, no significant valve disease)?\.",
-            note.text,
-        )
+        found = re.search(r"echocardiogram of (\S+): (.*LVEF (\d+)%.*)\nO: ", note.text)
         assert found is not None, note.id
         on = datetime.strptime(found[1], "%d/%m/%Y").date()
         (scan,) = [d for d in _echoes(r) if d.written.date() == on]
         assert on < note.written.date(), note.id
-        assert f"LVEF {found[2]}%" in scan.text and scan.facts["lvef"] == int(found[2])
-        assert f"Left atrium: {found[3]} dilated." in scan.text, note.id
-        assert bool(found[4]) == ("No significant valve disease." in scan.text), note.id
+        said, atrium = conclusion(scan), note.facts["results"]["left_atrium"]
+        shown = found[2].replace(f", {atrium} dilated", f". {atrium} dilated").lower()
+        assert shown.startswith(said.lower()), note.id
+        assert scan.facts["lvef"] == int(found[3]), note.id
+        assert f"Left atrium: {atrium} dilated." in scan.text, note.id
+        assert f"{atrium} dilated" in found[2], note.id
+        both = [NO_VALVE_DISEASE in text for text in (found[2], scan.text)]
+        assert both[0] == both[1], note.id
         assert "Alcohol and exercise discussed." in note.text
         rate = [m.drug for m in r.taking(note.written.date()) if m.drug_class in RATE]
         assert ("rate controlled" in note.text) == bool(rate), note.id

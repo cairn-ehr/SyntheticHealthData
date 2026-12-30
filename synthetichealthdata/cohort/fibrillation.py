@@ -19,9 +19,8 @@ from datetime import date
 from typing import Any
 
 from synthetichealthdata.cohort.adult_onset import with_condition
-from synthetichealthdata.cohort.advice import _started_on_advice
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.kidney_diagnosis import _start, without
+from synthetichealthdata.cohort.kidney_diagnosis import _start, with_started, without
 from synthetichealthdata.cohort.medicines import (
     _dosed,
     _entry,
@@ -73,8 +72,8 @@ class Visit:
 
     day: date
     kind: str
-    """"diagnosis" (the ECG), "results" (the visit about the tests) or "pain review" (after an NSAID
-    that stopped for the anticoagulant)."""
+    """"diagnosis" (the ECG), "results" (the visit about the tests), "pain review" (after an NSAID
+    that stopped for the anticoagulant) or "kidneys" (the anticoagulant changed for them)."""
     tests: tuple[date, ...] = ()
     """The collections whose results the note states, oldest first."""
 
@@ -227,18 +226,17 @@ def label_dose(drug: str, age: int, creatinine: float, egfr: float) -> str | Non
     return str(rule["reduced" if reduced else "usual"])
 
 
-def anticoagulant(u: float, age: int, creatinine: float, egfr: float, egfr_now: float) -> str:
+def anticoagulant(u: float, age: int, creatinine: float, egfr: float) -> str:
     """The anticoagulant, from the uniform draw `u`: a direct one by the cohort's PBS shares,
-    among those that have a `label_dose` at `egfr`, the start, and are allowed at `egfr_now`,
-    the end of the history (the drug is not changed later); "warfarin" where none is."""
+    among those that have a `label_dose` at `egfr`, the kidney function the GP reads that day;
+    "warfarin" where none has. What it is later decides nothing here (ruled 2026-12-30):
+    `fibrillation_course` changes the drug when the kidneys no longer allow it."""
     shares = calibration_medicines()["anticoagulant"]["drugs"]
     options = [
         (drug, share)
         # The commonest first and equal shares by name, whatever the calibration file's order.
         for drug, share in sorted(shares.items(), key=lambda item: (-item[1], item[0]))
-        if drug != "warfarin"
-        and label_dose(drug, age, creatinine, egfr) is not None
-        and egfr_now >= min_egfr(drug, "anticoagulant")
+        if drug != "warfarin" and label_dose(drug, age, creatinine, egfr) is not None
     ]
     left = u * sum(share for _, share in options)
     for drug, share in options:
@@ -321,50 +319,17 @@ def nsaid_stopped(record: PatientRecord, course: Course) -> str | None:
     )
 
 
-def _with_started(
-    record: PatientRecord, entry: MedicationEntry, cfg: Mapping[str, Any]
-) -> PatientRecord:
-    """The record with `entry`, a medicine the course starts, until the record itself changes it.
-
-    Ruled by the maintainer, 2026-12-30: "a patient's history must match chronology. If a beta
-    blocke is introduced for rate control at an earlier time, it may be changed to a different one
-    (e.g. with more emphasis on heart failure rather than rate control), but not a second one added.
-    The future must not inform the past - it must be the other way around." So the choice of the
-    course's medicine never looks at a later one of its class (`rate_control`). Where the record
-    starts one, the course's stops that day: for another drug, or for the same drug at another
-    strength or with other directions. The very same prescription is no change: the course's row
-    runs on, and the record's own, which would only say it again, is left out.
-    """
-    later = [
-        m
-        for m in record.medications
-        if m.drug_class == entry.drug_class and m.started > entry.started
-    ]
-    for m in sorted(later, key=lambda m: m.started):
-        if entry.stopped is not None:
-            break
-        if (m.drug, m.strength, m.directions) == (entry.drug, entry.strength, entry.directions):
-            # The one prescription ends when the record's own would have.
-            entry = replace(entry, stopped=m.stopped, reason_stopped=m.reason_stopped)
-            kept = tuple(x for x in record.medications if x is not m)
-            record = replace(record, medications=kept)
-        else:
-            why = cfg["reason_dose_changed" if m.drug == entry.drug else "reason_changed"]
-            entry = replace(entry, stopped=m.started, reason_stopped=why.format(drug=m.drug))
-    return _started_on_advice(record, entry)
-
-
 def applied(record: PatientRecord, course: Course) -> PatientRecord:
     """`record` with what the course changes in it so far: the condition, what the pulse follows
     from then on, the medicines that stop and those that start, each until the record itself
-    changes it (`_with_started`). The record itself before the diagnosis."""
+    changes it (`with_started`). The record itself before the diagnosis."""
     if course.diagnosed is None or course.entry is None:
         return record
     record = stopped(with_condition(record, course.entry), course)
     slowed = next((m.started for m in course.started if m.drug_class in FOR_THE_RATE), None)
     record = replace(record, irregular_from=(course.diagnosed, course.onset.rate, slowed))
     for entry in course.started:
-        record = _with_started(record, entry, course.cfg)
+        record = with_started(record, entry, course.cfg)
     return record
 
 

@@ -3,7 +3,7 @@
 Status: **step F1 is built** (2026-12-30): "As built: F1", at the end. Approved on 2026-12-29 ("design approved"),
 after two rounds of rulings ("Ruled by the maintainer" and "The open points, ruled"): "Design (step F1)" with the
 seven calls listed under "Calls made in bringing the design into line". The plan of step F1 makes nine calls of its
-own, reviewed by the maintainer the same day, and lists the ten made while building:
+own, reviewed by the maintainer the same day, and lists the thirteen made while building:
 `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. F2 (a hospital finds it) and F3
 (paroxysmal, the cardiologist) are not built. Issue 20; the third of the five adult onsets, after type 2 diabetes
 (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
@@ -83,8 +83,8 @@ heart failure, 4% take an antiplatelet.
 - Heart failure first found by this echocardiogram. It is the next onset, with a design of its own.
 - A referral to a cardiologist, cardioversion, ablation, flecainide, sotalol, amiodarone: with F3.
 - Under-dosing, though one start in five is under-dosed in practice: a reader of results cannot see it.
-- A dose that changes: an adult's doses never do yet (#123). So a beta blocker is not raised, and an anticoagulant is
-  not changed when the kidneys fall below its limit later in the history.
+- A dose that changes: an adult's doses never do yet (#123). So a beta blocker is not raised, nor an anticoagulant
+  reduced. *Ruled 2026-12-30*: it is changed for another when the kidneys fall below its limit ("As built: F1").
 - The score counted again later: a patient who turns 65 or 75, or gains high blood pressure, after a diagnosis
   without an anticoagulant is not started on one (in practice 65% are, a median of 2 years late).
 - Warfarin's first weeks (an INR daily for five days). Warfarin is started only where no direct anticoagulant is
@@ -622,13 +622,12 @@ For a drawn patient atrial fibrillation is taken out of the general draw (`unfou
 is, so that no anticoagulant, beta blocker or digoxin is drawn for it on an arbitrary day. The course starts its
 medicines through `advice._started_on_advice`. Its anticoagulant is not dosed by `_dosed(..., lowest=True)` but by a
 rule of its own (`label_dose`, a pure function of the drug, the age, the creatinine and the eGFR on that day: the
-result the deciding note quotes). The drug must also be allowed at the eGFR of the end of the history, as every
-other medicine started in a history is (`egfr_now` in `advice.py`; `test_no_medicine_is_taken_below_its_egfr_limit`
-holds it), because the drug is not changed later (non-goals). A
-patient who takes a beta blocker for another condition keeps it and gets no second one. The medicine list shows
-metoprolol as its 50 mg tablet with the direction "half a tablet twice daily". Diltiazem is new: its class, UNII and
-dosing go in `cohort.toml`, and its PBS items in `cohort_calibration.toml`, which is made from supply data; how they
-get there is the builder's to find.
+result the deciding note quotes). *Ruled 2026-12-30*: the eGFR of the end of the history, which every other medicine
+started in a history must allow, has no say; the drug is changed when a result falls below its limit. A patient who
+takes a beta blocker for another condition keeps it and gets no second one. The medicine list shows metoprolol as its
+50 mg tablet with the direction "half a tablet twice daily". Diltiazem is new: its class, UNII and dosing go in
+`cohort.toml`, and its PBS items in `cohort_calibration.toml`, which is made from supply data; how they get there is
+the builder's to find.
 
 The treatment targets (`[treatment_targets.atrial_fibrillation]`: an anticoagulant 0.60, a beta blocker 0.50, digoxin
 0.10 on the last day) are held by tests. One patient with atrial fibrillation in nine is treated by this course, at
@@ -716,10 +715,10 @@ fitted again.
 | Started, of all decided | 29 of 41 (71%) | 152 of 234 (65%) | nearer two in three |
 | HAS-BLED higher than the stroke score | 1 of 41 | 4 of 234 | fewer than 1 in 100 |
 | Days to the decision, median (quartiles) | 6 (5 to 7) | 6 (5 to 7) | 4 to 8; median 6 (Bezabhe 2021) |
-| Apixaban 5 mg; 2.5 mg | 20; 1 | 97; 1 | |
+| Apixaban 5 mg; 2.5 mg | 20; 1 | 98; 1 | |
 | Rivaroxaban 20 mg; 15 mg | 5; 2 | 41; 5 | |
 | Dabigatran 150 mg; 110 mg | none | 1; 1 | |
-| Warfarin | 1 | 6 | only where the kidneys allow no other |
+| Warfarin | 1 | 5 | only where the kidneys allow no other |
 | A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 62: metoprolol tartrate 44, digoxin 10, diltiazem 7, nebivolol 1 | |
 | Already on a beta blocker | 3 of 41 | 20 of 237 (8%) | 51%: see below |
 | A test repeated at six weeks | 19 of 41 | 95 of 237 (40%) | |
@@ -770,6 +769,19 @@ open points, ruled", 4): 3 of the 355.
   diltiazem. The release of 2025-26 was fetched and only the medicines were computed again (the ABS sources were not
   fetched). All 33 tables of medicines came out as they were and one was added; the date at the head of the
   calibration file is unchanged.
+- **The two questions put with the pull request and the first six of the examples' 25**, answered the same day and
+  built (chapter 10 of the user guide has the words):
+  - The anticoagulant goes by the kidneys of its day alone. At the first result below the drug's limit in
+    `[prescribing.min_egfr]` the GP changes it, on the first free day after the report, for one that `label_dose`
+    allows then, or for warfarin (`fibrillation_course.barred`, `_changed`), with a note of its own. A result that a
+    stay in hospital still moves (`rendering.unsettled`) changes nothing. It is rare: 1 of the 152 who start one among
+    the 237, and 2 of the 233 among the examples' 355, all from apixaban to warfarin.
+  - Paracetamol starts at the pain management review whatever the record starts later, also in the kidney course. The
+    later one takes over that day or is the same one running on (`kidney_diagnosis.with_started`).
+  - No fibrinogen is below 1.0 g/L.
+  - The review repeats the conclusion of the echocardiogram and acts on it (a cardiologist is asked for in 6 of the
+    237 and 8 of the 355).
+  - The yearly review and a course's note of the same day are one note, in every course (`one_consultation.py`).
 
 **The nine calls of the plan**, of which 6 and 7 are ruled, to judge on the drawn examples
 (`out/review/adult_af_onset_examples.md`):
@@ -814,21 +826,22 @@ open points, ruled", 4): 3 of the 355.
     ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
 19. **The pain management review after an NSAID the course stops** (question 9, and the ruling of 2026-12-18) is the
     kidney course's, in its code (`kidney_diagnosis.pain_review`, `kidney_notes.pain_review_note`): 14 to 28 days
-    after the stop (`[onset.ckd] pain_review_days`), with paracetamol started at it unless the patient takes some or
-    the record starts some later. The note's words are the kidney note's but for "when an anticoagulant started". It
-    is announced where the NSAID stops, with the kidney note's sentence, also where the history ends before it. Where
-    the review of the echocardiogram would fall on its day, that one moves to the next working day; its "Tolerating
-    ..." does not name paracetamol.
+    after the stop (`[onset.ckd] pain_review_days`), with paracetamol started at it unless the patient takes some. The
+    note's words are the kidney note's but for "when an anticoagulant started". It is announced where the NSAID stops,
+    with the kidney note's sentence, also where the history ends before it. Where the review of the echocardiogram
+    would fall on its day, that one moves to the next working day; its "Tolerating ..." does not name paracetamol.
+20. **The change of the anticoagulant is made on one result**, not a repeated one, and the day after its report. The
+    note says "Apixaban is not taken below an eGFR of 25. Stopped; start warfarin ...", and nothing of how the two
+    overlap.
+21. **What the review does about the echocardiogram**: "referred to cardiology for consideration of aortic valve
+    intervention" and "to be discussed with the treating cardiologist today" (a thrombus) are what the reports
+    recommend; "cardiology review requested" for a reduced ejection fraction is the session's own. A finding that the
+    report has in its text and leaves out of its conclusion stays unremarked: it is there to test a reader.
+22. **One note for one day** has the time, the title and the lists of the yearly review, the reading and the complaint
+    of the course's visit, both results and both plans, the course's first.
 
 **Known limits** (those to judge or to build are in #165):
 
-- **A paracetamol that the record starts later keeps the pain management review from starting one**, as in the kidney
-  course: the future informs the past, which the first ruling above may be against. Of the 5 of the 237 whose NSAID
-  stops, 3 start paracetamol at the review, 1 goes on with it, and 1 has none, because the record starts it two years
-  later. Asked.
-- **The anticoagulant is chosen among those allowed at the eGFR of the end of the history** as well as of its start
-  ("The medicines"), so the future informs an earlier choice, which the first ruling above may be against. Asked, not
-  answered.
 - **The kidneys are not tested "at least yearly" on a direct anticoagulant** (step 6 of "The course"). The routine
   collections come at their interval times 0.8 to 1.2, as every adult's do: a year is 292 to 438 days, and the closer
   watch, 182 days, is 146 to 218. Of the 344 intervals between two kidney tests on one among the examples' 355, 38 are
@@ -839,11 +852,9 @@ open points, ruled", 4): 3 of the 355.
   355).
 - The echocardiogram that every patient with heart failure has can follow the course's own within days: the 24 months
   hold only for one before it. It waits for the heart failure step.
-- The review quotes an echocardiogram already on file by its ejection fraction and left atrium only: where that report
-  finds severe aortic stenosis the note is silent (2 of the examples' 355).
-- Fibrinogen has no floor: one of the 355 has 0.6 g/L and then 0.3 without a cause, the tail of the curve of call 4.
-- Two notes fall on one day where a visit of the course meets the yearly review, as with the kidney and diabetes
-  courses: two pressures, and "No new symptoms reported" beside a symptom (1 of the 237).
+- The dose of an anticoagulant is not reduced when the kidneys fall less far than its limit (#123), nobody on
+  rivaroxaban below an eGFR of 25 is sent to a specialist, and on dialysis its benefit is weighed by the two scores
+  alone. An NSAID that a hospital stops and the patient goes on taking waits for F2.
 - The kidney course reads its visit's blood pressure without the fall of a beta blocker this course started before it
   (none in 27,000 adults).
 - **Diltiazem lowers no blood pressure**: its class, `rate_ccb`, is not among the classes of `[blood_pressure]`. All 7

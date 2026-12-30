@@ -380,7 +380,8 @@ adults with the prevalence of the population (seeds 4 to 8).
    disease](#chronic-kidney-disease-found-during-the-history).
 6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, unless one is on record in
    the 24 months before, and **the review** follows within two weeks of it, or 4 to 6 weeks after
-   the diagnosis.
+   the diagnosis. It repeats the report's conclusion and acts on it: a referral for a severe aortic
+   stenosis, a cardiology review for a reduced ejection fraction (ruled 2026-12-30).
 7. **Where the history ends first**, what was to come after the last day is not there: a patient
    found in the last week has the first note and no decision.
 

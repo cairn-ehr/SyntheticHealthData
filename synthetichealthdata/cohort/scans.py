@@ -246,6 +246,11 @@ def echocardiogram(
     )
 
 
+def conclusion(report: Document) -> str:
+    """The conclusion of a report, as it is worded there."""
+    return " ".join(report.text.split("Conclusion:\n")[1].splitlines()[:-1])
+
+
 def left_atrium(report: Document) -> str:
     """How dilated the left atrium is, as the findings of an `echocardiogram` state it."""
     before, after = LEFT_ATRIUM.split("{}")

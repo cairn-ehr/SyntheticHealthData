@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 import statistics
 from datetime import date, timedelta
 
@@ -83,6 +84,21 @@ def test_about_one_result_in_twenty_is_outside_its_interval(patients: list[Drawn
             if r.analyte == key
         ]
         assert 0.90 <= flags.count("N") / len(flags) <= 0.99
+
+
+def test_no_fibrinogen_is_below_1_without_a_cause(patient: Drawn) -> None:
+    """Ruled 2026-12-30: "without a cause, a GP would not expect such low fibrinogen"."""
+
+    class Lowest(random.Random):
+        def gauss(self, mu: float = 0.0, sigma: float = 1.0) -> float:
+            return mu - 5 * sigma
+
+    record, usual = patient
+    day, effects = START, parameters()["effects"]
+    names, drawn = PANELS["COAG"][2], (Lowest(1), None, Lowest(1))
+    found = coagulation.measured(record, usual, START, day, names, effects, *drawn)
+    (low,) = [r for r in found if r.analyte == "fibrinogen"]
+    assert (low.value, low.flag[0]) == (1.0, "L")
 
 
 def test_a_patient_has_a_usual_value_of_their_own(patients: list[Drawn]) -> None:

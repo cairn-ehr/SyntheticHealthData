@@ -24,7 +24,6 @@ from synthetichealthdata.cohort.fibrillation import (
     score,
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT, begins, draw
-from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -195,7 +194,7 @@ def test_each_step_is_its_days_after_the_diagnosis_and_after_what_it_reads(drawn
             assert (day - c.diagnosed).days >= CFG["collected_days"][0], r.person.id
             assert why == NEW or (day - c.collections[0][0]).days >= CFG["repeat_days"]
         assert c.echo is None or (c.echo - c.diagnosed).days >= CFG["echo_days"][0], r.person.id
-        kinds = [v.kind for v in c.visits if v.kind != "pain review"]
+        kinds = [v.kind for v in c.visits if v.kind not in ("pain review", "kidneys")]
         assert kinds in (["diagnosis"], ["diagnosis", "results"]), r.person.id
         for v in c.visits[1 : len(kinds)]:
             (tests,) = v.tests
@@ -370,12 +369,10 @@ def test_the_anticoagulant_is_the_labels_for_the_results_that_were_read(
         started += 1
         age, results = r.person.age_on(entry.started), read_on(r, entry.started)
         creatinine, egfr = results["creatinine"].value, results["egfr"].value
-        egfr_now = b.egfr - b.egfr_decline * SPEC.history_years
-        drug = anticoagulant(c.onset.drug, age, creatinine, egfr, egfr_now)
+        drug = anticoagulant(c.onset.drug, age, creatinine, egfr)
         assert entry.drug == drug == c.decision.started, r.person.id
         if drug != "warfarin":
             assert entry.strength == label_dose(drug, age, creatinine, egfr), r.person.id
-            assert egfr_now >= min_egfr(drug, "anticoagulant"), r.person.id
             assert (entry.pbs_code is not None) == pbs_met(r, entry.started), r.person.id
     assert started > 10
 
