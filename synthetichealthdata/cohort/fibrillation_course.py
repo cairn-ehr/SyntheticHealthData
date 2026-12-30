@@ -85,7 +85,8 @@ def begins(
     `place`, between 0 and 1, is where the draw already taken for the condition's onset fell, so no
     draw is added; `years_before` is the onset that draw gives without this function, and stays
     where the curve of the age at onset has no part before the history (a patient of 18 to 21).
-    `end` is the last day of the record, and `born` the day of birth. shortcut: a remote
+    `end` is the last day of the record, and `born` the day of birth: the recorded one where that
+    is later, as the laboratory reports no eGFR to one recorded as under 18. shortcut: a remote
     practice's patients have the city's rates; merge their own once `remote.toml` has any.
     """
     cfg = parameters()["onset"][CONCEPT]

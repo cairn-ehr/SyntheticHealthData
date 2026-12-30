@@ -102,8 +102,10 @@ def forced(
     monkeypatch.setattr(fibrillation_course, "begins", stand_in)
     record, usual = draw_patient(replace(SPEC, seed=seed), index)
     assert usual.fibrillation is not None, "this adult has no atrial fibrillation"
-    found = usual.fibrillation.diagnosed
-    assert found is None or record.person.age_on(found) >= 18, "`begins` finds nobody under 18"
+    found, who = usual.fibrillation.diagnosed, record.person
+    assert found is None or min(who.age_on(found), who.recorded_age_on(found)) >= 18, (
+        "`begins` finds nobody under 18"
+    )
     return record, usual, usual.fibrillation
 
 
