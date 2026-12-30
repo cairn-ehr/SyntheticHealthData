@@ -345,10 +345,10 @@ that stays above 70 leads to a referral: 4 of the 12,000.
 
 ## Atrial fibrillation found during the history
 
-The GP finds it in about 10 patients of a default cohort of 3,000 (100 of 30,000, seed 4). The
+The GP finds it in about 8 patients of a default cohort of 3,000 (80 of 30,000, seed 4). The
 parameters are in `[onset.atrial_fibrillation]`, the code in `cohort/onset_age.py`,
 `cohort/fibrillation*.py` and `cohort/coagulation.py`, and the rulings of 2026-12-29 and 30 in
-[chapter 10](10-rulings.md). The figures below are of 244 patients, those the GP finds among 100,000
+[chapter 10](10-rulings.md). The figures below are of 237 patients, those the GP finds among 100,000
 adults with the prevalence of the population (seeds 4 to 8).
 
 1. **When it began.** Who has it on the last day is drawn by prevalence as before. The year it began
@@ -359,7 +359,7 @@ adults with the prevalence of the population (seeds 4 to 8).
 2. **Who finds it.** The GP in 0.30 (a judgement: no Australian split exists). A hospital or a
    cardiologist would find the others, which is not modelled yet: theirs is given a day before the
    history. So is that of a patient under 65 with symptoms, whom the GP would refer. The GP's
-   patients are 9% of all with atrial fibrillation; their mean age is 73.5.
+   patients are 9% of all with atrial fibrillation; their mean age is 73.8.
 3. **The visit.** 0.4 have no symptoms and an irregular pulse at a visit for something else; the
    others have palpitations, breathlessness on exertion, tiredness or dizziness. The ECG is done in
    the practice that day and is in the note. The rate is 110 or less, because a faster one goes to
@@ -368,11 +368,12 @@ adults with the prevalence of the population (seeds 4 to 8).
 4. **The tests** not done in the last 90 days: a full blood count, kidney and thyroid function, and
    where the stroke score is 1 or more liver function and a coagulation profile. Blood is collected
    1 to 3 days later. A result outside its interval is named in the note and asked for again at six
-   weeks (98 of the 244), and holds up nothing.
+   weeks (95 of the 237), and holds up nothing.
 5. **The decision**, 4 to 8 days after the diagnosis. The note counts the stroke risk (CHA2DS2-VA)
    and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
    score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
-   the higher the odds are 0.53 of that. Of 241 patients 155 start one (64%). Where none starts the
+   the higher the odds are 0.53 of that. Of 234 patients 152 start one (65%); against a higher
+   bleeding score the note says that the risk was weighed against the benefit. Where none starts the
    note says why: the score, the bleeding risk, or from 85 the risk of bleeding with a fall, or that
    the patient prefers not to. A regular NSAID stops with the start, and **the pain management
    review** follows 2 to 4 weeks later, as at a [new kidney

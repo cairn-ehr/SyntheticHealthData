@@ -77,12 +77,12 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   result that is usual for them is still outside its interval and is asked for again at six weeks
   (12 of the 40 who have it). A patient who already takes a beta blocker and has a rate under 90
   reads "no medicine for the rate" at the diagnosis and "rate controlled" at the review. After a
-  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 365). The review does
-  not quote a finding such as severe aortic stenosis of an echocardiogram already on file, and in
-  heart failure a second one can follow within days. Two notes can fall on one day, with two
-  pressures. The new patients are too few under 65 and from 85 against Australian general practice
-  (issue 162). Nobody has a stroke, a TIA or dementia to weigh, or an antiplatelet that goes on
-  after a stent; a remote community has the city's rates.
+  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 355). Diltiazem
+  lowers no blood pressure. The review does not quote a finding such as severe aortic stenosis of an
+  echocardiogram already on file, and in heart failure a second one can follow within days. Two
+  notes can fall on one day, with two pressures. The new patients are too few under 65 and from 85
+  against Australian general practice (issue 162). Nobody has a stroke, a TIA or dementia to weigh,
+  or an antiplatelet that goes on after a stent; a remote community has the city's rates.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
   once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
   the diagnosis. Its urine never shows casts, and shows blood only in the adults of a remote community

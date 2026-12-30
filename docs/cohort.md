@@ -805,14 +805,14 @@ other patients since the name lists were replaced (see Names below).
 
   **Atrial fibrillation can be found by the GP during the history** (2026-12-30;
   `cohort/fibrillation_course.py`, `cohort/fibrillation.py`, `cohort/fibrillation_notes.py`,
-  `[onset.atrial_fibrillation]`), in about 10 patients of a default cohort of 3,000 (100 of
+  `[onset.atrial_fibrillation]`), in about 8 patients of a default cohort of 3,000 (80 of
   30,000, seed 4). Who has it on the last day is as before; when it began is new for everyone who
   has it. `cohort/onset_age.py` reads it from England's yearly rates of new diagnoses by age and
   sex (Mendonça 2020) times 1.35 (ruled), backwards from today: a year of life weighs as its rate,
   less those who had it already and those who have died since (0.07 a year, ruled). By these rates
   36% of the 2,623 with atrial fibrillation among 100,000 resident adults (seeds 4 to 8) began
   within the three years. The GP finds 0.30 of those (ruled: a judgement), less those under 65
-  with symptoms: 259 expected, 244 found. The others are for a hospital or a cardiologist to find,
+  with symptoms: 255 expected, 237 found. The others are for a hospital or a cardiologist to find,
   which is not built: theirs began before the history, as it does for a patient under 65 drawn
   with symptoms, whom the GP would refer.
 
@@ -828,17 +828,18 @@ other patients since the name lists were replaced (see Names below).
 
   At the visit for the results the GP counts CHA2DS2-VA and HAS-BLED and decides (ruled): no
   anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds
-  (0.53 times) where the bleeding score is the higher. Of the 241 it was decided for, 155 started
+  (0.53 times) where the bleeding score is the higher. Of the 234 it was decided for, 152 started
   one. The drug follows the shares of the PBS among those the kidneys allow, at the label's
   strength for the age and kidneys, and warfarin only where they allow no other. It carries a PBS
   item only where the restriction is met. An antiplatelet and an NSAID stop the same day, and a
   pain management review follows a stopped NSAID 2 to 4 weeks later, as at a new kidney disease
   (paracetamol starts there where none is taken or starts later). Where none starts the note gives
-  the reason. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is on record
-  in the 24 months before, and then the review. On a direct anticoagulant the kidneys are tested
-  with the routine collections, about once a year (292 to 438 days apart) or more often where
-  another condition asks for it, and about every six months (146 to 218 days) where the eGFR at
-  the start was 30 to 50.
+  the reason, and where one starts against a higher bleeding score, that the risk was weighed
+  against the benefit. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is
+  on record in the 24 months before, and then the review. On a direct anticoagulant the kidneys
+  are tested with the routine collections, about once a year (292 to 438 days apart) or more often
+  where another condition asks for it, and about every six months (146 to 218 days) where the eGFR
+  at the start was 30 to 50.
 
   If the record itself starts another beta blocker later (for heart failure, say), the one started
   here stops that day, "changed to" the other: nobody has two (ruled 2026-12-30). Before the
@@ -3185,8 +3186,9 @@ PT, APTT and fibrinogen. Its worker was not run.
   result that is usual for them is still outside its interval and is asked for again at six weeks
   (12 of the 40 who have it). A patient who already takes a beta blocker and has a rate under 90
   reads "no medicine for the rate" at the diagnosis and "rate controlled" at the review. After a
-  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 365). Fibrinogen
-  has no floor: once in 365 patients it was 0.6 g/L without a cause.
+  fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of 355). Fibrinogen
+  has no floor: once in 355 patients it was 0.6 g/L without a cause. Diltiazem lowers no blood
+  pressure, as its class is not among those of `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can meet others.** The echocardiogram that every patient
   with heart failure has can follow the course's own within days. The review quotes an
   echocardiogram already on file by its ejection fraction and left atrium only, not by a finding

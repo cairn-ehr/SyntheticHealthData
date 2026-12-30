@@ -26,6 +26,7 @@ from synthetichealthdata.cohort.fibrillation_notes import (
     SHOWN,
     _results,
     _with_unit,
+    decision_line,
     fibrillation_documents,
 )
 from synthetichealthdata.cohort.medicines import _entry
@@ -336,6 +337,28 @@ def test_every_line_of_a_plan_starts_with_a_capital() -> None:
                     x.startswith("Coagulation profile requested.") for x in d.facts["plan"]
                 )
     assert alone
+
+
+def test_a_start_against_the_bleeding_score_says_the_risk_was_weighed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Ruling 4 of the second round: only where the bleeding score is the higher. Seldom: written on
+    decisions made by hand."""
+    r, _, c = forced(monkeypatch, 1353, before_end(500), start=0.0)
+    assert c.decision is not None and c.decision.started
+    entry = anticoagulant_of(c)
+    for points, weighed in (
+        (1, ""),
+        (2, ""),
+        (3, " The bleeding risk was weighed against the benefit."),
+    ):
+        decided = replace(c.decision, stroke=(2, ()), bleeding=(points, ()))
+        line = decision_line(r, replace(c, decision=decided))
+        assert line.startswith(
+            f"Atrial fibrillation, CHA2DS2-VA 2, HAS-BLED {points}: start {entry.line}.{weighed} "
+            "Bleeding advice given."
+        )
+        assert ("weighed" in line) == (points == 3)
 
 
 def test_a_result_has_its_unit_as_a_note_writes_it() -> None:

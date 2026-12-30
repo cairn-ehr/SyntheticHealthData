@@ -338,7 +338,9 @@ def test_the_deciding_note_names_both_scores_and_what_was_decided(many: Drawn) -
             m for m in r.medications if m.drug_class == "anticoagulant" and m.started == d.day
         ]
         assert entry.drug == anticoagulant_of(c).drug
-        assert f"start {entry.drug} {entry.strength} {entry.directions}. Bleeding" in note.text
+        higher = d.bleeding[0] > d.stroke[0]
+        weighed = " The bleeding risk was weighed against the benefit." if higher else ""
+        assert f"start {entry.line}.{weighed} Bleeding advice given." in note.text, note.id
         ceased = {
             m.drug
             for m in r.medications

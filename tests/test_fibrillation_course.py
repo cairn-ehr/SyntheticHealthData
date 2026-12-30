@@ -135,10 +135,24 @@ def test_one_who_died_was_diagnosed_before_the_death() -> None:
 
 
 def test_nobody_under_65_is_found_with_a_symptom() -> None:
-    found = [
-        begins(SPEC, i, 58, "male", p, 9.0, SPEC.as_of, born(58)) for i, p in enumerate(GRID, 1)
-    ]
-    assert all(f.symptom is None for f, _ in found if f is not None)
+    """By the age on the day, not today's less whole years: one of 65 to 67 was 64 on some of the
+    days. From the 65th birthday on the GP finds one with a symptom too."""
+    under = Counter[bool]()
+    with_symptom = Counter[int]()
+    for age in (58, 65, 66, 67):
+        for days in (0, 200, 364):
+            birth = born(age, days)
+            turned = birth.replace(year=birth.year + 65)
+            for i, p in enumerate(GRID[::4], 1):
+                found, _ = begins(SPEC, i, age, "male", p, 9.0, SPEC.as_of, birth)
+                if found is None:
+                    continue
+                if found.due < turned:
+                    assert found.symptom is None, (age, days, p)
+                    under[age > 58] += 1
+                elif found.symptom:
+                    with_symptom[(found.due - turned).days // 366] += 1
+    assert under[False] and under[True] and with_symptom[0] and with_symptom[1]
 
 
 def test_the_rate_at_the_ecg_is_110_or_under_and_its_median_is_that_of_the_cut_curve() -> None:

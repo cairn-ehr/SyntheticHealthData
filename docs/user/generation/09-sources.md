@@ -109,13 +109,16 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   and how it is found) and `adult_onsets_atrial_fibrillation_care.md` (the guideline, the PBS and
   Australian practice) in `research_notes/Open issues, November 2026/`, with how each source was
   read. The main ones are:
-  - England's new diagnoses by age and sex: Mendonça et al., *BMJ Open* 2020
+  - England's new diagnoses by age and sex: Mendonça et al., "Temporal trends in
+    incidence of atrial fibrillation in primary care records: a population-based cohort study", *BMJ
+    Open* 2020
     https://doi.org/10.1136/bmjopen-2020-042518
   - First admissions and deaths in Western Australia: Briffa et al., "Trends in incidence and
     prevalence of hospitalization for atrial fibrillation and associated mortality in Western
     Australia, 1995-2010", *Int J Cardiol* 2016
     https://doi.org/10.1016/j.ijcard.2016.01.196
-  - Where it is first found: Wu et al., *Lancet Reg Health Eur* 2022
+  - Where it is first found: Wu et al., "Temporal trends and patterns in atrial fibrillation
+    incidence: A population-based study of 3·4 million individuals", *Lancet Reg Health Eur* 2022
     https://doi.org/10.1016/j.lanepe.2022.100386
   - Symptoms and the rate: Gibbs et al., "Clinical Outcomes in Asymptomatic and Symptomatic Atrial
     Fibrillation Presentations in GARFIELD-AF: Implications for AF Screening", *Am J Med* 2021

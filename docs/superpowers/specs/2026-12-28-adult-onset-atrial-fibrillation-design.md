@@ -696,60 +696,67 @@ gives another record to the drawn patients only.
 Built on 2026-12-29 and 30 by `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Measured on
 resident adults (`chronic_share` and `child_share` 0) with `out/review/adult_af_onset_measure.py`: 20,000 of seed 4,
 the cohort the design was measured on, and 100,000 of seeds 4 to 8. Three figures come from scripts of their own, not
-from that one: the shares of `main`, the 28.0 beta blockers expected and the days between kidney tests. Nothing was
+from that one: the shares of `main`, the 27.3 beta blockers expected and the days between kidney tests. Nothing was
 fitted again.
 
 | | Seed 4 | Seeds 4 to 8 | Designed or published |
 |---|---|---|---|
 | With atrial fibrillation on the last day | 518 | 2,623 | 518, seed 4 |
 | The curve's share within the three years, by every route | 183 (35%) | 932 (36%) | 183 (35%), seed 4 |
-| **Found by the GP in the history** | **42 (8.1%)** | **244 (9.3%)** | about a tenth |
-| Expected of the GP: 0.30 of the curve's share, less those under 65 with symptoms | 51 | 259 | |
-| Under 65; 65 to 74; 75 to 84; 85 and over | 7%, 43%, 40%, 10% | 10%, 40%, 40%, 10% | 24%, 28%, 31%, 18% in general practice (Bezabhe 2021); 13%, 29%, 46%, 12% by this design's Onset B |
-| Mean age; men | 73.7; 60% | 73.5; 55% | 72.4; 53.7% (Bezabhe 2021) |
-| No symptoms | 19 of 42 | 102 of 244 (42%) | 0.4, before those under 65 with symptoms are left out |
-| Rate at the ECG, quartiles; 90 or more | 66, 77, 87; 8 | 68, 78, 91; 64 (26%) | |
-| Started at a score of 0 | 0 of 3 | 0 of 20 | none |
-| Started at 1 | 0 of 5 | 9 of 45 (20%) | 0.2 |
-| Started at 2 or more, under 85 | 25 of 30 (83%) | 127 of 151 (84%) | 0.85 |
+| **Found by the GP in the history** | **41 (7.9%)** | **237 (9.0%)** | about a tenth |
+| Expected of the GP: 0.30 of the curve's share, less those under 65 with symptoms | 50 | 255 | |
+| Under 65; 65 to 74; 75 to 84; 85 and over | 5%, 44%, 41%, 10% | 8%, 41%, 41%, 11% | 24%, 28%, 31%, 18% in general practice (Bezabhe 2021); 13%, 29%, 46%, 12% by this design's Onset B |
+| Mean age; men | 74.0; 59% | 73.8; 54% | 72.4; 53.7% (Bezabhe 2021) |
+| No symptoms | 19 of 41 | 102 of 237 (43%) | 0.4, before those under 65 with symptoms are left out |
+| Rate at the ECG, quartiles; 90 or more | 67, 78, 88; 8 | 68, 78, 91; 62 (26%) | |
+| Started at a score of 0 | 0 of 2 | 0 of 16 | none |
+| Started at 1 | 0 of 5 | 7 of 43 (16%) | 0.2 |
+| Started at 2 or more, under 85 | 25 of 30 (83%) | 126 of 150 (84%) | 0.85 |
 | Started at 2 or more, from 85 | 4 of 4 | 19 of 25 (76%) | 0.63 |
-| Started, of all decided | 29 of 42 (69%) | 155 of 241 (64%) | nearer two in three |
-| HAS-BLED higher than the stroke score | 1 of 42 | 4 of 241 | fewer than 1 in 100 |
+| Started, of all decided | 29 of 41 (71%) | 152 of 234 (65%) | nearer two in three |
+| HAS-BLED higher than the stroke score | 1 of 41 | 4 of 234 | fewer than 1 in 100 |
 | Days to the decision, median (quartiles) | 6 (5 to 7) | 6 (5 to 7) | 4 to 8; median 6 (Bezabhe 2021) |
-| Apixaban 5 mg; 2.5 mg | 20; 1 | 99; 1 | |
-| Rivaroxaban 20 mg; 15 mg | 5; 2 | 42; 5 | |
+| Apixaban 5 mg; 2.5 mg | 20; 1 | 97; 1 | |
+| Rivaroxaban 20 mg; 15 mg | 5; 2 | 41; 5 | |
 | Dabigatran 150 mg; 110 mg | none | 1; 1 | |
 | Warfarin | 1 | 6 | only where the kidneys allow no other |
-| A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 64: metoprolol tartrate 46, digoxin 10, diltiazem 7, nebivolol 1 | |
-| Already on a beta blocker | 3 of 42 | 21 of 244 (9%) | 51%: see below |
-| A test repeated at six weeks | 19 of 42 | 98 of 244 (40%) | |
+| A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 62: metoprolol tartrate 44, digoxin 10, diltiazem 7, nebivolol 1 | |
+| Already on a beta blocker | 3 of 41 | 20 of 237 (8%) | 51%: see below |
+| A test repeated at six weeks | 19 of 41 | 95 of 237 (40%) | |
 | Stopped at the start: antiplatelet; NSAID, each with its pain management review | 4; 0 | 14; 5 | |
 
 The shares on the last day among everyone with atrial fibrillation, beside `[treatment_targets.atrial_fibrillation]`;
 in brackets `main` before this step, at the same seeds:
 
-| | Target | Seed 4 | Seeds 4 to 8 | Those the GP found (244) |
+| | Target | Seed 4 | Seeds 4 to 8 | Those the GP found (237) |
 |---|---|---|---|---|
-| Anticoagulant | 0.60 | 59.1% (58.3%) | 60.0% (59.9%) | 63.5% |
-| Beta blocker | 0.50 | 48.5% (50.2%) | 47.1% (48.6%) | 29.9% |
-| Digoxin | 0.10 | 10.4% (10.4%) | 10.0% (10.8%) | 4.1% |
+| Anticoagulant | 0.60 | 59.1% (58.3%) | 60.0% (59.9%) | 64.1% |
+| Beta blocker | 0.50 | 48.6% (50.2%) | 47.2% (48.6%) | 29.5% |
+| Digoxin | 0.10 | 10.4% (10.4%) | 10.1% (10.8%) | 4.2% |
 
-In a default cohort (30,000 patients, seed 4) the GP finds it in 100 of the 1,175 adults who have it: about 10 in
-3,000 patients, as designed. The examples are taken from another 100,000 adults, of the default chronic share (seeds 4
-to 8), of whom it finds it in 365. For those whose atrial fibrillation began before the history, the median time since
-then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
+In a default cohort (30,000 patients, children among them, seed 4) the GP finds it in 80 of the 932 adults who have
+it: about 8 in 3,000 patients, where the design expected about 10 (seeds 5 to 8: 344 in 120,000, so 8.6 in 3,000). The
+examples are taken from another 100,000 adults, of the default chronic share (seeds 4 to 8), of whom it finds it in
+355. For those whose atrial fibrillation began before the history, the median time since then is 7.5 years (seeds 4 to
+8); drawn evenly it was 14.
 
 **Where a figure is not the design's:**
 
-- **Already on a beta blocker, 9% and not 51%.** The design's count took in the beta blockers drawn for the atrial
-  fibrillation itself, which such a patient does not yet have. The 28 of the 244 who take one of their own on the last
-  day are what others of 65 and over with the same conditions take (28.0 expected). So digoxin beside a beta blocker
+- **Already on a beta blocker, 8% and not 51%.** The design's count took in the beta blockers drawn for the atrial
+  fibrillation itself, which such a patient does not yet have. The 27 of the 237 who take one of their own on the last
+  day are what others of 65 and over with the same conditions take (27.3 expected). So digoxin beside a beta blocker
   is rarer, and metoprolol tartrate commoner, than the design's words suggest.
 - **The ages** bunch at 65 to 84, with too few from 85 and under 65. The design says why (one prevalence from 75 and
   one from 45 to 64, #162); leaving out those under 65 with symptoms takes a few more.
-- **From 85, 19 of 25 started** where 0.63 gives 16. Among the 365 it is 25 of 36, where 0.63 gives 23: chance.
-- **HAS-BLED is the higher in 4 of 241 (1.7%)**, and in 6 of 362 among the examples' patients, where the design has
+- **From 85, 19 of 25 started** where 0.63 gives 16. Among the 355 it is 25 of 36, where 0.63 gives 23: chance.
+- **HAS-BLED is the higher in 4 of 234 (1.7%)**, and in 6 of 352 among the examples' patients, where the design has
   fewer than 1 in 100.
+
+**Put right after the final review** (2026-12-30): "under 65" is the age on the day of the diagnosis. The code had
+counted it from today's age, so that a patient of 64 with symptoms and 65 to 67 today was still found (10 of the
+examples' 100,000 adults, who now have an onset before the history). And where an anticoagulant starts against a
+HAS-BLED higher than CHA2DS2-VA the note says "The bleeding risk was weighed against the benefit.", as ruled ("The
+open points, ruled", 4): 3 of the 355.
 
 **Ruled while it was built** (2026-12-30):
 
@@ -758,7 +765,7 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
   second one added. The future must not inform the past - it must be the other way around." So the course's medicine
   for the rate stops on the day the record's own medicine of the class starts, with the reason "changed to <drug>", or
   "dose changed" where the drug is the same and the strength or the directions differ; an identical prescription runs
-  on (`fibrillation.applied`). It is rare: 2 changed and none with another dose among the 244.
+  on (`fibrillation.applied`). It is rare: 2 changed and none with another dose among the 237.
 - "Yes, accept the PBS DAte of supply terms and download as required": the terms of the PBS supply data, for
   diltiazem. The release of 2025-26 was fetched and only the medicines were computed again (the ABS sources were not
   fetched). All 33 tables of medicines came out as they were and one was added; the date at the head of the
@@ -816,7 +823,7 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
 **Known limits:**
 
 - **A paracetamol that the record starts later keeps the pain management review from starting one**, as in the kidney
-  course: the future informs the past, which the first ruling above may be against. Of the 5 of the 244 whose NSAID
+  course: the future informs the past, which the first ruling above may be against. Of the 5 of the 237 whose NSAID
   stops, 3 start paracetamol at the review, 1 goes on with it, and 1 has none, because the record starts it two years
   later. Asked.
 - **The anticoagulant is chosen among those allowed at the eGFR of the end of the history** as well as of its start
@@ -824,24 +831,26 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
   answered.
 - **The kidneys are not tested "at least yearly" on a direct anticoagulant** (step 6 of "The course"). The routine
   collections come at their interval times 0.8 to 1.2, as every adult's do: a year is 292 to 438 days, and the closer
-  watch, 182 days, is 146 to 218. Of the 349 intervals between two kidney tests on one among the examples' 365, 39 are
+  watch, 182 days, is 146 to 218. Of the 344 intervals between two kidney tests on one among the examples' 355, 38 are
   longer than 365 days (up to 431); of the 75 under the closer watch 2 are longer than 182 (up to 212). Asked.
 - An INR can be collected on the day warfarin starts, and already reads about 2.5: the first weeks are not titrated.
 - Where an EUC is asked for in a patient whose kidney disease is known, a result that is usual for them is still
   outside its interval and is asked for again at six weeks (12 of the 40 who have it; 19 of the 67 among the examples'
-  365).
+  355).
 - The echocardiogram that every patient with heart failure has can follow the course's own within days: the 24 months
   hold only for one before it. It waits for the heart failure step.
 - The review quotes an echocardiogram already on file by its ejection fraction and left atrium only: where that report
-  finds severe aortic stenosis the note is silent (2 of the examples' 365).
-- Fibrinogen has no floor: one of the 365 has 0.6 g/L and then 0.3 without a cause, the tail of the curve of call 4.
+  finds severe aortic stenosis the note is silent (2 of the examples' 355).
+- Fibrinogen has no floor: one of the 355 has 0.6 g/L and then 0.3 without a cause, the tail of the curve of call 4.
 - Two notes fall on one day where a visit of the course meets the yearly review, as with the kidney and diabetes
-  courses: two pressures, and "No new symptoms reported" beside a symptom (1 of the 244).
+  courses: two pressures, and "No new symptoms reported" beside a symptom (1 of the 237).
 - The kidney course reads its visit's blood pressure without the fall of a beta blocker this course started before it
   (none in 27,000 adults).
+- **Diltiazem lowers no blood pressure**: its class, `rate_ccb`, is not among the classes of `[blood_pressure]`. All 7
+  of the 355 who start it have a review, and in 4 the systolic pressure at it is higher than at the diagnosis.
 - A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis
   and "rate controlled. Continue bisoprolol" at the review; from 90 digoxin starts beside it. After a fast rate, "rate
-  controlled" can stand beside a pulse of 100 to 109 (none of the 365).
+  controlled" can stand beside a pulse of 100 to 109 (none of the 355).
 - The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` though no patient
   without atrial fibrillation does.
 

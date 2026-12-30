@@ -102,11 +102,10 @@ def begins(
         ago = onset_age.years_ago(w, gone, spec.history_years, quantile)
         day = min(spec.as_of - timedelta(days=round(ago * 365.25)), end - timedelta(days=1))
         event = draw(stream(spec.seed, "fibrillation onset", index), day, cfg)
-        # Under 65 and with a symptom, a cardiologist sees the patient: a later step of the
-        # design. Until then it began before the history (call 2 of the plan). So did one of a
+        # Under 65 on the day and with a symptom, a cardiologist sees the patient: a later step of
+        # the design. Until then it began before the history (call 2 of the plan). So did one of a
         # day under 18 (call 11 of the plan): the course is an adult's.
-        seen = event.symptom is None or age - int(ago) >= 65
-        if seen and _years_between(born, day) >= 18:
+        if _years_between(born, day) >= (18 if event.symptom is None else 65):
             return event, years_before
     else:
         quantile = (place - gp) / (1 - gp)

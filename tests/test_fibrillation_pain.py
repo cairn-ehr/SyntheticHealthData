@@ -4,13 +4,16 @@ kidney course (`kidney_diagnosis.pain_review`), after a ruling of 2026-12-18."""
 
 from __future__ import annotations
 
+import random
 from collections import Counter
-from datetime import timedelta
+from dataclasses import replace
+from datetime import date, timedelta
 
 import pytest
 
 from synthetichealthdata.cohort.fibrillation import CONCEPT, Course
-from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord
+from synthetichealthdata.cohort.kidney_diagnosis import pain_review
+from synthetichealthdata.cohort.model import Admission, MedicationEntry, PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import parameters
@@ -107,6 +110,16 @@ def test_a_pain_management_review_follows_every_nsaid_stopped_for_an_anticoagula
         seen["paracetamol started" if begun else "taken already"] += 1
     assert seen["reviewed"] > 30 and seen["none stopped"] > 10
     assert min(seen[k] for k in ("after the end", "paracetamol started", "taken already")) > 0
+
+
+def test_the_review_waits_for_the_end_of_a_stay_in_hospital(played: Played) -> None:
+    r = played[0][0]
+    stopped = date(2025, 3, 3)  # a Monday, and so is the day two weeks later
+    drawn, home = stopped + timedelta(days=LOW), stopped + timedelta(days=LOW + 3)
+    stay = Admission("pneumonia", drawn - timedelta(days=2), home)
+    for admissions, expected in (((), drawn), ((stay,), home + timedelta(days=1))):
+        there = replace(r, admissions=admissions)
+        assert pain_review(there, stopped, 0.0, random.Random(1), 80.0)[0] == expected
 
 
 def test_the_deciding_note_announces_the_review_where_an_nsaid_stops(played: Played) -> None:

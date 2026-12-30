@@ -140,7 +140,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 ## Decisions owed
 
 - [ ] **(decision)** Atrial fibrillation found by the GP during an adult's history (step F1, built 2026-12-30 on the
-      rulings of 2026-12-29): judge the drawn examples (`out/review/adult_af_onset_examples.md`, 24 questions at its
+      rulings of 2026-12-29): judge the drawn examples (`out/review/adult_af_onset_examples.md`, 25 questions at its
       head) and the calls of the design's "As built: F1"
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): seven of the plan's nine, and
       ten made while building. And rule: is the anticoagulant chosen by the kidneys of its start alone? Today it must

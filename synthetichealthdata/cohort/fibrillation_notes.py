@@ -227,7 +227,10 @@ def decision_line(record: PatientRecord, course: Course) -> str:
     ]
     if nsaid_stopped(record, course) is not None:  # as the kidney note says it
         ceased.append(" NSAIDs to be avoided from now on. Pain management review in 2 to 4 weeks.")
-    return f"{opening}start {entry.line}. Bleeding advice given.{''.join(ceased)}"
+    # Ruling 4 of the design's second round, in its words.
+    higher = d.bleeding[0] > d.stroke[0]
+    weighed = " The bleeding risk was weighed against the benefit." if higher else ""
+    return f"{opening}start {entry.line}.{weighed} Bleeding advice given.{''.join(ceased)}"
 
 
 def _diagnosis(

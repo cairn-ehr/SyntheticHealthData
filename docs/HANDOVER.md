@@ -276,7 +276,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   of the 120 pinned adults). Format 10 still. One test's tolerance was widened for one share, with the maintainer's
   permission (2026-12-18): `OUTLIERS` in `tests/test_treatment.py` (a SABA with COPD).
 - **Atrial fibrillation found by the GP during an adult's history (#20, step F1; built 2026-12-30)**, the third of the
-  five: about 10 patients of a default cohort of 3,000, 9% of all who have it. `onset_age.py` reads when it began off
+  five: about 8 patients of a default cohort of 3,000, 9% of all who have it. `onset_age.py` reads when it began off
   yearly rates, for everyone with it; `fibrillation_course.py` says whom the GP finds (`begins`), draws the course and
   plays it (`played`), and `beside` plays it with the courses of diabetes and kidney disease in turn until they agree,
   or raises an error; `fibrillation.py` has the rules (scores, chances, doses) and `applied`; `fibrillation_notes.py`
@@ -338,7 +338,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
   on the first day and 29% on the last (#152, ruled to stay: residents 14% and 21%, Fitzroy Valley 17% and 19%). **The
   same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
-- **Gates:** 1539 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 1541 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on
   Python 3.11 and 3.13; the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner
   (#153): rerun it.
@@ -362,7 +362,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    fibrillation) and F3 (paroxysmal, the cardiologist), or heart failure, the next onset, each with a design or plan
    first (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`, "After this step"). The age
    at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To judge**:
-   `out/review/adult_af_onset_examples.md` (24 questions at its head) and the calls of "As built: F1" (the plan's nine
+   `out/review/adult_af_onset_examples.md` (25 questions at its head) and the calls of "As built: F1" (the plan's nine
    but 6 and 7, and 10 to 19). **To rule**: whether the anticoagulant is chosen by the kidneys of its start alone;
    today it must also be allowed at the end of the history; and whether a pain management review starts paracetamol
    although the record starts one later. Lodged beside it: #160, #161, #162 (ROADMAP). **Owed by the maintainer**
@@ -415,9 +415,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide.
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
-5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `test_kidney_onset.py` (496),
-   `test_fibrillation_notes.py` (495), `reports.py` and `test_diabetes_course.py` (490), `test_adhd_letters.py` (489),
-   `test_database.py` (487), `test_kidney_albuminuria.py` and `test_children.py` (486), `analytes.py` (485) and
+5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `test_fibrillation_notes.py`
+   (497), `test_kidney_onset.py` (496), `reports.py` and `test_diabetes_course.py` (490), `test_adhd_letters.py`
+   (489), `test_database.py` (487), `test_kidney_albuminuria.py` and `test_children.py` (486), `analytes.py` (485) and
    `export.py` (480) are closest (`simulate.py` has 456). A verbatim move by exact line ranges, test count unchanged,
    and the same seed must give byte-identical files before and after.
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe

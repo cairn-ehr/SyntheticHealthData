@@ -225,8 +225,8 @@ without a prescription is not on record.
 
 For a patient whose AF the GP finds during the history ([chapter
 3](03-conditions.md#atrial-fibrillation-found-during-the-history); `[onset.atrial_fibrillation]`,
-`cohort/fibrillation.py`; ruled 2026-12-29). Of 244 such patients 64 start a medicine for the rate,
-and 155 an anticoagulant.
+`cohort/fibrillation.py`; ruled 2026-12-29). Of 237 such patients 62 start a medicine for the rate,
+and 152 an anticoagulant.
 
 | Medicine | Directions | Who |
 |---|---|---|
