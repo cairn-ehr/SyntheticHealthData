@@ -515,7 +515,8 @@ def test_the_pbs_item_needs_one_of_the_restrictions_risk_factors() -> None:
 **Interfaces:**
 - Consumes: `kidney_diagnosis._start(record, drug_class, day, rng, egfr_now, low=True) -> list[MedicationEntry]`,
   `medicines._entry`, `_dosed`, `_strengths`, `strength_of`, `advice._started_on_advice`,
-  `adult_onset.with_condition`.
+  `adult_onset.with_condition`, and `kidney_diagnosis.without(record, drug_class, day, reason) ->
+  tuple[PatientRecord, str | None]` (the stopped drug's name or None), which `fibrillation.py` imports.
 - Produces:
   - `medicines.at_strength(m: MedicationEntry, strength: str, directions: str | None = None) -> MedicationEntry`:
     the PBS item of the drug with that strength, its form, and the directions given or else those of `[dosing]`.
@@ -531,8 +532,6 @@ def anticoagulated(
     record: PatientRecord, day: date, drug: str, strength: str | None, u: float
 ) -> MedicationEntry: ...
 
-def without(record: PatientRecord, drug_class: str, day: date, reason: str) -> tuple[PatientRecord, bool]: ...
-
 def stopped(record: PatientRecord, course: Course) -> PatientRecord: ...
 
 def applied(record: PatientRecord, course: Course) -> PatientRecord: ...
@@ -546,8 +545,6 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord: ...
     at `[coding] uncoded_medicines`, as `_start` does.
   - `anticoagulated`: the entry at `strength` (`at_strength`), or for warfarin as `_dosed` draws it; its PBS item
     only where `pbs_met` (warfarin's is unrestricted and stays).
-  - `without`: no medicine of the class from `day` on, and whether one stopped that day: the rule of
-    `kidney_diagnosis.without` for any class.
   - `stopped`: the record without the classes in `course.stopped` from their day, by `without`, with
     `reason_stopped`.
   - `applied`: the condition, `stopped`, and `course.started` through `_started_on_advice`. The record itself where

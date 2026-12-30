@@ -272,7 +272,6 @@ def rate_control(
     if "beta_blocker" in takes or {"asthma", "heart_failure"} <= has:
         entry = at_strength(_entry("digoxin", "digoxin", day, None), "62.5 micrograms")
     elif "asthma" in has:
-        # The calibration gets diltiazem in the next commit; until then this branch raises.
         entry = at_strength(_entry("diltiazem", "rate_ccb", day, None), "180 mg")
     elif "heart_failure" in has:
         return _start(record, "beta_blocker", day, own, egfr_now, low=True)

@@ -360,7 +360,8 @@ def at_strength(
 ) -> MedicationEntry:
     """The medicine at `strength` ("5 mg"), for a start whose dose is a rule and not a draw: the
     PBS item and form of the drug at that strength, taken as `directions` say, or else as
-    [dosing] in cohort.toml does. A ValueError where the PBS lists no such strength."""
+    [dosing] in cohort.toml does. Where several items share a strength, the first listed (the most
+    supplied) is taken. A ValueError where the PBS lists no such strength."""
     cfg = parameters()["dosing"]
     usual = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class, cfg["default"]))
     for option in _strengths().get(m.drug, []):

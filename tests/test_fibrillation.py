@@ -178,11 +178,11 @@ def test_metoprolol_starts_as_half_a_50_mg_tablet_twice_a_day() -> None:
     assert (m.strength, m.started) == ("50 mg", DAY)
 
 
-def test_with_asthma_no_beta_blocker_starts() -> None:
-    # Diltiazem's own test comes with its data; until then the branch raises rather than give a
-    # beta blocker.
-    with pytest.raises((KeyError, ValueError, LookupError)):
-        rate_control(_record(age=70, has=["asthma"]), DAY, 104, random.Random(1), 70.0)
+def test_with_asthma_it_is_diltiazem_and_never_a_beta_blocker() -> None:
+    (m,) = rate_control(_record(age=70, has=["asthma"]), DAY, 104, random.Random(1), 70.0)
+    assert (m.drug, m.strength, m.directions) == ("diltiazem", "180 mg", "daily")
+    # The controlled release 180 mg item (care note 3.2; the calibration has it).
+    assert m.pbs_code == "1312C"
 
 
 def test_one_who_takes_a_beta_blocker_or_has_asthma_and_heart_failure_gets_digoxin() -> None:
@@ -209,6 +209,24 @@ def test_heart_failure_without_a_beta_blocker_gets_one_for_it_at_its_lowest_stre
         assert m.strength == _lowest(m.drug)  # as test_kidney_onset finds the lowest strength
 
 
+def test_rate_control_takes_one_draw_whatever_the_patient() -> None:
+    cases = [
+        (_record(age=70), 89),
+        (_record(age=70, takes=["digoxin"]), 100),
+        (_record(age=70, takes=["beta_blocker"]), 100),
+        (_record(age=70, has=["asthma"]), 100),
+        (_record(age=70, has=["asthma", "heart_failure"]), 100),
+        (_record(age=70, has=["heart_failure"]), 100),
+        (_record(age=70), 100),
+    ]
+    after = []
+    for record, rate in cases:
+        rng = random.Random(7)
+        rate_control(record, DAY, rate, rng, 70.0)
+        after.append(rng.random())
+    assert len(set(after)) == 1
+
+
 def test_the_anticoagulant_has_its_item_only_where_the_restriction_is_met() -> None:
     covered = anticoagulated(_record(age=76), DAY, "apixaban", "5 mg", 0.5)
     assert (covered.strength, covered.directions, covered.pbs_code) == (
@@ -232,6 +250,8 @@ def test_applied_puts_the_course_on_a_record_and_nothing_before_its_days() -> No
     after = applied(record, course)
     # By drug: the row of a medicine that stops later has its stop and the reason already.
     assert [m.drug for m in after.taking(DAY)] == [m.drug for m in record.taking(DAY)]
+    halted = [m for m in after.medications if m.drug_class in ("antiplatelet", "nsaid")]
+    assert [m.reason_stopped for m in halted] == [CFG["reason_stopped"]] * 2
     assert {m.drug_class for m in after.taking(drug.started)} == {"anticoagulant"}
     assert any(c.concept == CONCEPT and c.onset == DAY for c in after.conditions)
     assert applied(record, Course(_onset(DAY), CFG)) == record

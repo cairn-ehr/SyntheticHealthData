@@ -821,6 +821,15 @@ drugs = { "insulin glargine" = 1.0 }
 atc = ["C01AA05"]
 drugs = { digoxin = 1.0 }
 
+[medicines.rate_ccb]
+# Diltiazem, for a fast rate in atrial fibrillation in a patient with asthma, who gets no beta
+# blocker. In no [treatment] table: only the course of atrial fibrillation found by the GP starts it
+# (design docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md, "The
+# medicines"; "research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_care.md",
+# section 3.2).
+atc = ["C08DB01"]
+drugs = { diltiazem = 1.0 }
+
 [medicines.arni]
 # Not a class of its own in [treatment]: sacubitril with valsartan joins acei_arb in heart
 # failure ([prescribing.added]). It is listed here so that the calibration reads its
@@ -1106,6 +1115,9 @@ clindamycin = "3U02EL437C"
 # Rituximab, given by the renal unit for ANCA-associated vasculitis (data/glomerular.toml, [anca]):
 # read from GSRS on 2026-12-27 by an exact root-name search (one record, substance class "protein").
 rituximab = "4F4X42SYQ6"
+# Diltiazem ([medicines.rate_ccb]): read from GSRS on 2026-12-30 by an exact root-name search
+# (through a page summariser; one record): the base, as for a salt above.
+diltiazem = "EE92BBP03H"          # INN 3433
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,
@@ -2234,6 +2246,7 @@ apixaban = "twice daily"
 dabigatran = "twice daily"
 warfarin = "as directed by INR"
 "metoprolol tartrate" = "twice daily"
+diltiazem = "daily"
 carvedilol = "twice daily"
 "sacubitril + valsartan" = "twice daily"
 glp1_ra = "subcutaneously once weekly"
