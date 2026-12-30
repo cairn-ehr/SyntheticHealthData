@@ -84,6 +84,7 @@ def test_the_stroke_score_counts_what_is_on_record_that_day() -> None:
     assert score(
         _record(age=88, has=["heart_failure", "type_2_diabetes", "ischaemic_heart_disease"]), day
     ) == (5, ("age 75 or over", "heart failure", "diabetes", "coronary disease"))
+    assert score(_record(age=60, has=["type_1_diabetes"]), day) == (1, ("diabetes",))
     later = _record(age=60, has=["hypertension"], onset=day + timedelta(days=1))
     assert score(later, day) == (0, ())  # not yet on record
 
@@ -168,7 +169,8 @@ def test_the_pbs_item_needs_one_of_the_restrictions_risk_factors() -> None:
     day = date(2025, 3, 3)
     assert not pbs_met(_record(age=70, has=["ischaemic_heart_disease"]), day)
     assert pbs_met(_record(age=75), day)
-    assert pbs_met(_record(age=50, has=["hypertension"]), day)
+    for concept in ("hypertension", "type_1_diabetes", "type_2_diabetes", "heart_failure"):
+        assert pbs_met(_record(age=50, has=[concept]), day), concept
 
 
 def test_a_rate_under_90_is_left_alone() -> None:
@@ -214,6 +216,16 @@ def test_heart_failure_without_a_beta_blocker_gets_one_for_it_at_its_lowest_stre
         )
         assert m.drug in allowed
         assert m.strength == _lowest(m.drug)  # as test_kidney_onset finds the lowest strength
+
+
+def test_heart_failure_gets_its_beta_blocker_whatever_the_kidneys_come_to() -> None:
+    """The kidney function at the end of the history is extrapolated, and below 0 for some: a drug
+    without a limit is not ruled out by it."""
+    record = _record(age=70, has=["heart_failure"])
+    for egfr in (0.0, -0.5, -10.0):
+        assert rate_control(record, DAY, 100, random.Random(1), egfr) == rate_control(
+            record, DAY, 100, random.Random(1), 70.0
+        )
 
 
 def test_rate_control_takes_one_draw_whatever_the_patient() -> None:
@@ -264,6 +276,10 @@ def test_applied_puts_the_course_on_a_record_and_nothing_before_its_days() -> No
     assert {m.drug_class for m in after.taking(drug.started)} == {"anticoagulant"}
     assert any(c.concept == CONCEPT and c.onset == DAY for c in after.conditions)
     assert applied(record, Course(_onset(DAY), CFG)) == record
+    # An NSAID that the record would start after the anticoagulant is never prescribed.
+    never = MedicationEntry("celecoxib", "nsaid", ("nsaid",), drug.started + timedelta(days=90))
+    with_later = replace(record, medications=(*record.medications, never))
+    assert applied(with_later, course).medications == after.medications
 
 
 @pytest.mark.parametrize(
@@ -289,6 +305,19 @@ def test_the_records_later_beta_blocker_replaces_the_courses_and_is_not_added(
     for n in range(400):
         taken = after.taking(DAY + timedelta(days=n))
         assert [m.drug_class for m in taken] == ["beta_blocker"]
+
+
+def test_the_records_later_beta_blocker_replaces_diltiazem_too() -> None:
+    """The same ruling: both are for the rate, though of two classes."""
+    later = DAY + timedelta(days=200)
+    own = at_strength(_entry("bisoprolol", "beta_blocker", later, None), "5 mg")
+    record = replace(_record(age=70, has=["asthma"]), medications=(own,))
+    (begun,) = rate_control(record, DAY, 100, random.Random(1), 70.0)
+    assert begun.drug == "diltiazem"
+    entry = ConditionEntry(CONCEPT, "Atrial fibrillation", None, DAY)
+    course = Course(_onset(DAY), CFG, diagnosed=DAY, entry=entry, started=(begun,))
+    ended = replace(begun, stopped=later, reason_stopped="changed to bisoprolol")
+    assert applied(record, course).medications == (ended, own)
 
 
 @pytest.mark.parametrize("then", [None, "bisoprolol"])

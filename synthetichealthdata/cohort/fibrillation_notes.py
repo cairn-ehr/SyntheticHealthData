@@ -92,7 +92,9 @@ def fibrillation_documents(
         return written
     # Each from a stream of its own, so that none moves the draws of another.
     for_notes, for_scan = random.Random(rng.random()), random.Random(rng.random())
-    out = list(beside_the_notes(written, record, {t for v in course.visits for t in v.tests}))
+    # Not the "kidneys" note: it states the kidney function alone of a routine collection.
+    about = {t for v in course.visits if v.kind != "kidneys" for t in v.tests}
+    out = list(beside_the_notes(written, record, about))
     scan = _recent_echocardiogram(course, written, end)
     if scan is None and course.echo is not None:
         at = Context(record, course.echo)

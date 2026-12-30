@@ -284,7 +284,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 - [ ] Split a module before it passes 500 lines, by a verbatim move, test count unchanged: none is over;
       `cohort/calibrate.py` (498), `cohort/reports.py` (490), `cohort/analytes.py` (485), `cohort/export.py` (480) and
-      seven test files (486 to 496) are closest.
+      seven test files (486 to 500) are closest.
 
 ## The record (#20)
 
@@ -298,6 +298,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] After F1 (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F2, a hospital finds
       it; F3, paroxysmal and the cardiologist; a second medicine for a rate that stays fast ("not unusual", ruled
       2026-12-29); warfarin's first weeks. What F1 leaves out, and older faults it showed: #165.
+- [ ] A kidney function extrapolated below 0 bars every medicine: about 1 adult in 1,000 takes none (#166).
 - [ ] The age at onset from yearly rates for the other fifteen conditions, in a step of its own (ruled 2026-12-29).
 - [ ] The other conditions that never begin during the history (heart failure, then IHD: the maintainer, 2026-12-16),
       with a consultation and note of their own. For heart failure (ruled 2026-12-29): an echocardiogram is repeated

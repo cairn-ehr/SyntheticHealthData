@@ -290,8 +290,9 @@ def with_started(
     course's medicine never looks at a later one of its class. Where the record starts one, the
     course's stops that day: for another drug, or for the same drug at another strength or with
     other directions. The very same prescription is no change: the course's row runs on, and the
-    record's own, which would only say it again, is left out. A later paracetamol with codeine is
-    of another class, and changes a regular paracetamol all the same.
+    record's own, which would only say it again, is left out. Two later medicines are of another
+    class and change the course's all the same: paracetamol with codeine a regular paracetamol, and
+    a beta blocker the diltiazem started for the rate.
     """
     later = [
         m
@@ -299,6 +300,7 @@ def with_started(
         if m.started > entry.started
         and (
             m.drug_class == entry.drug_class
+            or (m.drug_class, entry.drug_class) == ("beta_blocker", "rate_ccb")
             or ("paracetamol" in m.drug and "paracetamol" in entry.drug)
         )
     ]
@@ -382,7 +384,9 @@ def _start(
     # The conditions of the day that are the cohort's own: none narrows the class to a
     # medicine of heart failure alone (advice._advised says why).
     held = frozenset(c.concept for c in record.conditions if c.active_on(day))
-    found = _choose_drug(choice, drug_class, held & frozenset(p["conditions"]), egfr_now)
+    # Extrapolated, it is below 0 for some with stage 5, which would bar a drug without a limit.
+    kidneys = max(0.0, egfr_now)
+    found = _choose_drug(choice, drug_class, held & frozenset(p["conditions"]), kidneys)
     if found is None:
         return []
     entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength, lowest=low)

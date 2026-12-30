@@ -22,6 +22,7 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   brings, and `glomerular_notes`, its documents;
 - `fibrillation_course`: atrial fibrillation that the GP finds during it, and
   `fibrillation_notes`, its documents;
+- `one_consultation`: the yearly review and a course's note of the same day as one;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;

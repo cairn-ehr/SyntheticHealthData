@@ -229,8 +229,9 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Mnatzaganian et al. 2024, doi:10.1186/s12916-024-03698-0: statins in diabetes.
 - Wallace et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541: ACE inhibitors,
   ARBs and statins in diabetes and CKD.
-- Bezabhe et al. 2020, doi:10.3390/jcm9030783 (CKD), and 2021, doi:10.3389/fphar.2021.586370 (anticoagulants in
-  AF) and doi:10.1111/imj.15514 (digoxin and the antiarrhythmic drugs in AF); all MedicineInsight.
+- Bezabhe et al. 2020, doi:10.3390/jcm9030783 (CKD), and 2021, doi:10.3389/fphar.2021.586370
+  (anticoagulants in AF) and doi:10.1111/imj.15514 (digoxin and the antiarrhythmic drugs in AF); all
+  MedicineInsight.
 - Neuen et al. 2024, doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026,
   doi:10.34067/KID.0000001323: SGLT2 inhibitors in CKD.
 - The SHAPE study, *ESC Heart Fail* 2021, doi:10.1002/ehf2.13661: heart failure treatment.

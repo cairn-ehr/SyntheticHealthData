@@ -168,7 +168,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | Module | What it does |
 |---|---|
 | `documents.py` | `documents_for`: which documents a record calls for, and when. |
-| `one_consultation.py` | The yearly review and a course's note of the same day as one note (`simulate.py` calls it on the finished documents). |
+| `one_consultation.py` | The yearly review and a course's note of the same day as one note (`simulate.py` calls it once every course has written its notes, before the films, CT, histology and cultures are added). |
 | `rendering.py` | What every renderer shares: the `Context` of the day, dates, lists, result lines, who signs. |
 | `notes.py`, `note_plans.py` | The GP's chronic condition review and its plan lines. |
 | `letters.py`, `scans.py`, `reports.py`, `discharge.py` | Specialist letters; renal ultrasound and echo; films, CT, histology and urine culture; adult discharge summaries. |

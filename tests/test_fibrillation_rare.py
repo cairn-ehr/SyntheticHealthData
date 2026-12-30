@@ -246,14 +246,17 @@ def test_the_deciding_visit_is_not_on_the_day_of_a_visit_of_another_course(
 
 
 @pytest.mark.parametrize(("share", "coded"), [(1.0, False), (0.0, True)])
-def test_an_anticoagulant_is_left_uncoded_at_the_share_of_every_medicine(
+def test_what_the_course_puts_on_record_is_left_uncoded_at_the_share_of_every_entry(
     monkeypatch: pytest.MonkeyPatch, share: float, coded: bool
 ) -> None:
     monkeypatch.setitem(parameters()["coding"], "uncoded_medicines", share)
-    r, _, c = forced(monkeypatch, 1353, before_end(500), start=0.0)
-    entry = anticoagulant_of(c)
-    assert (entry.drugref is not None) == coded
-    assert entry in r.medications
+    monkeypatch.setitem(parameters()["coding"]["uncoded_conditions"], CONCEPT, share)
+    r, _, c = forced(monkeypatch, 1779, before_end(300), start=0.0, rate=100)
+    assert [m.drug for m in c.started] == ["metoprolol tartrate", "apixaban"]
+    for entry in c.started:
+        assert (entry.drugref is not None) == coded
+        assert entry in r.medications
+    assert c.entry is not None and (c.entry.icd11_entity is not None) == coded
 
 
 # --- the notes of the rare cases ---------------------------------------------------------------

@@ -3,7 +3,7 @@
 Status: **step F1 is built** (2026-12-30): "As built: F1", at the end. Approved on 2026-12-29 ("design approved"),
 after two rounds of rulings ("Ruled by the maintainer" and "The open points, ruled"): "Design (step F1)" with the
 seven calls listed under "Calls made in bringing the design into line". The plan of step F1 makes nine calls of its
-own, reviewed by the maintainer the same day, and lists the thirteen made while building:
+own, reviewed by the maintainer the same day; the thirteen made while building are in "As built: F1":
 `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. F2 (a hospital finds it) and F3
 (paroxysmal, the cardiologist) are not built. Issue 20; the third of the five adult onsets, after type 2 diabetes
 (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
@@ -764,7 +764,7 @@ open points, ruled", 4): 3 of the 355.
   second one added. The future must not inform the past - it must be the other way around." So the course's medicine
   for the rate stops on the day the record's own medicine of the class starts, with the reason "changed to <drug>", or
   "dose changed" where the drug is the same and the strength or the directions differ; an identical prescription runs
-  on (`fibrillation.applied`). It is rare: 2 changed and none with another dose among the 237.
+  on (`kidney_diagnosis.with_started`). It is rare: 2 changed and none with another dose among the 237.
 - "Yes, accept the PBS DAte of supply terms and download as required": the terms of the PBS supply data, for
   diltiazem. The release of 2025-26 was fetched and only the medicines were computed again (the ABS sources were not
   fetched). All 33 tables of medicines came out as they were and one was added; the date at the head of the
@@ -862,10 +862,32 @@ open points, ruled", 4): 3 of the 355.
 - A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis
   and "rate controlled. Continue bisoprolol" at the review; from 90 digoxin starts beside it. After a fast rate, "rate
   controlled" can stand beside a pulse of 100 to 109 (none of the 355).
-- The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` though no patient
-  without atrial fibrillation does.
+- The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` even where no patient
+  does. Without atrial fibrillation only a few differ: those whose new kidney disease stops an NSAID (the paracetamol
+  of its review) or meets the yearly review.
+- The choice and dose of an anticoagulant, and the creatinine of HAS-BLED, can rest on a result that a stay in hospital
+  still moves, though such a result changes no anticoagulant already taken. The note says nothing of it.
+- Two courses can each write a note on one day, with a blood pressure of its own; only the yearly review is one with
+  a course's note.
+- The visit about the results is also about the routine tests of that collection, where they were taken together, and
+  the yearly review is then not written, as in the other courses; the note does not quote every one of those results.
+- A diagnosis that a stay in hospital would move to the last day of the history or past it is not made, and that
+  patient has no atrial fibrillation.
 
-**Checked against ReportTriage** (its `main`, a779436, 2026-12-30; format 11 still): its 9 database tests pass, and
+**Put right by the review of the pull request** (2026-12-31), all of them rare: 1 of the 200,000 adults of the two
+measurements has another record, so the figures above stand.
+
+- A result below the drug's limit counts from its report, not its collection: one collected before the start and
+  reported on that day or later was read by nobody.
+- A beta blocker that the record starts later takes over from the course's diltiazem, as it does from its beta blocker.
+- The yearly review is still written where the note that changes the anticoagulant rests on the last routine
+  collection: that note states the kidney function alone.
+- The kidney function at the end of the history is extrapolated and can be below 0. It then barred every drug from a
+  start by a course, and with heart failure and a fast rate the note of the diagnosis could not be written, which
+  ended the run. The same for the medicines a patient has from the start is older than this step (#166).
+- The notes of two courses on the day of the yearly review are both kept whole in it.
+
+**Checked against ReportTriage** (its `main`, c212ae2, 2026-12-31; format 11 still): its 9 database tests pass, and
 its survey reads every message, none rejected, on 300 patients (seed 1) in both profiles and with identity noise
 (1,038 messages each, one patient of this course) and on 3,000 (seed 4; 11,654 messages, seven such patients). It has
 no concept for PT, APTT or fibrinogen, and no rule for them.

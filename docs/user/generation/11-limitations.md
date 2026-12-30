@@ -130,8 +130,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no
   relapse after remission.
 - **Dose changes**: a medicine's dose never changes (but where the record's own beta blocker
-  replaces one started for a new AF), so a cardiologist's advice to up-titrate is not acted on; no
-  medicine is stopped on advice; no letter answers the GP.
+  replaces one started for a new AF, or its own paracetamol that of a pain management review), so a
+  cardiologist's advice to up-titrate is not acted on; no medicine is stopped on advice; no letter
+  answers the GP.
 - **An allergy that conflicts with a prescription**, to test a reader's allergy check.
 - **At most one admission per patient, from three causes**; no COPD exacerbation or heart attack.
   A heart failure decompensation leaves only its creatinine in later results.

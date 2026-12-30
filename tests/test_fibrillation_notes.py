@@ -214,7 +214,8 @@ def test_the_notes_are_numbered_in_the_order_of_their_days_and_end_with_the_hist
         ]
         days = [d.written.date() for d in notes]
         assert days == sorted(set(days)) and days[-1] < end_of(r), r.person.id
-        assert {v.day for v in c.visits} <= set(days), r.person.id
+        yearly = [d.written.date() for d in r.documents if d.id.endswith("-NOTE-1")]
+        assert {v.day for v in c.visits} <= {*days, *yearly}, r.person.id  # one_consultation.py
         assert len({d.id for d in r.documents}) == len(r.documents), r.person.id
         kinds[len(notes)] += 1
     assert kinds[3] > 200 and set(kinds) <= {1, 2, 3, 4}
@@ -272,10 +273,10 @@ def test_a_results_note_prints_what_was_reported_on_the_day_it_names(many: Drawn
     lines = 0
     for r, c in many:
         for v in c.visits:
-            note = next(d for d in _own(r) if d.written.date() == v.day)
-            shown = re.search(r"^Results: (.*)\.$", note.text, re.M)
             if v.kind != "results":
                 continue
+            note = next(d for d in _own(r) if d.written.date() == v.day)
+            shown = re.search(r"^Results: (.*)\.$", note.text, re.M)
             assert shown is not None, note.id
             stated = {}
             for group in shown[1].split("; "):

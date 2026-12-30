@@ -16,7 +16,7 @@ import random
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import date
-from typing import Any
+from typing import Any, Literal
 
 from synthetichealthdata.cohort.adult_onset import with_condition
 from synthetichealthdata.cohort.analytes import ANALYTES
@@ -71,7 +71,7 @@ class Visit:
     """A visit of the course, for its note."""
 
     day: date
-    kind: str
+    kind: Literal["diagnosis", "results", "pain review", "kidneys"]
     """"diagnosis" (the ECG), "results" (the visit about the tests), "pain review" (after an NSAID
     that stopped for the anticoagulant) or "kidneys" (the anticoagulant changed for them)."""
     tests: tuple[date, ...] = ()

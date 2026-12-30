@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2026-12-30)
+## State (2026-12-31)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -341,7 +341,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   the start: 0.6 with diabetes, 0.2 of the others (researched, a judgement). Kidney disease is on record for 20% of them
   on the first day and 29% on the last (#152, ruled to stay: residents 14% and 21%, Fitzroy Valley 17% and 19%). **The
   same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
-- **Gates:** 1561 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
+- **Gates:** 1576 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on
   Python 3.11 and 3.13; the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner
   (#153): rerun it.
@@ -397,8 +397,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    in a history starts low (#123 for what does not yet). What the kidney build leaves out is #121, #143 and #144.
    Adult risk factors: S1 built, to judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2026-12-30 after F1, format 11, 300 patients in both profiles and with noise and 3,000 patients,
-   its `main` a779436: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and
+   says how; last run 2026-12-31 after F1, format 11, 300 patients in both profiles and with noise and 3,000 patients,
+   its `main` c212ae2: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and
    fibrinogen, and its worker was not run). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The ward's, the
    department's, the ADHD and the diabetes examples in `out/review/` were drawn on 2026-12-12; each script beside them
    takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for diabetes; 3000
@@ -418,11 +418,11 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    ICD-11 entity is from Wikidata too; whether montelukast added to an inhaled steroid carries its PBS item is to decide.
    For the HbA1c of type 1 diabetes (`[hba1c]`): the 0.2 a laboratory reports to the GP, the means by age and the spread
    are judgements.
-5. **Split a module before it passes 500 lines.** None is over; `calibrate.py` (498), `test_fibrillation_notes.py`
-   (497), `test_kidney_onset.py` (496), `reports.py` and `test_diabetes_course.py` (490), `test_adhd_letters.py`
-   (489), `test_database.py` (487), `test_kidney_albuminuria.py` and `test_children.py` (486), `analytes.py` (485) and
-   `export.py` (480) are closest (`simulate.py` has 456). A verbatim move by exact line ranges, test count unchanged,
-   and the same seed must give byte-identical files before and after.
+5. **Split a module before it passes 500 lines.** None is over; `test_fibrillation_notes.py` (500: split it before
+   adding to it), `calibrate.py` (498), `test_kidney_onset.py` (496), `reports.py` and `test_diabetes_course.py` (490),
+   `test_adhd_letters.py` (489), `test_children.py` (488), `test_database.py` (487), `test_kidney_albuminuria.py` (486),
+   `analytes.py` (485) and `export.py` (480) are closest (`simulate.py` has 458). A verbatim move by exact line ranges,
+   test count unchanged, and the same seed must give byte-identical files before and after.
 6. **The remaining gaps of #27 and #20**, in ROADMAP order; after 5a, later admissions for ketoacidosis or severe
    hypoglycaemia, the laboratory tests a GP orders before a delayed referral, the diabetes clinic's GP route and a
    coeliac condition (ROADMAP, "Children"). Needing a judgement: #92 (a floor for HDL) and a subclinical TSH's `low`

@@ -357,7 +357,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, or 4 to 6 weeks after the diagnosis where one was on file, and never within 14 days of the start of a medicine for the rate; the day after a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, or 4 to 6 weeks after the diagnosis where one was on file, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
 | Echocardiogram | With heart failure; 2 to 6 weeks after a new atrial fibrillation, where none is on record in the 24 months before | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
@@ -850,8 +850,9 @@ other patients since the name lists were replaced (see Names below).
   the problem list. A patient whose diabetes or kidney disease is found in the same history has all
   of them managed. Such a patient's collections are measured each from a stream of its own. Every
   patient with atrial fibrillation has another day of onset than before 2026-12-30, and with it
-  other days for its medicines; every other patient is what they were. The design, with the rulings,
-  the calls to judge and what was measured, is
+  other days for its medicines. Of the others only a few changed: those whose new kidney disease
+  stops an NSAID or meets the yearly review. The design, with the rulings, the calls to judge and
+  what was measured, is
   `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`.
 
   **Kidney disease is also found by a urine albumin that stays raised** (2026-12-25, issue
@@ -1040,8 +1041,9 @@ other patients since the name lists were replaced (see Names below).
   its PBS item gives what it contains, not a rate. Where a drug's forms are taken
   differently the directions follow the form (`[dosing.forms]`: modified-release
   paracetamol three times a day, a glyceryl trinitrate patch daily). A dose is not adjusted
-  to the patient: the share on apixaban 2.5 mg is right for the cohort, but it is not given
-  to those whose age, weight and creatinine call for it.
+  to the patient, but for the anticoagulant started at a new atrial fibrillation: of the
+  others the share on apixaban 2.5 mg is right for the cohort, but it is not given to those
+  whose age, weight and creatinine call for it.
 - **Relatives.** One patient in a hundred is the twin of the patient drawn just before, and
   one in two hundred a parent or child with the same given and family name. They live at one
   address, attend one practice and have one Aboriginal and Torres Strait Islander status
@@ -1111,7 +1113,8 @@ other patients since the name lists were replaced (see Names below).
   `cohort.toml`). On 5,000 patients (seed 5) there are about 570, a third with no reason
   recorded. None of these is a medicine of the further conditions alone (no antidepressant
   changed for another, no NSAID stopped for dyspepsia); a course stops an NSAID, or an
-  antiplatelet, for a reason of its own:
+  antiplatelet, for a reason of its own, and the paracetamol of a pain management review ends
+  where the record starts another:
 
   | What | Share | Evidence |
   |---|---|---|
@@ -2876,8 +2879,8 @@ merged (its `main`, f7d0e74) and albuminuria's step K2 in the cohort: the 9 test
 Aurukun and on 300 each of an ordinary cohort, of one in the compatible profile with identity noise, and of
 Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,036, 1,036 and 1,235).
 
-**On 2026-12-30, with atrial fibrillation found by the GP** (issue 20, step F1; format 11 still),
-against ReportTriage's `main` (commit a779436): its 9 database tests passed and its survey read
+**On 2026-12-31, with atrial fibrillation found by the GP** (issue 20, step F1; format 11 still),
+against ReportTriage's `main` (commit c212ae2): its 9 database tests passed and its survey read
 every message, none rejected, on 300 patients (seed 1) in the strict profile, in the compatible
 profile and with `--identity-noise 1` (1,038 messages each, one patient of the course), and on 3,000
 patients (seed 4; 11,654 messages, seven patients of the course). It has no concept and no rule for
@@ -3204,9 +3207,9 @@ PT, APTT and fibrinogen. Its worker was not run.
   a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and no diabetes, 0.15 have
   a yearly uACR and the others never one; high blood pressure that begins during the history brings
   none. A yearly test can come two years apart (issue 146). A medicine's dose never changes, but
-  where the record's own beta blocker takes the place of one started at a new atrial fibrillation. A
-  medicine's start date can be earlier than the medicine was available: only the direct oral
-  anticoagulants are held to their PBS listing.
+  where the record's own beta blocker takes the place of one started at a new atrial fibrillation,
+  or its own paracetamol that of a pain management review. A medicine's start date can be earlier
+  than the medicine was available: only the direct oral anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
   list (an opioid entry is not drawn for a patient with an opioid), and nothing tests a
   reader's allergy check with a contraindicated prescription.

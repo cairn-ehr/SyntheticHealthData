@@ -153,8 +153,9 @@ def played(
     """The record with what the course of `onset` brings before `end`, and the usual values with
     the course as far as it got: the same shape as `kidney_onset.played`.
 
-    `egfr_now` is the kidney function at the end of the history, which a medicine started must
-    allow. `usual` may hold a course already (`beside`): this one starts anew whatever it is.
+    `egfr_now` is the kidney function at the end of the history, which the medicine for the rate
+    and the paracetamol must allow; the anticoagulant goes by the kidneys of its day. `usual` may
+    hold a course already (`beside`): this one starts anew whatever it is.
     """
     cfg = parameters()["onset"][CONCEPT]
     # Every draw is taken here, whatever comes of it, and a stream each for what may take more.
@@ -265,7 +266,9 @@ def barred(
     for e in episodes:
         on = e.collected.date()
         low = any(r.analyte == "egfr" and r.value < limit for p in e.panels for r in p.results)
-        if low and on > ours[-1].started and unsettled(record, on) is None:
+        # The visit that started it has read what was reported before its day, and nothing else.
+        unread = e.issued.date() >= ours[-1].started
+        if low and unread and unsettled(record, on) is None:
             day = free_day(record, e.issued.date() + timedelta(days=1))
             taken = {(m.drug, m.started) for m in record.taking(day)}
             return (e, day) if (ours[-1].drug, ours[-1].started) in taken else None
@@ -387,8 +390,8 @@ def beside(
     read, and `play` plays this one on what they give. Each is played again until this course is
     the one the others read. From the second round on, the others are given the record without the
     classes the course stops: an NSAID moves the creatinine that they read, and nothing else the
-    course changes moves a result ([effects] in cohort.toml). A step changes nothing before its
-    own day, so this settles in a few rounds (`kidney_onset.beside`).
+    course changes moves a result they read ([effects] in cohort.toml). A step changes nothing
+    before its own day, so this settles in a few rounds (`kidney_onset.beside`).
     """
     if onset is None:
         return others(record, None)
