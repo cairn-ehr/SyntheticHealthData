@@ -197,7 +197,7 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | On prednisolone for it | EUC and FBC | Every 30 days for nine months |
 | ANCA-associated vasculitis found during the history | EUC, FBC, LFT and CRP; ANCA (anti-MPO, anti-PR3) and anti-GBM added to that sample, a report of its own; EUC, FBC and CRP, once with a uACR | The working day after the first visit, reported that day; reported 3 to 7 days later; every 2 weeks for 3 months after the discharge, then monthly to 6 months |
 | AF found by the GP during the history | FBC, EUC and thyroid function; LFT and a coagulation profile where the stroke score is 1 or more; each left out if done in the last 90 days | 1 to 3 days after the diagnosis; what is outside its interval again at six weeks |
-| On a direct anticoagulant started for it | EUC | At least yearly; every 182 days where the eGFR was 30 to 50 at the start |
+| On a direct anticoagulant started for it | EUC | With the routine collections, about once a year (292 to 438 days apart) or more often where another condition asks for it; about every six months (146 to 218 days) where the eGFR was 30 to 50 at the start |
 | On warfarin | INR | Monthly |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |

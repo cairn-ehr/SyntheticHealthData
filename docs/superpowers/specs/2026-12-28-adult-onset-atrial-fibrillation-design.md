@@ -695,7 +695,9 @@ gives another record to the drawn patients only.
 
 Built on 2026-12-29 and 30 by `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Measured on
 resident adults (`chronic_share` and `child_share` 0) with `out/review/adult_af_onset_measure.py`: 20,000 of seed 4,
-the cohort the design was measured on, and 100,000 of seeds 4 to 8. Nothing was fitted again.
+the cohort the design was measured on, and 100,000 of seeds 4 to 8. Three figures come from scripts of their own, not
+from that one: the shares of `main`, the 28.0 beta blockers expected and the days between kidney tests. Nothing was
+fitted again.
 
 | | Seed 4 | Seeds 4 to 8 | Designed or published |
 |---|---|---|---|
@@ -746,6 +748,8 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
 - **The ages** bunch at 65 to 84, with too few from 85 and under 65. The design says why (one prevalence from 75 and
   one from 45 to 64, #162); leaving out those under 65 with symptoms takes a few more.
 - **From 85, 19 of 25 started** where 0.63 gives 16. Among the 365 it is 25 of 36, where 0.63 gives 23: chance.
+- **HAS-BLED is the higher in 4 of 241 (1.7%)**, and in 6 of 362 among the examples' patients, where the design has
+  fewer than 1 in 100.
 
 **Ruled while it was built** (2026-12-30):
 
@@ -818,9 +822,14 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
 - **The anticoagulant is chosen among those allowed at the eGFR of the end of the history** as well as of its start
   ("The medicines"), so the future informs an earlier choice, which the first ruling above may be against. Asked, not
   answered.
+- **The kidneys are not tested "at least yearly" on a direct anticoagulant** (step 6 of "The course"). The routine
+  collections come at their interval times 0.8 to 1.2, as every adult's do: a year is 292 to 438 days, and the closer
+  watch, 182 days, is 146 to 218. Of the 349 intervals between two kidney tests on one among the examples' 365, 39 are
+  longer than 365 days (up to 431); of the 75 under the closer watch 2 are longer than 182 (up to 212). Asked.
 - An INR can be collected on the day warfarin starts, and already reads about 2.5: the first weeks are not titrated.
-- Kidney disease already known gives an EUC outside its interval, so it is asked again at six weeks each time (12 of
-  the 40 who have it).
+- Where an EUC is asked for in a patient whose kidney disease is known, a result that is usual for them is still
+  outside its interval and is asked for again at six weeks (12 of the 40 who have it; 19 of the 67 among the examples'
+  365).
 - The echocardiogram that every patient with heart failure has can follow the course's own within days: the 24 months
   hold only for one before it. It waits for the heart failure step.
 - The review quotes an echocardiogram already on file by its ejection fraction and left atrium only: where that report
@@ -830,8 +839,9 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
   courses: two pressures, and "No new symptoms reported" beside a symptom (1 of the 244).
 - The kidney course reads its visit's blood pressure without the fall of a beta blocker this course started before it
   (none in 27,000 adults).
-- A patient who already takes a beta blocker reads "no medicine for the rate" at the diagnosis and "rate controlled.
-  Continue bisoprolol" at the review; "rate controlled" can stand beside a pulse of 100 to 109 (none of the 365).
+- A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis
+  and "rate controlled. Continue bisoprolol" at the review; from 90 digoxin starts beside it. After a fast rate, "rate
+  controlled" can stand beside a pulse of 100 to 109 (none of the 365).
 - The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` though no patient
   without atrial fibrillation does.
 

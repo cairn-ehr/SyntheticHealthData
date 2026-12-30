@@ -199,8 +199,11 @@ judgement**. On 5,000 patients (seed 5) there are about 570 such entries, a thir
 | Warfarin before a direct oral anticoagulant | Every such medicine the record would start before its PBS listing | Listed for AF on 1 August 2013 (rivaroxaban) and 1 September 2013 (apixaban, dabigatran): PBS DUSC, June 2016 |
 
 A replaced medicine ends the day its replacement starts, so results follow it: the check of
-electrolytes after starting the ARB is in the feed. None of the further conditions' medicines is yet
-stopped or changed.
+electrolytes after starting the ARB is in the feed. The medicines in this table are of the first six
+conditions. Of the classes that only the further conditions have, two are ever stopped: a regular
+NSAID, at a new kidney disease or a suspected glomerular disease, in hospital with an acute kidney
+injury or a vasculitis of the kidneys, and when an anticoagulant starts for a new AF; and an
+antiplatelet, at that last start.
 
 ## Medicines to stop smoking
 

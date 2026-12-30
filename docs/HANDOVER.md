@@ -362,7 +362,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    fibrillation) and F3 (paroxysmal, the cardiologist), or heart failure, the next onset, each with a design or plan
    first (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`, "After this step"). The age
    at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To judge**:
-   `out/review/adult_af_onset_examples.md` (22 questions at its head) and the calls of "As built: F1" (the plan's nine
+   `out/review/adult_af_onset_examples.md` (24 questions at its head) and the calls of "As built: F1" (the plan's nine
    but 6 and 7, and 10 to 19). **To rule**: whether the anticoagulant is chosen by the kidneys of its start alone;
    today it must also be allowed at the end of the history; and whether a pain management review starts paracetamol
    although the record starts one later. Lodged beside it: #160, #161, #162 (ROADMAP). **Owed by the maintainer**

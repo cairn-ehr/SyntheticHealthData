@@ -354,7 +354,7 @@ adults with the prevalence of the population (seeds 4 to 8).
 1. **When it began.** Who has it on the last day is drawn by prevalence as before. The year it began
    is drawn from the new diagnoses a year at each age and sex, read backwards from today: England's
    general-practice rates (Mendonça et al. 2020) times 1.35 for Australia, less those who had it
-   before and those who have died since (0.07 a year). By these rates 35% of all who have it were
+   before and those who have died since (0.07 a year). By these rates 36% of all who have it were
    diagnosed within the three years.
 2. **Who finds it.** The GP in 0.30 (a judgement: no Australian split exists). A hospital or a
    cardiologist would find the others, which is not modelled yet: theirs is given a day before the
@@ -373,9 +373,10 @@ adults with the prevalence of the population (seeds 4 to 8).
    and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
    score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
    the higher the odds are 0.53 of that. Of 241 patients 155 start one (64%). Where none starts the
-   note says why: the score, the bleeding risk, or that the patient prefers not to. A regular NSAID
-   stops with the start, and **the pain management review** follows 2 to 4 weeks later, as at a
-   [new kidney disease](#chronic-kidney-disease-found-during-the-history).
+   note says why: the score, the bleeding risk, or from 85 the risk of bleeding with a fall, or that
+   the patient prefers not to. A regular NSAID stops with the start, and **the pain management
+   review** follows 2 to 4 weeks later, as at a [new kidney
+   disease](#chronic-kidney-disease-found-during-the-history).
 6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, unless one is on record in
    the 24 months before, and **the review** follows within two weeks of it, or 4 to 6 weeks after
    the diagnosis.

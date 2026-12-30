@@ -108,12 +108,26 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Atrial fibrillation found during the history rests on `adult_onsets_atrial_fibrillation.md` (who,
   and how it is found) and `adult_onsets_atrial_fibrillation_care.md` (the guideline, the PBS and
   Australian practice) in `research_notes/Open issues, November 2026/`, with how each source was
-  read. The main ones are Mendonça et al. 2020, doi:10.1136/bmjopen-2020-042518 (England's new
-  diagnoses by age and sex); Briffa et al. 2016, doi:10.1016/j.ijcard.2016.01.196 (first admissions
-  and deaths in Western Australia); Wu et al. 2022, doi:10.1016/j.lanepe.2022.100386 (where it is
-  first found); Gibbs et al. 2021, doi:10.1016/j.amjmed.2021.01.017 (GARFIELD-AF: symptoms and the
-  rate); the Australian guideline of 2018, doi:10.1016/j.hlc.2018.06.1043; and Bezabhe et al. 2021,
-  doi:10.1111/eci.13457 (who starts an anticoagulant in general practice, and when).
+  read. The main ones are:
+  - England's new diagnoses by age and sex: Mendonça et al., *BMJ Open* 2020
+    https://doi.org/10.1136/bmjopen-2020-042518
+  - First admissions and deaths in Western Australia: Briffa et al., "Trends in incidence and
+    prevalence of hospitalization for atrial fibrillation and associated mortality in Western
+    Australia, 1995-2010", *Int J Cardiol* 2016
+    https://doi.org/10.1016/j.ijcard.2016.01.196
+  - Where it is first found: Wu et al., *Lancet Reg Health Eur* 2022
+    https://doi.org/10.1016/j.lanepe.2022.100386
+  - Symptoms and the rate: Gibbs et al., "Clinical Outcomes in Asymptomatic and Symptomatic Atrial
+    Fibrillation Presentations in GARFIELD-AF: Implications for AF Screening", *Am J Med* 2021
+    https://doi.org/10.1016/j.amjmed.2021.01.017
+  - "National Heart Foundation of Australia and the Cardiac Society of Australia and New Zealand:
+    Australian clinical guidelines for the diagnosis and management of atrial fibrillation 2018",
+    *Heart Lung Circ* 2018
+    https://doi.org/10.1016/j.hlc.2018.06.1043
+  - Who starts an anticoagulant in general practice, and when: Bezabhe et al., "Factors influencing
+    oral anticoagulant use in patients newly diagnosed with atrial fibrillation", *Eur J Clin
+    Invest* 2021
+    https://doi.org/10.1111/eci.13457
 - KDIGO 2024: definition of CKD stage 5.
 - ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
   Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables
