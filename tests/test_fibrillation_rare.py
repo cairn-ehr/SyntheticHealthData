@@ -32,7 +32,6 @@ from synthetichealthdata.cohort.medicines import _entry
 from synthetichealthdata.cohort.model import PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, _episodes
 from synthetichealthdata.cohort.people import _draw_self
-from synthetichealthdata.cohort.prevalence import calibration
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
@@ -44,6 +43,7 @@ from tests.fibrillation_cohort import (
     anticoagulant_of,
     before_end,
     collection_on,
+    common,
     days_of,
     forced,
     panel_of,
@@ -300,22 +300,11 @@ def test_a_patient_who_takes_digoxin_gets_no_medicine_for_the_rate(
     ]
 
 
-def _common(monkeypatch: pytest.MonkeyPatch, shares: dict[str, float]) -> None:
-    """Gives these shares of the adults each condition, whatever their age and sex."""
-    for concept, share in shares.items():
-        row = parameters()["conditions"][concept]
-        monkeypatch.setitem(row, "prevalence", [share] * 4)
-        if "prevalence_by_sex" in row:
-            by_sex = {"male": [share] * 4, "female": [share] * 4}
-            monkeypatch.setitem(row, "prevalence_by_sex", by_sex)
-        monkeypatch.delitem(calibration(), concept, raising=False)
-
-
 def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adults of another seed, every one with heart failure, found at 110 a minute 2 days before
     their echocardiogram: the review follows the medicine for the rate by 14 days, and not the
     report by a few. SHD000018's was once 11 days after it, at 111 a minute."""
-    _common(monkeypatch, {CONCEPT: 1.0, "heart_failure": 1.0, "asthma": 0.4})
+    common(monkeypatch, {CONCEPT: 1.0, "heart_failure": 1.0, "asthma": 0.4})
     reviews: dict[str, str] = {}
     for i in range(1, 150):
         if not draw_patient(replace(SPEC, seed=12), i)[0].has(CONCEPT):
@@ -365,7 +354,7 @@ def test_a_creatinine_from_before_18_is_quoted_without_an_egfr(
 ) -> None:
     """As at a diagnosis that decides at once, days after the 18th birthday, whose own kidney panel
     is collected and not reported yet: what the GP has is this patient's panel of 17."""
-    _common(monkeypatch, {CONCEPT: 1.0})
+    common(monkeypatch, {CONCEPT: 1.0})
     r, _, c = forced(monkeypatch, 133, date(2024, 8, 13))
     assert c.diagnosed is not None and r.person.age_on(c.diagnosed) == 18
     shown, facts = _results(r, c, c.diagnosed)
@@ -376,7 +365,7 @@ def test_a_creatinine_from_before_18_is_quoted_without_an_egfr(
 def test_a_kidney_panel_without_an_egfr_is_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
     """This patient turned 18 three days before the diagnosis, had the kidney tests at 17 in the 90
     days before it, and starts an anticoagulant: its choice and dose need an eGFR."""
-    _common(monkeypatch, {CONCEPT: 1.0})
+    common(monkeypatch, {CONCEPT: 1.0})
     r, _, c = forced(monkeypatch, 2693, date(2024, 2, 14), start=0.0)
     assert c.diagnosed is not None and r.person.age_on(c.diagnosed) == 18
     lately = [
@@ -396,7 +385,7 @@ def test_nobody_recorded_as_under_18_is_found(monkeypatch: pytest.MonkeyPatch) -
     """Call 11 of the plan, by both dates of birth: with identity noise the recorded one can be some
     months after the real one, and the laboratory reports an eGFR by it. The onsets are drawn, not
     forced, with an anticoagulant for everyone who can have one."""
-    _common(monkeypatch, {CONCEPT: 1.0, "hypertension": 1.0})
+    common(monkeypatch, {CONCEPT: 1.0, "hypertension": 1.0})
     monkeypatch.setitem(parameters()["identity"], "birth_default_day", 0.9)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "gp_share", 1.0)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "without_symptoms", 1.0)

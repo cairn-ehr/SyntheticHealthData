@@ -4,8 +4,8 @@
 during the history, and if not when it began; `draw` takes every draw of the event. `played` then
 plays the course on the patient's record, step by step, each reading the results so far: the ECG
 and a medicine for the rate, the tests, the echocardiogram's day, the visit that decides about an
-anticoagulant, and what is repeated. `beside` plays it together with the courses of diabetes and
-kidney disease found in the same history.
+anticoagulant, the pain management review after an NSAID it stops, and what is repeated. `beside`
+plays it together with the courses of diabetes and kidney disease found in the same history.
 
 As for those two (adult_onset.py, kidney_onset.py), every collection of such a patient is measured
 from a stream of its own day, so a later step never changes an earlier result. The rules are in
@@ -38,12 +38,13 @@ from synthetichealthdata.cohort.fibrillation import (
     bleeding_score,
     chance,
     label_dose,
+    nsaid_stopped,
     rate_control,
     reason,
     score,
     stopped,
 )
-from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
+from synthetichealthdata.cohort.kidney_diagnosis import free_day, pain_review, span
 from synthetichealthdata.cohort.kidney_onset import ROUNDS
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
@@ -158,6 +159,8 @@ def played(
     rng = stream(seed, "fibrillation course", record.person.id)
     for_rate, for_pressure = random.Random(rng.random()), random.Random(rng.random())
     strength, coded = rng.random(), rng.random()
+    # For the pain management review: last, so that the draws above are as they were without it.
+    wait, for_paracetamol = rng.random(), random.Random(rng.random())
 
     def reached(course: Course) -> Played:
         return applied(record, course), replace(usual, fibrillation=course)
@@ -209,7 +212,18 @@ def played(
         reached(course)[0], course, episodes, visit, for_pressure, strength, coded, egfr_now
     )
 
-    # 5. A panel with a result outside its interval, again.
+    # 5. The pain management review, where an NSAID stopped.
+    found, _ = reached(course)
+    if nsaid_stopped(found, course) is not None:
+        reviewed, relief = pain_review(found, visit, wait, for_paracetamol, egfr_now)
+        if reviewed < end:
+            course = replace(
+                course,
+                visits=(*course.visits, Visit(reviewed, "pain review")),
+                started=(*course.started, *relief),
+            )
+
+    # 6. A panel with a result outside its interval, again.
     repeated = free_day(record, collected + timedelta(days=cfg["repeat_days"]))
     abnormal = tuple(
         p.code

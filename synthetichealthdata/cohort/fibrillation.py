@@ -73,7 +73,8 @@ class Visit:
 
     day: date
     kind: str
-    """"diagnosis" (the ECG) or "results" (the visit about the tests)."""
+    """"diagnosis" (the ECG), "results" (the visit about the tests) or "pain review" (after an NSAID
+    that stopped for the anticoagulant)."""
     tests: tuple[date, ...] = ()
     """The collections whose results the note states, oldest first."""
 
@@ -303,6 +304,21 @@ def stopped(record: PatientRecord, course: Course) -> PatientRecord:
     for drug_class, day in course.stopped:
         record, _ = without(record, drug_class, day, course.cfg["reason_stopped"])
     return record
+
+
+def nsaid_stopped(record: PatientRecord, course: Course) -> str | None:
+    """The NSAID that stopped on `record`, one with the course on it, because the anticoagulant
+    started; None where none was taken. `Course.stopped` names the class in either case."""
+    days = {day for drug_class, day in course.stopped if drug_class == "nsaid"}
+    why = course.cfg["reason_stopped"]
+    return next(
+        (
+            m.drug
+            for m in record.medications
+            if m.drug_class == "nsaid" and m.stopped in days and m.reason_stopped == why
+        ),
+        None,
+    )
 
 
 def _with_started(

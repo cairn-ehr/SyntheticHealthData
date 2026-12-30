@@ -219,11 +219,10 @@ def diagnosed(
         course = added(course, requested, wanted, NEW)
     visits = [visit]
     if stopped is not None:
-        reviewed = free_day(record, day + span(review, cfg["pain_review_days"]))
+        reviewed, relief = pain_review(record, day, review, for_paracetamol, egfr_now)
         if reviewed < end:
             visits.append(Visit(reviewed, "pain review"))
-            if not _takes_paracetamol(record, reviewed):
-                started += _start(record, "paracetamol", reviewed, for_paracetamol, egfr_now)
+            started += relief
     course = replace(
         course,
         visits=tuple(visits),
@@ -300,6 +299,19 @@ def without(
             kept.append(replace(m, stopped=day, reason_stopped=reason))
             stopped = m.drug
     return replace(record, medications=tuple(kept)), stopped
+
+
+def pain_review(
+    record: PatientRecord, stopped: date, wait: float, rng: random.Random, egfr_now: float
+) -> tuple[date, list[MedicationEntry]]:
+    """The day of the pain management review that follows an NSAID stopped on `stopped`, from the
+    uniform draw `wait`, and the paracetamol the GP starts at it, as a list of one: empty where
+    the patient takes some or will. For this course and that of atrial fibrillation."""
+    days = parameters()["onset"][CONCEPT]["pain_review_days"]
+    day = free_day(record, stopped + span(wait, days))
+    if _takes_paracetamol(record, day):
+        return day, []
+    return day, _start(record, "paracetamol", day, rng, egfr_now)
 
 
 def _takes_paracetamol(record: PatientRecord, day: date) -> bool:

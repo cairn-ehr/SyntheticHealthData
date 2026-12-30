@@ -181,8 +181,9 @@ def test_each_step_is_its_days_after_the_diagnosis_and_after_what_it_reads(drawn
             assert (day - c.diagnosed).days >= CFG["collected_days"][0], r.person.id
             assert why == NEW or (day - c.collections[0][0]).days >= CFG["repeat_days"]
         assert c.echo is None or (c.echo - c.diagnosed).days >= CFG["echo_days"][0], r.person.id
-        assert [v.kind for v in c.visits] in (["diagnosis"], ["diagnosis", "results"])
-        for v in c.visits[1:]:
+        kinds = [v.kind for v in c.visits if v.kind != "pain review"]
+        assert kinds in (["diagnosis"], ["diagnosis", "results"]), r.person.id
+        for v in c.visits[1 : len(kinds)]:
             (tests,) = v.tests
             assert (v.day - c.diagnosed).days >= CFG["results_days"][0], r.person.id
             assert v.day > collection_on(r, tests).issued.date(), r.person.id

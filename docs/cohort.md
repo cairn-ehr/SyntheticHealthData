@@ -357,7 +357,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` to `3`) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; at the review, 3 to 14 days after the echocardiogram | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the echocardiogram, the pulse and what goes on. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` to `4`) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the echocardiogram, the pulse and what goes on. |
 | Echocardiogram | With heart failure; 2 to 6 weeks after a new atrial fibrillation, where none is on record in the 24 months before | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
@@ -830,9 +830,11 @@ other patients since the name lists were replaced (see Names below).
   times) where the bleeding score is the higher. Of the 241 it was decided for, 155 started one. The
   drug follows the shares of the PBS among those the kidneys allow, at the label's strength for the
   age and kidneys, and warfarin only where they allow no other. It carries a PBS item only where the
-  restriction is met. An antiplatelet and an NSAID stop the same day. Where none starts the note
-  gives the reason. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is on
-  record in the 24 months before, and then the review. On a direct anticoagulant the kidneys are
+  restriction is met. An antiplatelet and an NSAID stop the same day, and a pain management review
+  follows a stopped NSAID 2 to 4 weeks later, as at a new kidney disease (paracetamol starts there
+  where none is taken or starts later). Where none starts the note gives the reason. An
+  echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is on record in the 24
+  months before, and then the review. On a direct anticoagulant the kidneys are
   tested at least yearly, and every six months where the eGFR at the start was 30 to 50.
 
   If the record itself starts another beta blocker later (for heart failure, say), the one started
@@ -3170,14 +3172,15 @@ PT, APTT and fibrinogen. Its worker was not run.
   no antiplatelet goes on beside the anticoagulant after a stent.
 - **The course of a new atrial fibrillation is one plan, not adjusted.** Nobody gets a second
   medicine for a rate that stays fast, another dose, or a second look at an anticoagulant not
-  started. No pain management review follows an NSAID stopped for the anticoagulant, as one does at
-  a new kidney disease (owed). The anticoagulant is chosen among those the kidneys allow at the end
-  of the history as well as at the start, so a later eGFR informs an earlier choice (asked of the
-  maintainer). An INR can be collected the day warfarin starts and already reads about 2.5. Kidney
-  disease that is known already gives an EUC outside its interval, which is asked for again at six
-  weeks each time. A patient who already takes a beta blocker reads "no medicine for the rate" at
-  the diagnosis and "rate controlled" at the review, which can stand beside a pulse of 100 to 109.
-  Fibrinogen has no floor: once in 365 patients it was 0.6 g/L without a cause.
+  started. The pain management review after a stopped NSAID starts no paracetamol where the record
+  starts one later, as at a new kidney disease. The anticoagulant is chosen among those the
+  kidneys allow at the end of the history as well as at the start, so a later eGFR informs an
+  earlier choice (asked of the maintainer). An INR can be collected the day warfarin starts and
+  already reads about 2.5. Kidney disease that is known already gives an EUC outside its interval,
+  which is asked for again at six weeks each time. A patient who already takes a beta blocker
+  reads "no medicine for the rate" at the diagnosis and "rate controlled" at the review, which can
+  stand beside a pulse of 100 to 109. Fibrinogen has no floor: once in 365 patients it was 0.6 g/L
+  without a cause.
 - **Documents of a new atrial fibrillation can meet others.** The echocardiogram that every patient
   with heart failure has can follow the course's own within days. The review quotes an
   echocardiogram already on file by its ejection fraction and left atrium only, not by a finding

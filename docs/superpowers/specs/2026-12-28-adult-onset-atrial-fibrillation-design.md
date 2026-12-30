@@ -3,7 +3,7 @@
 Status: **step F1 is built** (2026-12-30): "As built: F1", at the end. Approved on 2026-12-29 ("design approved"),
 after two rounds of rulings ("Ruled by the maintainer" and "The open points, ruled"): "Design (step F1)" with the
 seven calls listed under "Calls made in bringing the design into line". The plan of step F1 makes nine calls of its
-own, reviewed by the maintainer the same day, and lists the nine made while building:
+own, reviewed by the maintainer the same day, and lists the ten made while building:
 `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. F2 (a hospital finds it) and F3
 (paroxysmal, the cardiologist) are not built. Issue 20; the third of the five adult onsets, after type 2 diabetes
 (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
@@ -721,7 +721,7 @@ the cohort the design was measured on, and 100,000 of seeds 4 to 8. Nothing was 
 | A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 64: metoprolol tartrate 46, digoxin 10, diltiazem 7, nebivolol 1 | |
 | Already on a beta blocker | 3 of 42 | 21 of 244 (9%) | 51%: see below |
 | A test repeated at six weeks | 19 of 42 | 98 of 244 (40%) | |
-| Stopped at the start: antiplatelet; NSAID | 4; 0 | 14; 5 | |
+| Stopped at the start: antiplatelet; NSAID, each with its pain management review | 4; 0 | 14; 5 | |
 
 The shares on the last day among everyone with atrial fibrillation, beside `[treatment_targets.atrial_fibrillation]`;
 in brackets `main` before this step, at the same seeds:
@@ -801,12 +801,20 @@ then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
 17. **Task 5 was built in two commits** (5a and 5b), where the plan shows one.
 18. **The plan's constraint "no note names a fall risk" was worded too broadly**: example F of the approved design
     ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
+19. **The pain management review after an NSAID the course stops** (question 9, and the ruling of 2026-12-18) is the
+    kidney course's, in its code (`kidney_diagnosis.pain_review`, `kidney_notes.pain_review_note`): 14 to 28 days
+    after the stop (`[onset.ckd] pain_review_days`), with paracetamol started at it unless the patient takes some or
+    the record starts some later. The note's words are the kidney note's but for "when an anticoagulant started". It
+    is announced where the NSAID stops, with the kidney note's sentence, also where the history ends before it. Where
+    the review of the echocardiogram would fall on its day, that one moves to the next working day; its "Tolerating
+    ..." does not name paracetamol.
 
 **Known limits:**
 
-- **No pain management review follows an NSAID this course stops**, though question 9 has one and the ruling of
-  2026-12-18 says one always follows ("The NSAID"). The plan left it out by oversight. All 5 of the 244 whose NSAID
-  stops are without it. Owed.
+- **A paracetamol that the record starts later keeps the pain management review from starting one**, as in the kidney
+  course: the future informs the past, which the first ruling above may be against. Of the 5 of the 244 whose NSAID
+  stops, 3 start paracetamol at the review, 1 goes on with it, and 1 has none, because the record starts it two years
+  later. Asked.
 - **The anticoagulant is chosen among those allowed at the eGFR of the end of the history** as well as of its start
   ("The medicines"), so the future informs an earlier choice, which the first ruling above may be against. Asked, not
   answered.

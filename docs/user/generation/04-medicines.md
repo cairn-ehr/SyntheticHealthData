@@ -239,7 +239,8 @@ and 155 an anticoagulant.
 The dose is the label's, not the lowest strength (ruled). The anticoagulant carries its PBS item
 only where the restriction is met (age 75 or over, high blood pressure, diabetes or heart failure on
 record); it is otherwise on the list without one. The day it starts an antiplatelet and an NSAID
-stop ("stopped when an anticoagulant started").
+stop ("stopped when an anticoagulant started"). Paracetamol starts at the pain management review that
+follows a stopped NSAID, where none is taken or starts later.
 
 **One beta blocker at a time** (ruled 2026-12-30). Where the record starts a beta blocker of its own
 later, for heart failure or high blood pressure say, the one started here stops that day: "changed

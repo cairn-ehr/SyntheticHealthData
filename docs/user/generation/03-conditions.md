@@ -373,7 +373,9 @@ adults with the prevalence of the population (seeds 4 to 8).
    and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
    score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
    the higher the odds are 0.53 of that. Of 241 patients 155 start one (64%). Where none starts the
-   note says why: the score, the bleeding risk, or that the patient prefers not to.
+   note says why: the score, the bleeding risk, or that the patient prefers not to. A regular NSAID
+   stops with the start, and **the pain management review** follows 2 to 4 weeks later, as at a
+   [new kidney disease](#chronic-kidney-disease-found-during-the-history).
 6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, unless one is on record in
    the 24 months before, and **the review** follows within two weeks of it, or 4 to 6 weeks after
    the diagnosis.

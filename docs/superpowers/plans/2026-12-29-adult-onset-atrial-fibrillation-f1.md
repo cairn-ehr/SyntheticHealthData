@@ -110,6 +110,8 @@ of a history: the design's "As built: F1" and the guide's chapter 10 quote it.
 17. **Task 5 was built in two commits** (5a and 5b), where the plan shows one.
 18. **The plan's constraint "no note names a fall risk" was worded too broadly**: example F of the approved design
     ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
+19. **The pain management review after an NSAID the course stops** is the kidney course's, in its code: this plan had
+    left it out, though question 9 of the design has it. The design's "As built: F1" says what was decided.
 
 ## Where the code differs from the design's words
 

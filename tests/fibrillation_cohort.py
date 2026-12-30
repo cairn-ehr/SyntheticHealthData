@@ -18,6 +18,7 @@ from synthetichealthdata.cohort.fibrillation import CONCEPT, Course, Onset
 from synthetichealthdata.cohort.fibrillation_course import begins
 from synthetichealthdata.cohort.model import Episode, PatientRecord, Result
 from synthetichealthdata.cohort.physiology import Baseline
+from synthetichealthdata.cohort.prevalence import calibration
 from synthetichealthdata.cohort.rendering import Context
 from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
@@ -107,6 +108,17 @@ def forced(
         "`begins` finds nobody under 18"
     )
     return record, usual, usual.fibrillation
+
+
+def common(monkeypatch: pytest.MonkeyPatch, shares: dict[str, float]) -> None:
+    """Gives these shares of the adults each condition, whatever their age and sex."""
+    for concept, share in shares.items():
+        row = parameters()["conditions"][concept]
+        monkeypatch.setitem(row, "prevalence", [share] * 4)
+        if "prevalence_by_sex" in row:
+            by_sex = {"male": [share] * 4, "female": [share] * 4}
+            monkeypatch.setitem(row, "prevalence_by_sex", by_sex)
+        monkeypatch.delitem(calibration(), concept, raising=False)
 
 
 def before_end(days: int) -> date:
