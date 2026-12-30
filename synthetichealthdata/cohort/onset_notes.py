@@ -14,6 +14,7 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
+from synthetichealthdata.cohort import fibrillation
 from synthetichealthdata.cohort.adult_onset import Course, Visit, results
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
 from synthetichealthdata.cohort.note_plans import result_plans
@@ -75,10 +76,7 @@ def _note(
     over = visit.kind == "remission"
     title = "Diabetes review: remission" if over else "New diagnosis: type 2 diabetes"
     systolic, diastolic = blood_pressure(record, visit.day, rng, parameters()["blood_pressure"])
-    pulse = round(rng.gauss(72, 9))
-    fibrillation = any(
-        c.concept == "atrial_fibrillation" and c.active_on(visit.day) for c in record.conditions
-    )
+    pulse, rhythm = fibrillation.pulse(record, visit.day, round(rng.gauss(72, 9)))
     latest = visit.tests[-1]
     pct, ifcc = _hba1c(record, latest)
     facts: dict[str, Any] = {"hba1c_ngsp": pct, "hba1c_ifcc": ifcc}
@@ -93,8 +91,7 @@ def _note(
             title,
             f"S: {subjective}",
             f"Results: {shown}",
-            f"O: BP {systolic}/{diastolic}, HR {pulse} "
-            f"{'irregularly irregular' if fibrillation else 'regular'}.",
+            f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}.",
             "A/P:",
             *(f" - {line}" for line in plan),
         ]

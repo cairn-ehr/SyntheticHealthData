@@ -6,6 +6,7 @@ from __future__ import annotations
 import random
 from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from datetime import date, timedelta
 
 import pytest
@@ -224,7 +225,9 @@ def test_rate_control_takes_one_draw_whatever_the_patient() -> None:
         rng = random.Random(7)
         rate_control(record, DAY, rate, rng, 70.0)
         after.append(rng.random())
-    assert len(set(after)) == 1
+    expected = random.Random(7)
+    expected.random()
+    assert set(after) == {expected.random()}
 
 
 def test_the_anticoagulant_has_its_item_only_where_the_restriction_is_met() -> None:
@@ -255,6 +258,54 @@ def test_applied_puts_the_course_on_a_record_and_nothing_before_its_days() -> No
     assert {m.drug_class for m in after.taking(drug.started)} == {"anticoagulant"}
     assert any(c.concept == CONCEPT and c.onset == DAY for c in after.conditions)
     assert applied(record, Course(_onset(DAY), CFG)) == record
+
+
+@pytest.mark.parametrize(
+    ("drug", "strength", "why"),
+    [
+        ("bisoprolol", "5 mg", "changed to bisoprolol"),
+        ("metoprolol tartrate", "100 mg", "dose changed"),
+    ],
+)
+def test_the_records_later_beta_blocker_replaces_the_courses_and_is_not_added(
+    drug: str, strength: str, why: str
+) -> None:
+    """Ruled 2026-12-30: "it may be changed to a different one [...] but not a second one added"."""
+    later = DAY + timedelta(days=200)
+    own = at_strength(_entry(drug, "beta_blocker", later, None), strength)
+    record = replace(_record(age=70), medications=(own,))
+    (begun,) = rate_control(record, DAY, 100, random.Random(1), 70.0)
+    assert begun.drug == "metoprolol tartrate"  # the choice does not look at the later one
+    entry = ConditionEntry(CONCEPT, "Atrial fibrillation", None, DAY)
+    course = Course(_onset(DAY), CFG, diagnosed=DAY, entry=entry, started=(begun,))
+    after = applied(record, course)
+    assert after.medications == (replace(begun, stopped=later, reason_stopped=why), own)
+    for n in range(400):
+        taken = after.taking(DAY + timedelta(days=n))
+        assert [m.drug_class for m in taken] == ["beta_blocker"]
+
+
+@pytest.mark.parametrize("then", [None, "bisoprolol"])
+def test_the_same_prescription_later_is_the_courses_running_on(then: str | None) -> None:
+    """The record starts the same drug, strength and directions as the course did: nothing changed,
+    so it is one row. A different one after it takes its place as ever."""
+    (begun,) = rate_control(_record(age=70), DAY, 100, random.Random(1), 70.0)
+    again, later = DAY + timedelta(days=200), DAY + timedelta(days=300)
+    own = [replace(begun, started=again, drugref=None)]
+    if then is not None:
+        own.append(at_strength(_entry(then, "beta_blocker", later, None), "5 mg"))
+    record = replace(_record(age=70), medications=tuple(own))
+    entry = ConditionEntry(CONCEPT, "Atrial fibrillation", None, DAY)
+    course = Course(_onset(DAY), CFG, diagnosed=DAY, entry=entry, started=(begun,))
+    after = applied(record, course)
+    if then is None:
+        assert after.medications == (begun,)
+    else:
+        ended = replace(begun, stopped=later, reason_stopped=f"changed to {then}")
+        assert after.medications == (ended, own[1])
+    for n in range(400):
+        taken = after.taking(DAY + timedelta(days=n))
+        assert [m.drug_class for m in taken] == ["beta_blocker"]
 
 
 def test_a_strength_the_pbs_does_not_list_is_refused() -> None:

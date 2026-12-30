@@ -50,6 +50,8 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
     for, against [treatment_targets]: within 5 points, or sampling error if that is wider.
     Diabetes diagnosed during the history is left out: it has metformin or nothing yet. With
     it the shares among 2,037 people with diabetes were still within 5 points (2026-12-17).
+    Likewise atrial fibrillation found by the GP during the history, whose course starts what the
+    stroke score and the pulse ask for (fibrillation_course.py).
     Kidney disease is that of the targets, with an eGFR below 60: not the stages 1 and 2 that
     the urine albumin shows (kidney_albuminuria.py)."""
     targets = parameters()["treatment_targets"]
@@ -61,6 +63,7 @@ def test_each_condition_is_treated_in_the_2025_shares(drawn) -> None:  # type: i
             if _has(r, condition)
             and not (condition == "type_2_diabetes" and b.diabetes)
             and not (condition == "ckd" and _by_albumin(r, b))
+            and not (condition == "atrial_fibrillation" and b.fibrillation)
         ]
         taking = Counter(c for r in patients for c in _classes(r))
         assert set(wanted) >= set(parameters()["treatment"][condition]), condition

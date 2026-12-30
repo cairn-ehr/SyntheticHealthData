@@ -20,6 +20,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   `kidney_albuminuria`, the kidney disease it shows during the history;
 - `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
   brings, and `glomerular_notes`, its documents;
+- `fibrillation_course`: atrial fibrillation that the GP finds during it, and
+  `fibrillation_notes`, its documents;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;
@@ -40,6 +42,8 @@ from synthetichealthdata.cohort import (
     albuminuria_level,
     apsgn_adult,
     childdata,
+    fibrillation,
+    fibrillation_course,
     glomerular_course,
     kidney_albuminuria,
     kidney_cause,
@@ -53,6 +57,7 @@ from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
+from synthetichealthdata.cohort.fibrillation_notes import fibrillation_documents
 from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
 from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.kidney_notes import kidney_documents
@@ -100,6 +105,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         "type_2_diabetes", {}
     )
     found: adult_onset.Onset | None = None
+    begun: fibrillation.Onset | None = None  # atrial fibrillation the GP finds in the history
     crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
     for concept, present in has.items():
@@ -129,6 +135,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             if place < likely:
                 due = history_start + timedelta(days=int(place / likely * days))
                 found = adult_onset.draw(stream(spec.seed, "diabetes onset", index), due, found_cfg)
+                continue
+        if concept == fibrillation.CONCEPT:
+            # When it began comes from yearly rates (onset_age), by the same draw.
+            begun, years_before = fibrillation_course.begins(
+                spec, index, age, sex, place, years_before, end
+            )
+            if begun is not None:
                 continue
         if concept in parameters()["may_begin_in_history"]:
             anywhere = 0.1 + (drawn - 0.1) / (room - 0.1) * (longest - 0.1)
@@ -189,6 +202,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     unfound = {
         adult_onset.CONCEPT: found is not None,
         kidney_diagnosis.CONCEPT: crosses is not None,
+        fibrillation.CONCEPT: begun is not None,
     }
     treated = {c: present and not unfound.get(c, False) for c, present in has.items()}
     medications = _medicines(
@@ -267,7 +281,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     play = kidney_onset.played
     # A glomerular disease that shows during the history (issue 120, part D).
-    if found is None:
+    if found is None and begun is None:
         high = prevalence("hypertension", sex, age, own)
         record, baseline = glomerular_course.drawn(
             spec, record, baseline, age, high, history_start, end
@@ -281,11 +295,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         record: PatientRecord,
         alone: kidney_diagnosis.Course | None,
         kidney: kidney_diagnosis.Course | None,
+        baseline: Baseline,
     ) -> tuple[PatientRecord, Baseline]:
         """The record and usual values of a patient whose diabetes is found in the history.
         `kidney`: the course of kidney disease found in it too, whose tests and changes to
         the record the course of diabetes reads; `alone`: that course as it would be were
-        the diabetes not found."""
+        the diabetes not found. `baseline`: the usual values, with the course of atrial
+        fibrillation found in it, if any."""
         if found is None:
             return record, baseline
 
@@ -315,16 +331,30 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         return record, replace(baseline, diabetes=unfolded)
 
+    def others(
+        record: PatientRecord, f: fibrillation.Course | None
+    ) -> tuple[PatientRecord, Baseline]:
+        """The record and usual values with the courses of diabetes and kidney disease found in
+        the history (the diabetes not yet, at first), beside `f`, that of atrial fibrillation."""
+        usual = replace(baseline, fibrillation=f)
+        return kidney_onset.beside(
+            lambda alone, k: with_diabetes(record, alone, k, usual),
+            lambda r, u: play(spec.seed, r, u, history_start, end, egfr_now),
+            record,
+            replace(usual, diabetes=adult_onset.Course(found, found_cfg) if found else None),
+        )
+
+    def played(record: PatientRecord, usual: Baseline) -> tuple[PatientRecord, Baseline]:
+        """The same with the course of atrial fibrillation, from its start."""
+        assert begun is not None
+        return fibrillation_course.played(
+            spec.seed, begun, record, usual, history_start, end, egfr_now
+        )
+
     def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
         values they were measured from."""
-        # Diabetes and kidney disease found in one history (the diabetes not yet, at first).
-        record, usual = kidney_onset.beside(
-            lambda alone, k: with_diabetes(record, alone, k),
-            lambda r, u: play(spec.seed, r, u, history_start, end, egfr_now),
-            record,
-            replace(baseline, diabetes=adult_onset.Course(found, found_cfg) if found else None),
-        )
+        record, usual = fibrillation_course.beside(begun, others, played, record)
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         if usual.glomerular is not None:
@@ -362,6 +392,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         elif usual.kidney is not None:
             for_these = stream(spec.seed, "kidney notes", person.id)
             written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
+        if usual.fibrillation is not None:
+            for_these = stream(spec.seed, "fibrillation notes", person.id)
+            written = fibrillation_documents(
+                record, usual.fibrillation, written, for_these, zone, end
+            )
         record = replace(record, documents=written)
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.

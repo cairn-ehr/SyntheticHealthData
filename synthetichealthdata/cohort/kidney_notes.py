@@ -16,7 +16,7 @@ from datetime import date
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import apsgn_adult, childdata, kidney_referral
+from synthetichealthdata.cohort import apsgn_adult, childdata, fibrillation, kidney_referral
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.kidney_albuminuria import ALBUMINURIA as ALBUMINURIA_LASTED
 from synthetichealthdata.cohort.kidney_diagnosis import NEW, Course, Visit, free_day, span
@@ -159,22 +159,18 @@ def _note(
     key: str = "CKD",
     examined: str = "",
 ) -> Document:
-    """A note of a course of kidney disease, with the reading of its own visit: `pressure`, where
-    the course took one at it (the diagnosis, before any medicine started). `key` names the course
-    in the note's id, and `examined` is what else the GP found, after the pulse."""
+    """A note of a course (kidney disease, or another by its `key`, which its id has), with the
+    reading of its own visit: `pressure`, where the course took one at it (the diagnosis, before
+    any medicine started). `examined` is what else the GP found, after the pulse."""
     cfg = parameters()["blood_pressure"]
     systolic, diastolic = pressure or blood_pressure(record, day, rng, cfg)
-    pulse = round(rng.gauss(72, 9))
-    fibrillation = any(
-        c.concept == "atrial_fibrillation" and c.active_on(day) for c in record.conditions
-    )
+    pulse, rhythm = fibrillation.pulse(record, day, round(rng.gauss(72, 9)))
     text = "\n".join(
         [
             title,
             f"S: {subjective}",
             *([f"Results: {shown}"] if shown else []),
-            f"O: BP {systolic}/{diastolic}, HR {pulse} "
-            f"{'irregularly irregular' if fibrillation else 'regular'}."
+            f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}."
             + (f" {examined}" if examined else ""),
             "A/P:",
             *(f" - {line}" for line in plan),

@@ -1,0 +1,130 @@
+"""What the tests of atrial fibrillation found by the GP share (issue 20): the cohort they look at,
+an adult of it with the event forced to a day (`forced`), and readers of a record and a course.
+
+The 9,000 adults are drawn once for all of the test files (`everyone`)."""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import replace
+from datetime import date, timedelta
+from functools import cache
+from typing import Any
+
+import pytest
+
+from synthetichealthdata.cohort import fibrillation_course
+from synthetichealthdata.cohort.fibrillation import CONCEPT, Course, Onset
+from synthetichealthdata.cohort.fibrillation_course import begins
+from synthetichealthdata.cohort.model import Episode, PatientRecord, Result
+from synthetichealthdata.cohort.physiology import Baseline
+from synthetichealthdata.cohort.rendering import Context
+from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import CohortSpec, parameters
+
+SPEC = CohortSpec(seed=4, patients=9000, child_share=0.0)
+START = SPEC.as_of - timedelta(days=round(SPEC.history_years * 365.25))
+CFG = parameters()["onset"][CONCEPT]
+
+Drawn = list[tuple[PatientRecord, Course]]
+
+
+@cache
+def everyone() -> tuple[list[tuple[PatientRecord, Baseline]], list[str], list[int]]:
+    """Every adult with a course; the ids of those without one who have a coagulation profile all
+    the same; and the index of every adult with atrial fibrillation, found or there before."""
+    found, strays, having = [], [], []
+    for i in range(1, SPEC.patients + 1):
+        record, usual = draw_patient(SPEC, i)
+        if usual.fibrillation is not None:
+            found.append((record, usual))
+        elif any(p.code == "COAG" for e in record.episodes for p in e.panels):
+            strays.append(record.person.id)
+        if record.has(CONCEPT):
+            having.append(i)
+    return found, strays, having
+
+
+@cache
+def drawn() -> Drawn:
+    """Every adult whose atrial fibrillation the GP finds, with the course as it was played."""
+    return [
+        (r, b.fibrillation) for r, b in everyone()[0] if b.fibrillation and b.fibrillation.diagnosed
+    ]
+
+
+@cache
+def forced_on_all() -> Drawn:
+    """Every adult of SPEC with atrial fibrillation, the GP finding it on a day of the last three
+    years but the first two months, with and without symptoms and at every rate: those who are
+    diagnosed, with the course."""
+    out = []
+    for n, i in enumerate(everyone()[2]):
+        with pytest.MonkeyPatch.context() as patch:
+            draws = {
+                "rate": 70 + n % 41,
+                "symptom": (None, *CFG["symptoms"])[n % 5],
+                "start": (n * 7 % 10) / 10,
+            }
+            record, _, course = forced(patch, i, before_end(3 + n * 37 % 1030), **draws)
+        if course.diagnosed is not None:
+            out.append((record, course))
+    return out
+
+
+def forced(
+    monkeypatch: pytest.MonkeyPatch, index: int, due: date, seed: int = SPEC.seed, **draws: Any
+) -> tuple[PatientRecord, Baseline, Course]:
+    """The adult `index` of SPEC (or of another seed), who has atrial fibrillation, with the GP
+    finding it on `due`: without symptoms, at a rate of 80 and with every other draw in the middle,
+    but for `draws`."""
+    onset = Onset(due, None, 80, 0.5, 0.5, (0.5, 0.5, 0.5, 0.5), 0.5)
+
+    def stand_in(
+        spec: CohortSpec, i: int, age: int, sex: str, place: float, years: float, end: date
+    ) -> tuple[Onset | None, float]:
+        if i != index:
+            return begins(spec, i, age, sex, place, years, end)
+        return replace(onset, **draws), years
+
+    monkeypatch.setattr(fibrillation_course, "begins", stand_in)
+    record, usual = draw_patient(replace(SPEC, seed=seed), index)
+    assert usual.fibrillation is not None, "this adult has no atrial fibrillation"
+    return record, usual, usual.fibrillation
+
+
+def before_end(days: int) -> date:
+    """The day so many days before the end of the history."""
+    return SPEC.as_of - timedelta(days=days)
+
+
+def end_of(r: PatientRecord) -> date:
+    return r.person.death_date or SPEC.as_of
+
+
+def collection_on(r: PatientRecord, day: date) -> Episode:
+    return next(e for e in r.episodes if e.collected.date() == day)
+
+
+def panel_of(e: Episode, code: str) -> dict[str, Result]:
+    return {x.analyte: x for p in e.panels if p.code == code for x in p.results}
+
+
+def read_on(r: PatientRecord, day: date) -> dict[str, Result]:
+    """The latest result of each test that a GP has on `day`: issued before it."""
+    issued = tuple(e for e in r.episodes if e.issued.date() < day)
+    return {k: v for k, (v, _) in Context(replace(r, episodes=issued), day).results().items()}
+
+
+def days_of(c: Course) -> Iterator[date]:
+    """Every day of the course."""
+    yield from (v.day for v in c.visits)
+    yield from (day for day, _, _ in c.collections)
+    yield from (m.started for m in c.started)
+    yield from (day for _, day in c.stopped)
+    yield from (d for d in (c.diagnosed, c.echo, c.decision and c.decision.day) if d)
+    yield from (c.kidney_every[:1] if c.kidney_every else ())
+
+
+def anticoagulant_of(c: Course) -> Any:
+    return next((m for m in c.started if m.drug_class == "anticoagulant"), None)

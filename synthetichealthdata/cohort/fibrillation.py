@@ -40,6 +40,8 @@ from synthetichealthdata.cohort.spec import parameters
 CONCEPT = "atrial_fibrillation"
 NEW = "new atrial fibrillation"
 """The reason of the collection requested at the diagnosis."""
+FOR_THE_RATE = frozenset({"beta_blocker", "digoxin", "rate_ccb"})
+"""The classes that slow the ventricular rate."""
 FEWER_FROM = 85
 """The age from which fewer start an anticoagulant (`anticoagulant_from_85` in cohort.toml)."""
 
@@ -303,12 +305,74 @@ def stopped(record: PatientRecord, course: Course) -> PatientRecord:
     return record
 
 
+def _with_started(
+    record: PatientRecord, entry: MedicationEntry, cfg: Mapping[str, Any]
+) -> PatientRecord:
+    """The record with `entry`, a medicine the course starts, until the record itself changes it.
+
+    Ruled by the maintainer, 2026-12-30: "a patient's history must match chronology. If a beta
+    blocke is introduced for rate control at an earlier time, it may be changed to a different one
+    (e.g. with more emphasis on heart failure rather than rate control), but not a second one added.
+    The future must not inform the past - it must be the other way around." So the choice of the
+    course's medicine never looks at a later one of its class (`rate_control`). Where the record
+    starts one, the course's stops that day: for another drug, or for the same drug at another
+    strength or with other directions. The very same prescription is no change: the course's row
+    runs on, and the record's own, which would only say it again, is left out.
+    """
+    later = [
+        m
+        for m in record.medications
+        if m.drug_class == entry.drug_class and m.started > entry.started
+    ]
+    for m in sorted(later, key=lambda m: m.started):
+        if entry.stopped is not None:
+            break
+        if (m.drug, m.strength, m.directions) == (entry.drug, entry.strength, entry.directions):
+            # The one prescription ends when the record's own would have.
+            entry = replace(entry, stopped=m.stopped, reason_stopped=m.reason_stopped)
+            kept = tuple(x for x in record.medications if x is not m)
+            record = replace(record, medications=kept)
+        else:
+            why = cfg["reason_dose_changed" if m.drug == entry.drug else "reason_changed"]
+            entry = replace(entry, stopped=m.started, reason_stopped=why.format(drug=m.drug))
+    return _started_on_advice(record, entry)
+
+
 def applied(record: PatientRecord, course: Course) -> PatientRecord:
-    """`record` with what the course changes in it so far: the condition, the medicines that
-    stop and those that start. The record itself before the diagnosis."""
-    if course.entry is None:
+    """`record` with what the course changes in it so far: the condition, what the pulse follows
+    from then on, the medicines that stop and those that start, each until the record itself
+    changes it (`_with_started`). The record itself before the diagnosis."""
+    if course.diagnosed is None or course.entry is None:
         return record
     record = stopped(with_condition(record, course.entry), course)
+    slowed = next((m.started for m in course.started if m.drug_class in FOR_THE_RATE), None)
+    record = replace(record, irregular_from=(course.diagnosed, course.onset.rate, slowed))
     for entry in course.started:
-        record = _started_on_advice(record, entry)
+        record = _with_started(record, entry, course.cfg)
     return record
+
+
+def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
+    """The pulse a note of `day` states, and its rhythm: "regular" or "irregularly irregular".
+
+    `drawn` is the usual draw, about 72 a minute, which each note writer takes from its own
+    stream; no draw is taken here. It is the pulse itself but for a patient whose atrial
+    fibrillation the GP found in the history (`PatientRecord.irregular_from`), from that day on.
+    Then it is the rate of the ECG on the day itself, and later the same rate, varied by a third
+    of the distance of the draw from 72 (call 5 of the plan). It is `pulse_fall` lower from
+    `pulse_fall_days` after the course started a medicine for the rate, while one is taken,
+    whichever it is by then.
+    """
+    irregular = "irregularly irregular"
+    if record.irregular_from is None or day < record.irregular_from[0]:
+        return drawn, irregular if CONCEPT in _active(record, day) else "regular"
+    found, rate, begun = record.irregular_from
+    if day == found:
+        return rate, irregular
+    cfg = parameters()["onset"][CONCEPT]
+    slowed = (
+        begun is not None
+        and (day - begun).days >= cfg["pulse_fall_days"]
+        and any(m.drug_class in FOR_THE_RATE for m in record.taking(day))
+    )
+    return round(rate - (cfg["pulse_fall"] if slowed else 0) + (drawn - 72) / 3), irregular

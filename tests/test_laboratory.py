@@ -65,7 +65,13 @@ def test_inr_on_warfarin_has_no_interval_and_is_not_flagged_for_being_anticoagul
 ) -> None:
     seen = 0
     for r, e, x in _results(cohort, "inr"):
-        assert any(m.drug == "warfarin" for m in r.taking(e.collected.date()))
+        if not any(m.drug == "warfarin" for m in r.taking(e.collected.date())):
+            # Off warfarin an INR is one of a coagulation profile, with the usual interval.
+            assert "COAG" in {p.code for p in e.panels}, r.person.id
+            assert (x.reference_low, x.reference_high) == ANALYTES["inr"].interval(
+                r.person.sex, r.person.recorded_age_on(e.collected.date())
+            )
+            continue
         assert x.reference_low is None and x.reference_high is None
         assert x.flag == ("HH" if x.value >= 8.0 else "N")
         segments = encode_episode(r, e).split("\r")
