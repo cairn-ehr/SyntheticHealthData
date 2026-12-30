@@ -365,8 +365,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    `out/review/adult_af_onset_examples.md` (25 questions at its head) and the calls of "As built: F1" (the plan's nine
    but 6 and 7, and 10 to 19). **To rule**: whether the anticoagulant is chosen by the kidneys of its start alone;
    today it must also be allowed at the end of the history; and whether a pain management review starts paracetamol
-   although the record starts one later. Lodged beside it: #160, #161, #162 (ROADMAP). **Owed by the maintainer**
-   besides: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
+   although the record starts one later. Lodged beside it: #160, #161, #162 and #165 (ROADMAP). **Owed by the
+   maintainer** besides: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
    `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney failure**
    (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
    `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts). `2026-12-19-kidney-cause-design.md` (part

@@ -820,7 +820,7 @@ open points, ruled", 4): 3 of the 355.
     the review of the echocardiogram would fall on its day, that one moves to the next working day; its "Tolerating
     ..." does not name paracetamol.
 
-**Known limits:**
+**Known limits** (those to judge or to build are in #165):
 
 - **A paracetamol that the record starts later keeps the pain management review from starting one**, as in the kidney
   course: the future informs the past, which the first ruling above may be against. Of the 5 of the 237 whose NSAID

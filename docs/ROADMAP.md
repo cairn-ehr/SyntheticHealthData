@@ -299,7 +299,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30).
 - [ ] After F1 (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F2, a hospital finds
       it; F3, paroxysmal and the cardiologist; a second medicine for a rate that stays fast ("not unusual", ruled
-      2026-12-29); warfarin's first weeks.
+      2026-12-29); warfarin's first weeks. What F1 leaves out, and older faults it showed: #165.
 - [ ] The age at onset from yearly rates for the other fifteen conditions, in a step of its own (ruled 2026-12-29).
 - [ ] The other conditions that never begin during the history (heart failure, then IHD: the maintainer, 2026-12-16),
       with a consultation and note of their own. For heart failure (ruled 2026-12-29): an echocardiogram is repeated
