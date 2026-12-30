@@ -144,7 +144,7 @@ def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | No
         found, on = latest[key]
         facts[key] = printed(found)
         words = f"{name} {facts[key]}{unit}"
-        if key == "creatinine" and "egfr" in latest:  # none is reported before 18
+        if key == "creatinine" and "egfr" in latest:  # none if recorded as under 18
             facts["egfr"] = printed(latest["egfr"][0])
             words += f" (eGFR {facts['egfr']})"
         by_day.setdefault(on, []).append(words)

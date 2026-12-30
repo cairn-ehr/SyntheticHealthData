@@ -225,10 +225,17 @@ def played(
 def owed(record: PatientRecord, day: date, episodes: tuple[Episode, ...]) -> tuple[str, ...]:
     """The panels the GP asks for at a diagnosis on `day`: those of everyone, and at a stroke score
     of 1 or more those before an anticoagulant, but for one collected lately (`recent_test_days`)
-    in `episodes`. Empty where all of them were."""
+    in `episodes`. Empty where all of them were.
+
+    A kidney panel that reports no eGFR, as one from before 18, is not recent (part of call 11 of
+    the plan): the GP needs the kidney function to choose the anticoagulant and its dose."""
     lately = parameters()["onset"][CONCEPT]["recent_test_days"]
     recent = {
-        p.code for e in episodes if 0 <= (day - e.collected.date()).days <= lately for p in e.panels
+        p.code
+        for e in episodes
+        if 0 <= (day - e.collected.date()).days <= lately
+        for p in e.panels
+        if p.code != "EUC" or any(r.analyte == "egfr" for r in p.results)
     }
     wanted = TESTS + (BEFORE_AN_ANTICOAGULANT if score(record, day)[0] >= 1 else ())
     return tuple(p for p in wanted if p not in recent)

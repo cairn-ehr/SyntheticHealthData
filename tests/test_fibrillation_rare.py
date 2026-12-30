@@ -4,7 +4,6 @@ the cohort with the event forced to a day (cohort/fibrillation_course.py, issue 
 from __future__ import annotations
 
 import random
-import re
 from dataclasses import replace
 from datetime import date, timedelta
 from itertools import pairwise
@@ -355,16 +354,36 @@ def test_a_result_has_its_unit_as_a_note_writes_it() -> None:
         assert written(key).split(" ")[1:] == unit.split()
 
 
-def test_a_test_of_a_day_under_18_is_quoted_without_an_egfr(
+def test_a_patient_recorded_as_under_18_has_no_egfr_to_quote(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The laboratory reports none before 18. This patient turned 18 three days before the
-    diagnosis, and has had the kidney tests in the 90 days before it."""
+    """The laboratory goes by the recorded date of birth: here a default day some months after the
+    real one, as identity noise gives, so that it reports no eGFR to one who is 18."""
     _common(monkeypatch, {CONCEPT: 1.0})
-    r, _, c = forced(monkeypatch, 133, date(2024, 8, 13))
+    monkeypatch.setitem(parameters()["identity"], "birth_default_day", 0.9)
+    monkeypatch.setattr(fibrillation_cohort, "SPEC", replace(SPEC, identity_noise=1.0))
+    r, _, c = forced(monkeypatch, 73, date(2024, 2, 21))
     assert c.diagnosed is not None and r.person.age_on(c.diagnosed) == 18
+    assert r.person.birth_precision == "default" and r.person.recorded_age_on(c.diagnosed) == 17
     note = next(d for d in r.documents if d.id.endswith("-NOTE-AF2"))
-    shown = re.search(r"creatinine \d+ umol/L[^;]* on (\d\d)/(\d\d)/(\d{4})", note.text)
-    assert shown is not None
-    assert r.person.age_on(date(int(shown[3]), int(shown[2]), int(shown[1]))) == 17
-    assert "eGFR" not in note.text and "egfr" not in note.facts["results"]
+    assert "creatinine" in note.text and "eGFR" not in note.text
+    assert "egfr" not in note.facts["results"]
+
+
+def test_a_kidney_panel_without_an_egfr_is_asked_again(monkeypatch: pytest.MonkeyPatch) -> None:
+    """This patient turned 18 three days before the diagnosis, had the kidney tests at 17 in the 90
+    days before it, and starts an anticoagulant: its choice and dose need an eGFR."""
+    _common(monkeypatch, {CONCEPT: 1.0})
+    r, _, c = forced(monkeypatch, 2693, date(2024, 2, 14), start=0.0)
+    assert c.diagnosed is not None and r.person.age_on(c.diagnosed) == 18
+    lately = [
+        e
+        for e in r.episodes
+        if 0 <= (c.diagnosed - e.collected.date()).days <= CFG["recent_test_days"]
+    ]
+    before = [panel_of(e, "EUC") for e in lately if panel_of(e, "EUC")]
+    assert before and not any("egfr" in kidneys for kidneys in before)
+    ((day, panels, why), *_) = c.collections
+    assert why == NEW and "EUC" in panels and "FBC" not in panels  # the others are recent
+    assert c.decision is not None and c.decision.started is not None
+    assert read_on(r, c.decision.day)["egfr"] == panel_of(collection_on(r, day), "EUC")["egfr"]
