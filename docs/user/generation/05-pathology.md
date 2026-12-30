@@ -37,6 +37,7 @@ Australian measurements are named below; elsewhere the values are plausible star
 | HbA1c | NGSP % first, then IFCC mmol/mol, because most Australian reports still lead with % |
 | uACR | urine albumin/creatinine ratio (specimen: urine) |
 | INR | INR |
+| Coagulation profile | PT, INR, APTT, fibrinogen |
 | Added now and then | thyroid function (TSH, with free T4 where there is thyroid disease or the TSH is out of range, as Medicare funds it), iron studies, vitamin D, vitamin B12, CRP, PSA |
 
 Each result carries a LOINC code (without LOINC's names: the test names are the synthetic
@@ -66,6 +67,11 @@ reference set (checked on CSIRO's Ontoserver, 2026-11-28).
   a critical result (8.0 or more). The interval of people not anticoagulated (0.9–1.3) does not
   apply, and laboratories often do not know the indication for warfarin, so they cannot give a
   therapeutic range (the maintainer's ruling of 2026-11-28).
+- **The coagulation profile** (`cohort/coagulation.py`) is asked for at a new AF where an
+  anticoagulant is considered (ruled 2026-12-29). Its INR is about 1 without warfarin. PT is that
+  INR times 11 seconds; APTT and fibrinogen vary around the middle of their intervals, about one in
+  twenty outside (illustrative: no distribution was read). The LOINC codes are 5902-2, 14979-9 and
+  3255-7, checked against release 2.83.
 - **HbA1c** in diabetes starts from an untreated level and falls with each glucose-lowering class
   (below). NGSP % is derived from IFCC mmol/mol by the IFCC–NGSP master equation.
 - **Lipids.** Statins lower LDL by about 45% and triglycerides a little. LDL is calculated by
@@ -149,6 +155,7 @@ The synthetic laboratory reports as an Australian one does:
 | Lipids | Flagged at the AACB's harmonised decision limits (2018) | AACB guideline for harmonised lipid reporting: these are neither reference intervals nor treatment targets |
 | uACR | Albuminuria from 2.5 mg/mmol in men, 3.5 in women | The laboratories' position statement (Johnson et al., *Med J Aust* 2012;197:224). The GP stages by Kidney Health Australia's 5th edition: A2 from 3.0, A3 above 30, for both sexes |
 | Haematology, albumin, bilirubin | Common Australian values (lymphocytes 1.0–4.0, platelets 150–400, neutrophils 2.0–7.5, albumin 35–50) | No national intervals exist; NSW Health Pathology's haematology intervals differ (1.5–4.0, 150–450, 1.7–7.0) |
+| PT, INR, APTT, fibrinogen | PT 9–13 seconds; INR 0.9–1.3 (none on warfarin); APTT 25–38 seconds; fibrinogen 1.7–4.5 g/L | PT, APTT and fibrinogen: Pathology Queensland's for adults, as two Queensland Clinical Guidelines print them (MN24.1-V13-R29, Table 31; MN26.13-V10-R31, there for pregnancy at any gestation). SA Pathology's differ (12–16, 24–38, 1.5–4.0) |
 | TSH, free T4, ferritin, iron, vitamin D, B12, CRP, PSA | TSH 0.40–4.00 mIU/L; free T4 10–20 pmol/L; ferritin 30–200 ug/L (women), 30–300 (men); vitamin D 50 nmol/L or more; B12 150–700 pmol/L; CRP below 5 mg/L; PSA below 2.5, 3.5, 4.5 and 6.5 ug/L from 40, 50, 60 and 70 | Common among Australian laboratories. Ferritin below 30 is the threshold for iron deficiency in an adult (Garcia-Casal et al., Cochrane 2021); vitamin D from Nowson et al., *Med J Aust* 2012; PSA limits from Oesterling et al., *JAMA* 1993, a US community |
 
 **Critical limits.** Sodium below 120 or above 155, and potassium below 2.8 or above 6.2 mmol/L,
@@ -189,6 +196,8 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | IgA nephropathy found during the history | EUC, FBC and uACR, with C3, C4, ANCA (anti-MPO, anti-PR3) and anti-GBM, all normal; EUC and uACR again; EUC and uACR | The working day after the first visit; four weeks after the results; the week before the nephrologist's third letter |
 | On prednisolone for it | EUC and FBC | Every 30 days for nine months |
 | ANCA-associated vasculitis found during the history | EUC, FBC, LFT and CRP; ANCA (anti-MPO, anti-PR3) and anti-GBM added to that sample, a report of its own; EUC, FBC and CRP, once with a uACR | The working day after the first visit, reported that day; reported 3 to 7 days later; every 2 weeks for 3 months after the discharge, then monthly to 6 months |
+| AF found by the GP during the history | FBC, EUC and thyroid function; LFT and a coagulation profile where the stroke score is 1 or more; each left out if done in the last 90 days | 1 to 3 days after the diagnosis; what is outside its interval again at six weeks |
+| On a direct anticoagulant started for it | EUC | At least yearly; every 182 days where the eGFR was 30 to 50 at the start |
 | On warfarin | INR | Monthly |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |

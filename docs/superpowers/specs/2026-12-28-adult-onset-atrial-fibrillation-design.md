@@ -1,11 +1,12 @@
 # Adult onsets, part 3: atrial fibrillation diagnosed during the history
 
-Status: **approved** (2026-12-29: "design approved"), after two rounds of rulings ("Ruled by the maintainer" and "The
-open points, ruled"): "Design (step F1)" with the seven calls listed under "Calls made in bringing the design into
-line". The plan of step F1 makes nine calls of its own and lists them; the maintainer reviewed it the same day:
-`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Issue 20; the third of the five adult
-onsets, after type 2 diabetes (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease
-(`2026-12-17-adult-onset-ckd-design.md`).
+Status: **step F1 is built** (2026-12-30): "As built: F1", at the end. Approved on 2026-12-29 ("design approved"),
+after two rounds of rulings ("Ruled by the maintainer" and "The open points, ruled"): "Design (step F1)" with the
+seven calls listed under "Calls made in bringing the design into line". The plan of step F1 makes nine calls of its
+own, reviewed by the maintainer the same day, and lists the nine made while building:
+`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. F2 (a hospital finds it) and F3
+(paroxysmal, the cardiologist) are not built. Issue 20; the third of the five adult onsets, after type 2 diabetes
+(`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
 
 ## Intent
 
@@ -689,3 +690,144 @@ gives another record to the drawn patients only.
 - **F3, paroxysmal atrial fibrillation and the cardiologist**: a normal ECG at the visit, a Holter report (a new kind
   of report in the feed), the referral and the letter, flecainide or sotalol, a cardioversion.
 - Then heart failure and ischaemic heart disease, each with a design of its own.
+
+## As built: F1
+
+Built on 2026-12-29 and 30 by `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. Measured on
+resident adults (`chronic_share` and `child_share` 0) with `out/review/adult_af_onset_measure.py`: 20,000 of seed 4,
+the cohort the design was measured on, and 100,000 of seeds 4 to 8. Nothing was fitted again.
+
+| | Seed 4 | Seeds 4 to 8 | Designed or published |
+|---|---|---|---|
+| With atrial fibrillation on the last day | 518 | 2,623 | 518, seed 4 |
+| The curve's share within the three years, by every route | 183 (35%) | 932 (36%) | 183 (35%), seed 4 |
+| **Found by the GP in the history** | **42 (8.1%)** | **244 (9.3%)** | about a tenth |
+| Expected of the GP: 0.30 of the curve's share, less those under 65 with symptoms | 51 | 259 | |
+| Under 65; 65 to 74; 75 to 84; 85 and over | 7%, 43%, 40%, 10% | 10%, 40%, 40%, 10% | 24%, 28%, 31%, 18% in general practice (Bezabhe 2021); 13%, 29%, 46%, 12% by this design's Onset B |
+| Mean age; men | 73.7; 60% | 73.5; 55% | 72.4; 53.7% (Bezabhe 2021) |
+| No symptoms | 19 of 42 | 102 of 244 (42%) | 0.4, before those under 65 with symptoms are left out |
+| Rate at the ECG, quartiles; 90 or more | 66, 77, 87; 8 | 68, 78, 91; 64 (26%) | |
+| Started at a score of 0 | 0 of 3 | 0 of 20 | none |
+| Started at 1 | 0 of 5 | 9 of 45 (20%) | 0.2 |
+| Started at 2 or more, under 85 | 25 of 30 (83%) | 127 of 151 (84%) | 0.85 |
+| Started at 2 or more, from 85 | 4 of 4 | 19 of 25 (76%) | 0.63 |
+| Started, of all decided | 29 of 42 (69%) | 155 of 241 (64%) | nearer two in three |
+| HAS-BLED higher than the stroke score | 1 of 42 | 4 of 241 | fewer than 1 in 100 |
+| Days to the decision, median (quartiles) | 6 (5 to 7) | 6 (5 to 7) | 4 to 8; median 6 (Bezabhe 2021) |
+| Apixaban 5 mg; 2.5 mg | 20; 1 | 99; 1 | |
+| Rivaroxaban 20 mg; 15 mg | 5; 2 | 42; 5 | |
+| Dabigatran 150 mg; 110 mg | none | 1; 1 | |
+| Warfarin | 1 | 6 | only where the kidneys allow no other |
+| A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 64: metoprolol tartrate 46, digoxin 10, diltiazem 7, nebivolol 1 | |
+| Already on a beta blocker | 3 of 42 | 21 of 244 (9%) | 51%: see below |
+| A test repeated at six weeks | 19 of 42 | 98 of 244 (40%) | |
+| Stopped at the start: antiplatelet; NSAID | 4; 0 | 14; 5 | |
+
+The shares on the last day among everyone with atrial fibrillation, beside `[treatment_targets.atrial_fibrillation]`;
+in brackets `main` before this step, at the same seeds:
+
+| | Target | Seed 4 | Seeds 4 to 8 | Those the GP found (244) |
+|---|---|---|---|---|
+| Anticoagulant | 0.60 | 59.1% (58.3%) | 60.0% (59.9%) | 63.5% |
+| Beta blocker | 0.50 | 48.5% (50.2%) | 47.1% (48.6%) | 29.9% |
+| Digoxin | 0.10 | 10.4% (10.4%) | 10.0% (10.8%) | 4.1% |
+
+In a default cohort (30,000 patients, seed 4) the GP finds it in 100 of the 1,175 adults who have it: about 10 in
+3,000 patients, as designed. The examples are taken from another 100,000 adults, of the default chronic share (seeds 4
+to 8), of whom it finds it in 365. For those whose atrial fibrillation began before the history, the median time since
+then is 7.4 years (seeds 4 to 8); drawn evenly it was 14.
+
+**Where a figure is not the design's:**
+
+- **Already on a beta blocker, 9% and not 51%.** The design's count took in the beta blockers drawn for the atrial
+  fibrillation itself, which such a patient does not yet have. The 28 of the 244 who take one of their own on the last
+  day are what others of 65 and over with the same conditions take (28.0 expected). So digoxin beside a beta blocker
+  is rarer, and metoprolol tartrate commoner, than the design's words suggest.
+- **The ages** bunch at 65 to 84, with too few from 85 and under 65. The design says why (one prevalence from 75 and
+  one from 45 to 64, #162); leaving out those under 65 with symptoms takes a few more.
+- **From 85, 19 of 25 started** where 0.63 gives 16. Among the 365 it is 25 of 36, where 0.63 gives 23: chance.
+
+**Ruled while it was built** (2026-12-30):
+
+- "a patient's history must match chronology. If a beta blocke is introduced for rate control at an earlier time, it
+  may be changed to a different one (e.g. with more emphasis on heart failure rather than rate control), but not a
+  second one added. The future must not inform the past - it must be the other way around." So the course's medicine
+  for the rate stops on the day the record's own medicine of the class starts, with the reason "changed to <drug>", or
+  "dose changed" where the drug is the same and the strength or the directions differ; an identical prescription runs
+  on (`fibrillation.applied`). It is rare: 2 changed and none with another dose among the 244.
+- "Yes, accept the PBS DAte of supply terms and download as required": the terms of the PBS supply data, for
+  diltiazem. The release of 2025-26 was fetched and only the medicines were computed again (the ABS sources were not
+  fetched). All 33 tables of medicines came out as they were and one was added; the date at the head of the
+  calibration file is unchanged.
+
+**The nine calls of the plan**, of which 6 and 7 are ruled, to judge on the drawn examples
+(`out/review/adult_af_onset_examples.md`):
+
+1. A year of life is a year before today: `age - k` lies k to k+1 years before the as-of date.
+2. A patient under 65 drawn with symptoms has the onset read off the curve's part before the history, at the same
+   quantile.
+3. The blood is collected 1 to 3 days after the diagnosis; the results visit is 4 to 8 days after it, and not before
+   the day after the report.
+4. PT is the INR as printed times 11 seconds; APTT and fibrinogen vary around the middle of the interval, with a
+   quarter of its width as the standard deviation. Illustrative.
+5. The pulse of a later note is the ECG's rate, 15 lower from 14 days after a medicine for the rate starts, plus a
+   third of the distance of the usual draw from 72.
+6. No second echocardiogram with one on record in the 24 months before. *Ruled 2026-12-29*; the repeat at a
+   decompensation is heart failure's.
+7. A patient who already takes digoxin gets no medicine for the rate. *Ruled 2026-12-29*; a second medicine is not
+   built.
+8. At a score of 0 the note says no anticoagulant is recommended at this score; where one is recommended and refused,
+   "The patient prefers not to start one; not started."
+9. The targets of `tests/test_treatment.py` leave out a patient whose atrial fibrillation the GP found in the history.
+
+**The calls made while building**, to judge with them:
+
+10. **The wordings "changed to {drug}" and "dose changed"** (`reason_changed`, `reason_dose_changed`), after the first
+    ruling above.
+11. **The course is an adult's.** The GP makes no diagnosis on a day the patient is under 18, by the true age or by
+    the recorded birth date (the laboratory reports no eGFR before 18); such an onset is read as call 2 of the plan
+    reads one. A kidney panel that reports no eGFR does not count as recent: the EUC is asked again.
+12. **The anticoagulant of the course loses its code at `[coding] uncoded_medicines`**, as every medicine a history
+    starts does (one more draw of the course's stream).
+13. **The review is never before `pulse_fall_days` after a medicine for the rate started**, so that no note says "rate
+    controlled" beside a pulse that has not fallen.
+14. **The deciding visit avoids the days of the visits of the kidney and diabetes courses.**
+15. **The `left_atrium` fact of an echocardiogram is written only from the diagnosis on**, as an exported fact must
+    not tell the future; the review reads an earlier report's atrium from its text.
+16. **Two test tolerances, not clinical values.** `tests/test_cohort.py` allows 0.04 or three standard errors,
+    whichever is wider, for the uncoded share of a condition (0.04 was 1.2 standard errors at 151 rows).
+    `tests/test_history.py` holds "no direct anticoagulant before its listing" on a hand-made record: the ruled onset
+    curve leaves 1 to 3 adults in 4,000 on warfarin before 2013, where there were 8 to 11.
+17. **Task 5 was built in two commits** (5a and 5b), where the plan shows one.
+18. **The plan's constraint "no note names a fall risk" was worded too broadly**: example F of the approved design
+    ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
+
+**Known limits:**
+
+- **No pain management review follows an NSAID this course stops**, though question 9 has one and the ruling of
+  2026-12-18 says one always follows ("The NSAID"). The plan left it out by oversight. All 5 of the 244 whose NSAID
+  stops are without it. Owed.
+- **The anticoagulant is chosen among those allowed at the eGFR of the end of the history** as well as of its start
+  ("The medicines"), so the future informs an earlier choice, which the first ruling above may be against. Asked, not
+  answered.
+- An INR can be collected on the day warfarin starts, and already reads about 2.5: the first weeks are not titrated.
+- Kidney disease already known gives an EUC outside its interval, so it is asked again at six weeks each time (12 of
+  the 40 who have it).
+- The echocardiogram that every patient with heart failure has can follow the course's own within days: the 24 months
+  hold only for one before it. It waits for the heart failure step.
+- The review quotes an echocardiogram already on file by its ejection fraction and left atrium only: where that report
+  finds severe aortic stenosis the note is silent (2 of the examples' 365).
+- Fibrinogen has no floor: one of the 365 has 0.6 g/L and then 0.3 without a cause, the tail of the curve of call 4.
+- Two notes fall on one day where a visit of the course meets the yearly review, as with the kidney and diabetes
+  courses: two pressures, and "No new symptoms reported" beside a symptom (1 of the 244).
+- The kidney course reads its visit's blood pressure without the fall of a beta blocker this course started before it
+  (none in 27,000 adults).
+- A patient who already takes a beta blocker reads "no medicine for the rate" at the diagnosis and "rate controlled.
+  Continue bisoprolol" at the review; "rate controlled" can stand beside a pulse of 100 to 109 (none of the 365).
+- The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` though no patient
+  without atrial fibrillation does.
+
+**Checked against ReportTriage** (its `main`, a779436, 2026-12-30; format 11 still): its 9 database tests pass, and
+its survey reads every message, none rejected, on 300 patients (seed 1) in both profiles and with identity noise
+(1,038 messages each, one patient of this course) and on 3,000 (seed 4; 11,654 messages, seven such patients). It has
+no concept for PT, APTT or fibrinogen, and no rule for them.

@@ -105,6 +105,15 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.1111/j.1753-0407.2010.00100.x (iron deficiency, anaemia and HbA1c), and for remission
   Riddle et al. 2021, doi:10.1007/s00125-021-05542-z, and Hocking et al. 2024, doi:10.2337/dc23-0781
   (DiRECT-Aus). The papers were found through PubMed and most read as abstracts.
+- Atrial fibrillation found during the history rests on `adult_onsets_atrial_fibrillation.md` (who,
+  and how it is found) and `adult_onsets_atrial_fibrillation_care.md` (the guideline, the PBS and
+  Australian practice) in `research_notes/Open issues, November 2026/`, with how each source was
+  read. The main ones are Mendonça et al. 2020, doi:10.1136/bmjopen-2020-042518 (England's new
+  diagnoses by age and sex); Briffa et al. 2016, doi:10.1016/j.ijcard.2016.01.196 (first admissions
+  and deaths in Western Australia); Wu et al. 2022, doi:10.1016/j.lanepe.2022.100386 (where it is
+  first found); Gibbs et al. 2021, doi:10.1016/j.amjmed.2021.01.017 (GARFIELD-AF: symptoms and the
+  rate); the Australian guideline of 2018, doi:10.1016/j.hlc.2018.06.1043; and Bezabhe et al. 2021,
+  doi:10.1111/eci.13457 (who starts an anticoagulant in general practice, and when).
 - KDIGO 2024: definition of CKD stage 5.
 - ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
   Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables

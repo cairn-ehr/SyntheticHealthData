@@ -47,9 +47,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   pressure in the last year (85% in MedicineInsight), and nearly every child is linked to a parent
   in the cohort.
 - **Children's immunisation coverage at 12 months** runs about two points above the register's.
-- **A dose is not adjusted to the patient**: strength shares are right for the cohort, but a
-  patient whose age, weight and creatinine call for apixaban 2.5 mg is not given it for that
-  reason.
+- **A dose is not adjusted to the patient**: strength shares are right for the cohort, but a patient
+  whose age, weight and creatinine call for apixaban 2.5 mg is not given it for that reason. Only an
+  anticoagulant started for an AF found during the history has the label's dose.
 
 ## Not modelled yet
 
@@ -62,9 +62,24 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   ordinary cohort has the national shares, although smoking is commoner.
 - **Type 1 diabetes in adults**, basal-bolus insulin, and weight and hypoglycaemia that respond to
   medicines.
-- **Conditions that begin during the history** for AF, heart failure and ischaemic heart disease; a
-  consultation or note for a new diagnosis of any condition but type 2 diabetes and chronic kidney
-  disease; no other adult condition resolves.
+- **Conditions that begin during the history** for heart failure and ischaemic heart disease; a
+  consultation or note for a new diagnosis of any condition but type 2 diabetes, chronic kidney
+  disease and AF; no other adult condition resolves. The age at which a condition began follows
+  yearly rates only for AF.
+- **Around a new AF** (issue 20): only what a GP finds is there, about 9% of all with AF. One that a
+  hospital finds, one with a rate over 110, and AF that comes and goes, with a Holter and a
+  cardiologist, are to come; those patients, and those under 65 with symptoms, have had it since
+  before the history. Nobody gets a second medicine for the rate, a change of dose, or a second look
+  at an anticoagulant not started. No pain management review follows an NSAID stopped for the
+  anticoagulant. The anticoagulant is chosen among those the kidneys allow at the end of the history
+  as well as at its start. An INR collected the day warfarin starts already reads about 2.5. Kidney
+  disease known already has its EUC repeated at six weeks each time. A patient on a beta blocker
+  already reads "no medicine for the rate", then "rate controlled", which can stand beside a pulse
+  of 100 to 109. The review does not quote a finding such as severe aortic stenosis of an
+  echocardiogram already on file, and in heart failure a second one can follow within days. Two
+  notes can fall on one day, with two pressures. The new patients are too few under 65 and from 85
+  against Australian general practice (issue 162). Nobody has a stroke, a TIA or dementia to weigh,
+  or an antiplatelet that goes on after a stent; a remote community has the city's rates.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
   once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
   the diagnosis. Its urine never shows casts, and shows blood only in the adults of a remote community
@@ -113,8 +128,9 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   diagnosed, so its presence gives the diagnosis away (issue 114); no statin or blood pressure
   medicine is started at the diagnosis (issue 113); no diagnosis by glucose or in hospital, and no
   relapse after remission.
-- **Dose changes**: a medicine's dose never changes, so a cardiologist's advice to up-titrate is
-  not acted on; no medicine is stopped on advice; no letter answers the GP.
+- **Dose changes**: a medicine's dose never changes (but where the record's own beta blocker
+  replaces one started for a new AF), so a cardiologist's advice to up-titrate is not acted on; no
+  medicine is stopped on advice; no letter answers the GP.
 - **An allergy that conflicts with a prescription**, to test a reader's allergy check.
 - **At most one admission per patient, from three causes**; no COPD exacerbation or heart attack.
   A heart failure decompensation leaves only its creatinine in later results.

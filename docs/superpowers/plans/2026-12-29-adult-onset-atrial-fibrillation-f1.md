@@ -88,6 +88,29 @@ maintainer reviewed them on 2026-12-29 and ruled on calls 6 and 7; the others st
 9. **The targets of `tests/test_treatment.py`** leave out a patient whose atrial fibrillation the GP found in the
    history, as they leave out diabetes found in it. The cohort's shares are measured in Task 8 and reported.
 
+**Made while building** (2026-12-30), to correct with the others. The first ruling is of that day, on the chronology
+of a history: the design's "As built: F1" and the guide's chapter 10 quote it.
+
+10. **The wordings "changed to {drug}" and "dose changed"** (`reason_changed`, `reason_dose_changed`), after that
+    ruling.
+11. **The course is an adult's.** The GP makes no diagnosis on a day the patient is under 18, by the true age or by
+    the recorded birth date (the laboratory reports no eGFR before 18); such an onset is read as call 2 reads one. A
+    kidney panel that reports no eGFR does not count as recent: the EUC is asked again.
+12. **The anticoagulant of the course loses its code at `[coding] uncoded_medicines`**, as every medicine a history
+    starts does (one more draw of the course's stream).
+13. **The review is never before `pulse_fall_days` after a medicine for the rate started**, so that no note says "rate
+    controlled" beside a pulse that has not fallen.
+14. **The deciding visit avoids the days of the visits of the kidney and diabetes courses.**
+15. **The `left_atrium` fact of an echocardiogram is written only from the diagnosis on**, as an exported fact must
+    not tell the future; the review reads an earlier report's atrium from its text.
+16. **Two test tolerances, not clinical values.** `tests/test_cohort.py` allows 0.04 or three standard errors,
+    whichever is wider, for the uncoded share of a condition (0.04 was 1.2 standard errors at 151 rows).
+    `tests/test_history.py` holds "no direct anticoagulant before its listing" on a hand-made record: the ruled onset
+    curve leaves 1 to 3 adults in 4,000 on warfarin before 2013, where there were 8 to 11.
+17. **Task 5 was built in two commits** (5a and 5b), where the plan shows one.
+18. **The plan's constraint "no note names a fall risk" was worded too broadly**: example F of the approved design
+    ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
+
 ## Where the code differs from the design's words
 
 - `egfr_now` is a variable of `draw_patient` (`simulate.py:200`), passed to the functions of `advice.py`.

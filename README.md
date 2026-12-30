@@ -66,12 +66,15 @@ What is modelled:
   including dialysis; with `--remote` also G1 and G2 with albuminuria), atrial
   fibrillation, heart failure, ischaemic heart disease, asthma, COPD, osteoarthritis,
   chronic low back pain, depression, anxiety, reflux, hypothyroidism and osteoporosis,
-  each with the medicines it is treated with in 2025. In about one adult in a hundred,
-  type 2 diabetes is found during the history, at AIHW's incidence: the results that
-  lead to it, the GP's diagnosis note, what is started, and for some a remission.
+  each with the medicines it is treated with in 2025. In about one adult in a hundred, type
+  2 diabetes is found during the history, at AIHW's incidence: the results that lead to it,
+  the GP's diagnosis note, what is started, and for some a remission. In some, chronic
+  kidney disease or atrial fibrillation is found during it, with the GP's notes, tests and
+  treatment.
 - **Pathology:** EUC, FBC, LFT, lipids, HbA1c (in % and mmol/mol), urine albumin/creatinine
-  ratio and INR, and now and then thyroid function, iron studies, vitamin D, vitamin B12,
-  CRP and PSA, with LOINC codes, UCUM units, reference ranges and flags.
+  ratio, INR and a coagulation profile, and now and then thyroid function, iron studies,
+  vitamin D, vitamin B12, CRP and PSA, with LOINC codes, UCUM units, reference ranges and
+  flags.
 - **Documents:** GP chronic condition reviews, renal ultrasounds, echocardiograms, chest
   and knee X-rays, CT of the lumbar spine, skin histology, urine cultures, cardiology,
   nephrology and endocrinology letters, and discharge summaries.

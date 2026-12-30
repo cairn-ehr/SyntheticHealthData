@@ -357,7 +357,8 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| Echocardiogram | With heart failure | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` to `3`) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; at the review, 3 to 14 days after the echocardiogram | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the echocardiogram, the pulse and what goes on. |
+| Echocardiogram | With heart failure; 2 to 6 weeks after a new atrial fibrillation, where none is on record in the 24 months before | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Nephrology letter for albuminuria | 4 to 10 weeks after the urine report and ultrasound of kidney disease found by its albumin/creatinine ratio, where the GP refers (`cohort/kidney_referral.py`) | KDIGO's stage, that the cause is uncertain and what to consider, what the urine and the scan showed; an ACE inhibitor or ARB, an SGLT2 inhibitor where the PBS pays for one, when to refer again. |
@@ -719,20 +720,20 @@ other patients since the name lists were replaced (see Names below).
   during the history. An eGFR was below 15 at least once in 22 patients, and 19 of them
   have stage 5 on record.
 
-  A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far
-  back as the patient was an adult. Eleven conditions may then begin during the history
-  (`may_begin_in_history` in `cohort.toml`): hypertension, dyslipidaemia, asthma, COPD,
-  osteoarthritis, chronic low back pain, depression, anxiety, reflux, hypothyroidism and
-  osteoporosis. About 15% of them do in a three-year history (more than three years in
-  25, because the young have fewer adult years to spread an onset over). That fits hypertension:
-  AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2% of adults against
-  a quarter who have it, a mean duration of about 12 years. For the others no incidence was
-  looked up. Such a condition is in the record from its onset: the problem list of a
-  document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's
-  conditions in `collection_condition` all follow the date. Atrial fibrillation, heart
-  failure and ischaemic heart disease still predate the history: their tests, staging and
-  letters run from its first day, and nothing yet describes the event a diagnosis begins
-  with.
+  A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far back as
+  the patient was an adult; that of atrial fibrillation follows yearly rates (below). Eleven
+  conditions may then begin during the history (`may_begin_in_history` in `cohort.toml`):
+  hypertension, dyslipidaemia, asthma, COPD, osteoarthritis, chronic low back pain, depression,
+  anxiety, reflux, hypothyroidism and osteoporosis. About 15% of them do in a three-year history
+  (more than three years in 25, because the young have fewer adult years to spread an onset over).
+  That fits hypertension: AusDiab found 29 new cases per 1,000 people at risk a year, about 2.2% of
+  adults against a quarter who have it, a mean duration of about 12 years. For the others no
+  incidence was looked up. Such a condition is in the record from its onset: the problem list of a
+  document, the plan of a review, a medicine for it, its X-ray or CT, and a collection's conditions
+  in `collection_condition` all follow the date. Type 2 diabetes, chronic kidney disease and atrial
+  fibrillation are found during the history in some, with the event in the record (below). Heart
+  failure and ischaemic heart disease still predate the history: their tests, staging and letters
+  run from its first day, and nothing yet describes the event a diagnosis begins with.
 
   **Type 2 diabetes can be found during the history** (2026-12-17; `cohort/adult_onset.py`,
   `[onset.type_2_diabetes]`): about 25 of the 2,400 adults of a default cohort, at the new
@@ -801,6 +802,48 @@ other patients since the name lists were replaced (see Names below).
   Such a patient's collections are measured each from a stream of its own, so that no step
   moves an earlier result. The design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
+
+  **Atrial fibrillation can be found by the GP during the history** (2026-12-30;
+  `cohort/fibrillation_course.py`, `cohort/fibrillation.py`, `cohort/fibrillation_notes.py`,
+  `[onset.atrial_fibrillation]`), in about 10 patients of a default cohort of 3,000 (100 of 30,000,
+  seed 4). Who has it on the last day is as before; when it began is new for everyone who has it.
+  `cohort/onset_age.py` reads it from England's yearly rates of new diagnoses by age and sex
+  (Mendonça 2020) times 1.35 (ruled), backwards from today: a year of life weighs as its rate, less
+  those who had it already and those who have died since (0.07 a year, ruled). By these rates 35% of
+  the 2,623 with atrial fibrillation among 100,000 resident adults (seeds 4 to 8) began within the
+  three years. The GP finds 0.30 of those (ruled: a judgement), 244 patients. The others are for a
+  hospital or a cardiologist to find, which is not built: theirs began before the history, as it
+  does for a patient under 65 drawn with symptoms, whom the GP would refer.
+
+  The GP finds an irregular pulse, at a visit for something else in 0.4, and otherwise for
+  palpitations, breathlessness on exertion, tiredness or dizziness; an ECG in the practice confirms
+  it that day. The rate is 110 or less, as a faster one goes to hospital. From 90 a medicine for it
+  starts: metoprolol tartrate 25 mg twice daily; with heart failure one of its own beta blockers at
+  the lowest strength; diltiazem 180 mg with asthma; digoxin 62.5 micrograms for a patient who has a
+  beta blocker already, or both asthma and heart failure. The tests that are not recent (90 days)
+  are collected 1 to 3 days later: a full blood count, EUC and thyroid function, and at a stroke
+  score of 1 or more liver function and a coagulation profile. A result outside its interval is
+  named in the note and asked for again at six weeks (40% of patients).
+
+  At the visit for the results the GP counts CHA2DS2-VA and HAS-BLED and decides (ruled): no
+  anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds (0.53
+  times) where the bleeding score is the higher. Of the 241 it was decided for, 155 started one. The
+  drug follows the shares of the PBS among those the kidneys allow, at the label's strength for the
+  age and kidneys, and warfarin only where they allow no other. It carries a PBS item only where the
+  restriction is met. An antiplatelet and an NSAID stop the same day. Where none starts the note
+  gives the reason. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless one is on
+  record in the 24 months before, and then the review. On a direct anticoagulant the kidneys are
+  tested at least yearly, and every six months where the eGFR at the start was 30 to 50.
+
+  If the record itself starts another beta blocker later (for heart failure, say), the one started
+  here stops that day, "changed to" the other: nobody has two (ruled 2026-12-30). Before the
+  diagnosis nothing in the record shows it: no irregular pulse, no anticoagulant for it, no line on
+  the problem list. A patient whose diabetes or kidney disease is found in the same history has all
+  of them managed. Such a patient's collections are measured each from a stream of its own. Every
+  patient with atrial fibrillation has another day of onset than before 2026-12-30, and with it
+  other days for its medicines; every other patient is what they were. The design, with the rulings,
+  the calls to judge and what was measured, is
+  `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`.
 
   **Kidney disease is also found by a urine albumin that stays raised** (2026-12-25, issue
   134, step K1; `cohort/albuminuria_level.py`, `cohort/kidney_albuminuria.py`,
@@ -934,23 +977,22 @@ other patients since the name lists were replaced (see Names below).
   that read them. Nor those that read `type_1_diabetes`, which the cohort sends for a child
   only: such a child's results are an HbA1c now and then and the blood tests of an acute
   illness (see Children).
-- **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of
-  2025 (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas,
-  DPP-4 inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line
-  classes are commoner the higher the untreated HbA1c, and the mildest diabetes (untreated
-  HbA1c below 50 mmol/mol) is managed by diet alone. A DPP-4 inhibitor and a GLP-1 receptor
-  agonist are never taken together. Atrial fibrillation may be treated with digoxin, and
-  heart failure with sacubitril with valsartan. 15% were started
-  in the last 90 days, the "recently started medicine" that ReportTriage weighs. No medicine
-  is taken below its eGFR limit (`[prescribing.min_egfr]`: metformin 30, SGLT2 inhibitors 20,
-  spironolactone and eplerenone 30, apixaban 25, dabigatran 30, rivaroxaban 15), so atrial
-  fibrillation with advanced kidney disease is anticoagulated with warfarin. The one
-  exception is deliberate: a quarter of the patients for whom an SGLT2 inhibitor is drawn
-  below its limit take it all the same (`[prescribing.below_limit]`), a handful in a cohort
-  of 2,000 and never on dialysis. This is seen in practice (the maintainer's observation
-  from the emergency department); how often is not known, so the share is a knob. In heart failure
-  only the beta blockers indicated for it are drawn (bisoprolol, carvedilol, metoprolol
-  succinate, nebivolol), and not finerenone.
+- **Medicines.** Medicines are drawn by condition, following `cohort.toml`, in the shares of 2025
+  (see Treatment in 2025). Type 2 diabetes is treated with metformin, sulfonylureas, DPP-4
+  inhibitors, SGLT2 inhibitors, GLP-1 receptor agonists and insulin; the second-line classes are
+  commoner the higher the untreated HbA1c, and the mildest diabetes (untreated HbA1c below 50
+  mmol/mol) is managed by diet alone. A DPP-4 inhibitor and a GLP-1 receptor agonist are never taken
+  together. Atrial fibrillation may be treated with digoxin, and heart failure with sacubitril with
+  valsartan. Diltiazem is given only for a fast rate at a new atrial fibrillation with asthma. 15%
+  were started in the last 90 days, the "recently started medicine" that ReportTriage weighs. No
+  medicine is taken below its eGFR limit (`[prescribing.min_egfr]`: metformin 30, SGLT2 inhibitors
+  20, spironolactone and eplerenone 30, apixaban 25, dabigatran 30, rivaroxaban 15), so atrial
+  fibrillation with advanced kidney disease is anticoagulated with warfarin. The one exception is
+  deliberate: a quarter of the patients for whom an SGLT2 inhibitor is drawn below its limit take it
+  all the same (`[prescribing.below_limit]`), a handful in a cohort of 2,000 and never on dialysis.
+  This is seen in practice (the maintainer's observation from the emergency department); how often
+  is not known, so the share is a knob. In heart failure only the beta blockers indicated for it are
+  drawn (bisoprolol, carvedilol, metoprolol succinate, nebivolol), and not finerenone.
 - **Medicines of the further conditions.** Antidepressants (SSRIs, SNRIs and mirtazapine)
   for depression and anxiety; a proton pump inhibitor for reflux; a salbutamol reliever, and
   for maintenance one inhaler at most (a corticosteroid alone or with a long-acting beta
@@ -1112,12 +1154,13 @@ other patients since the name lists were replaced (see Names below).
   with an RxNorm concept (its issue 26).
 - **Days.** Collections, consultations and imaging fall on working days: not on a Sunday or
   a fixed-date national public holiday.
-- **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT,
-  ALT, AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c
-  (IFCC mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR. Six more are added to
-  a routine collection now and then (see Added tests): thyroid function (TSH, with free T4
-  where there is thyroid disease or the TSH is outside its interval), iron studies
-  (ferritin, iron, transferrin, transferrin saturation), vitamin D, vitamin B12, CRP and PSA.
+- **Panels.** EUC (sodium, potassium, urea, creatinine, eGFR), FBC, LFT (bilirubin, ALP, GGT, ALT,
+  AST, albumin), lipids (total cholesterol, triglycerides, HDL, calculated LDL), HbA1c (IFCC
+  mmol/mol and NGSP %), urine albumin/creatinine ratio, and INR. At a new atrial fibrillation there
+  is a coagulation profile (`COAG`: PT, INR, APTT and fibrinogen; `cohort/coagulation.py`). Six more
+  are added to a routine collection now and then (see Added tests): thyroid function (TSH, with free
+  T4 where there is thyroid disease or the TSH is outside its interval), iron studies (ferritin,
+  iron, transferrin, transferrin saturation), vitamin D, vitamin B12, CRP and PSA.
 - **Results.** Results follow each patient's own baseline:
   - eGFR declines each year, faster in CKD and diabetes. Creatinine is derived from it by
     inverting CKD-EPI 2009 without its race coefficient, the equation Australian
@@ -1131,11 +1174,17 @@ other patients since the name lists were replaced (see Names below).
     diuretics.
   - Sodium falls with thiazides.
   - Haemoglobin falls with CKD stage.
-  - INR runs at about 2.5 on warfarin. The report prints no reference interval and flags
-    only a critical result (8.0 or more). The interval of people not anticoagulated
-    (0.9–1.3) does not apply, and laboratories often do not have the indication for
-    warfarin, so they cannot give a therapeutic range and do not flag against one (the
-    maintainer, 2026-11-28).
+  - INR runs at about 2.5 on warfarin. The report prints no reference interval and flags only a
+    critical result (8.0 or more). The interval of people not anticoagulated (0.9–1.3) does not
+    apply, and laboratories often do not have the indication for warfarin, so they cannot give a
+    therapeutic range and do not flag against one (the maintainer, 2026-11-28). In the coagulation
+    profile of a patient without warfarin it is about 1 and has that interval.
+  - PT is the INR as printed times 11 seconds, the middle of its interval (9–13 seconds). APTT
+    (25–38 seconds) and fibrinogen (1.7–4.5 g/L) are drawn around the middle of theirs, with a
+    quarter of its width as the standard deviation. The three intervals are Pathology Queensland's,
+    as two Queensland Clinical Guidelines print them (MN24.1-V13-R29 and MN26.13-V10-R31; the
+    fibrinogen's is printed there for pregnancy at any gestation). The spread is illustrative: no
+    distribution was read. The LOINC codes are 5902-2, 14979-9 and 3255-7 (release 2.83).
   - Urea rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high.
     Its usual level and its reference interval rise with age and differ by sex, as the AACB
     recommends (men 3.5–8.0 under 50, 4.0–9.0 at 50–69, 4.5–10.0 from 70; women 3.0–7.0,
@@ -1239,8 +1288,10 @@ other patients since the name lists were replaced (see Names below).
   them; until 2026-12-17 the cohort used the 4th edition's cut-offs by sex (2.5 and 3.5, 25 and
   35; issue 116, the maintainer's ruling). The laboratory's flag keeps the ranges by sex of its
   2012 position statement.
-  Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts,
-  and INR is checked monthly on warfarin.
+  Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts, and INR
+  is checked monthly on warfarin. After a new atrial fibrillation the kidneys are tested at least
+  yearly on a direct anticoagulant, and every 182 days where the eGFR was 30 to 50 when it started
+  (the Australian guideline's "at least twice yearly").
 - **Smoking** (`cohort/risk_factors.py`, `[risk_factors]`; ruled 2026-12-25). Drawn after the conditions and
   given them, on streams of its own, so it changes no condition, result or visit: by the shares of 1.4
   million general-practice patients of 2022 by age and sex (MedicineInsight; current 15.0% at 18–34, 16.7%
@@ -2813,6 +2864,13 @@ merged (its `main`, f7d0e74) and albuminuria's step K2 in the cohort: the 9 test
 Aurukun and on 300 each of an ordinary cohort, of one in the compatible profile with identity noise, and of
 Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,036, 1,036 and 1,235).
 
+**On 2026-12-30, with atrial fibrillation found by the GP** (issue 20, step F1; format 11 still),
+against ReportTriage's `main` (commit a779436): its 9 database tests passed and its survey read
+every message, none rejected, on 300 patients (seed 1) in the strict profile, in the compatible
+profile and with `--identity-noise 1` (1,038 messages each, one patient of the course), and on 3,000
+patients (seed 4; 11,654 messages, seven patients of the course). It has no concept and no rule for
+PT, APTT and fibrinogen. Its worker was not run.
+
 ## What it does not do yet
 
 - **Of an adult's risk factors only smoking is drawn.** Height, weight, BMI and alcohol wait for ABS tables (the design,
@@ -3091,28 +3149,52 @@ Maningrida (seed 1), and the survey read every message, none rejected (2,507, 1,
   of COPD, no heart attack). Their severity is not modelled, and nor is who among people
   with osteoarthritis has had a joint replaced. Depression and anxiety are present or not:
   no episode begins or resolves.
-- **Still few document types.** There is one GP progress note per adult, the nurse's notes
-  of a child, and letters only for CKD, heart failure and poorly controlled diabetes. No
-  MRI, mammography, bone densitometry or cytology, and no letter from a psychiatrist,
-  respiratory physician, orthopaedic surgeon or cardiologist about the further conditions.
+- **Still few document types.** There is one GP progress note per adult, but for the notes of the
+  diagnoses found during the history, the nurse's notes of a child, and letters only for CKD, heart
+  failure and poorly controlled diabetes. No MRI, mammography, bone densitometry or cytology, and no
+  letter from a psychiatrist, respiratory physician, orthopaedic surgeon or cardiologist about the
+  further conditions.
 - **At most one admission per patient, from three causes.** Admission rates and lengths of
   stay are illustrative, not calibrated incidence.
 - **The compatible profile differs from the ADRM** on the NTE and the display segment in
   results, and on the SNOMED CT-AU document type in letters. The default, strict, follows
   it (see `feed.hl7`); what both profiles decide against the standard is in the table there.
-- **Three conditions never develop during the history** (atrial fibrillation, heart failure
-  and ischaemic heart disease), and but for type 2 diabetes and chronic kidney disease a new
-  diagnosis has no consultation or note of its own: it is a date in the record.
+- **Two conditions never develop during the history** (heart failure and ischaemic heart disease),
+  and but for type 2 diabetes, chronic kidney disease and atrial fibrillation a new diagnosis has no
+  consultation or note of its own: it is a date in the record.
+- **Of new atrial fibrillation only what a GP finds is there** (issue 20, step F1). What a hospital
+  finds (F2), a rate over 110 among it, and paroxysmal atrial fibrillation with its Holter and the
+  cardiologist (F3) are not built: those patients have had it since before the history, and so have
+  those under 65 with symptoms. Only its onset follows yearly rates; the other conditions' are drawn
+  evenly. A remote community has the city's rates. Nobody has a stroke or TIA to score, or dementia;
+  no antiplatelet goes on beside the anticoagulant after a stent.
+- **The course of a new atrial fibrillation is one plan, not adjusted.** Nobody gets a second
+  medicine for a rate that stays fast, another dose, or a second look at an anticoagulant not
+  started. No pain management review follows an NSAID stopped for the anticoagulant, as one does at
+  a new kidney disease (owed). The anticoagulant is chosen among those the kidneys allow at the end
+  of the history as well as at the start, so a later eGFR informs an earlier choice (asked of the
+  maintainer). An INR can be collected the day warfarin starts and already reads about 2.5. Kidney
+  disease that is known already gives an EUC outside its interval, which is asked for again at six
+  weeks each time. A patient who already takes a beta blocker reads "no medicine for the rate" at
+  the diagnosis and "rate controlled" at the review, which can stand beside a pulse of 100 to 109.
+  Fibrinogen has no floor: once in 365 patients it was 0.6 g/L without a cause.
+- **Documents of a new atrial fibrillation can meet others.** The echocardiogram that every patient
+  with heart failure has can follow the course's own within days. The review quotes an
+  echocardiogram already on file by its ejection fraction and left atrium only, not by a finding
+  such as severe aortic stenosis. Two GP notes can fall on one day, as with a new diabetes or kidney
+  disease: two pressures, and "No new symptoms reported" beside a symptom. The kidney course reads
+  the blood pressure of its visit without the fall of a beta blocker started for the rate.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
   diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back
-  raised or at a later visit where none started at the diagnosis (the figures behind the 0.4
-  count six months to a year), and its urine never shows casts, but in IgA nephropathy. Only the remote
-  adults above can have blood in it. Kidney disease found by the urine albumin is referred
-  only for a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and no
-  diabetes, 0.15 have a yearly uACR and the others never one; high blood pressure that
-  begins during the history brings none. A yearly test can come two years apart (issue 146).
-  A medicine's dose never changes. A medicine's start date can be earlier than the medicine
-  was available: only the direct oral anticoagulants are held to their PBS listing.
+  raised or at a later visit where none started at the diagnosis (the figures behind the 0.4 count
+  six months to a year), and its urine never shows casts, but in IgA nephropathy. Only the remote
+  adults above can have blood in it. Kidney disease found by the urine albumin is referred only for
+  a ratio that stays above 70 mg/mmol. Of adults with high blood pressure and no diabetes, 0.15 have
+  a yearly uACR and the others never one; high blood pressure that begins during the history brings
+  none. A yearly test can come two years apart (issue 146). A medicine's dose never changes, but
+  where the record's own beta blocker takes the place of one started at a new atrial fibrillation. A
+  medicine's start date can be earlier than the medicine was available: only the direct oral
+  anticoagulants are held to their PBS listing.
 - **No allergy to a medicine the patient takes.** An entry never contradicts the medicine
   list (an opioid entry is not drawn for a patient with an opioid), and nothing tests a
   reader's allergy check with a contraindicated prescription.
