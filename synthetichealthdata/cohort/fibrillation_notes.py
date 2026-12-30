@@ -20,10 +20,10 @@ from synthetichealthdata.cohort.fibrillation import FOR_THE_RATE, Course, Visit,
 from synthetichealthdata.cohort.fibrillation_course import owed
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_notes import _note, printed
-from synthetichealthdata.cohort.model import Document, PatientRecord
+from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.onset_notes import _listed, beside_the_notes
 from synthetichealthdata.cohort.rendering import Context, _day
-from synthetichealthdata.cohort.scans import NO_VALVE_DISEASE, echocardiogram
+from synthetichealthdata.cohort.scans import NO_VALVE_DISEASE, echocardiogram, left_atrium
 
 KEY = "AF"
 """What the notes' ids say of the course, as kidney_notes.py has "CKD"."""
@@ -38,6 +38,8 @@ SHOWN = (
     ("fibrinogen", "fibrinogen", " g/L"),
 )
 """The results a note quotes: the analyte, what the note calls it, and its unit as written."""
+WRITTEN = {"10*": "x10^", "[IU]": "IU", "{1.73_m2}": "1.73 m2", "{INR}": ""}
+"""What a note writes for a part of a unit that UCUM writes in its own way."""
 NOT_STARTED = {
     "score 0": "no anticoagulant is recommended at this score.",
     "bleeding": "the bleeding risk weighs against an anticoagulant at this score; not started.",
@@ -108,13 +110,18 @@ def _recent_echocardiogram(
 def _review_day(record: PatientRecord, course: Course, scan: Document, on_file: bool) -> date:
     """The day of the review: soon after the report of the echocardiogram that was asked for, or
     some weeks after the diagnosis where one was on file; after every other visit of the course,
-    which a stay in hospital may have moved."""
+    which a stay in hospital may have moved, and not before a medicine the course started for the
+    rate has lowered it (`fibrillation.pulse`)."""
     assert course.diagnosed is not None
     since, key = course.diagnosed, "review_days"
     if not on_file:
         since, key = scan.written.date(), "review_after_echo_days"
     day = since + span(course.onset.days[3], course.cfg[key])
-    return free_day(record, max(day, course.visits[-1].day + timedelta(days=1)))
+    day = max(day, course.visits[-1].day + timedelta(days=1))
+    for m in course.started:
+        if m.drug_class in FOR_THE_RATE:
+            day = max(day, m.started + timedelta(days=course.cfg["pulse_fall_days"]))
+    return free_day(record, day)
 
 
 def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | None, dict[str, str]]:
@@ -145,6 +152,14 @@ def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | No
     return f"{shown}." if shown else None, facts
 
 
+def _with_unit(r: Result) -> str:
+    """A result with its unit as a note writes it: `WRITTEN` for the parts of UCUM it does not."""
+    unit = r.unit
+    for ucum, words in WRITTEN.items():
+        unit = unit.replace(ucum, words)
+    return f"{printed(r)} {unit}".rstrip()
+
+
 def _outside(record: PatientRecord, course: Course, visit: Visit) -> list[str]:
     """The plan line for the results of the course's own tests that are outside their interval, as
     a list of one, or of none. Their panels are the ones `fibrillation_course.played` repeats."""
@@ -157,7 +172,8 @@ def _outside(record: PatientRecord, course: Course, visit: Visit) -> list[str]:
         for r in (r for p in e.panels if p.code in asked for r in p.results if r.flag != "N"):
             name = ANALYTES[r.analyte].display
             name = name if name[:2].isupper() else name[0].lower() + name[1:]
-            named.append(f"{name} {printed(r)} ({'high' if r.flag.startswith('H') else 'low'})")
+            side = "high" if r.flag.startswith("H") else "low"
+            named.append(f"{name} {_with_unit(r)} ({side})")
     if not named:
         return []
     return [f"Outside the interval on {_day(collected)}: {', '.join(named)}; to be repeated in six "
@@ -230,7 +246,8 @@ def _diagnosis(
             else "an anticoagulant is recommended. Discussed; to decide with the results."
         )
         plan.append(f"{_scored('CHA2DS2-VA', (points, items))}: {recommended}")
-    requested = [f"{_listed(asked)} requested."] if asked else []
+    names = _listed(asked) if asked else ""
+    requested = [f"{names[0].upper()}{names[1:]} requested."] if asked else []
     requested += [] if on_file else ["Echocardiogram requested."]
     if requested:
         plan.append(" ".join(requested))
@@ -298,7 +315,7 @@ def _review(
         subjective = f"{symptom.capitalize()} {verb} settled."
     if tolerated := [m.drug for m in taken if m.drug in ours]:
         subjective += f" Tolerating {_listed(tolerated)}."
-    facts = {k: str(scan.facts[k]) for k in ("lvef", "left_atrium")}
+    facts = {"lvef": str(scan.facts["lvef"]), "left_atrium": left_atrium(scan)}
     on = _day(scan.written)
     shown = (
         f"echocardiogram of {on}: left ventricular ejection fraction {facts['lvef']}%, left atrium "

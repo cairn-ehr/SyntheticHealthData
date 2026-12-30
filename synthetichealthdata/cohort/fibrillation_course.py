@@ -45,7 +45,12 @@ from synthetichealthdata.cohort.fibrillation import (
 )
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_onset import ROUNDS
-from synthetichealthdata.cohort.model import ConditionEntry, Episode, PatientRecord
+from synthetichealthdata.cohort.model import (
+    ConditionEntry,
+    Episode,
+    PatientRecord,
+    _years_between,
+)
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.rendering import Context
@@ -65,7 +70,14 @@ Played = tuple[PatientRecord, Baseline]
 
 
 def begins(
-    spec: CohortSpec, index: int, age: int, sex: str, place: float, years_before: float, end: date
+    spec: CohortSpec,
+    index: int,
+    age: int,
+    sex: str,
+    place: float,
+    years_before: float,
+    end: date,
+    born: date,
 ) -> tuple[Onset | None, float]:
     """The event of a patient whom the GP diagnoses during the history, or None; and how many years
     before the as-of date the condition began where it is None.
@@ -73,8 +85,8 @@ def begins(
     `place`, between 0 and 1, is where the draw already taken for the condition's onset fell, so no
     draw is added; `years_before` is the onset that draw gives without this function, and stays
     where the curve of the age at onset has no part before the history (a patient of 18 to 21).
-    `end` is the last day of the record. shortcut: a remote practice's patients have the city's
-    rates; merge their own once `remote.toml` has any.
+    `end` is the last day of the record, and `born` the day of birth. shortcut: a remote
+    practice's patients have the city's rates; merge their own once `remote.toml` has any.
     """
     cfg = parameters()["onset"][CONCEPT]
     longest = int(min(25, max(1, age - 18)))
@@ -89,8 +101,10 @@ def begins(
         day = min(spec.as_of - timedelta(days=round(ago * 365.25)), end - timedelta(days=1))
         event = draw(stream(spec.seed, "fibrillation onset", index), day, cfg)
         # Under 65 and with a symptom, a cardiologist sees the patient: a later step of the
-        # design. Until then it began before the history (call 2 of the plan).
-        if event.symptom is None or age - int(ago) >= 65:
+        # design. Until then it began before the history (call 2 of the plan). So did one of a
+        # day under 18 (call 11 of the plan): the course is an adult's.
+        seen = event.symptom is None or age - int(ago) >= 65
+        if seen and _years_between(born, day) >= 18:
             return event, years_before
     else:
         quantile = (place - gp) / (1 - gp)

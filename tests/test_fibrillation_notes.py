@@ -18,7 +18,7 @@ from synthetichealthdata.cohort.database import FORMAT
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.fibrillation import CONCEPT, score
 from synthetichealthdata.cohort.fibrillation_course import owed
-from synthetichealthdata.cohort.fibrillation_notes import decision_line
+from synthetichealthdata.cohort.fibrillation_notes import _with_unit, decision_line
 from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.kidney_notes import printed
 from synthetichealthdata.cohort.model import ConditionEntry, Document, PatientRecord
@@ -90,7 +90,7 @@ def _echoes(r: PatientRecord) -> list[Document]:
 
 
 def test_no_document_before_the_diagnosis_shows_it(many: Drawn) -> None:
-    before = 0
+    before, others = 0, fibrillation_cohort.everyone()[3]
     for r, c in many:
         assert c.diagnosed is not None
         for d in r.documents:
@@ -104,6 +104,8 @@ def test_no_document_before_the_diagnosis_shows_it(many: Drawn) -> None:
             taken = {m.drug for m in r.medications if m.started <= day}
             assert not any(m.drug in d.text for m in c.started if m.drug not in taken), d.id
             assert not any("Atrial" in p for p in d.facts.get("problems", [])), d.id
+            # Nor a fact that only a patient of the course has.
+            assert {(d.kind, key) for key in d.facts} <= others, d.id
     assert before > 300
 
 
@@ -237,7 +239,7 @@ def test_the_diagnosis_says_what_the_patient_came_with_and_what_is_asked_for(man
         assert not c.collections or c.collections[0][1] == panels, r.person.id
         for panel in ("FBC", "EUC", "TFT", "LFT", "COAG"):
             name = "coagulation profile" if panel == "COAG" else panel
-            assert (name in note.text) == (panel in panels), (note.id, panel)
+            assert (name in note.text.replace("Coag", "coag")) == (panel in panels), note.id
         for m in c.started:
             assert (f"Start {m.line} for the rate" in note.text) == (m.drug_class in RATE), note.id
         assert ("no medicine for the rate" in note.text) == (
@@ -310,7 +312,7 @@ def test_a_result_outside_its_interval_is_named_and_to_be_repeated(many: Drawn) 
             assert bool(line) == bool(outside), note.id
             for x in outside:
                 side = "high" if x.flag.startswith("H") else "low"
-                assert f"{printed(x)} ({side})" in line, (note.id, x.analyte)
+                assert f" {_with_unit(x)} ({side})" in line, (note.id, x.analyte)
                 named += 1
             assert not line or line.endswith("; to be repeated in six weeks."), note.id
     assert named > 50
@@ -392,6 +394,7 @@ def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
         assert all(drug in note.text for drug in rate), note.id
         slowed = c.onset.symptom and any(m.drug_class in RATE for m in c.started)
         assert (" settled." in note.text) == bool(slowed), note.id
+        assert not (rate or slowed) or note.facts["pulse"] < 110, note.id
         days = (note.written.date() - on).days
         assert c.diagnosed is not None
         if on >= c.diagnosed:

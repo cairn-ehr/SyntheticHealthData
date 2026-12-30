@@ -48,6 +48,11 @@ GRID = [(i + 0.5) / 2000 for i in range(2000)]
 RATE_CLASSES = {"beta_blocker", "digoxin", "rate_ccb"}
 
 
+def born(age: int, days: int = 0) -> date:
+    """The birth of one who turned `age` so many days before the as-of date."""
+    return SPEC.as_of.replace(year=SPEC.as_of.year - age) - timedelta(days=days)
+
+
 @pytest.fixture(scope="module")
 def everyone() -> tuple[list[tuple[PatientRecord, Baseline]], list[str]]:
     """Every adult with a course, and the ids of those without one who have a coagulation
@@ -73,7 +78,9 @@ def test_the_gp_diagnoses_the_curves_share_inside_the_history_times_the_gps_shar
     w = onset_age.weights(CFG, CFG["excess_deaths"], sex, age, 25)
     expected = onset_age.share(w, 0, SPEC.history_years) * CFG["gp_share"]
     expected *= CFG["without_symptoms"] if age < 65 else 1.0
-    found = [begins(SPEC, i, age, sex, p, 9.0, SPEC.as_of)[0] for i, p in enumerate(GRID, 1)]
+    found = [
+        begins(SPEC, i, age, sex, p, 9.0, SPEC.as_of, born(age))[0] for i, p in enumerate(GRID, 1)
+    ]
     error = math.sqrt(expected * (1 - expected) / len(GRID))
     share = sum(f is not None for f in found) / len(GRID)
     assert abs(share - expected) <= 3 * error + 1 / len(GRID)
@@ -86,7 +93,7 @@ def test_every_onset_is_where_todays_draw_could_put_it(years: float) -> None:
     for age in range(18, 101):
         longest = min(25.0, max(1.0, age - 18))
         for place in (0.0, 0.01, 0.2, 0.5, 0.99, 1.0):
-            found, ago = begins(spec, age, age, "female", place, years + 0.5, spec.as_of)
+            found, ago = begins(spec, age, age, "female", place, years + 0.5, spec.as_of, born(age))
             if found is not None:
                 assert start <= found.due < spec.as_of
             elif longest > years:
@@ -95,18 +102,42 @@ def test_every_onset_is_where_todays_draw_could_put_it(years: float) -> None:
                 assert ago == years + 0.5
 
 
+@pytest.mark.parametrize("years", [1.0, 3.0, 5.0])
+def test_nobody_is_found_on_a_day_under_18(years: float) -> None:
+    """Call 11 of the plan: the onset is read before the history, as that of one under 65 with a
+    symptom is, or stays where the draw put it. From the 18th birthday on the GP may find it."""
+    spec = replace(SPEC, history_years=years)
+    found_at = Counter[int]()
+    for age in range(18, 22):
+        for days in (0, 200, 364):
+            birth = born(age, days)
+            for i, place in enumerate(GRID[::10], 1):
+                found, ago = begins(spec, i, age, "male", place, 9.0, spec.as_of, birth)
+                if found is None:
+                    assert ago == 9.0 or years <= ago <= max(1, age - 18)
+                    continue
+                at = (found.due.year - birth.year) - (
+                    (found.due.month, found.due.day) < (birth.month, birth.day)
+                )
+                assert at >= 18, (age, days, place)
+                found_at[days if age == 18 else -1] += 1
+    assert found_at[0] == 0 and found_at[200] and found_at[364] and found_at[-1]
+
+
 def test_one_who_died_was_diagnosed_before_the_death() -> None:
     """The years after the death are no part of the curve: nobody is found in them, and one who
     died before any year of it could have begun keeps the day that was drawn."""
     end = SPEC.as_of - timedelta(days=400)
     for i, place in enumerate(GRID[::20], 1):
-        found, _ = begins(SPEC, i, 82, "male", place, 9.0, end)
+        found, _ = begins(SPEC, i, 82, "male", place, 9.0, end, born(82))
         assert found is None or START <= found.due < end
-    assert begins(SPEC, 1, 18, "male", 0.0, 9.0, end) == (None, 9.0)
+    assert begins(SPEC, 1, 18, "male", 0.0, 9.0, end, born(18)) == (None, 9.0)
 
 
 def test_nobody_under_65_is_found_with_a_symptom() -> None:
-    found = [begins(SPEC, i, 58, "male", p, 9.0, SPEC.as_of) for i, p in enumerate(GRID, 1)]
+    found = [
+        begins(SPEC, i, 58, "male", p, 9.0, SPEC.as_of, born(58)) for i, p in enumerate(GRID, 1)
+    ]
     assert all(f.symptom is None for f, _ in found if f is not None)
 
 

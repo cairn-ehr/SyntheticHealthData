@@ -30,19 +30,24 @@ Drawn = list[tuple[PatientRecord, Course]]
 
 
 @cache
-def everyone() -> tuple[list[tuple[PatientRecord, Baseline]], list[str], list[int]]:
+def everyone() -> tuple[
+    list[tuple[PatientRecord, Baseline]], list[str], list[int], set[tuple[str, str]]
+]:
     """Every adult with a course; the ids of those without one who have a coagulation profile all
-    the same; and the index of every adult with atrial fibrillation, found or there before."""
-    found, strays, having = [], [], []
+    the same; the index of every adult with atrial fibrillation, found or there before; and each
+    (kind, fact) of the documents of those without a course."""
+    found, strays, having, facts = [], [], [], set()
     for i in range(1, SPEC.patients + 1):
         record, usual = draw_patient(SPEC, i)
         if usual.fibrillation is not None:
             found.append((record, usual))
         elif any(p.code == "COAG" for e in record.episodes for p in e.panels):
             strays.append(record.person.id)
+        if usual.fibrillation is None:
+            facts |= {(d.kind, key) for d in record.documents for key in d.facts}
         if record.has(CONCEPT):
             having.append(i)
-    return found, strays, having
+    return found, strays, having, facts
 
 
 @cache
@@ -81,15 +86,24 @@ def forced(
     onset = Onset(due, None, 80, 0.5, 0.5, (0.5, 0.5, 0.5, 0.5), 0.5)
 
     def stand_in(
-        spec: CohortSpec, i: int, age: int, sex: str, place: float, years: float, end: date
+        spec: CohortSpec,
+        i: int,
+        age: int,
+        sex: str,
+        place: float,
+        years: float,
+        end: date,
+        born: date,
     ) -> tuple[Onset | None, float]:
         if i != index:
-            return begins(spec, i, age, sex, place, years, end)
+            return begins(spec, i, age, sex, place, years, end, born)
         return replace(onset, **draws), years
 
     monkeypatch.setattr(fibrillation_course, "begins", stand_in)
     record, usual = draw_patient(replace(SPEC, seed=seed), index)
     assert usual.fibrillation is not None, "this adult has no atrial fibrillation"
+    found = usual.fibrillation.diagnosed
+    assert found is None or record.person.age_on(found) >= 18, "`begins` finds nobody under 18"
     return record, usual, usual.fibrillation
 
 

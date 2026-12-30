@@ -139,7 +139,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         if concept == fibrillation.CONCEPT:
             # When it began comes from yearly rates (onset_age), by the same draw.
             begun, years_before = fibrillation_course.begins(
-                spec, index, age, sex, place, years_before, end
+                spec, index, age, sex, place, years_before, end, person.born
             )
             if begun is not None:
                 continue

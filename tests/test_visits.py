@@ -84,7 +84,8 @@ def test_a_note_states_the_reading_of_its_own_visit(cohort) -> None:  # type: ig
             (visit,) = [v for v in r.encounters if v.document_id == d.id]
             assert visit.when == d.written and visit.clinician == r.gp
             # The note of an ECG says what the patient came with (fibrillation_notes.py).
-            assert visit.reason == d.facts.get("visit", "results review")
+            ecg = d.facts.get("visit") if "-NOTE-AF" in d.id else None
+            assert visit.reason == (ecg or "results review"), d.id
             assert visit.mode == "in_person"
             pressure = next(
                 o for o in r.observations if o.document_id == d.id and o.kind == "blood_pressure"

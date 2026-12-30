@@ -20,6 +20,8 @@ NORMAL_LVEF = (55, 65)
 """The ejection fraction, %, of atrial fibrillation without heart failure: the design of 2026-12-28,
 step 3 of the course."""
 NO_VALVE_DISEASE = "No significant valve disease."
+LEFT_ATRIUM = "Left atrium: {} dilated."
+"""How an echocardiogram's findings state the left atrium: "mildly", "moderately", "severely"."""
 
 
 def renal_ultrasound(
@@ -195,7 +197,7 @@ def echocardiogram(
                 else "grade II diastolic dysfunction (elevated filling pressures)."
             ),
         ),
-        ("la", f"Left atrium: {atrium} dilated."),
+        ("la", LEFT_ATRIUM.format(atrium)),
         ("rv", "Right ventricle: normal size and function."),
         ("valves", valves),
     ]
@@ -232,8 +234,20 @@ def echocardiogram(
             "procedure": "ECHO",
             "lvef": lvef,
             "reduced": reduced,
-            # For the review that quotes it; another patient's facts stay what they were.
-            **({"left_atrium": atrium} if record.irregular_from else {}),
+            # Only from the day the GP found atrial fibrillation: on an earlier report the fact
+            # would tell that it is found later. Another patient's facts stay what they were.
+            **(
+                {"left_atrium": atrium}
+                if record.irregular_from and ctx.day >= record.irregular_from[0]
+                else {}
+            ),
             **_planted_facts(planted),
         },
     )
+
+
+def left_atrium(report: Document) -> str:
+    """How dilated the left atrium is, as the findings of an `echocardiogram` state it."""
+    before, after = LEFT_ATRIUM.split("{}")
+    (line,) = [x for x in report.text.splitlines() if x.startswith(before)]
+    return line.removeprefix(before).removesuffix(after)

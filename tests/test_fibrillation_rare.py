@@ -4,6 +4,7 @@ the cohort with the event forced to a day (cohort/fibrillation_course.py, issue 
 from __future__ import annotations
 
 import random
+import re
 from dataclasses import replace
 from datetime import date, timedelta
 from itertools import pairwise
@@ -13,19 +14,24 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from synthetichealthdata.cohort import fibrillation_course
+from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
+    FOR_THE_RATE,
     NEW,
     Course,
     bleeding_score,
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
-from synthetichealthdata.cohort.fibrillation_notes import fibrillation_documents
+from synthetichealthdata.cohort.fibrillation_notes import SHOWN, _with_unit, fibrillation_documents
 from synthetichealthdata.cohort.medicines import _entry
 from synthetichealthdata.cohort.model import PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, _episodes
+from synthetichealthdata.cohort.prevalence import calibration
+from synthetichealthdata.cohort.simulate import draw_patient
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
+from tests import fibrillation_cohort
 from tests.fibrillation_cohort import (
     CFG,
     SPEC,
@@ -289,10 +295,76 @@ def test_a_patient_who_takes_digoxin_gets_no_medicine_for_the_rate(
     ]
 
 
-def test_a_patient_found_before_18_has_no_egfr_to_quote(monkeypatch: pytest.MonkeyPatch) -> None:
-    """The laboratory reports none before 18, and this patient of another seed is 15."""
-    r, _, c = forced(monkeypatch, 6592, before_end(849), seed=21)
+def _common(monkeypatch: pytest.MonkeyPatch, shares: dict[str, float]) -> None:
+    """Gives these shares of the adults each condition, whatever their age and sex."""
+    for concept, share in shares.items():
+        row = parameters()["conditions"][concept]
+        monkeypatch.setitem(row, "prevalence", [share] * 4)
+        if "prevalence_by_sex" in row:
+            by_sex = {"male": [share] * 4, "female": [share] * 4}
+            monkeypatch.setitem(row, "prevalence_by_sex", by_sex)
+        monkeypatch.delitem(calibration(), concept, raising=False)
+
+
+def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Adults of another seed, every one with heart failure, found at 110 a minute 2 days before
+    their echocardiogram: the review follows the medicine for the rate by 14 days, and not the
+    report by a few. SHD000018's was once 11 days after it, at 111 a minute."""
+    _common(monkeypatch, {CONCEPT: 1.0, "heart_failure": 1.0, "asthma": 0.4})
+    reviews: dict[str, str] = {}
+    for i in range(1, 150):
+        if not draw_patient(replace(SPEC, seed=12), i)[0].has(CONCEPT):
+            continue
+        r, _, _ = forced(monkeypatch, i, before_end(3), seed=12)
+        scans = [d.written.date() for d in r.documents if d.facts.get("procedure") == "ECHO"]
+        due = min(scans, default=START) - timedelta(days=2)
+        if not scans or r.person.age_on(due) < 18:
+            continue
+        r, _, c = forced(monkeypatch, i, due, seed=12, rate=110, symptom="palpitations")
+        begun = [m.started for m in c.started if m.drug_class in FOR_THE_RATE]
+        for d in r.documents:
+            if d.title == "Atrial fibrillation: review":
+                assert (d.written.date() - begun[0]).days >= CFG["pulse_fall_days"], d.id
+                assert "S: Palpitations have settled." in d.text, d.id
+                assert "rate controlled" in d.text and d.facts["pulse"] < 110, d.id
+                reviews[r.person.id] = d.text
+    assert len(reviews) > 100 and "Tolerating digoxin" in reviews["SHD000018"]
+
+
+def test_every_line_of_a_plan_starts_with_a_capital() -> None:
+    """As where only the coagulation profile is still to be done."""
+    alone = 0
+    for r, _ in fibrillation_cohort.drawn() + fibrillation_cohort.forced_on_all():
+        for d in r.documents:
+            if "-NOTE-AF" in d.id:
+                assert all(line[0].isupper() for line in d.facts["plan"]), d.id
+                alone += any(
+                    x.startswith("Coagulation profile requested.") for x in d.facts["plan"]
+                )
+    assert alone
+
+
+def test_a_result_has_its_unit_as_a_note_writes_it() -> None:
+    def written(key: str) -> str:
+        unit = ANALYTES[key].unit
+        return _with_unit(Result(key, 59.0, unit, None, None, "H"))
+
+    assert written("ggt") == "59 U/L" and written("white_cell_count") == "59.0 x10^9/L"
+    assert written("egfr") == "59 mL/min/1.73 m2" and written("inr") == "59.0"
+    for key, _, unit in SHOWN:
+        assert written(key).split(" ")[1:] == unit.split()
+
+
+def test_a_test_of_a_day_under_18_is_quoted_without_an_egfr(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The laboratory reports none before 18. This patient turned 18 three days before the
+    diagnosis, and has had the kidney tests in the 90 days before it."""
+    _common(monkeypatch, {CONCEPT: 1.0})
+    r, _, c = forced(monkeypatch, 133, date(2024, 8, 13))
+    assert c.diagnosed is not None and r.person.age_on(c.diagnosed) == 18
     note = next(d for d in r.documents if d.id.endswith("-NOTE-AF2"))
-    assert r.person.age_on(c.visits[1].day) == 15
-    assert " umol/L, TSH " in note.text and "eGFR" not in note.text
-    assert "egfr" not in note.facts["results"]
+    shown = re.search(r"creatinine \d+ umol/L[^;]* on (\d\d)/(\d\d)/(\d{4})", note.text)
+    assert shown is not None
+    assert r.person.age_on(date(int(shown[3]), int(shown[2]), int(shown[1]))) == 17
+    assert "eGFR" not in note.text and "egfr" not in note.facts["results"]
