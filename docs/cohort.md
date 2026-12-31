@@ -1446,15 +1446,15 @@ utilisation analyses of heart failure medicines (May 2024) and antihypertensives
 2024); ABS National Health Survey 2022; Falster et al. 2026, doi:10.1002/bcp.70715; Hamblin
 et al. 2024, PMID 39381086; Mnatzaganian et al. 2024, doi:10.1186/s12916-024-03698-0; Wallace
 et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541; Bezabhe et al. 2020,
-doi:10.3390/jcm9030783, and 2021, doi:10.1111/imj.15514; Neuen et al. 2024,
-doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026, doi:10.34067/KID.0000001323; the SHAPE
-study, ESC Heart Fail 2021, doi:10.1002/ehf2.13661; BEACH SAND abstracts 236 and 238 (2015).
-For the further conditions, every figure and how it was read (full text, abstract or a search
-result only) is in `research_notes/Open issues, November 2026/conditions_and_treatment.md`,
-with identifiers: Lee 2019, PMID 31337667; Livori 2024, PMID 38964944; Chow 2019, PMID
-30728864; Reddel 2026, doi:10.5694/mja2.70221; Jahan 2022, PMID 36526976; Miller 2015, PMID
-26484482; Bennell 2021, PMID 34527976; Black-Tiong 2021, PMID 33827841; Schaffer 2021, PMID
-33172853.
+doi:10.3390/jcm9030783, and 2021, doi:10.3389/fphar.2021.586370 (anticoagulants) and
+doi:10.1111/imj.15514 (digoxin); Neuen et al. 2024, doi:10.1016/j.lanwpc.2023.100988; Wynter
+et al. 2026, doi:10.34067/KID.0000001323; the SHAPE study, ESC Heart Fail 2021,
+doi:10.1002/ehf2.13661; BEACH SAND abstracts 236 and 238 (2015). For the further conditions,
+every figure and how it was read (full text, abstract or a search result only) is in
+`research_notes/Open issues, November 2026/conditions_and_treatment.md`, with identifiers:
+Lee 2019, PMID 31337667; Livori 2024, PMID 38964944; Chow 2019, PMID 30728864; Reddel 2026,
+doi:10.5694/mja2.70221; Jahan 2022, PMID 36526976; Miller 2015, PMID 26484482; Bennell 2021,
+PMID 34527976; Black-Tiong 2021, PMID 33827841; Schaffer 2021, PMID 33172853.
 
 Which drug of a class is drawn follows the PBS financial year 2025–26, the latest complete
 one, which overlaps 2025 by half; the maintainer accepted the overlap (2026-11-28).

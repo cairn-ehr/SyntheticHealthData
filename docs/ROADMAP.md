@@ -139,6 +139,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
+- [ ] **(decision)** Atrial fibrillation diagnosed during an adult's history
+      (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): ruled in two rounds and
+      approved with its seven calls on 2026-12-29; F1's plan
+      (`docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`) reviewed the same day, two of its
+      nine calls ruled. Being built, in eight tasks. Owed after the build: the drawn examples, to judge, and on them
+      the seven calls that stand ("Calls of this plan").
+      After F1: the age at onset from yearly rates for the other fifteen conditions, in a step of its own.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
@@ -288,7 +295,14 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [x] Chronic kidney disease found during the history: the repeats of a first low eGFR, the diagnosis by the
       handbook's 5th edition, its tests, notes and medicine changes (2026-12-18).
 - [ ] The other conditions that never begin during the history (AF, heart failure, IHD), with a consultation and
-      note of their own. Next (the maintainer, 2026-12-16), in that order.
+      note of their own. Next (the maintainer, 2026-12-16), in that order. Atrial fibrillation is designed and
+      ruled (2026-12-29, `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`; approved):
+      step F1, the GP finds it; then F2, a hospital finds it, and F3, paroxysmal and the cardiologist. For heart
+      failure (ruled 2026-12-29): an echocardiogram is repeated within 24 months where it is needed, as at a
+      decompensation without an obvious reason; and a second medicine for a rate that stays fast is not unusual.
+- [ ] Anticoagulation in atrial fibrillation ignores stroke risk, and no patient has a stroke or TIA to score (#160).
+      A beta blocker the PBS keeps for heart failure is given without it, with a PBS item (#161). Atrial fibrillation
+      has one prevalence from 45 to 64, and a remote community the national one (#162).
 - [ ] After a new chronic kidney disease: a statin, an SGLT2 inhibitor and the ACE inhibitor or ARB that waits for a
       uACR (#121). An ACE inhibitor or ARB started in hospital does not start low, and no adult dose is titrated
       (#123). One planned for later stops one being started at the diagnosis (#143). An SGLT2 inhibitor started for
@@ -308,7 +322,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       APSGN in the remote practice (R3), 2026-12-24. Albuminuria with a normal eGFR in the city and in the remote
       community (#134, steps K1 and K2), 2026-12-25. One found in an adult (D), with the results of a glomerular
       disease (B), designed and ruled 2026-12-27: D1, IgA nephropathy, and D2, ANCA-associated vasculitis, built
-      that day. Next: atrial fibrillation.
+      that day. Next: atrial fibrillation (designed, above).
       Later: a remote clinic as a whole, which the maintainer wants for modelling scenarios.
 - [ ] No patient has a kidney transplant: half of the non-Indigenous people living with kidney failure have one
       (#127).
