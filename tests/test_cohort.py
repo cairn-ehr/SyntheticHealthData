@@ -4,6 +4,7 @@ import json
 import random
 from datetime import timedelta
 from functools import cache
+from math import sqrt
 from pathlib import Path
 
 import pytest
@@ -413,7 +414,9 @@ def test_a_chosen_share_of_rows_is_left_uncoded_and_the_rest_are_coded() -> None
     for concept in ("hypertension", "type_2_diabetes", "ckd"):
         rows = [c for c in conditions if c.concept == concept]
         found = sum(c.icd11_entity is None for c in rows) / len(rows)
-        assert abs(found - shares.get(concept, shares["default"])) < 0.04, concept
+        p = shares.get(concept, shares["default"])
+        # Three standard errors where that is wider: 0.04 is 1.2 of them at about 150 rows.
+        assert abs(found - p) < max(0.04, 3 * sqrt(p * (1 - p) / len(rows))), concept
     assert all(c.label and c.concept for c in conditions)
 
 

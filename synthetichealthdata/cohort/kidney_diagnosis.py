@@ -12,7 +12,7 @@ cohort.toml, `[onset.ckd]`, and the notes and reports in `kidney_notes`.
 from __future__ import annotations
 
 import random
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import date, timedelta
 from typing import Any
@@ -189,7 +189,7 @@ def diagnosed(
     entity = None if uncoded < share else row["icd11_entity"]
     entry = ConditionEntry(CONCEPT, row["label"], entity, day)
     record = adult_onset.with_condition(record, entry)
-    record, stopped = _without_nsaids(record, day, cfg["nsaid_stopped"])
+    record, stopped = without(record, "nsaid", day, cfg["nsaid_stopped"])
     started: list[MedicationEntry] = []
     # An ACE inhibitor or ARB for albuminuria, where the potassium and the blood pressure allow
     # it and the patient has had neither: one that was stopped is not tried again, as on a
@@ -219,11 +219,10 @@ def diagnosed(
         course = added(course, requested, wanted, NEW)
     visits = [visit]
     if stopped is not None:
-        reviewed = free_day(record, day + span(review, cfg["pain_review_days"]))
+        reviewed, relief = pain_review(record, day, review, for_paracetamol, egfr_now)
         if reviewed < end:
             visits.append(Visit(reviewed, "pain review"))
-            if not _takes_paracetamol(record, reviewed):
-                started += _start(record, "paracetamol", reviewed, for_paracetamol, egfr_now)
+            started += relief
     course = replace(
         course,
         visits=tuple(visits),
@@ -270,10 +269,53 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord:
     if course.diagnosed is None or course.entry is None:
         return record
     record = adult_onset.with_condition(record, course.entry)
-    record, _ = _without_nsaids(record, course.diagnosed, course.cfg["nsaid_stopped"])
+    record, _ = without(record, "nsaid", course.diagnosed, course.cfg["nsaid_stopped"])
+    # Atrial fibrillation has the words for a medicine that is changed, as this has its pain review.
+    reasons = parameters()["onset"]["atrial_fibrillation"]
     for entry in course.started:
-        record = _started_on_advice(record, entry)
+        record = with_started(record, entry, reasons)
     return record
+
+
+def with_started(
+    record: PatientRecord, entry: MedicationEntry, reasons: Mapping[str, Any]
+) -> PatientRecord:
+    """The record with `entry`, a medicine a course starts, until the record itself changes it.
+    `reasons` has the words for why it then stops. For this course and that of atrial fibrillation.
+
+    Ruled by the maintainer, 2026-12-30: "a patient's history must match chronology. If a beta
+    blocke is introduced for rate control at an earlier time, it may be changed to a different one
+    (e.g. with more emphasis on heart failure rather than rate control), but not a second one added.
+    The future must not inform the past - it must be the other way around." So the choice of the
+    course's medicine never looks at a later one of its class. Where the record starts one, the
+    course's stops that day: for another drug, or for the same drug at another strength or with
+    other directions. The very same prescription is no change: the course's row runs on, and the
+    record's own, which would only say it again, is left out. Two later medicines are of another
+    class and change the course's all the same: paracetamol with codeine a regular paracetamol, and
+    a beta blocker the diltiazem started for the rate.
+    """
+    later = [
+        m
+        for m in record.medications
+        if m.started > entry.started
+        and (
+            m.drug_class == entry.drug_class
+            or (m.drug_class, entry.drug_class) == ("beta_blocker", "rate_ccb")
+            or ("paracetamol" in m.drug and "paracetamol" in entry.drug)
+        )
+    ]
+    for m in sorted(later, key=lambda m: m.started):
+        if entry.stopped is not None:
+            break
+        if (m.drug, m.strength, m.directions) == (entry.drug, entry.strength, entry.directions):
+            # The one prescription ends when the record's own would have.
+            entry = replace(entry, stopped=m.stopped, reason_stopped=m.reason_stopped)
+            kept = tuple(x for x in record.medications if x is not m)
+            record = replace(record, medications=kept)
+        else:
+            why = reasons["reason_dose_changed" if m.drug == entry.drug else "reason_changed"]
+            entry = replace(entry, stopped=m.started, reason_stopped=why.format(drug=m.drug))
+    return _started_on_advice(record, entry)
 
 
 def _egfr(e: Episode) -> float:
@@ -286,15 +328,15 @@ def _potassium_limit() -> float:
     return float(parameters()["advice"]["acei_arb_potassium_below"])
 
 
-def _without_nsaids(
-    record: PatientRecord, day: date, reason: str
+def without(
+    record: PatientRecord, drug_class: str, day: date, reason: str
 ) -> tuple[PatientRecord, str | None]:
-    """The record with no NSAID from `day` on, and the one stopped that day, if any. One that
-    would have started later is never prescribed."""
+    """The record with no medicine of `drug_class` from `day` on, and the drug stopped that day,
+    if any, with `reason` on its row. One that would have started later is never prescribed."""
     kept: list[MedicationEntry] = []
     stopped = None
     for m in record.medications:
-        if m.drug_class != "nsaid" or (m.stopped is not None and m.stopped <= day):
+        if m.drug_class != drug_class or (m.stopped is not None and m.stopped <= day):
             kept.append(m)
         elif m.started < day:
             kept.append(replace(m, stopped=day, reason_stopped=reason))
@@ -302,12 +344,19 @@ def _without_nsaids(
     return replace(record, medications=tuple(kept)), stopped
 
 
-def _takes_paracetamol(record: PatientRecord, day: date) -> bool:
-    """Whether a medicine with paracetamol in it is taken on `day` or starts after it."""
-    return any(
-        "paracetamol" in m.drug and (m.stopped is None or m.stopped > day)
-        for m in record.medications
-    )
+def pain_review(
+    record: PatientRecord, stopped: date, wait: float, rng: random.Random, egfr_now: float
+) -> tuple[date, list[MedicationEntry]]:
+    """The day of the pain management review that follows an NSAID stopped on `stopped`, from the
+    uniform draw `wait`, and the paracetamol the GP starts at it, as a list of one: empty where
+    the patient takes some that day. One that the record starts later decides nothing here (ruled
+    2026-12-30); `with_started` makes the two agree. For this course and that of atrial
+    fibrillation."""
+    days = parameters()["onset"][CONCEPT]["pain_review_days"]
+    day = free_day(record, stopped + span(wait, days))
+    if any("paracetamol" in m.drug for m in record.taking(day)):
+        return day, []
+    return day, _start(record, "paracetamol", day, rng, egfr_now)
 
 
 def _start(
@@ -335,7 +384,9 @@ def _start(
     # The conditions of the day that are the cohort's own: none narrows the class to a
     # medicine of heart failure alone (advice._advised says why).
     held = frozenset(c.concept for c in record.conditions if c.active_on(day))
-    found = _choose_drug(choice, drug_class, held & frozenset(p["conditions"]), egfr_now)
+    # Extrapolated, it is below 0 for some with stage 5, which would bar a drug without a limit.
+    kidneys = max(0.0, egfr_now)
+    found = _choose_drug(choice, drug_class, held & frozenset(p["conditions"]), kidneys)
     if found is None:
         return []
     entry = _dosed(_entry(found[0], drug_class, day, found[1]), strength, lowest=low)

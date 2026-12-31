@@ -106,6 +106,8 @@ figure for the further conditions, with how it was read, in
   GLP-1 receptor agonists 15, SGLT2 inhibitors 20, spironolactone and eplerenone 30, sacubitril
   with valsartan 30, apixaban 25, dabigatran 30, rivaroxaban 15, NSAIDs 30. No medicine is drawn
   below its limit, so AF with advanced kidney disease is anticoagulated with warfarin.
+- **Diltiazem** is drawn for nobody but a patient with asthma whose new AF is fast
+  ([below](#medicines-of-a-new-atrial-fibrillation)).
 - **A deliberate exception** (`[prescribing.below_limit]`): a quarter of the patients for whom
   an SGLT2 inhibitor is drawn below its eGFR limit take it all the same (never on dialysis), a
   handful in a cohort of 2,000. This follows the maintainer's observation from the emergency
@@ -159,12 +161,13 @@ cohort's manifest carries a caution saying so ([docs/refdata.md](../../refdata.m
 
 ## Strength, directions and codes
 
-- **Strength** is drawn from the drug's PBS prescription shares by form and strength in
-  2025–26: for example apixaban 5 mg 72% and 2.5 mg 28%; rosuvastatin 10 mg 38%, 20 mg 25%,
-  5 mg 24%, 40 mg 14%. Forms below 5% of a drug's prescriptions are left out. A strength is
-  drawn by its share of prescriptions, not by what it is for, and **a dose is not adjusted to the
-  patient**: the share on apixaban 2.5 mg is right for the cohort, but it is not given to those
-  whose age, weight and creatinine call for it.
+- **Strength** is drawn from the drug's PBS prescription shares by form and strength in 2025–26: for
+  example apixaban 5 mg 72% and 2.5 mg 28%; rosuvastatin 10 mg 38%, 20 mg 25%, 5 mg 24%, 40 mg 14%.
+  Forms below 5% of a drug's prescriptions are left out. A strength is drawn by its share of
+  prescriptions, not by what it is for, and **a dose is not adjusted to the patient**: the share on
+  apixaban 2.5 mg is right for the cohort, but it is not given to those whose age, weight and
+  creatinine call for it. The one exception is an anticoagulant started for an AF that the GP finds
+  during the history: it has the label's dose ([below](#medicines-of-a-new-atrial-fibrillation)).
 - **Directions** are in `[dosing]`: daily unless the drug says otherwise; an extended-release
   form is written "XR"; where a drug's forms are taken differently the directions follow the
   form (modified-release paracetamol three times a day, a glyceryl trinitrate patch daily).
@@ -196,8 +199,12 @@ judgement**. On 5,000 patients (seed 5) there are about 570 such entries, a thir
 | Warfarin before a direct oral anticoagulant | Every such medicine the record would start before its PBS listing | Listed for AF on 1 August 2013 (rivaroxaban) and 1 September 2013 (apixaban, dabigatran): PBS DUSC, June 2016 |
 
 A replaced medicine ends the day its replacement starts, so results follow it: the check of
-electrolytes after starting the ARB is in the feed. None of the further conditions' medicines is
-yet stopped or changed.
+electrolytes after starting the ARB is in the feed. The medicines in this table are of the first six
+conditions. Of the classes that only the further conditions have, three are ever stopped: a regular
+NSAID, at a new kidney disease or a suspected glomerular disease, in hospital with an acute kidney
+injury or a vasculitis of the kidneys, and when an anticoagulant starts for a new AF; an
+antiplatelet, at that last start; and the paracetamol of a pain management review, where the record
+later starts another, with "dose changed" or "changed to" as the reason.
 
 ## Medicines to stop smoking
 
@@ -214,6 +221,43 @@ no result.
 Below an eGFR of 30 patches are given instead of either tablet, and beside an antidepressant, an
 opioid, insulin or a sulfonylurea instead of bupropion (a judgement). Nicotine replacement bought
 without a prescription is not on record.
+
+## Medicines of a new atrial fibrillation
+
+For a patient whose AF the GP finds during the history ([chapter
+3](03-conditions.md#atrial-fibrillation-found-during-the-history); `[onset.atrial_fibrillation]`,
+`cohort/fibrillation.py`; ruled 2026-12-29). Of 237 such patients 62 start a medicine for the rate,
+and 152 an anticoagulant.
+
+| Medicine | Directions | Who |
+|---|---|---|
+| Metoprolol tartrate 50 mg | half a tablet twice daily | A rate of 90 or more at the ECG, without asthma, heart failure or a beta blocker already |
+| A beta blocker of heart failure | its lowest strength | The same, with heart failure |
+| Diltiazem 180 mg, controlled release (PBS 1312C) | daily | The same, with asthma and no heart failure |
+| Digoxin 62.5 micrograms | daily | The same, with a beta blocker already, or with both asthma and heart failure; nobody who takes digoxin already |
+| Apixaban | 5 mg twice daily; 2.5 mg from 80 with a creatinine of 133 umol/L or more | By its share of the three on the PBS |
+| Rivaroxaban | 20 mg daily; 15 mg below an eGFR of 50; not started below 30 | The same |
+| Dabigatran | 150 mg twice daily; 110 mg from 75 or at an eGFR of 50 or less | The same |
+| Warfarin | as directed by INR | Only where the kidneys allow none of the three |
+
+**The kidneys of the day decide** (ruled 2026-12-30). At the first later result below the drug's
+limit (an eGFR of 30 for dabigatran, 25 for apixaban, 15 for rivaroxaban) the GP changes it, the day
+after the report, for one by the same table: "changed to warfarin". Below 25 only rivaroxaban is
+within its label, and that with a specialist's review, so the GP's choice is warfarin. A result that
+a stay in hospital still moves changes nothing.
+
+The dose is the label's, not the lowest strength (ruled). The anticoagulant carries its PBS item
+only where the restriction is met (age 75 or over, high blood pressure, diabetes or heart failure on
+record); it is otherwise on the list without one. The day it starts an antiplatelet and an NSAID
+stop ("stopped when an anticoagulant started"). Paracetamol starts at the pain management review
+that follows a stopped NSAID, where none is taken that day. One that the record starts later takes
+over from it, also in a tablet with codeine: nobody has two (ruled 2026-12-30; the same after a new
+CKD).
+
+**One beta blocker at a time** (ruled 2026-12-30). Where the record starts a beta blocker of its own
+later, for heart failure or high blood pressure say, the one started here stops that day: "changed
+to carvedilol", or "dose changed" where it is the same drug in another strength. An identical
+prescription runs on. It happens to about 1 in 100 of these patients.
 
 ## Medicines of IgA nephropathy
 

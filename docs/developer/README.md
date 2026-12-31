@@ -133,6 +133,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `childdata.py` | The children's parameter files, each read once: `parameters()` (`children.toml`), `schedule()` and `influenza()` (`immunisation.toml`), `acute()`, `conditions()`, `letters()`, `ed()`, `ward()`, `diabetes()`, and the growth charts. |
 | `model.py` | The record: `Person`, `Registration`, `Clinician`, `ConditionEntry`, `MedicationEntry`, `AllergyEntry`, `Result`, `Panel`, `Episode` (a collection), `Encounter`, `Observation`, `Document`, `Admission`, `PatientRecord`. |
 | `simulate.py` | `draw_patient` (an adult, in order) and `draw_cohort`. |
+| `record_past.py` | `with_past`: an adult's past on the record (earlier medicines, admissions, allergies). |
 | `workdays.py` | `working_day`: a collection or visit due on a Sunday or a fixed national holiday, or on a day `away` (a child's `kept_free` days), moves to the next working day. |
 
 ### Adults
@@ -150,12 +151,16 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | `albuminuria_level.py` | Who with high blood pressure alone has a yearly urine albumin, how high the ratio of those followed usually is, and kidney disease known by it when the history begins. In a remote community: the factors and the yearly chances of its Aboriginal and Torres Strait Islander adults, with diabetes or without (`[rates.albuminuria]` of `remote.toml`; the shares known at the start are read in `kidney_albuminuria.followed`). Run as a module it fits `[onset.albuminuria.hypertension_factor]` again, and with `remote` the community's factors. |
 | `kidney_diagnosis.py`, `kidney_notes.py` | What either diagnosis brings (the `Course`, medicines, tests, reviews), and its notes and reports. |
 | `kidney_referral.py` | Whether the GP refers kidney disease found by its albuminuria, and the nephrologist's letter. |
+| `onset_age.py` | The age at which a condition began, from yearly rates of new diagnoses, given that the person has it today. Used for atrial fibrillation; the other conditions are to follow. |
+| `fibrillation.py`, `fibrillation_course.py` | Atrial fibrillation that the GP finds during the history: the rules (scores, chances, doses, the medicine for the rate) and `applied`, which puts the course on a record; who is found and when (`begins`, `draw`), the course played (`played`), and beside those of diabetes and kidney disease (`beside`). |
+| `fibrillation_notes.py` | Its documents: the GP's notes of the diagnosis, the results, the pain management review (`kidney_notes.pain_review_note`), the review and a change of the anticoagulant, and the place of its echocardiogram (`scans.py` renders it). |
 | `glomerular.py`, `glomerular_course.py` | IgA nephropathy found during the history: who has it (the rates of `data/glomerular.toml`), its `Course`; the days, values, diagnosis and treatment. Called by `simulate.draw_patient`; `played` stands in for `kidney_onset.played`. |
 | `glomerular_notes.py`, `glomerular_letters.py` | Its documents: the GP's notes, the urine report and the ultrasound; the nephrologist's three letters. |
 | `vasculitis.py`, `vasculitis_course.py` | ANCA-associated vasculitis found during the history (`[anca]` of `data/glomerular.toml`): its `Course` and the kidney function of each day (`usual`, reached through `glomerular.usual`); the days and values (`begun`), the admission, what stops and comes back, the conditions (`played`), the report of the antibodies (`with_reports`). The entry points of `glomerular_course.py` and `glomerular_notes.py` pass a `vasculitis.Course` on, so `simulate.py` does not know of it. |
 | `vasculitis_notes.py`, `vasculitis_summary.py` | Its documents: the GP's four notes and the urine report; the discharge summary (in place of `discharge.py`'s, which has no such diagnosis) and the nephrologist's two letters. |
 | `kidney_failure.py`, `kidney_cause.py` | Stage 5 kidney disease on record once results confirm it; a named cause of advanced kidney disease. |
 | `physiology.py`, `analytes.py`, `panels.py`, `equations.py`, `extras.py` | Usual values and `measure`; analytes and intervals by age; panels; eGFR, CKD stage and LDL; the tests a GP adds. |
+| `coagulation.py` | The coagulation profile of a new atrial fibrillation: PT, INR, APTT and fibrinogen. A module of its own, as a draw added to `measure` would move every patient's results. |
 | `monitoring.py`, `visits.py` | When blood and urine are collected; visits to the GP and blood pressure. |
 
 ### Documents
@@ -163,6 +168,7 @@ All of the generator is in `synthetichealthdata/cohort/`. Each module's docstrin
 | Module | What it does |
 |---|---|
 | `documents.py` | `documents_for`: which documents a record calls for, and when. |
+| `one_consultation.py` | The yearly review and a course's note of the same day as one note (`simulate.py` calls it once every course has written its notes, before the films, CT, histology and cultures are added). |
 | `rendering.py` | What every renderer shares: the `Context` of the day, dates, lists, result lines, who signs. |
 | `notes.py`, `note_plans.py` | The GP's chronic condition review and its plan lines. |
 | `letters.py`, `scans.py`, `reports.py`, `discharge.py` | Specialist letters; renal ultrasound and echo; films, CT, histology and urine culture; adult discharge summaries. |

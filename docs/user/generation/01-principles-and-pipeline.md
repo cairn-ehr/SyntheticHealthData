@@ -132,8 +132,9 @@ flowchart TD
 3. **The person.** Name, date of birth, Medicare number and IHI, Aboriginal and Torres Strait
    Islander status, concession card, gender, the name they go by, next of kin, and whether they
    die during the history. After a death the record ends: nothing is drawn after that day.
-4. **Onsets.** Each condition gets an onset date. Most predate the history; eleven may begin
-   during it, and type 2 diabetes and chronic kidney disease are found during it in a few.
+4. **Onsets.** Each condition gets an onset date. Most predate the history; eleven may begin during
+   it, and type 2 diabetes, chronic kidney disease and atrial fibrillation are found during it in a
+   few.
 5. **Physiology.** Each patient has their own usual values: eGFR and how fast it falls, the
    chemistry, the six added tests, the kind of heart failure, and an untreated blood pressure
    ([chapter 5](05-pathology.md)).

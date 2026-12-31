@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import random
 from collections import Counter
 from dataclasses import replace
 from datetime import date
@@ -11,9 +12,10 @@ import pytest
 from synthetichealthdata.cohort.history import (
     ANAPHYLAXIS,
     adverse_effects,
+    past_medicines,
     with_adrenaline_device,
 )
-from synthetichealthdata.cohort.medicines import substance_moiety
+from synthetichealthdata.cohort.medicines import _past_entry, class_drugs, substance_moiety
 from synthetichealthdata.cohort.model import (
     CEASED,
     WITHHELD,
@@ -25,6 +27,7 @@ from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.rendering import allergy_line
 from synthetichealthdata.cohort.simulate import draw_cohort
 from synthetichealthdata.cohort.spec import CohortSpec, parameters
+from tests.test_fibrillation import _record
 
 SPEC = CohortSpec(seed=5, patients=4000, child_share=0.0)
 ARBS = {"candesartan", "irbesartan", "olmesartan", "telmisartan", "valsartan"}
@@ -69,6 +72,8 @@ def test_medicines_were_stopped_and_replaced_in_the_stated_shares(cohort) -> Non
 
 def test_a_replaced_medicine_is_another_drug_and_ends_when_the_next_starts(cohort) -> None:  # type: ignore[no-untyped-def]
     seen = 0
+    # Unless the GP's medicine for atrial fibrillation gave way to the same drug at another dose.
+    dose_changed = parameters()["onset"]["atrial_fibrillation"]["reason_dose_changed"]
     for r in cohort:
         # What the patient takes, or took until a hospital withheld it.
         current = {
@@ -80,7 +85,8 @@ def test_a_replaced_medicine_is_another_drug_and_ends_when_the_next_starts(cohor
             assert m.started < m.stopped <= (r.person.death_date or SPEC.as_of)
             now = current.get(m.drug_class)
             if now is not None:
-                assert now.drug != m.drug and m.stopped <= now.started
+                assert now.drug != m.drug or m.reason_stopped == dose_changed
+                assert m.stopped <= now.started
                 seen += 1
             if m.reason_stopped == "cough":
                 assert m.drug in {"perindopril", "ramipril"} and now is not None
@@ -95,13 +101,11 @@ def test_no_direct_oral_anticoagulant_starts_before_its_pbs_listing(cohort) -> N
         "apixaban": date(2013, 9, 1),
         "dabigatran": date(2013, 9, 1),
     }
-    before = 0
     for r in cohort:
         for m in r.medications:
             if m.drug in listed:
                 assert m.started >= listed[m.drug], (r.person.id, m)
             if m.drug == "warfarin" and m.reason_stopped and "direct oral" in m.reason_stopped:
-                before += 1
                 assert any(x.drug in listed and x.started == m.stopped for x in r.medications)
         # INR is not monitored after warfarin stops.
         stopped = [m.stopped for m in r.medications if m.drug == "warfarin" and m.stopped]
@@ -111,7 +115,27 @@ def test_no_direct_oral_anticoagulant_starts_before_its_pbs_listing(cohort) -> N
                 for e in r.episodes
                 for p in e.panels
             )
-    assert before > 5
+
+
+@pytest.mark.parametrize("drug", ["apixaban", "dabigatran", "rivaroxaban"])
+def test_a_direct_anticoagulant_begun_before_its_listing_was_warfarin_until_then(drug: str) -> None:
+    """On a hand-made record: few of the cohort have had atrial fibrillation since before 2013."""
+    cfg, begun, end = parameters()["past_medicines"], date(2010, 6, 1), SPEC.as_of
+    listed = cfg["listed"][drug]
+    for seed in range(20):
+        for started in (begun, listed):
+            now = _past_entry(drug, "anticoagulant", started)
+            record = replace(_record(age=80, has=["atrial_fibrillation"]), medications=(now,))
+            rng = random.Random(seed)
+            after = past_medicines(rng, record, cfg, class_drugs(), _past_entry, end).medications
+            if started == listed:
+                assert after == (now,)
+                continue
+            warfarin, direct = after
+            assert (warfarin.drug, warfarin.started) == ("warfarin", begun)
+            assert warfarin.reason_stopped == "changed to a direct oral anticoagulant"
+            assert direct == replace(now, started=warfarin.stopped)
+            assert 0 <= (direct.started - listed).days <= cfg["changed_within_days"]
 
 
 def test_the_allergy_list_follows_its_parameters(cohort) -> None:  # type: ignore[no-untyped-def]

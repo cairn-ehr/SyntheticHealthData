@@ -211,8 +211,9 @@ and 10 more had stage 5 recorded during the history.
 
 ## When a condition began
 
-A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far back as
-the patient was an adult.
+A condition's onset is drawn evenly over up to 25 years before the cohort's date, as far back as the
+patient was an adult. Atrial fibrillation's follows the yearly rates of new diagnoses (below), and
+the other conditions are to follow in a step of their own (ruled 2026-12-29).
 
 - **Eleven conditions may begin during the history** (`may_begin_in_history`): hypertension,
   dyslipidaemia, asthma, COPD, osteoarthritis, chronic low back pain, depression, anxiety, reflux,
@@ -221,12 +222,11 @@ the patient was an adult.
   of adults against a quarter who have it. For the others no incidence was looked up. Such a
   condition is in the record from its onset: problem lists, plans, medicines, imaging and the
   conditions linked to each collection all follow the date.
-- **Type 2 diabetes and chronic kidney disease are found during the history in a few**, with the
-  event in the record (the next two sections).
-- **Three never begin during the history**: AF, heart failure and ischaemic heart disease.
-  Their tests, staging and letters run from the first day of the history, and nothing yet
-  describes the event a diagnosis begins with (a heart attack, an ECG). Their onset is pushed back
-  before the history.
+- **Type 2 diabetes, chronic kidney disease and atrial fibrillation are found during the history in
+  a few**, with the event in the record (the next three sections).
+- **Two never begin during the history**: heart failure and ischaemic heart disease. Their tests,
+  staging and letters run from the first day of the history, and nothing yet describes the event a
+  diagnosis begins with (a heart attack). Their onset is pushed back before the history.
 - **No other adult condition resolves.** (A child's may: see [chapter 7](07-children.md).)
 
 ## Type 2 diabetes found during the history
@@ -342,6 +342,52 @@ blood pressure and heart failure on the problem list. Of 308 adults who had glom
 child and a recorded Aboriginal or Torres Strait Islander status, in twelve cohorts of four
 communities, 172 were referred ([chapter 6](06-documents.md) has the letter). In a city only a ratio
 that stays above 70 leads to a referral: 4 of the 12,000.
+
+## Atrial fibrillation found during the history
+
+The GP finds it in about 8 patients of a default cohort of 3,000 (80 of 30,000, seed 4). The
+parameters are in `[onset.atrial_fibrillation]`, the code in `cohort/onset_age.py`,
+`cohort/fibrillation*.py` and `cohort/coagulation.py`, and the rulings of 2026-12-29 and 30 in
+[chapter 10](10-rulings.md). The figures below are of 237 patients, those the GP finds among 100,000
+adults with the prevalence of the population (seeds 4 to 8).
+
+1. **When it began.** Who has it on the last day is drawn by prevalence as before. The year it began
+   is drawn from the new diagnoses a year at each age and sex, read backwards from today: England's
+   general-practice rates (Mendonça et al. 2020) times 1.35 for Australia, less those who had it
+   before and those who have died since (0.07 a year). By these rates 36% of all who have it were
+   diagnosed within the three years.
+2. **Who finds it.** The GP in 0.30 (a judgement: no Australian split exists). A hospital or a
+   cardiologist would find the others, which is not modelled yet: theirs is given a day before the
+   history. So is that of a patient under 65 with symptoms, whom the GP would refer. The GP's
+   patients are 9% of all with atrial fibrillation; their mean age is 73.8.
+3. **The visit.** 0.4 have no symptoms and an irregular pulse at a visit for something else; the
+   others have palpitations, breathlessness on exertion, tiredness or dizziness. The ECG is done in
+   the practice that day and is in the note. The rate is 110 or less, because a faster one goes to
+   hospital. From 90 a medicine for it starts ([chapter
+   4](04-medicines.md#medicines-of-a-new-atrial-fibrillation)).
+4. **The tests** not done in the last 90 days: a full blood count, kidney and thyroid function, and
+   where the stroke score is 1 or more liver function and a coagulation profile. Blood is collected
+   1 to 3 days later. A result outside its interval is named in the note and asked for again at six
+   weeks (95 of the 237), and holds up nothing.
+5. **The decision**, 4 to 8 days after the diagnosis. The note counts the stroke risk (CHA2DS2-VA)
+   and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
+   score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
+   the higher the odds are 0.53 of that. Of 234 patients 152 start one (65%); against a higher
+   bleeding score the note says that the risk was weighed against the benefit. Where none starts the
+   note says why: the score, the bleeding risk, or from 85 the risk of bleeding with a fall, or that
+   the patient prefers not to. A regular NSAID stops with the start, and **the pain management
+   review** follows 2 to 4 weeks later, as at a [new kidney
+   disease](#chronic-kidney-disease-found-during-the-history).
+6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, unless one is on record in
+   the 24 months before, and **the review** follows within two weeks of it, or 4 to 6 weeks after
+   the diagnosis. It repeats the report's conclusion and acts on it: a referral for a severe aortic
+   stenosis, a cardiology review for a reduced ejection fraction (ruled 2026-12-30).
+7. **Where the history ends first**, what was to come after the last day is not there: a patient
+   found in the last week has the first note and no decision.
+
+Nothing shows it early: before the diagnosis there is no irregular pulse in a note, no anticoagulant
+for it and no line on the problem list. A patient whose diabetes or kidney disease is found in the
+same history has all of them managed. What is left out is in [chapter 11](11-limitations.md#adults).
 
 ## A glomerular disease found during the history
 

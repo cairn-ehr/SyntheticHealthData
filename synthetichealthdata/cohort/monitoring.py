@@ -18,7 +18,7 @@ from datetime import date, datetime, time, timedelta
 from typing import TYPE_CHECKING
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort import coagulation, glomerular
 from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
@@ -29,7 +29,7 @@ from synthetichealthdata.cohort.spec import ZONES, _band, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
 
 if TYPE_CHECKING:
-    from synthetichealthdata.cohort import kidney_diagnosis
+    from synthetichealthdata.cohort import fibrillation, kidney_diagnosis
 
 CHECKED_AFTER_START = frozenset({"acei_arb", "mra", "loop_diuretic", "thiazide_diuretic"})
 """The classes whose start is followed by a check of electrolytes ([monitoring]
@@ -88,6 +88,7 @@ def _collection_times(
     course: Course | None = None,
     routine: random.Random | None = None,
     kidney: kidney_diagnosis.Course | None = None,
+    fibrillation: fibrillation.Course | None = None,
 ) -> Iterator[tuple[date, tuple[str, ...], tuple[str, ...], bool]]:
     """(day, panels, reasons, own) of every collection, oldest first. `requests` is the
     stream the added tests are drawn from ([requests]); without it none is added. `own` marks
@@ -99,7 +100,10 @@ def _collection_times(
     course of a patient whose kidney disease is found during the history, or whose
     albumin/creatinine ratio is followed for it (kidney_onset.py, kidney_albuminuria.py),
     with a `routine` stream likewise: it adds its repeats and the tests of the diagnosis, and
-    from the diagnosis on the routine collections follow the action plan of that day."""
+    from the diagnosis on the routine collections follow the action plan of that day.
+    `fibrillation` is the course of atrial fibrillation found during the history
+    (fibrillation_course.py), with a `routine` stream likewise: it adds its tests, and may ask for
+    the kidneys to be watched more closely (`Course.kidney_every`)."""
     m = parameters()["monitoring"]
     planned: dict[date, tuple[set[str], set[str]]] = {}
 
@@ -146,9 +150,14 @@ def _collection_times(
         _plan_course(course, plan)
     if kidney is not None:
         kidney.planned(plan)
+    if fibrillation is not None:
+        fibrillation.planned(plan)
+    extra = [x for c in (kidney, fibrillation) if c is not None for x in c.collections]
+    # (from this day, days between tests): never, without a closer watch on the kidneys.
+    watched, watch_days = (fibrillation and fibrillation.kidney_every) or (date.max, 0)
     while day < as_of:
-        for at, had, _ in kidney.collections if kidney is not None else ():
-            if day >= at:  # a test the course had collected is not due again so soon
+        for at, had, _ in extra:
+            if day >= at:  # a test a course had collected is not due again so soon
                 for panel in had:
                     last[panel] = max(last.get(panel, date.min), at)
         if course is not None and course.first_tests and day >= course.first_tests[0]:
@@ -181,11 +190,16 @@ def _collection_times(
                 plan(day, "HBA1C", "HbA1c after remission")
                 last["HBA1C"] = day
         interval = _interval(record, *staged(day), reviewed(day))
+        if day >= watched:
+            interval = min(interval, watch_days)
         following = day + timedelta(days=max(14, round(interval * walk.uniform(0.8, 1.2))))
         if kidney is not None and kidney.diagnosed and day < kidney.diagnosed:
             # The first review after the diagnosis, at the interval of its action plan.
             plan_days = _interval(record, *staged(kidney.diagnosed), reviewed(day))
             following = min(following, kidney.diagnosed + timedelta(days=plan_days))
+        if day < watched < as_of:
+            # The first review of the closer watch, at its interval.
+            following = min(following, watched + timedelta(days=watch_days))
         if course is not None and course.follow_ups and not course.settled_on(day):
             # The first routine review after the 3-monthly tests, at the interval of diabetes.
             review = course.follow_ups[-1] + timedelta(days=m["type_2_diabetes"])
@@ -221,6 +235,8 @@ def _collection_times(
                 own.add(day)
     for day in sorted(planned):
         panels, reasons = planned[day]
+        if "COAG" in panels:
+            panels.discard("INR")  # the profile has the INR: one collection reports it once
         yield day, tuple(sorted(panels)), tuple(sorted(reasons)), day in own
 
 
@@ -302,10 +318,11 @@ def _episodes(
     zone = ZoneInfo(ZONES.get(record.person.state, "Australia/Sydney"))
     effects = parameters()["effects"]
     laboratory = parameters().get("laboratory")
-    course, kidney = baseline.diabetes, baseline.kidney
+    course, kidney, fibrillation = baseline.diabetes, baseline.kidney, baseline.fibrillation
     # A patient with a course is measured step by step: see `alone`, below.
-    stepped = course is not None or kidney is not None
-    walk = "diabetes routine" if course is not None else "kidney routine"
+    stepped = course is not None or kidney is not None or fibrillation is not None
+    walk = "fibrillation routine" if kidney is None else "kidney routine"
+    walk = walk if course is None else "diabetes routine"
     out = []
     for n, (day, panel_codes, reasons, own) in enumerate(
         _collection_times(
@@ -318,15 +335,16 @@ def _episodes(
             course,
             stream(seed, walk, record.person.id) if stepped else None,
             kidney,
+            fibrillation,
         ),
         1,
     ):
         # The tests' stream, or for a check after a medicine started on advice a stream of
         # its own: that collection is not there when the advice is not followed, and must
         # not move the draws of the collections after it. Likewise every collection of a
-        # patient whose diabetes or kidney disease is found during the history, and there
-        # each panel: the course is played out step by step, and a step must not move an
-        # earlier result.
+        # patient whose diabetes, kidney disease or atrial fibrillation is found during the
+        # history, and there each panel: the course is played out step by step, and a step must
+        # not move an earlier result.
         alone = ("advised check", record.person.id, day.isoformat())
         source = stream(seed, *alone) if own or stepped else rng
         usual = glomerular.usual(baseline, day)
@@ -350,6 +368,18 @@ def _episodes(
                 )
                 if not results:
                     continue  # PSA requested for a woman: never, but nothing to report
+            elif code == "COAG":
+                results = coagulation.measured(
+                    record,
+                    usual,
+                    history_start,
+                    day,
+                    analytes,
+                    effects,
+                    source,
+                    laboratory,
+                    stream(seed, "coagulation", record.person.id),
+                )
             else:
                 results = measure(
                     record, usual, history_start, day, analytes, effects, source, laboratory

@@ -24,7 +24,7 @@ from synthetichealthdata.cohort.equations import (
 from synthetichealthdata.cohort.model import MedicationEntry, PatientRecord, Result
 
 if TYPE_CHECKING:
-    from synthetichealthdata.cohort import glomerular, kidney_diagnosis, vasculitis
+    from synthetichealthdata.cohort import fibrillation, glomerular, kidney_diagnosis, vasculitis
     from synthetichealthdata.cohort.adult_onset import Course
 
 STAGE_RANGES = {"G3a": (45, 59), "G3b": (30, 44), "G4": (15, 29), "G5": (6, 14)}
@@ -67,6 +67,9 @@ class Baseline:
     """The course of a glomerular disease found during the history, whose collections and action
     plan are in `kidney`: IgA nephropathy (glomerular_course.py) or ANCA-associated vasculitis
     (vasculitis_course.py)."""
+    fibrillation: fibrillation.Course | None = None
+    """The course of atrial fibrillation that the GP finds during the history
+    (fibrillation_course.py); None where it predates the history, and for everyone without it."""
 
 
 @dataclass(frozen=True)

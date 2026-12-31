@@ -1,5 +1,6 @@
 """The two scans that follow a chronic condition: the renal ultrasound for chronic kidney
-disease, and the echocardiogram for heart failure. The other imaging reports are in reports.py.
+disease, and the echocardiogram for heart failure or atrial fibrillation. The other imaging
+reports are in reports.py.
 """
 
 from __future__ import annotations
@@ -14,6 +15,13 @@ from synthetichealthdata.cohort.identity import HEART_CLINIC, IMAGING
 from synthetichealthdata.cohort.model import Document
 from synthetichealthdata.cohort.rendering import Context, _moment, _person, _planted_facts
 from synthetichealthdata.cohort.spec import parameters
+
+NORMAL_LVEF = (55, 65)
+"""The ejection fraction, %, of atrial fibrillation without heart failure: the design of 2026-12-28,
+step 3 of the course."""
+NO_VALVE_DISEASE = "No significant valve disease."
+LEFT_ATRIUM = "Left atrium: {} dilated."
+"""How an echocardiogram's findings state the left atrium: "mildly", "moderately", "severely"."""
 
 
 def renal_ultrasound(
@@ -140,22 +148,46 @@ def renal_ultrasound(
     )
 
 
-def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int) -> Document:
+def echocardiogram(
+    ctx: Context, rng: random.Random, zone: ZoneInfo, number: int, failing: bool = True
+) -> Document:
+    """The echocardiogram of heart failure, or with `failing=False` the one of atrial fibrillation
+    without heart failure (fibrillation_notes.py): a normal left ventricle, a left atrium mildly or
+    moderately dilated and no valve disease, so no finding is planted in it. In both the rhythm and
+    the diastolic function, and in the first the left atrium, go by whether atrial fibrillation is
+    on record on the day."""
     record = ctx.record
-    # The record says which kind of heart failure it is, and treatment already follows it.
-    reduced, lvef = bool(record.heart_failure_reduced), int(record.lvef or 55)
-    af = record.has("atrial_fibrillation")
-    findings = [
-        (
-            "lv",
-            "Left ventricle: "
-            + (
-                "dilated, with global systolic dysfunction"
-                if reduced
-                else "normal size, with concentric remodelling"
+    af = any(c.concept == "atrial_fibrillation" and c.active_on(ctx.day) for c in record.conditions)
+    if failing:
+        # The record says which kind of heart failure it is, and treatment already follows it.
+        reduced, lvef = bool(record.heart_failure_reduced), int(record.lvef or 55)
+        atrium = "severely" if af else "moderately"
+        indication = "Heart failure. Assess left ventricular function."
+        ventricle = (
+            "dilated, with global systolic dysfunction"
+            if reduced
+            else "normal size, with concentric remodelling"
+        )
+        valves = "Valves: mild mitral regurgitation. No significant stenosis."
+        conclusion = [
+            (
+                "lv",
+                f"Heart failure with {'reduced' if reduced else 'preserved'} ejection fraction "
+                f"(LVEF {lvef}%).",
             )
-            + f". LVEF {lvef}% (biplane).",
-        ),
+        ]
+    else:
+        reduced, lvef = False, rng.randint(*NORMAL_LVEF)
+        atrium = rng.choice(("mildly", "moderately"))
+        indication = "Atrial fibrillation. Assess left ventricular function and left atrial size."
+        ventricle = "normal size and systolic function"
+        valves = NO_VALVE_DISEASE
+        conclusion = [
+            ("lv", f"Normal left ventricular size and systolic function (LVEF {lvef}%)."),
+            ("la", f"{atrium.capitalize()} dilated left atrium."),
+        ]
+    findings = [
+        ("lv", f"Left ventricle: {ventricle}. LVEF {lvef}% (biplane)."),
         (
             "diastolic",
             "Diastolic function: "
@@ -165,24 +197,20 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
                 else "grade II diastolic dysfunction (elevated filling pressures)."
             ),
         ),
-        ("la", f"Left atrium: {'severely' if af else 'moderately'} dilated."),
+        ("la", LEFT_ATRIUM.format(atrium)),
         ("rv", "Right ventricle: normal size and function."),
-        ("valves", "Valves: mild mitral regurgitation. No significant stenosis."),
-    ]
-    conclusion = [
-        (
-            "lv",
-            f"Heart failure with {'reduced' if reduced else 'preserved'} ejection fraction "
-            f"(LVEF {lvef}%).",
-        )
+        ("valves", valves),
     ]
     state = {"reduced" if reduced else "preserved", "af" if af else "sinus"}
-    body, end, planted = plant("echo", rng, findings, conclusion, state)
+    if failing:
+        body, end, planted = plant("echo", rng, findings, conclusion, state)
+    else:
+        body, end, planted = [x for _, x in findings], [x for _, x in conclusion], []
     cardiologist = _person(rng, HEART_CLINIC.format(state=record.person.state))
     text = "\n".join(
         [
             "TRANSTHORACIC ECHOCARDIOGRAM",
-            "Indication: Heart failure. Assess left ventricular function.",
+            f"Indication: {indication}",
             f"Rhythm during study: {'atrial fibrillation' if af else 'sinus rhythm'}.",
             "Findings:",
             *body,
@@ -206,6 +234,25 @@ def echocardiogram(ctx: Context, rng: random.Random, zone: ZoneInfo, number: int
             "procedure": "ECHO",
             "lvef": lvef,
             "reduced": reduced,
+            # Only from the day the GP found atrial fibrillation: on an earlier report the fact
+            # would tell that it is found later. Another patient's facts stay what they were.
+            **(
+                {"left_atrium": atrium}
+                if record.irregular_from and ctx.day >= record.irregular_from[0]
+                else {}
+            ),
             **_planted_facts(planted),
         },
     )
+
+
+def conclusion(report: Document) -> str:
+    """The conclusion of a report, as it is worded there."""
+    return " ".join(report.text.split("Conclusion:\n")[1].splitlines()[:-1])
+
+
+def left_atrium(report: Document) -> str:
+    """How dilated the left atrium is, as the findings of an `echocardiogram` state it."""
+    before, after = LEFT_ATRIUM.split("{}")
+    (line,) = [x for x in report.text.splitlines() if x.startswith(before)]
+    return line.removeprefix(before).removesuffix(after)

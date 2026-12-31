@@ -10,7 +10,7 @@ from collections.abc import Collection
 from datetime import date, timedelta
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort import apsgn_adult
+from synthetichealthdata.cohort import apsgn_adult, fibrillation
 from synthetichealthdata.cohort.model import WITHHELD, Document
 from synthetichealthdata.cohort.note_plans import GPCCMP_START, condition_plans, result_plans
 from synthetichealthdata.cohort.rendering import (
@@ -22,6 +22,13 @@ from synthetichealthdata.cohort.rendering import (
     result_summary,
 )
 from synthetichealthdata.cohort.spec import parameters
+
+
+def hypertension_line(systolic: int, diastolic: int) -> str:
+    """The plan line for high blood pressure on record, on the reading of the visit."""
+    if systolic < 140 and diastolic < 90:
+        return "Hypertension: BP at target."
+    return "Hypertension: BP above target; home BP readings requested."
 
 
 def progress_note(
@@ -39,8 +46,7 @@ def progress_note(
     )
     # The reading follows the medicines taken on the day ([blood_pressure] in cohort.toml).
     systolic, diastolic = blood_pressure(record, ctx.day, rng, parameters()["blood_pressure"])
-    pulse = round(rng.gauss(72, 9))
-    rhythm = "irregularly irregular" if record.has("atrial_fibrillation") else "regular"
+    pulse, rhythm = fibrillation.pulse(record, ctx.day, round(rng.gauss(72, 9)))
     # A care plan is for a patient with a chronic condition; without one this is a plain
     # review of results, and no chronic condition management item is claimed. An illness of
     # childhood on the problem list is past history, not such a condition.
@@ -111,14 +117,7 @@ def progress_note(
     if "potassium" in results and results["potassium"][0].value > 5.2:
         plan.append("Potassium above range: repeat EUC in 1-2 weeks.")
     if hypertensive:
-        plan.append(
-            "Hypertension: "
-            + (
-                "BP at target."
-                if systolic < 140 and diastolic < 90
-                else "BP above target; home BP readings requested."
-            )
-        )
+        plan.append(hypertension_line(systolic, diastolic))
     # An NSAID with an anticoagulant or heart failure is said to need review, as it is with
     # reduced kidney function above.
     taken = {m.drug_class: m.drug for m in record.taking(ctx.day)}

@@ -24,6 +24,7 @@ PANELS = {
         ("haemoglobin", "white_cell_count", "neutrophils", "lymphocytes", "platelets"),
     ),
     "INR": ("INR", "HM", ("inr",)),
+    "COAG": ("Coagulation profile", "HM", ("pt", "inr", "aptt", "fibrinogen")),
     # Added to a routine collection ([requests] in cohort.toml). Free T4 is reported with
     # known thyroid disease or a TSH outside its interval, as Medicare funds it.
     "TFT": ("Thyroid function tests", "CH", ("tsh", "ft4")),

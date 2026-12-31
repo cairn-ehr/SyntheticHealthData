@@ -88,6 +88,31 @@ maintainer reviewed them on 2026-12-29 and ruled on calls 6 and 7; the others st
 9. **The targets of `tests/test_treatment.py`** leave out a patient whose atrial fibrillation the GP found in the
    history, as they leave out diabetes found in it. The cohort's shares are measured in Task 8 and reported.
 
+**Made while building** (2026-12-30), to correct with the others. The first ruling is of that day, on the chronology
+of a history: the design's "As built: F1" and the guide's chapter 10 quote it.
+
+10. **The wordings "changed to {drug}" and "dose changed"** (`reason_changed`, `reason_dose_changed`), after that
+    ruling.
+11. **The course is an adult's.** The GP makes no diagnosis on a day the patient is under 18, by the true age or by
+    the recorded birth date (the laboratory reports no eGFR before 18); such an onset is read as call 2 reads one. A
+    kidney panel that reports no eGFR does not count as recent: the EUC is asked again.
+12. **The anticoagulant of the course loses its code at `[coding] uncoded_medicines`**, as every medicine a history
+    starts does (one more draw of the course's stream).
+13. **The review is never before `pulse_fall_days` after a medicine for the rate started**, so that no note says "rate
+    controlled" beside a pulse that has not fallen.
+14. **The deciding visit avoids the days of the visits of the kidney and diabetes courses.**
+15. **The `left_atrium` fact of an echocardiogram is written only from the diagnosis on**, as an exported fact must
+    not tell the future; the review reads an earlier report's atrium from its text.
+16. **Two test tolerances, not clinical values.** `tests/test_cohort.py` allows 0.04 or three standard errors,
+    whichever is wider, for the uncoded share of a condition (0.04 was 1.2 standard errors at 151 rows).
+    `tests/test_history.py` holds "no direct anticoagulant before its listing" on a hand-made record: the ruled onset
+    curve leaves 1 to 3 adults in 4,000 on warfarin before 2013, where there were 8 to 11.
+17. **Task 5 was built in two commits** (5a and 5b), where the plan shows one.
+18. **The plan's constraint "no note names a fall risk" was worded too broadly**: example F of the approved design
+    ("The risk of bleeding with a fall was weighed with the patient") is written word for word.
+19. **The pain management review after an NSAID the course stops** is the kidney course's, in its code: this plan had
+    left it out, though question 9 of the design has it. The design's "As built: F1" says what was decided.
+
 ## Where the code differs from the design's words
 
 - `egfr_now` is a variable of `draw_patient` (`simulate.py:200`), passed to the functions of `advice.py`.
@@ -515,7 +540,8 @@ def test_the_pbs_item_needs_one_of_the_restrictions_risk_factors() -> None:
 **Interfaces:**
 - Consumes: `kidney_diagnosis._start(record, drug_class, day, rng, egfr_now, low=True) -> list[MedicationEntry]`,
   `medicines._entry`, `_dosed`, `_strengths`, `strength_of`, `advice._started_on_advice`,
-  `adult_onset.with_condition`.
+  `adult_onset.with_condition`, and `kidney_diagnosis.without(record, drug_class, day, reason) ->
+  tuple[PatientRecord, str | None]` (the stopped drug's name or None), which `fibrillation.py` imports.
 - Produces:
   - `medicines.at_strength(m: MedicationEntry, strength: str, directions: str | None = None) -> MedicationEntry`:
     the PBS item of the drug with that strength, its form, and the directions given or else those of `[dosing]`.
@@ -531,8 +557,6 @@ def anticoagulated(
     record: PatientRecord, day: date, drug: str, strength: str | None, u: float
 ) -> MedicationEntry: ...
 
-def without(record: PatientRecord, drug_class: str, day: date, reason: str) -> tuple[PatientRecord, bool]: ...
-
 def stopped(record: PatientRecord, course: Course) -> PatientRecord: ...
 
 def applied(record: PatientRecord, course: Course) -> PatientRecord: ...
@@ -546,8 +570,6 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord: ...
     at `[coding] uncoded_medicines`, as `_start` does.
   - `anticoagulated`: the entry at `strength` (`at_strength`), or for warfarin as `_dosed` draws it; its PBS item
     only where `pbs_met` (warfarin's is unrestricted and stays).
-  - `without`: no medicine of the class from `day` on, and whether one stopped that day: the rule of
-    `kidney_diagnosis._without_nsaids` for any class.
   - `stopped`: the record without the classes in `course.stopped` from their day, by `without`, with
     `reason_stopped`.
   - `applied`: the condition, `stopped`, and `course.started` through `_started_on_advice`. The record itself where

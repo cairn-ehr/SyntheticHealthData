@@ -156,7 +156,7 @@ day = start + timedelta(days=int(rng.random() * (end - start).days))     # does 
   (`_episodes`: one line), `cohort/simulate.py`, `cohort/spec.py`, `cohort/__main__.py`, `data/glomerular.toml`
 
 **Interfaces:**
-- Consumes: Task 2's `drawn`; `kidney_diagnosis.Course`, `free_day`, `span`, `pressure_allows`, `_without_nsaids`,
+- Consumes: Task 2's `drawn`; `kidney_diagnosis.Course`, `free_day`, `span`, `pressure_allows`, `without`,
   `_start`; `advice._started_on_advice`; `kidney_onset.beside`.
 - Produces:
   - `CohortSpec.glomerular_disease: float = 1.0`; `--glomerular-disease N`, refused below 0 or above 1000 (in

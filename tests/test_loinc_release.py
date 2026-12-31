@@ -38,18 +38,23 @@ PROPERTIES = {
     "U/mL": {"ACnc"},
     "[IU]/mL": {"ACnc"},
     "{INR}": {"RelTime"},
+    "s": {"Time"},
     "mL/min/{1.73_m2}": {"ArVRat"},
 }
 
 # What each analyte is, in plain chemistry names of our own (US spelling, as LOINC writes them),
-# so that no LOINC text is copied here. A code's component must name its analyte, and name it
-# more specifically than any other analyte: cholesterol under the HDL code fails.
+# so that no LOINC text is copied here. A code's component and method must name its analyte, and
+# name it more specifically than any other analyte: cholesterol under the HDL code fails. The
+# method is read too because the clotting times share one component.
 WORDS = {
     "potassium": ("potassium",),
     "sodium": ("sodium",),
     "creatinine": ("creatinine",),
     "haemoglobin": ("hemoglobin",),
-    "inr": ("coagulation",),
+    "inr": ("coagulation", "tissue factor", "inr"),
+    "pt": ("coagulation", "tissue factor"),
+    "aptt": ("coagulation", "surface"),
+    "fibrinogen": ("fibrinogen",),
     "neutrophils": ("neutrophils",),
     "platelets": ("platelets",),
     "white_cell_count": ("leukocytes",),
@@ -118,12 +123,15 @@ def test_every_analyte_code_is_for_that_analyte(release) -> None:  # type: ignor
     assert set(WORDS) == set(LOINC), "give each new analyte its words in WORDS"
     assert len(set(LOINC.values())) == len(LOINC), "two analytes share a code"
     for analyte, code in LOINC.items():
-        component = release[code]["COMPONENT"].lower()
-        named = {a for a, words in WORDS.items() if all(w in component for w in words)}
-        assert analyte in named, (analyte, code, "component does not name it")
+        named_by = f"{release[code]['COMPONENT']} {release[code]['METHOD_TYP']}".lower()
+        named = {a for a, words in WORDS.items() if all(w in named_by for w in words)}
+        assert analyte in named, (analyte, code, "neither component nor method names it")
         detail = sum(map(len, WORDS[analyte]))
         rivals = [a for a in named - {analyte} if sum(map(len, WORDS[a])) >= detail]
         assert not rivals, (analyte, code, "is at least as much a code for", rivals)
         # Every result is on blood, serum or plasma except the urine albumin/creatinine ratio.
         urine = release[code]["SYSTEM"] == "Urine"
         assert urine == (analyte == "uacr"), (analyte, code, release[code]["SYSTEM"])
+        # A clotting test is done on platelet poor plasma.
+        if analyte in ("pt", "inr", "aptt", "fibrinogen"):
+            assert release[code]["SYSTEM"] == "PPP", (analyte, code, release[code]["SYSTEM"])

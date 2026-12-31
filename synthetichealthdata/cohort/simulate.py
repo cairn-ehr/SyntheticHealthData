@@ -11,6 +11,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
 - `people`: the person, their practice and household;
 - `medicines`: what they take, at what strength, with which codes;
 - `admissions`: a hospital admission and its medicine changes;
+- `record_past`: the past of the record: earlier medicines, admissions, registrations,
+  doses, allergies and the adrenaline device;
 - `monitoring`: pathology collections and their results;
 - `adult_onset`: type 2 diabetes found during the history, and `onset_notes`, its notes;
 - `kidney_onset`: chronic kidney disease found during it, and `kidney_notes`, its documents;
@@ -18,6 +20,9 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   `kidney_albuminuria`, the kidney disease it shows during the history;
 - `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
   brings, and `glomerular_notes`, its documents;
+- `fibrillation_course`: atrial fibrillation that the GP finds during it, and
+  `fibrillation_notes`, its documents;
+- `one_consultation`: the yearly review and a course's note of the same day as one;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
 - `advice`: a medicine started on a specialist's letter;
@@ -38,6 +43,8 @@ from synthetichealthdata.cohort import (
     albuminuria_level,
     apsgn_adult,
     childdata,
+    fibrillation,
+    fibrillation_course,
     glomerular_course,
     kidney_albuminuria,
     kidney_cause,
@@ -47,48 +54,29 @@ from synthetichealthdata.cohort import (
     risk_factors,
 )
 from synthetichealthdata.cohort import identifiers as ids
-from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
-from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
+from synthetichealthdata.cohort.fibrillation_notes import fibrillation_documents
 from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
-from synthetichealthdata.cohort.history import (
-    allergy_list,
-    past_medicines,
-    with_adrenaline_device,
-)
-from synthetichealthdata.cohort.identity import (
-    registrations,
-    unidentified,
-)
+from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.kidney_notes import kidney_documents
-from synthetichealthdata.cohort.medicines import (
-    _dose,
-    _leave_uncoded,
-    _medicines,
-    _past_entry,
-    class_drugs,
-    substance_moiety,
-)
+from synthetichealthdata.cohort.medicines import _medicines
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
     PatientRecord,
 )
 from synthetichealthdata.cohort.monitoring import _episodes
+from synthetichealthdata.cohort.one_consultation import one_consultation
 from synthetichealthdata.cohort.onset_notes import beside_the_notes, onset_notes
 from synthetichealthdata.cohort.people import _draw_self, _enrol, _person, _relative
 from synthetichealthdata.cohort.physiology import Baseline, draw_baseline, draw_chemistry
 from synthetichealthdata.cohort.prevalence import prevalence
+from synthetichealthdata.cohort.record_past import with_past
 from synthetichealthdata.cohort.reports import further_reports
-from synthetichealthdata.cohort.sending import (
-    _names_as_held,
-    _with_senders,
-    addressed,
-    sent_under,
-)
+from synthetichealthdata.cohort.sending import addressed, sent_under
 from synthetichealthdata.cohort.spec import (
     STREET_KINDS,
     STREETS,
@@ -119,6 +107,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         "type_2_diabetes", {}
     )
     found: adult_onset.Onset | None = None
+    begun: fibrillation.Onset | None = None  # atrial fibrillation the GP finds in the history
     crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
     for concept, present in has.items():
@@ -148,6 +137,15 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             if place < likely:
                 due = history_start + timedelta(days=int(place / likely * days))
                 found = adult_onset.draw(stream(spec.seed, "diabetes onset", index), due, found_cfg)
+                continue
+        if concept == fibrillation.CONCEPT:
+            # When it began comes from yearly rates (onset_age), by the same draw.
+            # The later of the real date of birth and the recorded one: 18 by both.
+            born = max(person.born, person.birth_date)
+            begun, years_before = fibrillation_course.begins(
+                spec, index, age, sex, place, years_before, end, born
+            )
+            if begun is not None:
                 continue
         if concept in parameters()["may_begin_in_history"]:
             anywhere = 0.1 + (drawn - 0.1) / (room - 0.1) * (longest - 0.1)
@@ -208,6 +206,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     unfound = {
         adult_onset.CONCEPT: found is not None,
         kidney_diagnosis.CONCEPT: crosses is not None,
+        fibrillation.CONCEPT: begun is not None,
     }
     treated = {c: present and not unfound.get(c, False) for c, present in has.items()}
     medications = _medicines(
@@ -255,64 +254,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         medications=medications,
         ckd_stage=None if crosses else stage,
     )
-    record = past_medicines(
-        stream(spec.seed, "past medicines", person.id),
-        record,
-        parameters()["past_medicines"],
-        class_drugs(),
-        _past_entry,
-        end,
-    )
-    record = _not_before_diagnosis(record)
-    record = _admit(
-        stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
-    )
-    # A patient who arrived at hospital unidentified has the hospital's placeholder among
-    # their registrations: after the laboratory's and a second chart, so that those keep
-    # their places.
-    for n, a in enumerate(record.admissions):
-        placeholder = unidentified(
-            stream(spec.seed, "identity", index, "unidentified", n),
-            person,
-            a.admitted,
-            a.discharged,
-            spec.identity_noise,
-            parameters()["identity"],
-        )
-        if placeholder is not None:
-            record = replace(record, registrations=(*record.registrations, placeholder))
-    # Then the registrations of the others who may send a document about the patient, so
-    # that every registration above keeps its place; and how each holder has the names.
-    record = replace(
-        record,
-        registrations=_names_as_held(
-            spec,
-            index,
-            person,
-            (*record.registrations, *_with_senders(spec, index, record, _band(age), old_home)),
-        ),
-    )
-    record = _dose(stream(spec.seed, "dose", person.id), record)
-    record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
-    record = _restart(record)
-    record = allergy_list(
-        stream(spec.seed, "allergies", person.id),
-        record,
-        age,
-        _band(age),
-        parameters()["allergies"],
-        parameters()["past_medicines"],
-        substance_moiety,
-        end,
-    )
-    # The device's code is left off as any medicine's may be, on a stream of its own.
-    coded = (
-        stream(spec.seed, "adrenaline device", person.id).random()
-        >= parameters()["coding"]["uncoded_medicines"]
-    )
-    record = with_adrenaline_device(
-        record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
-    )
+    record = with_past(spec, index, record, baseline, age, old_home, history_start, end)
     # Who smokes, and a medicine some take to stop: before the documents, which list it.
     smokes = risk_factors.smoking(
         stream(spec.seed, "risk factors", index), age, sex, has, own or None
@@ -343,7 +285,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
     )
     play = kidney_onset.played
     # A glomerular disease that shows during the history (issue 120, part D).
-    if found is None:
+    if found is None and begun is None:
         high = prevalence("hypertension", sex, age, own)
         record, baseline = glomerular_course.drawn(
             spec, record, baseline, age, high, history_start, end
@@ -357,11 +299,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         record: PatientRecord,
         alone: kidney_diagnosis.Course | None,
         kidney: kidney_diagnosis.Course | None,
+        baseline: Baseline,
     ) -> tuple[PatientRecord, Baseline]:
         """The record and usual values of a patient whose diabetes is found in the history.
         `kidney`: the course of kidney disease found in it too, whose tests and changes to
         the record the course of diabetes reads; `alone`: that course as it would be were
-        the diabetes not found."""
+        the diabetes not found. `baseline`: the usual values, with the course of atrial
+        fibrillation found in it, if any."""
         if found is None:
             return record, baseline
 
@@ -391,16 +335,30 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         )
         return record, replace(baseline, diabetes=unfolded)
 
+    def others(
+        record: PatientRecord, f: fibrillation.Course | None
+    ) -> tuple[PatientRecord, Baseline]:
+        """The record and usual values with the courses of diabetes and kidney disease found in
+        the history (the diabetes not yet, at first), beside `f`, that of atrial fibrillation."""
+        usual = replace(baseline, fibrillation=f)
+        return kidney_onset.beside(
+            lambda alone, k: with_diabetes(record, alone, k, usual),
+            lambda r, u: play(spec.seed, r, u, history_start, end, egfr_now),
+            record,
+            replace(usual, diabetes=adult_onset.Course(found, found_cfg) if found else None),
+        )
+
+    def played(record: PatientRecord, usual: Baseline) -> tuple[PatientRecord, Baseline]:
+        """The same with the course of atrial fibrillation, from its start."""
+        assert begun is not None
+        return fibrillation_course.played(
+            spec.seed, begun, record, usual, history_start, end, egfr_now
+        )
+
     def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
         values they were measured from."""
-        # Diabetes and kidney disease found in one history (the diabetes not yet, at first).
-        record, usual = kidney_onset.beside(
-            lambda alone, k: with_diabetes(record, alone, k),
-            lambda r, u: play(spec.seed, r, u, history_start, end, egfr_now),
-            record,
-            replace(baseline, diabetes=adult_onset.Course(found, found_cfg) if found else None),
-        )
+        record, usual = fibrillation_course.beside(begun, others, played, record)
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         if usual.glomerular is not None:
@@ -438,7 +396,12 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         elif usual.kidney is not None:
             for_these = stream(spec.seed, "kidney notes", person.id)
             written = kidney_documents(record, usual.kidney, written, for_these, zone, end)
-        record = replace(record, documents=written)
+        if usual.fibrillation is not None:
+            for_these = stream(spec.seed, "fibrillation notes", person.id)
+            written = fibrillation_documents(
+                record, usual.fibrillation, written, for_these, zone, end
+            )
+        record = replace(record, documents=one_consultation(written))
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.
         further = further_reports(

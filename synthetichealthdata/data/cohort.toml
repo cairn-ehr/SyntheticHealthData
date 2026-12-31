@@ -821,6 +821,15 @@ drugs = { "insulin glargine" = 1.0 }
 atc = ["C01AA05"]
 drugs = { digoxin = 1.0 }
 
+[medicines.rate_ccb]
+# Diltiazem, for a fast rate in atrial fibrillation in a patient with asthma, who gets no beta
+# blocker. In no [treatment] table: only the course of atrial fibrillation found by the GP starts it
+# (design docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md, "The
+# medicines"; "research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_care.md",
+# section 3.2).
+atc = ["C08DB01"]
+drugs = { diltiazem = 1.0 }
+
 [medicines.arni]
 # Not a class of its own in [treatment]: sacubitril with valsartan joins acei_arb in heart
 # failure ([prescribing.added]). It is listed here so that the calibration reads its
@@ -1106,6 +1115,9 @@ clindamycin = "3U02EL437C"
 # Rituximab, given by the renal unit for ANCA-associated vasculitis (data/glomerular.toml, [anca]):
 # read from GSRS on 2026-12-27 by an exact root-name search (one record, substance class "protein").
 rituximab = "4F4X42SYQ6"
+# Diltiazem ([medicines.rate_ccb]): read from GSRS on 2026-12-30 by an exact root-name search
+# (the record's JSON, checked 2026-12-30): the base, as for a salt above.
+diltiazem = "EE92BBP03H"          # INN 3433
 
 # What is coded, and what is left uncoded on purpose. "Not yet coded" is a state a consumer
 # must handle, so a chosen share of rows carry no code: the label and the concept keys stay,
@@ -1566,6 +1578,115 @@ survey_cut = { male = 2.5, female = 3.5 }
 survey_ages = [18, 25, 35, 45, 55, 65, 75]
 survey_male = [5.4, 6.1, 8.8, 8.3, 12.8, 19.5, 34.4]
 survey_female = [5.3, 5.8, 10.3, 8.2, 9.2, 11.9, 21.6]
+
+# Atrial fibrillation newly diagnosed in adults (issue 20). The design, with the maintainer's
+# rulings of 2026-12-29, is
+# docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md; every source is in
+# research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation.md ("research"
+# below, with its section).
+[onset.atrial_fibrillation]
+# New diagnoses a year per 1,000 people without atrial fibrillation, from each age on: England's
+# general-practice records, 2004 to 2018 (Mendonça 2020, doi:10.1136/bmjopen-2020-042518),
+# times 1.35 (ruled 2026-12-29), which is about the level of first admissions in Western Australia
+# (1.3 to 1.4 times; Briffa 2016, doi:10.1016/j.ijcard.2016.01.196; research, 8). The two bands
+# under 40 are not England's: German rates scaled to England's level (research, 1), times 1.35.
+ages = [18, 30, 40, 55, 65, 75, 85]
+male = [0.14, 0.41, 1.12, 4.32, 11.6, 24.3, 33.5]
+female = [0.08, 0.14, 0.43, 2.05, 7.1, 18.5, 27.4]
+# Deaths a year above those of others of the same age, for the age at onset (ruled 2026-12-29).
+# A judgement: 27.1% dead within three years of a first admission (Briffa 2016), less the 5.7%
+# the ABS death rates give those ages, over three years.
+excess_deaths = 0.07
+# The share of new diagnoses that the GP makes (ruled 2026-12-29). In England 41.9% were first in
+# the general practice record (Wu 2022, doi:10.1016/j.lanepe.2022.100386), which counts those
+# sent home from an emergency department; the 0.30 is a judgement.
+gp_share = 0.30
+# The course of one who is diagnosed. "Design" is the design above; "care" is
+# research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_care.md, with its
+# section. A "call of the plan" is a value the design does not give:
+# docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md.
+#
+# The share found by the pulse alone: a judgement (accepted 2026-12-29). GARFIELD-AF has 25.4%
+# without symptoms, mostly in cardiologists' offices.
+without_symptoms = 0.4
+# The leading symptom of the others, as weights: the percentages of those with symptoms in
+# GARFIELD-AF. "Clinical Outcomes in Asymptomatic and Symptomatic Atrial Fibrillation
+# Presentations in GARFIELD-AF: Implications for AF Screening"
+# https://doi.org/10.1016/j.amjmed.2021.01.017
+symptoms = { palpitations = 51.7, "breathlessness on exertion" = 41.6, tiredness = 18.9, dizziness = 16.0 }
+# The rate at the ECG, a minute, as median, lower and upper quartile (the same paper; call 7 of
+# the design). A faster rate than `rate_at_most` goes to hospital that day (design, question 4).
+rate_with_symptoms = [86, 72, 110]
+rate_without_symptoms = [80, 70, 95]
+rate_at_most = 110
+# From this rate a medicine for it is started: a judgement (accepted 2026-12-29).
+rate_treated_from = 90
+# The chance of an anticoagulant at a stroke score of 0, 1, and 2 or more, ruled 2026-12-29:
+# none, "much less" than practice at 1, and the top of the small Australian figures.
+anticoagulant_at = [0.0, 0.2, 0.85]
+# From 85, in place of the last: 0.85 x 54.4 / 73.4, the shares started from 85 and at 75 to 84
+# (call 3 of the design). "Factors influencing oral anticoagulant use in patients newly
+# diagnosed with atrial fibrillation" https://doi.org/10.1111/eci.13457
+anticoagulant_from_85 = 0.63
+# The odds of starting where the bleeding score is the higher: the same paper's odds of 1.87 at
+# a low against a high bleeding category, turned over. That category is ORBIT's, not
+# HAS-BLED's: a judgement (call 2 of the design).
+bleeding_higher_odds = 0.53
+# A test done this many days before the diagnosis is not asked for again: a judgement, as at a
+# new diagnosis of diabetes (design, question 5).
+recent_test_days = 90
+# Days from the diagnosis to the collection (call 3 of the plan) and to the visit for the
+# results (from a median of 6 days to a start, in the paper above; design, question 6).
+collected_days = [1, 3]
+results_days = [4, 8]
+# Days to the repeat of a result outside its interval: a judgement (design, question 5).
+repeat_days = 42
+# Days from the diagnosis to the echocardiogram's report: a judgement (design, question 5).
+# None where there is one in the last 24 months, as often as MBS item 55126 pays (care 4).
+echo_days = [14, 42]
+echo_recent_days = 730
+# Days from the echocardiogram to the review: within two weeks (design); the 3 is a call of
+# the plan. Without an echocardiogram, the review this many days after the diagnosis (design).
+review_after_echo_days = [3, 14]
+review_days = [28, 42]
+# Kidney function on a direct anticoagulant: yearly, and every `kidney_every_days` where the
+# eGFR at the start is within `kidney_every_egfr`. The guideline asks it "at least twice
+# yearly" at a creatinine clearance of 30 to 50 (care 2); the cohort goes by the eGFR.
+# "National Heart Foundation of Australia and the Cardiac Society of Australia and New Zealand:
+# Australian clinical guidelines for the diagnosis and management of atrial fibrillation 2018"
+# https://doi.org/10.1016/j.hlc.2018.06.1043
+kidney_every_days = 182
+kidney_every_egfr = [30, 50]
+# How much lower the pulse of a later note is once a medicine for the rate has started: a
+# judgement (design, question 10). The days until it is: call 5 of the plan.
+pulse_fall = 15
+pulse_fall_days = 14
+# What the record gives as the reason a medicine stopped: a call of the plan.
+reason_stopped = "stopped when an anticoagulant started"
+# The same where another medicine of the class takes over: one that the record itself starts, or an
+# anticoagulant that the kidneys still allow; or where the record starts the same drug at another
+# strength or with other directions: a call of the plan (10), after the maintainer's rulings of
+# 2026-12-30 (one of a class is changed for another, never a second one added). Also for the
+# paracetamol of a pain management review, after a new kidney disease too. The very same
+# prescription is no change, and has neither.
+reason_changed = "changed to {drug}"
+reason_dose_changed = "dose changed"
+
+# The strength a direct anticoagulant starts at, the label's for the patient's age and kidneys
+# (design, "The medicines"; rulings 7 and 8; care 2). Below the eGFR of
+# [prescribing.min_egfr] apixaban and dabigatran do not start, and at the first result below it the
+# one taken is changed for one the kidneys allow, or for warfarin (ruled 2026-12-30).
+[onset.atrial_fibrillation.dose]
+# Reduced from 80 with a creatinine of 133 umol/L or more (product information, Eliquis; the
+# cohort records no weight for an adult, its third criterion).
+apixaban = { usual = "5 mg", reduced = "2.5 mg", age = 80, creatinine = 133 }
+# Reduced below an eGFR of 50 and not started below 30 (the guideline above, by creatinine
+# clearance; its product information was not opened).
+rivaroxaban = { usual = "20 mg", reduced = "15 mg", egfr_below = 50, least_egfr = 30 }
+# Reduced from 75 (product information, Pradaxa), or at an eGFR of 50 or less: there the product
+# information says only that the reduced dose "may be considered" at a creatinine clearance of 30
+# to 50. Making that a rule, and reading the eGFR for the clearance, is the design's choice.
+dabigatran = { usual = "150 mg", reduced = "110 mg", age = 75, egfr_at_most = 50 }
 
 # Who is treated with what: the probability that a class is drawn for a patient because of
 # the condition. A class already drawn for another condition is not drawn again, and a
@@ -2134,6 +2255,7 @@ apixaban = "twice daily"
 dabigatran = "twice daily"
 warfarin = "as directed by INR"
 "metoprolol tartrate" = "twice daily"
+diltiazem = "daily"
 carvedilol = "twice daily"
 "sacubitril + valsartan" = "twice daily"
 glp1_ra = "subcutaneously once weekly"

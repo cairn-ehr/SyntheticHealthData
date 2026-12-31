@@ -355,6 +355,27 @@ def _dosed(m: MedicationEntry, u: float, lowest: bool = False) -> MedicationEntr
     )
 
 
+def at_strength(
+    m: MedicationEntry, strength: str, directions: str | None = None
+) -> MedicationEntry:
+    """The medicine at `strength` ("5 mg"), for a start whose dose is a rule and not a draw: the
+    PBS item and form of the drug at that strength, taken as `directions` say, or else as
+    [dosing] in cohort.toml does. Where several items share a strength, the first listed (the most
+    supplied) is taken. A ValueError where the PBS lists no such strength."""
+    cfg = parameters()["dosing"]
+    usual = cfg["directions"].get(m.drug, cfg["directions"].get(m.drug_class, cfg["default"]))
+    for option in _strengths().get(m.drug, []):
+        if strength_of(option["form"], m.drug) == strength:
+            return replace(
+                m,
+                pbs_code=option["code"],
+                form=option["form"],
+                strength=strength,
+                directions=directions or usual,
+            )
+    raise ValueError(f"no PBS item of {m.drug} at {strength}")
+
+
 def _leave_uncoded(rng: random.Random, record: PatientRecord) -> PatientRecord:
     """Take the code off a chosen share of conditions and medicines ([coding] in cohort.toml).
 

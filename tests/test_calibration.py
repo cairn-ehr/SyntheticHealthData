@@ -253,6 +253,7 @@ def test_strengths_sum_items_of_one_form_and_drop_rare_ones() -> None:
 
 def test_committed_medicine_calibration_drives_prescribing() -> None:
     from synthetichealthdata.cohort.export import medicine_provenance
+    from synthetichealthdata.cohort.fibrillation import pbs_met
     from synthetichealthdata.cohort.medicines import calibration_medicines
     from synthetichealthdata.cohort.simulate import draw_cohort
     from synthetichealthdata.cohort.spec import CohortSpec, parameters
@@ -269,6 +270,14 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
     cohort = draw_cohort(CohortSpec(seed=5, patients=120, child_share=0.0))
     drawn = [m for r in cohort for m in r.medications]
     assert drawn
+    # A direct anticoagulant the GP started without a risk factor of the PBS restriction is a
+    # private script, without an item (fibrillation.pbs_met).
+    private = [
+        m
+        for r in cohort
+        for m in r.medications
+        if m.drug_class == "anticoagulant" and m.drug != "warfarin" and not pbs_met(r, m.started)
+    ]
     added = {
         drug
         for classes in parameters()["prescribing"]["added"].values()
@@ -282,6 +291,8 @@ def test_committed_medicine_calibration_drives_prescribing() -> None:
         if m.drug_class in ("adrenaline_autoinjector", "smoking_cessation"):
             continue
         assert m.drug in meds[m.drug_class]["drugs"]
+        if m.pbs_code is None and m in private:
+            continue
         assert m.pbs_code in {s["code"] for s in meds[m.drug_class]["strengths"][m.drug]}
 
 

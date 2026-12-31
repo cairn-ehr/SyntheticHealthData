@@ -282,6 +282,15 @@ drugs = { "digoxin" = 1.0000 }
 items = { "digoxin" = { code = "2605D", form = "Tablet 62.5 micrograms" } }
 strengths = { "digoxin" = [{ code = "2605D", form = "Tablet 62.5 micrograms", share = 0.8391 }, { code = "1322N", form = "Tablet 250 micrograms", share = 0.1609 }] }
 
+[medicines.rate_ccb]
+source = "pbs-date-of-supply"
+release = "2025-26"
+atc = ["C08DB01"]
+prescriptions = 621361
+drugs = { "diltiazem" = 1.0000 }
+items = { "diltiazem" = { code = "1312C", form = "Capsule (controlled delivery) containing diltiazem hydrochloride 180 mg" } }
+strengths = { "diltiazem" = [{ code = "1312C", form = "Capsule (controlled delivery) containing diltiazem hydrochloride 180 mg", share = 0.4328 }, { code = "1313D", form = "Capsule (controlled delivery) containing diltiazem hydrochloride 240 mg", share = 0.3305 }, { code = "8480H", form = "Capsule (controlled delivery) containing diltiazem hydrochloride 360 mg", share = 0.1354 }, { code = "1335G", form = "Tablet containing diltiazem hydrochloride 60 mg", share = 0.1013 }] }
+
 [medicines.arni]
 source = "pbs-date-of-supply"
 release = "2025-26"

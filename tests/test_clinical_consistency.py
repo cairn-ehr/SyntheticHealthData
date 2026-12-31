@@ -42,7 +42,7 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
     letters of their own now may; the rest still predate it, but for stage 5 kidney disease,
     which goes on record once the results confirm it (issue 41), and type 2 diabetes and
     chronic kidney disease, which are diagnosed during it in a few (adult_onset.py and
-    kidney_onset.py, whose tests say when)."""
+    kidney_onset.py, whose tests say when), as atrial fibrillation is (fibrillation_course.py)."""
     may = set(parameters()["may_begin_in_history"])
     assert "hypertension" in may and not may & {"type_2_diabetes", "ckd", "heart_failure"}
     dialysis = followed = 0
@@ -59,7 +59,11 @@ def test_only_the_conditions_that_may_begin_in_the_history_do(drawn) -> None:  #
                 # in the history.
                 followed += 1
                 assert day >= START, (r.person.id, concept)
-            elif (concept == "type_2_diabetes" and b.diabetes) or (concept == "ckd" and b.kidney):
+            elif (
+                (concept == "type_2_diabetes" and b.diabetes)
+                or (concept == "ckd" and b.kidney)
+                or (concept == "atrial_fibrillation" and b.fibrillation)
+            ):
                 assert day >= START, (r.person.id, concept)
             else:
                 assert day < START, (r.person.id, concept)
@@ -107,7 +111,10 @@ def test_nothing_is_dated_before_the_diagnosis_it_is_about(drawn) -> None:  # ty
                 assert onset["type_2_diabetes"] <= e.collected.date()
         for d in r.documents:
             if d.specialty in about and d.kind != "discharge_summary":
-                assert onset[about[d.specialty]] <= d.written.date()
+                # A cardiologist also reports the echocardiogram of new atrial fibrillation.
+                rhythm = "Indication: Atrial fibrillation." in d.text
+                concept = "atrial_fibrillation" if rhythm else about[d.specialty]
+                assert onset[concept] <= d.written.date()
 
 
 def test_heart_failure_is_treated_with_the_drugs_indicated_for_it(drawn) -> None:  # type: ignore[no-untyped-def]

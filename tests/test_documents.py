@@ -41,7 +41,9 @@ def test_documents_follow_the_record(cohort) -> None:  # type: ignore[no-untyped
             if d.specialty == "Nephrology" and d.kind == "specialist_letter":
                 assert r.ckd_stage is not None or r.has("ckd")
             if d.specialty == "Cardiology":
-                assert r.has("heart_failure")
+                # Or the echocardiogram of atrial fibrillation that the GP found.
+                echo = d.kind == "imaging_report" and r.irregular_from is not None
+                assert r.has("heart_failure") or echo
             if d.specialty == "Endocrinology":
                 assert r.has("type_2_diabetes")
             assert d.written.date() < CohortSpec(child_share=0.0).as_of

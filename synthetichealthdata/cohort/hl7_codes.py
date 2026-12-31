@@ -81,6 +81,13 @@ LOINC = {
     "anti_mpo": "6969-0",
     "anti_pr3": "6968-2",
     "anti_gbm": "49774-3",
+    # The rest of the coagulation profile, in platelet poor plasma by a coagulation assay. All
+    # ACTIVE in LOINC 2.83, read from its table on 2026-12-29: the most commonly ordered term
+    # (its test rank) of each; ReportTriage lists none. Fibrinogen's example unit is mg/dL (the
+    # code fixes a mass concentration, not the unit). The RCPA SPIA set was not checked.
+    "pt": "5902-2",
+    "aptt": "14979-9",
+    "fibrinogen": "3255-7",
 }
 LOCAL_CODES: dict[str, str] = {}
 """Analytes sent under the synthetic laboratory's own code, as a laboratory does where no

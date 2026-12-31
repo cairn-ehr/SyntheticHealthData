@@ -105,6 +105,32 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   doi:10.1111/j.1753-0407.2010.00100.x (iron deficiency, anaemia and HbA1c), and for remission
   Riddle et al. 2021, doi:10.1007/s00125-021-05542-z, and Hocking et al. 2024, doi:10.2337/dc23-0781
   (DiRECT-Aus). The papers were found through PubMed and most read as abstracts.
+- Atrial fibrillation found during the history rests on `adult_onsets_atrial_fibrillation.md` (who,
+  and how it is found) and `adult_onsets_atrial_fibrillation_care.md` (the guideline, the PBS and
+  Australian practice) in `research_notes/Open issues, November 2026/`, with how each source was
+  read. The main ones are:
+  - England's new diagnoses by age and sex: Mendonça et al., "Temporal trends in
+    incidence of atrial fibrillation in primary care records: a population-based cohort study", *BMJ
+    Open* 2020
+    https://doi.org/10.1136/bmjopen-2020-042518
+  - First admissions and deaths in Western Australia: Briffa et al., "Trends in incidence and
+    prevalence of hospitalization for atrial fibrillation and associated mortality in Western
+    Australia, 1995-2010", *Int J Cardiol* 2016
+    https://doi.org/10.1016/j.ijcard.2016.01.196
+  - Where it is first found: Wu et al., "Temporal trends and patterns in atrial fibrillation
+    incidence: A population-based study of 3·4 million individuals", *Lancet Reg Health Eur* 2022
+    https://doi.org/10.1016/j.lanepe.2022.100386
+  - Symptoms and the rate: Gibbs et al., "Clinical Outcomes in Asymptomatic and Symptomatic Atrial
+    Fibrillation Presentations in GARFIELD-AF: Implications for AF Screening", *Am J Med* 2021
+    https://doi.org/10.1016/j.amjmed.2021.01.017
+  - "National Heart Foundation of Australia and the Cardiac Society of Australia and New Zealand:
+    Australian clinical guidelines for the diagnosis and management of atrial fibrillation 2018",
+    *Heart Lung Circ* 2018
+    https://doi.org/10.1016/j.hlc.2018.06.1043
+  - Who starts an anticoagulant in general practice, and when: Bezabhe et al., "Factors influencing
+    oral anticoagulant use in patients newly diagnosed with atrial fibrillation", *Eur J Clin
+    Invest* 2021
+    https://doi.org/10.1111/eci.13457
 - KDIGO 2024: definition of CKD stage 5.
 - ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
   Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables
@@ -203,8 +229,9 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
 - Mnatzaganian et al. 2024, doi:10.1186/s12916-024-03698-0: statins in diabetes.
 - Wallace et al. 2025, doi:10.1111/dom.16608 and doi:10.1016/j.lanwpc.2025.101541: ACE inhibitors,
   ARBs and statins in diabetes and CKD.
-- Bezabhe et al. 2020, doi:10.3390/jcm9030783 (CKD), and 2021, doi:10.3389/fphar.2021.586370 (anticoagulants in
-  AF) and doi:10.1111/imj.15514 (digoxin and the antiarrhythmic drugs in AF); all MedicineInsight.
+- Bezabhe et al. 2020, doi:10.3390/jcm9030783 (CKD), and 2021, doi:10.3389/fphar.2021.586370
+  (anticoagulants in AF) and doi:10.1111/imj.15514 (digoxin and the antiarrhythmic drugs in AF); all
+  MedicineInsight.
 - Neuen et al. 2024, doi:10.1016/j.lanwpc.2023.100988; Wynter et al. 2026,
   doi:10.34067/KID.0000001323: SGLT2 inhibitors in CKD.
 - The SHAPE study, *ESC Heart Fail* 2021, doi:10.1002/ehf2.13661: heart failure treatment.

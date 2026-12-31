@@ -105,10 +105,18 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # started at a visit has not lowered that visit's reading (visits.blood_pressure); and the
     # probability in type 2 diabetes was fitted once more. Three more differ: SHD000049 and
     # SHD000113 (the reading, pulse and time of the note of their diagnosis) and SHD000088 (the
-    # reading of the day indapamide starts). The other 102 are what they were.
+    # reading of the day indapamide starts). The other 102 are what they were. And on 2026-12-30
+    # (issue 20): the age at which atrial fibrillation began follows published yearly rates, and
+    # a GP finds some of it in the history. The seven who have it differ, by the day it began
+    # and the medicines that follow it: SHD000016, 29, 40 (found by the GP), 71, 86, 109 and
+    # 117. The other 113 were compared one by one and are what they were. And the same day: a
+    # note of that course gives the unit of a result outside its interval. One line of
+    # SHD000040's differs, and the other 119 are what they were. And the same day, on the
+    # maintainer's ruling: the review of that course repeats the conclusion of the echocardiogram.
+    # One line of SHD000040's differs again, and the other 119 are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "1ac80788d1cf82199df5184593640bd619ffdd237259d7b010e9776ca946d617"
+        _adult_digest(records) == "4856d4bf7253060c2ccd0ce5db72939eaa3b3adf1dee0111477d5925b5eae36f"
     )
 
 
@@ -466,13 +474,15 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     2026-12-25 (issue 134, step K1: the 15 patients whose urine albumin is followed for kidney
     disease, named in the test above, and the note of the diagnosis of SHD000049 and SHD000113;
     and the smoking lines of the 117 yearly reviews, with the nicotine patches of SHD000084:
-    `feed.hl7` did not change). Not pinned:
-    `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
-    record does."""
+    `feed.hl7` did not change), and on 2026-12-30 (issue 20: the seven with atrial fibrillation,
+    named in the test above, which began on another day; SHD000040's is found by the GP, with its
+    notes, tests and echocardiogram; and the same day the units in one line of those notes, and the
+    conclusion of the echocardiogram in another). Not pinned: `context.jsonl`, `cohort.sqlite`
+    and the manifest, which gain a field or a code when a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "c315222183c7ff7a8cb3d6e02a99887dd95b59d8c8a90e7fcdc1a68ffa41cc5d"
+    assert digest == "0f98401e675397ee061b393405e9adb03db631b9d25e98a613ec55233b4a2a7b"
