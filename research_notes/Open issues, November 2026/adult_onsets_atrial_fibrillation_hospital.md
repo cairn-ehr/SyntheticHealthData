@@ -23,7 +23,12 @@ figure; **web page via tool**, read through a summarising fetch tool. The abstra
 4. **The hospital often leaves the decision to the GP**, or does not mention the AF at all: a Brisbane intensive care
    unit acknowledged it at discharge from the unit in 54.5% of survivors, and 21.3% left hospital on an
    anticoagulant.
-5. **A correction.** The figure of 43% leaving the Royal Hobart Hospital without an indicated anticoagulant is about
+5. **Outside the cities fewer are kept in.** Of Victorians an ambulance brought to an emergency department with AF,
+   80% from major cities were admitted, 70% from inner regional and 73% from outer regional and remote areas (section
+   2.1). It fits the maintainer's experience, that rural and remote GPs manage AF without an admission.
+6. **No Australian figure was found for a transoesophageal echocardiogram (TOE) at a new diagnosis.** In Germany 74%
+   had a transthoracic one (TTE) and 20% a TOE (section 2.2).
+7. **A correction.** The figure of 43% leaving the Royal Hobart Hospital without an indicated anticoagulant is about
    patients with AF known for longer than three months. It says nothing direct about newly found AF (section 5).
 
 ## 1. What the cohort holds today
@@ -63,6 +68,24 @@ vasculitis adds its own (`vasculitis_course.py`), with a summary of its own (`va
 | New AF sent home from the department: **56% started an anticoagulant**; of the others with follow-up, 62.5% started within a year | US, 88 patients, 2017-2020 | [8] | abstract |
 
 The patients who are cardioverted are young (a mean of 57): most belong to step F3, paroxysmal AF.
+
+### 2.1 By remoteness
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| Admitted from the emergency department (a short stay there counts): **major cities 80.2%, inner regional 70.3%, outer regional and remote 73.1%**. Adjusted odds against major cities 0.57 (0.52 to 0.63) and 0.64 (0.52 to 0.77) | AU (Victoria), 16,372 first ambulance attendances for AF, 2015 to June 2019; 38% to 43% had known AF | Lankaputhra 2026 [21] | full text |
+| Attendances per 100,000 people a year: 54.2, 71.3 and 68.1 | The same | [21] | full text |
+| Admissions with AF as principal diagnosis per 100,000, age-standardised: major cities 240, remote and very remote 278; "similar across remoteness areas" | AU, 2017-18 | AIHW [22] | web page via tool |
+
+The first row counts only people who called an ambulance, so it says nothing of those a GP kept. The last counts
+admissions, not people, and known AF with new. No count was found of new AF that a rural GP manages alone.
+
+### 2.2 The echocardiogram
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| First-detected AF: **TTE 74.0%, TOE 19.6%** | Germany, 1,035 patients of 194 centres (GPs and internists enrolled 8.5% of all patients), 2004 to 2006 | [23] | web page via tool |
+| A TTE for every new patient; a TOE, or three weeks of an anticoagulant, before cardioverting AF of more than 48 hours or unknown duration | AU, guideline of 2018 | the care note, section 1 | full text |
 
 ## 3. AF found during an admission for something else
 
@@ -107,6 +130,8 @@ for this step is therefore a **judgement** for the maintainer.
 | What an Australian discharge summary says of newly found AF, and how often it leaves it out of the diagnoses | PubMed; only the intensive care figure above |
 | The share of each principal diagnosis among admissions with AF as an additional diagnosis (the AIHW report's data table 10) | The report, its data page and a web search: no link to the workbook |
 | New AF during an acute kidney injury, or a decompensation of heart failure without an infarction | PubMed, one search for heart failure; the papers found are about infarction. None for the kidney |
+| The share of new AF that a rural or remote GP manages without a hospital | PubMed; nearest is section 2.1 |
+| The share of Australian patients with new AF who have a TOE | PubMed, three searches |
 
 ## Sources
 
@@ -151,3 +176,9 @@ for this step is therefore a **judgement** for the maintainer.
     adverse outcomes. 2023. <https://doi.org/10.1093/europace/euac174>
 20. Stroke prophylaxis in critically-ill patients with new-onset atrial fibrillation. 2019.
     <https://doi.org/10.1007/s11239-019-01854-5>
+21. Remoteness and emergency care pathways for ambulance-attended atrial fibrillation: a population-based linked cohort
+    study. 2026. <https://doi.org/10.1016/j.ijcha.2026.101997>
+22. AIHW. Atrial fibrillation in Australia, 2020: atrial fibrillation as a principal diagnosis.
+    <https://www.aihw.gov.au/reports/heart-stroke-vascular-diseases/atrial-fibrillation-in-australia/contents/hospital-care-for-atrial-fibrillation/atrial-fibrillation-as-a-principal-diagnosis>
+23. The Registry of the German Competence NETwork on Atrial Fibrillation: patient characteristics and initial
+    management. 2009. <https://doi.org/10.1093/europace/eun369>

@@ -366,18 +366,19 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes (2026-12-17), chronic kidney disease (2026-12-18) and the GP's route of atrial fibrillation (F1, 2026-12-30)
    are built: the State entries above. **Next: F2, a hospital finds the atrial fibrillation** (the maintainer's choice,
-   2027-01-01). Its research is done (`adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`); **the
-   maintainer chooses the approach first**, then the design, before any code. To choose: where the admissions come from
-   that bring the 0.40 found during another admission, as only 15 of 202 such patients have one today (a default cohort
-   needs about 11). The design has to settle: an emergency department summary for an adult, an admission for atrial
-   fibrillation, one found at another admission and named second on its summary, the GP's visit afterwards, a patient
-   sent home without an anticoagulant that is indicated, and an NSAID the hospital stops, the patient goes on taking and
-   the GP stops again. After it F3 (paroxysmal, the cardiologist), then heart failure. The age at onset from yearly
-   rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To judge**: the calls of "As built:
-   F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165 and #167 (ROADMAP). **Owed by the maintainer**
-   besides: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
-   `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
+   2027-01-01). Its research is done (`adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`). **Ruled**:
+   atrial fibrillation may bring its own admission, in a limited number of cases, as rural and remote GPs manage it
+   themselves and refer only for an echocardiogram, mostly transoesophageal (chapter 10, 2027-01-01). **Asked next**:
+   how many (the shares of 2026-12-29 give hospitals 0.70), and who has the transoesophageal one; F1 reports a
+   transthoracic one for everyone. Then the design, before any code. It has to settle: an emergency department summary
+   for an adult, an admission for atrial fibrillation, one found at another admission and named second on its summary,
+   the GP's visit afterwards, a patient sent home without an anticoagulant that is indicated, and an NSAID the hospital
+   stops, the patient goes on taking and the GP stops again. After it F3 (paroxysmal, the cardiologist), then heart
+   failure. The age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29).
+   **To judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165 and #167
+   (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's "Decisions owed" (the days of
+   `[onset.ckd]`); and `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney
+   failure** (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
    `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts). `2026-12-19-kidney-cause-design.md` (part
    A) **is built**: the cause (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and
    sex. **To judge**: the redrawn examples `out/review/kidney_cause_examples.md`, the session's calls listed in the
