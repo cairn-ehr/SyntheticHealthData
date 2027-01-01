@@ -394,6 +394,13 @@ On the review of pull request 130 (the remote practice and the kidney cause).
 | **The review of a new atrial fibrillation repeats what the echocardiogram found and acts on it**: "Yes, the note should repeat the findings and action should be taken". | The report's conclusion, whole. A severe aortic stenosis is referred, as the report recommends; a thrombus is discussed with the cardiologist that day; for a reduced ejection fraction a cardiology review is requested, which is the session's call. |
 | **The yearly review and another visit of the day are one consultation**: "Yearly review would include the review of the day, so only one consultation (unless the yearly review is handled by a different clinic)". | For every course (`one_consultation.py`): 3 days of 100,000 adults, two of them a new kidney disease. No other clinic writes a yearly review in a cohort. |
 
+### 2027-01-02
+
+| Ruling | Where it shows |
+|---|---|
+| **A treated pulse in atrial fibrillation can be over 110**: "a pulse can definitely exceed 110 in treated and rate controlled AF - just less probable than when not treated. That said, I do not know the risk ratio of that". | The pulse of a later note of a new atrial fibrillation varies by a standard deviation of 9, not 3 (ORBIT-AF: 9.7 within one patient, <https://doi.org/10.1161/JAHA.115.002031>). At 110 or over after the first two weeks of treatment: 0.8%, where it was none; 1.2% of that registry. |
+| **The plan of step F2 is approved**, to be built in one session with a reviewer at the end. Its readings stand: who a hospital starts on an anticoagulant (0.6, 0.8 and 0.6), and no digoxin beside a beta blocker that the stay starts. | `docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`. |
+
 ### 2027-01-01
 
 On questions 7 to 25 of the drawn examples of a new atrial fibrillation (issues 20 and 165), put in small groups.

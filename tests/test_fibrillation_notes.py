@@ -4,12 +4,14 @@ shows it before the diagnosis (cohort/fibrillation_notes.py, issue 20)."""
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import sqlite3
 from collections import Counter
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from statistics import mean, stdev
 
 import pytest
 
@@ -169,7 +171,10 @@ def test_the_pulse_of_the_diagnosis_is_the_rate_of_the_ecg(many: Drawn) -> None:
 
 
 def test_the_pulse_falls_once_a_medicine_for_the_rate_is_taken(many: Drawn) -> None:
-    lower = same = 0
+    """By 15 on average, and no further: one patient's pulse varies from visit to visit by about 9
+    beats (ruled 2027-01-02), so that now and then a treated one is over 110."""
+    lower: list[int] = []
+    same: list[int] = []
     for r, c in many:
         begun = [m.started for m in c.started if m.drug_class in RATE]
         for d in r.documents:
@@ -178,12 +183,13 @@ def test_the_pulse_falls_once_a_medicine_for_the_rate_is_taken(many: Drawn) -> N
                 continue
             if begun and (day - begun[0]).days >= CFG["pulse_fall_days"]:
                 assert any(m.drug_class in RATE for m in r.taking(day)), d.id
-                assert abs(d.facts["pulse"] - (c.onset.rate - 15)) <= 10, d.id
-                lower += 1
+                lower.append(d.facts["pulse"] - (c.onset.rate - 15))
             else:
-                assert abs(d.facts["pulse"] - c.onset.rate) <= 10, d.id
-                same += 1
-    assert lower > 50 and same > 50
+                same.append(d.facts["pulse"] - c.onset.rate)
+    for varied in (lower, same):
+        assert len(varied) > 50
+        assert abs(mean(varied)) < 4 * 9 / math.sqrt(len(varied))
+        assert stdev(varied) == pytest.approx(9, abs=1.5)
 
 
 def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -198,7 +204,8 @@ def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.Monke
     none = replace(r, medications=())
     assert fibrillation.pulse(none, days[3], 72)[0] == 100
     assert fibrillation.pulse(r, days[0], 90)[0] == 100  # the ECG's own
-    assert fibrillation.pulse(r, days[1], 90)[0] == 106
+    assert fibrillation.pulse(r, days[1], 90)[0] == 118
+    assert fibrillation.pulse(r, days[3], 99)[0] == 112  # treated, and over 110 that day
 
 
 # --- the notes --------------------------------------------------------------------------------
@@ -410,7 +417,6 @@ def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
         assert all(drug in note.text for drug in rate), note.id
         slowed = c.onset.symptom and any(m.drug_class in RATE for m in c.started)
         assert (" settled." in note.text) == bool(slowed), note.id
-        assert not (rate or slowed) or note.facts["pulse"] < 110, note.id
         assert c.diagnosed is not None and on >= c.diagnosed, note.id
         assert (note.written.date() - on).days >= CFG["review_after_echo_days"][0], note.id
         quoted += 1

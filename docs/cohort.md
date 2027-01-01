@@ -3201,8 +3201,8 @@ PT, APTT and fibrinogen. Its worker was not run.
   started. An anticoagulant is changed when the kidneys fall below its limit, but not its dose when
   they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. The dose
   of warfarin is not on record, every INR is stable after the same two weeks, and no note says what
-  an INR or a repeated test showed. After a fast rate, "rate controlled" can stand beside a pulse of
-  100 to 109 (none of 355). Diltiazem lowers no blood pressure, as its class is not among those of
+  an INR or a repeated test showed. A treated pulse is at 110 or over on
+  some days (ruled 2027-01-02), beside the words "rate controlled". Diltiazem lowers no blood pressure, as its class is not among those of
   `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can miss others.** The review asks for a cardiologist
   where the report calls for one, and no letter comes back; a finding that the report's own

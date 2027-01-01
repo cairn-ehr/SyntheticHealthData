@@ -30,7 +30,7 @@ from synthetichealthdata.cohort.fibrillation_notes import (
     fibrillation_documents,
 )
 from synthetichealthdata.cohort.medicines import _entry
-from synthetichealthdata.cohort.model import PatientRecord, Result
+from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, _episodes
 from synthetichealthdata.cohort.people import _draw_self
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -307,9 +307,9 @@ def test_a_patient_who_takes_digoxin_gets_no_medicine_for_the_rate(
 def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adults of another seed, every one with heart failure, found at 110 a minute 2 days before
     their echocardiogram: the review follows the medicine for the rate by 14 days, and not the
-    report by a few. SHD000018's was once 11 days after it, at 111 a minute."""
+    report by a few. SHD000018's was once 11 days after it."""
     common(monkeypatch, {CONCEPT: 1.0, "heart_failure": 1.0, "asthma": 0.4})
-    reviews: dict[str, str] = {}
+    reviews: dict[str, Document] = {}
     for i in range(1, 150):
         if not draw_patient(replace(SPEC, seed=12), i)[0].has(CONCEPT):
             continue
@@ -324,9 +324,12 @@ def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -
             if d.title == "Atrial fibrillation: review":
                 assert (d.written.date() - begun[0]).days >= CFG["pulse_fall_days"], d.id
                 assert "S: Palpitations have settled." in d.text, d.id
-                assert "rate controlled" in d.text and d.facts["pulse"] < 110, d.id
-                reviews[r.person.id] = d.text
-    assert len(reviews) > 100 and "Tolerating digoxin" in reviews["SHD000018"]
+                assert "rate controlled" in d.text, d.id
+                reviews[r.person.id] = d
+    assert len(reviews) > 100 and "Tolerating digoxin" in reviews["SHD000018"].text
+    # 15 under the 110 of the ECG and varied by 9: about 1 in 20 is at 110 or over that day.
+    fast = [d for d in reviews.values() if d.facts["pulse"] >= 110]
+    assert 0 < len(fast) < 0.2 * len(reviews)
 
 
 def test_every_line_of_a_plan_starts_with_a_capital() -> None:

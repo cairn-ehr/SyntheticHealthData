@@ -29,7 +29,7 @@ design and plan are `2026-12-28-adult-onset-atrial-fibrillation-design.md` and
   and none is changed to pass a test.
 - Everything is synthetic; every fact of a document comes from the record or its course; no priority band.
 - The same seed gives the same cohort. **A patient without AF is byte-identical to `main`.** Until Task 7 so is every
-  other, but for the pulses of call 8.
+  other, but for the pulses of Task 0.
 - Nothing shows the AF before the hospital's day: no irregular pulse, no medicine of the course, no problem-list line.
 - Patients under 65 on the day have no hospital route; their onset stays before the history.
 - Not here: cardioversion, a TOE, a cardiologist's letter, paroxysmal AF, amiodarone, digoxin loading; heart attack,
@@ -66,8 +66,8 @@ The design leaves these to the builder. They go to the design's "As built: F2" i
 6. **An admission the record already has counts only if the patient was 65 by then**; otherwise the course brings a
    pneumonia.
 7. **Nobody arrives unidentified for an admission for AF:** they come with a symptom they describe.
-8. **No note of a new AF states a pulse over 110**, F1's too: today one can say 118 for a patient the GP keeps because
-   the rate is 110 or under.
+8. Turned down by the maintainer (2027-01-02): no note over 110. "A pulse can definitely exceed 110 in treated and rate
+   controlled AF - just less probable than when not treated." Task 0 is in its place.
 9. **The 28 days also hold where the kidney injury comes after the hospital's find** and before the GP's decision.
 10. **At an acute kidney injury or heart failure the hospital adds no blood results:** that summary has its own.
 11. **Requests that come with an AF named among the diagnoses are always under "Follow-up"**; `buried_share` applies to
@@ -89,6 +89,14 @@ The design leaves these to the builder. They go to the design's "As built: F2" i
 | `tests/test_fibrillation_stay.py`, `test_fibrillation_hospital.py`, `test_fibrillation_summaries.py`, `test_remoteness.py` (new) | stays; course; documents; the column |
 
 ---
+
+### Task 0: A pulse that varies as it does in practice (added 2027-01-02)
+
+**Files:** Modify `fibrillation.py` (`pulse`). Test: `tests/test_fibrillation_notes.py`, `tests/test_fibrillation_rare.py`.
+
+- [ ] A later pulse varies by the whole of the usual draw (standard deviation 9), not a third of it: within one patient
+  it was 9.7 between visits in ORBIT-AF (<https://doi.org/10.1161/JAHA.115.002031>). So a treated pulse is at 110 or
+  over now and then. Only the pulses of patients whose AF the GP found in the history change.
 
 ### Task 1: The decision in a module of its own
 
@@ -418,10 +426,9 @@ def test_nothing_shows_it_before_the_hospitals_day(many_hospital) -> None:
                 assert "fibrillation" not in d.text and "irregularly" not in d.text
 
 
-def test_no_note_states_a_pulse_over_110(many_hospital, many) -> None:
-    for r, c in (*many_hospital, *many):
-        later = [d for d in r.documents if d.kind == "progress_note" and d.written.date() > c.diagnosed]
-        assert all(d.facts["pulse"] <= 110 for d in later)
+def test_later_pulses_go_by_the_rate_at_discharge(many_hospital) -> None:
+    for r, c in many_hospital:
+        assert c.diagnosed is None or r.irregular_from[3] == c.onset.hospital.rate_out
 ```
 
   `many_hospital` is `forced_on_all` with the three routes in turn and `starts`, `rate` and `start` spread, for the
@@ -446,8 +453,8 @@ def test_no_note_states_a_pulse_over_110(many_hospital, many) -> None:
   and `read`, `deciding` false where the hospital decided, the EUC always asked and the collection moved where
   `kidneys_settled` says so, and the echocardiogram on `due` for "admission". An abnormal result of a collection without
   a results visit is repeated as in F1.
-- [ ] **Step 5: Run the gates, compare the cohorts.** Only patients with a course may differ, and only in a pulse that
-  was over 110 (call 8) and in the fourth item of `irregular_from`. List how many. Commit "Atrial fibrillation: the
+- [ ] **Step 5: Run the gates, compare the cohorts.** Only patients with a course may differ, and only in the
+  fourth item of `irregular_from`. List how many. Commit "Atrial fibrillation: the
   course from the hospital on (#20)".
 
 ### Task 4: The GP's notes

@@ -124,6 +124,19 @@ F1's two curves 22% of patients with symptoms and 8% of those without are faster
 (elsewhere) that the GP keeps, 0.09 and 0.12 of all new AF would then be sent in: 30% and 48% of those the department
 sends home or the hospital admits for AF (**my calculation**).
 
+### 2.4 The pulse on treatment (added 2027-01-02)
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| At rest under 60 in 7.4%, 60 to 79 in 62%, 80 to 109 in 29%, **110 or more in 1.2%** (33 of 2,812) | US, outpatients with permanent AF, 2010 to 2011 | [33] | full text |
+| Between visits one patient's rate varies by a **variance of 95** (SD 9.7), patients differ by one of 54 (SD 7.3) | the same, 12,299 readings | [33] | full text |
+| A beta blocker taken by 64% of those at 110 or more, and by 71% at 60 to 79 (p 0.06 over all groups) | the same | [33] | full text |
+| Rate control, at rest and on exertion, by the first medicine in 58% (70% with a beta blocker) | US and Canada, 2,027 patients | [34] | abstract |
+
+No risk ratio for a rate over 110, treated against untreated, was found. In the cohort's notes of a new AF a pulse of 110
+or more stood in 5% of the first two weeks of treatment and in none after them. With the whole of the usual draw
+(SD 9) in place of a third of it, it is 16% and 0.8% (**my calculation**; 200,000 draws).
+
 ## 3. AF found during an admission for something else
 
 | Figure | Population and year | Source | How read |
@@ -244,3 +257,7 @@ for this step is therefore a **judgement** for the maintainer.
     <https://doi.org/10.1016/j.cjca.2019.08.040>
 32. What happens to the medication regimens of older adults during and after an acute hospitalization? 2013.
     <https://doi.org/10.1097/PTS.0b013e318286f87d>
+33. Increased Heart Rate Is Associated With Higher Mortality in Patients With Atrial Fibrillation (AF): Results From the
+    Outcomes Registry for Better Informed Treatment of AF (ORBIT-AF). 2015. <https://doi.org/10.1161/JAHA.115.002031>
+34. The Atrial Fibrillation Follow-up Investigation of Rhythm Management (AFFIRM) study: approaches to control rate in
+    atrial fibrillation. 2004. <https://doi.org/10.1016/j.jacc.2003.11.032>
