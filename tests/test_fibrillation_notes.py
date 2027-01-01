@@ -23,6 +23,7 @@ from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.kidney_notes import printed
 from synthetichealthdata.cohort.model import ConditionEntry, Document, PatientRecord
 from synthetichealthdata.cohort.panels import PANELS
+from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.scans import NO_VALVE_DISEASE, conclusion
 from synthetichealthdata.cohort.simulate import draw_patient
 from tests import fibrillation_cohort
@@ -244,9 +245,12 @@ def test_the_diagnosis_says_what_the_patient_came_with_and_what_is_asked_for(man
             assert (name in note.text.replace("Coag", "coag")) == (panel in panels), note.id
         for m in c.started:
             assert (f"Start {m.line} for the rate" in note.text) == (m.drug_class in RATE), note.id
-        assert ("no medicine for the rate" in note.text) == (
-            not any(m.drug_class in RATE for m in c.started)
-        ), note.id
+        slowing = [m.drug for m in r.taking(visit) if m.drug_class in RATE]
+        words = "no further rate control medication required" if slowing else "no rate control"
+        none = not any(m.drug_class in RATE for m in c.started)
+        assert (words in note.text) == none, note.id
+        if none and c.onset.rate < CFG["rate_treated_from"]:
+            assert not slowing or f"rate under 90 on {slowing[0]}" in note.text, note.id
 
 
 def test_a_score_of_the_diagnosis_says_what_it_recommends(many: Drawn) -> None:
@@ -302,22 +306,29 @@ def test_a_results_note_prints_what_was_reported_on_the_day_it_names(many: Drawn
     assert lines > 1000
 
 
-def test_a_result_outside_its_interval_is_named_and_to_be_repeated(many: Drawn) -> None:
-    named = 0
+def test_every_result_outside_its_interval_is_named_with_what_is_done_about_it(many: Drawn) -> None:
+    named = Counter[str]()
     for r, c in many:
         for v in c.visits[1:2]:
             note = next(d for d in _own(r) if d.written.date() == v.day)
             _, panels, _ = c.collections[0]
             e = collection_on(r, v.tests[0])
-            outside = [x for p in panels for x in panel_of(e, p).values() if x.flag != "N"]
+            asked = [p for p in e.panels if p.code in panels]  # the note's order
+            outside = [x for p in asked for x in p.results if x.flag != "N"]
             line = next((x for x in note.facts["plan"] if x.startswith("Outside")), "")
             assert bool(line) == bool(outside), note.id
-            for x in outside:
-                side = "high" if x.flag.startswith("H") else "low"
-                assert f" {_with_unit(x)} ({side})" in line, (note.id, x.analyte)
-                named += 1
-            assert not line or line.endswith("; to be repeated in six weeks."), note.id
-    assert named > 50
+            ends = ("; to be repeated in six weeks.", "inor, not repeated", "nown kidney disease, ")
+            places = sorted_out(outside, kidney_disease(r, v.tests[0]))
+            for words, those in zip(ends, places, strict=True):
+                assert (words in line) == bool(those), note.id
+                named[words] += len(those)
+            at = [
+                line.index(f" {_with_unit(x)} ({'high' if x.flag.startswith('H') else 'low'})")
+                for those in places
+                for x in those
+            ]
+            assert at == sorted(at), note.id  # each among those of its kind
+    assert len(named) == 3 and min(named.values()) > 20
 
 
 def test_the_deciding_note_names_both_scores_and_what_was_decided(many: Drawn) -> None:
@@ -375,7 +386,7 @@ def test_the_words_of_each_reason(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
-    quoted = Counter[str]()
+    quoted = 0
     for r, c in many:
         note = _titled(r, "Atrial fibrillation: review")
         if note is None:
@@ -400,31 +411,10 @@ def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
         slowed = c.onset.symptom and any(m.drug_class in RATE for m in c.started)
         assert (" settled." in note.text) == bool(slowed), note.id
         assert not (rate or slowed) or note.facts["pulse"] < 110, note.id
-        days = (note.written.date() - on).days
-        assert c.diagnosed is not None
-        if on >= c.diagnosed:
-            quoted["new"] += 1
-            assert days >= CFG["review_after_echo_days"][0], note.id
-        else:
-            quoted["on file"] += 1
-            assert (note.written.date() - c.diagnosed).days >= CFG["review_days"][0], note.id
-    assert quoted["new"] > 200 and quoted["on file"] > 5
-
-
-def test_one_with_an_echocardiogram_in_the_24_months_before_has_no_second_one(many: Drawn) -> None:
-    without = 0
-    for r, c in many:
-        if c.echo is None:
-            continue
-        since = c.echo - timedelta(days=CFG["echo_recent_days"])
-        dates = [d.written.date() for d in _echoes(r)]
-        recent = [day for day in dates if since <= day < c.echo]
-        assert (c.echo in dates) != bool(recent), r.person.id
-        without += bool(recent)
-        note = _own(r)[0]
-        on_file = any(c.diagnosed and day < c.diagnosed for day in recent)
-        assert ("Echocardiogram requested." in note.text) != on_file, note.id
-    assert without > 5
+        assert c.diagnosed is not None and on >= c.diagnosed, note.id
+        assert (note.written.date() - on).days >= CFG["review_after_echo_days"][0], note.id
+        quoted += 1
+    assert quoted > 200
 
 
 def test_the_report_of_atrial_fibrillation_without_heart_failure(many: Drawn) -> None:
@@ -435,12 +425,12 @@ def test_the_report_of_atrial_fibrillation_without_heart_failure(many: Drawn) ->
             if d.written.date() != c.echo:
                 continue
             if failing:
-                assert "Indication: Heart failure." in d.text, d.id
+                assert "Indication: New atrial fibrillation with heart failure." in d.text, d.id
                 assert d.facts["lvef"] == r.lvef and d.facts["left_atrium"] == "severely"
                 continue
             assert (
-                "Indication: Atrial fibrillation. Assess left ventricular function and left atrial "
-                "size." in d.text
+                "Indication: New atrial fibrillation. Assess left ventricular function and left "
+                "atrial size, and look for atrial thrombus." in d.text
             )
             assert 55 <= d.facts["lvef"] <= 65 and d.facts["reduced"] is False
             assert d.facts["left_atrium"] in ("mildly", "moderately")

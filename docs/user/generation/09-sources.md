@@ -286,6 +286,13 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   no eGFR in children.
 - Kidney Health Australia, *CKD Management in Primary Care*, 5th edition, 2024: monitoring by
   action plan; albuminuria thresholds; order of ACE inhibitor or ARB and SGLT2 inhibitor.
+- "The European Biological Variation Study (EuBIVAS): a summary report", *Clin Chem Lab Med*,
+  https://doi.org/10.1515/cclm-2021-0370 (Table 2), and for the blood count "Systematic review and
+  meta-analysis of within-subject and between-subject biological variation estimates of 20
+  haematological parameters", *Clin Chem Lab Med*, https://doi.org/10.1515/cclm-2019-0658 (Table 2):
+  the variation within one person, which decides what is repeated at a new atrial fibrillation.
+- CARPA *Standard Treatment Manual*, 8th edition, "Warfarin", and "How to manage warfarin therapy",
+  *Australian Prescriber* 2015 (PMID 26648615): the INR tests of the first weeks.
 - CKD-EPI 2009 equation (without race coefficient); Friedewald and Sampson-NIH LDL equations;
   IFCC–NGSP HbA1c master equation.
 - Garcia-Casal et al., Cochrane 2021, doi:10.1002/14651858.CD011817.pub2: ferritin threshold.

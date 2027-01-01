@@ -367,8 +367,10 @@ adults with the prevalence of the population (seeds 4 to 8).
    4](04-medicines.md#medicines-of-a-new-atrial-fibrillation)).
 4. **The tests** not done in the last 90 days: a full blood count, kidney and thyroid function, and
    where the stroke score is 1 or more liver function and a coagulation profile. Blood is collected
-   1 to 3 days later. A result outside its interval is named in the note and asked for again at six
-   weeks (95 of the 237), and holds up nothing.
+   1 to 3 days later. The note names each result outside its interval and says what is done about
+   it. Only a clear abnormality is asked for again at six weeks (40 of the 237): one further beyond
+   its limit than 1.65 times the variation within a healthy person, or an eGFR below 60 where no
+   kidney disease is known (ruled 2027-01-01; `cohort/repeats.py`). Nothing waits for it.
 5. **The decision**, 4 to 8 days after the diagnosis. The note counts the stroke risk (CHA2DS2-VA)
    and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
    score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
@@ -378,9 +380,10 @@ adults with the prevalence of the population (seeds 4 to 8).
    the patient prefers not to. A regular NSAID stops with the start, and **the pain management
    review** follows 2 to 4 weeks later, as at a [new kidney
    disease](#chronic-kidney-disease-found-during-the-history).
-6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, unless one is on record in
-   the 24 months before, and **the review** follows within two weeks of it, or 4 to 6 weeks after
-   the diagnosis. It repeats the report's conclusion and acts on it: a referral for a severe aortic
+6. **The echocardiogram** is reported 2 to 6 weeks after the diagnosis, however recent the last one
+   (ruled 2027-01-01), and looks for an atrial thrombus. What an earlier one found is still there.
+   The routine one of heart failure is then not done for 24 months. **The review** follows within
+   two weeks of the report. It repeats the report's conclusion and acts on it: a referral for a severe aortic
    stenosis, a cardiology review for a reduced ejection fraction (ruled 2026-12-30).
 7. **Where the history ends first**, what was to come after the last day is not there: a patient
    found in the last week has the first note and no decision.

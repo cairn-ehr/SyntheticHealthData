@@ -64,7 +64,7 @@ def test_a_finding_that_the_conclusion_leaves_out_stays_unremarked(
 ) -> None:
     """Whether a reader sees it is what it is there to test (call 21 of the design)."""
     r, _, c = forced(monkeypatch, 1353, before_end(500))
-    (scan,) = [d for d in r.documents if d.facts.get("procedure") == "ECHO"]
+    *_, scan = [d for d in r.documents if d.facts.get("procedure") == "ECHO"]
     planted = replace(
         scan, facts={**scan.facts, "incidental": {"key": key, "placement": placement}}
     )
@@ -75,7 +75,7 @@ def test_a_finding_that_the_conclusion_leaves_out_stays_unremarked(
 
 
 def test_the_sentences_that_go_by_the_patient_are_there_for_them_alone() -> None:
-    seen = dict.fromkeys(("asthma", "on file", "booked", "have", "has", "well"), 0)
+    seen = dict.fromkeys(("asthma", "booked", "have", "has", "well"), 0)
     for r, c in forced_on_all():
         notes = {d.title: d for d in r.documents if "-NOTE-AF" in d.id}
         first, day = notes["New diagnosis: atrial fibrillation"], c.diagnosed
@@ -91,12 +91,9 @@ def test_the_sentences_that_go_by_the_patient_are_there_for_them_alone() -> None
         if asked:
             assert "Review with results in one week" in first.text
         if (results := notes.get("Atrial fibrillation: results")) is not None:
-            on_file = "Echocardiogram requested." not in first.text
             on = results.written.date()
-            waits = not on_file and not any(day <= d.written.date() <= on for d in echoes)
-            assert ("Review at 4 to 6 weeks." in results.text) == on_file, r.person.id
+            waits = not any(day <= d.written.date() <= on for d in echoes)
             assert ("Echocardiogram booked. Review when" in results.text) == waits, r.person.id
-            seen["on file"] += on_file
             seen["booked"] += waits
         if (review := notes.get("Atrial fibrillation: review")) is not None and c.onset.symptom:
             slowed = any(m.drug_class in FOR_THE_RATE for m in c.started)

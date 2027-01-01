@@ -381,9 +381,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         if diabetes is not None and diabetes.diagnosed:
             letters_from = diabetes.diagnosed + timedelta(days=found_cfg["no_letter_days"])
         asked = kidney_albuminuria.repeated(usual.kidney)
-        written = documents_for(
-            record, stream(spec.seed, "documents", person.id), zone, end, letters_from, asked
-        )
+        echoed = usual.fibrillation.echo if usual.fibrillation is not None else None
+        for_these = stream(spec.seed, "documents", person.id)
+        written = documents_for(record, for_these, zone, end, letters_from, asked, echoed)
         if diabetes is not None:
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone

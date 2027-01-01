@@ -58,11 +58,12 @@ from synthetichealthdata.cohort.model import (
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.rendering import Context, unsettled
+from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.spec import CohortSpec, _pick, parameters, stream
 from synthetichealthdata.cohort.visits import blood_pressure
 
 REPEAT = "repeat of an abnormal result"
-"""The reason of the collection that repeats a panel with a result outside its interval."""
+"""The reason of the collection that repeats a panel with a clear abnormality (repeats.py)."""
 TESTS = ("FBC", "EUC", "TFT")
 """The panels requested for everyone newly found (design, question 5)."""
 BEFORE_AN_ANTICOAGULANT = ("LFT", "COAG")
@@ -224,14 +225,15 @@ def played(
                 started=(*course.started, *relief),
             )
 
-    # 6. A panel with a result outside its interval, again.
+    # 6. A panel with a clear abnormality, again.
     repeated = free_day(record, collected + timedelta(days=cfg["repeat_days"]))
+    ill = kidney_disease(record, collected)
     abnormal = tuple(
         p.code
         for e in episodes
         if asked and e.collected.date() == collected
         for p in e.panels
-        if p.code in asked and any(r.flag != "N" for r in p.results)
+        if p.code in asked and sorted_out(p.results, ill)[0]
     )
     if abnormal and repeated < end:
         course = replace(course, collections=(*course.collections, (repeated, abnormal, REPEAT)))

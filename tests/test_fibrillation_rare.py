@@ -300,7 +300,7 @@ def test_a_patient_who_takes_digoxin_gets_no_medicine_for_the_rate(
     first = fibrillation_documents(taking, course, (), random.Random(1), zone, SPEC.as_of)[0]
     assert first.facts["plan"][:2] == [
         "New atrial fibrillation, well.",
-        "Already takes digoxin: no medicine for the rate.",
+        "Already takes digoxin: no further rate control medication required at this stage.",
     ]
 
 

@@ -29,6 +29,7 @@ from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
 from synthetichealthdata.cohort.notes import progress_note
 from synthetichealthdata.cohort.rendering import Context, _day, unsettled
 from synthetichealthdata.cohort.scans import echocardiogram, renal_ultrasound
+from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
 
 
@@ -64,12 +65,15 @@ def documents_for(
     as_of: date,
     diabetes_letter_from: date = date.min,
     repeated: Collection[date] = (),
+    echoed: date | None = None,
 ) -> tuple[Document, ...]:
     """Every document the record calls for, oldest first. No endocrinologist is written to
     about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
     has its first months with the GP. `repeated`: the days on which a first raised
     albumin/creatinine ratio was collected that the GP repeats (`kidney_albuminuria.repeated`),
-    for the review's plan."""
+    for the review's plan. `echoed`: the day of the echocardiogram of an atrial fibrillation that
+    the GP found, whose document is written elsewhere (fibrillation_notes.py): no routine one of
+    heart failure is done within 24 months after it, and the cardiologist quotes that one."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -93,8 +97,20 @@ def documents_for(
     if record.has("heart_failure") and record.episodes:
         echo_day = after(record.episodes[min(1, len(record.episodes) - 1)], 5, 30)
         if echo_day is not None:
-            echo = echocardiogram(Context(record, echo_day), rng, zone, next_number("imaging"))
-            docs.append(echo)
+            found = record.irregular_from[0] if record.irregular_from else None
+            lately = timedelta(
+                days=parameters()["onset"]["atrial_fibrillation"]["echo_recent_days"]
+            )
+            done = echoed is not None and echoed <= echo_day <= echoed + lately
+            # Between the diagnosis and the one asked for then: it takes the place of that one.
+            new = found is not None and found <= echo_day and (echoed is None or echo_day < echoed)
+            # Drawn in any case, so that the draws after it are the same.
+            number = counts["imaging"] + 1
+            echo = echocardiogram(Context(record, echo_day), rng, zone, number, new=new)
+            if not done:
+                docs.append(echo)
+                counts["imaging"] = number
+            quoted = echoed if done and echoed is not None else echo_day
             seen = working_day(echo_day + timedelta(days=rng.randint(14, 45)))
             if seen < as_of:
                 kind = "reduced" if echo.facts["reduced"] else "preserved"
@@ -107,7 +123,7 @@ def documents_for(
                         HEART_CLINIC.format(state=record.person.state),
                         "heart failure",
                         f"Heart failure with {kind} ejection fraction, LVEF "
-                        f"{echo.facts['lvef']}% on echocardiogram of {_day(echo_day)}.",
+                        f"{echo.facts['lvef']}% on echocardiogram of {_day(quoted)}.",
                         [
                             "Continue current heart failure therapy; up-titrate as tolerated.",
                             "Daily weights; contact the GP if weight rises more than 2 kg in "

@@ -139,11 +139,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
 
 ## Decisions owed
 
-- [ ] **(decision)** Atrial fibrillation found by the GP during an adult's history (step F1, built 2026-12-30 on the
-      rulings of 2026-12-29): judge the drawn examples (`out/review/adult_af_onset_examples.md`, 25 questions at its
-      head) and the calls of the design's "As built: F1"
-      (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): seven of the plan's nine, and
-      thirteen made while building. Questions 1 to 6 are ruled and built (2026-12-30); 7 to 25 are open.
+- [ ] **(decision)** Atrial fibrillation found by the GP during an adult's history (step F1): the 25 questions of the
+      drawn examples (`out/review/adult_af_onset_examples.md`) are ruled and built (2026-12-30, 2027-01-01). Judge the
+      calls of the design's "As built: F1"
+      (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`), above all the new ones, 23 to 26.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
@@ -294,16 +293,18 @@ do yet". Items marked **(decision)** wait on the maintainer.
       handbook's 5th edition, its tests, notes and medicine changes (2026-12-18).
 - [x] Atrial fibrillation found by the GP during the history (step F1): the age at onset from yearly rates, the visit
       with its ECG, tests with a coagulation profile, both risk scores, the anticoagulant, a medicine for the rate,
-      the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30).
+      the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30); warfarin's
+      first weeks, and only clear abnormalities repeated (2027-01-01).
 - [ ] After F1 (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F2, a hospital finds
       it; F3, paroxysmal and the cardiologist; a second medicine for a rate that stays fast ("not unusual", ruled
-      2026-12-29); warfarin's first weeks. What F1 leaves out, and older faults it showed: #165.
+      2026-12-29). What F1 leaves out, and older faults it showed: #165.
 - [ ] A kidney function extrapolated below 0 bars every medicine: about 1 adult in 1,000 takes none (#166).
+- [ ] A review after an acute kidney injury can name an eGFR of 70 as possible kidney disease: 1 in 20,000 adults
+      (#167).
 - [ ] The age at onset from yearly rates for the other fifteen conditions, in a step of its own (ruled 2026-12-29).
 - [ ] The other conditions that never begin during the history (heart failure, then IHD: the maintainer, 2026-12-16),
       with a consultation and note of their own. For heart failure (ruled 2026-12-29): an echocardiogram is repeated
-      within 24 months where it is needed, as at a decompensation without an obvious reason; today its own can follow
-      a new atrial fibrillation's within days.
+      within 24 months where it is needed, as at a decompensation without an obvious reason.
 - [ ] Anticoagulation in atrial fibrillation ignores stroke risk, but for the patients the GP finds, and no patient
       has a stroke or TIA to score (#160). A beta blocker the PBS keeps for heart failure is given without it, with a
       PBS item (#161). Atrial fibrillation has one prevalence from 45 to 64, and a remote community the national one

@@ -26,6 +26,7 @@ from synthetichealthdata.cohort.fibrillation import (
 from synthetichealthdata.cohort.fibrillation_course import REPEAT, begins, draw
 from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
+from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.simulate import draw_patient
 from tests import fibrillation_cohort
 from tests.fibrillation_cohort import (
@@ -334,18 +335,15 @@ def test_nobody_without_the_course_has_a_coagulation_profile(
     assert everyone[1] == []
 
 
-def test_a_panel_is_repeated_where_a_result_of_it_was_outside_its_interval(drawn: Drawn) -> None:
+def test_a_panel_is_repeated_where_a_result_of_it_was_clearly_abnormal(drawn: Drawn) -> None:
     repeats = 0
     for r, c in drawn:
         if not c.collections:
             continue
         day, panels, why = c.collections[0]
         assert why == NEW
-        outside = {
-            code
-            for code in panels
-            if any(x.flag != "N" for x in panel_of(collection_on(r, day), code).values())
-        }
+        ill, e = kidney_disease(r, day), collection_on(r, day)
+        outside = {code for code in panels if sorted_out(panel_of(e, code).values(), ill)[0]}
         later = {code for _, codes, _ in c.collections[1:] for code in codes}
         assert all(x[2] == REPEAT for x in c.collections[1:])
         if day + timedelta(days=CFG["repeat_days"] + 14) < end_of(r):

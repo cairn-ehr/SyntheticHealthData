@@ -357,8 +357,8 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, or 4 to 6 weeks after the diagnosis where one was on file, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results with those outside their interval named, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
-| Echocardiogram | With heart failure; 2 to 6 weeks after a new atrial fibrillation, where none is on record in the 24 months before | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results, with those outside their interval named and what is done about each, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
+| Echocardiogram | With heart failure, but not in the 24 months after one for a new atrial fibrillation; 2 to 6 weeks after a new atrial fibrillation, however recent the last one | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). One for a new atrial fibrillation looks for an atrial thrombus and keeps what an earlier one found. For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Nephrology letter for albuminuria | 4 to 10 weeks after the urine report and ultrasound of kidney disease found by its albumin/creatinine ratio, where the GP refers (`cohort/kidney_referral.py`) | KDIGO's stage, that the cause is uncertain and what to consider, what the urine and the scan showed; an ACE inhibitor or ARB, an SGLT2 inhibitor where the PBS pays for one, when to refer again. |
@@ -818,11 +818,17 @@ other patients since the name lists were replaced (see Names below).
   palpitations, breathlessness on exertion, tiredness or dizziness; an ECG in the practice confirms
   it that day. The rate is 110 or less, as a faster one goes to hospital. From 90 a medicine for it
   starts: metoprolol tartrate 25 mg twice daily; with heart failure one of its own beta blockers at
-  the lowest strength; diltiazem 180 mg with asthma; digoxin 62.5 micrograms for a patient who has a
-  beta blocker already, or both asthma and heart failure. The tests that are not recent (90 days)
+  the lowest strength; diltiazem CR 180 mg with asthma; digoxin 62.5 micrograms for a patient who has
+  a beta blocker already, or both asthma and heart failure. The tests that are not recent (90 days)
   are collected 1 to 3 days later: a full blood count, EUC and thyroid function, and at a stroke
-  score of 1 or more liver function and a coagulation profile. A result outside its interval is
-  named in the note and asked for again at six weeks (40% of patients).
+  score of 1 or more liver function and a coagulation profile. The note names each result outside
+  its interval and what is done about it. **Only a clear abnormality is asked for again at six weeks**
+  (ruled 2027-01-01; `cohort/repeats.py`, `[onset.atrial_fibrillation.repeat]`; 17% of patients, 40%
+  before): a result further beyond its limit than 1.65 times the variation within one healthy person
+  (EuBIVAS, https://doi.org/10.1515/cclm-2021-0370; for the blood count
+  https://doi.org/10.1515/cclm-2019-0658), or, where no kidney disease is known, any eGFR below 60.
+  Where it is known the creatinine, urea and eGFR are left to its routine tests. A short APTT and a
+  low PT, INR, creatinine or urea are never repeated.
 
   At the visit for the results the GP counts CHA2DS2-VA and HAS-BLED and decides (ruled): no
   anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds (0.53
@@ -835,10 +841,12 @@ other patients since the name lists were replaced (see Names below).
   stop the same day, and a pain management review follows a stopped NSAID 2 to 4 weeks later, as at
   a new kidney disease (paracetamol starts there where none is taken that day). Where none starts
   the note gives the reason, and where one starts against a higher bleeding score, that the risk was
-  weighed against the benefit. An echocardiogram follows 2 to 6 weeks after the diagnosis, unless
-  one is on record in the 24 months before, and then the review, which repeats the report's
-  conclusion and acts on it: a referral for a severe aortic stenosis, a cardiology review for a
-  reduced ejection fraction (ruled 2026-12-30). A visit on the day of the yearly review is on that
+  weighed against the benefit. An echocardiogram follows 2 to 6 weeks after the diagnosis, however
+  recent the last one, and looks for an atrial thrombus (ruled 2027-01-01; none has one). What an
+  earlier one found is in it too, and the routine one of heart failure is then not done for 24
+  months. After it comes the review, which repeats the report's conclusion and acts on it: a
+  referral for a severe aortic stenosis, a cardiology review for a reduced ejection fraction (ruled
+  2026-12-30). A visit on the day of the yearly review is on that
   one note (`cohort/one_consultation.py`; the other courses' visits too). On a direct anticoagulant
   the kidneys are tested with the routine collections, about once a year (292 to 438 days apart) or
   more often where another condition asks for it, and about every six months (146 to 218 days) where
@@ -1187,7 +1195,8 @@ other patients since the name lists were replaced (see Names below).
     diuretics.
   - Sodium falls with thiazides.
   - Haemoglobin falls with CKD stage.
-  - INR runs at about 2.5 on warfarin. The report prints no reference interval and flags only a
+  - INR runs at about 2.5 on warfarin, and climbs there evenly from the patient's own over the first
+    14 days (ruled 2027-01-01; the even climb is illustrative). The report prints no reference interval and flags only a
     critical result (8.0 or more). The interval of people not anticoagulated (0.9–1.3) does not
     apply, and laboratories often do not have the indication for warfarin, so they cannot give a
     therapeutic range and do not flag against one (the maintainer, 2026-11-28). In the coagulation
@@ -1303,7 +1312,11 @@ other patients since the name lists were replaced (see Names below).
   35; issue 116, the maintainer's ruling). The laboratory's flag keeps the ranges by sex of its
   2012 position statement.
   Electrolytes are rechecked 7–14 days after an ACE inhibitor, ARB, MRA or diuretic starts, and INR
-  is checked monthly on warfarin. After a new atrial fibrillation the kidneys are tested with the
+  is checked monthly on warfarin. Where warfarin begins during the history, for whatever reason, the
+  INR is first checked daily for five days, twice weekly for two weeks and weekly for four weeks
+  (`[monitoring] warfarin_start_days`; the CARPA *Standard Treatment Manual*, 8th edition, and "How to
+  manage warfarin therapy", *Australian Prescriber* 2015; ruled 2027-01-01; that it is stable after
+  two weeks twice weekly is a judgement). After a new atrial fibrillation the kidneys are tested with the
   routine collections on a direct anticoagulant, about once a year, and about every six months
   (182 days, give or take a fifth) where the eGFR was 30 to 50 when it started (the Australian
   guideline asks for "at least twice yearly").
@@ -3186,18 +3199,14 @@ PT, APTT and fibrinogen. Its worker was not run.
 - **The course of a new atrial fibrillation is one plan, not adjusted.** Nobody gets a second
   medicine for a rate that stays fast, another dose, or a second look at an anticoagulant not
   started. An anticoagulant is changed when the kidneys fall below its limit, but not its dose when
-  they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. An INR
-  can be collected the day warfarin starts and already reads about 2.5. Where an EUC is asked for in
-  a patient whose kidney disease is known, a result that is usual for them is still outside its
-  interval and is asked for again at six weeks (12 of the 40 who have it). A patient who already
-  takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis and
-  "rate controlled" at the review. After a fast rate, "rate controlled" can stand beside a pulse of
+  they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. The dose
+  of warfarin is not on record, every INR is stable after the same two weeks, and no note says what
+  an INR or a repeated test showed. After a fast rate, "rate controlled" can stand beside a pulse of
   100 to 109 (none of 355). Diltiazem lowers no blood pressure, as its class is not among those of
   `[blood_pressure]`.
-- **Documents of a new atrial fibrillation can meet others.** The echocardiogram that every patient
-  with heart failure has can follow the course's own within days. The review asks for a cardiologist
+- **Documents of a new atrial fibrillation can miss others.** The review asks for a cardiologist
   where the report calls for one, and no letter comes back; a finding that the report's own
-  conclusion leaves out it does not mention. The kidney course reads the blood pressure of its visit
+  conclusion leaves out it does not mention, and no echocardiogram finds an atrial thrombus. The kidney course reads the blood pressure of its visit
   without the fall of a beta blocker started for the rate.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
   diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back

@@ -233,12 +233,12 @@ and 152 an anticoagulant.
 |---|---|---|
 | Metoprolol tartrate 50 mg | half a tablet twice daily | A rate of 90 or more at the ECG, without asthma, heart failure or a beta blocker already |
 | A beta blocker of heart failure | its lowest strength | The same, with heart failure |
-| Diltiazem 180 mg, controlled release (PBS 1312C) | daily | The same, with asthma and no heart failure |
+| Diltiazem CR 180 mg, controlled release (PBS 1312C) | daily | The same, with asthma and no heart failure |
 | Digoxin 62.5 micrograms | daily | The same, with a beta blocker already, or with both asthma and heart failure; nobody who takes digoxin already |
 | Apixaban | 5 mg twice daily; 2.5 mg from 80 with a creatinine of 133 umol/L or more | By its share of the three on the PBS |
 | Rivaroxaban | 20 mg daily; 15 mg below an eGFR of 50; not started below 30 | The same |
 | Dabigatran | 150 mg twice daily; 110 mg from 75 or at an eGFR of 50 or less | The same |
-| Warfarin | as directed by INR | Only where the kidneys allow none of the three |
+| Warfarin | as directed by INR; the first weeks' tests are in [chapter 5](05-pathology.md) | Only where the kidneys allow none of the three |
 
 **The kidneys of the day decide** (ruled 2026-12-30). At the first later result below the drug's
 limit (an eGFR of 30 for dabigatran, 25 for apixaban, 15 for rivaroxaban) the GP changes it, the day

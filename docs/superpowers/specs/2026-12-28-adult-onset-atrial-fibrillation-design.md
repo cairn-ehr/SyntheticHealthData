@@ -3,7 +3,8 @@
 Status: **step F1 is built** (2026-12-30): "As built: F1", at the end. Approved on 2026-12-29 ("design approved"),
 after two rounds of rulings ("Ruled by the maintainer" and "The open points, ruled"): "Design (step F1)" with the
 seven calls listed under "Calls made in bringing the design into line". The plan of step F1 makes nine calls of its
-own, reviewed by the maintainer the same day; the thirteen made while building are in "As built: F1":
+own, reviewed by the maintainer the same day; the thirteen made while building are in "As built: F1", and so is what
+was ruled on the drawn examples on 2027-01-01, which changes some of the design below:
 `docs/superpowers/plans/2026-12-29-adult-onset-atrial-fibrillation-f1.md`. F2 (a hospital finds it) and F3
 (paroxysmal, the cardiologist) are not built. Issue 20; the third of the five adult onsets, after type 2 diabetes
 (`2026-12-16-adult-onset-diabetes-design.md`) and chronic kidney disease (`2026-12-17-adult-onset-ckd-design.md`).
@@ -589,10 +590,11 @@ the draw and the end of the history to the days of the event, on a stream `"fibr
    a heart failure report throughout (its indication, left ventricle, valves and conclusion), so this is a second
    form of it for atrial fibrillation without heart failure: a normal left ventricle (an ejection fraction drawn at
    55% to 65%), a left atrium mildly or moderately dilated, no significant valve disease. Its wording is judged on
-   the drawn examples. A patient with heart failure and none in 24 months has the report they have today.
+   the drawn examples. A patient with heart failure has the report they have today. *Ruled 2027-01-01*: everyone has
+   one, however recent the last, and it looks for an atrial thrombus.
 4. **The results visit**, 4 to 8 days after the diagnosis: the note quotes the results as printed and names any
    outside its interval, and decides. A test of this collection outside its interval is asked for again 6 weeks later,
-   alone, and does not hold up the decision (question 5, accepted). Both scores are counted here and written with
+   alone, and does not hold up the decision (question 5, accepted; *ruled 2027-01-01*: only a clear abnormality). Both scores are counted here and written with
    their items: the stroke score again, and HAS-BLED (`bleeding_score(record, day)`, call 4) from the results this
    note quotes, or the last on record where none was owed, and from the last blood pressure recorded up to this day,
    which is the one this note prints if it prints one. An anticoagulant is started with the chance: none at a score of
@@ -601,8 +603,8 @@ the draw and the end of the history to the days of the event, on a stream `"fibr
    gives the reason (call 5) and an antiplatelet goes on. Where no test was owed there is no such visit, and the
    decision is made at the diagnosis.
 5. **The review**, within two weeks of the echocardiogram's report, or 4 to 6 weeks after the diagnosis without one.
-6. **Kidney function afterwards** (ruling 10): at least yearly on a direct anticoagulant, and every 6 months where
-   the eGFR at the start was 30 to 50. The builder shortens that patient's monitoring interval; nothing else is
+6. **Kidney function afterwards** (ruling 10): about yearly on a direct anticoagulant, and about every 6 months where
+   the eGFR at the start was 30 to 50 (worded so on 2027-01-01; it was "at least yearly"). The builder shortens that patient's monitoring interval; nothing else is
    added.
 
 A step past the end of the history is left out, with everything after it: a patient diagnosed in the last week has
@@ -721,7 +723,7 @@ fitted again.
 | Warfarin | 1 | 5 | only where the kidneys allow no other |
 | A medicine for the rate | 8: metoprolol tartrate 5, digoxin 2, diltiazem 1 | 62: metoprolol tartrate 44, digoxin 10, diltiazem 7, nebivolol 1 | |
 | Already on a beta blocker | 3 of 41 | 20 of 237 (8%) | 51%: see below |
-| A test repeated at six weeks | 19 of 41 | 95 of 237 (40%) | |
+| A test repeated at six weeks (since 2027-01-01) | 5 of 41 | 40 of 237 (17%); it was 95 | |
 | Stopped at the start: antiplatelet; NSAID, each with its pain management review | 4; 0 | 14; 5 | |
 
 The shares on the last day among everyone with atrial fibrillation, beside `[treatment_targets.atrial_fibrillation]`;
@@ -783,6 +785,42 @@ open points, ruled", 4): 3 of the 355.
     237 and 8 of the 355).
   - The yearly review and a course's note of the same day are one note, in every course (`one_consultation.py`).
 
+**Ruled on the drawn examples on 2027-01-01, and built** (questions 7 to 25; chapter 10 of the user guide has the
+words). The figures are of the examples' 355 patients:
+
+- **Warfarin's first weeks** follow CARPA's schedule: the INR is tested daily for five days, twice weekly until stable,
+  weekly for four weeks, then monthly (`[monitoring] warfarin_start_days`). It climbs evenly from the patient's own
+  to its level over 14 days (`physiology.warfarin_since`). The strength of the tablet stays. This holds for everyone
+  who begins warfarin in the history, so 3 of 8,000 adults (seed 4) without this course have other collections.
+- **Only clear abnormalities are repeated** (`repeats.py`): a result further beyond its limit than 1.65 times the
+  variation within one healthy person. Three exceptions: in known kidney disease the creatinine, urea and eGFR are
+  left to the routine tests (a potassium or sodium past the margin is still repeated); without it every eGFR below 60
+  is repeated; a short APTT and a low PT, INR, creatinine or urea never are. 54 have a test repeated, where 138 had.
+  The note says what is done about each result: "to be repeated in six weeks", "Minor, not repeated", "Known kidney
+  disease, followed with the routine tests".
+- **Every new atrial fibrillation has an echocardiogram**, however recent the last one (18 had one in the 24 months
+  before): "new onset of AF is a good reason for repeating". It looks for an atrial thrombus. The routine one of heart
+  failure is left out within 24 months after it, and one that falls between the diagnosis and the course's own takes
+  its place. This changes call 6 below.
+- **No medicine for the rate** reads "no rate control required at this stage", or "no further rate control medication
+  required at this stage" for a patient who takes one, which the note names.
+- **Diltiazem** is "CR 180 mg" in the notes and on the medicine list.
+- **Accepted as built**: the days between kidney tests, "rate controlled" under 110, the 14 days before the review,
+  the share already on a beta blocker, nobody diagnosed under 18, "changed to" and "dose changed" without a note, and
+  the other words of questions 21 to 25. Call 13 and the words of calls 8 and 10 are ruled with them.
+
+The calls made in building these, to judge:
+
+23. **The sentence on the thrombus**: "No atrial thrombus is seen; transthoracic images do not exclude one in the left
+    atrial appendage." No adult has a thrombus there.
+24. **The words where nothing is repeated**: "Outside the interval on 05/07/2024, minor, not repeated: APTT 23 s
+    (low)."
+25. **Stable after two weeks**: the twice-weekly tests always last two weeks, as the model's INR is in the range by
+    then; nobody's takes longer. The even climb over 14 days is illustrative.
+26. **What an earlier echocardiogram found is in the new one too**: the same left ventricle, valves, planted finding
+    and conclusion; the rhythm, the diastolic function and the left atrium are the day's own. A stenosis would
+    otherwise have vanished within weeks.
+
 **The nine calls of the plan**, of which 6 and 7 are ruled, to judge on the drawn examples
 (`out/review/adult_af_onset_examples.md`):
 
@@ -795,8 +833,8 @@ open points, ruled", 4): 3 of the 355.
    quarter of its width as the standard deviation. Illustrative.
 5. The pulse of a later note is the ECG's rate, 15 lower from 14 days after a medicine for the rate starts, plus a
    third of the distance of the usual draw from 72.
-6. No second echocardiogram with one on record in the 24 months before. *Ruled 2026-12-29*; the repeat at a
-   decompensation is heart failure's.
+6. No second echocardiogram with one on record in the 24 months before. *Ruled 2026-12-29, and changed 2027-01-01*: a
+   new atrial fibrillation always has one. The repeat at a decompensation is heart failure's.
 7. A patient who already takes digoxin gets no medicine for the rate. *Ruled 2026-12-29*; a second medicine is not
    built.
 8. At a score of 0 the note says no anticoagulant is recommended at this score; where one is recommended and refused,
@@ -842,16 +880,12 @@ open points, ruled", 4): 3 of the 355.
 
 **Known limits** (those to judge or to build are in #165):
 
-- **The kidneys are not tested "at least yearly" on a direct anticoagulant** (step 6 of "The course"). The routine
+- **The kidneys are tested about yearly on a direct anticoagulant**, not at least yearly (ruled 2027-01-01). The routine
   collections come at their interval times 0.8 to 1.2, as every adult's do: a year is 292 to 438 days, and the closer
   watch, 182 days, is 146 to 218. Of the 344 intervals between two kidney tests on one among the examples' 355, 38 are
-  longer than 365 days (up to 431); of the 75 under the closer watch 2 are longer than 182 (up to 212). Asked.
-- An INR can be collected on the day warfarin starts, and already reads about 2.5: the first weeks are not titrated.
-- Where an EUC is asked for in a patient whose kidney disease is known, a result that is usual for them is still
-  outside its interval and is asked for again at six weeks (12 of the 40 who have it; 19 of the 67 among the examples'
-  355).
-- The echocardiogram that every patient with heart failure has can follow the course's own within days: the 24 months
-  hold only for one before it. It waits for the heart failure step.
+  longer than 365 days (up to 431); of the 75 under the closer watch 2 are longer than 182 (up to 212).
+- The dose of warfarin is not on record ("as directed by INR"), and no note says that an INR was acted on.
+- The result of a repeated test is not commented on in a note of its own.
 - The dose of an anticoagulant is not reduced when the kidneys fall less far than its limit (#123), nobody on
   rivaroxaban below an eGFR of 25 is sent to a specialist, and on dialysis its benefit is weighed by the two scores
   alone. An NSAID that a hospital stops and the patient goes on taking waits for F2.
@@ -859,9 +893,7 @@ open points, ruled", 4): 3 of the 355.
   (none in 27,000 adults).
 - **Diltiazem lowers no blood pressure**: its class, `rate_ccb`, is not among the classes of `[blood_pressure]`. All 7
   of the 355 who start it have a review, and in 4 the systolic pressure at it is higher than at the diagnosis.
-- A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the rate" at the diagnosis
-  and "rate controlled. Continue bisoprolol" at the review; from 90 digoxin starts beside it. After a fast rate, "rate
-  controlled" can stand beside a pulse of 100 to 109 (none of the 355).
+- After a fast rate, "rate controlled" can stand beside a pulse of 100 to 109 (none of the 355; accepted 2027-01-01).
 - The export's manifest gains the source of `rate_ccb`, so a whole export differs from `main` even where no patient
   does. Without atrial fibrillation only a few differ: those whose new kidney disease stops an NSAID (the paracetamol
   of its review) or meets the yearly review.
@@ -890,4 +922,5 @@ measurements has another record, so the figures above stand.
 **Checked against ReportTriage** (its `main`, c212ae2, 2026-12-31; format 11 still): its 9 database tests pass, and
 its survey reads every message, none rejected, on 300 patients (seed 1) in both profiles and with identity noise
 (1,038 messages each, one patient of this course) and on 3,000 (seed 4; 11,654 messages, seven such patients). It has
-no concept for PT, APTT or fibrinogen, and no rule for them.
+no concept for PT, APTT or fibrinogen, and no rule for them. The same runs were repeated after the rulings of
+2027-01-01, against the same commit, with the same outcome (11,684 messages on 3,000 patients).

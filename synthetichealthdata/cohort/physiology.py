@@ -203,6 +203,16 @@ def _ramp(med: MedicationEntry, day: date, days_to_full: int = 14) -> float:
     return 0.0 if elapsed < 0 else min(1.0, elapsed / days_to_full)
 
 
+def warfarin_since(record: PatientRecord, day: date) -> date | None:
+    """The day the warfarin taken on `day` was begun; None where none is. Another strength from the
+    day the one before stops is the same treatment running on."""
+    taken = [m for m in record.medications if m.drug == "warfarin"]
+    since = min((m.started for m in taken if m.active_on(day)), default=None)
+    while since and (before := [m.started for m in taken if m.started < since == m.stopped]):
+        since = min(before)
+    return since
+
+
 def measure(
     record: PatientRecord,
     baseline: Baseline,
@@ -257,10 +267,15 @@ def measure(
     )
     values["lymphocytes"] = max(0.4, baseline.lymphocytes + rng.gauss(0, 0.25))
     values["platelets"] = max(30.0, baseline.platelets + rng.gauss(0, 15))
-    on_warfarin = any(m.drug == "warfarin" for m in meds)
+    since = warfarin_since(record, day)
+    on_warfarin = since is not None
     values["inr"] = (
         max(0.8, rng.gauss(2.5, 0.45)) if on_warfarin else baseline.inr + rng.gauss(0, 0.05)
     )
+    if since is not None and (day - since).days < WARFARIN_DAYS:
+        # It climbs from the patient's own (ruled 2027-01-01).
+        climbed = (day - since).days / WARFARIN_DAYS
+        values["inr"] = baseline.inr + (values["inr"] - baseline.inr) * climbed
     if baseline.chemistry is not None:
         values.update(
             _chemistry(
@@ -304,6 +319,10 @@ def measure(
     return tuple(results)
 
 
+WARFARIN_DAYS = 14
+"""Days until the INR is at its level on warfarin, climbing evenly from the patient's own: in the
+range of 2 to 3 from about the tenth. Illustrative, as the other medicines' effects build up
+(`_ramp`)."""
 AKI_RECOVERY_DAYS = 10.0
 """After an acute kidney injury the creatinine falls back to the patient's usual level with
 this time constant: a third of the excess at discharge remains after 10 days, and a

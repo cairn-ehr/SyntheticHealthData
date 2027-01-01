@@ -151,6 +151,7 @@ def test_the_kind_of_heart_failure_is_in_the_record_and_the_echo_reports_it(coho
                 echoes += 1
                 assert d.facts["lvef"] == r.lvef and d.facts["reduced"] == r.heart_failure_reduced
                 assert f"LVEF {r.lvef}%" in d.text
-                measured = [o for o in r.observations if o.kind == "lvef"]
-                assert [(o.value, o.document_id) for o in measured] == [(r.lvef, d.id)]
+                # A new atrial fibrillation brings a second one.
+                measured = [o for o in r.observations if o.document_id == d.id]
+                assert [(o.kind, o.value) for o in measured] == [("lvef", r.lvef)]
     assert echoes > 20

@@ -148,14 +148,29 @@ def renal_ultrasound(
     )
 
 
+NO_ATRIAL_THROMBUS = (
+    "No atrial thrombus is seen; transthoracic images do not exclude one in the left atrial "
+    "appendage."
+)
+"""What every echocardiogram of a new atrial fibrillation finds: no adult has a thrombus there."""
+
+
 def echocardiogram(
-    ctx: Context, rng: random.Random, zone: ZoneInfo, number: int, failing: bool = True
+    ctx: Context,
+    rng: random.Random,
+    zone: ZoneInfo,
+    number: int,
+    failing: bool = True,
+    new: bool = False,
+    before: Document | None = None,
 ) -> Document:
     """The echocardiogram of heart failure, or with `failing=False` the one of atrial fibrillation
     without heart failure (fibrillation_notes.py): a normal left ventricle, a left atrium mildly or
     moderately dilated and no valve disease, so no finding is planted in it. In both the rhythm and
     the diastolic function, and in the first the left atrium, go by whether atrial fibrillation is
-    on record on the day."""
+    on record on the day. `new`: the one asked for at a new atrial fibrillation, which looks for an
+    atrial thrombus (ruled 2027-01-01). `before`: an earlier one of the patient, whose findings
+    are all still there, but for what goes by the rhythm."""
     record = ctx.record
     af = any(c.concept == "atrial_fibrillation" and c.active_on(ctx.day) for c in record.conditions)
     if failing:
@@ -186,6 +201,11 @@ def echocardiogram(
             ("lv", f"Normal left ventricular size and systolic function (LVEF {lvef}%)."),
             ("la", f"{atrium.capitalize()} dilated left atrium."),
         ]
+    if new:
+        indication = (
+            f"New atrial fibrillation{' with heart failure' if failing else ''}. Assess left "
+            "ventricular function and left atrial size, and look for atrial thrombus."
+        )
     findings = [
         ("lv", f"Left ventricle: {ventricle}. LVEF {lvef}% (biplane)."),
         (
@@ -202,10 +222,20 @@ def echocardiogram(
         ("valves", valves),
     ]
     state = {"reduced" if reduced else "preserved", "af" if af else "sinus"}
-    if failing:
+    facts = _planted_facts([])
+    if before is not None:
+        seen = before.text.split("Findings:\n")[1].split("\nConclusion:\n")[0].splitlines()
+        now = {x.split(":")[0]: x for key, x in findings if key in ("diastolic", "la")}
+        body = [now.get(x.split(":")[0], x) for x in seen]
+        end = before.text.split("Conclusion:\n")[1].splitlines()[:-1]
+        facts = {key: before.facts[key] for key in facts}
+    elif failing:
         body, end, planted = plant("echo", rng, findings, conclusion, state)
+        facts = _planted_facts(planted)
     else:
-        body, end, planted = [x for _, x in findings], [x for _, x in conclusion], []
+        body, end = [x for _, x in findings], [x for _, x in conclusion]
+    if new:
+        body.insert(body.index(LEFT_ATRIUM.format(atrium)) + 1, NO_ATRIAL_THROMBUS)
     cardiologist = _person(rng, HEART_CLINIC.format(state=record.person.state))
     text = "\n".join(
         [
@@ -241,7 +271,7 @@ def echocardiogram(
                 if record.irregular_from and ctx.day >= record.irregular_from[0]
                 else {}
             ),
-            **_planted_facts(planted),
+            **facts,
         },
     )
 
