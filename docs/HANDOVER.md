@@ -365,12 +365,13 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes (2026-12-17), chronic kidney disease (2026-12-18) and the GP's route of atrial fibrillation (F1, 2026-12-30)
-   are built: the State entries above. **Next: F2, a hospital finds the atrial fibrillation**. Its design waits for the
-   maintainer's approval and three answers: `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`;
-   no code before that. **Ruled** (chapter 10, 2027-01-01): who finds it, one set of shares for city practices and one
-   for the others; the remoteness area of the ABS in the suburb list (its site is offline until 4 January 2027, so that
-   part comes last); reversal, with its transoesophageal echocardiogram (TOE), is F3, directly after F2. The figures are
-   in `adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`. After F3 (also paroxysmal atrial fibrillation
+   are built: the State entries above. **Next: F2, a hospital finds the atrial fibrillation**. Its design is approved
+   (2027-01-01): `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`. **Its build plan waits for
+   the maintainer's review**: `docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`; no code before that.
+   **Ruled** (chapter 10, 2027-01-01): who finds it, one set of shares for city practices and one for the others; the
+   remoteness area of the ABS in the suburb list (its site is offline until 4 January 2027, so that part comes last);
+   reversal, with its transoesophageal echocardiogram (TOE), is F3, directly after F2. The figures are in
+   `adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`. After F3 (also paroxysmal atrial fibrillation
    and the cardiologist) comes heart failure. The age at onset from yearly rates for the other fifteen conditions is a
    step of its own (ruled 2026-12-29). **To judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it:
    #160, #161, #162, #165 and #167 (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's

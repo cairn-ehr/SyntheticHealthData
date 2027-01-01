@@ -1,7 +1,7 @@
 # Atrial fibrillation found by a hospital (step F2)
 
-Status: **for approval**. Nothing is built. Written on 2027-01-01, after the rulings of that day, and checked by a
-reviewer who read it as its builder. Issue 20; the second step of `2026-12-28-adult-onset-atrial-fibrillation-design.md`
+Status: **approved** by the maintainer on 2027-01-01 ("I approve the design"), with the answers under "The questions,
+answered". Nothing is built. Issue 20; the second step of `2026-12-28-adult-onset-atrial-fibrillation-design.md`
 ("the F1 design"), whose step F1, the GP's route, is built. The figures are in
 `research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_hospital.md` ("research" below, with its
 section).
@@ -89,7 +89,21 @@ ruled shares; the hospital's are those of 65 and over):
 **A default cohort of 3,000 has one practice**, so all of it is either a city's or not. Both kinds appear together only
 in a larger cohort (10,000 patients have 3 practices, 30,000 have 9).
 
-## The questions
+## The questions, answered (2027-01-01)
+
+1. **"Agreed"**: as recommended.
+2. **The hospital starts it for most of those who consent and whose stroke score is above the bleeding score; the others
+   go back to the GP**: "In the hospitals I work in, the majority gets started on an anticoagulant for those patients
+   who consent and thromboembolic risk score exceeds bleeding risk; other cases are usually referred back to the GP to
+   discuss options and risks in more detail". So the 0.3 put for another admission is too low. My reading, to check:
+   - "Consents" is F1's draw: the patients who get one in the end.
+   - Where the stroke score (CHA2DS2-VA) is not above the bleeding score (HAS-BLED), the hospital never starts one. That
+     is everybody of 65 to 74 with nothing else: one point each.
+   - "The majority" is 0.6 in the emergency department and during another admission, and 0.8 when admitted for the AF.
+   - A summary that reports no start asks the GP to discuss the options and the risks.
+3. **The example documents**: not commented on; approved with the design.
+
+### As put
 
 1. **During which other admission?** The cohort has three reasons for an adult's admission: pneumonia, acute kidney
    injury and heart failure. Of 202 patients whose AF a hospital would find, 15 have any, so the course has to bring
@@ -194,8 +208,8 @@ ventricular rate of 134 on the ECG.
 
 Clinical course:
 Admitted for rate control. Metoprolol was started, and the ventricular rate was 88 at discharge. The patient remained
-in atrial fibrillation. An anticoagulant was discussed and not started in hospital. Please decide about an
-anticoagulant with the patient.
+in atrial fibrillation. An anticoagulant was discussed and not started in hospital. Please discuss the options and the
+risks with the patient in more detail.
 
 Investigations:
  - Haemoglobin 141 g/L. Creatinine 94 umol/L (eGFR 65), potassium 4.4 mmol/L.
@@ -216,7 +230,7 @@ Follow-up:
  - GP review within 1 week of discharge.
 ```
 
-The request to decide is in the clinical course alone here; in most summaries it is under "Follow-up".
+The request to discuss it is in the clinical course alone here; in most summaries it is under "Follow-up".
 
 ### 5. The GP's visit after it, which decides
 
@@ -250,7 +264,8 @@ patient remained in atrial fibrillation at discharge, rate 84.
 Follow-up:
  - GP review within 1 week of discharge.
  - Please arrange a repeat chest X-ray in 6 weeks to confirm resolution.
- - New atrial fibrillation: please arrange thyroid function and an echocardiogram, and decide about an anticoagulant.
+ - New atrial fibrillation: please arrange thyroid function and an echocardiogram. No anticoagulant was started: please
+   discuss the options and the risks with the patient in more detail.
 ```
 
 Only in the clinical course (45%):
@@ -334,7 +349,7 @@ makes the patient known to the hospital from that day.
 | Length | 4 to 8 hours | 1 to 5 nights | that admission's own |
 | Hospital's tests | blood count, kidneys, troponin | those, and thyroid, liver, coagulation | blood count, kidneys |
 | Echocardiogram | the GP asks for it | in hospital; its conclusion is in the summary | the GP asks for it |
-| Started the anticoagulant, of those who get one (question 2) | 0.6 | 0.8 | 0.3 |
+| Started the anticoagulant, of those who get one and whose stroke score is above the bleeding score | 0.6 | 0.8 | 0.6 |
 
 - **The rate on arrival** is log-normal with a median of 111 and quartiles of 98 and 125, fitted to two figures: 72% at
   100 or more (Victoria's ambulances) and a mean of 121.6 among those (Ottawa). The fit gives a spread of 16.3 among
@@ -357,11 +372,11 @@ makes the patient known to the hospital from that day.
 
 ### The anticoagulant: one draw for whether, one for where
 
-F1's draw and shares decide whether the patient starts one. A second draw decides whether the hospital did it; if not,
-the GP does. So the share treated is F1's whatever question 2 is answered. The drug, dose and PBS item are F1's rules on
-the hospital's kidney result. A summary that reports a start gives the stroke score with its items; one that leaves it
-to the GP gives no score (Victorian departments wrote one down in 16% of patients before a project to improve it and 47%
-after).
+F1's draw and shares decide whether the patient starts one. Where they do, and the stroke score is above the bleeding
+score on the hospital's results, a second draw decides whether the hospital did it; if not, the GP does. So the share
+treated stays F1's. The drug, dose and PBS item are F1's rules on the hospital's kidney result. A summary that reports a
+start gives the stroke score with its items; one that leaves it to the GP gives no score (Victorian departments wrote
+one down in 16% of patients before a project to improve it and 47% after).
 
 **No anticoagulant is chosen on a kidney function that a stay still moves.** An acute kidney injury and a heart failure
 admission both move the creatinine in this cohort. At those two the hospital never starts one, and its summary leaves
@@ -399,9 +414,10 @@ review. No later routine echocardiogram of heart failure falls within 24 months,
 - **Admitted for the AF**: the layout of the adults' (example 4), written by the course, as the vasculitis admission's
   is. What it asks of the GP is in the clinical course alone in 0.3 of them, today's `buried_share`.
 - **During another admission**: that reason's own summary with the AF added (example 6). In 0.55 it is among the
-  diagnoses, and the follow-up asks the GP for the tests, the echocardiogram and the decision. In 0.45 it is only in the
-  clinical course, and **nothing is asked of the GP**. In Brisbane new AF in intensive care was acknowledged at
-  discharge from the unit in 54.5%.
+  diagnoses, and the follow-up asks the GP for the tests and the echocardiogram, and to discuss an anticoagulant where
+  none started. In 0.45 it is only in the clinical course, and **nothing is asked of the GP**; an anticoagulant that the
+  hospital started is then still on the medicine list and among the changes. In Brisbane new AF in intensive care was
+  acknowledged at discharge from the unit in 54.5%.
 
 Each carries its facts beside the text, as every document does: the route, the rate, where the AF is named, what was
 started and stopped, and each request to the GP with its place. Where the AF is only in the clinical course and nothing
