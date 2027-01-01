@@ -17,7 +17,7 @@ reference data, see [`docs/refdata.md`](../../refdata.md).
 
 ## 1. Set up
 
-You need **git** and **[uv](https://docs.astral.sh/uv/)**. Python 3.11 or later is fetched
+You need **git** and **[uv](https://docs.astral.sh/uv/)**. Python 3.12 or later is fetched
 by uv if you do not have it.
 
 ```bash

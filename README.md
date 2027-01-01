@@ -22,7 +22,7 @@ profile, as JSON Lines, and as one SQLite file.
 
 ## Quick start
 
-You need **git** and **[uv](https://docs.astral.sh/uv/)**. uv fetches Python 3.11 or later
+You need **git** and **[uv](https://docs.astral.sh/uv/)**. uv fetches Python 3.12 or later
 if you do not have it.
 
 ```bash
@@ -216,7 +216,7 @@ every push to `main`. It has three checks:
 | Check | What it runs |
 |---|---|
 | `Lint and type-check` | `ruff check`, `ruff format --check` and `mypy` (strict) |
-| `Tests (Python 3.11)` | `pytest` on the oldest supported Python |
+| `Tests (Python 3.12)` | `pytest` on the oldest supported Python |
 | `Tests (Python 3.13)` | `pytest` on a current Python |
 
 Dependencies are installed with `uv sync --locked`, so a `pyproject.toml` that no longer

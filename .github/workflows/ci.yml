@@ -40,12 +40,13 @@ jobs:
   test:
     name: Tests (Python ${{ matrix.python-version }})
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The suite takes 8 to over 15 minutes on GitHub's runners (#153).
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:
         # The oldest supported Python (requires-python in pyproject.toml) and a current one.
-        python-version: ["3.11", "3.13"]
+        python-version: ["3.12", "3.13"]
     env:
       UV_PYTHON: ${{ matrix.python-version }}
     steps:

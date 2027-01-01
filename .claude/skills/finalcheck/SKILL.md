@@ -24,7 +24,7 @@ there is none, stop and tell me. Use `gh pr` / `gh run` / `gh issue`, not `gh ap
      each finished check and exits when none is pending. Checks can take a minute to register.
    - **All green** → done. "All green" means every check posted on the head commit passed. Today that is the
      three jobs of `.github/workflows/ci.yml`, which are also the required checks in
-     `.github/rulesets/protect-main.json`: `Lint and type-check`, `Tests (Python 3.11)`, `Tests (Python 3.13)`.
+     `.github/rulesets/protect-main.json`: `Lint and type-check`, `Tests (Python 3.12)`, `Tests (Python 3.13)`.
      Report the PR URL and the final check list.
    - **A check failed** → read the cause: `gh run list --branch "$(git branch --show-current)" --limit 5`, then
      `gh run view <run-id> --log-failed`. Reproduce locally with the command the failing step runs
@@ -32,8 +32,8 @@ there is none, stop and tell me. Use `gh pr` / `gh run` / `gh issue`, not `gh ap
      - `uv sync --locked` → a stale `uv.lock`: `uv lock`, and commit the lock.
      - `Lint and type-check` → `uv run ruff check`, `uv run ruff format --check`, `uv run mypy` (strict, over
        `synthetichealthdata`), on Python 3.13.
-     - `Tests (Python 3.11)` → `UV_PYTHON=3.11 uv run --isolated pytest -q`. A failure on 3.11 only is usually
-       syntax or a standard-library call newer than 3.11 (`requires-python = ">=3.11"`).
+     - `Tests (Python 3.12)` → `UV_PYTHON=3.12 uv run --isolated pytest -q`. A failure on 3.12 only is usually
+       syntax or a standard-library call newer than 3.12 (`requires-python = ">=3.12"`).
      - `Tests (Python 3.13)` → `uv run pytest -q`.
 
      When a job is added to `ci.yml`, add it here and to the ruleset in the same PR, and say in the report that
