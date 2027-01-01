@@ -2,7 +2,7 @@
 name = "synthetichealthdata"
 version = "0.1.0"
 description = "Synthetic Australian health data, with licence-gated reference data downloaders"
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 license = "AGPL-3.0-or-later"
 dependencies = []
 

@@ -45,7 +45,7 @@ jobs:
       fail-fast: false
       matrix:
         # The oldest supported Python (requires-python in pyproject.toml) and a current one.
-        python-version: ["3.11", "3.13"]
+        python-version: ["3.12", "3.13"]
     env:
       UV_PYTHON: ${{ matrix.python-version }}
     steps:

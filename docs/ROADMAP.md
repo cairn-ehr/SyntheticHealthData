@@ -19,7 +19,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
       status, deaths, blood pressure, HFrEF/HFpEF, ten further conditions (#27, part).
 - [x] HL7 against the ADRM 2021.1; `--hl7-profile strict` (#25, part). Checked against ReportTriage (its PR 89).
 - [x] Local-model rewording that may not change a fact (`--narrate`); `shd-refdata` licence-gated downloads.
-- [x] README, CI (ruff, mypy strict, pytest on 3.11 and 3.13), ruleset for `main`; session skills.
+- [x] README, CI (ruff, mypy strict, pytest on 3.12 and 3.13), ruleset for `main`; session skills.
 - [x] Children, pull request 1 of 4 (#20): who is a child and how many, households with a parent, the practice
       nurse, growth on the WHO and CDC charts, immunisations since birth under the schedule of the day, the
       nurse's visits and notes; database format 7.

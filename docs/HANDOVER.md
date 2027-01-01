@@ -347,7 +347,7 @@ how the data is generated and what it rests on, for users and reviewers, is in
   same seed gives another record to those adults of a remote cohort only**; an ordinary cohort is unchanged. Format 10.
 - **Gates:** 1615 tests pass (2 `network` tests deselected; the 3 LOINC release tests run only where
   `seed_data/LOINC/` holds a release, and skip in CI); ruff, ruff format and mypy strict are clean. CI runs them on
-  Python 3.11 and 3.13; the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner
+  Python 3.12 and 3.13; the three checks are required on `main`. A test job cancelled at 15 minutes is a slow runner
   (#153): rerun it.
 - **Session skills:** `nextsession`, `finalcheck`, `fixall` in `.claude/skills/`.
 - **User guide to generation** (`docs/user/generation/`, begun 2026-12-04, in step with `main` to the maintainer's

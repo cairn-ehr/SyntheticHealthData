@@ -18,7 +18,7 @@ virtual environment.
 uv sync
 ```
 
-Every commit passes all four gates (CI runs them on Python 3.11 and 3.13, and `main` requires
+Every commit passes all four gates (CI runs them on Python 3.12 and 3.13, and `main` requires
 them):
 
 ```bash
