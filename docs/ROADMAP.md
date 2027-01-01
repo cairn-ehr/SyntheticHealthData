@@ -295,9 +295,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       with its ECG, tests with a coagulation profile, both risk scores, the anticoagulant, a medicine for the rate,
       the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30); warfarin's
       first weeks, and only clear abnormalities repeated (2027-01-01).
-- [ ] After F1 (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`): F2, a hospital finds it
-      (researched and its approach ruled 2027-01-01); F3, paroxysmal and the cardiologist; a second medicine for a rate
-      that stays fast ("not unusual", ruled 2026-12-29). What F1 leaves out, and older faults it showed: #165.
+- [ ] After F1: F2, a hospital finds it (`docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`,
+      for approval; the shares are ruled); F3, directly after it: reversal with its transoesophageal echocardiogram,
+      paroxysmal atrial fibrillation and the cardiologist; a second medicine for a rate that stays fast ("not unusual",
+      ruled 2026-12-29). What F1 leaves out, and older faults it showed: #165.
 - [ ] A kidney function extrapolated below 0 bars every medicine: about 1 adult in 1,000 takes none (#166).
 - [ ] A review after an acute kidney injury can name an eGFR of 70 as possible kidney disease: 1 in 20,000 adults
       (#167).

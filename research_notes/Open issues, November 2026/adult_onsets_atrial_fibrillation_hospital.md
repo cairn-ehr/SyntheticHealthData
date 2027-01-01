@@ -109,6 +109,21 @@ In the default cohort (24,000 patients, seeds 4 and 5) 243 have a new AF in the 
 under 75 without heart failure. With the 0.6 who come with symptoms, which date the onset, that is **28% who could be
 reversed** (**my calculation**), between GARFIELD-AF's 15% and Western Australia's 30% of admissions.
 
+### 2.3 The rate on arrival, and who is sent in by a GP
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| A heart rate of 100 or more at the first reading: 72.8% in major cities, 72.1% inner regional, 70.4% elsewhere | AU (Victoria), ambulance patients with AF | [21] | full text |
+| AF at 100 or more that was not cardioverted: mean rate **121.6 (SD 17.4)**, 61.4% admitted; 22.1% had AF as the primary problem | Canada (Ottawa), 665 visits to two departments; most had known AF | [31] | abstract |
+
+A log-normal curve through the 72% and the mean of 121.6 has a median of 111 and quartiles of 98 and 125; its spread
+above 100 is 16.3 (**my calculation**).
+
+No figure was found for how many a GP sends in the same day. Step F1's GP keeps a patient at a rate of 110 or under. By
+F1's two curves 22% of patients with symptoms and 8% of those without are faster. Beside the ruled 0.45 (city) and 0.60
+(elsewhere) that the GP keeps, 0.09 and 0.12 of all new AF would then be sent in: 30% and 48% of those the department
+sends home or the hospital admits for AF (**my calculation**).
+
 ## 3. AF found during an admission for something else
 
 | Figure | Population and year | Source | How read |
@@ -131,6 +146,11 @@ reversed** (**my calculation**), between GARFIELD-AF's 15% and Western Australia
 | On an anticoagulant 30 days after the diagnosis: odds ratio **0.31** with a precipitant against without | US, 357 patients | [18] | abstract |
 | New AF in intensive care: of 235 survivors, acknowledged at discharge from the unit in **54.5%**; an anticoagulant at discharge from hospital in **21.3%**; AF diagnosed later in 31.9% | AU (Brisbane), 2015-2018 | [19] | abstract |
 | New AF in intensive care units other than cardiac: 22.4% of 428 eligible left on an anticoagulant | US, 2009-2016 | [20] | abstract |
+
+**A medicine the hospital stopped and the patient goes on with**: of the painkillers that one American hospital stopped
+at discharge, **88%** were taken again by the third day at home, and 25% of the medicines for blood pressure (95
+patients of 65 and over, 2007; 76 medicines stopped in all, so the base is small) [32], abstract. No figure was found
+for NSAIDs alone, nor an Australian one.
 
 ## 5. The Hobart figure, corrected
 
@@ -220,3 +240,7 @@ for this step is therefore a **judgement** for the maintainer.
     prospectively collected registry data. 2021. <https://doi.org/10.1136/bmj-2021-066450>
 30. Electrical cardioversion for atrial fibrillation: nationwide trends in Denmark, 2010-2022. 2026.
     <https://doi.org/10.1136/openhrt-2026-004083>
+31. Rate Control Management of Atrial Fibrillation With Rapid Ventricular Response in the Emergency Department. 2020.
+    <https://doi.org/10.1016/j.cjca.2019.08.040>
+32. What happens to the medication regimens of older adults during and after an acute hospitalization? 2013.
+    <https://doi.org/10.1097/PTS.0b013e318286f87d>
