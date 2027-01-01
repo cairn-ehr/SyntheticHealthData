@@ -2,8 +2,9 @@
 
 Status: **for approval**. Nothing is built. Written on 2027-01-01, after the rulings of that day, and checked by a
 reviewer who read it as its builder. Issue 20; the second step of `2026-12-28-adult-onset-atrial-fibrillation-design.md`
-("the F1 design"), whose step F1, the GP's route, is built. The figures are in `research_notes/Open issues, November
-2026/adult_onsets_atrial_fibrillation_hospital.md` ("research" below, with its section).
+("the F1 design"), whose step F1, the GP's route, is built. The figures are in
+`research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_hospital.md` ("research" below, with its
+section).
 
 ## Intent
 
