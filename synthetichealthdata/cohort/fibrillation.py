@@ -274,6 +274,7 @@ def rate_control(
         entry = at_strength(_entry("digoxin", "digoxin", day, None), "62.5 micrograms")
     elif "asthma" in has:
         entry = at_strength(_entry("diltiazem", "rate_ccb", day, None), "180 mg")
+        entry = replace(entry, strength=f"CR {entry.strength}")  # ruled 2027-01-01, as "XR"
     elif "heart_failure" in has:
         return _start(record, "beta_blocker", day, own, egfr_now, low=True)
     else:

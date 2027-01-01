@@ -31,6 +31,7 @@ from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.onset_notes import _listed, beside_the_notes
 from synthetichealthdata.cohort.rendering import Context, _day
+from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.scans import (
     NO_VALVE_DISEASE,
     conclusion,
@@ -67,6 +68,14 @@ NOT_STARTED = {
 }
 """What the deciding note says for each reason of `fibrillation.reason`: the design's examples E, F
 and G, and call 8 of the plan."""
+NO_RATE_CONTROL = "no rate control required at this stage"
+NO_MORE = "no further rate control medication required at this stage"
+"""Where no medicine for the rate starts, the second for a patient who takes one: the maintainer's
+words of 2027-01-01."""
+ECHO_REQUEST = (
+    "Echocardiogram requested (left ventricular function, left atrial size, atrial thrombus)."
+)
+"""At every new atrial fibrillation, however recent the last echocardiogram (ruled 2027-01-01)."""
 ACTIONS = {
     "severe_aortic_stenosis": "Severe aortic stenosis: referred to cardiology for consideration of "
     "aortic valve intervention.",
@@ -95,20 +104,19 @@ def fibrillation_documents(
     # Not the "kidneys" note: it states the kidney function alone of a routine collection.
     about = {t for v in course.visits if v.kind != "kidneys" for t in v.tests}
     out = list(beside_the_notes(written, record, about))
-    scan = _recent_echocardiogram(course, written, end)
+    scan = _echocardiogram_since(course, written, end)
     if scan is None and course.echo is not None:
         at = Context(record, course.echo)
         failing = any(c.concept == "heart_failure" and c.active_on(at.day)
                       for c in record.conditions)  # fmt: skip
         number = 1 + sum(d.kind == "imaging_report" for d in out)
-        scan = echocardiogram(at, for_scan, zone, number, failing)
+        echoes = [d for d in written if d.facts.get("procedure") == "ECHO"]
+        before = max(echoes, key=lambda d: d.written, default=None)
+        scan = echocardiogram(at, for_scan, zone, number, failing, True, before)
         out.append(scan)
-    # One there already at the diagnosis is not asked for again; one from the end on is not in the
-    # history, but was asked for.
-    on_file = scan is not None and scan.written.date() < course.diagnosed
-    review = None
+    review = None  # an echocardiogram from the end on was asked for, and is not in the history
     if scan is not None and course.decision is not None:
-        day = _review_day(record, course, scan, on_file)
+        day = _review_day(record, course, scan)
         review = day if day < end else None
     # Each note has the number of its place, whatever the order they are written in here.
     days = sorted([v.day for v in course.visits] + ([review] if review else []))
@@ -116,9 +124,9 @@ def fibrillation_documents(
     for visit in course.visits:
         n = place[visit.day]
         if visit.kind == "diagnosis":
-            out.append(_diagnosis(record, course, visit, n, on_file, for_notes, zone))
+            out.append(_diagnosis(record, course, visit, n, for_notes, zone))
         elif visit.kind == "results":
-            out.append(_results_visit(record, course, visit, n, scan, on_file, for_notes, zone))
+            out.append(_results_visit(record, course, visit, n, scan, for_notes, zone))
     if scan is not None and review is not None:
         out.append(_review(record, course, review, place[review], scan, for_notes, zone))
     # Drawn last, so that the notes above are as they were without them.
@@ -135,32 +143,29 @@ def fibrillation_documents(
     return tuple(sorted(out, key=lambda d: d.written))
 
 
-def _recent_echocardiogram(
+def _echocardiogram_since(
     course: Course, written: tuple[Document, ...], end: date
 ) -> Document | None:
-    """The latest echocardiogram among `written` in the 24 months before the course's would be due:
-    then the patient has no second one (call 6 of the plan)."""
+    """The echocardiogram of heart failure among `written` that falls between the diagnosis and the
+    day of the course's own: then it is the one that was asked for. One from before the diagnosis
+    is not: a new atrial fibrillation has its own (ruled 2027-01-01)."""
+    assert course.diagnosed is not None
     due = course.echo or end
-    since = due - timedelta(days=course.cfg["echo_recent_days"])
-    recent = [
+    since = [
         d
         for d in written
-        if d.facts.get("procedure") == "ECHO" and since <= d.written.date() <= due
+        if d.facts.get("procedure") == "ECHO" and course.diagnosed <= d.written.date() <= due
     ]
-    return max(recent, key=lambda d: d.written, default=None)
+    return max(since, key=lambda d: d.written, default=None)
 
 
-def _review_day(record: PatientRecord, course: Course, scan: Document, on_file: bool) -> date:
-    """The day of the review: soon after the report of the echocardiogram that was asked for, or
-    some weeks after the diagnosis where one was on file; after the visit that decided about an
-    anticoagulant, which a stay in hospital may have moved, and not before a medicine the course
-    started for the rate has lowered it (`fibrillation.pulse`). Not on the day of another visit
-    of the course."""
-    assert course.diagnosed is not None and course.decision is not None
-    since, key = course.diagnosed, "review_days"
-    if not on_file:
-        since, key = scan.written.date(), "review_after_echo_days"
-    day = since + span(course.onset.days[3], course.cfg[key])
+def _review_day(record: PatientRecord, course: Course, scan: Document) -> date:
+    """The day of the review: soon after the report of the echocardiogram; after the visit that
+    decided about an anticoagulant, which a stay in hospital may have moved, and not before a
+    medicine the course started for the rate has lowered it (`fibrillation.pulse`). Not on the day
+    of another visit of the course."""
+    assert course.decision is not None
+    day = scan.written.date() + span(course.onset.days[3], course.cfg["review_after_echo_days"])
     day = max(day, course.decision.day + timedelta(days=1))
     for m in course.started:
         if m.drug_class in FOR_THE_RATE:
@@ -209,22 +214,41 @@ def _with_unit(r: Result) -> str:
 
 def _outside(record: PatientRecord, course: Course, visit: Visit) -> list[str]:
     """The plan line for the results of the course's own tests that are outside their interval, as
-    a list of one, or of none. Their panels are the ones `fibrillation_course.played` repeats."""
+    a list of one, or of none: those to repeat (`fibrillation_course.played` repeats their panels),
+    the minor ones and those of known kidney disease (repeats.py; worded with the maintainer,
+    2027-01-01)."""
     ((collected, asked, _), *_) = course.collections
     assert visit.tests == (collected,)
+    results = [
+        r
+        for e in record.episodes
+        if e.collected.date() == collected
+        for p in e.panels
+        if p.code in asked
+        for r in p.results
+    ]
+    repeat, minor, known = sorted_out(results, kidney_disease(record, collected))
+    opening, parts = f"Outside the interval on {_day(collected)}", []
+    if repeat:
+        parts.append(f"{opening}: {_flagged(repeat)}; to be repeated in six weeks.")
+    for words, those in (
+        ("Minor, not repeated", minor),
+        ("Known kidney disease, followed with the routine tests", known),
+    ):
+        if those:
+            head = words if parts else f"{opening}, {words[0].lower()}{words[1:]}"
+            parts.append(f"{head}: {_flagged(those)}.")
+    return [" ".join(parts)] if parts else []
+
+
+def _flagged(results: list[Result]) -> str:
+    """The results as the plan names them: "ALT 47 U/L (high), albumin 32 g/L (low)"."""
     named = []
-    for e in record.episodes:
-        if e.collected.date() != collected:
-            continue
-        for r in (r for p in e.panels if p.code in asked for r in p.results if r.flag != "N"):
-            name = ANALYTES[r.analyte].display
-            name = name if name[:2].isupper() else name[0].lower() + name[1:]
-            side = "high" if r.flag.startswith("H") else "low"
-            named.append(f"{name} {_with_unit(r)} ({side})")
-    if not named:
-        return []
-    return [f"Outside the interval on {_day(collected)}: {', '.join(named)}; to be repeated in six "
-            "weeks."]  # fmt: skip
+    for r in results:
+        name = ANALYTES[r.analyte].display
+        name = name if name[:2].isupper() else name[0].lower() + name[1:]
+        named.append(f"{name} {_with_unit(r)} ({'high' if r.flag.startswith('H') else 'low'})")
+    return ", ".join(named)
 
 
 def _scored(name: str, counted: tuple[int, tuple[str, ...]]) -> str:
@@ -261,7 +285,6 @@ def _diagnosis(
     course: Course,
     visit: Visit,
     n: int,
-    on_file: bool,
     rng: random.Random,
     zone: ZoneInfo,
 ) -> Document:
@@ -282,9 +305,11 @@ def _diagnosis(
         why = " (asthma: no beta blocker)" if asthma and "beta_blocker" not in taken else ""
         plan = [f"{opening}.", f"Start {started.line} for the rate{why}."]
     elif onset.rate < limit:
-        plan = [f"{opening}, rate under {limit}: no medicine for the rate."]
+        slowing = [taken[c] for c in sorted(FOR_THE_RATE) if c in taken]
+        on = f" on {_listed(slowing)}" if slowing else ""
+        plan = [f"{opening}, rate under {limit}{on}: {NO_MORE if slowing else NO_RATE_CONTROL}."]
     else:  # call 7 of the plan
-        plan = [f"{opening}.", f"Already takes {taken['digoxin']}: no medicine for the rate."]
+        plan = [f"{opening}.", f"Already takes {taken['digoxin']}: {NO_MORE}."]
     if deciding:
         plan.append(decision_line(record, course))
     else:
@@ -300,10 +325,9 @@ def _diagnosis(
         plan.append(f"{_scored('CHA2DS2-VA', (points, items))}: {recommended}")
     names = _listed(asked) if asked else ""
     requested = [f"{names[0].upper()}{names[1:]} requested."] if asked else []
-    requested += [] if on_file else ["Echocardiogram requested."]
-    if requested:
-        plan.append(" ".join(requested))
-    review = "Review at 4 to 6 weeks" if on_file else "Review when the echocardiogram is back"
+    requested.append(ECHO_REQUEST)
+    plan.append(" ".join(requested))
+    review = "Review when the echocardiogram is back"
     review = "Review with results in one week" if asked else review
     at_once = "; to attend at once with chest pain, breathlessness or a faint."
     plan.append(review + ("." if onset.symptom else at_once))
@@ -328,7 +352,6 @@ def _results_visit(
     visit: Visit,
     n: int,
     scan: Document | None,
-    on_file: bool,
     rng: random.Random,
     zone: ZoneInfo,
 ) -> Document:
@@ -336,9 +359,7 @@ def _results_visit(
     and G)."""
     shown, facts = _results(record, course, visit.day)
     plan = [decision_line(record, course), *_outside(record, course, visit)]
-    if on_file:
-        plan.append("Review at 4 to 6 weeks.")
-    elif scan is None or scan.written.date() > visit.day:
+    if scan is None or scan.written.date() > visit.day:
         plan.append("Echocardiogram booked. Review when it is back.")
     return _note(
         record, n, visit.day, "Atrial fibrillation: results",
@@ -388,7 +409,7 @@ def _review(
             "requested."
         )
     going_on = for_the_rate + [m.drug for m in taken if m.drug_class == "anticoagulant"]
-    controlled = "rate controlled" if for_the_rate else "no medicine for the rate"
+    controlled = "rate controlled" if for_the_rate else NO_RATE_CONTROL
     continued = f" Continue {_listed(going_on)}." if going_on else ""
     return _note(
         record, n, day, "Atrial fibrillation: review", subjective, shown,

@@ -23,7 +23,7 @@ from synthetichealthdata.cohort.adult_onset import Course
 from synthetichealthdata.cohort.extras import measure_extras
 from synthetichealthdata.cohort.model import Episode, Panel, PatientRecord
 from synthetichealthdata.cohort.panels import PANELS, REQUESTED
-from synthetichealthdata.cohort.physiology import Baseline, measure
+from synthetichealthdata.cohort.physiology import Baseline, measure, warfarin_since
 from synthetichealthdata.cohort.rendering import albuminuria_category
 from synthetichealthdata.cohort.spec import ZONES, _band, parameters, stream
 from synthetichealthdata.cohort.workdays import working_day
@@ -215,8 +215,16 @@ def _collection_times(
             after = rng.randint(*m["after_start_days"])
             plan(med.started + timedelta(days=after), "EUC", f"after starting {med.drug}")
         if med.drug == "warfarin":
-            day = max(med.started, history_start) + timedelta(days=rng.randint(0, 27))
-            while day < (med.stopped or as_of):
+            until = med.stopped or as_of
+            if warfarin_since(record, med.started) == med.started >= history_start:
+                # Begun in the history: the tests of its first weeks, then the monthly ones.
+                for after in m["warfarin_start_days"]:
+                    if (day := med.started + timedelta(days=after)) < until:
+                        plan(day, "INR", "warfarin monitoring")
+                day += timedelta(days=round(m["warfarin_inr"] * rng.uniform(0.7, 1.3)))
+            else:
+                day = max(med.started, history_start) + timedelta(days=rng.randint(0, 27))
+            while day < until:
                 plan(day, "INR", "warfarin monitoring")
                 day += timedelta(days=max(7, round(m["warfarin_inr"] * rng.uniform(0.7, 1.3))))
     if requests is not None:

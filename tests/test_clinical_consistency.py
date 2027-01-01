@@ -112,7 +112,7 @@ def test_nothing_is_dated_before_the_diagnosis_it_is_about(drawn) -> None:  # ty
         for d in r.documents:
             if d.specialty in about and d.kind != "discharge_summary":
                 # A cardiologist also reports the echocardiogram of new atrial fibrillation.
-                rhythm = "Indication: Atrial fibrillation." in d.text
+                rhythm = "Indication: New atrial fibrillation" in d.text
                 concept = "atrial_fibrillation" if rhythm else about[d.specialty]
                 assert onset[concept] <= d.written.date()
 

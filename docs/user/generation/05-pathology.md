@@ -63,7 +63,8 @@ reference set (checked on CSIRO's Ontoserver, 2026-11-28).
 - **Haemoglobin** falls with CKD stage. **Albumin** falls a little in G4–G5.
 - **Urea** rises as eGFR falls and on loop diuretics; on dialysis it is pre-dialysis high. Its
   usual level and its interval rise with age and differ by sex, as the AACB recommends.
-- **INR** runs at about 2.5 on warfarin. The report prints no reference interval and flags only
+- **INR** runs at about 2.5 on warfarin, and climbs there evenly from the patient's own over the
+  first 14 days (ruled 2027-01-01; the even climb is illustrative). The report prints no reference interval and flags only
   a critical result (8.0 or more). The interval of people not anticoagulated (0.9–1.3) does not
   apply, and laboratories often do not know the indication for warfarin, so they cannot give a
   therapeutic range (the maintainer's ruling of 2026-11-28).
@@ -196,9 +197,9 @@ release 2.83 passed on 2026-11-30 ([docs/refdata.md](../../refdata.md#loinc)).
 | IgA nephropathy found during the history | EUC, FBC and uACR, with C3, C4, ANCA (anti-MPO, anti-PR3) and anti-GBM, all normal; EUC and uACR again; EUC and uACR | The working day after the first visit; four weeks after the results; the week before the nephrologist's third letter |
 | On prednisolone for it | EUC and FBC | Every 30 days for nine months |
 | ANCA-associated vasculitis found during the history | EUC, FBC, LFT and CRP; ANCA (anti-MPO, anti-PR3) and anti-GBM added to that sample, a report of its own; EUC, FBC and CRP, once with a uACR | The working day after the first visit, reported that day; reported 3 to 7 days later; every 2 weeks for 3 months after the discharge, then monthly to 6 months |
-| AF found by the GP during the history | FBC, EUC and thyroid function; LFT and a coagulation profile where the stroke score is 1 or more; each left out if done in the last 90 days | 1 to 3 days after the diagnosis; what is outside its interval again at six weeks |
+| AF found by the GP during the history | FBC, EUC and thyroid function; LFT and a coagulation profile where the stroke score is 1 or more; each left out if done in the last 90 days | 1 to 3 days after the diagnosis; a panel with a clear abnormality again at six weeks ([chapter 3](03-conditions.md#atrial-fibrillation-found-during-the-history)) |
 | On a direct anticoagulant started for it | EUC | With the routine collections, about once a year (292 to 438 days apart) or more often where another condition asks for it; about every six months (146 to 218 days) where the eGFR was 30 to 50 at the start |
-| On warfarin | INR | Monthly |
+| On warfarin | INR | Monthly; where it begins during the history, first daily for five days, twice weekly for two weeks and weekly for four (the CARPA manual; ruled 2027-01-01) |
 | Starting an ACE inhibitor, ARB, MRA or diuretic | Electrolytes | 7–14 days after it starts |
 | After hospital discharge | Electrolytes | 5–10 days after discharge |
 

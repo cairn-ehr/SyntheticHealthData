@@ -71,14 +71,10 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   cardiologist, are to come; those patients, and those under 65 with symptoms, have had it since
   before the history. Nobody gets a second medicine for the rate, a change of dose (an anticoagulant
   is changed when the kidneys no longer allow it, but not reduced before that), or a second look at
-  an anticoagulant not started. An INR collected the day warfarin starts already reads about 2.5.
-  Where an EUC is asked for in a patient whose kidney disease is known, a result that is usual for
-  them is still outside its interval and is asked for again at six weeks (12 of the 40 who have it).
-  A patient who already takes a beta blocker and has a rate under 90 reads "no medicine for the
-  rate" at the diagnosis and "rate controlled" at the review. After a fast rate, "rate controlled"
-  can stand beside a pulse of 100 to 109 (none of 355). Diltiazem lowers no blood pressure. No
-  letter answers the cardiology referral of a review, and in heart failure a second echocardiogram
-  can follow within days. The new patients are too few under 65 and from 85 against Australian
+  an anticoagulant not started. The dose of warfarin is not on record, and every INR is stable
+  after the same two weeks. No echocardiogram finds an atrial thrombus. After a fast rate, "rate
+  controlled" can stand beside a pulse of 100 to 109 (none of 355). Diltiazem lowers no blood
+  pressure. No letter answers the cardiology referral of a review. The new patients are too few under 65 and from 85 against Australian
   general practice (issue 162). Nobody has a stroke, a TIA or dementia to weigh, or an antiplatelet
   that goes on after a stent; a remote community has the city's rates.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB

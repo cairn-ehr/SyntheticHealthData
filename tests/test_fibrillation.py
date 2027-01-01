@@ -189,7 +189,7 @@ def test_metoprolol_starts_as_half_a_50_mg_tablet_twice_a_day() -> None:
 
 def test_with_asthma_it_is_diltiazem_and_never_a_beta_blocker() -> None:
     (m,) = rate_control(_record(age=70, has=["asthma"]), DAY, 104, random.Random(1), 70.0)
-    assert (m.drug, m.strength, m.directions) == ("diltiazem", "180 mg", "daily")
+    assert (m.drug, m.strength, m.directions) == ("diltiazem", "CR 180 mg", "daily")
     # The controlled release 180 mg item (care note 3.2; the calibration has it).
     assert m.pbs_code == "1312C"
 
