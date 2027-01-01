@@ -686,8 +686,9 @@ gives another record to the drawn patients only.
 
 - **F2, a hospital finds it**: needs an adult's emergency department summary, admission for atrial fibrillation as a
   reason, a second diagnosis on the summary of another admission, and the GP's visit that files what the hospital
-  started. Hobart found that 43% of patients admitted without an indicated anticoagulant left without one: the case a
-  reader of summaries most needs to catch.
+  started. A patient sent home without an indicated anticoagulant is the case a reader of summaries most needs to
+  catch. (*Corrected 2027-01-01*: this said Hobart found 43% of them; that study left out newly found atrial
+  fibrillation. The research is in `adult_onsets_atrial_fibrillation_hospital.md`.)
 - **F3, paroxysmal atrial fibrillation and the cardiologist**: a normal ECG at the visit, a Holter report (a new kind
   of report in the feed), the referral and the letter, flecainide or sotalol, a cardioversion.
 - Then heart failure and ischaemic heart disease, each with a design of its own.
