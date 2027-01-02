@@ -406,10 +406,11 @@ def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
     the ECG on the day itself, and later the same rate, or the one on leaving the hospital that
     found it, varied by the distance of the draw from 72. It is `pulse_fall` lower from
     `pulse_fall_days` after the course started a medicine for the rate, while one is taken,
-    whichever it is by then. A treated pulse can so be over 110 on a day (ruled 2027-01-02). The
-    draw has a standard deviation of 9; in 2,812 outpatients with permanent atrial fibrillation one
-    patient's varied between visits by 9.7 (a variance of 95). "Increased Heart Rate Is Associated
-    With Higher Mortality in Patients With Atrial Fibrillation (AF)"
+    whichever it is by then, and only from `rate_treated_from`: a lower rate on leaving the hospital
+    has the medicine in it already. A treated pulse can so be over 110 on a day (ruled 2027-01-02).
+    The draw has a standard deviation of 9; in 2,812 outpatients with permanent atrial fibrillation
+    one patient's varied between visits by 9.7 (a variance of 95). "Increased Heart Rate Is
+    Associated With Higher Mortality in Patients With Atrial Fibrillation (AF)"
     https://doi.org/10.1161/JAHA.115.002031
     """
     irregular = "irregularly irregular"
@@ -421,6 +422,7 @@ def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
     cfg = parameters()["onset"][CONCEPT]
     slowed = (
         begun is not None
+        and later >= cfg["rate_treated_from"]
         and (day - begun).days >= cfg["pulse_fall_days"]
         and any(m.drug_class in FOR_THE_RATE for m in record.taking(day))
     )
