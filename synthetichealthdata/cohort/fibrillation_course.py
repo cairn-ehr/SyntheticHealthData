@@ -50,6 +50,7 @@ from synthetichealthdata.cohort.fibrillation_decision import (
 )
 from synthetichealthdata.cohort.fibrillation_stay import (
     LEAST_AGE,
+    OWN_RESULTS,
     at_hospital,
     kidneys_settled,
     nsaid_taken_on,
@@ -100,7 +101,8 @@ def begins(
     `end` is the last day of the record, and `born` the day of birth: the recorded one where that
     is later, as the laboratory reports no eGFR to one recorded as under 18. `city`: whether the
     practice is in a major city, where more are found by a hospital. shortcut: a remote
-    practice's patients have the city's rates; merge their own once `remote.toml` has any.
+    practice's patients have the yearly rates of every other; merge their own once `remote.toml`
+    has any.
     """
     cfg = parameters()["onset"][CONCEPT]
     longest = int(min(25, max(1, age - 18)))
@@ -236,7 +238,7 @@ def played(
         if hospital.sent_in:
             course = replace(course, visits=(Visit(day, "sent in"),))
         stay, tests = stay_of(record, hospital), None
-        if stay is None or stay.creatinine_factors is None:
+        if stay is None or stay.reason not in OWN_RESULTS:
             tests = tested(course, lambda c: measured(c, end + timedelta(days=7)))
         own = stream(seed, "fibrillation hospital", record.person.id)
         course = treated(record, course, tests, own, strength, coded, egfr_now)

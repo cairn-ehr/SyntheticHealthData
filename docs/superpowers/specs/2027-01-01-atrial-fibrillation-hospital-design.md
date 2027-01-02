@@ -483,7 +483,8 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
 - **Who gets an anticoagulant is as in F1**: at a score of 2 or more 0.87 of the GP's and 0.83 of the hospital's
   patients, from 85 0.69 and 0.68, at a score of 1 0.19 and 0.25, at 0 none. Each is within three standard errors.
 - **Started by the hospital**, of those who get one and whose stroke score is the higher: 0.58 in the emergency
-  department, 0.74 when admitted for it and 0.59 during another admission (ruled 0.6, 0.8 and 0.6).
+  department, 0.74 when admitted for it and 0.59 at a pneumonia (ruled 0.6, 0.8 and 0.6). During a stay for an acute
+  kidney injury or heart failure it starts none.
 - **The other admissions** were 196 for pneumonia, 14 for an acute kidney injury and 4 for heart failure; 0.57 of their
   summaries name the AF.
 
@@ -491,13 +492,15 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
 
 **Two findings for the maintainer.** No value was changed for either.
 
-- **A. The rate on arrival is faster than published.** It is 100 or more in 0.77 of a city's finds and 0.82 of the
-  others', and the curve was fitted to 0.72. The patients a GP sends in are drawn from its part over 110, and the others
-  from the whole curve, so the fast ones are counted twice. Under 90 are 0.12 and 0.07.
+- **A. The rate on arrival is faster than published.** Of those sent home or admitted for it 0.80 in a city and 0.85
+  elsewhere are at 100 or more; the curve was fitted to 0.72 (Victoria's ambulances). The patients a GP sends in are
+  drawn from its part over 110, and the others from the whole curve, so the fast ones are counted twice. With those
+  found during another admission it is 0.77 and 0.82, and under 90 are 0.12 and 0.07.
 - **B. Nothing stops a pulse at the bottom.** Of the pulses in later notes 7% are below 50 and 2% below 40; the slowest
   is 20. 4% of patients have one below 40 in some note, and the note goes on with the medicine for the rate, if one is
   taken, as "rate controlled". The rates at the ECG start at 34 (4% of the GP's are below 50), as the curve fitted to
-  GARFIELD-AF's quartiles has no lower end, and the wider variation of Task 0 comes on top.
+  GARFIELD-AF's quartiles has no lower end, and the wider variation of Task 0 comes on top. The rate at discharge comes
+  off the same curve: 5% leave the hospital below 50, the slowest at 34 on the metoprolol it started that day.
 
 **The calls of the plan**:
 
@@ -544,6 +547,18 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
     in the summary's facts alone. Other kinds of observation would change a check of `cohort.sqlite`.
 26. **A patient sent in on the very day of the yearly review** has one note of both, which `emergency.answers` does not
     name (about one in 100,000 adults).
+27. **During a pneumonia the hospital's white cells are left out of the results the AF adds.** They were the patient's
+    usual ones, beside the raised count of the same summary.
+28. **The summary of an admission for AF states the rate on arrival** ("Ventricular rate on arrival 130."), also of a
+    patient no GP sent in; the examples show only one who was.
+
+**Known limits**, found by the review of the whole branch:
+
+- A yearly review, a routine blood collection or a note of another course can fall on the day of the hospital or during
+  the stay, as with every admission of an adult, and then shows the irregular pulse (#173).
+- The note after the hospital and a yearly review of the same day are one note, which can give two blood counts.
+- "Treatment in the department" names the medicine as one dose, also diltiazem CR and digoxin, beside the rate at
+  discharge.
 
 The drawn examples are in `out/review/adult_atrial_fibrillation_hospital_examples.md`, one patient for each of eleven
 situations.

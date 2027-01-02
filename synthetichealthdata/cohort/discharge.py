@@ -366,9 +366,10 @@ def discharge_summary(
 
     new_classes = {m.drug_class for m in started}
     began = [m for m, _ in added.started] if added else []
+    new = {(m.drug, m.started) for m in began}  # the record's own may have an end by now
     no_more = list(added.stopped) if added else []
     discharge_medicines = [
-        m.line + (" [NEW]" if m.drug_class in new_classes or m in began else "")
+        m.line + (" [NEW]" if m.drug_class in new_classes or (m.drug, m.started) in new else "")
         for m in record.taking(a.discharged)
         if m not in no_more
     ] + extra_medicines

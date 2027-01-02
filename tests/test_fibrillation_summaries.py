@@ -5,6 +5,7 @@ docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md."""
 from __future__ import annotations
 
 import math
+import re
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from itertools import pairwise
@@ -26,6 +27,7 @@ from tests.fibrillation_cohort import (
     SPEC,
     Drawn,
     before_end,
+    dialysed,
     drawn_by_hospital,
     found_at,
     hospital_on_all,
@@ -363,6 +365,62 @@ def test_the_facts_of_the_new_condition_are_the_courses(many_hospital: Drawn) ->
         assert changes == {(d, "started") for d in facts["started"]} | {
             (d, "ceased") for d in facts["stopped"]
         }
+
+
+def test_a_summary_states_the_rate_of_its_facts(many_hospital: Drawn) -> None:
+    for r, c in many_hospital:
+        s = summary(r, c)
+        rate = s.facts["new_condition"]["rate"]
+        assert re.search(rf"[Vv]entricular rate (of |on arrival )?{rate}\b", s.text), s.id
+
+
+def test_what_the_hospital_started_is_new_whatever_the_record_does_later(
+    many_hospital: Drawn,
+) -> None:
+    """Also where the record changes it for another of its class months later: a summary knows
+    nothing of that."""
+    changed = 0
+    for r, c in many_hospital:
+        s, began = summary(r, c), [m for m in c.started if m.started == _left(c)]
+        listed = s.facts["medications"]
+        assert len(listed) == len(set(listed)), s.id
+        kept = {(m.drug, m.started) for m in r.medications if m.stopped is None}
+        changed += any((m.drug, m.started) not in kept for m in began)
+        for m in began:
+            if s.id.endswith("-ED-1"):
+                assert m.line not in s.text.split("\nUsual medicines: ")[1].split("\n")[0], s.id
+            else:
+                assert f"{m.line} [NEW]" in listed, s.id
+    assert changed > 2
+
+
+def test_the_summary_of_a_pneumonia_has_one_white_cell_count(many_hospital: Drawn) -> None:
+    """The hospital's tests are the patient's usual values of that day, which a pneumonia's white
+    cells are not: those are in its summary already."""
+    seen = 0
+    for r, c in many_hospital:
+        if c.onset.hospital and c.onset.hospital.route == "other admission" and c.tests:
+            seen += 1
+            names = {x.analyte for p in c.tests.panels for x in p.results}
+            assert "haemoglobin" in names
+            assert not names & {"white_cell_count", "neutrophils", "lymphocytes"}
+            assert summary(r, c).text.count("white cell count") == 1
+    assert seen > 10
+
+
+def test_a_stay_for_heart_failure_on_dialysis_has_its_own_results_alone(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The creatinine is not moved there, as it means nothing; still the hospital starts nothing
+    and adds no results, and no kidney function has to settle."""
+    r, _, c = found_at(
+        monkeypatch, "other admission", index=dialysed(), admission="heart_failure",
+        moves_creatinine=False, rate=128, starts=0.0,
+    )  # fmt: skip
+    s = summary(r, c)
+    assert c.tests is None and not (c.decision and c.decision.by_hospital)
+    assert "(eGFR" not in s.text and "haemoglobin_g_l" not in s.facts["hospital_results"]
+    assert "No anticoagulant was started: " in s.text and "settles" not in s.text
 
 
 def test_a_rewrite_must_keep_the_new_condition(many_hospital: Drawn) -> None:

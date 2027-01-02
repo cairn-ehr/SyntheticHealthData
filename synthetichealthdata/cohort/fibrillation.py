@@ -1,5 +1,5 @@
-"""Atrial fibrillation that the GP finds during an adult's history (issue 20): the course's
-dataclasses, its rules and its medicines.
+"""Atrial fibrillation found during an adult's history, by the GP or a hospital (issue 20): the
+course's dataclasses, its rules and its medicines.
 
 The rules are pure functions: the stroke score (CHA2DS2-VA) and the bleeding score, the chance
 of an anticoagulant and the reason where none starts, which anticoagulant and at what dose, and

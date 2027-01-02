@@ -308,6 +308,7 @@ do yet". Items marked **(decision)** wait on the maintainer.
 - [ ] A kidney function extrapolated below 0 bars every medicine: about 1 adult in 1,000 takes none (#166).
 - [ ] A review after an acute kidney injury can name an eGFR of 70 as possible kidney disease: 1 in 20,000 adults
       (#167).
+- [ ] GP visits, notes and routine collections can fall inside an adult's hospital stay (#173).
 - [ ] The age at onset from yearly rates for the other fifteen conditions, in a step of its own (ruled 2026-12-29).
 - [ ] The other conditions that never begin during the history (heart failure, then IHD: the maintainer, 2026-12-16),
       with a consultation and note of their own. For heart failure (ruled 2026-12-29): an echocardiogram is repeated

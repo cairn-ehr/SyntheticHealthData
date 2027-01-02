@@ -375,13 +375,14 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    are built: the State entries above. **Next: finish F2**, a hospital finds the atrial fibrillation (branch
    `atrial-fibrillation-f2`, a draft PR). Left is **Task 8 of its plan**
    (`docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`): the remoteness area of the ABS in the suburb
-   list, whose site is offline until 4 January 2027; the PR is not merged without it. Then the measured figures in the
-   documents are to be taken again. **To judge**: findings A and B and the calls of "As built: F2" in
+   list, whose site is offline until 4 January 2027; the PR is not merged without it, and it needs a review of its own
+   (the rest was reviewed on 2027-01-02). Then the measured figures in the documents are to be taken again. **To
+   judge**: findings A and B and the calls of "As built: F2" in
    `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`, on the examples in
    `out/review/adult_atrial_fibrillation_hospital_examples.md`. Then F3, reversal with its transoesophageal
    echocardiogram (TOE). After F3 (also paroxysmal atrial fibrillation and the cardiologist) comes heart failure. The
    age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To
-   judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165 and #167
+   judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165, #167 and #173
    (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's "Decisions owed" (the days of
    `[onset.ckd]`); and `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney
    failure** (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
@@ -409,13 +410,14 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). A medicine a GP
    starts in a history starts low (#123 for what does not yet). What the kidney build leaves out is #121, #143 and #144.
    Adult risk factors: S1 built, to judge (ROADMAP).
-2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2027-01-01 after the rulings on F1, format 11, 300 patients in both profiles and with noise and
-   3,000 patients, its `main` c212ae2: 9 database tests pass, its survey rejects no message; it has no concept for PT,
-   APTT and fibrinogen, and its worker was not run). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The
-   ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn on 2026-12-12; each script
-   beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for
-   diabetes; 3000 for the household).
+2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
+   how; last run 2027-01-02 on step F2, format 11, 300 patients in both profiles and with noise and 3,000 patients, its
+   `main` d193b05: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and fibrinogen,
+   it reads no document's facts, and its worker was not run). The text of an issue for it on the adult's emergency
+   summary waits for the maintainer's word (`out/review/reporttriage_issue_f2.md`). Every ruling asked of 4b, 4c and 4d
+   is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn
+   on 2026-12-12; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for
+   ADHD, 60000 children for diabetes; 3000 for the household).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

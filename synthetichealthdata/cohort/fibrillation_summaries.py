@@ -90,7 +90,8 @@ def emergency_summary(
     )  # fmt: skip
     doctor = _person(rng, visit.hospital)
     began, ceased = _began(course), _ceased(record, course)
-    usual = [m for m in record.taking(day) if m not in began and m not in ceased]
+    new = {(m.drug, m.started) for m in began}  # the record's own may have an end by now
+    usual = [m for m in record.taking(day) if (m.drug, m.started) not in new and m not in ceased]
     anticoagulated = any(m.drug_class == "anticoagulant" for m in began)
 
     for_rate = next((m for m in began if m.drug_class in FOR_THE_RATE), None)
@@ -180,6 +181,8 @@ def admission_summary(
         presenting += (
             f" Referred by the GP the same day with a ventricular rate of {onset.rate} on the ECG."
         )
+    else:
+        presenting += f" Ventricular rate on arrival {onset.rate}."
     told = [_rate_told(record, course, began), f"The patient remained in {TERM}."]
     changes = []
     for m in began:
@@ -208,8 +211,9 @@ def admission_summary(
         " ".join([*others, "Troponin not raised."]),
         f"Echocardiogram: {said}",
     ]
+    new = {(m.drug, m.started) for m in began}  # the record's own may have an end by now
     medicines = [
-        m.line + (" [NEW]" if m in began else "")
+        m.line + (" [NEW]" if (m.drug, m.started) in new else "")
         for m in record.taking(a.discharged)
         if m not in ceased
     ]
@@ -276,7 +280,7 @@ def added(record: PatientRecord, course: Course | None) -> dict[date, Added]:
         out = f"The patient remained in {TERM} at discharge, rate {hospital.rate_out}."
         told.insert(1, out)
         started = any(m.drug_class == "anticoagulant" for m in began)
-        none = SETTLING if course.tests is None else NONE_STARTED
+        none = NONE_STARTED if a.creatinine_factors is None else SETTLING
         requests = _requests(f"p{TO_ARRANGE}", None if started else none)
     named = "diagnosis" if hospital.named else "course_only"
     return {
@@ -388,8 +392,8 @@ def _what_for(m: MedicationEntry) -> str:
 
 
 def _results(course: Course) -> dict[str, Result]:
-    """What the hospital measured, by analyte: nothing during a stay that moved the creatinine,
-    whose summary has results of its own."""
+    """What the hospital measured, by analyte: nothing during a stay for an acute kidney injury or
+    heart failure, whose summary has results of its own."""
     return {r.analyte: r for p in (course.tests.panels if course.tests else ()) for r in p.results}
 
 

@@ -48,6 +48,11 @@ PANELS: dict[Route, tuple[str, ...]] = {
     "other admission": ("FBC", "EUC"),
 }
 """The panels the hospital measures on each route (design, "The visit or stay")."""
+WHITE_CELLS = {"white_cell_count", "neutrophils", "lymphocytes"}
+"""Left out of them during a pneumonia: the patient's usual values are not those of that day, and
+the summary of the stay has a white cell count of its own."""
+OWN_RESULTS = ("acute_kidney_injury", "heart_failure")
+"""The stays whose summary has the kidney results of the stay itself: none are added."""
 IN_HOSPITAL = "in hospital"
 """The reason of the collection that `tested` has measured. No record holds it."""
 
@@ -180,6 +185,12 @@ def tested(course: Course, measured: Callable[[Course], tuple[Episode, ...]]) ->
     (found,) = [e for e in measured(asking) if IN_HOSPITAL in e.reasons]
     taken = datetime.combine(day, found.collected.timetz())
     ours = tuple(p for p in found.panels if p.code in panels)
+    # A pneumonia: the other stays (OWN_RESULTS) have no tests.
+    if course.onset.hospital.route == "other admission":
+        ours = tuple(
+            replace(p, results=tuple(r for r in p.results if r.analyte not in WHITE_CELLS))
+            for p in ours
+        )
     return replace(found, collected=taken, issued=taken, panels=ours, reasons=(IN_HOSPITAL,))
 
 
@@ -199,8 +210,8 @@ def treated(
 
     The patient's own draw decides whether one starts at all, as with the GP; whether the hospital
     starts it is a second draw, so that two places to start one raise no share. Never where the
-    stroke score is not above the bleeding score, nor without `tests`: after a stay that moves the
-    creatinine the decision is left to the GP.
+    stroke score is not above the bleeding score, nor without `tests`: after a stay of `OWN_RESULTS`
+    the decision is left to the GP.
     """
     onset, hospital = course.onset, course.onset.hospital
     assert hospital is not None and hospital.left is not None

@@ -33,10 +33,10 @@ from tests.fibrillation_cohort import (
     anticoagulant_of,
     before_end,
     days_of,
+    dialysed,
     drawn,
     drawn_by_hospital,
     end_of,
-    forced,
     found_at,
     hospital_on_all,
     read_on,
@@ -179,10 +179,7 @@ def test_an_nsaid_taken_on_past_the_end_is_not_stopped(monkeypatch: pytest.Monke
 def test_on_dialysis_the_hospital_starts_warfarin_and_its_inr_follows(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    dialysed = next(
-        i for i in (2420, 6636) if forced(monkeypatch, i, DUE)[0].person.age_on(DUE) >= 65
-    )
-    r, _, c = found_at(monkeypatch, "admission", index=dialysed, length=0.0)
+    r, _, c = found_at(monkeypatch, "admission", index=dialysed(), length=0.0)
     drug = anticoagulant_of(c)
     if c.decision and not c.decision.by_hospital:  # the stroke score is not above the bleeding's
         assert c.decision.stroke[0] <= c.decision.bleeding[0]

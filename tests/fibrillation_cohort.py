@@ -1,5 +1,6 @@
-"""What the tests of atrial fibrillation found by the GP share (issue 20): the cohort they look at,
-an adult of it with the event forced to a day (`forced`), and readers of a record and a course.
+"""What the tests of atrial fibrillation found during the history share (issue 20): the cohort they
+look at, an adult of it with the event forced to a day (`forced`; `found_at` for a hospital's find),
+and readers of a record and a course.
 
 The 9,000 adults are drawn once for all of the test files (`everyone`)."""
 
@@ -203,6 +204,11 @@ def plain_patient() -> int:
     raise AssertionError("no such adult")
 
 
+def dialysed() -> int:
+    """An adult of SPEC with atrial fibrillation who is on dialysis, and 65 or over on DUE."""
+    return next(i for i in (2420, 6636) if everyone_by_index(i).person.age_on(DUE) >= 65)
+
+
 def found_at(
     monkeypatch: pytest.MonkeyPatch,
     route: Route,
@@ -211,6 +217,7 @@ def found_at(
     admission: str | None = None,
     after: int = 0,
     stay_starts: str | None = None,
+    moves_creatinine: bool = True,
     takes_nsaid: bool = False,
     rate: int = 80,
     start: float = 0.0,
@@ -219,7 +226,8 @@ def found_at(
 ) -> tuple[PatientRecord, Baseline, Course]:
     """`plain_patient` (or `index`), whose atrial fibrillation a hospital finds by `route` on `due`.
     With `admission`, an admission of 4 nights for it begins `after` days later; it moves the
-    creatinine, and starts a medicine of the class `stay_starts`. `hospital`: its draws."""
+    creatinine, but for `moves_creatinine` (on dialysis it does not), and starts a medicine of the
+    class `stay_starts`. `hospital`: its draws."""
     index = index or plain_patient()  # before the patch below, which it must not see
     admit: Callable[..., PatientRecord] = record_past._admit
 
@@ -234,7 +242,8 @@ def found_at(
             began = (stay_starts,) if stay_starts else ()
             if stay_starts:
                 medicines.append(_entry("bisoprolol", stay_starts, out, None))
-            stay = Admission(admission, into, out, began, creatinine_factors=(2.5, 1.4))
+            factors = (2.5, 1.4) if moves_creatinine else None
+            stay = Admission(admission, into, out, began, creatinine_factors=factors)
             record = replace(record, admissions=(stay,))
         medicines.sort(key=lambda m: (m.started, m.drug))
         return replace(record, medications=tuple(medicines))
