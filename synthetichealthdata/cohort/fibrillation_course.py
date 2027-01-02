@@ -210,7 +210,6 @@ def played(
         if day >= end:
             return reached(course)
         course = replace(course, visits=(*course.visits, Visit(day, "after hospital")))
-    of_hospital = () if course.tests is None else (course.tests,)
 
     # 2. The tests that were not done lately, and 3. the day of the echocardiogram, which an
     # admission for it has in hospital.
@@ -230,8 +229,7 @@ def played(
         return replace(course, collections=((collected, asked, NEW),))
 
     deciding = course.decision is None
-    episodes = _in_order(measured(course), of_hospital)
-    asked = owed(reached(course)[0], day, episodes, deciding)
+    asked = owed(reached(course)[0], day, course.known(measured(course)), deciding)
     collected = free_day(record, day + span(onset.days[0], cfg["collected_days"]))
     echo = free_day(record, day + span(onset.days[2], cfg["echo_days"]))
     if hospital is not None and hospital.route == "admission":
@@ -257,7 +255,7 @@ def played(
                 return reached(course)
             course = replace(course, visits=(*course.visits, Visit(visit, "results", (collected,))))
         found, _ = reached(course)
-        results = read(found, _in_order(episodes, of_hospital), visit)
+        results = read(found, course.known(episodes), visit)
         course = decided(found, course, results, visit, for_pressure, strength, coded)
 
     # 5. The pain management review, where an NSAID stopped.
@@ -274,16 +272,21 @@ def played(
     # 6. A panel with a clear abnormality, again: of the GP's tests, and of the hospital's.
     first = collected if asked else day
     repeated = free_day(record, first + timedelta(days=cfg["repeat_days"]))
-    ill = kidney_disease(record, first)
-    ours = [
-        p
+    ill = kidney_disease(record, collected)
+    abnormal = tuple(
+        p.code
         for e in episodes
         if asked and e.collected.date() == collected
         for p in e.panels
-        if p.code in asked
-    ]
-    ours += [p for e in of_hospital for p in e.panels if p.code not in {x.code for x in ours}]
-    abnormal = tuple(p.code for p in ours if sorted_out(p.results, ill)[0])
+        if p.code in asked and sorted_out(p.results, ill)[0]
+    )
+    if course.tests is not None:
+        ill = kidney_disease(record, day)
+        abnormal += tuple(
+            p.code
+            for p in course.tests.panels
+            if p.code not in asked and sorted_out(p.results, ill)[0]
+        )
     if abnormal and repeated < end:
         course = replace(course, collections=(*course.collections, (repeated, abnormal, REPEAT)))
 
@@ -298,14 +301,6 @@ def played(
             break
         course = _changed(reached(course)[0], course, result, seen, strength, coded)
     return reached(course)
-
-
-def _in_order(
-    episodes: tuple[Episode, ...], of_hospital: tuple[Episode, ...]
-) -> tuple[Episode, ...]:
-    """What the GP has to go by: the episodes of the record and the hospital's results, in the
-    order they were collected, as `rendering.Context` reads them."""
-    return tuple(sorted((*episodes, *of_hospital), key=lambda e: e.collected))
 
 
 def barred(

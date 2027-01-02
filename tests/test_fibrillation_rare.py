@@ -22,12 +22,12 @@ from synthetichealthdata.cohort.fibrillation import (
     bleeding_score,
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
+from synthetichealthdata.cohort.fibrillation_documents import fibrillation_documents
 from synthetichealthdata.cohort.fibrillation_notes import (
     SHOWN,
     _results,
     _with_unit,
     decision_line,
-    fibrillation_documents,
 )
 from synthetichealthdata.cohort.medicines import _entry
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result

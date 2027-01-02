@@ -20,8 +20,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   `kidney_albuminuria`, the kidney disease it shows during the history;
 - `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
   brings, and `glomerular_notes`, its documents;
-- `fibrillation_course`: atrial fibrillation that the GP finds during it, and
-  `fibrillation_notes`, its documents;
+- `fibrillation_course`: atrial fibrillation that the GP or a hospital finds during it, and
+  `fibrillation_documents`, its documents;
 - `one_consultation`: the yearly review and a course's note of the same day as one;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
@@ -58,7 +58,7 @@ from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
-from synthetichealthdata.cohort.fibrillation_notes import fibrillation_documents
+from synthetichealthdata.cohort.fibrillation_documents import fibrillation_documents
 from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
 from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.kidney_notes import kidney_documents

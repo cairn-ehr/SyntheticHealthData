@@ -4,15 +4,10 @@ adults of the cohort with the event forced to a day."""
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import replace
-from datetime import date, timedelta
-from functools import cache
-from typing import Any
+from datetime import timedelta
 
 import pytest
 
-from synthetichealthdata.cohort import record_past
 from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
     FOR_THE_RATE,
@@ -24,97 +19,27 @@ from synthetichealthdata.cohort.fibrillation import (
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
 from synthetichealthdata.cohort.fibrillation_stay import IN_HOSPITAL, PANELS
-from synthetichealthdata.cohort.medicines import _entry
-from synthetichealthdata.cohort.model import Admission, PatientRecord
-from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from tests.fibrillation_cohort import (
     CFG,
+    DUE,
     SPEC,
     Drawn,
     anticoagulant_of,
-    at,
     before_end,
     days_of,
     end_of,
-    everyone,
     forced,
+    found_at,
     hospital_on_all,
 )
 
-DUE = before_end(300)
 ROUTES: tuple[Route, ...] = ("emergency", "admission", "other admission")
 
 
 @pytest.fixture(scope="module")
 def many_hospital() -> Drawn:
     return hospital_on_all()
-
-
-@cache
-def plain_patient() -> int:
-    """The first adult of SPEC with atrial fibrillation who is 75 or over with hypertension and
-    nothing that changes what a hospital does: no admission, no heart failure, asthma or kidney
-    disease, no medicine for the rate, NSAID or antiplatelet, and no result to repeat."""
-    for index in everyone()[2]:
-        with pytest.MonkeyPatch.context() as patch:
-            r, b, c = forced(patch, index, DUE)
-        has = {x.concept for x in r.conditions}
-        takes = {m.drug_class for m in r.medications}
-        if (
-            "hypertension" in has
-            and not has & {"heart_failure", "asthma", "ckd", "haemodialysis"}
-            and not takes & {*FOR_THE_RATE, "nsaid", "antiplatelet"}
-            and not r.admissions
-            and r.person.death_date is None
-            and r.person.age_on(DUE) >= 75
-            and b.kidney is b.diabetes is None
-            and not any(why == REPEAT for _, _, why in c.collections)
-        ):
-            return index
-    raise AssertionError("no such adult")
-
-
-def found_at(
-    monkeypatch: pytest.MonkeyPatch,
-    route: Route,
-    due: date = DUE,
-    index: int | None = None,
-    admission: str | None = None,
-    after: int = 0,
-    stay_starts: str | None = None,
-    takes_nsaid: bool = False,
-    rate: int = 80,
-    start: float = 0.0,
-    **hospital: Any,
-) -> tuple[PatientRecord, Baseline, Course]:
-    """`plain_patient` (or `index`), whose atrial fibrillation a hospital finds by `route` on `due`.
-    With `admission`, an admission of 4 nights for it begins `after` days later; it moves the
-    creatinine, and starts a medicine of the class `stay_starts`. `hospital`: its draws."""
-    admit: Callable[..., PatientRecord] = record_past._admit
-
-    def with_these(*args: Any) -> PatientRecord:
-        record = admit(*args)
-        medicines = list(record.medications)
-        if takes_nsaid:
-            medicines.append(_entry("meloxicam", "nsaid", date(2020, 1, 1), None))
-        if admission:
-            into = due + timedelta(days=after)
-            out = into + timedelta(days=4)
-            began = (stay_starts,) if stay_starts else ()
-            if stay_starts:
-                medicines.append(_entry("bisoprolol", stay_starts, out, None))
-            stay = Admission(admission, into, out, began, creatinine_factors=(2.5, 1.4))
-            record = replace(record, admissions=(stay,))
-        medicines.sort(key=lambda m: (m.started, m.drug))
-        return replace(record, medications=tuple(medicines))
-
-    monkeypatch.setattr(record_past, "_admit", with_these)
-    return forced(
-        monkeypatch, index or plain_patient(), due, rate=rate, start=start,
-        symptom=None if route == "other admission" else "palpitations",
-        hospital=at(route, **hospital),
-    )  # fmt: skip
 
 
 def by_hospital(c: Course) -> bool:

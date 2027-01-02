@@ -171,6 +171,13 @@ class Course:
     hospital_pressure: tuple[int, int] | None = None
     """The blood pressure in hospital, by which it weighed the bleeding risk."""
 
+    def known(self, episodes: tuple[Episode, ...]) -> tuple[Episode, ...]:
+        """What the GP has to go by: `episodes` and the hospital's own tests, in the order they
+        were collected, as `rendering.Context` reads them."""
+        if self.tests is None:
+            return episodes
+        return tuple(sorted((*episodes, self.tests), key=lambda e: e.collected))
+
     def planned(self, plan: Callable[[date, str, str], None]) -> None:
         """The collections the course adds, for `monitoring._collection_times`."""
         for day, panels, reason in self.collections:

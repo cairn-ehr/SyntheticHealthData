@@ -162,18 +162,21 @@ def _note(
     pressure: tuple[int, int] | None = None,
     key: str = "CKD",
     examined: str = "",
+    source: str = "Results",
 ) -> Document:
     """A note of a course (kidney disease, or another by its `key`, which its id has), with the
     reading of its own visit: `pressure`, where the course took one at it (the diagnosis, before
-    any medicine started). `examined` is what else the GP found, after the pulse."""
+    any medicine started). `examined` is what else the GP found, after the pulse; "{pulse}" in it
+    is the pulse this note states. `source` is what the line of the results `shown` is called."""
     cfg = parameters()["blood_pressure"]
     systolic, diastolic = pressure or blood_pressure(record, day, rng, cfg)
     pulse, rhythm = fibrillation.pulse(record, day, round(rng.gauss(72, 9)))
+    examined = examined.replace("{pulse}", str(pulse))
     text = "\n".join(
         [
             title,
             f"S: {subjective}",
-            *([f"Results: {shown}"] if shown else []),
+            *([f"{source}: {shown}"] if shown else []),
             f"O: BP {systolic}/{diastolic}, HR {pulse} {rhythm}."
             + (f" {examined}" if examined else ""),
             "A/P:",
