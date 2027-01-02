@@ -143,9 +143,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       drawn examples (`out/review/adult_af_onset_examples.md`) are ruled and built (2026-12-30, 2027-01-01). Judge the
       calls of the design's "As built: F1"
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`), above all the new ones, 23 to 26.
-- [ ] **(decision)** Atrial fibrillation found by a hospital (step F2): how slow a pulse may be, the rate on arrival
-      (findings B and A), the calls of the design's "As built: F2", and the drawn examples
-      (`out/review/adult_atrial_fibrillation_hospital_examples.md`).
+- [ ] **(decision)** Atrial fibrillation found by a hospital (step F2): how a slow pulse is built (ruled 2027-01-02;
+      finding B of the design's "As built: F2"), and the calls listed there. The rate on arrival and the drawn examples
+      are ruled.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the

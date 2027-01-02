@@ -376,9 +376,9 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (`docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`): the remoteness area of the ABS in the suburb
    list, whose site is offline until 4 January 2027; the PR is not merged without it, and it needs a review of its own
    (the rest was reviewed on 2027-01-02). Then the measured figures in the documents are to be taken again. **To
-   judge**: findings A and B and the calls of "As built: F2" in
-   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`, on the examples in
-   `out/review/adult_atrial_fibrillation_hospital_examples.md`. Then F3, reversal with its transoesophageal
+   judge**: how the ruling on slow pulses is built (finding B of "As built: F2" in
+   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`: a design to approve before code), and
+   the calls there; the examples and the rate on arrival are ruled. Then F3, reversal with its transoesophageal
    echocardiogram (TOE). After F3 (also paroxysmal atrial fibrillation and the cardiologist) comes heart failure. The
    age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To
    judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165, #167 and #173

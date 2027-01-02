@@ -393,14 +393,16 @@ the GP finds 452 in the history and a hospital 234.
 7. **A hospital's find** (`[onset.atrial_fibrillation.hospital]`, `cohort/fibrillation_stay.py`)
    stands in place of steps 3 to 5 or a part of them. The rate has a median of 111 (quartiles 98 and
    125). Of those who come for it the GP has sent in 0.3 in a city and 0.5 elsewhere, that day, at a
-   rate over 110. The department keeps them 4 to 8 hours; an admission lasts 1 to 5 nights and
-   includes the echocardiogram; at another admission it is found on day 1 to 3. Who gets an
-   anticoagulant is as in step 5. Of those whose stroke score is above the bleeding score the
-   hospital starts it in 0.6, or 0.8 if admitted for it, and leaves the others to the GP; during a
-   stay for an acute kidney injury or heart failure it starts none, and the GP waits until 28 days
-   after the discharge to test the kidneys. The GP sees the patient 3 to 10 days later. 0.88 then
-   still take an NSAID that the hospital stopped. In 0.55 a summary for another illness names it
-   among the diagnoses; in the rest it is in the clinical course alone.
+   rate over 110. The others' rates are lower (a median of 105 in a city, 97 elsewhere), so that of
+   all who come for it 72% are at 100 or more, as published (ruled 2027-01-02). The department keeps
+   them 4 to 8 hours; an admission lasts 1 to 5 nights and includes the echocardiogram; at another
+   admission it is found on day 1 to 3. Who gets an anticoagulant is as in step 5. Of those whose
+   stroke score is above the bleeding score the hospital starts it in 0.6, or 0.8 if admitted for
+   it, and leaves the others to the GP; during a stay for an acute kidney injury or heart failure it
+   starts none, and the GP waits until 28 days after the discharge to test the kidneys. The GP sees
+   the patient 3 to 10 days later. 0.88 then still take an NSAID that the hospital stopped. In 0.55
+   a summary for another illness names it among the diagnoses; in the rest it is in the clinical
+   course alone.
 8. **Where the history ends first**, what was to come after the last day is not there: a patient
    found in the last week has the first note and no decision.
 

@@ -36,16 +36,27 @@ def _adult(age: int, admissions: tuple[Admission, ...] = ()) -> PatientRecord:
     return replace(_record(age), admissions=admissions)
 
 
-def test_the_rate_on_arrival_has_the_ruled_curve() -> None:
-    onsets = [at_hospital(random.Random(i), EVENT, "emergency", True, CFG) for i in range(20000)]
+def test_the_rate_found_during_another_admission_has_the_ruled_curve() -> None:
+    found = [
+        at_hospital(random.Random(i), EVENT, "other admission", True, CFG) for i in range(20000)
+    ]
+    rates = sorted(o.rate for o in found)
+    quartiles = [rates[int(q * len(rates))] for q in (0.25, 0.5, 0.75)]
+    assert quartiles == pytest.approx([98, 111, 125], abs=2)
+
+
+@pytest.mark.parametrize(("city", "sent"), [(True, 0.3), (False, 0.5)])
+def test_of_those_who_come_for_it_as_many_are_fast_as_published(city: bool, sent: float) -> None:
+    """72% at 100 or more, with those a GP sends in, who are all over 110 (ruled 2027-01-02)."""
+    onsets = [at_hospital(random.Random(i), EVENT, "emergency", city, CFG) for i in range(20000)]
     hospitals = [(o, o.hospital) for o in onsets if o.hospital]
     assert len(hospitals) == 20000
-    direct = sorted(o.rate for o, h in hospitals if not h.sent_in)
-    quartiles = [direct[int(q * len(direct))] for q in (0.25, 0.5, 0.75)]
-    assert quartiles == pytest.approx([98, 111, 125], abs=2)
+    assert sum(o.rate >= 100 for o in onsets) / 20000 == pytest.approx(0.72, abs=0.015)
     assert all(o.rate > 110 for o, h in hospitals if h.sent_in)
+    # Some come by themselves with a fast rate, in the cities and outside them.
+    assert sum(o.rate > 110 for o, h in hospitals if not h.sent_in) > 2000
     assert all(h.rate_out <= min(110, o.rate) for o, h in hospitals)
-    assert sum(h.sent_in for _, h in hospitals) / 20000 == pytest.approx(0.3, abs=0.01)
+    assert sum(h.sent_in for _, h in hospitals) / 20000 == pytest.approx(sent, abs=0.01)
     assert None not in {o.symptom for o in onsets}
 
 

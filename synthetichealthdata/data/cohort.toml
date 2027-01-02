@@ -1698,7 +1698,9 @@ elsewhere = { gp = 0.60, emergency = 0.15, admission = 0.10, "other admission" =
 # ambulance-attended atrial fibrillation: a population-based linked cohort study"
 # https://doi.org/10.1016/j.ijcha.2026.101997, and a mean of 121.6 among those, "Rate Control
 # Management of Atrial Fibrillation With Rapid Ventricular Response in the Emergency Department"
-# https://doi.org/10.1016/j.cjca.2019.08.040 (hospital 2.3).
+# https://doi.org/10.1016/j.cjca.2019.08.040 (hospital 2.3). Of those who come for it this is the
+# curve of all: a GP sends in only faster ones than `rate_at_most`, so the others' is moved down
+# until 72% of all are at 100 or more (ruled 2027-01-02; `fibrillation_stay._by_themselves`).
 rate_on_arrival = [111, 98, 125]
 # Of those sent home or admitted for it, the share whom a GP sent in that day, at a rate over
 # `rate_at_most`, in a city practice and in the others: a calculation from the shares ruled and the

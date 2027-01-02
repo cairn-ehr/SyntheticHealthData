@@ -57,11 +57,31 @@ IN_HOSPITAL = "in hospital"
 """The reason of the collection that `tested` has measured. No record holds it."""
 
 
+FAST = 100
+"""The rate at which the curve of the rate on arrival was fitted (`rate_on_arrival`)."""
+
+
+def _curve(quartiles: Sequence[float]) -> NormalDist:
+    """The logarithm of a rate with this median, lower and upper quartile."""
+    median, low, high = quartiles
+    return NormalDist(math.log(median), math.log(high / low) / (2 * Z_QUARTILE))
+
+
+def _by_themselves(quartiles: Sequence[float], sent_in: float) -> list[float]:
+    """The quartiles of those who come without a GP's referral, where `quartiles` are everyone's:
+    the same curve moved down, until the share at `FAST` or more is everyone's again once the share
+    `sent_in`, who are all faster, is added (ruled 2027-01-02)."""
+    curve = _curve(quartiles)
+    fast = 1 - curve.cdf(math.log(FAST))
+    theirs = (fast - sent_in) / (1 - sent_in)
+    middle = math.log(FAST) + curve.stdev * NormalDist().inv_cdf(theirs)
+    return [q * math.exp(middle - curve.mean) for q in quartiles]
+
+
 def _rate(quartiles: Sequence[float], u: float, over: float = 0, at_most: float = math.inf) -> int:
     """A ventricular rate a minute, at the uniform point `u` of the log-normal curve with this
     median, lower and upper quartile, of its part over one rate and at most another."""
-    median, low, high = quartiles
-    curve = NormalDist(math.log(median), math.log(high / low) / (2 * Z_QUARTILE))
+    curve = _curve(quartiles)
     # From half a beat above `over`, so that no rate is rounded down to it.
     start = curve.cdf(math.log(over + 0.5)) if over else 0.0
     end = curve.cdf(math.log(at_most)) if at_most < math.inf else 1.0
@@ -76,13 +96,17 @@ def at_hospital(
     sent in by their GP. `cfg` is `[onset.atrial_fibrillation]` of cohort.toml.
 
     One who comes for it has a symptom, and one sent in by the GP a rate over `rate_at_most`, which
-    the GP does not treat. Found during another admission it gives none.
+    the GP does not treat; the others' curve leaves room for those. Found during another admission
+    it gives none.
     """
     ours, own = cfg["hospital"], route != "other admission"
     # A draw of 0 has no point on a curve: the middle in its place, once in 2**53.
     sent, which, arriving, leaving = (rng.random() or 0.5 for _ in range(4))
-    sent_in = own and sent < ours["sent_in"]["city" if city else "elsewhere"]
-    rate = _rate(ours["rate_on_arrival"], arriving, over=cfg["rate_at_most"] if sent_in else 0)
+    share = ours["sent_in"]["city" if city else "elsewhere"]
+    sent_in, curve = own and sent < share, ours["rate_on_arrival"]
+    if own and not sent_in:
+        curve = _by_themselves(curve, share)
+    rate = _rate(curve, arriving, over=cfg["rate_at_most"] if sent_in else 0)
     rate_out = _rate(cfg["rate_with_symptoms"], leaving, at_most=cfg["rate_at_most"])
     hospital = Hospital(
         route=route,

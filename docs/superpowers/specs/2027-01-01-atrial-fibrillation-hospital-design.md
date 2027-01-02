@@ -360,7 +360,7 @@ makes the patient known to the hospital from that day.
   110, and the GP's note (example 3) is the day's visit. It starts nothing and asks for no tests.
 - **The rate at discharge** is drawn from F1's curve, at most 110, and is never above the rate on arrival. Later notes
   lower it as F1's do. A medicine for the rate starts by F1's rule from the arrival rate, on the day of discharge. The
-  12% who arrive under 90 get none; the summary of one who is admitted says "admitted for monitoring and
+  12% who arrive under 90 (16% as built) get none; the summary of one who is admitted says "admitted for monitoring and
   investigation" in place of "for rate control".
 - **The length of a stay for AF**: a mean of 2.4 bed-days with 37% on the same day (AIHW) leaves about 3 for the others.
 - **The hospital's results** are the patient's own usual values of that day, measured as a laboratory would, and are in
@@ -490,17 +490,41 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
 
 ### To judge
 
-**Two findings for the maintainer.** No value was changed for either.
+**Two findings for the maintainer**, both ruled 2027-01-02.
 
-- **A. The rate on arrival is faster than published.** Of those sent home or admitted for it 0.80 in a city and 0.85
-  elsewhere are at 100 or more; the curve was fitted to 0.72 (Victoria's ambulances). The patients a GP sends in are
-  drawn from its part over 110, and the others from the whole curve, so the fast ones are counted twice. With those
-  found during another admission it is 0.77 and 0.82, and under 90 are 0.12 and 0.07.
-- **B. Nothing stops a pulse at the bottom.** Of the pulses in later notes 7% are below 50 and 2% below 40; the slowest
-  is 20. 4% of patients have one below 40 in some note, and the note goes on with the medicine for the rate, if one is
-  taken, as "rate controlled". The rates at the ECG start at 34 (4% of the GP's are below 50), as the curve fitted to
-  GARFIELD-AF's quartiles has no lower end, and the wider variation of Task 0 comes on top. The rate at discharge comes
-  off the same curve: 5% leave the hospital below 50, the slowest at 34 on the metoprolol it started that day.
+- **A. The rate on arrival was faster than published. Ruled and built.** Of those sent home or admitted for it 0.80 in a
+  city and 0.85 elsewhere were at 100 or more; the curve was fitted to 0.72 (Victoria's ambulances). The patients a GP
+  sends in came from its part over 110 and the others from the whole curve, so the fast ones counted twice. Now the
+  others' curve is moved down until all who come for it have 0.72 ("Likely close to reality, recommendation accepted"):
+  a median of 105 in a city and 97 elsewhere. Measured as above: 0.72 and 0.70 at 100 or more, 0.16 and 0.17 under 90.
+- **B. Nothing stops a pulse at the bottom. Ruled, not built.** Of the pulses in later notes 7% are below 50 and 2%
+  below 40; the slowest is 20. 4% of patients have one below 40 in some note, and the note goes on with the medicine for
+  the rate, if one is taken, as "rate controlled". The rates at the ECG start at 34 (4% of the GP's are below 50), as
+  the curve fitted to GARFIELD-AF's quartiles has no lower end. The rate at discharge comes off the same curve: 5% leave
+  the hospital below 50, the slowest at 34 on the metoprolol it started that day.
+
+**On finding B**, for the design that is still to be approved:
+
+- **The ruling**: "Pulse persistently below 50 would usually trigger clinical review and most likely reduction or
+  cessation of rate limiting medication. Below 40, investigations would certainly start regarding causes beyond rate
+  reducing medication - ?AV block. As a one off (first pulse below 50), at the very least the medication woudl be
+  reviewed".
+- **Most of the slow pulses are an error of the generator, not a finding in patients.** Of 2,812 outpatients with
+  permanent AF 7.4% had a resting rate below 60 and 1.2% one of 110 or more ("Increased Heart Rate Is Associated With
+  Higher Mortality in Patients With Atrial Fibrillation (AF)" <https://doi.org/10.1161/JAHA.115.002031>, abstract). Here
+  17% are below 60. In a trial of bisoprolol and digoxin the treated rate was 75 and 77, with a standard deviation of 12
+  ("Effect of Digoxin vs Bisoprolol for Heart Rate Control in Atrial Fibrillation on Patient-Reported Quality of Life"
+  <https://doi.org/10.1001/jama.2020.23138>, abstract); here it is 17. A later pulse is the rate of one ECG plus the
+  variation between visits, but one ECG has that variation in it already, so it is counted twice.
+- **A trial outside the repository** (3,023 later pulses, seeds 4 to 8): with a usual rate below 75 brought halfway to
+  75, 7.6% are below 60, 1.2% below 50 and 0.2% below 40, and 2.1% stay at 110 or more. Of 547 patients with a medicine
+  for the rate 2.2% then have one pulse below 50, and none has two.
+- **What is published on the response is little.** New Zealand's primary care guidance reviews a medicine for the rate
+  after one to two weeks and refers a "symptomatic bradycardia which does not improve after reducing or withdrawing rate
+  control medicines" (<https://bpac.org.nz/2024/af.aspx>). Of 92 patients with a second or third degree AV block on a
+  beta blocker, verapamil or diltiazem it resolved in 41% once the medicine stopped, and was truly caused by it in 15%
+  ("Drug-induced atrioventricular block: prognosis after discontinuation of the culprit drug"
+  <https://doi.org/10.1016/j.jacc.2004.03.057>, abstract). No share of GPs who reduce or who stop was found.
 
 **The calls of the plan**:
 
@@ -561,4 +585,6 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
   discharge.
 
 The drawn examples are in `out/review/adult_atrial_fibrillation_hospital_examples.md`, one patient for each of eleven
-situations.
+situations. They "appear realistic" (ruled 2027-01-02), also one medicine in the department: "One off medication in ED
+and leaving decision on regular medication to GP is not that unusual". A patient who gets that dose and no regular
+medicine is not built, as no share was found.

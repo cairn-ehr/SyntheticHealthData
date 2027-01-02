@@ -873,15 +873,17 @@ other patients since the name lists were replaced (see Names below).
   `[onset.atrial_fibrillation.hospital]`). The department keeps the patient for 4 to 8 hours and an
   admission for 1 to 5 nights; during another admission it is found on day 1 to 3 of the one on
   record, or of a pneumonia that comes with it. The rate is drawn from a curve with a median of 111
-  and quartiles of 98 and 125. Of those who come for it 0.3 in a city and 0.5 elsewhere were sent in
-  by their GP that day, at a rate over 110. From 90 a medicine for the rate starts by the GP's
-  rules, and the patient leaves at 110 or less. The chance of an anticoagulant is the one above,
-  whoever starts it: of those who get one and whose stroke score is above the bleeding score the
-  hospital starts 0.6 (emergency department, other admission) or 0.8 (admitted for it), ruled as
-  "the majority gets started"; the GP decides with the others. None starts during a stay for an
-  acute kidney injury or heart failure, and the GP then decides on a test taken 28 days or more
-  after the discharge. The hospital stops an NSAID and an antiplatelet with its start; 0.88 still
-  take the NSAID when they see the GP 3 to 10 days later, who stops it.
+  and quartiles of 98 and 125, which has 72% at 100 or more. Of those who come for it 0.3 in a city
+  and 0.5 elsewhere were sent in by their GP that day, at a rate over 110; the curve of the others
+  is moved down (to a median of 105 in a city and 97 elsewhere), so that 72% of all who come for it
+  are at 100 or more (ruled 2027-01-02). From 90 a medicine for the rate starts by the GP's rules,
+  and the patient leaves at 110 or less. The chance of an anticoagulant is the one above, whoever
+  starts it: of those who get one and whose stroke score is above the bleeding score the hospital
+  starts 0.6 (emergency department, other admission) or 0.8 (admitted for it), ruled as "the
+  majority gets started"; the GP decides with the others. None starts during a stay for an acute
+  kidney injury or heart failure, and the GP then decides on a test taken 28 days or more after the
+  discharge. The hospital stops an NSAID and an antiplatelet with its start; 0.88 still take the
+  NSAID when they see the GP 3 to 10 days later, who stops it.
 
   An admission for it has its thyroid, liver and clotting tests and its echocardiogram in hospital;
   the others leave them to the GP. A summary for another illness names it among the diagnoses in
@@ -3256,8 +3258,9 @@ it uses `new_condition` or an adult's `emergency` yet. Its worker was not run.
   what an INR or a repeated test showed. A treated pulse is at 110 or over on some days (ruled
   2027-01-02), beside the words "rate controlled". Nothing holds a slow one up either: about 1 later
   pulse in 15 is below 50 and 1 in 50 below 40, and the note goes on with the medicine for the rate
-  (to judge). Diltiazem lowers no blood pressure, as its class is not among those of
-  `[blood_pressure]`.
+  (what a GP does then is ruled 2027-01-02 and not built). An emergency department never gives one
+  dose and leaves the regular medicine to the GP: no share was found. Diltiazem lowers no blood
+  pressure, as its class is not among those of `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can miss others.** The review asks for a cardiologist
   where the report calls for one, and no letter comes back; a finding that the report's own
   conclusion leaves out it does not mention, and no echocardiogram finds an atrial thrombus. The
