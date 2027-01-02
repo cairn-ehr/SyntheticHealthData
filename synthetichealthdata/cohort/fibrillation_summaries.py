@@ -1,6 +1,7 @@
 """What a hospital that finds an atrial fibrillation writes to the GP (issue 20, step F2): the
-emergency department's summary of a patient it sends home, and the discharge summary of an
-admission for it. After the example documents 1 and 4 of
+emergency department's summary of a patient it sends home, the discharge summary of an admission
+for it, and what the summary of another admission says of it (`added`, which discharge.py writes
+into that one). After the example documents 1, 4 and 6 of
 docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md.
 
 Rendered from the record and its course (fibrillation_course.py): what the hospital measured and
@@ -17,7 +18,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from synthetichealthdata.cohort.discharge import laid_out
+from synthetichealthdata.cohort.discharge import Added, laid_out
 from synthetichealthdata.cohort.ed_summaries import summary_lines
 from synthetichealthdata.cohort.ed_visits import EdVisit
 from synthetichealthdata.cohort.fibrillation import CONCEPT, FOR_THE_RATE, Course, Hospital
@@ -39,9 +40,13 @@ COMES_AND_GOES = ("palpitations", "dizziness")
 """The symptoms that are there "on and off"."""
 TO_DISCUSS = "lease discuss the options and the risks with the patient in more detail."
 """What is asked of the GP where no anticoagulant started, without its first letter."""
+DISCUSS = "discuss the options"
+"""The term of that request that a reader looks for."""
 NONE_STARTED = f"No anticoagulant was started: p{TO_DISCUSS}"
-TO_ARRANGE = "Please arrange thyroid function and an echocardiogram."
-"""What is asked of the GP where the hospital did neither."""
+TO_ARRANGE = "lease arrange thyroid function and an echocardiogram."
+"""What is asked of the GP where the hospital did neither, without its first letter."""
+SETTLING = f"No anticoagulant was started while the kidney function settles: p{TO_DISCUSS}"
+"""In place of `NONE_STARTED` after a stay that moved the creatinine."""
 FIGURES = {
     "haemoglobin": "haemoglobin_g_l",
     "creatinine": "creatinine_umol_l",
@@ -97,14 +102,8 @@ def emergency_summary(
                  for m in began]  # fmt: skip
         medicines = f"Started {'; '.join(lines)}."
     medicines += "".join(f" {m.drug.capitalize()} stopped." for m in ceased)
-    actions = [
-        _action("thyroid_function", TO_ARRANGE, "thyroid function"),
-        _action("echocardiogram", TO_ARRANGE, "echocardiogram"),
-    ]
-    follow_up = f"GP within 1 week. {TO_ARRANGE}"
-    if not anticoagulated:
-        actions.append(_action("discuss_anticoagulant", NONE_STARTED, "anticoagulant"))
-        follow_up += f" {NONE_STARTED}"
+    actions = _requests(f"P{TO_ARRANGE}", None if anticoagulated else NONE_STARTED)
+    follow_up = f"GP within 1 week. {_sentences(actions)}"
 
     assert onset.symptom is not None and course.hospital_pressure is not None
     lasted = f"{'on and off ' if onset.symptom in COMES_AND_GOES else ''}for {rng.choice(LASTED)}"
@@ -186,9 +185,7 @@ def admission_summary(
     for m in began:
         if m.drug_class == "anticoagulant":
             told.append(f"{m.drug.capitalize()} was started{_score(course)}.")
-            changes.append(f"NEW: {m.drug}, to prevent stroke in {TERM}.")
-        else:
-            changes.append(f"NEW: {m.drug}, for the rate in {TERM}.")
+        changes.append(f"NEW: {m.drug}, {_what_for(m)}.")
     for m in ceased:
         told.append(f"{m.drug.capitalize()} was stopped.")
         changes.append(f"CEASED: {m.drug}, not taken beside an anticoagulant.")
@@ -200,7 +197,7 @@ def admission_summary(
         asked = f"P{TO_DISCUSS}" if buried else NONE_STARTED
         (told if buried else follow_up).append(asked)
         placement = "course_only" if buried else "follow_up"
-        actions.append(_action("discuss_anticoagulant", asked, "discuss the options", placement))
+        actions.append(_action("discuss_anticoagulant", asked, DISCUSS, placement))
 
     said, echo, _ = scan_said(scan)
     if NO_ATRIAL_THROMBUS in scan.text:
@@ -227,7 +224,7 @@ def admission_summary(
         specialty=UNIT,
         title="Discharge summary",
         text=laid_out(
-            record, a, at, UNIT, consultant, rmo, diagnosis, problems, presenting, told,
+            record, a, at, UNIT, consultant, rmo, diagnosis, None, problems, presenting, told,
             investigations, medicines, changes, follow_up,
         ),
         facts={
@@ -251,6 +248,52 @@ def admission_summary(
     )  # fmt: skip
 
 
+def added(record: PatientRecord, course: Course | None) -> dict[date, Added]:
+    """What an atrial fibrillation found during another admission adds to its summary, by the day
+    of that admission; empty for every other course. Where the summary does not name it among the
+    diagnoses, it is in the clinical course alone and nothing is asked of the GP: only what the
+    hospital started and stopped is also among the medicines and their changes."""
+    if course is None or course.onset.hospital is None or course.diagnosed is None:
+        return {}
+    onset, hospital = course.onset, course.onset.hospital
+    if hospital.route != "other admission":
+        return {}
+    a = stay_of(record, hospital)
+    assert a is not None
+    began, ceased = _began(course), _ceased(record, course)
+    nth = (onset.due - a.admitted).days + 1
+    opening = f"New {TERM} was found" if hospital.named else f"{TERM.capitalize()} was noted"
+    told = [f"{opening} on day {nth}, ventricular rate {onset.rate}"]
+    for m in began:
+        if m.drug_class == "anticoagulant":
+            told.append(f"{m.drug.capitalize()} was started{_score(course)}.")
+        else:
+            told[0] += f"; {_short(m).lower()} was started"
+    told[0] += "."
+    told += [f"{m.drug.capitalize()} was stopped." for m in ceased]
+    requests: list[dict[str, Any]] = []
+    if hospital.named:
+        out = f"The patient remained in {TERM} at discharge, rate {hospital.rate_out}."
+        told.insert(1, out)
+        started = any(m.drug_class == "anticoagulant" for m in began)
+        none = SETTLING if course.tests is None else NONE_STARTED
+        requests = _requests(f"p{TO_ARRANGE}", None if started else none)
+    named = "diagnosis" if hospital.named else "course_only"
+    return {
+        a.admitted: Added(
+            diagnosis=f"New {TERM}" if hospital.named else None,
+            course=tuple(told),
+            investigations=tuple(_measured(course)),
+            requests=tuple(requests),
+            follow_up=f"New {TERM}: {_sentences(requests)}" if requests else None,
+            started=tuple((m, _what_for(m)) for m in began),
+            stopped=tuple(ceased),
+            results=_figures(course),
+            facts={"new_condition": new_condition(record, course, named, bool(requests))},
+        )
+    }
+
+
 def new_condition(record: PatientRecord, course: Course, named: str, asked: bool) -> dict[str, Any]:
     """What a summary says of the atrial fibrillation, as facts. `named`: "diagnosis", or
     "course_only" where only the clinical course has it. `asked`: whether the summary asks
@@ -263,7 +306,7 @@ def new_condition(record: PatientRecord, course: Course, named: str, asked: bool
         "route": hospital.route,
         "found": course.onset.due.isoformat(),
         "rate": course.onset.rate,
-        "rate_out": hospital.rate_out,
+        "rate_out": hospital.rate_out if named == "diagnosis" else None,  # else not stated
         "sent_in": hospital.sent_in,
         "named": named,
         "asked_of_gp": asked,
@@ -337,17 +380,31 @@ def _score(course: Course) -> str:
     return f" ({_scored('CHA2DS2-VA', course.decision.stroke).replace(' (', ': ').rstrip(')')})"
 
 
+def _what_for(m: MedicationEntry) -> str:
+    """What a medicine that the hospital started is for, as the changes have it."""
+    what = "to prevent stroke" if m.drug_class == "anticoagulant" else "for the rate"
+    return f"{what} in {TERM}"
+
+
 def _results(course: Course) -> dict[str, Result]:
-    """What the hospital measured, by analyte."""
-    assert course.tests is not None
-    return {r.analyte: r for p in course.tests.panels for r in p.results}
+    """What the hospital measured, by analyte: nothing during a stay that moved the creatinine,
+    whose summary has results of its own."""
+    return {r.analyte: r for p in (course.tests.panels if course.tests else ()) for r in p.results}
+
+
+def _figures(course: Course) -> dict[str, float]:
+    """The results that a summary always states, as facts."""
+    results = _results(course)
+    return {name: results[k].value for k, name in FIGURES.items() if k in results}
 
 
 def _measured(course: Course) -> list[str]:
     """The sentences of the hospital's results: the blood count and the kidneys; where they were
     measured the thyroid, the liver and the coagulation; and what else is outside its interval,
-    which the GP's note names too (`fibrillation_notes.outside`)."""
+    which the GP's note names too (`fibrillation_notes.outside`). None without results."""
     results = _results(course)
+    if not results:
+        return []
     out = [
         f"Haemoglobin {printed(results['haemoglobin'])} g/L, creatinine "
         f"{printed(results['creatinine'])} umol/L (eGFR {printed(results['egfr'])}), potassium "
@@ -366,6 +423,23 @@ def _measured(course: Course) -> list[str]:
     return out
 
 
+def _requests(to_arrange: str, to_discuss: str | None) -> list[dict[str, Any]]:
+    """The requests of a summary whose hospital did neither the thyroid test nor the
+    echocardiogram: one sentence for both, and one about an anticoagulant where none started."""
+    requests = [
+        _action("thyroid_function", to_arrange, "thyroid function"),
+        _action("echocardiogram", to_arrange, "echocardiogram"),
+    ]
+    if to_discuss is not None:
+        requests.append(_action("discuss_anticoagulant", to_discuss, DISCUSS))
+    return requests
+
+
+def _sentences(requests: list[dict[str, Any]]) -> str:
+    """The requests as the follow-up writes them, each sentence once."""
+    return " ".join(dict.fromkeys(x["action"] for x in requests))
+
+
 def _action(key: str, text: str, term: str, placement: str = "follow_up") -> dict[str, Any]:
     """A request to the GP, as discharge.py has them: the sentence, and the term in it that a
     reader looks for."""
@@ -378,7 +452,6 @@ def _facts(
     record: PatientRecord, course: Course, named: str, actions: list[dict[str, Any]]
 ) -> dict[str, Any]:
     """The facts that every summary of the course has."""
-    results = _results(course)
     return {
         "medication_changes": [
             {"drug": m.drug, "drug_class": m.drug_class, "change": change}
@@ -388,7 +461,7 @@ def _facts(
             )
             for m in entries
         ],
-        "hospital_results": {name: results[k].value for k, name in FIGURES.items() if k in results},
+        "hospital_results": _figures(course),
         "gp_actions": actions,
         "new_condition": new_condition(record, course, named, bool(actions)),
     }

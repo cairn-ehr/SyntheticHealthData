@@ -157,7 +157,7 @@ def summary(record: PatientRecord, course: Course, rng: random.Random, zone: Zon
     )
     problems = Context(record, a.admitted).problems()
     text = laid_out(
-        record, a, hospital, UNIT, consultant, rmo, diagnosis, problems, presenting, told,
+        record, a, hospital, UNIT, consultant, rmo, diagnosis, None, problems, presenting, told,
         investigations, medicines, changes, follow_up,
     )  # fmt: skip
 

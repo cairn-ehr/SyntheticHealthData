@@ -17,12 +17,13 @@ everything else in the cohort.
 from __future__ import annotations
 
 import random
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort.discharge import Added, discharge_summary
 from synthetichealthdata.cohort.identity import DIABETES_CENTRE, HEART_CLINIC
 from synthetichealthdata.cohort.letters import _letter, _nephrology_letter
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
@@ -67,6 +68,7 @@ def documents_for(
     repeated: Collection[date] = (),
     echoed: date | None = None,
     stay: date | None = None,
+    during: Mapping[date, Added] | None = None,
 ) -> tuple[Document, ...]:
     """Every document the record calls for, oldest first. No endocrinologist is written to
     about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
@@ -75,7 +77,9 @@ def documents_for(
     for the review's plan. `echoed`: the day of the echocardiogram of an atrial fibrillation that
     the GP found, whose document is written elsewhere (fibrillation_notes.py): no routine one of
     heart failure is done within 24 months after it, and the cardiologist quotes that one.
-    `stay`: the day of the admission whose summary the course of that atrial fibrillation writes."""
+    `stay`: the day of the admission whose summary the course of that atrial fibrillation writes.
+    `during`: by the day of another admission, what an atrial fibrillation found during it adds to
+    its summary."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -174,14 +178,12 @@ def documents_for(
     # A discharge summary for each hospital admission, on the day of discharge. Not for the one
     # whose course writes its own (vasculitis_summary.py), nor for `stay`. Any other reason has a
     # diagnosis in discharge.py, or fails there.
-    from synthetichealthdata.cohort.discharge import discharge_summary
-
     for n, admission in enumerate(record.admissions, 1):
         elsewhere = admission.reason == glomerular.ANCA or admission.admitted == stay
         if admission.discharged < as_of and not elsewhere:
-            docs.append(
-                discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
-            )
+            known = Context(record, admission.discharged)
+            more = (during or {}).get(admission.admitted)
+            docs.append(discharge_summary(known, admission, rng, zone, n, more))
 
     # The GP's chronic condition review after the latest routine results.
     routine = [e for e in record.episodes if "routine monitoring" in e.reasons]

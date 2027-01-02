@@ -45,6 +45,7 @@ from synthetichealthdata.cohort import (
     childdata,
     fibrillation,
     fibrillation_course,
+    fibrillation_summaries,
     glomerular_course,
     kidney_albuminuria,
     kidney_cause,
@@ -388,7 +389,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         asked = kidney_albuminuria.repeated(usual.kidney)
         echoed = usual.fibrillation.echo if usual.fibrillation is not None else None
         for_these = stream(spec.seed, "documents", person.id)
-        written = documents_for(record, for_these, zone, end, letters_from, asked, echoed, stay)
+        during = fibrillation_summaries.added(record, usual.fibrillation)
+        written = documents_for(
+            record, for_these, zone, end, letters_from, asked, echoed, stay, during
+        )
         if diabetes is not None:
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone
