@@ -254,7 +254,12 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         medications=medications,
         ckd_stage=None if crosses else stage,
     )
-    record = with_past(spec, index, record, baseline, age, old_home, history_start, end)
+    record, begun = with_past(
+        spec, index, record, baseline, age, old_home, history_start, end, begun
+    )
+    # An admission for the atrial fibrillation itself: its summary is the course's.
+    by = begun.hospital if begun is not None else None
+    stay = by.arrived if by is not None and by.route == "admission" else None
     # Who smokes, and a medicine some take to stop: before the documents, which list it.
     smokes = risk_factors.smoking(
         stream(spec.seed, "risk factors", index), age, sex, has, own or None
@@ -383,7 +388,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         asked = kidney_albuminuria.repeated(usual.kidney)
         echoed = usual.fibrillation.echo if usual.fibrillation is not None else None
         for_these = stream(spec.seed, "documents", person.id)
-        written = documents_for(record, for_these, zone, end, letters_from, asked, echoed)
+        written = documents_for(record, for_these, zone, end, letters_from, asked, echoed, stay)
         if diabetes is not None:
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone

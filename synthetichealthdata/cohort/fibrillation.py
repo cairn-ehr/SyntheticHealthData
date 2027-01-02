@@ -45,12 +45,48 @@ FEWER_FROM = 85
 """The age from which fewer start an anticoagulant (`anticoagulant_from_85` in cohort.toml)."""
 
 
+Route = Literal["emergency", "admission", "other admission"]
+"""How a hospital finds it: an emergency department that sends the patient home, an admission for
+it, or an admission for something else."""
+
+
+@dataclass(frozen=True)
+class Hospital:
+    """The hospital that finds an atrial fibrillation in place of the GP: its draws, and its days
+    once `fibrillation_stay.settled` has given them. A "uniform" is a draw between 0 and 1."""
+
+    route: Route
+    sent_in: bool
+    """Whether the GP sent the patient in, the same day."""
+    rate_out: int
+    """The ventricular rate on leaving, a minute."""
+    length: float
+    """A uniform for the hours in the department, or the nights of the stay."""
+    found: float
+    """A uniform for the day of another admission on which it is found."""
+    starts: float
+    """A uniform for whether the hospital starts the anticoagulant of a patient who gets one,
+    against `starts` of the route in cohort.toml."""
+    keeps_nsaid: bool
+    """Whether the patient goes on taking an NSAID that the hospital stops."""
+    visit: float
+    """A uniform for the days until the GP's visit."""
+    named: bool
+    """Whether the summary of another admission names it among the diagnoses."""
+    arrived: date | None = None
+    """The day of the visit to the department or of the admission; None until it is settled, and
+    where the record ends before the patient has left."""
+    left: date | None = None
+    """The day the patient went home; None as `arrived`."""
+
+
 @dataclass(frozen=True)
 class Onset:
     """Every draw of one patient's event, taken before anything is read off the record."""
 
     due: date
-    """The day drawn for the diagnosis."""
+    """The day drawn for the diagnosis; for one a hospital makes, the day it is found once that
+    is settled."""
     symptom: str | None
     """What the patient comes with; None where the pulse is found at a visit for something else."""
     rate: int
@@ -64,6 +100,8 @@ class Onset:
     the review."""
     uncoded: float
     """A uniform draw for whether the condition is written without a code."""
+    hospital: Hospital | None = None
+    """The hospital that finds it; None where the GP does."""
 
 
 @dataclass(frozen=True)

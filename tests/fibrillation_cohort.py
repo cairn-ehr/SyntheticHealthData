@@ -14,7 +14,7 @@ from typing import Any
 import pytest
 
 from synthetichealthdata.cohort import fibrillation_course
-from synthetichealthdata.cohort.fibrillation import CONCEPT, Course, Onset
+from synthetichealthdata.cohort.fibrillation import CONCEPT, Course, Hospital, Onset, Route
 from synthetichealthdata.cohort.fibrillation_course import begins
 from synthetichealthdata.cohort.model import Episode, PatientRecord, Result
 from synthetichealthdata.cohort.physiology import Baseline
@@ -76,6 +76,13 @@ def forced_on_all() -> Drawn:
         if course.diagnosed is not None:
             out.append((record, course))
     return out
+
+
+def at(route: Route, **draws: Any) -> Hospital:
+    """The hospital that finds it: not sent in by the GP, a rate of 80 on leaving, every uniform
+    draw in the middle, an NSAID taken on and the diagnosis named, but for `draws`."""
+    plain = Hospital(route, False, 80, 0.5, 0.5, 0.5, True, 0.5, True)
+    return replace(plain, **draws)
 
 
 def forced(

@@ -66,6 +66,7 @@ def documents_for(
     diabetes_letter_from: date = date.min,
     repeated: Collection[date] = (),
     echoed: date | None = None,
+    stay: date | None = None,
 ) -> tuple[Document, ...]:
     """Every document the record calls for, oldest first. No endocrinologist is written to
     about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
@@ -73,7 +74,8 @@ def documents_for(
     albumin/creatinine ratio was collected that the GP repeats (`kidney_albuminuria.repeated`),
     for the review's plan. `echoed`: the day of the echocardiogram of an atrial fibrillation that
     the GP found, whose document is written elsewhere (fibrillation_notes.py): no routine one of
-    heart failure is done within 24 months after it, and the cardiologist quotes that one."""
+    heart failure is done within 24 months after it, and the cardiologist quotes that one.
+    `stay`: the day of the admission whose summary the course of that atrial fibrillation writes."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -170,12 +172,13 @@ def documents_for(
         )
 
     # A discharge summary for each hospital admission, on the day of discharge. Not for the one
-    # whose course writes its own (vasculitis_summary.py). Any other reason has a diagnosis in
-    # discharge.py, or fails there.
+    # whose course writes its own (vasculitis_summary.py), nor for `stay`. Any other reason has a
+    # diagnosis in discharge.py, or fails there.
     from synthetichealthdata.cohort.discharge import discharge_summary
 
     for n, admission in enumerate(record.admissions, 1):
-        if admission.discharged < as_of and admission.reason != glomerular.ANCA:
+        elsewhere = admission.reason == glomerular.ANCA or admission.admitted == stay
+        if admission.discharged < as_of and not elsewhere:
             docs.append(
                 discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
             )

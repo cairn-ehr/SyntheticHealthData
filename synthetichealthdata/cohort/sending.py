@@ -30,18 +30,23 @@ Not a second chart at the practice, and not a hospital's placeholder for a patie
 not identify."""
 VISITED_KINDS = ("imaging", "clinic")
 """The kinds a patient has only if the holder sent something about them. A laboratory has
-every patient, and a hospital every patient it admitted."""
+every patient, and a hospital every patient it admitted or saw in its emergency department."""
 
 
 def known_to_hospital(
-    admissions: tuple[Admission, ...], held: tuple[Registration, ...]
+    admissions: tuple[Admission, ...],
+    held: tuple[Registration, ...],
+    emergency: date | None = None,
 ) -> date | None:
     """The day a hospital's own registration of the patient begins: the first day of their
-    first admission, or the day they were identified if they arrived unidentified. None for
-    a patient who was never admitted."""
+    first admission, or the day they were identified if they arrived unidentified; the day of
+    their visit to its emergency department (`emergency`) where that is earlier. None for a
+    patient who had neither."""
     if not admissions:
-        return None
+        return emergency
     first = min(admissions, key=lambda a: a.admitted)
+    if emergency is not None and emergency < first.admitted:
+        return emergency
     for x in held:
         if x.kind == "unidentified" and x.valid_from == first.admitted and x.valid_to:
             return x.valid_to
@@ -116,6 +121,7 @@ def _with_senders(
     record: PatientRecord,
     band: int,
     old_home: tuple[str, str, str, str],
+    emergency: date | None = None,
 ) -> tuple[Registration, ...]:
     """The patient as each organisation that may send a document about them holds them
     (identity.senders): none without identity noise. Each is drawn from a stream of its own,
@@ -123,13 +129,13 @@ def _with_senders(
 
     The imaging practice's and every clinic's are drawn here, before it is known which of
     them the patient will attend: `sending.addressed` drops those that sent nothing. The
-    hospital's is drawn for a patient who was admitted, and begins when the hospital knew
-    who they were.
+    hospital's is drawn for a patient who was admitted, or seen in its emergency department on
+    the day `emergency`, and begins when the hospital knew who they were.
     """
     if spec.identity_noise <= 0:
         return ()
     person = record.person
-    since = known_to_hospital(record.admissions, record.registrations)
+    since = known_to_hospital(record.admissions, record.registrations, emergency)
     found: list[Registration] = []
     for kind, holder in senders(person.state):
         if kind == "hospital" and since is None:

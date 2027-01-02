@@ -393,7 +393,8 @@ class Admission:
     """A hospital stay, as the discharge summary will describe it."""
 
     reason: str
-    """The admission's key in cohort.toml: heart_failure, acute_kidney_injury, pneumonia."""
+    """The admission's key in cohort.toml: heart_failure, acute_kidney_injury, pneumonia. Or the
+    condition whose course brings it: anca_vasculitis, atrial_fibrillation."""
     admitted: date
     discharged: date
     started: tuple[str, ...] = ()
