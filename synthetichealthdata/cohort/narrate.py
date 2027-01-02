@@ -130,6 +130,8 @@ def missing_facts(doc: Document, text: str, names: tuple[str, ...] = ()) -> list
             head = re.split(r"[,;(]", diagnosis)[0].strip().lower()
             if head.replace("-", " ") not in lowered.replace("-", " "):
                 problems.append(f"diagnosis dropped: {head}")
+    if (new := doc.facts.get("new_condition")) and new["term"] not in lowered:
+        problems.append(f"new condition dropped: {new['term']}")
     if "immunisations" in doc.facts:
         problems += _vaccine_facts(doc, text)
     return problems

@@ -15,12 +15,20 @@ each action and where it was placed. The clinical wording is illustrative, not g
 from __future__ import annotations
 
 import random
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.identity import HOSPITAL
-from synthetichealthdata.cohort.model import CEASED, Admission, Document
+from synthetichealthdata.cohort.model import (
+    CEASED,
+    Admission,
+    Clinician,
+    Document,
+    MedicationEntry,
+    PatientRecord,
+)
 from synthetichealthdata.cohort.rendering import (
     Context,
     _day,
@@ -46,23 +54,112 @@ UNITS = {
 acid is not recommended for it in Australia (Tucker, Aust Prescr 2024;47:80-4)."""
 
 
+@dataclass(frozen=True)
+class Added:
+    """What a new condition that is found during the stay adds to its summary."""
+
+    diagnosis: str | None
+    """For the line "Additional diagnosis"; None where the summary does not name it."""
+    course: tuple[str, ...]
+    """Sentences of the clinical course."""
+    investigations: tuple[str, ...]
+    requests: tuple[dict[str, Any], ...]
+    """What is asked of the GP, as `gp_actions` has it, each placed already."""
+    follow_up: str | None
+    """The line of the follow-up that has the requests; None where there are none."""
+    started: tuple[tuple[MedicationEntry, str], ...]
+    """The medicines started for it on the day of the discharge, each with what for."""
+    stopped: tuple[MedicationEntry, ...]
+    """Those stopped for one that started, also where the patient goes on with one."""
+    results: dict[str, float]
+    """What was measured for it, as `hospital_results` has it."""
+    facts: dict[str, Any]
+
+
 def _names(drugs: list[str]) -> str:
     if len(drugs) <= 1:
         return "".join(drugs)
     return ", ".join(drugs[:-1]) + " and " + drugs[-1]
 
 
+def laid_out(
+    record: PatientRecord,
+    a: Admission,
+    hospital: str,
+    unit: str,
+    consultant: Clinician,
+    rmo: Clinician,
+    diagnosis: str,
+    additional: str | None,
+    problems: list[str],
+    presenting: str,
+    course: list[str],
+    investigations: list[str],
+    medicines: list[str],
+    changes: list[str],
+    follow_up: list[str],
+) -> str:
+    """The text of a discharge summary of the admission `a`: the layout that every adult's has,
+    whichever module writes it."""
+    nights = (a.discharged - a.admitted).days
+    return "\n".join(
+        [
+            f"{hospital.upper()}",
+            "DISCHARGE SUMMARY",
+            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
+            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
+            f"Length of stay: {nights} day{'' if nights == 1 else 's'}",
+            f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",
+            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
+            "",
+            f"Principal diagnosis: {diagnosis}",
+            *([f"Additional diagnosis: {additional}"] if additional else []),
+            "Comorbidities:",
+            *_listed(problems, "nil"),
+            "",
+            f"Presenting complaint: {presenting}",
+            "",
+            "Clinical course:",
+            " ".join(course),
+            "",
+            "Investigations:",
+            *_listed(investigations, "nil"),
+            "",
+            "Allergies and adverse reactions:",
+            *_listed(Context(record, a.discharged).allergies(), "no known allergies"),
+            "",
+            "Medications on discharge:",
+            *_listed(medicines, "nil regular"),
+            "Medication changes:",
+            *_listed(changes, "no changes to regular medicines"),
+            "",
+            "Follow-up:",
+            *_listed(follow_up, "nil"),
+            "",
+            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
+            f"{consultant.family}, {unit}",
+        ]
+    )
+
+
 def discharge_summary(
-    ctx: Context, admission: Admission, rng: random.Random, zone: ZoneInfo, number: int
+    ctx: Context,
+    admission: Admission,
+    rng: random.Random,
+    zone: ZoneInfo,
+    number: int,
+    added: Added | None = None,
 ) -> Document:
-    """The discharge summary of `admission`; `ctx` is the record on the discharge day."""
+    """The discharge summary of `admission`; `ctx` is the record on the discharge day. `added`:
+    what a new condition found during the stay adds (fibrillation_summaries.py)."""
     record, a = ctx.record, admission
     p = record.person
     hospital = HOSPITAL.format(state=p.state)
     unit = UNITS[a.reason]
     rmo, consultant = _person(rng, hospital), _person(rng, hospital)
     stay = (a.discharged - a.admitted).days
-    before = Context(record, a.admitted)
+    # What is found during the stay is no comorbidity, also where it is found on the first day.
+    before = Context(record, a.admitted - timedelta(days=1 if added else 0))
     # The baseline is the GP's last result before the admission: a collection on the day
     # itself already shows the injury.
     latest = Context(record, a.admitted - timedelta(days=1)).results().get("creatinine")
@@ -251,6 +348,10 @@ def discharge_summary(
         ]
         results = {"crp_mg_l": crp, "white_cell_count": wcc, "curb65": curb65}
 
+    if added:
+        course += added.course
+        investigations += added.investigations
+        results |= added.results
     buried_share = parameters()["admissions"]["buried_share"]
     weights = ", with daily weights" if a.reason == "heart_failure" else ""
     follow_up = [f"GP review within 1 week of discharge{weights}."]
@@ -259,57 +360,33 @@ def discharge_summary(
         (course if x["placement"] == "course_only" else follow_up).append(x["action"])
     if a.reason == "heart_failure":
         follow_up.append("Cardiology outpatient review in 6 weeks.")
+    if added and added.follow_up:
+        actions += added.requests
+        follow_up.append(added.follow_up)
 
     new_classes = {m.drug_class for m in started}
+    began = [m for m, _ in added.started] if added else []
+    new = {(m.drug, m.started) for m in began}  # the record's own may have an end by now
+    no_more = list(added.stopped) if added else []
     discharge_medicines = [
-        m.line + (" [NEW]" if m.drug_class in new_classes else "")
+        m.line + (" [NEW]" if m.drug_class in new_classes or (m.drug, m.started) in new else "")
         for m in record.taking(a.discharged)
+        if m not in no_more
     ] + extra_medicines
     changes = (
         [f"NEW: {m.drug}, for heart failure." for m in started]
         + [f"WITHHELD: {m.drug}, during acute kidney injury." for m in withheld]
         + [f"CEASED: {m.drug}, after acute kidney injury." for m in ceased]
+        + [f"NEW: {m.drug}, {why}." for m, why in (added.started if added else ())]
+        + [f"CEASED: {m.drug}, not taken beside an anticoagulant." for m in no_more]
     )
     problems = [
         x for x in before.problems() if not (a.reason == "heart_failure" and x.startswith("Heart"))
     ]
-    text = "\n".join(
-        [
-            f"{hospital.upper()}",
-            "DISCHARGE SUMMARY",
-            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
-            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
-            f"Length of stay: {stay} days",
-            f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",
-            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
-            "",
-            f"Principal diagnosis: {diagnosis}",
-            "Comorbidities:",
-            *_listed(problems, "nil"),
-            "",
-            f"Presenting complaint: {presenting}",
-            "",
-            "Clinical course:",
-            " ".join(course),
-            "",
-            "Investigations:",
-            *_listed(investigations, "nil"),
-            "",
-            "Allergies and adverse reactions:",
-            *_listed(ctx.allergies(), "no known allergies"),
-            "",
-            "Medications on discharge:",
-            *_listed(discharge_medicines, "nil regular"),
-            "Medication changes:",
-            *_listed(changes, "no changes to regular medicines"),
-            "",
-            "Follow-up:",
-            *_listed(follow_up, "nil"),
-            "",
-            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
-            f"{consultant.family}, {unit}",
-        ]
-    )
+    text = laid_out(
+        record, a, hospital, unit, consultant, rmo, diagnosis, added.diagnosis if added else None,
+        problems, presenting, course, investigations, discharge_medicines, changes, follow_up,
+    )  # fmt: skip
     return Document(
         id=f"{p.id}-DS-{number}",
         kind="discharge_summary",
@@ -344,11 +421,16 @@ def discharge_summary(
             "allergies": ctx.allergies(),
             "antibiotics": antibiotics,
             "medication_changes": [
-                {"drug": m.drug, "drug_class": m.drug_class, "change": "started"} for m in started
+                {"drug": m.drug, "drug_class": m.drug_class, "change": "started"}
+                for m in (*started, *began)
             ]
             + [{"drug": m.drug, "drug_class": m.drug_class, "change": "withheld"} for m in withheld]
-            + [{"drug": m.drug, "drug_class": m.drug_class, "change": "ceased"} for m in ceased],
+            + [
+                {"drug": m.drug, "drug_class": m.drug_class, "change": "ceased"}
+                for m in (*ceased, *no_more)
+            ],
             "hospital_results": results,
             "gp_actions": actions,
+            **(added.facts if added else {}),
         },
     )

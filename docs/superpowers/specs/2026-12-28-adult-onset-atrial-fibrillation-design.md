@@ -832,8 +832,9 @@ The calls made in building these, to judge:
    the day after the report.
 4. PT is the INR as printed times 11 seconds; APTT and fibrinogen vary around the middle of the interval, with a
    quarter of its width as the standard deviation. Illustrative.
-5. The pulse of a later note is the ECG's rate, 15 lower from 14 days after a medicine for the rate starts, plus a
-   third of the distance of the usual draw from 72.
+5. The pulse of a later note is the ECG's rate, 15 lower from 14 days after a medicine for the rate starts, plus the
+   distance of the usual draw from 72. *Ruled 2027-01-02*: a treated pulse can be over 110; until then it was a third
+   of that distance, and no treated pulse was after the first two weeks.
 6. No second echocardiogram with one on record in the 24 months before. *Ruled 2026-12-29, and changed 2027-01-01*: a
    new atrial fibrillation always has one. The repeat at a decompensation is heart failure's.
 7. A patient who already takes digoxin gets no medicine for the rate. *Ruled 2026-12-29*; a second medicine is not

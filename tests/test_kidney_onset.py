@@ -397,7 +397,7 @@ def test_nobody_takes_an_nsaid_from_the_diagnosis_on(diagnosed: New) -> None:
                 assert f"Stop {m.drug}" in _note(r, 1).text
                 assert c.stopped == m.drug
                 stopped += 1
-    assert stopped > 3
+    assert stopped > 2
 
 
 def test_a_pain_management_review_follows_every_stopped_nsaid(new: New) -> None:

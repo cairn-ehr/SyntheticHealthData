@@ -245,7 +245,9 @@ def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> No
     for r in cohort:
         for d in r.documents:
             if d.kind == "discharge_summary" or d.id.endswith("-NOTE-1"):
-                assert "Allergies and adverse reactions:" in d.text
+                emergency = "emergency" in d.facts  # whose layout has them on one line
+                heading = "Allergies: " if emergency else "Allergies and adverse reactions:"
+                assert heading in d.text
                 day = d.written.date()
                 known = [a for a in r.allergies if a.recorded <= day]
                 if known:
@@ -256,7 +258,7 @@ def test_documents_state_the_allergy_list_and_hospitals_respect_it(cohort) -> No
                     assert d.facts["allergies"] == ["allergy status not recorded"]
                 else:
                     assert d.facts["allergies"] == ["no known allergies"]
-            if d.kind == "discharge_summary" and d.facts["admission"]["reason"] == "pneumonia":
+            if d.facts.get("admission", {}).get("reason") == "pneumonia":
                 (antibiotic,) = d.facts["antibiotics"]
                 given += 1
                 if r.allergic_to("penicillins"):

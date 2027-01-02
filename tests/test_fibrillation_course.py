@@ -16,6 +16,7 @@ from synthetichealthdata.cohort import onset_age
 from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
     NEW,
+    Onset,
     anticoagulant,
     chance,
     label_dose,
@@ -28,6 +29,7 @@ from synthetichealthdata.cohort.model import PatientRecord
 from synthetichealthdata.cohort.physiology import Baseline
 from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.simulate import draw_patient
+from synthetichealthdata.cohort.spec import stream
 from tests import fibrillation_cohort
 from tests.fibrillation_cohort import (
     CFG,
@@ -69,31 +71,94 @@ def drawn() -> Drawn:
 # --- who, and when ---------------------------------------------------------------------------
 
 
+def route_of(onset: Onset | None) -> str | None:
+    """Who finds it, by the names of `found_by`; None where it began before the history."""
+    if onset is None:
+        return None
+    return onset.hospital.route if onset.hospital else "gp"
+
+
+@pytest.mark.parametrize("city", [True, False])
 @pytest.mark.parametrize(
     ("age", "sex"), [(58, "male"), (70, "female"), (80, "male"), (90, "female")]
 )
-def test_the_gp_diagnoses_the_curves_share_inside_the_history_times_the_gps_share(
-    age: int, sex: str
+def test_each_route_has_the_ruled_share_of_the_curve_inside_the_history(
+    age: int, sex: str, city: bool
 ) -> None:
     w = onset_age.weights(CFG, CFG["excess_deaths"], sex, age, 25)
-    expected = onset_age.share(w, 0, SPEC.history_years) * CFG["gp_share"]
-    expected *= CFG["without_symptoms"] if age < 65 else 1.0
-    found = [
-        begins(SPEC, i, age, sex, p, 9.0, SPEC.as_of, born(age))[0] for i, p in enumerate(GRID, 1)
-    ]
-    error = math.sqrt(expected * (1 - expected) / len(GRID))
-    share = sum(f is not None for f in found) / len(GRID)
-    assert abs(share - expected) <= 3 * error + 1 / len(GRID)
+    inside = onset_age.share(w, 0, SPEC.history_years)
+    found = Counter(
+        route_of(begins(SPEC, i, age, sex, p, 9.0, SPEC.as_of, born(age), city)[0])
+        for i, p in enumerate(GRID, 1)
+    )
+    for route, share in CFG["found_by"]["city" if city else "elsewhere"].items():
+        expected = inside * share
+        if route == "gp":
+            expected *= CFG["without_symptoms"] if age < 65 else 1.0
+        elif age < 65:
+            expected = 0.0
+        elif route == "other admission":
+            expected *= CFG["during_other"]
+        error = math.sqrt(expected * (1 - expected) / len(GRID))
+        assert abs(found[route] / len(GRID) - expected) <= 3 * error + 1 / len(GRID), route
 
 
+def test_the_shares_of_each_kind_of_practice_add_up_to_one() -> None:
+    assert [*CFG["found_by"]] == ["city", "elsewhere"]
+    for shares in CFG["found_by"].values():
+        assert [*shares] == ["gp", "emergency", "admission", "other admission"]
+        assert sum(shares.values()) == pytest.approx(1.0)
+
+
+def test_each_route_has_days_over_the_whole_history() -> None:
+    """Each reads its day off the curve at its own quantile: none has a part of the years."""
+    years: dict[str | None, set[int]] = {}
+    for i, p in enumerate(GRID, 1):
+        found, _ = begins(SPEC, i, 80, "male", p, 9.0, SPEC.as_of, born(80), True)
+        if found is not None:
+            years.setdefault(route_of(found), set()).add((found.due - START).days // 366)
+    assert len(years) == 4 and all(x == {0, 1, 2} for x in years.values())
+
+
+def test_the_draws_of_the_gps_event_are_the_same_whoever_finds_it() -> None:
+    """A hospital's draws come after them, from the same stream."""
+    for i, p in enumerate(GRID[::20], 1):
+        found, _ = begins(SPEC, i, 80, "male", p, 9.0, SPEC.as_of, born(80), True)
+        if found is None:
+            continue
+        gps = draw(stream(SPEC.seed, "fibrillation onset", i), found.due, CFG)
+        same = replace(found, hospital=None, rate=gps.rate, symptom=gps.symptom)
+        assert same == gps and (found.hospital is not None or found == gps)
+
+
+def test_nobody_under_65_is_found_by_a_hospital() -> None:
+    """By the age on the day, as the GP's with a symptom below."""
+    after = Counter[int]()
+    for age in (58, 65, 66, 67):
+        for days in (0, 200, 364):
+            birth = born(age, days)
+            turned = birth.replace(year=birth.year + 65)
+            for i, p in enumerate(GRID[::4], 1):
+                found, ago = begins(SPEC, i, age, "male", p, 9.0, SPEC.as_of, birth, True)
+                if found is None:
+                    assert SPEC.history_years <= ago <= 25
+                elif found.hospital is not None:
+                    assert found.due >= turned, (age, days, p)
+                    after[age] += 1
+    assert not after[58] and after[65] and after[67]
+
+
+@pytest.mark.parametrize("city", [True, False])
 @pytest.mark.parametrize("years", [1.0, 3.0, 5.0])
-def test_every_onset_is_where_todays_draw_could_put_it(years: float) -> None:
+def test_every_onset_is_where_todays_draw_could_put_it(years: float, city: bool) -> None:
     spec = replace(SPEC, history_years=years)
     start = spec.as_of - timedelta(days=round(years * 365.25))
     for age in range(18, 101):
         longest = min(25.0, max(1.0, age - 18))
         for place in (0.0, 0.01, 0.2, 0.5, 0.99, 1.0):
-            found, ago = begins(spec, age, age, "female", place, years + 0.5, spec.as_of, born(age))
+            found, ago = begins(
+                spec, age, age, "female", place, years + 0.5, spec.as_of, born(age), city
+            )
             if found is not None:
                 assert start <= found.due < spec.as_of
             elif longest > years:
@@ -112,7 +177,7 @@ def test_nobody_is_found_on_a_day_under_18(years: float) -> None:
         for days in (0, 200, 364):
             birth = born(age, days)
             for i, place in enumerate(GRID[::10], 1):
-                found, ago = begins(spec, i, age, "male", place, 9.0, spec.as_of, birth)
+                found, ago = begins(spec, i, age, "male", place, 9.0, spec.as_of, birth, False)
                 if found is None:
                     assert ago == 9.0 or years <= ago <= max(1, age - 18)
                     continue
@@ -129,9 +194,9 @@ def test_one_who_died_was_diagnosed_before_the_death() -> None:
     died before any year of it could have begun keeps the day that was drawn."""
     end = SPEC.as_of - timedelta(days=400)
     for i, place in enumerate(GRID[::20], 1):
-        found, _ = begins(SPEC, i, 82, "male", place, 9.0, end, born(82))
+        found, _ = begins(SPEC, i, 82, "male", place, 9.0, end, born(82), True)
         assert found is None or START <= found.due < end
-    assert begins(SPEC, 1, 18, "male", 0.0, 9.0, end, born(18)) == (None, 9.0)
+    assert begins(SPEC, 1, 18, "male", 0.0, 9.0, end, born(18), True) == (None, 9.0)
 
 
 def test_nobody_under_65_is_found_with_a_symptom() -> None:
@@ -144,8 +209,8 @@ def test_nobody_under_65_is_found_with_a_symptom() -> None:
             birth = born(age, days)
             turned = birth.replace(year=birth.year + 65)
             for i, p in enumerate(GRID[::4], 1):
-                found, _ = begins(SPEC, i, age, "male", p, 9.0, SPEC.as_of, birth)
-                if found is None:
+                found, _ = begins(SPEC, i, age, "male", p, 9.0, SPEC.as_of, birth, False)
+                if found is None or found.hospital is not None:
                     continue
                 if found.due < turned:
                     assert found.symptom is None, (age, days, p)
@@ -366,6 +431,11 @@ def test_the_anticoagulant_is_the_labels_for_the_results_that_were_read(
         assert c.decision is not None and c.decision.day == entry.started
         started += 1
         age, results = r.person.age_on(entry.started), read_on(r, entry.started)
+        if c.decision.by_hospital:  # on what it measured itself
+            assert c.tests is not None
+            results = {x.analyte: x for p in c.tests.panels for x in p.results}
+        elif c.tests is not None:
+            results = read_on(replace(r, episodes=c.known(r.episodes)), entry.started)
         creatinine, egfr = results["creatinine"].value, results["egfr"].value
         drug = anticoagulant(c.onset.drug, age, creatinine, egfr)
         assert entry.drug == drug == c.decision.started, r.person.id

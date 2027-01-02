@@ -23,7 +23,14 @@ figure; **web page via tool**, read through a summarising fetch tool. The abstra
 4. **The hospital often leaves the decision to the GP**, or does not mention the AF at all: a Brisbane intensive care
    unit acknowledged it at discharge from the unit in 54.5% of survivors, and 21.3% left hospital on an
    anticoagulant.
-5. **A correction.** The figure of 43% leaving the Royal Hobart Hospital without an indicated anticoagulant is about
+5. **Outside the cities fewer are kept in.** Of Victorians an ambulance brought to an emergency department with AF,
+   80% from major cities were admitted, 70% from inner regional and 73% from outer regional and remote areas (section
+   2.1). It fits the maintainer's experience, that rural and remote GPs manage AF without an admission.
+6. **A transoesophageal echocardiogram (TOE) is the exception, and goes with cardioversion** (section 2.2). In Germany
+   20% had one at a first diagnosis, and 74% a transthoracic one (TTE). In four teaching hospitals in New South Wales
+   there were 45 TOEs for every 100 cardioversions in admissions for AF. Medicare paid for 1 TOE to 59 TTEs, whatever
+   the reason. No Australian share of new patients was found.
+7. **A correction.** The figure of 43% leaving the Royal Hobart Hospital without an indicated anticoagulant is about
    patients with AF known for longer than three months. It says nothing direct about newly found AF (section 5).
 
 ## 1. What the cohort holds today
@@ -64,6 +71,72 @@ vasculitis adds its own (`vasculitis_course.py`), with a summary of its own (`va
 
 The patients who are cardioverted are young (a mean of 57): most belong to step F3, paroxysmal AF.
 
+### 2.1 By remoteness
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| Admitted from the emergency department (a short stay there counts): **major cities 80.2%, inner regional 70.3%, outer regional and remote 73.1%**. Adjusted odds against major cities 0.57 (0.52 to 0.63) and 0.64 (0.52 to 0.77) | AU (Victoria), 16,372 first ambulance attendances for AF, 2015 to June 2019; 38% to 43% had known AF | Lankaputhra 2026 [21] | full text |
+| Attendances per 100,000 people a year: 54.2, 71.3 and 68.1 | The same | [21] | full text |
+| Admissions with AF as principal diagnosis per 100,000, age-standardised: major cities 240, remote and very remote 278; "similar across remoteness areas" | AU, 2017-18 | AIHW [22] | web page via tool |
+
+The first row counts only people who called an ambulance, so it says nothing of those a GP kept. The last counts
+admissions, not people, and known AF with new. No count was found of new AF that a rural GP manages alone.
+
+### 2.2 The echocardiogram
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| First-detected AF: **TTE 74.0%, TOE 19.6%** | Germany, 1,035 patients of 194 centres (GPs and internists enrolled 8.5% of all patients), 2004 to 2006 | [23] | web page via tool |
+| A TTE for every new patient; a TOE, or three weeks of an anticoagulant, before cardioverting AF of more than 48 hours or unknown duration | AU, guideline of 2018 | the care note, section 1 | full text |
+| Admissions with AF as principal diagnosis: 1,276 with a cardioversion, 573 with a TOE, so **45 TOEs to 100 cardioversions** (**my calculation**) | AU (four tertiary hospitals, NSW), 5,422 admissions, 2017 to 2020 | CardiacAI [24] | full text (preprint) |
+| Elective cardioversion on a direct anticoagulant: a TOE before **16%** (129 of 154 had none); three weeks of treatment taken without a gap was the rule | AU (Princess Alexandra Hospital, Brisbane), 2014-2015; 90% outpatients, median age 63 | Rowe 2018 [25] | abstract |
+| A TOE before **every** cardioversion, whatever the anticoagulant; 95 of 174 on a direct one had taken it for under five days | AU (Wollongong), 284 patients, 2014 to June 2016 | Femia 2018 [26] | abstract |
+| Of 1,001 with a TOE before a cardioversion because their anticoagulation was inadequate, 14% had a thrombus and 7.5% more had echo contrast dense enough to stop it | Mean age 62, 2002 to 2022; authors of The Alfred, Melbourne | Segan 2023 [27] | abstract |
+| Services Medicare paid for in 2015-16: **16,162 TOEs (item 55118)** against 947,242 TTEs (items 55113 to 55115), so 1 to 59 (**my calculation**). Every reason, not AF alone; public patients in hospital are not in it | AU | Cardiac Services Clinical Committee [28] | full text of the table |
+| New AF cardioverted at the start: **14.9%**, two in three of them electrically | 35 countries, 44,201 patients | GARFIELD-AF [29] | abstract |
+| Electrical cardioversions in the year after a new diagnosis: 317 per 1,000 person-years in 2021 (450 in 2010); repeats count | Denmark | [30] | abstract |
+| Electrical cardioversion in 29.6% of first admissions for AF | AU (WA), 2001-2015 | `adult_onsets_atrial_fibrillation.md`, source 48 | full text |
+
+The report on CardiacAI prints its 573 and 1,276 as 16.0% and 35.7% "of all AF encounters". They are 10.6% and 23.5% of
+5,422, so the percentages have another denominator, and only the ratio of the two is used here.
+
+**The maintainer's workflow (2027-01-01)**: a new diagnosis; the AF is unlikely to be long-standing; the patient is
+suitable for reversal; a clot is ruled out by TOE. Where that cannot be done within a few days, an anticoagulant is
+started, and a TTE is then enough. Reversal has no good indication in the very old or with a known dilated atrium;
+some do not consent to a TOE, in some the anaesthetic is the greater risk, and there are far fewer places for one.
+
+In the default cohort (24,000 patients, seeds 4 and 5) 243 have a new AF in the history, 30 per 3,000. Of them 47% are
+under 75 without heart failure. With the 0.6 who come with symptoms, which date the onset, that is **28% who could be
+reversed** (**my calculation**), between GARFIELD-AF's 15% and Western Australia's 30% of admissions.
+
+### 2.3 The rate on arrival, and who is sent in by a GP
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| A heart rate of 100 or more at the first reading: 72.8% in major cities, 72.1% inner regional, 70.4% elsewhere | AU (Victoria), ambulance patients with AF | [21] | full text |
+| AF at 100 or more that was not cardioverted: mean rate **121.6 (SD 17.4)**, 61.4% admitted; 22.1% had AF as the primary problem | Canada (Ottawa), 665 visits to two departments; most had known AF | [31] | abstract |
+
+A log-normal curve through the 72% and the mean of 121.6 has a median of 111 and quartiles of 98 and 125; its spread
+above 100 is 16.3 (**my calculation**).
+
+No figure was found for how many a GP sends in the same day. Step F1's GP keeps a patient at a rate of 110 or under. By
+F1's two curves 22% of patients with symptoms and 8% of those without are faster. Beside the ruled 0.45 (city) and 0.60
+(elsewhere) that the GP keeps, 0.09 and 0.12 of all new AF would then be sent in: 30% and 48% of those the department
+sends home or the hospital admits for AF (**my calculation**).
+
+### 2.4 The pulse on treatment (added 2027-01-02)
+
+| Figure | Population and year | Source | How read |
+|---|---|---|---|
+| At rest under 60 in 7.4%, 60 to 79 in 62%, 80 to 109 in 29%, **110 or more in 1.2%** (33 of 2,812) | US, outpatients with permanent AF, 2010 to 2011 | [33] | full text |
+| Between visits one patient's rate varies by a **variance of 95** (SD 9.7), patients differ by one of 54 (SD 7.3) | the same, 12,299 readings | [33] | full text |
+| A beta blocker taken by 64% of those at 110 or more, and by 71% at 60 to 79 (p 0.06 over all groups) | the same | [33] | full text |
+| Rate control, at rest and on exertion, by the first medicine in 58% (70% with a beta blocker) | US and Canada, 2,027 patients | [34] | abstract |
+
+No risk ratio for a rate over 110, treated against untreated, was found. In the cohort's notes of a new AF a pulse of 110
+or more stood in 5% of the first two weeks of treatment and in none after them. With the whole of the usual draw
+(SD 9) in place of a third of it, it is 16% and 0.8% (**my calculation**; 200,000 draws).
+
 ## 3. AF found during an admission for something else
 
 | Figure | Population and year | Source | How read |
@@ -87,6 +160,11 @@ The patients who are cardioverted are young (a mean of 57): most belong to step 
 | New AF in intensive care: of 235 survivors, acknowledged at discharge from the unit in **54.5%**; an anticoagulant at discharge from hospital in **21.3%**; AF diagnosed later in 31.9% | AU (Brisbane), 2015-2018 | [19] | abstract |
 | New AF in intensive care units other than cardiac: 22.4% of 428 eligible left on an anticoagulant | US, 2009-2016 | [20] | abstract |
 
+**A medicine the hospital stopped and the patient goes on with**: of the painkillers that one American hospital stopped
+at discharge, **88%** were taken again by the third day at home, and 25% of the medicines for blood pressure (95
+patients of 65 and over, 2007; 76 medicines stopped in all, so the base is small) [32], abstract. No figure was found
+for NSAIDs alone, nor an Australian one.
+
 ## 5. The Hobart figure, corrected
 
 `adult_onsets_atrial_fibrillation_care.md`, section 8, and the design of 28 December 2026 ("After this step") use Kefale
@@ -107,6 +185,9 @@ for this step is therefore a **judgement** for the maintainer.
 | What an Australian discharge summary says of newly found AF, and how often it leaves it out of the diagnoses | PubMed; only the intensive care figure above |
 | The share of each principal diagnosis among admissions with AF as an additional diagnosis (the AIHW report's data table 10) | The report, its data page and a web search: no link to the workbook |
 | New AF during an acute kidney injury, or a decompensation of heart failure without an infarction | PubMed, one search for heart failure; the papers found are about infarction. None for the kidney |
+| The share of new AF that a rural or remote GP manages without a hospital | PubMed; nearest is section 2.1 |
+| The share of Australian patients with new AF who have a TOE, and TOEs by remoteness | PubMed, five searches; the web; Medicare's item reports (the service was unavailable) |
+| New AF in Australian cities against the country by who finds it | PubMed and the web: only section 2.1 |
 
 ## Sources
 
@@ -151,3 +232,32 @@ for this step is therefore a **judgement** for the maintainer.
     adverse outcomes. 2023. <https://doi.org/10.1093/europace/euac174>
 20. Stroke prophylaxis in critically-ill patients with new-onset atrial fibrillation. 2019.
     <https://doi.org/10.1007/s11239-019-01854-5>
+21. Remoteness and emergency care pathways for ambulance-attended atrial fibrillation: a population-based linked cohort
+    study. 2026. <https://doi.org/10.1016/j.ijcha.2026.101997>
+22. AIHW. Atrial fibrillation in Australia, 2020: atrial fibrillation as a principal diagnosis.
+    <https://www.aihw.gov.au/reports/heart-stroke-vascular-diseases/atrial-fibrillation-in-australia/contents/hospital-care-for-atrial-fibrillation/atrial-fibrillation-as-a-principal-diagnosis>
+23. The Registry of the German Competence NETwork on Atrial Fibrillation: patient characteristics and initial
+    management. 2009. <https://doi.org/10.1093/europace/eun369>
+24. The Cardiac Analytics and Innovation (CardiacAI) Data Repository: An Australian data resource for translational
+    cardiovascular research. 2023. <https://arxiv.org/abs/2304.09341>
+25. Elective Cardioversion in the Era of Novel Oral Anticoagulants - Does a Nurse Administered Verbal Questionnaire for
+    Compliance Negate the Need for Routine Transoesophageal Echocardiography? 2018.
+    <https://doi.org/10.1016/j.hlc.2017.08.013>
+26. Novel Oral Anticoagulants in Direct Current Cardioversion for Atrial Fibrillation. 2018.
+    <https://doi.org/10.1016/j.hlc.2017.06.726>
+27. Identifying Patients at High Risk of Left Atrial Appendage Thrombus Before Cardioversion: The CLOTS-AF Score. 2023.
+    <https://doi.org/10.1161/JAHA.122.029259>
+28. Medicare Benefits Schedule Review Taskforce. Report from the Cardiac Services Clinical Committee. 2017.
+    <https://www.health.gov.au/sites/default/files/documents/2021/07/final-clinical-committee-report-for-cardiac-services.pdf>
+29. Cardioversion in patients with newly diagnosed non-valvular atrial fibrillation: observational study using
+    prospectively collected registry data. 2021. <https://doi.org/10.1136/bmj-2021-066450>
+30. Electrical cardioversion for atrial fibrillation: nationwide trends in Denmark, 2010-2022. 2026.
+    <https://doi.org/10.1136/openhrt-2026-004083>
+31. Rate Control Management of Atrial Fibrillation With Rapid Ventricular Response in the Emergency Department. 2020.
+    <https://doi.org/10.1016/j.cjca.2019.08.040>
+32. What happens to the medication regimens of older adults during and after an acute hospitalization? 2013.
+    <https://doi.org/10.1097/PTS.0b013e318286f87d>
+33. Increased Heart Rate Is Associated With Higher Mortality in Patients With Atrial Fibrillation (AF): Results From the
+    Outcomes Registry for Better Informed Treatment of AF (ORBIT-AF). 2015. <https://doi.org/10.1161/JAHA.115.002031>
+34. The Atrial Fibrillation Follow-up Investigation of Rhythm Management (AFFIRM) study: approaches to control rate in
+    atrial fibrillation. 2004. <https://doi.org/10.1016/j.jacc.2003.11.032>

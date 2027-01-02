@@ -116,10 +116,17 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # One line of SHD000040's differs again, and the other 119 are what they were. And on
     # 2027-01-01 (issue 165): the maintainer's rulings on that course, among them which results
     # are repeated, what the echocardiogram looks for and the words of the plan. SHD000040 is the
-    # only one of the 120 that differs.
+    # only one of the 120 that differs. And on 2027-01-02 (issue 20): the pulse of its later notes
+    # varies as much as it does in practice (`fibrillation.pulse`). It is again the only one. And
+    # the same day, on the maintainer's ruling of who finds a new atrial fibrillation (the GP or a
+    # hospital): the same draw gives another day of its onset, and the medicines that follow it, for
+    # the seven who have it: SHD000016, 29, 40, 71, 86, 109 and 117, whose is now found during an
+    # admission. The other 113 were compared one by one and are what they were. And the same day,
+    # on the maintainer's ruling of the slow pulse: a low usual rate is brought halfway to 75. Four
+    # notes of SHD000117 state a pulse 14 higher, and the other 119 are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "a1f527c223dcff042ba7a7dec7d42340ab15375f32475567ef78a2066d7b9240"
+        _adult_digest(records) == "e737329b4537152ee820354a6a17e01915a636c5ac1d7a9a63516e6f1844b1fe"
     )
 
 
@@ -481,12 +488,14 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     named in the test above, which began on another day; SHD000040's is found by the GP, with its
     notes, tests and echocardiogram; and the same day the units in one line of those notes, and the
     conclusion of the echocardiogram in another), and on 2027-01-01 (issue 165: the rulings on
-    SHD000040's course). Not pinned: `context.jsonl`, `cohort.sqlite` and the manifest, which gain
-    a field or a code when a child's record does."""
+    SHD000040's course), and on 2027-01-02 (the pulse of its later notes; and the seven patients
+    named in the test above, by who finds an atrial fibrillation; and the four pulses of SHD000117).
+    Not pinned: `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when
+    a child's record does."""
     from synthetichealthdata.cohort.__main__ import main
 
     assert main([str(tmp_path), "--patients", "120", "--seed", "3", "--child-share", "0"]) == 0
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "18ee2f3a4da00ddde82cdcdc759c260c3936bb390962d131acfa18d87221afe9"
+    assert digest == "49158d64931453ae6e09dd58913e86a5811f4741d7c0e561a876a6f47ea7ebde"

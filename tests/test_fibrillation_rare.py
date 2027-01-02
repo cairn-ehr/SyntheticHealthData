@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import fibrillation_course
+from synthetichealthdata.cohort import fibrillation_decision
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
@@ -22,15 +22,15 @@ from synthetichealthdata.cohort.fibrillation import (
     bleeding_score,
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
+from synthetichealthdata.cohort.fibrillation_documents import fibrillation_documents
 from synthetichealthdata.cohort.fibrillation_notes import (
     SHOWN,
     _results,
     _with_unit,
     decision_line,
-    fibrillation_documents,
 )
 from synthetichealthdata.cohort.medicines import _entry
-from synthetichealthdata.cohort.model import PatientRecord, Result
+from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.monitoring import _collection_times, _episodes
 from synthetichealthdata.cohort.people import _draw_self
 from synthetichealthdata.cohort.simulate import draw_patient
@@ -213,7 +213,7 @@ def test_the_deciding_visit_reads_only_what_was_reported_before_it(
         seen.append(results)
         return bleeding_score(record, day, systolic, results)
 
-    monkeypatch.setattr(fibrillation_course, "bleeding_score", spy)
+    monkeypatch.setattr(fibrillation_decision, "bleeding_score", spy)
     r, _, c = forced(monkeypatch, 5114, before_end(400), start=0.0)
     assert c.decision is not None
     late = collection_on(r, c.decision.day - timedelta(days=1))
@@ -307,9 +307,9 @@ def test_a_patient_who_takes_digoxin_gets_no_medicine_for_the_rate(
 def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -> None:
     """Adults of another seed, every one with heart failure, found at 110 a minute 2 days before
     their echocardiogram: the review follows the medicine for the rate by 14 days, and not the
-    report by a few. SHD000018's was once 11 days after it, at 111 a minute."""
+    report by a few. SHD000018's was once 11 days after it."""
     common(monkeypatch, {CONCEPT: 1.0, "heart_failure": 1.0, "asthma": 0.4})
-    reviews: dict[str, str] = {}
+    reviews: dict[str, Document] = {}
     for i in range(1, 150):
         if not draw_patient(replace(SPEC, seed=12), i)[0].has(CONCEPT):
             continue
@@ -324,9 +324,12 @@ def test_a_review_waits_for_the_pulse_to_fall(monkeypatch: pytest.MonkeyPatch) -
             if d.title == "Atrial fibrillation: review":
                 assert (d.written.date() - begun[0]).days >= CFG["pulse_fall_days"], d.id
                 assert "S: Palpitations have settled." in d.text, d.id
-                assert "rate controlled" in d.text and d.facts["pulse"] < 110, d.id
-                reviews[r.person.id] = d.text
-    assert len(reviews) > 100 and "Tolerating digoxin" in reviews["SHD000018"]
+                assert "rate controlled" in d.text, d.id
+                reviews[r.person.id] = d
+    assert len(reviews) > 100 and "Tolerating digoxin" in reviews["SHD000018"].text
+    # 15 under the 110 of the ECG and varied by 9: about 1 in 20 is at 110 or over that day.
+    fast = [d for d in reviews.values() if d.facts["pulse"] >= 110]
+    assert 0 < len(fast) < 0.2 * len(reviews)
 
 
 def test_every_line_of_a_plan_starts_with_a_capital() -> None:
@@ -413,7 +416,9 @@ def test_nobody_recorded_as_under_18_is_found(monkeypatch: pytest.MonkeyPatch) -
     forced, with an anticoagulant for everyone who can have one."""
     common(monkeypatch, {CONCEPT: 1.0, "hypertension": 1.0})
     monkeypatch.setitem(parameters()["identity"], "birth_default_day", 0.9)
-    monkeypatch.setitem(parameters()["onset"][CONCEPT], "gp_share", 1.0)
+    gp_alone = {"gp": 1.0, "emergency": 0.0, "admission": 0.0, "other admission": 0.0}
+    shares = {"city": gp_alone, "elsewhere": gp_alone}
+    monkeypatch.setitem(parameters()["onset"][CONCEPT], "found_by", shares)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "without_symptoms", 1.0)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "anticoagulant_at", [0.0, 1.0, 1.0])
     spec = replace(SPEC, identity_noise=1.0)

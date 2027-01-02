@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import replace
 from datetime import date
 
-from synthetichealthdata.cohort import childdata
+from synthetichealthdata.cohort import childdata, fibrillation, fibrillation_stay
 from synthetichealthdata.cohort.admissions import _admit, _not_before_diagnosis, _restart
 from synthetichealthdata.cohort.condition_notes import _medicine
 from synthetichealthdata.cohort.history import (
@@ -40,7 +40,8 @@ def with_past(
     old_home: tuple[str, str, str, str],
     history_start: date,
     end: date,
-) -> PatientRecord:
+    begun: fibrillation.Onset | None = None,
+) -> tuple[PatientRecord, fibrillation.Onset | None]:
     """The record with its past: medicines taken before, no medicine older than its
     diagnosis, hospital admissions, the registrations of those who may send a document and
     the names each holds, doses, uncoded medicines, medicines taken up again, allergies and
@@ -49,6 +50,8 @@ def with_past(
     The order of the steps matters: each reads the record the steps before it left, and a
     registration keeps its place only if new ones are added after it. `old_home` is the
     former address (street, suburb, state, postcode); `end` is the last day of the record.
+    `begun` is an atrial fibrillation found in the history: where a hospital finds it, its stay
+    goes on the record here, and the event comes back with its days (`fibrillation_stay.settled`).
     """
     person = record.person
     record = past_medicines(
@@ -63,10 +66,14 @@ def with_past(
     record = _admit(
         stream(spec.seed, "admissions", person.id), record, baseline, history_start, end
     )
+    if begun is not None:
+        record, begun = fibrillation_stay.settled(record, begun, end)
     # A patient who arrived at hospital unidentified has the hospital's placeholder among
     # their registrations: after the laboratory's and a second chart, so that those keep
     # their places.
     for n, a in enumerate(record.admissions):
+        if a.reason == fibrillation.CONCEPT:
+            continue  # they come with a symptom they describe (call 7 of the plan)
         placeholder = unidentified(
             stream(spec.seed, "identity", index, "unidentified", n),
             person,
@@ -79,14 +86,12 @@ def with_past(
             record = replace(record, registrations=(*record.registrations, placeholder))
     # Then the registrations of the others who may send a document about the patient, so
     # that every registration above keeps its place; and how each holder has the names.
+    found_by = begun.hospital if begun is not None else None
+    emergency = found_by.arrived if found_by and found_by.route == "emergency" else None
+    sending = _with_senders(spec, index, record, _band(age), old_home, emergency)
     record = replace(
         record,
-        registrations=_names_as_held(
-            spec,
-            index,
-            person,
-            (*record.registrations, *_with_senders(spec, index, record, _band(age), old_home)),
-        ),
+        registrations=_names_as_held(spec, index, person, (*record.registrations, *sending)),
     )
     record = _dose(stream(spec.seed, "dose", person.id), record)
     record = _leave_uncoded(stream(spec.seed, "coding", person.id), record)
@@ -109,4 +114,4 @@ def with_past(
     record = with_adrenaline_device(
         record, lambda day: _medicine("adrenaline_300", day, coded, childdata.conditions())
     )
-    return record
+    return record, begun

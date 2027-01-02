@@ -1597,10 +1597,13 @@ female = [0.08, 0.14, 0.43, 2.05, 7.1, 18.5, 27.4]
 # A judgement: 27.1% dead within three years of a first admission (Briffa 2016), less the 5.7%
 # the ABS death rates give those ages, over three years.
 excess_deaths = 0.07
-# The share of new diagnoses that the GP makes (ruled 2026-12-29). In England 41.9% were first in
-# the general practice record (Wu 2022, doi:10.1016/j.lanepe.2022.100386), which counts those
-# sent home from an emergency department; the 0.30 is a judgement.
-gp_share = 0.30
+# Of those found during an admission for something else (`found_by`), the share admitted with
+# pneumonia or at the admission they already have. The others wait until the cohort has operations
+# and heart attacks: theirs began before the history (ruled 2027-01-01, question 1). Infection was
+# behind 55.0% of new atrial fibrillation with a trigger: "Comparative thromboembolic risk in
+# atrial fibrillation with and without a secondary precipitant: Danish nationwide cohort study"
+# https://doi.org/10.1136/bmjopen-2018-028468 (hospital 3).
+during_other = 0.55
 # The course of one who is diagnosed. "Design" is the design above; "care" is
 # research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_care.md, with its
 # section. A "call of the plan" is a value the design does not give:
@@ -1662,8 +1665,20 @@ kidney_every_egfr = [30, 50]
 # judgement (design, question 10). The days until it is: call 5 of the plan.
 pulse_fall = 15
 pulse_fall_days = 14
+# A rate below `usual_rate` is brought nearer to it in the later notes: this part of the distance
+# stays. One reading has the variation between visits in it already, which each note adds again. The
+# mean treated rate is 75 in both "Effect of Digoxin vs Bisoprolol for Heart Rate Control in Atrial
+# Fibrillation on Patient-Reported Quality of Life" https://doi.org/10.1001/jama.2020.23138 and, by
+# its groups, "Increased Heart Rate Is Associated With Higher Mortality in Patients With Atrial
+# Fibrillation (AF)" https://doi.org/10.1161/JAHA.115.002031, where 7.4% are below 60: the part
+# that gives as many here. Ruled 2027-01-02, for the slow side only.
+usual_rate = 75
+slow_kept = 0.5
 # What the record gives as the reason a medicine stopped: a call of the plan.
 reason_stopped = "stopped when an anticoagulant started"
+# The same for an NSAID that a hospital stopped, the patient went on with, and the GP stops at the
+# visit after it: call 12 of the plan of step F2.
+reason_stopped_after = "not taken beside an anticoagulant"
 # The same where another medicine of the class takes over: one that the record itself starts, or an
 # anticoagulant that the kidneys still allow; or where the record starts the same drug at another
 # strength or with other directions: a call of the plan (10), after the maintainer's rulings of
@@ -1672,6 +1687,81 @@ reason_stopped = "stopped when an anticoagulant started"
 # prescription is no change, and has neither.
 reason_changed = "changed to {drug}"
 reason_dose_changed = "dose changed"
+
+# What the GP does about a slow pulse, a minute (ruled 2027-01-02): below `below` the medicine for
+# the rate is reviewed, and reduced or stopped where it stays so; below `far_below` it is stopped
+# and the cause looked for. docs/superpowers/specs/2027-01-02-slow-pulse-design.md.
+[onset.atrial_fibrillation.slow]
+below = 50
+far_below = 40
+# Days until the pulse is taken again: "after one to two weeks", New Zealand's primary care guidance
+# on a change of a medicine for the rate, https://bpac.org.nz/2024/af.aspx
+again_days = [7, 14]
+# At the lowest strength these still go on as half a tablet, before they are stopped: a judgement.
+halved = ["metoprolol tartrate", "atenolol"]
+# What the record gives as the reason.
+reason_stopped = "slow ventricular rate"
+reason_reduced = "dose reduced for a slow ventricular rate"
+
+# Found by a hospital: an emergency department that sends the patient home ("emergency"), an
+# admission for it ("admission"), or an admission for something else ("other admission"). "Design"
+# here is docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md (approved
+# 2027-01-01), and "hospital" is research_notes/Open issues, November 2026/
+# adult_onsets_atrial_fibrillation_hospital.md, with its section.
+# Who finds a new atrial fibrillation: the GP, an emergency department that sends the patient home,
+# a hospital that admits the patient for it, or a hospital during another admission. By the
+# practice's suburb: "city" is the Major Cities of the ABS's remoteness areas, "elsewhere" the
+# other four. Judgements, ruled 2027-01-01: no source has the shares by area.
+[onset.atrial_fibrillation.found_by]
+city = { gp = 0.45, emergency = 0.15, admission = 0.15, "other admission" = 0.25 }
+elsewhere = { gp = 0.60, emergency = 0.15, admission = 0.10, "other admission" = 0.15 }
+
+[onset.atrial_fibrillation.hospital]
+# The ventricular rate on arrival, or when it is found, as median, lower and upper quartile: a
+# log-normal curve fitted to 72% at 100 or more, "Remoteness and emergency care pathways for
+# ambulance-attended atrial fibrillation: a population-based linked cohort study"
+# https://doi.org/10.1016/j.ijcha.2026.101997, and a mean of 121.6 among those, "Rate Control
+# Management of Atrial Fibrillation With Rapid Ventricular Response in the Emergency Department"
+# https://doi.org/10.1016/j.cjca.2019.08.040 (hospital 2.3). Of those who come for it this is the
+# curve of all: a GP sends in only faster ones than `rate_at_most`, so the others' is moved down
+# until 72% of all are at 100 or more (ruled 2027-01-02; `fibrillation_stay._by_themselves`).
+rate_on_arrival = [111, 98, 125]
+# Nobody leaves with a slower pulse than this, unless they came with one (ruled 2027-01-02).
+rate_out_from = 50
+# Of those sent home or admitted for it, the share whom a GP sent in that day, at a rate over
+# `rate_at_most`, in a city practice and in the others: a calculation from the shares ruled and the
+# two curves of the rate above (hospital 2.3; call 2 of the design).
+sent_in = { city = 0.3, elsewhere = 0.5 }
+# The hours in the department, and the nights of an admission for it: judgements (call 3 of the
+# design). Of those admitted, 37% left the same day and the mean stay was 2.4 bed-days, which
+# leaves about 3 for the others (AIHW, Atrial fibrillation in Australia, 2020; hospital 2).
+hours_in_department = [4, 8]
+nights = [1, 5]
+# The day of another stay on which it is found: a judgement (design, "The visit or stay").
+found_on_day = [1, 3]
+# No visit or stay of the course begins within so many days after another stay: a judgement
+# (design, "Stays do not crowd").
+apart_days = 60
+# Of those who get an anticoagulant and whose stroke score is above the bleeding score, the share
+# the hospital starts on it, in place of the GP. Ruled 2027-01-01: "the majority gets started"; the
+# figures are a reading of that, accepted 2027-01-02.
+starts = { emergency = 0.6, admission = 0.8, "other admission" = 0.6 }
+# Of the NSAIDs the hospital stops, the share still taken when the GP sees the patient: painkillers
+# stopped at discharge and taken again by the third day, one American hospital. "What happens to
+# the medication regimens of older adults during and after an acute hospitalization?"
+# https://doi.org/10.1097/PTS.0b013e318286f87d (hospital 4).
+goes_on_with_nsaid = 0.88
+# Days from the hospital to the GP's visit: a judgement (call 6 of the design).
+visit_days = [3, 10]
+# Days from a discharge after which the GP tests the kidneys, where the stay moved the creatinine:
+# by then at most 3% of the rise is left (call 7 of the design).
+kidneys_settle_days = 28
+# The share of other admissions whose summary names it among the diagnoses; in the rest it is only
+# in the clinical course, and nothing is asked of the GP (call 9 of the design). New atrial
+# fibrillation was acknowledged at discharge from an intensive care unit in Brisbane in 54.5%.
+# "Critical illness associated new onset atrial fibrillation: subsequent atrial fibrillation
+# diagnoses and other adverse outcomes" https://doi.org/10.1093/europace/euac174 (hospital 4).
+named_share = 0.55
 
 # Which results outside their interval are repeated: only clear abnormalities (ruled 2027-01-01).
 [onset.atrial_fibrillation.repeat]

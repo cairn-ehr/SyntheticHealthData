@@ -17,12 +17,13 @@ everything else in the cohort.
 from __future__ import annotations
 
 import random
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from datetime import date, timedelta
 from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import glomerular
+from synthetichealthdata.cohort.discharge import Added, discharge_summary
 from synthetichealthdata.cohort.identity import DIABETES_CENTRE, HEART_CLINIC
 from synthetichealthdata.cohort.letters import _letter, _nephrology_letter
 from synthetichealthdata.cohort.model import Document, Episode, PatientRecord
@@ -33,12 +34,14 @@ from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.workdays import working_day
 
 
-def _first_below(record: PatientRecord, analyte: str, limit: float) -> Episode | None:
+def _first_below(
+    record: PatientRecord, analyte: str, limit: float, aside: Collection[date] = ()
+) -> Episode | None:
     """The first collection with the analyte below the limit, leaving out those of an acute
     kidney injury and its recovery and of the weeks after a decompensation of heart failure,
-    when a low eGFR is not chronic kidney disease."""
+    when a low eGFR is not chronic kidney disease, and those of the days `aside`."""
     for e in record.episodes:
-        if unsettled(record, e.collected.date()) is not None:
+        if e.collected.date() in aside or unsettled(record, e.collected.date()) is not None:
             continue
         for p in e.panels:
             for r in p.results:
@@ -66,6 +69,9 @@ def documents_for(
     diabetes_letter_from: date = date.min,
     repeated: Collection[date] = (),
     echoed: date | None = None,
+    stay: date | None = None,
+    during: Mapping[date, Added] | None = None,
+    aside: Collection[date] = (),
 ) -> tuple[Document, ...]:
     """Every document the record calls for, oldest first. No endocrinologist is written to
     about an HbA1c collected before `diabetes_letter_from`: diabetes found during the history
@@ -73,7 +79,11 @@ def documents_for(
     albumin/creatinine ratio was collected that the GP repeats (`kidney_albuminuria.repeated`),
     for the review's plan. `echoed`: the day of the echocardiogram of an atrial fibrillation that
     the GP found, whose document is written elsewhere (fibrillation_notes.py): no routine one of
-    heart failure is done within 24 months after it, and the cardiologist quotes that one."""
+    heart failure is done within 24 months after it, and the cardiologist quotes that one.
+    `stay`: the day of the admission whose summary the course of that atrial fibrillation writes.
+    `during`: by the day of another admission, what an atrial fibrillation found during it adds to
+    its summary. `aside`: the days of kidney tests that a slow pulse in it asked for. They bring no
+    nephrology letter, whose draws would move documents from before that pulse."""
     docs: list[Document] = []
     counts = {"imaging": 0, "letters": 0}
 
@@ -136,7 +146,7 @@ def documents_for(
                 )
 
     # Nephrology once eGFR first falls below 30.
-    low_egfr = _first_below(record, "egfr", 30)
+    low_egfr = _first_below(record, "egfr", 30, aside)
     renal_day = after(low_egfr, 28, 70) if low_egfr is not None else None
     if renal_day is not None:
         docs.append(_nephrology_letter(Context(record, renal_day), rng, zone, next_number))
@@ -170,15 +180,14 @@ def documents_for(
         )
 
     # A discharge summary for each hospital admission, on the day of discharge. Not for the one
-    # whose course writes its own (vasculitis_summary.py). Any other reason has a diagnosis in
-    # discharge.py, or fails there.
-    from synthetichealthdata.cohort.discharge import discharge_summary
-
+    # whose course writes its own (vasculitis_summary.py), nor for `stay`. Any other reason has a
+    # diagnosis in discharge.py, or fails there.
     for n, admission in enumerate(record.admissions, 1):
-        if admission.discharged < as_of and admission.reason != glomerular.ANCA:
-            docs.append(
-                discharge_summary(Context(record, admission.discharged), admission, rng, zone, n)
-            )
+        elsewhere = admission.reason == glomerular.ANCA or admission.admitted == stay
+        if admission.discharged < as_of and not elsewhere:
+            known = Context(record, admission.discharged)
+            more = (during or {}).get(admission.admitted)
+            docs.append(discharge_summary(known, admission, rng, zone, n, more))
 
     # The GP's chronic condition review after the latest routine results.
     routine = [e for e in record.episodes if "routine monitoring" in e.reasons]

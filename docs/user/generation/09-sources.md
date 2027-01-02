@@ -131,6 +131,32 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
     oral anticoagulant use in patients newly diagnosed with atrial fibrillation", *Eur J Clin
     Invest* 2021
     https://doi.org/10.1111/eci.13457
+- Atrial fibrillation found by a hospital rests on `adult_onsets_atrial_fibrillation_hospital.md` in
+  the same folder. Who finds it, by area, is the maintainer's judgement. The figures come from:
+  - The rate on arrival: "Remoteness and emergency care pathways for ambulance-attended atrial
+    fibrillation: a population-based linked cohort study" (Victoria)
+    https://doi.org/10.1016/j.ijcha.2026.101997
+    and "Rate Control Management of Atrial Fibrillation With Rapid Ventricular Response in the
+    Emergency Department"
+    https://doi.org/10.1016/j.cjca.2019.08.040
+  - The length of an admission for it: AIHW, *Atrial fibrillation in Australia*, 2020
+  - What sets it off during another admission: "Comparative thromboembolic risk in atrial
+    fibrillation with and without a secondary precipitant: Danish nationwide cohort study"
+    https://doi.org/10.1136/bmjopen-2018-028468
+  - Painkillers stopped in hospital and taken again at home: "What happens to the medication
+    regimens of older adults during and after an acute hospitalization?"
+    https://doi.org/10.1097/PTS.0b013e318286f87d
+  - How often a summary names it: "Critical illness associated new onset atrial fibrillation:
+    subsequent atrial fibrillation diagnoses and other adverse outcomes" (Brisbane)
+    https://doi.org/10.1093/europace/euac174
+  - How a treated pulse varies between visits: "Increased Heart Rate Is Associated With Higher
+    Mortality in Patients With Atrial Fibrillation (AF)" (ORBIT-AF)
+    https://doi.org/10.1161/JAHA.115.002031
+  - The mean treated pulse: the same, and "Effect of Digoxin vs Bisoprolol for Heart Rate Control in
+    Atrial Fibrillation on Patient-Reported Quality of Life" (RATE-AF)
+    https://doi.org/10.1001/jama.2020.23138
+  - When the pulse is taken again after a change: bpac NZ, primary care guidance on atrial
+    fibrillation, 2024, https://bpac.org.nz/2024/af.aspx
 - KDIGO 2024: definition of CKD stage 5.
 - ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
   Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables

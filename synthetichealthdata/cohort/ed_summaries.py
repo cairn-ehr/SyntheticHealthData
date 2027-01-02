@@ -137,6 +137,8 @@ def summary_lines(
     gp = visit.gp if visit.route == "referred" and visit.gp else record.gp
     day = visit.arrived.date()
     heading, _ = patient_named(record, visit.hospital, day)
+    years = record.person.age_on(day)
+    age = str(years) if years >= 18 else age_in_words(record.person.birth_date, day)
     left = f"{visit.departed:%H:%M}"
     if visit.departed.date() != day:  # past midnight: the day is stated
         left = f"{_day(visit.departed)} {left}"
@@ -156,7 +158,7 @@ def summary_lines(
         _doctor(gp),
         gp.practice,
         "",
-        f"Re: {heading}, age {age_in_words(record.person.birth_date, day)}",
+        f"Re: {heading}, age {age}",
         "",
         f"Arrived {_day(visit.arrived)} {visit.arrived:%H:%M}. Departed {left}. "
         f"Triage category {visit.triage}.",

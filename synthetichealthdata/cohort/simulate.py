@@ -20,8 +20,8 @@ changes the draws of an earlier one). The steps themselves are in modules of the
   `kidney_albuminuria`, the kidney disease it shows during the history;
 - `glomerular`: who gets IgA nephropathy during it, `glomerular_course`, what it
   brings, and `glomerular_notes`, its documents;
-- `fibrillation_course`: atrial fibrillation that the GP finds during it, and
-  `fibrillation_notes`, its documents;
+- `fibrillation_course`: atrial fibrillation that the GP or a hospital finds during it, and
+  `fibrillation_documents`, its documents;
 - `one_consultation`: the yearly review and a course's note of the same day as one;
 - `apsgn_adult`: an adult of a remote community who had a kidney disease as a child;
 - `kidney_cause`: stage 5 on record once those results confirm it, and a named cause;
@@ -45,6 +45,8 @@ from synthetichealthdata.cohort import (
     childdata,
     fibrillation,
     fibrillation_course,
+    fibrillation_slow,
+    fibrillation_summaries,
     glomerular_course,
     kidney_albuminuria,
     kidney_cause,
@@ -58,7 +60,7 @@ from synthetichealthdata.cohort.advice import _started_on_metformin
 from synthetichealthdata.cohort.children import draw_child, with_households
 from synthetichealthdata.cohort.documents import documents_for
 from synthetichealthdata.cohort.extras import draw_extras
-from synthetichealthdata.cohort.fibrillation_notes import fibrillation_documents
+from synthetichealthdata.cohort.fibrillation_documents import fibrillation_documents
 from synthetichealthdata.cohort.glomerular_notes import cultures, glomerular_documents
 from synthetichealthdata.cohort.identity import registrations
 from synthetichealthdata.cohort.kidney_notes import kidney_documents
@@ -107,7 +109,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         "type_2_diabetes", {}
     )
     found: adult_onset.Onset | None = None
-    begun: fibrillation.Onset | None = None  # atrial fibrillation the GP finds in the history
+    begun: fibrillation.Onset | None = None  # atrial fibrillation found in the history
     crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
     for concept, present in has.items():
@@ -143,7 +145,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             # The later of the real date of birth and the recorded one: 18 by both.
             born = max(person.born, person.birth_date)
             begun, years_before = fibrillation_course.begins(
-                spec, index, age, sex, place, years_before, end, born
+                spec, index, age, sex, place, years_before, end, born, practice.locality.city
             )
             if begun is not None:
                 continue
@@ -254,7 +256,12 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         medications=medications,
         ckd_stage=None if crosses else stage,
     )
-    record = with_past(spec, index, record, baseline, age, old_home, history_start, end)
+    record, begun = with_past(
+        spec, index, record, baseline, age, old_home, history_start, end, begun
+    )
+    # An admission for the atrial fibrillation itself: its summary is the course's.
+    by = begun.hospital if begun is not None else None
+    stay = by.arrived if by is not None and by.route == "admission" else None
     # Who smokes, and a medicine some take to stop: before the documents, which list it.
     smokes = risk_factors.smoking(
         stream(spec.seed, "risk factors", index), age, sex, has, own or None
@@ -355,10 +362,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             spec.seed, begun, record, usual, history_start, end, egfr_now
         )
 
-    def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
+    def once(
+        record: PatientRecord, answers: tuple[fibrillation.Answer, ...]
+    ) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
-        values they were measured from."""
+        values they were measured from. `answers`: what the GP does about slow pulses."""
         record, usual = fibrillation_course.beside(begun, others, played, record)
+        record, usual = fibrillation_slow.with_answers(record, usual, answers)
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         if usual.glomerular is not None:
@@ -383,7 +393,11 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         asked = kidney_albuminuria.repeated(usual.kidney)
         echoed = usual.fibrillation.echo if usual.fibrillation is not None else None
         for_these = stream(spec.seed, "documents", person.id)
-        written = documents_for(record, for_these, zone, end, letters_from, asked, echoed)
+        during = fibrillation_summaries.added(record, usual.fibrillation)
+        written = documents_for(
+            record, for_these, zone, end, letters_from, asked, echoed, stay, during,
+            aside=[a.tests for a in answers if a.tests and "EUC" in a.panels],
+        )  # fmt: skip
         if diabetes is not None:
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone
@@ -401,7 +415,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             written = fibrillation_documents(
                 record, usual.fibrillation, written, for_these, zone, end
             )
-        record = replace(record, documents=one_consultation(written))
+        written = one_consultation(written)
+        if usual.fibrillation is not None:
+            written = fibrillation_slow.in_notes(record, written, usual.fibrillation)
+        record = replace(record, documents=written)
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.
         further = further_reports(
@@ -423,6 +440,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         # Each document is sent under its sender's registration, and the registrations of
         # those who sent nothing are dropped.
         return addressed(record), usual
+
+    def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
+        """`once`, and again for each slow pulse in the notes that the GP has to answer."""
+        answers: tuple[fibrillation.Answer, ...] = ()
+        while True:
+            drawn, usual = once(record, answers)
+            f = usual.fibrillation
+            answer = f and fibrillation_slow.next_answer(spec.seed, drawn, f, end)
+            if not answer:
+                return drawn, usual
+            answers = (*answers, answer)
 
     if crosses:
         # Now that the medicines are known: 60 as measured on those of the day.

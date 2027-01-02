@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2027-01-01)
+## State (2027-01-02)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -293,6 +293,13 @@ how the data is generated and what it rests on, for users and reviewers, is in
   an echocardiogram that keeps what an earlier one found, and whoever begins warfarin in the history has the INR tests
   of its first weeks. That changes the record of every patient of this course, and of the 4 in 10,000 other adults who
   begin warfarin in it. Format 11 still.
+- **Atrial fibrillation found by a hospital (#20, step F2; Tasks 0 to 7 built 2027-01-02)**: about 8 more patients of a
+  default cohort of 3,000, and the GP finds 16. `fibrillation_stay.py` draws the hospital's route and puts its stay on
+  record (`record_past.with_past`); `fibrillation_summaries.py` the summaries, all laid out by `discharge.laid_out`, and
+  `fibrillation_after.py` the GP's notes. An adult can now have an emergency summary (`facts["emergency"]`) and a second
+  admission, and a summary `new_condition`. A pulse below 50 is answered (`fibrillation_slow.py`). **The remoteness area
+  (Task 8) is missing**: `Locality.remoteness` is empty, so every practice has the shares of those outside the cities.
+  Only patients with atrial fibrillation changed.
 - **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
   eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
@@ -365,19 +372,19 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes (2026-12-17), chronic kidney disease (2026-12-18) and the GP's route of atrial fibrillation (F1, 2026-12-30)
-   are built: the State entries above. **Next: F2, a hospital finds the atrial fibrillation** (the maintainer's choice,
-   2027-01-01). Its research is done (`adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`); **the
-   maintainer chooses the approach first**, then the design, before any code. To choose: where the admissions come from
-   that bring the 0.40 found during another admission, as only 15 of 202 such patients have one today (a default cohort
-   needs about 11). The design has to settle: an emergency department summary for an adult, an admission for atrial
-   fibrillation, one found at another admission and named second on its summary, the GP's visit afterwards, a patient
-   sent home without an anticoagulant that is indicated, and an NSAID the hospital stops, the patient goes on taking and
-   the GP stops again. After it F3 (paroxysmal, the cardiologist), then heart failure. The age at onset from yearly
-   rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To judge**: the calls of "As built:
-   F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165 and #167 (ROADMAP). **Owed by the maintainer**
-   besides: the judgements listed in chapter 10's "Decisions owed" (the days of `[onset.ckd]`); and
-   `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney failure**
-   (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
+   are built: the State entries above. **Next: finish F2**, a hospital finds the atrial fibrillation (branch
+   `atrial-fibrillation-f2`, a draft PR). Left is **Task 8 of its plan**
+   (`docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`): the remoteness area of the ABS in the suburb
+   list, whose site is offline until 4 January 2027; the PR is not merged without it, and it needs a review of its own
+   (the rest was reviewed on 2027-01-02). Then the measured figures in the documents are to be taken again. **To
+   judge**: the calls of `docs/superpowers/specs/2027-01-02-slow-pulse-design.md` and of "As built: F2" in
+   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`. Then F3, reversal with a transoesophageal
+   echocardiogram (TOE). After F3 (also paroxysmal atrial fibrillation and the cardiologist) comes heart failure. The
+   age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To
+   judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165, #167 and #173
+   (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's "Decisions owed" (the days of
+   `[onset.ckd]`); and `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney
+   failure** (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
    `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts). `2026-12-19-kidney-cause-design.md` (part
    A) **is built**: the cause (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and
    sex. **To judge**: the redrawn examples `out/review/kidney_cause_examples.md`, the session's calls listed in the
@@ -402,13 +409,14 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). A medicine a GP
    starts in a history starts low (#123 for what does not yet). What the kidney build leaves out is #121, #143 and #144.
    Adult risk factors: S1 built, to judge (ROADMAP).
-2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
-   says how; last run 2027-01-01 after the rulings on F1, format 11, 300 patients in both profiles and with noise and
-   3,000 patients, its `main` c212ae2: 9 database tests pass, its survey rejects no message; it has no concept for PT,
-   APTT and fibrinogen, and its worker was not run). Every ruling asked of 4b, 4c and 4d is given (chapter 10). The
-   ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn on 2026-12-12; each script
-   beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for ADHD, 60000 children for
-   diabetes; 3000 for the household).
+2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
+   how; last run 2027-01-02 on step F2, format 11, 300 patients in both profiles and with noise and 3,000 patients, its
+   `main` b5ac2b6: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and fibrinogen,
+   it reads no document's facts, and its worker was not run). The text of an issue for it on the adult's emergency
+   summary waits for the maintainer's word (`out/review/reporttriage_issue_f2.md`). Every ruling asked of 4b, 4c and 4d
+   is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn
+   on 2026-12-12; each script beside them takes `<patients> <out.md>` (20000 for the ward and department, 30000 for
+   ADHD, 60000 children for diabetes; 3000 for the household).
 3. **The judgements of `data/acute.toml` are the maintainer's to confirm** (as those of `children.toml` were on
    2026-12-02): the acute share of visits, the presentation weights, treatment shares, review and attendance
    shares, the safety net, the age for capsules, the infant fever rule and the asthma flare. Each is marked

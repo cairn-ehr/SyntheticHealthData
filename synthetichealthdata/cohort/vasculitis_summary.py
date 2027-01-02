@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort import glomerular
 from synthetichealthdata.cohort.analytes import ANALYTES
-from synthetichealthdata.cohort.discharge import _names
+from synthetichealthdata.cohort.discharge import _names, laid_out
 from synthetichealthdata.cohort.equations import kdigo_g
 from synthetichealthdata.cohort.identity import HOSPITAL, RENAL_CLINIC
 from synthetichealthdata.cohort.kidney_notes import printed
@@ -29,11 +29,9 @@ from synthetichealthdata.cohort.model import Document, PatientRecord, Result
 from synthetichealthdata.cohort.rendering import (
     Context,
     _day,
-    _listed,
     _moment,
     _person,
     albuminuria_category,
-    patient_named,
 )
 from synthetichealthdata.cohort.spec import parameters
 from synthetichealthdata.cohort.vasculitis import Course
@@ -158,43 +156,10 @@ def summary(record: PatientRecord, course: Course, rng: random.Random, zone: Zon
         + [f"CEASED: {m.drug}, vasculitis of the kidneys." for m in ceased]
     )
     problems = Context(record, a.admitted).problems()
-    text = "\n".join(
-        [
-            f"{hospital.upper()}",
-            "DISCHARGE SUMMARY",
-            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
-            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
-            f"Length of stay: {stay} days",
-            f"Unit: {UNIT}, under Dr {consultant.given} {consultant.family}",
-            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
-            "",
-            f"Principal diagnosis: {diagnosis}",
-            "Comorbidities:",
-            *_listed(problems, "nil"),
-            "",
-            f"Presenting complaint: {presenting}",
-            "",
-            "Clinical course:",
-            " ".join(told),
-            "",
-            "Investigations:",
-            *_listed(investigations, "nil"),
-            "",
-            "Allergies and adverse reactions:",
-            *_listed(known.allergies(), "no known allergies"),
-            "",
-            "Medications on discharge:",
-            *_listed(medicines, "nil regular"),
-            "Medication changes:",
-            *_listed(changes, "no changes to regular medicines"),
-            "",
-            "Follow-up:",
-            *_listed(follow_up, "nil"),
-            "",
-            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
-            f"{consultant.family}, {UNIT}",
-        ]
-    )
+    text = laid_out(
+        record, a, hospital, UNIT, consultant, rmo, diagnosis, None, problems, presenting, told,
+        investigations, medicines, changes, follow_up,
+    )  # fmt: skip
 
     def change(kind: str, entries: list[Any]) -> list[dict[str, str]]:
         return [{"drug": m.drug, "drug_class": m.drug_class, "change": kind} for m in entries]

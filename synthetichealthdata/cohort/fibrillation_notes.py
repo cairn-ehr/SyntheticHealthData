@@ -1,7 +1,7 @@
-"""The documents of atrial fibrillation that the GP finds during an adult's history (issue 20): the
-notes of the diagnosis, of the results, of the pain management review after an NSAID is stopped, of
-the review and of a change of the anticoagulant for the kidneys (`-NOTE-AF1` and so on, in the order
-of their days), and the echocardiogram asked for at the diagnosis (scans.py).
+"""The GP's notes of atrial fibrillation found during an adult's history (issue 20): of the
+diagnosis, of the results, of the review with the echocardiogram and of a change of the
+anticoagulant for the kidneys, and the words they share. Those around a hospital that finds it are
+in fibrillation_after.py; fibrillation_documents.py says which are written, and when.
 
 Rendered from the record and its course (fibrillation_course.py), after the example notes A to G of
 the design (docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md). Every
@@ -19,23 +19,23 @@ from zoneinfo import ZoneInfo
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.fibrillation import (
     FOR_THE_RATE,
+    NEW,
+    SLOW,
     Course,
     Visit,
     nsaid_stopped,
     score,
 )
-from synthetichealthdata.cohort.fibrillation_course import owed
-from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
-from synthetichealthdata.cohort.kidney_notes import _note, pain_review_note, printed
+from synthetichealthdata.cohort.fibrillation_decision import owed
+from synthetichealthdata.cohort.kidney_notes import _note, printed
 from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import Document, PatientRecord, Result
-from synthetichealthdata.cohort.onset_notes import _listed, beside_the_notes
+from synthetichealthdata.cohort.onset_notes import _listed
 from synthetichealthdata.cohort.rendering import Context, _day
 from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.scans import (
     NO_VALVE_DISEASE,
     conclusion,
-    echocardiogram,
     left_atrium,
 )
 
@@ -43,6 +43,8 @@ KEY = "AF"
 """What the notes' ids say of the course, as kidney_notes.py has "CKD"."""
 WHEN = "when an anticoagulant started"
 """When an NSAID stopped, as the note of its pain management review says it."""
+IN_HOSPITAL = " (hospital)"
+"""What a note writes after the day of a result that it has from the hospital's summary."""
 SHOWN = (
     ("haemoglobin", "haemoglobin", " g/L"),
     ("creatinine", "creatinine", " umol/L"),
@@ -87,109 +89,22 @@ in imaging_findings.toml: what the report itself recommends. Ruled 2026-12-30: "
 repeat the findings and action should be taken"."""
 
 
-def fibrillation_documents(
-    record: PatientRecord,
-    course: Course,
-    written: tuple[Document, ...],
-    rng: random.Random,
-    zone: ZoneInfo,
-    end: date,
-) -> tuple[Document, ...]:
-    """`written` with the documents of the course that are written before `end`, and without the
-    yearly review of the results that a note of the course is already about."""
-    if course.diagnosed is None:
-        return written
-    # Each from a stream of its own, so that none moves the draws of another.
-    for_notes, for_scan = random.Random(rng.random()), random.Random(rng.random())
-    # Not the "kidneys" note: it states the kidney function alone of a routine collection.
-    about = {t for v in course.visits if v.kind != "kidneys" for t in v.tests}
-    out = list(beside_the_notes(written, record, about))
-    scan = _echocardiogram_since(course, written, end)
-    if scan is None and course.echo is not None:
-        at = Context(record, course.echo)
-        failing = any(c.concept == "heart_failure" and c.active_on(at.day)
-                      for c in record.conditions)  # fmt: skip
-        number = 1 + sum(d.kind == "imaging_report" for d in out)
-        echoes = [d for d in written if d.facts.get("procedure") == "ECHO"]
-        before = max(echoes, key=lambda d: d.written, default=None)
-        scan = echocardiogram(at, for_scan, zone, number, failing, True, before)
-        out.append(scan)
-    review = None  # an echocardiogram from the end on was asked for, and is not in the history
-    if scan is not None and course.decision is not None:
-        day = _review_day(record, course, scan)
-        review = day if day < end else None
-    # Each note has the number of its place, whatever the order they are written in here.
-    days = sorted([v.day for v in course.visits] + ([review] if review else []))
-    place = {day: n for n, day in enumerate(days, 1)}
-    for visit in course.visits:
-        n = place[visit.day]
-        if visit.kind == "diagnosis":
-            out.append(_diagnosis(record, course, visit, n, for_notes, zone))
-        elif visit.kind == "results":
-            out.append(_results_visit(record, course, visit, n, scan, for_notes, zone))
-    if scan is not None and review is not None:
-        out.append(_review(record, course, review, place[review], scan, for_notes, zone))
-    # Drawn last, so that the notes above are as they were without them.
-    for visit in course.visits:
-        n = place[visit.day]
-        if visit.kind == "pain review":
-            assert course.decision is not None
-            drug, since = nsaid_stopped(record, course), course.decision.day
-            out.append(
-                pain_review_note(record, n, visit.day, drug, since, WHEN, for_notes, zone, key=KEY)
-            )
-        elif visit.kind == "kidneys":
-            out.append(_kidneys(record, course, visit, n, for_notes, zone))
-    return tuple(sorted(out, key=lambda d: d.written))
-
-
-def _echocardiogram_since(
-    course: Course, written: tuple[Document, ...], end: date
-) -> Document | None:
-    """The echocardiogram of heart failure among `written` that falls between the diagnosis and the
-    day of the course's own: then it is the one that was asked for. One from before the diagnosis
-    is not: a new atrial fibrillation has its own (ruled 2027-01-01)."""
-    assert course.diagnosed is not None
-    due = course.echo or end
-    since = [
-        d
-        for d in written
-        if d.facts.get("procedure") == "ECHO" and course.diagnosed <= d.written.date() <= due
-    ]
-    return max(since, key=lambda d: d.written, default=None)
-
-
-def _review_day(record: PatientRecord, course: Course, scan: Document) -> date:
-    """The day of the review: soon after the report of the echocardiogram; after the visit that
-    decided about an anticoagulant, which a stay in hospital may have moved, and not before a
-    medicine the course started for the rate has lowered it (`fibrillation.pulse`). Not on the day
-    of another visit of the course."""
-    assert course.decision is not None
-    day = scan.written.date() + span(course.onset.days[3], course.cfg["review_after_echo_days"])
-    day = max(day, course.decision.day + timedelta(days=1))
-    for m in course.started:
-        if m.drug_class in FOR_THE_RATE:
-            day = max(day, m.started + timedelta(days=course.cfg["pulse_fall_days"]))
-    day = free_day(record, day)
-    while day in {v.day for v in course.visits}:
-        day = free_day(record, day + timedelta(days=1))
-    return day
-
-
 def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | None, dict[str, str]]:
     """The results on which the visit of `day` decides, as the note prints them and as facts: the
-    latest of each reported before it, with the day it was collected. Only those as recent as the
+    latest of each reported before it, with the day it was collected, and "(hospital)" for one that
+    the hospital measured. Only those as recent as the
     course asks for (`recent_test_days`); None where there are none."""
     assert course.diagnosed is not None
     since = course.diagnosed - timedelta(days=course.cfg["recent_test_days"])
-    known = replace(record, episodes=tuple(e for e in record.episodes if e.issued.date() < day))
+    episodes = course.known(record.episodes)
+    known = replace(record, episodes=tuple(e for e in episodes if e.issued.date() < day))
     latest = {
-        key: (r, e.collected.date())
+        key: (r, _day(e.collected) + (IN_HOSPITAL if e is course.tests else ""))
         for key, (r, e) in Context(known, day).results().items()
         if e.collected.date() >= since
     }
     facts: dict[str, str] = {}
-    by_day: dict[date, list[str]] = {}
+    by_day: dict[str, list[str]] = {}
     for key, name, unit in SHOWN:
         if key not in latest:
             continue
@@ -200,7 +115,7 @@ def _results(record: PatientRecord, course: Course, day: date) -> tuple[str | No
             facts["egfr"] = printed(latest["egfr"][0])
             words += f" (eGFR {facts['egfr']})"
         by_day.setdefault(on, []).append(words)
-    shown = "; ".join(f"{', '.join(words)} on {_day(on)}" for on, words in by_day.items())
+    shown = "; ".join(f"{', '.join(words)} on {on}" for on, words in by_day.items())
     return f"{shown}." if shown else None, facts
 
 
@@ -219,18 +134,21 @@ def _outside(record: PatientRecord, course: Course, visit: Visit) -> list[str]:
     2027-01-01)."""
     ((collected, asked, _), *_) = course.collections
     assert visit.tests == (collected,)
-    results = [
-        r
-        for e in record.episodes
-        if e.collected.date() == collected
-        for p in e.panels
-        if p.code in asked
-        for r in p.results
-    ]
-    repeat, minor, known = sorted_out(results, kidney_disease(record, collected))
-    opening, parts = f"Outside the interval on {_day(collected)}", []
+    return outside(
+        _of(record, collected, asked), kidney_disease(record, collected), f"on {_day(collected)}"
+    )
+
+
+def outside(
+    results: list[Result], ill: bool, where: str, again: str = "to be repeated in six weeks"
+) -> list[str]:
+    """The plan line for the `results` outside their interval, as a list of one, or of none: those
+    to repeat, with what is said of that (`again`), the minor ones and those of known kidney
+    disease, which the patient has where `ill`. `where`: when or where they were collected."""
+    repeat, minor, known = sorted_out(results, ill)
+    opening, parts = f"Outside the interval {where}", []
     if repeat:
-        parts.append(f"{opening}: {_flagged(repeat)}; to be repeated in six weeks.")
+        parts.append(f"{opening}: {_flagged(repeat)}; {again}.")
     for words, those in (
         ("Minor, not repeated", minor),
         ("Known kidney disease, followed with the routine tests", known),
@@ -280,6 +198,91 @@ def decision_line(record: PatientRecord, course: Course) -> str:
     return f"{opening}start {entry.line}.{weighed} Bleeding advice given.{''.join(ceased)}"
 
 
+def recommendation(record: PatientRecord, day: date) -> str:
+    """The plan line of a visit that leaves the decision about an anticoagulant to the one for the
+    results: the stroke score, and what it recommends."""
+    points, items = score(record, day)
+    recommended = (
+        "no anticoagulant is recommended at this score."
+        if points == 0
+        else "an anticoagulant may be considered; the benefit is less certain at this score. "
+        "Discussed; to decide with the results."
+        if points == 1
+        else "an anticoagulant is recommended. Discussed; to decide with the results."
+    )
+    return f"{_scored('CHA2DS2-VA', (points, items))}: {recommended}"
+
+
+def requested(panels: tuple[str, ...]) -> list[str]:
+    """The sentence that asks for these panels, as a list of one; empty for none."""
+    if not panels:
+        return []
+    names = _listed(["coagulation profile" if p == "COAG" else p for p in panels])
+    return [f"{names[0].upper()}{names[1:]} requested."]
+
+
+def settled(symptom: str) -> str:
+    """The sentence of a visit at which what the patient came with is gone."""
+    return f"{symptom.capitalize()} {'have' if symptom == 'palpitations' else 'has'} settled."
+
+
+def scan_said(scan: Document) -> tuple[str, dict[str, str], list[str]]:
+    """What a visit quotes of the echocardiogram: its conclusion with the left atrium, those two
+    figures as facts, and the plan lines for a finding (`ACTIONS`) or a reduced ejection fraction.
+    A finding that the conclusion leaves out stays unremarked: whether a reader sees it is what it
+    is there to test."""
+    facts = {"lvef": str(scan.facts["lvef"]), "left_atrium": left_atrium(scan)}
+    atrium = f"{facts['left_atrium']} dilated"
+    # Joined to the sentence before it, so that the note prints the fact as it is recorded.
+    said = conclusion(scan).replace(f". {atrium.capitalize()}", f", {atrium}")
+    said = f"{said[0].lower()}{said[1:]}"
+    if "left atrium" not in said:
+        said += f" Left atrium {atrium}."
+    if NO_VALVE_DISEASE in scan.text:
+        said += f" {NO_VALVE_DISEASE}"
+    found = scan.facts["incidental"]
+    actions = [ACTIONS[found["key"]]] if found and found["placement"] == "conclusion" else []
+    if scan.facts["reduced"]:
+        actions.append(
+            f"Ejection fraction {facts['lvef']}% with new atrial fibrillation: cardiology review "
+            "requested."
+        )
+    return said, facts, actions
+
+
+def _unread(
+    record: PatientRecord, course: Course, day: date
+) -> tuple[str, dict[str, str], list[str]]:
+    """The results of the GP's tests that no visit has read by the review of `day`, as its note
+    prints them, as facts and as plan lines: where the hospital started the anticoagulant there is
+    no visit for them."""
+    asked = next((c for c in course.collections if c[2] == NEW), None)
+    if asked is None or any(asked[0] in v.tests for v in course.visits if v.kind != "pulse"):
+        return "", {}, []
+    collected, panels, _ = asked
+    results = _of(record, collected, panels)
+    shown = [(key, name, unit, r) for key, name, unit in SHOWN for r in results if r.analyte == key]
+    words = ", ".join(f"{name} {printed(r)}{unit}" for _, name, unit, r in shown)
+    again = next(
+        (d for d, _, why in course.collections if why not in (NEW, SLOW) and d < day), None
+    )
+    said = f"repeated on {_day(again)}" if again else "to be repeated"
+    lines = outside(results, kidney_disease(record, collected), f"on {_day(collected)}", said)
+    return f" {words} on {_day(collected)}.", {k: printed(r) for k, _, _, r in shown}, lines
+
+
+def _of(record: PatientRecord, collected: date, panels: tuple[str, ...]) -> list[Result]:
+    """The results of these panels that were collected on that day."""
+    return [
+        r
+        for e in record.episodes
+        if e.collected.date() == collected
+        for p in e.panels
+        if p.code in panels
+        for r in p.results
+    ]
+
+
 def _diagnosis(
     record: PatientRecord,
     course: Course,
@@ -293,9 +296,7 @@ def _diagnosis(
     test was done lately."""
     day, onset = visit.day, course.onset
     deciding = course.decision is not None and course.decision.day == day
-    asked = [
-        "coagulation profile" if p == "COAG" else p for p in owed(record, day, record.episodes)
-    ]
+    asked = owed(record, day, record.episodes)
     opening = f"New atrial fibrillation{' with symptoms' if onset.symptom else ', well'}"
     started = next((m for m in course.started if m.drug_class in FOR_THE_RATE), None)
     taken = {m.drug_class: m.drug for m in record.taking(day)}
@@ -313,20 +314,8 @@ def _diagnosis(
     if deciding:
         plan.append(decision_line(record, course))
     else:
-        points, items = score(record, day)
-        recommended = (
-            "no anticoagulant is recommended at this score."
-            if points == 0
-            else "an anticoagulant may be considered; the benefit is less certain at this score. "
-            "Discussed; to decide with the results."
-            if points == 1
-            else "an anticoagulant is recommended. Discussed; to decide with the results."
-        )
-        plan.append(f"{_scored('CHA2DS2-VA', (points, items))}: {recommended}")
-    names = _listed(asked) if asked else ""
-    requested = [f"{names[0].upper()}{names[1:]} requested."] if asked else []
-    requested.append(ECHO_REQUEST)
-    plan.append(" ".join(requested))
+        plan.append(recommendation(record, day))
+    plan.append(" ".join([*requested(asked), ECHO_REQUEST]))
     review = "Review when the echocardiogram is back"
     review = "Review with results in one week" if asked else review
     at_once = "; to attend at once with chest pain, breathlessness or a faint."
@@ -378,36 +367,21 @@ def _review(
     zone: ZoneInfo,
 ) -> Document:
     """The review with the echocardiogram (example D): the report's conclusion and the left atrium,
-    what is done about a finding (`ACTIONS`) or a reduced ejection fraction, how the medicines are
-    tolerated, and what goes on. A finding that the conclusion leaves out stays unremarked: whether
-    a reader sees it is what it is there to test."""
+    what is done about a finding or a reduced ejection fraction (`scan_said`), the tests that no
+    visit has read (`_unread`), how the medicines are tolerated, and what goes on."""
     taken = record.taking(day)
     ours = {m.drug for m in course.started if m.drug_class != "paracetamol"}
     symptom = course.onset.symptom
     for_the_rate = [m.drug for m in taken if m.drug_class in FOR_THE_RATE]
     subjective = "Attends for review." if symptom else "Remains well."
     if symptom and any(m.drug_class in FOR_THE_RATE for m in course.started):
-        verb = "have" if symptom == "palpitations" else "has"
-        subjective = f"{symptom.capitalize()} {verb} settled."
+        subjective = settled(symptom)
     if tolerated := [m.drug for m in taken if m.drug in ours]:
         subjective += f" Tolerating {_listed(tolerated)}."
-    facts = {"lvef": str(scan.facts["lvef"]), "left_atrium": left_atrium(scan)}
+    said, facts, actions = scan_said(scan)
+    unread, values, lines = _unread(record, course, day)
     on = _day(scan.written)
-    atrium = f"{facts['left_atrium']} dilated"
-    # Joined to the sentence before it, so that the note prints the fact as it is recorded.
-    said = conclusion(scan).replace(f". {atrium.capitalize()}", f", {atrium}")
-    shown = f"echocardiogram of {on}: {said[0].lower()}{said[1:]}"
-    if "left atrium" not in shown:
-        shown += f" Left atrium {atrium}."
-    if NO_VALVE_DISEASE in scan.text:
-        shown += f" {NO_VALVE_DISEASE}"
-    found = scan.facts["incidental"]
-    actions = [ACTIONS[found["key"]]] if found and found["placement"] == "conclusion" else []
-    if scan.facts["reduced"]:
-        actions.append(
-            f"Ejection fraction {facts['lvef']}% with new atrial fibrillation: cardiology review "
-            "requested."
-        )
+    shown = f"echocardiogram of {on}: {said}{unread}"
     going_on = for_the_rate + [m.drug for m in taken if m.drug_class == "anticoagulant"]
     controlled = "rate controlled" if for_the_rate else NO_RATE_CONTROL
     continued = f" Continue {_listed(going_on)}." if going_on else ""
@@ -416,9 +390,10 @@ def _review(
         [
             f"Atrial fibrillation, {controlled}.{continued}",
             *actions,
+            *lines,
             "Alcohol and exercise discussed.",
         ],
-        {"results": {"echocardiogram": on, **facts}}, rng, zone, key=KEY,
+        {"results": {"echocardiogram": on, **facts, **values}}, rng, zone, key=KEY,
     )  # fmt: skip
 
 

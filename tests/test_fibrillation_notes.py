@@ -4,12 +4,14 @@ shows it before the diagnosis (cohort/fibrillation_notes.py, issue 20)."""
 from __future__ import annotations
 
 import hashlib
+import math
 import re
 import sqlite3
 from collections import Counter
 from dataclasses import replace
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from statistics import mean, stdev
 
 import pytest
 
@@ -17,7 +19,7 @@ from synthetichealthdata.cohort import fibrillation
 from synthetichealthdata.cohort.database import FORMAT
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.fibrillation import CONCEPT, score
-from synthetichealthdata.cohort.fibrillation_course import owed
+from synthetichealthdata.cohort.fibrillation_decision import owed
 from synthetichealthdata.cohort.fibrillation_notes import _with_unit, decision_line
 from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.kidney_notes import printed
@@ -169,7 +171,10 @@ def test_the_pulse_of_the_diagnosis_is_the_rate_of_the_ecg(many: Drawn) -> None:
 
 
 def test_the_pulse_falls_once_a_medicine_for_the_rate_is_taken(many: Drawn) -> None:
-    lower = same = 0
+    """By 15 on average, and no further: one patient's pulse varies from visit to visit by about 9
+    beats (ruled 2027-01-02), so that now and then a treated one is over 110."""
+    lower: list[int] = []
+    same: list[int] = []
     for r, c in many:
         begun = [m.started for m in c.started if m.drug_class in RATE]
         for d in r.documents:
@@ -178,19 +183,26 @@ def test_the_pulse_falls_once_a_medicine_for_the_rate_is_taken(many: Drawn) -> N
                 continue
             if begun and (day - begun[0]).days >= CFG["pulse_fall_days"]:
                 assert any(m.drug_class in RATE for m in r.taking(day)), d.id
-                assert abs(d.facts["pulse"] - (c.onset.rate - 15)) <= 10, d.id
-                lower += 1
+                lower.append(d.facts["pulse"] - (c.onset.rate - 15))
             else:
-                assert abs(d.facts["pulse"] - c.onset.rate) <= 10, d.id
-                same += 1
-    assert lower > 50 and same > 50
+                same.append(d.facts["pulse"] - c.onset.rate)
+    for varied in (lower, same):
+        assert len(varied) > 50
+        assert abs(mean(varied)) < 4 * 9 / math.sqrt(len(varied))
+        assert stdev(varied) == pytest.approx(9, abs=1.5)
 
 
 def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.MonkeyPatch) -> None:
     """Of this patient the course's beta blocker is changed for another one: the pulse stays low.
     Without any medicine for the rate it does not."""
     r, _, c = forced(monkeypatch, 3789, before_end(900), rate=100)
-    assert c.diagnosed is not None and r.irregular_from == (c.diagnosed, 100, c.diagnosed)
+    assert c.diagnosed is not None and r.irregular_from == (
+        c.diagnosed,
+        100,
+        c.diagnosed,
+        100,
+        (),
+    )
     first, second = [m for m in r.medications if m.drug_class == "beta_blocker"]
     assert first.drug != second.drug and first.stopped == second.started
     days = [c.diagnosed + timedelta(days=n) for n in (0, 13, 14)] + [second.started]
@@ -198,7 +210,31 @@ def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.Monke
     none = replace(r, medications=())
     assert fibrillation.pulse(none, days[3], 72)[0] == 100
     assert fibrillation.pulse(r, days[0], 90)[0] == 100  # the ECG's own
-    assert fibrillation.pulse(r, days[1], 90)[0] == 106
+    assert fibrillation.pulse(r, days[1], 90)[0] == 118
+    assert fibrillation.pulse(r, days[3], 99)[0] == 112  # treated, and over 110 that day
+
+
+@pytest.mark.parametrize(("ecg", "later"), [(36, 56), (50, 62), (74, 74), (75, 75), (89, 89)])
+def test_a_slow_ecg_is_partly_chance(monkeypatch: pytest.MonkeyPatch, ecg: int, later: int) -> None:
+    """One reading has the variation between visits in it already: the patient's usual rate lies
+    halfway to the 75 of treated patients, and only on the slow side (ruled 2027-01-02)."""
+    r, _, c = forced(monkeypatch, 3789, before_end(900), rate=ecg)
+    assert c.diagnosed is not None
+    assert fibrillation.pulse(r, c.diagnosed, 72)[0] == ecg
+    assert fibrillation.pulse(r, c.diagnosed + timedelta(days=5), 72)[0] == later
+
+
+def test_as_few_later_pulses_are_slow_as_published() -> None:
+    """7.4% below 60 in ORBIT-AF, and 1.2% at 110 or more."""
+    found = fibrillation_cohort.drawn() + fibrillation_cohort.drawn_by_hospital()
+    pulses = [
+        d.facts["pulse"]
+        for r, c in found
+        for d in r.documents
+        if c.diagnosed and d.kind == "progress_note" and d.written.date() > c.diagnosed
+    ]
+    assert len(pulses) > 200
+    assert sum(p < 60 for p in pulses) / len(pulses) == pytest.approx(0.074, abs=0.05)
 
 
 # --- the notes --------------------------------------------------------------------------------
@@ -410,7 +446,6 @@ def test_the_review_quotes_an_echocardiogram_of_the_record(many: Drawn) -> None:
         assert all(drug in note.text for drug in rate), note.id
         slowed = c.onset.symptom and any(m.drug_class in RATE for m in c.started)
         assert (" settled." in note.text) == bool(slowed), note.id
-        assert not (rate or slowed) or note.facts["pulse"] < 110, note.id
         assert c.diagnosed is not None and on >= c.diagnosed, note.id
         assert (note.written.date() - on).days >= CFG["review_after_echo_days"][0], note.id
         quoted += 1

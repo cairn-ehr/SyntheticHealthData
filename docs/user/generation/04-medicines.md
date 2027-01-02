@@ -224,10 +224,11 @@ without a prescription is not on record.
 
 ## Medicines of a new atrial fibrillation
 
-For a patient whose AF the GP finds during the history ([chapter
+For a patient whose AF the GP or a hospital finds during the history ([chapter
 3](03-conditions.md#atrial-fibrillation-found-during-the-history); `[onset.atrial_fibrillation]`,
-`cohort/fibrillation.py`; ruled 2026-12-29). Of 237 such patients 62 start a medicine for the rate,
-and 152 an anticoagulant.
+`cohort/fibrillation.py`; ruled 2026-12-29 and 2027-01-01). Of 452 patients of the GP 137 start a
+medicine for the rate and 312 an anticoagulant; of 234 whom a hospital found 218 and 167, and the
+hospital itself starts 88 of the anticoagulants. A hospital prescribes by the same table.
 
 | Medicine | Directions | Who |
 |---|---|---|
@@ -249,7 +250,8 @@ a stay in hospital still moves changes nothing.
 The dose is the label's, not the lowest strength (ruled). The anticoagulant carries its PBS item
 only where the restriction is met (age 75 or over, high blood pressure, diabetes or heart failure on
 record); it is otherwise on the list without one. The day it starts an antiplatelet and an NSAID
-stop ("stopped when an anticoagulant started"). Paracetamol starts at the pain management review
+stop ("stopped when an anticoagulant started"). An NSAID that a hospital stopped and the patient still
+takes is stopped by the GP ("not taken beside an anticoagulant"). Paracetamol starts at the pain management review
 that follows a stopped NSAID, where none is taken that day. One that the record starts later takes
 over from it, also in a tablet with codeine: nobody has two (ruled 2026-12-30; the same after a new
 CKD).

@@ -357,13 +357,14 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results, with those outside their interval named and what is done about each, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. A visit on the day of the yearly review is on that one note. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 3 to 10 days after a hospital that found it (up to 13 where those days are not free), and on the day the GP sent the patient there; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results, with those outside their interval named and what is done about each, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. Where the pulse is below 50, what is done about it, and within two weeks a visit for the pulse alone where no other is due. Around a hospital: the ECG and "to the emergency department today", with no treatment and no test; then what the hospital found, started and stopped, an NSAID it stopped that is still taken, and what is left to decide. A visit on the day of the yearly review is on that one note. |
+| Emergency department discharge summary of an adult (`-ED-1`) | On leaving the department that finds a new atrial fibrillation and sends the patient home | Who sent the patient in, the symptom, the examination, the ECG, blood count, kidneys and troponin, the medicine given, what is started and stopped, the usual medicines, and what the GP is asked for: thyroid function, an echocardiogram and, where none was started, the talk about an anticoagulant. |
 | Echocardiogram | With heart failure, but not in the 24 months after one for a new atrial fibrillation; 2 to 6 weeks after a new atrial fibrillation, however recent the last one | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). One for a new atrial fibrillation looks for an atrial thrombus and keeps what an earlier one found. For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list, or else read off it (diabetes, hypertension, uncertain). Recommendations depend on the record: continue the ACEi/ARB, or consider one; suggest an SGLT2 inhibitor if not on one. |
 | Nephrology letter for albuminuria | 4 to 10 weeks after the urine report and ultrasound of kidney disease found by its albumin/creatinine ratio, where the GP refers (`cohort/kidney_referral.py`) | KDIGO's stage, that the cause is uncertain and what to consider, what the urine and the scan showed; an ACE inhibitor or ARB, an SGLT2 inhibitor where the PBS pays for one, when to refer again. |
 | Endocrinology letter | 1–3 months after HbA1c first exceeds 64 mmol/mol | Intensification, education, monitoring. |
-| Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. |
+| Discharge summary | On the day of discharge, after a hospital admission (see below) | Diagnoses, presenting complaint, clinical course, investigations, medicines on discharge with what changed, follow-up and GP actions. One for another illness may report a new atrial fibrillation, among the diagnoses or in the clinical course alone. |
 | Chest X-ray | Six weeks after a pneumonia admission, for 80% of them; once in the history for half of patients with COPD | Lungs, pleura, heart size, bones. After pneumonia it reports resolution, or that the consolidation has not resolved. May carry a planted finding. |
 | Knee X-ray | Once in the history for 40% of patients with osteoarthritis | Joint space, osteophytes, effusion, bones. May carry a planted finding. |
 | CT lumbar spine | Once in the history for a quarter of patients with chronic back pain | Alignment, discs, canal, bones, retroperitoneum. May carry a planted finding. |
@@ -421,8 +422,10 @@ reports, with their narrative. Histology and urine cultures are sent the same wa
 `SP` and `MB`, from the laboratory. ReportTriage reads each as a pathology report with its
 text and no results (checked 2026-11-29); it has no rule that reads a narrative, so their
 findings do not move a band there.
-**Discharge summaries.** A patient has at most one hospital admission in the history, drawn
-at illustrative yearly rates from `[admissions]` in `cohort.toml`:
+**Discharge summaries.** A patient has at most one hospital admission in the history drawn at
+illustrative yearly rates from `[admissions]` in `cohort.toml` (the table); one for a new atrial
+fibrillation, or the pneumonia at which it is found, can come beside it, and never begins within 60
+days after it (`[onset.atrial_fibrillation.hospital]`, below):
 
 | Admission | Who | What changes in the record |
 |---|---|---|
@@ -801,18 +804,32 @@ other patients since the name lists were replaced (see Names below).
   no step moves an earlier result. The design, with the rulings and what was built, is
   `docs/superpowers/specs/2026-12-17-adult-onset-ckd-design.md`.
 
-  **Atrial fibrillation can be found by the GP during the history** (2026-12-30;
-  `cohort/fibrillation_course.py`, `cohort/fibrillation.py`, `cohort/fibrillation_notes.py`,
-  `[onset.atrial_fibrillation]`), in about 8 patients of a default cohort of 3,000 (80 of
-  30,000, seed 4). Who has it on the last day is as before; when it began is new for everyone who
-  has it. `cohort/onset_age.py` reads it from England's yearly rates of new diagnoses by age and
-  sex (Mendonça 2020) times 1.35 (ruled), backwards from today: a year of life weighs as its rate,
-  less those who had it already and those who have died since (0.07 a year, ruled). By these rates
-  36% of the 2,623 with atrial fibrillation among 100,000 resident adults (seeds 4 to 8) began
-  within the three years. The GP finds 0.30 of those (ruled: a judgement), less those under 65
-  with symptoms: 255 expected, 237 found. The others are for a hospital or a cardiologist to find,
-  which is not built: theirs began before the history, as it does for a patient under 65 drawn
-  with symptoms, whom the GP would refer.
+  **Atrial fibrillation can be found during the history, by the GP (2026-12-30) or by a hospital
+  (2027-01-02)** (`cohort/fibrillation*.py`, `[onset.atrial_fibrillation]`): in about 24 patients of
+  a default cohort of 3,000, 16 by the GP and 8 by a hospital (163 and 75 of 30,000, seed 4). Who
+  has it on the last day is as before; when it began is new for everyone who has it.
+  `cohort/onset_age.py` reads it from England's yearly rates of new diagnoses by age and sex
+  (Mendonça 2020) times 1.35 (ruled), backwards from today: a year of life weighs as its rate, less
+  those who had it already and those who have died since (0.07 a year, ruled). By these rates 36% of
+  those who have it began within the three years.
+
+  Who finds it goes by the practice's suburb (ruled 2027-01-01: judgements, as no source has the
+  shares by area). "City" is the Major Cities of the Bureau of Statistics' remoteness areas. **Until
+  that area is in the suburb list every practice counts as elsewhere** (the Bureau's site is offline
+  until 4 January 2027).
+
+  | First found by | City practices | Elsewhere |
+  |---|---|---|
+  | The GP, who keeps the patient | 0.45 | 0.60 |
+  | An emergency department, which sends the patient home | 0.15 | 0.15 |
+  | A hospital that admits the patient for it | 0.15 | 0.10 |
+  | A hospital, during another admission | 0.25 | 0.15 |
+
+  Some of each are not modelled, and theirs began before the history: the GP's patients under 65
+  with symptoms, whom the GP would refer; a hospital's under 65; and 0.45 of those found during
+  another admission, which are found at an operation, a heart attack or another stay that no cohort
+  has. Of the 2,590 with atrial fibrillation among 100,000 resident adults (seeds 4 to 8, all
+  "elsewhere") the GP finds 452 and a hospital 234.
 
   The GP finds an irregular pulse, at a visit for something else in 0.4, and otherwise for
   palpitations, breathlessness on exertion, tiredness or dizziness; an ECG in the practice confirms
@@ -832,7 +849,7 @@ other patients since the name lists were replaced (see Names below).
 
   At the visit for the results the GP counts CHA2DS2-VA and HAS-BLED and decides (ruled): no
   anticoagulant at a score of 0, 0.2 at 1, 0.85 at 2 or more and 0.63 from 85, with lower odds (0.53
-  times) where the bleeding score is the higher. Of the 234 it was decided for, 152 started one. The
+  times) where the bleeding score is the higher. Of the GP's 448 it was decided for, 312 started one. The
   drug follows the shares of the PBS among those the kidneys allow, at the label's strength for the
   age and kidneys, and warfarin only where they allow no other. Only the kidneys of that day count;
   at the first later result below the drug's limit (an eGFR of 25 for apixaban, 30 for dabigatran,
@@ -852,6 +869,49 @@ other patients since the name lists were replaced (see Names below).
   more often where another condition asks for it, and about every six months (146 to 218 days) where
   the eGFR at the start was 30 to 50.
 
+  **What a hospital does** (step F2; `cohort/fibrillation_stay.py`,
+  `[onset.atrial_fibrillation.hospital]`). The department keeps the patient for 4 to 8 hours and an
+  admission for 1 to 5 nights; during another admission it is found on day 1 to 3 of the one on
+  record, or of a pneumonia that comes with it. The rate is drawn from a curve with a median of 111
+  and quartiles of 98 and 125, which has 72% at 100 or more. Of those who come for it 0.3 in a city
+  and 0.5 elsewhere were sent in by their GP that day, at a rate over 110; the curve of the others
+  is moved down (to a median of 105 in a city and 97 elsewhere), so that 72% of all who come for it
+  are at 100 or more (ruled 2027-01-02). From 90 a medicine for the rate starts by the GP's rules,
+  and the patient leaves at 110 or less. The chance of an anticoagulant is the one above, whoever
+  starts it: of those who get one and whose stroke score is above the bleeding score the hospital
+  starts 0.6 (emergency department, other admission) or 0.8 (admitted for it), ruled as "the
+  majority gets started"; the GP decides with the others. None starts during a stay for an acute
+  kidney injury or heart failure, and the GP then decides on a test taken 28 days or more after the
+  discharge. The hospital stops an NSAID and an antiplatelet with its start; 0.88 still take the
+  NSAID when they see the GP 3 to 10 days later, who stops it.
+
+  An admission for it has its thyroid, liver and clotting tests and its echocardiogram in hospital;
+  the others leave them to the GP. A summary for another illness names it among the diagnoses in
+  0.55; in the rest it is a sentence of the clinical course, and nothing is asked of the GP. The
+  facts of every such summary have `new_condition`: the route, the day, the rate, whether it is
+  named, whether the GP is asked, what started and stopped. The hospital's results are in its
+  summary (`hospital_results`) and the GP's notes, never in the feed; of them only creatinine and
+  potassium are also observations. During a pneumonia the white cells are its own summary's alone.
+  After the GP's visit all is as after a diagnosis of the GP's own.
+
+  **A slow pulse** (ruled and built 2027-01-02; `cohort/fibrillation_slow.py`,
+  `[onset.atrial_fibrillation.slow]`). The pulse of a later note is the patient's usual rate with
+  the variation between visits. A usual rate below 75 is brought halfway to 75 first, as one ECG has
+  that variation in it already, and nobody leaves hospital below 50 who came with more. So 7.2% of
+  later pulses are below 60 (7.4% in the ORBIT-AF registry,
+  https://doi.org/10.1161/JAHA.115.002031), 1.0% below 50 and 0.2% below 40. At the first one below
+  50 the GP reviews the medicine for the rate and takes the pulse again within two weeks. Where it
+  is still below 50, a medicine at its starting dose stops and a higher dose is reduced by a step;
+  with heart failure the GP first calls the cardiologist. Below 40 the medicine stops that day, the
+  GP does an ECG, and asks for electrolytes, thyroid function (each unless it is recent) and a
+  cardiology review ("?AV block"). After a pulse of 50 or more a slow one is a new one. Once a
+  medicine is stopped for it, the record starts no other for the rate, unless a hospital does. Of
+  1,048 patients with a new atrial fibrillation 48 have a slow pulse, and 10 of them take such a
+  medicine. **Hardly any stays slow on one**: none in 100,000 adults (seeds 4 to 8) and two in
+  150,000 others, so a medicine reduced or stopped for that reason is not to be expected in a
+  cohort. The design and the calls to judge are in
+  `docs/superpowers/specs/2027-01-02-slow-pulse-design.md`.
+
   If the record itself starts another beta blocker later (for heart failure, say), the one started
   here stops that day, "changed to" the other: nobody has two (ruled 2026-12-30). Before the
   diagnosis nothing in the record shows it: no irregular pulse, no anticoagulant for it, no line on
@@ -860,8 +920,9 @@ other patients since the name lists were replaced (see Names below).
   patient with atrial fibrillation has another day of onset than before 2026-12-30, and with it
   other days for its medicines. Of the others only a few changed: those whose new kidney disease
   stops an NSAID or meets the yearly review. The design, with the rulings, the calls to judge and
-  what was measured, is
-  `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`.
+  what was measured, are
+  `docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md` (the GP) and
+  `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md` (the hospital).
 
   **Kidney disease is also found by a urine albumin that stays raised** (2026-12-25, issue
   134, step K1; `cohort/albuminuria_level.py`, `cohort/kidney_albuminuria.py`,
@@ -2899,6 +2960,13 @@ profile and with `--identity-noise 1` (1,038 messages each, one patient of the c
 patients (seed 4; 11,654 messages, seven patients of the course). It has no concept and no rule for
 PT, APTT and fibrinogen. Its worker was not run.
 
+**On 2027-01-02, with atrial fibrillation found by a hospital** (issue 20, step F2; format 11
+still), against ReportTriage's `main` (commit d193b05): its 9 database tests passed and its survey
+read every message, none rejected, on 300 patients (seed 1) in the strict profile, in the compatible
+profile and with `--identity-noise 1` (1,038 messages each), and on 3,000 patients (seed 4; 11,695
+messages, six patients found by a hospital). It does not read the facts of a document, so nothing in
+it uses `new_condition` or an adult's `emergency` yet. Its worker was not run.
+
 ## What it does not do yet
 
 - **Of an adult's risk factors only smoking is drawn.** Height, weight, BMI and alcohol wait for ABS tables (the design,
@@ -3190,24 +3258,32 @@ PT, APTT and fibrinogen. Its worker was not run.
 - **Two conditions never develop during the history** (heart failure and ischaemic heart disease),
   and but for type 2 diabetes, chronic kidney disease and atrial fibrillation a new diagnosis has no
   consultation or note of its own: it is a date in the record.
-- **Of new atrial fibrillation only what a GP finds is there** (issue 20, step F1). What a hospital
-  finds (F2), a rate over 110 among it, and paroxysmal atrial fibrillation with its Holter and the
-  cardiologist (F3) are not built: those patients have had it since before the history, and so have
-  those under 65 with symptoms. Only its onset follows yearly rates; the other conditions' are drawn
-  evenly. A remote community has the city's rates. Nobody has a stroke or TIA to score, or dementia;
-  no antiplatelet goes on beside the anticoagulant after a stent.
+- **Of new atrial fibrillation a part is missing** (issue 20). Not built are paroxysmal atrial
+  fibrillation with its Holter, the cardiologist, and a return to the normal rhythm with its
+  transoesophageal echocardiogram (step F3): nobody is cardioverted, by a GP or a hospital. Those
+  found at an operation or a heart attack, those under 65 with symptoms, and any under 65 whom a
+  hospital would find, have had it since before the history. Every practice has the shares of those
+  outside the major cities, until the suburb list has the remoteness area. Nobody comes to an
+  emergency department by themselves before 7 or after 16 o'clock. Only its onset follows yearly
+  rates; the other conditions' are drawn evenly. A remote community has the rates of every practice.
+  Nobody has a stroke or TIA to score, or dementia; no antiplatelet goes on beside the anticoagulant
+  after a stent.
 - **The course of a new atrial fibrillation is one plan, not adjusted.** Nobody gets a second
   medicine for a rate that stays fast, another dose, or a second look at an anticoagulant not
   started. An anticoagulant is changed when the kidneys fall below its limit, but not its dose when
-  they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. The dose
-  of warfarin is not on record, every INR is stable after the same two weeks, and no note says what
-  an INR or a repeated test showed. After a fast rate, "rate controlled" can stand beside a pulse of
-  100 to 109 (none of 355). Diltiazem lowers no blood pressure, as its class is not among those of
-  `[blood_pressure]`.
+  they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. The
+  dose of warfarin is not on record, every INR is stable after the same two weeks, and no note says
+  what an INR or a repeated test showed. A treated pulse is at 110 or over on some days (ruled
+  2027-01-02), beside the words "rate controlled". No slow pulse has a symptom, no AV block is found
+  behind one, and the cardiologist's answer never comes; in an atrial fibrillation from before the
+  history nobody acts on it. An emergency department never gives one dose and leaves the regular
+  medicine to the GP: no share was found. Diltiazem lowers no blood pressure, as its class is not
+  among those of `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can miss others.** The review asks for a cardiologist
   where the report calls for one, and no letter comes back; a finding that the report's own
-  conclusion leaves out it does not mention, and no echocardiogram finds an atrial thrombus. The kidney course reads the blood pressure of its visit
-  without the fall of a beta blocker started for the rate.
+  conclusion leaves out it does not mention, and no echocardiogram finds an atrial thrombus. The
+  kidney course reads the blood pressure of its visit without the fall of a beta blocker started for
+  the rate.
 - **A new chronic kidney disease is not treated further** (issue 121): no statin follows the
   diagnosis, no ACE inhibitor or ARB once a uACR requested at the diagnosis comes back
   raised or at a later visit where none started at the diagnosis (the figures behind the 0.4 count

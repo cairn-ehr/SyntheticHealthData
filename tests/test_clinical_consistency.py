@@ -270,6 +270,8 @@ def test_ward_pneumonia_is_not_scored_severe(drawn) -> None:  # type: ignore[no-
         d.facts["hospital_results"]["curb65"]
         for r, _ in drawn
         for d in r.documents
-        if d.kind == "discharge_summary" and d.facts["admission"]["reason"] == "pneumonia"
+        if d.kind == "discharge_summary"
+        and "emergency" not in d.facts
+        and d.facts["admission"]["reason"] == "pneumonia"
     }
     assert scores and scores <= {1, 2}

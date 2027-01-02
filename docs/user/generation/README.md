@@ -70,11 +70,11 @@ a test pass.
 ## Which version this guide describes
 
 This guide was written on 2026-12-04 and has been kept in step with `main` since; this edition
-describes `main` on 2027-01-01, at database format 11: adults with a smoking status, adults with
+describes `main` on 2027-01-02, at database format 11: adults with a smoking status, adults with
 type 2 diabetes, chronic kidney disease or atrial fibrillation found during the history, and
 children with their tests, the letters of the fracture clinic, the ADHD paediatrician and the
 diabetes team, the summaries of the emergency department and the ward, and the admission at the
-diagnosis of type 1 diabetes, with the maintainer's rulings to 2027-01-01. Figures measured on a
+diagnosis of type 1 diabetes, with the maintainer's rulings to 2027-01-02. Figures measured on a
 generated cohort name the seed and size they were measured on, as in `docs/cohort.md`. Where this
 guide and the parameter files disagree, the parameter files are what the generator uses; please
 report the difference as an issue.
