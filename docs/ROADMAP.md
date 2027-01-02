@@ -143,6 +143,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       drawn examples (`out/review/adult_af_onset_examples.md`) are ruled and built (2026-12-30, 2027-01-01). Judge the
       calls of the design's "As built: F1"
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`), above all the new ones, 23 to 26.
+- [ ] **(decision)** Atrial fibrillation found by a hospital (step F2): how slow a pulse may be, the rate on arrival
+      (findings B and A), the calls of the design's "As built: F2", and the drawn examples
+      (`out/review/adult_atrial_fibrillation_hospital_examples.md`).
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
@@ -295,10 +298,13 @@ do yet". Items marked **(decision)** wait on the maintainer.
       with its ECG, tests with a coagulation profile, both risk scores, the anticoagulant, a medicine for the rate,
       the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30); warfarin's
       first weeks, and only clear abnormalities repeated (2027-01-01).
-- [ ] After F1: F2, a hospital finds it (`docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`,
-      approved 2027-01-01; its plan, of the same date, is to be reviewed); F3, directly after it: reversal with its
-      transoesophageal echocardiogram, paroxysmal atrial fibrillation and the cardiologist; a second medicine for a rate
-      that stays fast ("not unusual", ruled 2026-12-29). What F1 leaves out, and older faults it showed: #165.
+- [ ] Atrial fibrillation found by a hospital (step F2;
+      `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`): built on 2027-01-02 but for the
+      remoteness area of each suburb (Task 8 of its plan; the ABS's site is offline until 4 January 2027). Not merged
+      before that.
+- [ ] After F2: F3, reversal with its transoesophageal echocardiogram, paroxysmal atrial fibrillation and the
+      cardiologist; a second medicine for a rate that stays fast ("not unusual", ruled 2026-12-29). What F1 leaves out,
+      and older faults it showed: #165.
 - [ ] A kidney function extrapolated below 0 bars every medicine: about 1 adult in 1,000 takes none (#166).
 - [ ] A review after an acute kidney injury can name an eGFR of 70 as possible kidney disease: 1 in 20,000 adults
       (#167).

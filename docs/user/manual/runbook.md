@@ -56,7 +56,7 @@ uv run python -m synthetichealthdata.cohort out/cohort1 --patients 300 --seed 1
 ```
 
 It prints a one-line summary, for example
-`300 patients, 896 collections, 3086 reports, 1039 documents -> out/cohort1`.
+`300 patients, 898 collections, 3091 reports, 1065 documents -> out/cohort1`.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -80,9 +80,9 @@ Rough sizes: 300 patients (229 adults and 71 children at seed 1) give, in a few 
 
 - about 1,000 messages in `feed.hl7` (14 of them about children) and 3,100 pathology reports;
 - about 50 imaging reports and 80 histology and urine culture reports;
-- 60 letters and discharge summaries: 19 for adults, and 43 for children (31 from an emergency
+- 61 letters and discharge summaries: 18 for adults, and 43 for children (31 from an emergency
   department, 3 from a ward, 5 from a paediatrician, 4 from a fracture clinic);
-- 220 GP progress notes for adults, and 535 for children (444 for acute illness, 84 for a
+- 230 GP progress notes for adults, and 535 for children (444 for acute illness, 84 for a
   long-term condition, 7 that send a child to a department or file what it started);
 - 100 practice nurse's notes and 1,000 immunisations.
 
@@ -157,8 +157,9 @@ whose type 2 diabetes is found during the history are about one in a hundred.
 | GP's notes (`-NOTE-AAVn`), urine microscopy (`-AAVU-1`), the discharge summary and two nephrology letters of an ANCA-associated vasculitis | an adult in whom it is found during the history (`--glomerular-disease`) | from the first visit to about six months after the discharge |
 | Endocrinology letter | diabetes with HbA1c above 64 mmol/mol | after the first such result (not one of the first 6 months after a new diagnosis) |
 | GP's notes of a new type 2 diabetes (`-NOTE-DMn`) | about 1 adult in 100, whose diabetes is found during the history | at the diagnosis, and at a remission |
-| GP's notes of a new atrial fibrillation (`-NOTE-AFn`), and an echocardiogram | about 8 patients in a default cohort of 3,000, in whom the GP finds it during the history | at the diagnosis, about a week later with the results, 2 to 4 weeks after an NSAID was stopped, at the review, and where the anticoagulant is changed for the kidneys; the echocardiogram 2 to 6 weeks after the diagnosis |
-| Discharge summary | about 1 patient in 10: heart failure, acute kidney injury or pneumonia | on the day of discharge |
+| GP's notes of a new atrial fibrillation (`-NOTE-AFn`), and an echocardiogram | about 24 patients in a default cohort of 3,000, in whom the GP (16) or a hospital (8) finds it during the history | at the diagnosis, or on the day the GP sends the patient in and 3 to 10 days after the hospital; about a week later with the results, 2 to 4 weeks after an NSAID was stopped, at the review, and where the anticoagulant is changed for the kidneys; the echocardiogram 2 to 6 weeks after the diagnosis, or in the summary of an admission for it |
+| Emergency department discharge summary of an adult (`-ED-1`) | about 4 in a default cohort of 3,000, whose new atrial fibrillation a department finds | on leaving the department |
+| Discharge summary | about 1 patient in 10: heart failure, acute kidney injury or pneumonia, a few of them with a new atrial fibrillation; and about 2 in 3,000 admitted for one | on the day of discharge |
 | Practice nurse's immunisation note | a child given doses at the practice during the history | at each such visit |
 | A child's urine culture, X-ray (ankle, wrist, chest) or full blood count with CRP | a child seen for a urinary infection or an injured ankle or wrist; a few with pneumonia or a viral illness | from the day after the visit that sent it |
 | A child's HbA1c | type 1 diabetes, the 1 in 5 a laboratory reports to the GP | through the history |

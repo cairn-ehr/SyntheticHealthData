@@ -22,7 +22,7 @@ are in `[reports]`, `[admissions]` and `[advice]` of `cohort.toml`, and in
 | GP's notes of a new chronic kidney disease | At the diagnosis, when it is found during the history ([chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history)), and 2 to 4 weeks later where an NSAID was stopped | The diagnosis, with the eGFRs and uACR it rests on, the tests requested, what is stopped and started and the action plan; the pain management review |
 | Urine microscopy and culture | With the tests of a new chronic kidney disease (and now and then for symptoms: below) | For the new diagnosis the request asks for casts: none seen, no growth, and red cells only in some of those found by their albuminuria ([chapter 3](03-conditions.md#chronic-kidney-disease-found-during-the-history)) |
 | Renal ultrasound | Early in the history, for CKD G3b and worse; 1 to 4 weeks after a diagnosis made during the history, when 0.8 read as normal | Kidney lengths, echogenicity, obstruction. Kidneys of 14 to 22 cm full of cysts with polycystic kidney disease on record; with reflux nephropathy, scarred kidneys, the smaller 6.5 to 8.0 cm and the other 1 to 2 cm longer (the lengths are judgements) |
-| GP's notes of a new AF (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history ([chapter 3](03-conditions.md#atrial-fibrillation-found-during-the-history)); 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped; at the review after the echocardiogram; when the kidneys no longer allow the anticoagulant. One on the day of the yearly review is on that note, as for every course (`cohort/one_consultation.py`) | The symptom or the irregular pulse, the ECG with its rate, a medicine for the rate, the tests; the results, with what is done about each one outside its interval, both scores with their items, the anticoagulant started or why not, what stops; the pain management review, as after a new CKD; the echocardiogram's conclusion and what is done about it, the pulse, what goes on; the eGFR and the new anticoagulant |
+| GP's notes of a new AF (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history ([chapter 3](03-conditions.md#atrial-fibrillation-found-during-the-history)); on the day the GP sends the patient to hospital for it, and 3 to 10 days after a hospital that found it; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped; at the review after the echocardiogram; when the kidneys no longer allow the anticoagulant. One on the day of the yearly review is on that note, as for every course (`cohort/one_consultation.py`) | The symptom or the irregular pulse, the ECG with its rate, a medicine for the rate, the tests; the results, with what is done about each one outside its interval, both scores with their items, the anticoagulant started or why not, what stops; the pain management review, as after a new CKD; the echocardiogram's conclusion and what is done about it, the pulse, what goes on; the eGFR and the new anticoagulant |
 | Echocardiogram | With heart failure, but not in the 24 months after one for a new AF; 2 to 6 weeks after a new AF, where it looks for an atrial thrombus and keeps what an earlier one found | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). For a new AF without heart failure a form of its own: a normal left ventricle (LVEF 55 to 65%), a left atrium mildly or moderately dilated, no significant valve disease |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, recommendations |
 | Nephrology letter | 1–2 months after eGFR first falls below 30 | The cause: the named one on the problem list ("due to IgA nephropathy, biopsy-proven in 2007"), or else read off it (diabetes, hypertension, uncertain). Recommendations that depend on the record (continue or consider an ACE inhibitor or ARB; suggest an SGLT2 inhibitor if not on one) |
@@ -89,8 +89,9 @@ or a decoy.
 
 ## Hospital admissions and discharge summaries
 
-A patient has at most one admission in the history, drawn at **illustrative** yearly rates
-(`[admissions]`):
+A patient has at most one admission in the history drawn at **illustrative** yearly rates
+(`[admissions]`, the table). One for a new AF, or the pneumonia at which it is found, can come
+beside it, at least 60 days apart.
 
 | Admission | Who | What changes in the record |
 |---|---|---|
@@ -110,6 +111,14 @@ creatinine is back to baseline; repeat chest X-ray in 6 weeks) are the triage-re
 about 30% of them are **buried** in the clinical course while the follow-up section asks only for
 a GP review. The hospital's own results (NT-proBNP, weights, creatinine, potassium, CRP, white
 cell count, CURB-65) are in the summary's text and facts, not in the feed.
+
+**A new atrial fibrillation in hospital** (`cohort/fibrillation_summaries.py`; [chapter
+3](03-conditions.md#atrial-fibrillation-found-during-the-history)) brings one of three: the
+emergency department's summary of an adult sent home (`-ED-1`, laid out as a child's), a discharge
+summary of an admission for it, or a few lines in the summary of another illness, in 0.45 of those
+in the clinical course alone. The facts of all three have `new_condition`: how and when it was
+found, the rate, whether the summary names it, whether the GP is asked for anything, and what
+started and stopped.
 
 **A child sent home from an emergency department** brings a discharge summary of its own (part
 4c, [chapter 7](07-children.md#the-emergency-departments-summaries-part-4c)): written by an

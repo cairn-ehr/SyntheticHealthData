@@ -7,7 +7,7 @@ known gaps are in [cohort.md](cohort.md); how a user runs it is in [user/manual/
 how the data is generated and what it rests on, for users and reviewers, is in
 [user/generation/](user/generation/README.md).
 
-## State (2027-01-01)
+## State (2027-01-02)
 
 - **The cohort generator** (`synthetichealthdata/cohort/`) draws adult GP patients with 16 chronic conditions,
   their medicines (coded: UNII, drugref moiety, PBS item), allergies, visits, pathology, imaging, histology,
@@ -293,6 +293,13 @@ how the data is generated and what it rests on, for users and reviewers, is in
   an echocardiogram that keeps what an earlier one found, and whoever begins warfarin in the history has the INR tests
   of its first weeks. That changes the record of every patient of this course, and of the 4 in 10,000 other adults who
   begin warfarin in it. Format 11 still.
+- **Atrial fibrillation found by a hospital (#20, step F2; Tasks 0 to 7 built 2027-01-02)**: about 8 more patients of
+  a default cohort of 3,000, and the GP finds 16. `fibrillation_stay.py` draws the hospital's route and puts its stay on
+  record (`record_past.with_past`, before any course is played); `fibrillation_decision.py` has the tests and the
+  decision; `fibrillation_summaries.py` the summaries, all laid out by `discharge.laid_out`; `fibrillation_after.py` the
+  GP's notes around it. An adult can now have an emergency summary (`facts["emergency"]`) and a second admission, and a
+  summary `new_condition`. **The remoteness area (Task 8) is missing**: `Locality.remoteness` is empty, so every
+  practice has the shares of those outside the cities. Only patients with atrial fibrillation changed. Format 11 still.
 - **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
   eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
@@ -365,43 +372,43 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
 1. **Conditions that begin during an adult's history** (#20; the maintainer's choice of 2026-12-16): type 2 diabetes,
    CKD, atrial fibrillation, heart failure and ischaemic heart disease, each with a consultation and note. Type 2
    diabetes (2026-12-17), chronic kidney disease (2026-12-18) and the GP's route of atrial fibrillation (F1, 2026-12-30)
-   are built: the State entries above. **Next: F2, a hospital finds the atrial fibrillation**. Its design is approved
-   (2027-01-01): `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`. **Its build plan waits for
-   the maintainer's review**: `docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`; no code before that.
-   **Ruled** (chapter 10, 2027-01-01): who finds it, one set of shares for city practices and one for the others; the
-   remoteness area of the ABS in the suburb list (its site is offline until 4 January 2027, so that part comes last);
-   reversal, with its transoesophageal echocardiogram (TOE), is F3, directly after F2. The figures are in
-   `adult_onsets_atrial_fibrillation_hospital.md` in `research_notes/`. After F3 (also paroxysmal atrial fibrillation
-   and the cardiologist) comes heart failure. The age at onset from yearly rates for the other fifteen conditions is a
-   step of its own (ruled 2026-12-29). **To judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it:
-   #160, #161, #162, #165 and #167 (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's
-   "Decisions owed" (the days of `[onset.ckd]`); and `out/review/adult_diabetes_onset_examples.md`, still to judge.
-   **The diseases that lead to kidney failure** (glomerulonephritis, above all APSGN in Indigenous communities: #120)
-   were ruled on 2026-12-19 (chapter 10; `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts).
-   `2026-12-19-kidney-cause-design.md` (part A) **is built**: the cause (A1), the medicines of lupus nephritis (A2,
-   ruled 2026-12-20) and the cause by age and sex. **To judge**: the redrawn examples
-   `out/review/kidney_cause_examples.md`, the session's calls listed in the design's "As built: the cause by age and
-   sex", and the session's calls behind dialysis by age (built 2026-12-20 on the ruling "Dialysis should depend on age",
-   #129: new cases stand for those living with stage 5, and the age is the patient's today; the design's "As built:
-   dialysis by age"). `2026-12-19-remote-practice-design.md` (`--remote`, a remote Aboriginal and Torres Strait Islander
-   community's clinic): approach 2 in the steps R1 (place and people), R2 (diabetes, kidney disease, blood pressure), R3
-   (APSGN); **R1 is built** (2026-12-20; to judge: the session's calls in the design's "As built: R1", and a drawn
-   cohort, `--remote Aurukun`; its hospitals are confirmed, and not used yet). **R2 is ruled and built** (2026-12-22),
-   its drawn patients approved (2026-12-23); **R3 is ruled and built** (`2026-12-23-apsgn-design.md`; the adult who had
-   it as a child on 2026-12-24). **To judge**: `out/review/remote_apsgn_adult_examples.md` and the design's "As built:
-   the adult" (the shares from 40 on and what counts as an uncertain cause are accepted). **Albuminuria with a normal
-   eGFR** (#134, `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are
-   built** (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the
-   ACE inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2"
-   (call 5, the shares known at the start; what is on record is ruled there; #152 asks it of every practice).
-   **Comorbidity (#148)** waits on a design. **Part D**, a glomerular disease in an adult
-   (`2026-12-27-glomerular-adult-design.md`), **is built** (2026-12-27; `--glomerular-disease N`): D1, IgA nephropathy
-   (`glomerular*.py`), and D2, ANCA-associated vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**:
-   the calls of "As built: D1" not marked as ruled, those of "As built: D2", and
-   `out/review/glomerular_anca_examples.md`. What D2 leaves out is #159. Found: #127 (no patient has a kidney
-   transplant), #124 (kidney disease is tied to hypertension too loosely). A medicine a GP starts in a history starts
-   low (#123 for what does not yet). What the kidney build leaves out is #121, #143 and #144. Adult risk factors: S1
-   built, to judge (ROADMAP).
+   are built: the State entries above. **Next: finish F2**, a hospital finds the atrial fibrillation (branch
+   `atrial-fibrillation-f2`, a draft PR). Left is **Task 8 of its plan**
+   (`docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`): the remoteness area of the ABS in the suburb
+   list, whose site is offline until 4 January 2027; the PR is not merged without it. Then the measured figures in the
+   documents are to be taken again. **To judge**: findings A and B and the calls of "As built: F2" in
+   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`, on the examples in
+   `out/review/adult_atrial_fibrillation_hospital_examples.md`. Then F3, reversal with its transoesophageal
+   echocardiogram (TOE). After F3 (also paroxysmal atrial fibrillation and the cardiologist) comes heart failure. The
+   age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To
+   judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165 and #167
+   (ROADMAP). **Owed by the maintainer** besides: the judgements listed in chapter 10's "Decisions owed" (the days of
+   `[onset.ckd]`); and `out/review/adult_diabetes_onset_examples.md`, still to judge. **The diseases that lead to kidney
+   failure** (glomerulonephritis, above all APSGN in Indigenous communities: #120) were ruled on 2026-12-19 (chapter 10;
+   `docs/superpowers/specs/2026-12-18-kidney-causes-design.md`, five parts). `2026-12-19-kidney-cause-design.md` (part
+   A) **is built**: the cause (A1), the medicines of lupus nephritis (A2, ruled 2026-12-20) and the cause by age and
+   sex. **To judge**: the redrawn examples `out/review/kidney_cause_examples.md`, the session's calls listed in the
+   design's "As built: the cause by age and sex", and the session's calls behind dialysis by age (built 2026-12-20 on
+   the ruling "Dialysis should depend on age", #129: new cases stand for those living with stage 5, and the age is the
+   patient's today; the design's "As built: dialysis by age"). `2026-12-19-remote-practice-design.md` (`--remote`, a
+   remote Aboriginal and Torres Strait Islander community's clinic): approach 2 in the steps R1 (place and people), R2
+   (diabetes, kidney disease, blood pressure), R3 (APSGN); **R1 is built** (2026-12-20; to judge: the session's calls in
+   the design's "As built: R1", and a drawn cohort, `--remote Aurukun`; its hospitals are confirmed, and not used yet).
+   **R2 is ruled and built** (2026-12-22), its drawn patients approved (2026-12-23); **R3 is ruled and built**
+   (`2026-12-23-apsgn-design.md`; the adult who had it as a child on 2026-12-24). **To judge**:
+   `out/review/remote_apsgn_adult_examples.md` and the design's "As built: the adult" (the shares from 40 on and what
+   counts as an uncertain cause are accepted). **Albuminuria with a normal eGFR** (#134,
+   `2026-12-24-albuminuria-design.md`) is ruled, and **K1, the city, and K2, the remote community, are built**
+   (2026-12-25). **To judge**: `out/review/albuminuria_examples.md` and "As built: K1" (above all call 12, the ACE
+   inhibitor or ARB at the diagnosis, and #146); `out/review/remote_albuminuria_examples.md` and "As built: K2" (call 5,
+   the shares known at the start; what is on record is ruled there; #152 asks it of every practice). **Comorbidity
+   (#148)** waits on a design. **Part D**, a glomerular disease in an adult (`2026-12-27-glomerular-adult-design.md`),
+   **is built** (2026-12-27; `--glomerular-disease N`): D1, IgA nephropathy (`glomerular*.py`), and D2, ANCA-associated
+   vasculitis (`vasculitis*.py`); a cohort at 0 is as before. **To judge**: the calls of "As built: D1" not marked as
+   ruled, those of "As built: D2", and `out/review/glomerular_anca_examples.md`. What D2 leaves out is #159. Found: #127
+   (no patient has a kidney transplant), #124 (kidney disease is tied to hypertension too loosely). A medicine a GP
+   starts in a history starts low (#123 for what does not yet). What the kidney build leaves out is #121, #143 and #144.
+   Adult risk factors: S1 built, to judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill
    says how; last run 2027-01-01 after the rulings on F1, format 11, 300 patients in both profiles and with noise and
    3,000 patients, its `main` c212ae2: 9 database tests pass, its survey rejects no message; it has no concept for PT,

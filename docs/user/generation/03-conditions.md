@@ -345,22 +345,27 @@ that stays above 70 leads to a referral: 4 of the 12,000.
 
 ## Atrial fibrillation found during the history
 
-The GP finds it in about 8 patients of a default cohort of 3,000 (80 of 30,000, seed 4). The
-parameters are in `[onset.atrial_fibrillation]`, the code in `cohort/onset_age.py`,
-`cohort/fibrillation*.py` and `cohort/coagulation.py`, and the rulings of 2026-12-29 and 30 in
-[chapter 10](10-rulings.md). The figures below are of 237 patients, those the GP finds among 100,000
-adults with the prevalence of the population (seeds 4 to 8).
+It is found in about 24 patients of a default cohort of 3,000, in 16 by the GP and in 8 by a
+hospital (163 and 75 of 30,000, seed 4). The parameters are in `[onset.atrial_fibrillation]`, the
+code in `cohort/onset_age.py`, `cohort/fibrillation*.py` and `cohort/coagulation.py`, and the
+rulings of 2026-12-29 to 2027-01-02 in [chapter 10](10-rulings.md). The figures below are of 100,000
+adults with the prevalence of the population (seeds 4 to 8), of whom 2,590 have atrial fibrillation:
+the GP finds 452 in the history and a hospital 234.
 
 1. **When it began.** Who has it on the last day is drawn by prevalence as before. The year it began
    is drawn from the new diagnoses a year at each age and sex, read backwards from today: England's
    general-practice rates (Mendonça et al. 2020) times 1.35 for Australia, less those who had it
    before and those who have died since (0.07 a year). By these rates 36% of all who have it were
    diagnosed within the three years.
-2. **Who finds it.** The GP in 0.30 (a judgement: no Australian split exists). A hospital or a
-   cardiologist would find the others, which is not modelled yet: theirs is given a day before the
-   history. So is that of a patient under 65 with symptoms, whom the GP would refer. The GP's
-   patients are 9% of all with atrial fibrillation; their mean age is 73.8.
-3. **The visit.** 0.4 have no symptoms and an irregular pulse at a visit for something else; the
+2. **Who finds it** (ruled 2027-01-01, by the practice's suburb; judgements: no source has the
+   shares by area). In the major cities the GP 0.45, an emergency department that sends the patient
+   home 0.15, a hospital that admits them for it 0.15, and a hospital during another admission 0.25;
+   elsewhere 0.60, 0.15, 0.10 and 0.15. Until the Bureau of Statistics' remoteness area is in the
+   suburb list, every practice counts as elsewhere. A GP's patient under 65 with symptoms, a
+   hospital's under 65, and 0.45 of those found during another admission (at an operation or a heart
+   attack, which no cohort has) are given a day before the history. The GP's patients have a mean
+   age of 74.6, the hospital's of 75.8.
+3. **The GP's visit.** 0.4 have no symptoms and an irregular pulse at a visit for something else; the
    others have palpitations, breathlessness on exertion, tiredness or dizziness. The ECG is done in
    the practice that day and is in the note. The rate is 110 or less, because a faster one goes to
    hospital. From 90 a medicine for it starts ([chapter
@@ -368,13 +373,13 @@ adults with the prevalence of the population (seeds 4 to 8).
 4. **The tests** not done in the last 90 days: a full blood count, kidney and thyroid function, and
    where the stroke score is 1 or more liver function and a coagulation profile. Blood is collected
    1 to 3 days later. The note names each result outside its interval and says what is done about
-   it. Only a clear abnormality is asked for again at six weeks (40 of the 237): one further beyond
+   it. Only a clear abnormality is asked for again at six weeks (17% of patients): one further beyond
    its limit than 1.65 times the variation within a healthy person, or an eGFR below 60 where no
    kidney disease is known (ruled 2027-01-01; `cohort/repeats.py`). Nothing waits for it.
 5. **The decision**, 4 to 8 days after the diagnosis. The note counts the stroke risk (CHA2DS2-VA)
    and the bleeding risk (HAS-BLED) with their items. An anticoagulant starts for none at a stroke
    score of 0, for 0.2 at 1, for 0.85 at 2 or more and for 0.63 from 85; where the bleeding score is
-   the higher the odds are 0.53 of that. Of 234 patients 152 start one (65%); against a higher
+   the higher the odds are 0.53 of that. Of the GP's 448 patients 312 start one (70%); against a higher
    bleeding score the note says that the risk was weighed against the benefit. Where none starts the
    note says why: the score, the bleeding risk, or from 85 the risk of bleeding with a fall, or that
    the patient prefers not to. A regular NSAID stops with the start, and **the pain management
@@ -385,7 +390,18 @@ adults with the prevalence of the population (seeds 4 to 8).
    The routine one of heart failure is then not done for 24 months. **The review** follows within
    two weeks of the report. It repeats the report's conclusion and acts on it: a referral for a severe aortic
    stenosis, a cardiology review for a reduced ejection fraction (ruled 2026-12-30).
-7. **Where the history ends first**, what was to come after the last day is not there: a patient
+7. **A hospital's find** (`[onset.atrial_fibrillation.hospital]`, `cohort/fibrillation_stay.py`)
+   stands in place of steps 3 to 5 or a part of them. The rate has a median of 111 (quartiles 98 and
+   125). Of those who come for it the GP has sent in 0.3 in a city and 0.5 elsewhere, that day, at a
+   rate over 110. The department keeps them 4 to 8 hours; an admission lasts 1 to 5 nights and
+   includes the echocardiogram; at another admission it is found on day 1 to 3. Who gets an
+   anticoagulant is as in step 5. Of those whose stroke score is above the bleeding score the
+   hospital starts it in 0.6, or 0.8 if admitted for it, and leaves the others to the GP; during a
+   stay for an acute kidney injury or heart failure it starts none, and the GP waits until 28 days
+   after the discharge to test the kidneys. The GP sees the patient 3 to 10 days later. 0.88 then
+   still take an NSAID that the hospital stopped. In 0.55 a summary for another illness names it
+   among the diagnoses; in the rest it is in the clinical course alone.
+8. **Where the history ends first**, what was to come after the last day is not there: a patient
    found in the last week has the first note and no decision.
 
 Nothing shows it early: before the diagnosis there is no irregular pulse in a note, no anticoagulant

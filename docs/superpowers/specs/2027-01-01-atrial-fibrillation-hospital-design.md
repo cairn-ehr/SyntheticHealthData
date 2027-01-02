@@ -1,10 +1,10 @@
 # Atrial fibrillation found by a hospital (step F2)
 
 Status: **approved** by the maintainer on 2027-01-01 ("I approve the design"), with the answers under "The questions,
-answered". Nothing is built. Issue 20; the second step of `2026-12-28-adult-onset-atrial-fibrillation-design.md`
-("the F1 design"), whose step F1, the GP's route, is built. The figures are in
-`research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_hospital.md` ("research" below, with its
-section).
+answered", and **built on 2027-01-02, but for the remoteness area** ("As built: F2", at the end). Issue 20; the second
+step of `2026-12-28-adult-onset-atrial-fibrillation-design.md` ("the F1 design"), whose step F1, the GP's route, is
+built. The figures are in `research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_hospital.md`
+("research" below, with its section).
 
 ## Intent
 
@@ -457,3 +457,93 @@ Settled by me; yours to change. Those with a figure are explained above.
 - Every request in a summary's facts is in its text, in the place the facts say.
 - Drawn examples of every route and branch in `out/review/`, for the maintainer.
 - `docs/cohort.md`, the user guide (chapters 3, 9 and 10), the runbook, the code map, HANDOVER and ROADMAP follow.
+
+## As built: F2 (2027-01-02)
+
+Built to `docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md` on branch `atrial-fibrillation-f2`, Tasks 0
+to 7. **Task 8, the remoteness area of each suburb, is not built**: the Bureau's site is offline until 4 January 2027.
+Until then every practice has the shares of those outside the major cities, and this step is not merged. `FORMAT` stays
+11. Of 6,000 patients (seeds 4 and 7) 187 changed, all with AF; nobody without it did.
+
+### Measured
+
+100,000 adults of a default cohort's kind (seeds 4 to 8, no children), once with every practice in a
+city and once with none. New AF per 3,000 adults, with the 95% interval of the count:
+
+| | City | Elsewhere |
+|---|---|---|
+| Found by the GP | 15.1 ± 1.3 | 20.7 ± 1.5 |
+| Sent home from the emergency department | 5.1 ± 0.8 | 5.0 ± 0.8 |
+| Admitted for the AF | 5.0 ± 0.8 | 3.3 ± 0.6 |
+| Found during another admission | 4.1 ± 0.7 | 2.3 ± 0.5 |
+| Of those sent home or admitted for it, sent in by the GP | 0.28 | 0.49 |
+
+- **The GP's figures are above the table in "What a cohort will hold"** (14 and 18). The shares are right and that table
+  was low: measured in the same way, the old share of 0.30 gives 10.6, where its column "Today" has 9.
+- **Who gets an anticoagulant is as in F1**: at a score of 2 or more 0.87 of the GP's and 0.83 of the hospital's
+  patients, from 85 0.69 and 0.68, at a score of 1 0.19 and 0.25, at 0 none. Each is within three standard errors.
+- **Started by the hospital**, of those who get one and whose stroke score is the higher: 0.58 in the emergency
+  department, 0.74 when admitted for it and 0.59 during another admission (ruled 0.6, 0.8 and 0.6).
+- **The other admissions** were 196 for pneumonia, 14 for an acute kidney injury and 4 for heart failure; 0.57 of their
+  summaries name the AF.
+
+### To judge
+
+**Two findings for the maintainer.** No value was changed for either.
+
+- **A. The rate on arrival is faster than published.** It is 100 or more in 0.77 of a city's finds and 0.82 of the
+  others', and the curve was fitted to 0.72. The patients a GP sends in are drawn from its part over 110, and the others
+  from the whole curve, so the fast ones are counted twice. Under 90 are 0.12 and 0.07.
+- **B. Nothing stops a pulse at the bottom.** Of the pulses in later notes 7% are below 50 and 2% below 40; the slowest
+  is 20. 4% of patients have one below 40 in some note, and the note goes on with the medicine for the rate, if one is
+  taken, as "rate controlled". The rates at the ECG start at 34 (4% of the GP's are below 50), as the curve fitted to
+  GARFIELD-AF's quartiles has no lower end, and the wider variation of Task 0 comes on top.
+
+**The calls of the plan**:
+
+1. **The hospital's tests are what the patient's laboratory would have measured that day.** They are kept with the
+   course, and only the summary and the GP's note state them.
+2. **For another admission the day drawn is the day of admission**, and the AF is found 0 to 2 days later.
+3. **A stay that is not over when the record ends is left out**, and the AF is not known yet (2 of 2,026 finds).
+4. **A GP sends a patient in on a working day**: a drawn Sunday or public holiday moves to the next one.
+5. **A beta blocker that a stay for heart failure starts is the medicine for the rate**: no digoxin beside it. *Accepted
+   2027-01-02.*
+6. **An admission the record already has counts only if the patient was 65 by then**; otherwise a pneumonia comes.
+7. **Nobody arrives unidentified for an admission for AF**: they come with a symptom they describe.
+8. *Turned down 2027-01-02* (no note over 110). A treated pulse now varies by a standard deviation of 9.
+9. **The 28 days also hold where the kidney injury comes after the hospital's find** and before the GP's decision.
+10. **At an acute kidney injury or heart failure the hospital adds no blood results**: that summary has its own.
+11. **Requests that come with an AF named among the diagnoses are always under "Follow-up"**; `buried_share` applies to
+    the request of an admission for AF.
+12. **The NSAID that the GP stops** has the reason "not taken beside an anticoagulant".
+13. **How long the symptom has lasted** is "a few days", "a week" or "two weeks", at equal chances.
+
+**The calls made while building**:
+
+14. **A later pulse falls by 15 only where the rate at discharge is 90 or more**, the rate the GP treats from. The
+    design says "later notes lower it as F1's do", and every fall of F1's begins there. The rate at discharge has the
+    medicine in it already, and a second fall took pulses down to 12.
+15. **A clear abnormality among the hospital's own tests is repeated too**, six weeks after the GP's tests or visit.
+16. **No routine kidney test follows an admission for AF** ("after hospital discharge"), as the design has the GP ask
+    for nothing then.
+17. **The anticoagulant is not changed for the kidneys before the GP's first visit after the hospital.**
+18. **The GP's note after the hospital** names the hospital's results outside their interval and what is done about
+    them, and announces the pain management review; the note of the results quotes the hospital's blood count and
+    kidneys, "(hospital)".
+19. **The hours**: the note that sends a patient in is written between 9 and 12, and nobody comes by themselves before 7
+    or after 16, so that the hours in the department end on the same day. Evening arrivals are missing.
+20. **An emergency summary and an admission's state every result outside its interval**, beside those always stated.
+21. **"Admitted for monitoring and investigation"** also for a patient over 90 whose usual medicine for the rate went on
+    and to whom none was added.
+22. **The requests have no term of their own** (`within_days` is None): the summary gives only the GP's visit in 1 week.
+23. **An anticoagulant the hospital started stands with its score in the clinical course also where the AF is not among
+    the diagnoses.** That makes the hidden mention a little easier to see.
+24. **"No anticoagulant was started while the kidney function settles" is part of the request**, so a summary that does
+    not name the AF does not say why none was started, nor the rate at discharge.
+25. **The hospital's creatinine and potassium are observations of the record, on the day tested**; its other results are
+    in the summary's facts alone. Other kinds of observation would change a check of `cohort.sqlite`.
+26. **A patient sent in on the very day of the yearly review** has one note of both, which `emergency.answers` does not
+    name (about one in 100,000 adults).
+
+The drawn examples are in `out/review/adult_atrial_fibrillation_hospital_examples.md`, one patient for each of eleven
+situations.
