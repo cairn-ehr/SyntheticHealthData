@@ -80,20 +80,32 @@ HOSPITAL_RESULTS = {
 }
 
 
+TESTED = ("creatinine_umol_l", "potassium_mmol_l")
+"""The results that are of the day a new condition was tested, where it was."""
+
+
 def hospital_observations(summary: Document) -> list[Observation]:
     """What a discharge summary reports the hospital measured, as observations of the record
     (issue 27: they were in the summary's text and facts only). Each carries the summary's
     id. A result on admission is dated the day of admission and one at discharge the day of
-    discharge, at the time the summary was written: the summary gives no times."""
-    admitted = date.fromisoformat(summary.facts["admission"]["admitted"])
-    on_admission = summary.written - (summary.written.date() - admitted)
+    discharge, at the time the summary was written: the summary gives no times. The kidney tests
+    for a condition found there (`new_condition`) are of the day it was tested."""
+    tested = (summary.facts.get("new_condition") or {}).get("tested")
     found = []
+
+    def on(day: str) -> datetime:
+        return summary.written - (summary.written.date() - date.fromisoformat(day))
+
     for key, value in summary.facts["hospital_results"].items():
         if key not in HOSPITAL_RESULTS:
             continue  # the baseline creatinine is the GP's own earlier result
         kind, unit = HOSPITAL_RESULTS[key]
         values = value if isinstance(value, list) else [value]
-        for taken, v in zip((on_admission, summary.written), values, strict=False):
+        if tested and key in TESTED:
+            first = on(tested)
+        else:
+            first = on(summary.facts["admission"]["admitted"])
+        for taken, v in zip((first, summary.written), values, strict=False):
             found.append(Observation(taken, kind, float(v), unit, None, None, summary.id))
     return found
 
@@ -190,9 +202,10 @@ def visits(
             observations.append(
                 Observation(d.written, "lvef", d.facts["lvef"], "%", None, None, d.id)
             )
-        # An emergency department or ward summary of a child has no admission; any other
-        # summary without one is an error and must fail.
-        if d.kind == "discharge_summary" and not ("emergency" in d.facts or "ward" in d.facts):
+        # An emergency department or ward summary of a child has no results of a laboratory; any
+        # other summary without them is an error and must fail.
+        child = ("emergency" in d.facts or "ward" in d.facts) and "hospital_results" not in d.facts
+        if d.kind == "discharge_summary" and not child:
             observations.extend(hospital_observations(d))
     return replace(
         record,

@@ -1,6 +1,7 @@
 """The yearly review and a course's note of the same day as one consultation
-(cohort/one_consultation.py). The two patients are the examples among the 100,000 adults of seeds 4
-to 8."""
+(cohort/one_consultation.py). The patients are examples among the 140,000 adults of seeds 1 to 7:
+one whose atrial fibrillation the GP finds, one whose an emergency department does, and one with
+kidney disease."""
 
 from __future__ import annotations
 
@@ -17,7 +18,7 @@ from synthetichealthdata.cohort.notes import hypertension_line
 from synthetichealthdata.cohort.spec import CohortSpec
 from tests.fibrillation_cohort import before_end, forced
 
-AF, CKD = (8, 12738), (6, 15635)
+AF, EMERGENCY, CKD = (2, 10279), (2, 11372), (6, 15635)
 
 
 def _drawn(key: tuple[int, int]) -> PatientRecord:
@@ -29,7 +30,7 @@ def _notes(r: PatientRecord) -> list[Document]:
     return [d for d in r.documents if d.kind == "progress_note"]
 
 
-@pytest.mark.parametrize("key", [AF, CKD])
+@pytest.mark.parametrize("key", [AF, EMERGENCY, CKD])
 def test_the_two_notes_of_a_day_are_one(
     monkeypatch: pytest.MonkeyPatch, key: tuple[int, int]
 ) -> None:

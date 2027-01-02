@@ -7,7 +7,7 @@ from datetime import date, timedelta
 import pytest
 
 from synthetichealthdata.cohort.equations import creatinine_for
-from synthetichealthdata.cohort.model import CEASED, WITHHELD, Document, PatientRecord
+from synthetichealthdata.cohort.model import CEASED, WITHHELD, Admission, Document, PatientRecord
 from synthetichealthdata.cohort.narrate import missing_facts
 from synthetichealthdata.cohort.physiology import Baseline, _after_kidney_injury
 from synthetichealthdata.cohort.simulate import draw_cohort, draw_patient
@@ -20,7 +20,21 @@ def cohort() -> list[PatientRecord]:
 
 
 def _summaries(cohort: list[PatientRecord]) -> list[tuple[PatientRecord, Document]]:
-    return [(r, d) for r in cohort for d in r.documents if d.kind == "discharge_summary"]
+    """Those that discharge.py writes: not of an atrial fibrillation that brought the patient to
+    hospital, nor with one found during the stay (test_fibrillation_summaries.py)."""
+    return [
+        (r, d)
+        for r in cohort
+        for d in r.documents
+        if d.kind == "discharge_summary" and "new_condition" not in d.facts
+    ]
+
+
+def _stay(r: PatientRecord, d: Document) -> Admission:
+    """The admission that the summary is of."""
+    return next(
+        a for a in r.admissions if a.admitted.isoformat() == d.facts["admission"]["admitted"]
+    )
 
 
 def _section(text: str, heading: str, until: str) -> str:
@@ -33,8 +47,11 @@ def test_every_admission_has_its_summary(cohort: list[PatientRecord]) -> None:
         ("heart_failure", "acute_kidney_injury", "pneumonia")
     )
     for r in cohort:
-        assert len(r.admissions) <= 1
-        kinds = [d for d in r.documents if d.kind == "discharge_summary"]
+        kinds = [
+            d for d in r.documents if d.kind == "discharge_summary" and "emergency" not in d.facts
+        ]
+        # One, and another at the most that an atrial fibrillation found in hospital brings.
+        assert len(r.admissions) <= 1 + any("new_condition" in d.facts for d in kinds)
         assert len(kinds) == len(r.admissions)
         for a, d in zip(r.admissions, kinds, strict=True):
             assert d.written.date() == a.discharged
@@ -57,7 +74,7 @@ def test_admissions_happen_to_the_eligible(cohort: list[PatientRecord]) -> None:
 
 def test_the_summary_and_the_record_agree_on_medicines(cohort: list[PatientRecord]) -> None:
     for r, d in _summaries(cohort):
-        a = r.admissions[0]
+        a = _stay(r, d)
         discharge_list = _section(d.text, "Medications on discharge:", "Medication changes:")
         for m in r.medications:
             if m.drug_class in a.withheld and m.stopped == a.admitted:
@@ -113,11 +130,11 @@ def test_buried_actions_are_only_in_the_clinical_course(large: list[PatientRecor
 def test_withheld_medicines_are_to_be_recommenced(cohort: list[PatientRecord]) -> None:
     found = 0
     for r, d in _summaries(cohort):
-        if set(r.admissions[0].withheld) - {"nsaid"}:
+        if set(_stay(r, d).withheld) - {"nsaid"}:
             found += 1
             keys = {x["key"] for x in d.facts["gp_actions"]}
             assert {"repeat_euc", "recommence_withheld"} <= keys
-        if "nsaid" in r.admissions[0].withheld:
+        if "nsaid" in _stay(r, d).withheld:
             assert "avoid_nsaids" in {x["key"] for x in d.facts["gp_actions"]}
             assert "NSAIDs should be avoided" in d.text
     assert found

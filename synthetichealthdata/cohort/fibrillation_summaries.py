@@ -305,6 +305,7 @@ def new_condition(record: PatientRecord, course: Course, named: str, asked: bool
         "term": TERM,
         "route": hospital.route,
         "found": course.onset.due.isoformat(),
+        "tested": course.onset.due.isoformat() if course.tests else None,
         "rate": course.onset.rate,
         "rate_out": hospital.rate_out if named == "diagnosis" else None,  # else not stated
         "sent_in": hospital.sent_in,

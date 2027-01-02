@@ -5,6 +5,7 @@ PID of a message, and the registrations dropped because nothing was sent under t
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import Counter
 from dataclasses import replace
@@ -167,6 +168,11 @@ def test_histology_and_cultures_carry_the_laboratorys_registration_of_the_day(no
     assert later > 3  # some arrive under the laboratory's second number
 
 
+def _emergencies(r) -> list[date]:  # type: ignore[no-untyped-def]
+    """The days on which an adult was sent home from the emergency department."""
+    return [d.written.date() for d in r.documents if "emergency" in d.facts]
+
+
 def test_a_senders_registration_begins_with_its_first_message(noisy) -> None:  # type: ignore[no-untyped-def]  # noqa: F811
     hospitals = 0
     for r in noisy:
@@ -184,13 +190,17 @@ def test_a_senders_registration_begins_with_its_first_message(noisy) -> None:  #
                 assert x.valid_to is None and ids.luhn_valid(x.id) and x.id != p.id
             if x.kind == "hospital":
                 hospitals += 1
-                [a] = r.admissions
                 unknown = [y for y in r.registrations if y.kind == "unidentified"]
-                # The hospital's own record of them begins when it knew who they were.
-                assert x.valid_from == (unknown[0].valid_to if unknown else a.admitted)
+                # The hospital's own record of them begins when it knew who they were: at an
+                # admission, or at a visit to the emergency department before one.
+                assert x.valid_from == min(
+                    [y.valid_to for y in unknown]
+                    or [a.admitted for a in r.admissions] + _emergencies(r)
+                )
                 assert x.holder == f"Synthetic General Hospital {p.state}"
                 assert all(d.kind == "discharge_summary" for d in sent)
-        assert any(x.kind == "hospital" for x in r.registrations) == bool(r.admissions)
+        known = bool(r.admissions or _emergencies(r))
+        assert any(x.kind == "hospital" for x in r.registrations) == known
     assert hospitals > 50
 
 
@@ -203,8 +213,13 @@ def test_a_letter_names_the_patient_as_its_sender_holds_them(noisy) -> None:  # 
             x = r.registrations[d.registration]
             name = " ".join(n for n in (x.given, x.family) if n)
             born = date.fromisoformat(x.birth).strftime("%d/%m/%Y") if len(x.birth) > 4 else x.birth
-            line = "Re" if d.kind == "specialist_letter" else "Patient"
-            assert f"{line}: {name}, DOB {born}\n" in d.text, d.id
+            to_the_gp = d.kind == "specialist_letter" or "emergency" in d.facts
+            line = f"{'Re' if to_the_gp else 'Patient'}: {name}, DOB {born}"
+            # An emergency department adds the age.
+            assert (
+                f"{line}\n" in d.text
+                or f"{line}, age {r.person.age_on(d.written.date())}\n" in d.text
+            )
             differs += (x.given, x.family) != (r.person.given, r.person.family)
     assert differs > 50
 
@@ -256,4 +271,6 @@ def test_without_noise_every_document_carries_the_practices_record() -> None:
             assert pid[3].startswith(f"{p.id}^^^SHDSYN^MR~{p.ihi}^^^AUSHIC^NI~{p.medicare}^^^")
             if letter:
                 born = p.birth_date.strftime("%d/%m/%Y")
-                assert f": {p.given} {p.family}, DOB {born}\n" in d.text
+                assert re.search(
+                    rf": {re.escape(f'{p.given} {p.family}')}, DOB {born}(, age \d+)?\n", d.text
+                )

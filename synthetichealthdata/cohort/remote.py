@@ -59,7 +59,7 @@ def locality(spec: CohortSpec) -> Locality | None:
     c = community(spec)
     if c is None or spec.remote is None:
         return None
-    return Locality(spec.remote, c["state"], c["postcode"], int(c["people"]))
+    return Locality(spec.remote, c["state"], c["postcode"], int(c["people"]), c["remoteness"])
 
 
 def indigenous_share(c: dict[str, Any]) -> float:

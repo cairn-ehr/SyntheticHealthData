@@ -108,7 +108,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         "type_2_diabetes", {}
     )
     found: adult_onset.Onset | None = None
-    begun: fibrillation.Onset | None = None  # atrial fibrillation the GP finds in the history
+    begun: fibrillation.Onset | None = None  # atrial fibrillation found in the history
     crosses: date | None = None  # the day the eGFR of a patient at stage 3a crosses 60
     onsets: dict[str, date] = {}
     for concept, present in has.items():
@@ -144,7 +144,7 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             # The later of the real date of birth and the recorded one: 18 by both.
             born = max(person.born, person.birth_date)
             begun, years_before = fibrillation_course.begins(
-                spec, index, age, sex, place, years_before, end, born
+                spec, index, age, sex, place, years_before, end, born, practice.locality.city
             )
             if begun is not None:
                 continue

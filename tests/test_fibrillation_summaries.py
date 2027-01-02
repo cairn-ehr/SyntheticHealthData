@@ -26,6 +26,7 @@ from tests.fibrillation_cohort import (
     SPEC,
     Drawn,
     before_end,
+    drawn_by_hospital,
     found_at,
     hospital_on_all,
 )
@@ -36,7 +37,8 @@ DISCUSSED = "an anticoagulant is recommended. Discussed; to decide with the resu
 
 @pytest.fixture(scope="module")
 def many_hospital() -> Drawn:
-    return hospital_on_all()
+    """Those a hospital is made to find, and those it finds in the cohort as it is drawn."""
+    return hospital_on_all() + drawn_by_hospital()
 
 
 def _day(d: date) -> str:
@@ -326,6 +328,23 @@ def test_every_result_of_the_hospital_is_in_its_summary(many_hospital: Drawn) ->
                 assert printed(x) in s.text, (s.id, x.analyte)
         for value in results.values():
             assert f"{value:g}" in s.text or f"{value:.1f}" in s.text or f"{value:.2f}" in s.text
+
+
+def test_the_hospitals_kidney_results_are_observations_of_their_day(many_hospital: Drawn) -> None:
+    """Issue 27: what a summary states of the creatinine and potassium is on the record too; that
+    of the day on which the atrial fibrillation was found, which may be after the admission."""
+    later = 0
+    for r, c in many_hospital:
+        if c.tests is None:  # the results of an acute kidney injury or heart failure
+            continue
+        s = summary(r, c)
+        seen = {o.kind: o for o in r.observations if o.document_id == s.id}
+        for kind, key in (("creatinine", "creatinine_umol_l"), ("potassium", "potassium_mmol_l")):
+            o = seen[f"hospital_{kind}"]
+            assert o.value == s.facts["hospital_results"][key]
+            assert o.taken.date() == c.onset.due == c.tests.collected.date()
+        later += "admission" in s.facts and s.facts["admission"]["admitted"] < str(c.onset.due)
+    assert later
 
 
 def test_the_facts_of_the_new_condition_are_the_courses(many_hospital: Drawn) -> None:

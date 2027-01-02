@@ -117,10 +117,14 @@ def test_without_children_the_cohort_is_what_it_was() -> None:
     # 2027-01-01 (issue 165): the maintainer's rulings on that course, among them which results
     # are repeated, what the echocardiogram looks for and the words of the plan. SHD000040 is the
     # only one of the 120 that differs. And on 2027-01-02 (issue 20): the pulse of its later notes
-    # varies as much as it does in practice (`fibrillation.pulse`). It is again the only one.
+    # varies as much as it does in practice (`fibrillation.pulse`). It is again the only one. And
+    # the same day, on the maintainer's ruling of who finds a new atrial fibrillation (the GP or a
+    # hospital): the same draw gives another day of its onset, and the medicines that follow it, for
+    # the seven who have it: SHD000016, 29, 40, 71, 86, 109 and 117, whose is now found during an
+    # admission. The other 113 were compared one by one and are what they were.
     records = draw_cohort(CohortSpec(seed=3, patients=120, identity_noise=1.0, child_share=0.0))
     assert (
-        _adult_digest(records) == "3b1e75fa42b6eb320292d09ce5c968e32e3654e38d4c3610cb272e5ec164093f"
+        _adult_digest(records) == "7b831d0d1e7e47daf7def678fcf04e35e89ac5da4485f3e49a13b807d7316593"
     )
 
 
@@ -482,7 +486,8 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     named in the test above, which began on another day; SHD000040's is found by the GP, with its
     notes, tests and echocardiogram; and the same day the units in one line of those notes, and the
     conclusion of the echocardiogram in another), and on 2027-01-01 (issue 165: the rulings on
-    SHD000040's course), and on 2027-01-02 (the pulse of its later notes). Not pinned:
+    SHD000040's course), and on 2027-01-02 (the pulse of its later notes; and the seven patients
+    named in the test above, by who finds an atrial fibrillation). Not pinned:
     `context.jsonl`, `cohort.sqlite` and the manifest, which gain a field or a code when a child's
     record does."""
     from synthetichealthdata.cohort.__main__ import main
@@ -491,4 +496,4 @@ def test_without_children_the_files_are_what_they_were(tmp_path: Path) -> None:
     digest = hashlib.sha256(
         (tmp_path / "feed.hl7").read_bytes() + (tmp_path / "documents.jsonl").read_bytes()
     ).hexdigest()
-    assert digest == "053a9ce60a5597a8460ce248cea566dc6483da3269cbe4b702114e13b0f5b3b2"
+    assert digest == "943b55200161266761bd4148c560efb686b1930300b794cc0687edb12b224705"

@@ -26,6 +26,7 @@ from tests.fibrillation_cohort import (
     Drawn,
     before_end,
     collection_on,
+    drawn_by_hospital,
     everyone,
     found_at,
     hospital_on_all,
@@ -38,7 +39,8 @@ DISCUSSED = "an anticoagulant is recommended. Discussed; to decide with the resu
 
 @pytest.fixture(scope="module")
 def many_hospital() -> Drawn:
-    return hospital_on_all()
+    """Those a hospital is made to find, and those it finds in the cohort as it is drawn."""
+    return hospital_on_all() + drawn_by_hospital()
 
 
 def _day(d: date) -> str:

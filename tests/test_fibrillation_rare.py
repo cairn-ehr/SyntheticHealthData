@@ -416,7 +416,9 @@ def test_nobody_recorded_as_under_18_is_found(monkeypatch: pytest.MonkeyPatch) -
     forced, with an anticoagulant for everyone who can have one."""
     common(monkeypatch, {CONCEPT: 1.0, "hypertension": 1.0})
     monkeypatch.setitem(parameters()["identity"], "birth_default_day", 0.9)
-    monkeypatch.setitem(parameters()["onset"][CONCEPT], "gp_share", 1.0)
+    gp_alone = {"gp": 1.0, "emergency": 0.0, "admission": 0.0, "other admission": 0.0}
+    shares = {"city": gp_alone, "elsewhere": gp_alone}
+    monkeypatch.setitem(parameters()["onset"][CONCEPT], "found_by", shares)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "without_symptoms", 1.0)
     monkeypatch.setitem(parameters()["onset"][CONCEPT], "anticoagulant_at", [0.0, 1.0, 1.0])
     spec = replace(SPEC, identity_noise=1.0)

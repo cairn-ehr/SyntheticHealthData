@@ -24,7 +24,7 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import date, timedelta
 from statistics import NormalDist
-from typing import Any
+from typing import Any, Literal
 
 from synthetichealthdata.cohort import onset_age
 from synthetichealthdata.cohort.child_results import Z_QUARTILE
@@ -33,6 +33,7 @@ from synthetichealthdata.cohort.fibrillation import (
     NEW,
     Course,
     Onset,
+    Route,
     Visit,
     applied,
     nsaid_stopped,
@@ -48,6 +49,8 @@ from synthetichealthdata.cohort.fibrillation_decision import (
     read,
 )
 from synthetichealthdata.cohort.fibrillation_stay import (
+    LEAST_AGE,
+    at_hospital,
     kidneys_settled,
     nsaid_taken_on,
     seen_after,
@@ -85,15 +88,18 @@ def begins(
     years_before: float,
     end: date,
     born: date,
+    city: bool,
 ) -> tuple[Onset | None, float]:
-    """The event of a patient whom the GP diagnoses during the history, or None; and how many years
-    before the as-of date the condition began where it is None.
+    """The event of a patient whose atrial fibrillation is found during the history, by the GP or
+    by a hospital, or None; and how many years before the as-of date the condition began where it
+    is None.
 
     `place`, between 0 and 1, is where the draw already taken for the condition's onset fell, so no
     draw is added; `years_before` is the onset that draw gives without this function, and stays
     where the curve of the age at onset has no part before the history (a patient of 18 to 21).
     `end` is the last day of the record, and `born` the day of birth: the recorded one where that
-    is later, as the laboratory reports no eGFR to one recorded as under 18. shortcut: a remote
+    is later, as the laboratory reports no eGFR to one recorded as under 18. `city`: whether the
+    practice is in a major city, where more are found by a hospital. shortcut: a remote
     practice's patients have the city's rates; merge their own once `remote.toml` has any.
     """
     cfg = parameters()["onset"][CONCEPT]
@@ -102,22 +108,52 @@ def begins(
     gone = (spec.as_of - end).days / 365.25  # the years since a patient died
     inside = onset_age.share(w, gone, spec.history_years)
     before = onset_age.share(w, spec.history_years, longest)
-    gp = inside / (inside + before) * cfg["gp_share"] if inside else 0.0
-    if place < gp:
-        quantile = place / gp
-        ago = onset_age.years_ago(w, gone, spec.history_years, quantile)
-        day = min(spec.as_of - timedelta(days=round(ago * 365.25)), end - timedelta(days=1))
-        event = draw(stream(spec.seed, "fibrillation onset", index), day, cfg)
-        # Under 65 on the day and with a symptom, a cardiologist sees the patient: a later step of
-        # the design. Until then it began before the history (call 2 of the plan). So did one of a
-        # day under 18 (call 11 of the plan): the course is an adult's.
-        if _years_between(born, day) >= (18 if event.symptom is None else 65):
-            return event, years_before
-    else:
-        quantile = (place - gp) / (1 - gp)
+    # The part of `place` inside the history, cut by the shares in the order of the table. Each
+    # route, and the onsets before the history, read their day at a quantile of their own.
+    start, recent = 0.0, inside / (inside + before) if inside else 0.0
+    quantile = max(0.0, (place - recent) / (1 - recent)) if before else 0.0
+    for route, share in cfg["found_by"]["city" if city else "elsewhere"].items():
+        width = recent * share
+        if start <= place < start + width:
+            quantile = (place - start) / width
+            ago = onset_age.years_ago(w, gone, spec.history_years, quantile)
+            day = min(spec.as_of - timedelta(days=round(ago * 365.25)), end - timedelta(days=1))
+            event = _found_by(route, stream(spec.seed, "fibrillation onset", index), day, city, cfg)
+            if event is not None and _years_between(born, day) >= _least_age(event):
+                return event, years_before
+            break
+        start += width
     if before == 0:
         return None, years_before
     return None, onset_age.years_ago(w, spec.history_years, longest, quantile)
+
+
+def _found_by(
+    route: Route | Literal["gp"],
+    rng: random.Random,
+    due: date,
+    city: bool,
+    cfg: dict[str, Any],
+) -> Onset | None:
+    """The event of a find on `due` by this route: the draws of the GP's in any case, and after
+    them those of a hospital. None for one during another admission that the cohort does not have
+    yet (`during_other`)."""
+    event = draw(rng, due, cfg)
+    if route == "gp":
+        return event
+    if route == "other admission" and rng.random() >= cfg["during_other"]:
+        return None
+    return at_hospital(rng, event, route, city, cfg)
+
+
+def _least_age(event: Onset) -> int:
+    """The age on the day from which this find is in the cohort; that of a younger patient began
+    before the history. Under 65 with a symptom a cardiologist sees the patient, and a hospital's
+    may be reversed: later steps of the design. Under 18 the course is not an adult's (call 11 of
+    F1's plan)."""
+    if event.hospital is not None:
+        return LEAST_AGE
+    return 18 if event.symptom is None else 65
 
 
 def draw(rng: random.Random, due: date, cfg: dict[str, Any]) -> Onset:

@@ -65,9 +65,17 @@ def everyone() -> tuple[
 @cache
 def drawn() -> Drawn:
     """Every adult whose atrial fibrillation the GP finds, with the course as it was played."""
-    return [
-        (r, b.fibrillation) for r, b in everyone()[0] if b.fibrillation and b.fibrillation.diagnosed
-    ]
+    return [(r, c) for r, c in _diagnosed() if c.onset.hospital is None]
+
+
+def drawn_by_hospital() -> Drawn:
+    """Every adult whose atrial fibrillation a hospital finds, as `drawn`."""
+    return [(r, c) for r, c in _diagnosed() if c.onset.hospital is not None]
+
+
+def _diagnosed() -> Drawn:
+    found = [(r, b.fibrillation) for r, b in everyone()[0] if b.fibrillation]
+    return [(r, c) for r, c in found if c.diagnosed]
 
 
 @cache
@@ -118,9 +126,10 @@ def forced(
         years: float,
         end: date,
         born: date,
+        city: bool,
     ) -> tuple[Onset | None, float]:
         if i != index:
-            return begins(spec, i, age, sex, place, years, end, born)
+            return begins(spec, i, age, sex, place, years, end, born, city)
         return replace(onset, **draws), years
 
     monkeypatch.setattr(fibrillation_course, "begins", stand_in)

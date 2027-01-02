@@ -27,6 +27,13 @@ class Locality:
     state: str
     postcode: str
     people: int
+    remoteness: str = ""
+    """The ABS's remoteness area, such as "Major Cities"; empty where the data has none."""
+
+    @property
+    def city(self) -> bool:
+        """Whether it is in a major city; the four other areas are "elsewhere"."""
+        return self.remoteness == "Major Cities"
 
 
 @dataclass(frozen=True)
@@ -49,7 +56,10 @@ def localities() -> tuple[Locality, ...]:
     """Every suburb a practice or patient can be placed in (data/localities.csv)."""
     text = files("synthetichealthdata.data").joinpath("localities.csv").read_text("utf-8")
     rows = csv.DictReader(line for line in text.splitlines() if not line.startswith("#"))
-    return tuple(Locality(r["suburb"], r["state"], r["postcode"], int(r["people"])) for r in rows)
+    return tuple(
+        Locality(r["suburb"], r["state"], r["postcode"], int(r["people"]), r.get("remoteness", ""))
+        for r in rows
+    )
 
 
 def number_of_practices(patients: int, cfg: dict[str, Any]) -> int:

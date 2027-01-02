@@ -4,6 +4,8 @@ adults of the cohort with the event forced to a day."""
 
 from __future__ import annotations
 
+from collections import Counter
+from dataclasses import replace
 from datetime import timedelta
 
 import pytest
@@ -18,7 +20,9 @@ from synthetichealthdata.cohort.fibrillation import (
     score,
 )
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
+from synthetichealthdata.cohort.fibrillation_decision import STOPS
 from synthetichealthdata.cohort.fibrillation_stay import IN_HOSPITAL, PANELS
+from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from tests.fibrillation_cohort import (
     CFG,
@@ -28,10 +32,13 @@ from tests.fibrillation_cohort import (
     anticoagulant_of,
     before_end,
     days_of,
+    drawn,
+    drawn_by_hospital,
     end_of,
     forced,
     found_at,
     hospital_on_all,
+    read_on,
 )
 
 ROUTES: tuple[Route, ...] = ("emergency", "admission", "other admission")
@@ -39,7 +46,8 @@ ROUTES: tuple[Route, ...] = ("emergency", "admission", "other admission")
 
 @pytest.fixture(scope="module")
 def many_hospital() -> Drawn:
-    return hospital_on_all()
+    """Those a hospital is made to find, and those it finds in the cohort as it is drawn."""
+    return hospital_on_all() + drawn_by_hospital()
 
 
 def by_hospital(c: Course) -> bool:
@@ -253,3 +261,31 @@ def test_every_day_of_the_course_is_in_order_and_out_of_hospital(many_hospital: 
         for day in [*days, *(d for d, _, _ in c.collections)]:
             assert day > c.onset.hospital.left
             assert not any(a.admitted <= day <= a.discharged for a in r.admissions), r.person.id
+
+
+def test_no_anticoagulant_starts_where_it_should_not(many_hospital: Drawn) -> None:
+    """Whoever starts it, of those a hospital finds and those the GP does: never in the weeks after
+    a stay that moved the creatinine (as the GP's own patients of step F1 may), on a kidney function
+    it does not allow, or beside an antiplatelet or NSAID."""
+    started = Counter[str]()
+    for r, c in many_hospital + drawn():
+        entry = anticoagulant_of(c)
+        if entry is None:
+            continue
+        day, hospital = entry.started, c.onset.hospital
+        by_hospital_itself = c.decision is not None and c.decision.by_hospital
+        if hospital is not None:
+            for a in r.admissions:
+                if a.creatinine_factors is not None and a.admitted <= day:
+                    assert (day - a.discharged).days > 28, r.person.id
+        if entry.drug != "warfarin":
+            known = read_on(replace(r, episodes=c.known(r.episodes)), day)
+            if by_hospital_itself and c.tests is not None:
+                known = {x.analyte: x for p in c.tests.panels for x in p.results}
+            assert known["egfr"].value >= min_egfr(entry.drug, "anticoagulant"), r.person.id
+        # Only the NSAID that the patient goes on with, which the hospital has stopped.
+        beside = {m.drug_class for m in r.taking(day) if m.drug_class in STOPS}
+        goes_on = by_hospital_itself and hospital is not None and hospital.keeps_nsaid
+        assert beside <= ({"nsaid"} if goes_on else set()), r.person.id
+        started["hospital" if c.onset.hospital else "gp"] += 1
+    assert started["hospital"] > 50 and started["gp"] > 20

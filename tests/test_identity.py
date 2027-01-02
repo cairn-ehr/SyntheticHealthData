@@ -363,4 +363,5 @@ def test_clean_identities_have_no_placeholder() -> None:
     assert any(r.admissions for r in clean)
     assert not any(r.registrations for r in clean)
     summaries = [d for r in clean for d in r.documents if d.kind == "discharge_summary"]
-    assert summaries and all(d.facts["admission"]["arrived_as"] is None for d in summaries)
+    stays = [d for d in summaries if "emergency" not in d.facts]
+    assert stays and all(d.facts["admission"]["arrived_as"] is None for d in stays)

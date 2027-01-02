@@ -1597,10 +1597,13 @@ female = [0.08, 0.14, 0.43, 2.05, 7.1, 18.5, 27.4]
 # A judgement: 27.1% dead within three years of a first admission (Briffa 2016), less the 5.7%
 # the ABS death rates give those ages, over three years.
 excess_deaths = 0.07
-# The share of new diagnoses that the GP makes (ruled 2026-12-29). In England 41.9% were first in
-# the general practice record (Wu 2022, doi:10.1016/j.lanepe.2022.100386), which counts those
-# sent home from an emergency department; the 0.30 is a judgement.
-gp_share = 0.30
+# Of those found during an admission for something else (`found_by`), the share admitted with
+# pneumonia or at the admission they already have. The others wait until the cohort has operations
+# and heart attacks: theirs began before the history (ruled 2027-01-01, question 1). Infection was
+# behind 55.0% of new atrial fibrillation with a trigger: "Comparative thromboembolic risk in
+# atrial fibrillation with and without a secondary precipitant: Danish nationwide cohort study"
+# https://doi.org/10.1136/bmjopen-2018-028468 (hospital 3).
+during_other = 0.55
 # The course of one who is diagnosed. "Design" is the design above; "care" is
 # research_notes/Open issues, November 2026/adult_onsets_atrial_fibrillation_care.md, with its
 # section. A "call of the plan" is a value the design does not give:
@@ -1681,6 +1684,14 @@ reason_dose_changed = "dose changed"
 # here is docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md (approved
 # 2027-01-01), and "hospital" is research_notes/Open issues, November 2026/
 # adult_onsets_atrial_fibrillation_hospital.md, with its section.
+# Who finds a new atrial fibrillation: the GP, an emergency department that sends the patient home,
+# a hospital that admits the patient for it, or a hospital during another admission. By the
+# practice's suburb: "city" is the Major Cities of the ABS's remoteness areas, "elsewhere" the
+# other four. Judgements, ruled 2027-01-01: no source has the shares by area.
+[onset.atrial_fibrillation.found_by]
+city = { gp = 0.45, emergency = 0.15, admission = 0.15, "other admission" = 0.25 }
+elsewhere = { gp = 0.60, emergency = 0.15, admission = 0.10, "other admission" = 0.15 }
+
 [onset.atrial_fibrillation.hospital]
 # The ventricular rate on arrival, or when it is found, as median, lower and upper quartile: a
 # log-normal curve fitted to 72% at 100 or more, "Remoteness and emergency care pathways for

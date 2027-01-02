@@ -53,7 +53,8 @@ def cohort() -> tuple[list[PatientRecord], dict[str, tuple]]:  # type: ignore[ty
 
 
 def _ed_docs(r: PatientRecord) -> list[Document]:
-    return [d for d in r.documents if ED_DOC.search(d.id)]
+    """Those of a child: an adult's (fibrillation_summaries.py) has the same kind of id."""
+    return [d for d in r.documents if ED_DOC.search(d.id) and "new_condition" not in d.facts]
 
 
 def test_the_cohort_carries_the_summaries(cohort) -> None:  # type: ignore[no-untyped-def]
