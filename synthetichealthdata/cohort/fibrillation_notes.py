@@ -24,7 +24,7 @@ from synthetichealthdata.cohort.fibrillation import (
     nsaid_stopped,
     score,
 )
-from synthetichealthdata.cohort.fibrillation_course import owed
+from synthetichealthdata.cohort.fibrillation_decision import owed
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_notes import _note, pain_review_note, printed
 from synthetichealthdata.cohort.medicines import min_egfr

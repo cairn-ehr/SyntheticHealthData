@@ -12,7 +12,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort import fibrillation_course
+from synthetichealthdata.cohort import fibrillation_decision
 from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
@@ -213,7 +213,7 @@ def test_the_deciding_visit_reads_only_what_was_reported_before_it(
         seen.append(results)
         return bleeding_score(record, day, systolic, results)
 
-    monkeypatch.setattr(fibrillation_course, "bleeding_score", spy)
+    monkeypatch.setattr(fibrillation_decision, "bleeding_score", spy)
     r, _, c = forced(monkeypatch, 5114, before_end(400), start=0.0)
     assert c.decision is not None
     late = collection_on(r, c.decision.day - timedelta(days=1))

@@ -30,46 +30,31 @@ from synthetichealthdata.cohort.fibrillation import (
     CONCEPT,
     NEW,
     Course,
-    Decision,
     Onset,
     Visit,
-    anticoagulant,
-    anticoagulated,
     applied,
-    bleeding_score,
-    chance,
-    label_dose,
     nsaid_stopped,
     rate_control,
-    reason,
-    score,
     stopped,
 )
+from synthetichealthdata.cohort.fibrillation_decision import decided, owed, prescribed, read
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, pain_review, span
 from synthetichealthdata.cohort.kidney_onset import ROUNDS
 from synthetichealthdata.cohort.medicines import min_egfr
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
     Episode,
-    MedicationEntry,
     PatientRecord,
     _years_between,
 )
 from synthetichealthdata.cohort.monitoring import _episodes
 from synthetichealthdata.cohort.physiology import Baseline
-from synthetichealthdata.cohort.rendering import Context, unsettled
+from synthetichealthdata.cohort.rendering import unsettled
 from synthetichealthdata.cohort.repeats import kidney_disease, sorted_out
 from synthetichealthdata.cohort.spec import CohortSpec, _pick, parameters, stream
-from synthetichealthdata.cohort.visits import blood_pressure
 
 REPEAT = "repeat of an abnormal result"
 """The reason of the collection that repeats a panel with a clear abnormality (repeats.py)."""
-TESTS = ("FBC", "EUC", "TFT")
-"""The panels requested for everyone newly found (design, question 5)."""
-BEFORE_AN_ANTICOAGULANT = ("LFT", "COAG")
-"""The panels added where an anticoagulant is considered: at a stroke score of 1 or more."""
-STOPS = ("antiplatelet", "nsaid")
-"""The classes that are not taken beside an anticoagulant: they stop the day it starts."""
 
 Played = tuple[PatientRecord, Baseline]
 
@@ -212,7 +197,9 @@ def played(
         if visit >= end:
             return reached(course)
         course = replace(course, visits=(*course.visits, Visit(visit, "results", (collected,))))
-    course = _decided(reached(course)[0], course, episodes, visit, for_pressure, strength, coded)
+    found, _ = reached(course)
+    results = read(found, episodes, visit)
+    course = decided(found, course, results, visit, for_pressure, strength, coded)
 
     # 5. The pain management review, where an NSAID stopped.
     found, _ = reached(course)
@@ -277,86 +264,6 @@ def barred(
     return None
 
 
-def owed(record: PatientRecord, day: date, episodes: tuple[Episode, ...]) -> tuple[str, ...]:
-    """The panels the GP asks for at a diagnosis on `day`: those of everyone, and at a stroke score
-    of 1 or more those before an anticoagulant, but for one collected lately (`recent_test_days`)
-    in `episodes`. Empty where all of them were.
-
-    A kidney panel that reports no eGFR, as one from before 18, is not recent (part of call 11 of
-    the plan): the GP needs the kidney function to choose the anticoagulant and its dose."""
-    lately = parameters()["onset"][CONCEPT]["recent_test_days"]
-    recent = {
-        p.code
-        for e in episodes
-        if 0 <= (day - e.collected.date()).days <= lately
-        for p in e.panels
-        if p.code != "EUC" or any(r.analyte == "egfr" for r in p.results)
-    }
-    wanted = TESTS + (BEFORE_AN_ANTICOAGULANT if score(record, day)[0] >= 1 else ())
-    return tuple(p for p in wanted if p not in recent)
-
-
-def _decided(
-    record: PatientRecord,
-    course: Course,
-    episodes: tuple[Episode, ...],
-    day: date,
-    for_pressure: random.Random,
-    strength: float,
-    coded: float,
-) -> Course:
-    """The course with what the GP decides about an anticoagulant on `day`, on `record` as the
-    course has left it, and what follows from a start: what stops, and the kidneys watched.
-
-    `episodes` are the collections so far, of which the GP has read those reported before that
-    day. `for_pressure` gives the blood pressure of the visit, `strength` a warfarin tablet's
-    strength and `coded` whether the medicine is written without a code: drawn in every case.
-    """
-    cfg, onset, age = course.cfg, course.onset, record.person.age_on(day)
-    known = replace(record, episodes=tuple(e for e in episodes if e.issued.date() < day))
-    results = {key: found for key, (found, _) in Context(known, day).results().items()}
-    pressure = blood_pressure(record, day, for_pressure, parameters()["blood_pressure"])
-    stroke, bleeding = score(record, day), bleeding_score(record, day, pressure[0], results)
-    drug = None
-    if onset.start < chance(stroke[0], bleeding[0], age, cfg):
-        creatinine, egfr = results["creatinine"].value, results["egfr"].value
-        entry = _prescribed(record, day, onset.drug, creatinine, egfr, strength, coded)
-        drug = entry.drug
-        low, high = cfg["kidney_every_egfr"]
-        watched = drug != "warfarin" and low <= egfr <= high
-        course = replace(
-            course,
-            started=(*course.started, entry),
-            # Both, taken or not, so that the course is the same on a record in which they have
-            # stopped already (`beside`).
-            stopped=tuple((drug_class, day) for drug_class in STOPS),
-            kidney_every=(day, cfg["kidney_every_days"]) if watched else None,
-        )
-    why = None if drug else reason(stroke[0], bleeding[0], age)
-    return replace(course, pressure=pressure, decision=Decision(day, stroke, bleeding, drug, why))
-
-
-def _prescribed(
-    record: PatientRecord,
-    day: date,
-    which: float,
-    creatinine: float,
-    egfr: float,
-    strength: float,
-    coded: float,
-) -> MedicationEntry:
-    """The anticoagulant for a patient with these results on `day`, at the label's dose. `which`,
-    `strength` and `coded` are the patient's draws: for the drug, for a warfarin tablet's strength
-    and for whether it is written without a code."""
-    age = record.person.age_on(day)
-    drug = anticoagulant(which, age, creatinine, egfr)
-    dose = label_dose(drug, age, creatinine, egfr) if drug != "warfarin" else None
-    entry = anticoagulated(record, day, drug, dose, strength)
-    if coded < parameters()["coding"]["uncoded_medicines"]:
-        entry = replace(entry, drugref=None)
-    return entry
-
-
 def _changed(
     record: PatientRecord,
     course: Course,
@@ -369,7 +276,7 @@ def _changed(
     allow, and the visit that does so."""
     values = {r.analyte: r.value for p in result.panels for r in p.results}
     creatinine, egfr = values["creatinine"], values["egfr"]
-    new = _prescribed(record, day, course.onset.drug, creatinine, egfr, strength, coded)
+    new = prescribed(record, day, course.onset.drug, creatinine, egfr, strength, coded)
     why = course.cfg["reason_changed"].format(drug=new.drug)
     old = [m for m in course.started if m.drug_class == "anticoagulant"][-1]
     started = tuple(

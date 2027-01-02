@@ -19,7 +19,7 @@ from synthetichealthdata.cohort import fibrillation
 from synthetichealthdata.cohort.database import FORMAT
 from synthetichealthdata.cohort.export import write_cohort
 from synthetichealthdata.cohort.fibrillation import CONCEPT, score
-from synthetichealthdata.cohort.fibrillation_course import owed
+from synthetichealthdata.cohort.fibrillation_decision import owed
 from synthetichealthdata.cohort.fibrillation_notes import _with_unit, decision_line
 from synthetichealthdata.cohort.hl7_codes import LOINC
 from synthetichealthdata.cohort.kidney_notes import printed
