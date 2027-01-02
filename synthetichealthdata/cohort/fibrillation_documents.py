@@ -1,6 +1,7 @@
 """Which documents an atrial fibrillation found during an adult's history brings, and when (issue
 20): the GP's notes (`-NOTE-AF1` and so on, in the order of their days; fibrillation_notes.py, and
-around a hospital that finds it fibrillation_after.py), and its echocardiogram (scans.py).
+around a hospital that finds it fibrillation_after.py), its echocardiogram (scans.py), and the
+summary of a hospital that the patient came to for it (fibrillation_summaries.py).
 """
 
 from __future__ import annotations
@@ -19,6 +20,7 @@ from synthetichealthdata.cohort.fibrillation_notes import (
     _results_visit,
     _review,
 )
+from synthetichealthdata.cohort.fibrillation_summaries import admission_summary, emergency_summary
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_notes import pain_review_note
 from synthetichealthdata.cohort.model import Document, PatientRecord
@@ -40,7 +42,7 @@ def fibrillation_documents(
     if course.diagnosed is None:
         return written
     # Each from a stream of its own, so that none moves the draws of another.
-    for_notes, for_scan = random.Random(rng.random()), random.Random(rng.random())
+    for_notes, for_scan, for_summary = (random.Random(rng.random()) for _ in range(3))
     # Not the "kidneys" note: it states the kidney function alone of a routine collection.
     about = {t for v in course.visits if v.kind != "kidneys" for t in v.tests}
     out = list(beside_the_notes(written, record, about))
@@ -92,6 +94,13 @@ def fibrillation_documents(
             )
         elif visit.kind == "kidneys":
             out.append(_kidneys(record, course, visit, n, for_notes, zone))
+    if in_hospital:
+        assert scan is not None
+        out.append(admission_summary(record, course, scan, for_summary, zone))
+    elif found_by is not None and found_by.route == "emergency":
+        first = f"{record.person.id}-NOTE-{KEY}1"  # the GP's of that day, where one sent them in
+        sent_by = next(d for d in out if d.id == first) if found_by.sent_in else None
+        out.append(emergency_summary(record, course, sent_by, for_summary, zone))
     return tuple(sorted(out, key=lambda d: d.written))
 
 

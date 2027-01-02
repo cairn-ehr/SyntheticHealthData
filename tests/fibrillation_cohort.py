@@ -97,7 +97,12 @@ def at(route: Route, **draws: Any) -> Hospital:
 
 
 def forced(
-    monkeypatch: pytest.MonkeyPatch, index: int, due: date, seed: int = SPEC.seed, **draws: Any
+    monkeypatch: pytest.MonkeyPatch,
+    index: int,
+    due: date,
+    seed: int = SPEC.seed,
+    identity_noise: float = 0.0,
+    **draws: Any,
 ) -> tuple[PatientRecord, Baseline, Course]:
     """The adult `index` of SPEC (or of another seed), who has atrial fibrillation, with the GP
     finding it on `due`: without symptoms, at a rate of 80 and with every other draw in the middle,
@@ -119,7 +124,7 @@ def forced(
         return replace(onset, **draws), years
 
     monkeypatch.setattr(fibrillation_course, "begins", stand_in)
-    record, usual = draw_patient(replace(SPEC, seed=seed), index)
+    record, usual = draw_patient(replace(SPEC, seed=seed, identity_noise=identity_noise), index)
     assert usual.fibrillation is not None, "this adult has no atrial fibrillation"
     found, who = usual.fibrillation.diagnosed, record.person
     assert found is None or min(who.age_on(found), who.recorded_age_on(found)) >= 18, (
@@ -200,6 +205,7 @@ def found_at(
     takes_nsaid: bool = False,
     rate: int = 80,
     start: float = 0.0,
+    identity_noise: float = 0.0,
     **hospital: Any,
 ) -> tuple[PatientRecord, Baseline, Course]:
     """`plain_patient` (or `index`), whose atrial fibrillation a hospital finds by `route` on `due`.
@@ -226,7 +232,7 @@ def found_at(
 
     monkeypatch.setattr(record_past, "_admit", with_these)
     return forced(
-        monkeypatch, index, due, rate=rate, start=start,
+        monkeypatch, index, due, identity_noise=identity_noise, rate=rate, start=start,
         symptom=None if route == "other admission" else "palpitations",
         hospital=at(route, **hospital),
     )  # fmt: skip

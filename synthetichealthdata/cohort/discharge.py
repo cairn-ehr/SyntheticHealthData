@@ -20,7 +20,7 @@ from typing import Any
 from zoneinfo import ZoneInfo
 
 from synthetichealthdata.cohort.identity import HOSPITAL
-from synthetichealthdata.cohort.model import CEASED, Admission, Document
+from synthetichealthdata.cohort.model import CEASED, Admission, Clinician, Document, PatientRecord
 from synthetichealthdata.cohort.rendering import (
     Context,
     _day,
@@ -50,6 +50,64 @@ def _names(drugs: list[str]) -> str:
     if len(drugs) <= 1:
         return "".join(drugs)
     return ", ".join(drugs[:-1]) + " and " + drugs[-1]
+
+
+def laid_out(
+    record: PatientRecord,
+    a: Admission,
+    hospital: str,
+    unit: str,
+    consultant: Clinician,
+    rmo: Clinician,
+    diagnosis: str,
+    problems: list[str],
+    presenting: str,
+    course: list[str],
+    investigations: list[str],
+    medicines: list[str],
+    changes: list[str],
+    follow_up: list[str],
+) -> str:
+    """The text of a discharge summary of the admission `a`: the layout that every adult's has,
+    whichever module writes it."""
+    nights = (a.discharged - a.admitted).days
+    return "\n".join(
+        [
+            f"{hospital.upper()}",
+            "DISCHARGE SUMMARY",
+            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
+            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
+            f"Length of stay: {nights} day{'' if nights == 1 else 's'}",
+            f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",
+            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
+            "",
+            f"Principal diagnosis: {diagnosis}",
+            "Comorbidities:",
+            *_listed(problems, "nil"),
+            "",
+            f"Presenting complaint: {presenting}",
+            "",
+            "Clinical course:",
+            " ".join(course),
+            "",
+            "Investigations:",
+            *_listed(investigations, "nil"),
+            "",
+            "Allergies and adverse reactions:",
+            *_listed(Context(record, a.discharged).allergies(), "no known allergies"),
+            "",
+            "Medications on discharge:",
+            *_listed(medicines, "nil regular"),
+            "Medication changes:",
+            *_listed(changes, "no changes to regular medicines"),
+            "",
+            "Follow-up:",
+            *_listed(follow_up, "nil"),
+            "",
+            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
+            f"{consultant.family}, {unit}",
+        ]
+    )
 
 
 def discharge_summary(
@@ -273,43 +331,10 @@ def discharge_summary(
     problems = [
         x for x in before.problems() if not (a.reason == "heart_failure" and x.startswith("Heart"))
     ]
-    text = "\n".join(
-        [
-            f"{hospital.upper()}",
-            "DISCHARGE SUMMARY",
-            f"Patient: {patient_named(record, hospital, a.discharged)[0]}",
-            f"Admitted: {_day(a.admitted)}  Discharged: {_day(a.discharged)}  "
-            f"Length of stay: {stay} days",
-            f"Unit: {unit}, under Dr {consultant.given} {consultant.family}",
-            f"GP: Dr {record.gp.given} {record.gp.family}, {record.gp.practice}",
-            "",
-            f"Principal diagnosis: {diagnosis}",
-            "Comorbidities:",
-            *_listed(problems, "nil"),
-            "",
-            f"Presenting complaint: {presenting}",
-            "",
-            "Clinical course:",
-            " ".join(course),
-            "",
-            "Investigations:",
-            *_listed(investigations, "nil"),
-            "",
-            "Allergies and adverse reactions:",
-            *_listed(ctx.allergies(), "no known allergies"),
-            "",
-            "Medications on discharge:",
-            *_listed(discharge_medicines, "nil regular"),
-            "Medication changes:",
-            *_listed(changes, "no changes to regular medicines"),
-            "",
-            "Follow-up:",
-            *_listed(follow_up, "nil"),
-            "",
-            f"Dr {rmo.given} {rmo.family}, Resident Medical Officer, for Dr {consultant.given} "
-            f"{consultant.family}, {unit}",
-        ]
-    )
+    text = laid_out(
+        record, a, hospital, unit, consultant, rmo, diagnosis, problems, presenting, course,
+        investigations, discharge_medicines, changes, follow_up,
+    )  # fmt: skip
     return Document(
         id=f"{p.id}-DS-{number}",
         kind="discharge_summary",

@@ -204,6 +204,8 @@ def played(
             tests = tested(course, lambda c: measured(c, end + timedelta(days=7)))
         own = stream(seed, "fibrillation hospital", record.person.id)
         course = treated(record, course, tests, own, strength, coded, egfr_now)
+        if hospital.route == "admission":  # done there, also where the record ends before the GP's
+            course = replace(course, echo=onset.due)
         collecting = {e.collected.date() for e in measured(course)}
         day = seen_after(record, hospital, collecting | beside_it, cfg)
         course = nsaid_taken_on(course, day, end)
@@ -211,8 +213,7 @@ def played(
             return reached(course)
         course = replace(course, visits=(*course.visits, Visit(day, "after hospital")))
 
-    # 2. The tests that were not done lately, and 3. the day of the echocardiogram, which an
-    # admission for it has in hospital.
+    # 2. The tests that were not done lately, and 3. the day of the echocardiogram, unless done.
     def decides(collected: date, episodes: tuple[Episode, ...]) -> date:
         """The day of the visit for the results of `collected`."""
         visit = free_day(record, day + span(onset.days[1], cfg["results_days"]))
@@ -231,9 +232,7 @@ def played(
     deciding = course.decision is None
     asked = owed(reached(course)[0], day, course.known(measured(course)), deciding)
     collected = free_day(record, day + span(onset.days[0], cfg["collected_days"]))
-    echo = free_day(record, day + span(onset.days[2], cfg["echo_days"]))
-    if hospital is not None and hospital.route == "admission":
-        echo = onset.due
+    echo = course.echo or free_day(record, day + span(onset.days[2], cfg["echo_days"]))
     course = replace(course, echo=echo if echo < end else None)
     if hospital is not None and deciding:
         # A stay that moved the creatinine, this one or another since: its effect passes first.

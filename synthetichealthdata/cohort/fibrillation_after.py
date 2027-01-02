@@ -8,6 +8,7 @@ clinical guidance (see documents.py).
 from __future__ import annotations
 
 import random
+from dataclasses import replace
 from datetime import date
 from zoneinfo import ZoneInfo
 
@@ -68,14 +69,15 @@ def sent_in_note(
     zone: ZoneInfo,
 ) -> Document:
     """The note of the ECG at a rate that the GP does not treat (example 3): nothing is started or
-    asked for."""
+    asked for. Written in the morning, so that hours in the department end on the same day."""
     onset = course.onset
-    return _note(
+    note = _note(
         record, n, visit.day, "New diagnosis: atrial fibrillation",
         f"Attends with {onset.symptom}. No chest pain, no faint.", None, [FAST],
         {"visit": onset.symptom, "results": {}}, rng, zone, key=KEY,
         examined=EXAMINED + ECG.format(onset.rate),
     )  # fmt: skip
+    return replace(note, written=note.written.replace(hour=9 + note.written.hour % 3))
 
 
 def after_note(
