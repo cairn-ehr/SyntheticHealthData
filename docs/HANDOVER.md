@@ -295,11 +295,10 @@ how the data is generated and what it rests on, for users and reviewers, is in
   begin warfarin in it. Format 11 still.
 - **Atrial fibrillation found by a hospital (#20, step F2; Tasks 0 to 7 built 2027-01-02)**: about 8 more patients of a
   default cohort of 3,000, and the GP finds 16. `fibrillation_stay.py` draws the hospital's route and puts its stay on
-  record (`record_past.with_past`); `fibrillation_decision.py` has the tests and the decision;
-  `fibrillation_summaries.py` the summaries, all laid out by `discharge.laid_out`; `fibrillation_after.py` the GP's
-  notes around it. An adult can now have an emergency summary (`facts["emergency"]`) and a second admission, and a
-  summary `new_condition`. **The remoteness area (Task 8) is missing**: `Locality.remoteness` is empty, so every
-  practice has the shares of those outside the cities. Only patients with atrial fibrillation changed.
+  record (`record_past.with_past`); `fibrillation_summaries.py` the summaries, all laid out by `discharge.laid_out`, and
+  `fibrillation_after.py` the GP's notes. An adult can now have an emergency summary (`facts["emergency"]`) and a second
+  admission, and a summary `new_condition`. **The remoteness area (Task 8) is missing**: `Locality.remoteness` is empty,
+  so every practice has the shares of those outside the cities. Only patients with atrial fibrillation changed.
 - **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
   eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
