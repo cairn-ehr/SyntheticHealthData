@@ -403,7 +403,17 @@ the GP finds 452 in the history and a hospital 234.
    the patient 3 to 10 days later. 0.88 then still take an NSAID that the hospital stopped. In 0.55
    a summary for another illness names it among the diagnoses; in the rest it is in the clinical
    course alone.
-8. **Where the history ends first**, what was to come after the last day is not there: a patient
+8. **A slow pulse** (`[onset.atrial_fibrillation.slow]`, `cohort/fibrillation_slow.py`; ruled
+   2027-01-02) has a consequence. At a first pulse of 40 to 49 the GP reviews the medicine for the
+   rate and takes the pulse again within two weeks. Where it is still below 50, a medicine at its
+   starting dose stops and a higher dose is reduced; with heart failure the GP first calls the
+   cardiologist. Below 40 the medicine stops that day, the GP does an ECG, and asks for
+   electrolytes, thyroid function (each unless it is recent) and a cardiology review ("?AV block").
+   After a pulse of 50 or more a slow one is a new one. 7.2% of later pulses are below 60, as
+   published, 1.0% below 50 and 0.2% below 40. Of 1,048 patients 48 have a slow one, and 10 of them
+   take a medicine for the rate; of those none was still slow at the next visit, and two in another
+   150,000 adults were.
+9. **Where the history ends first**, what was to come after the last day is not there: a patient
    found in the last week has the first note and no decision.
 
 Nothing shows it early: before the diagnosis there is no irregular pulse in a note, no anticoagulant

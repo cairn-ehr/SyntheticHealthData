@@ -107,7 +107,12 @@ def at_hospital(
     if own and not sent_in:
         curve = _by_themselves(curve, share)
     rate = _rate(curve, arriving, over=cfg["rate_at_most"] if sent_in else 0)
-    rate_out = _rate(cfg["rate_with_symptoms"], leaving, at_most=cfg["rate_at_most"])
+    rate_out = _rate(
+        cfg["rate_with_symptoms"],
+        leaving,
+        over=ours["rate_out_from"] - 1,
+        at_most=cfg["rate_at_most"],
+    )
     hospital = Hospital(
         route=route,
         sent_in=sent_in,

@@ -497,13 +497,14 @@ city and once with none. New AF per 3,000 adults, with the 95% interval of the c
   sends in came from its part over 110 and the others from the whole curve, so the fast ones counted twice. Now the
   others' curve is moved down until all who come for it have 0.72 ("Likely close to reality, recommendation accepted"):
   a median of 105 in a city and 97 elsewhere. Measured as above: 0.72 and 0.70 at 100 or more, 0.16 and 0.17 under 90.
-- **B. Nothing stops a pulse at the bottom. Ruled, not built.** Of the pulses in later notes 7% are below 50 and 2%
-  below 40; the slowest is 20. 4% of patients have one below 40 in some note, and the note goes on with the medicine for
-  the rate, if one is taken, as "rate controlled". The rates at the ECG start at 34 (4% of the GP's are below 50), as
-  the curve fitted to GARFIELD-AF's quartiles has no lower end. The rate at discharge comes off the same curve: 5% leave
-  the hospital below 50, the slowest at 34 on the metoprolol it started that day.
+- **B. Nothing stopped a pulse at the bottom. Ruled and built** (`2027-01-02-slow-pulse-design.md`). Of the pulses in
+  later notes 7% were below 50 and 2% below 40; the slowest was 20. 4% of patients had one below 40 in some note, and
+  the note went on with the medicine for the rate, if one was taken, as "rate controlled". The rates at the ECG start at
+  34 (4% of the GP's are below 50), as the curve fitted to GARFIELD-AF's quartiles has no lower end; they are as they
+  were. The rate at discharge came off the same curve: 5% left the hospital below 50, the slowest at 34 on the
+  metoprolol it started that day. Now nobody does who came with a faster one.
 
-**On finding B**, for the design that is still to be approved:
+**On finding B**, as it was before that design:
 
 - **The ruling**: "Pulse persistently below 50 would usually trigger clinical review and most likely reduction or
   cessation of rate limiting medication. Below 40, investigations would certainly start regarding causes beyond rate

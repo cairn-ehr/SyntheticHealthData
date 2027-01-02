@@ -56,6 +56,8 @@ def test_of_those_who_come_for_it_as_many_are_fast_as_published(city: bool, sent
     # Some come by themselves with a fast rate, in the cities and outside them.
     assert sum(o.rate > 110 for o, h in hospitals if not h.sent_in) > 2000
     assert all(h.rate_out <= min(110, o.rate) for o, h in hospitals)
+    # Nobody is sent home on a new medicine for the rate with a slow pulse (ruled 2027-01-02).
+    assert all(h.rate_out >= 50 for o, h in hospitals if o.rate >= 50)
     assert sum(h.sent_in for _, h in hospitals) / 20000 == pytest.approx(sent, abs=0.01)
     assert None not in {o.symptom for o in onsets}
 

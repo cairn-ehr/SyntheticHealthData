@@ -152,6 +152,11 @@ committed in `cohort_calibration.toml` and `data/localities.csv`, so a cohort ne
   - How a treated pulse varies between visits: "Increased Heart Rate Is Associated With Higher
     Mortality in Patients With Atrial Fibrillation (AF)" (ORBIT-AF)
     https://doi.org/10.1161/JAHA.115.002031
+  - The mean treated pulse: the same, and "Effect of Digoxin vs Bisoprolol for Heart Rate Control in
+    Atrial Fibrillation on Patient-Reported Quality of Life" (RATE-AF)
+    https://doi.org/10.1001/jama.2020.23138
+  - When the pulse is taken again after a change: bpac NZ, primary care guidance on atrial
+    fibrillation, 2024, https://bpac.org.nz/2024/af.aspx
 - KDIGO 2024: definition of CKD stage 5.
 - ANZDATA Registry, *49th Annual Report* (2026), Chapter 1, Tables 1.11 and 1.12; *48th Annual
   Report* (2025), Chapter 10, Table 10.2; *44th Annual Report* (2021), Chapters 1 and 10, Tables

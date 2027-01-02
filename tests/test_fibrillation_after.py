@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 
 import pytest
 
-from synthetichealthdata.cohort.fibrillation import FOR_THE_RATE, Course
+from synthetichealthdata.cohort.fibrillation import FOR_THE_RATE, SLOW, Course
 from synthetichealthdata.cohort.fibrillation_after import after_note
 from synthetichealthdata.cohort.fibrillation_course import REPEAT
 from synthetichealthdata.cohort.fibrillation_notes import ACTIONS, ECHO_REQUEST, decision_line
@@ -247,7 +247,7 @@ def test_each_note_asks_for_what_is_then_collected(many_hospital: Drawn) -> None
         note, stays = after(r), [a for a in r.admissions if a.creatinine_factors]
         moved = any(a.admitted > note.written.date() for a in stays)
         for _, panels, why in c.collections:
-            if why != REPEAT and not moved:
+            if why not in (REPEAT, SLOW) and not moved:
                 names = {"coagulation profile" if p == "COAG" else p for p in panels}
                 line = next(x for x in note.facts["plan"] if "requested" in x)
                 assert all(name.lower() in line.lower() for name in names), r.person.id

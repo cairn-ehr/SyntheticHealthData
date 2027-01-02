@@ -357,7 +357,7 @@ so it quotes that day's results and medicines and cannot contradict the record.
 | Nephrology letters of an IgA nephropathy | 4 to 10 weeks after the referral, 2 to 4 weeks after the biopsy, 3 to 5 months after the diagnosis | One nephrologist: a biopsy planned; its result (glomeruli, Oxford score) and the advice; prednisolone with what goes with it, or an SGLT2 inhibitor. They stand in place of the letter for an eGFR below 30. |
 | GP's notes and urine microscopy of an ANCA-associated vasculitis found during the history (`-NOTE-AAV1` to `4`, `-AAVU-1`) | The first visit, the visit about the creatinine two working days later, the visit within a week of the discharge, the kidney review 90 days or more after the admission; the report 2 to 3 days after the collection | Weeks of tiredness and weight loss and the tests asked for; the results, "?ANCA vasculitis", to hospital the same day, what is not to be taken; the disease on the problem list with its antibody; chronic kidney disease with KDIGO's stage and the action plan, or kidneys that recovered. Dysmorphic red cells with casts, no growth. No document names the disease before the discharge summary. |
 | Discharge summary and nephrology letters of an ANCA-associated vasculitis | The day of the discharge, 8 to 16 days after the admission; 6 to 8 weeks and about 6 months after it | The summary, laid out as the others: the disease by its antibody, the biopsy, methylprednisolone and rituximab, the creatinine at its highest and at the discharge, the medicines new, withheld and ceased, and three actions for the GP, some in the course only. One nephrologist's letters: what was restarted and what stays stopped; remission, and the stage where chronic kidney disease is on record. They stand in place of the letter for an eGFR below 30. |
-| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 3 to 10 days after a hospital that found it (up to 13 where those days are not free), and on the day the GP sent the patient there; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results, with those outside their interval named and what is done about each, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. Around a hospital: the ECG and "to the emergency department today", with no treatment and no test; then what the hospital found, started and stopped, an NSAID it stopped that is still taken, and what is left to decide. A visit on the day of the yearly review is on that one note. |
+| GP's notes of a new atrial fibrillation (`-NOTE-AF1` and on) | At the diagnosis, when the GP finds it during the history; 3 to 10 days after a hospital that found it (up to 13 where those days are not free), and on the day the GP sent the patient there; 4 to 8 days later with the results; 2 to 4 weeks after an NSAID was stopped for the anticoagulant; at the review, 3 to 14 days after the echocardiogram, and never within 14 days of the start of a medicine for the rate; the first free working day after the report of a kidney test below the limit of the anticoagulant taken | The symptom or the irregular pulse, the ECG done in the practice, a medicine for the rate, the tests requested; the results, with those outside their interval named and what is done about each, the CHA2DS2-VA and HAS-BLED scores with their items, an anticoagulant started or the reason why not, what stops; the pain management review, as after a new chronic kidney disease; the conclusion of the echocardiogram with what is done about it, the pulse and what goes on; the eGFR and the anticoagulant that takes over. Where the pulse is below 50, what is done about it, and within two weeks a visit for the pulse alone where no other is due. Around a hospital: the ECG and "to the emergency department today", with no treatment and no test; then what the hospital found, started and stopped, an NSAID it stopped that is still taken, and what is left to decide. A visit on the day of the yearly review is on that one note. |
 | Emergency department discharge summary of an adult (`-ED-1`) | On leaving the department that finds a new atrial fibrillation and sends the patient home | Who sent the patient in, the symptom, the examination, the ECG, blood count, kidneys and troponin, the medicine given, what is started and stopped, the usual medicines, and what the GP is asked for: thyroid function, an echocardiogram and, where none was started, the talk about an anticoagulant. |
 | Echocardiogram | With heart failure, but not in the 24 months after one for a new atrial fibrillation; 2 to 6 weeks after a new atrial fibrillation, however recent the last one | LVEF (reduced or preserved), diastolic function, left atrium (dilated in AF). May carry a planted finding (see below). One for a new atrial fibrillation looks for an atrial thrombus and keeps what an earlier one found. For atrial fibrillation without heart failure, a form of its own: a normal left ventricle, a left atrium mildly or moderately dilated, no significant valve disease. |
 | Cardiology letter | 2–6 weeks after the echo | Diagnoses, medicines, investigations, an impression quoting the echo, and recommendations. |
@@ -893,6 +893,24 @@ other patients since the name lists were replaced (see Names below).
   summary (`hospital_results`) and the GP's notes, never in the feed; of them only creatinine and
   potassium are also observations. During a pneumonia the white cells are its own summary's alone.
   After the GP's visit all is as after a diagnosis of the GP's own.
+
+  **A slow pulse** (ruled and built 2027-01-02; `cohort/fibrillation_slow.py`,
+  `[onset.atrial_fibrillation.slow]`). The pulse of a later note is the patient's usual rate with
+  the variation between visits. A usual rate below 75 is brought halfway to 75 first, as one ECG has
+  that variation in it already, and nobody leaves hospital below 50 who came with more. So 7.2% of
+  later pulses are below 60 (7.4% in the ORBIT-AF registry,
+  https://doi.org/10.1161/JAHA.115.002031), 1.0% below 50 and 0.2% below 40. At the first one below
+  50 the GP reviews the medicine for the rate and takes the pulse again within two weeks. Where it
+  is still below 50, a medicine at its starting dose stops and a higher dose is reduced by a step;
+  with heart failure the GP first calls the cardiologist. Below 40 the medicine stops that day, the
+  GP does an ECG, and asks for electrolytes, thyroid function (each unless it is recent) and a
+  cardiology review ("?AV block"). After a pulse of 50 or more a slow one is a new one. Once a
+  medicine is stopped for it, the record starts no other for the rate, unless a hospital does. Of
+  1,048 patients with a new atrial fibrillation 48 have a slow pulse, and 10 of them take such a
+  medicine. **Hardly any stays slow on one**: none in 100,000 adults (seeds 4 to 8) and two in
+  150,000 others, so a medicine reduced or stopped for that reason is not to be expected in a
+  cohort. The design and the calls to judge are in
+  `docs/superpowers/specs/2027-01-02-slow-pulse-design.md`.
 
   If the record itself starts another beta blocker later (for heart failure, say), the one started
   here stops that day, "changed to" the other: nobody has two (ruled 2026-12-30). Before the
@@ -3256,11 +3274,11 @@ it uses `new_condition` or an adult's `emergency` yet. Its worker was not run.
   they fall less far (#123), and on dialysis its benefit is weighed by the two scores alone. The
   dose of warfarin is not on record, every INR is stable after the same two weeks, and no note says
   what an INR or a repeated test showed. A treated pulse is at 110 or over on some days (ruled
-  2027-01-02), beside the words "rate controlled". Nothing holds a slow one up either: about 1 later
-  pulse in 15 is below 50 and 1 in 50 below 40, and the note goes on with the medicine for the rate
-  (what a GP does then is ruled 2027-01-02 and not built). An emergency department never gives one
-  dose and leaves the regular medicine to the GP: no share was found. Diltiazem lowers no blood
-  pressure, as its class is not among those of `[blood_pressure]`.
+  2027-01-02), beside the words "rate controlled". No slow pulse has a symptom, no AV block is found
+  behind one, and the cardiologist's answer never comes; in an atrial fibrillation from before the
+  history nobody acts on it. An emergency department never gives one dose and leaves the regular
+  medicine to the GP: no share was found. Diltiazem lowers no blood pressure, as its class is not
+  among those of `[blood_pressure]`.
 - **Documents of a new atrial fibrillation can miss others.** The review asks for a cardiologist
   where the report calls for one, and no letter comes back; a finding that the report's own
   conclusion leaves out it does not mention, and no echocardiogram finds an atrial thrombus. The

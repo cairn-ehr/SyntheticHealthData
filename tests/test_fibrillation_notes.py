@@ -196,7 +196,13 @@ def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.Monke
     """Of this patient the course's beta blocker is changed for another one: the pulse stays low.
     Without any medicine for the rate it does not."""
     r, _, c = forced(monkeypatch, 3789, before_end(900), rate=100)
-    assert c.diagnosed is not None and r.irregular_from == (c.diagnosed, 100, c.diagnosed, 100)
+    assert c.diagnosed is not None and r.irregular_from == (
+        c.diagnosed,
+        100,
+        c.diagnosed,
+        100,
+        (),
+    )
     first, second = [m for m in r.medications if m.drug_class == "beta_blocker"]
     assert first.drug != second.drug and first.stopped == second.started
     days = [c.diagnosed + timedelta(days=n) for n in (0, 13, 14)] + [second.started]
@@ -206,6 +212,29 @@ def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.Monke
     assert fibrillation.pulse(r, days[0], 90)[0] == 100  # the ECG's own
     assert fibrillation.pulse(r, days[1], 90)[0] == 118
     assert fibrillation.pulse(r, days[3], 99)[0] == 112  # treated, and over 110 that day
+
+
+@pytest.mark.parametrize(("ecg", "later"), [(36, 56), (50, 62), (74, 74), (75, 75), (89, 89)])
+def test_a_slow_ecg_is_partly_chance(monkeypatch: pytest.MonkeyPatch, ecg: int, later: int) -> None:
+    """One reading has the variation between visits in it already: the patient's usual rate lies
+    halfway to the 75 of treated patients, and only on the slow side (ruled 2027-01-02)."""
+    r, _, c = forced(monkeypatch, 3789, before_end(900), rate=ecg)
+    assert c.diagnosed is not None
+    assert fibrillation.pulse(r, c.diagnosed, 72)[0] == ecg
+    assert fibrillation.pulse(r, c.diagnosed + timedelta(days=5), 72)[0] == later
+
+
+def test_as_few_later_pulses_are_slow_as_published() -> None:
+    """7.4% below 60 in ORBIT-AF, and 1.2% at 110 or more."""
+    found = fibrillation_cohort.drawn() + fibrillation_cohort.drawn_by_hospital()
+    pulses = [
+        d.facts["pulse"]
+        for r, c in found
+        for d in r.documents
+        if c.diagnosed and d.kind == "progress_note" and d.written.date() > c.diagnosed
+    ]
+    assert len(pulses) > 200
+    assert sum(p < 60 for p in pulses) / len(pulses) == pytest.approx(0.074, abs=0.05)
 
 
 # --- the notes --------------------------------------------------------------------------------

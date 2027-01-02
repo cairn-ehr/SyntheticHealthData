@@ -20,6 +20,7 @@ from synthetichealthdata.cohort.fibrillation_notes import (
     _results_visit,
     _review,
 )
+from synthetichealthdata.cohort.fibrillation_slow import pulse_note
 from synthetichealthdata.cohort.fibrillation_summaries import admission_summary, emergency_summary
 from synthetichealthdata.cohort.kidney_diagnosis import free_day, span
 from synthetichealthdata.cohort.kidney_notes import pain_review_note
@@ -43,8 +44,9 @@ def fibrillation_documents(
         return written
     # Each from a stream of its own, so that none moves the draws of another.
     for_notes, for_scan, for_summary = (random.Random(rng.random()) for _ in range(3))
-    # Not the "kidneys" note: it states the kidney function alone of a routine collection.
-    about = {t for v in course.visits if v.kind != "kidneys" for t in v.tests}
+    # Not the "kidneys" note: it states the kidney function alone of a routine collection. Nor that
+    # of a pulse taken again.
+    about = {t for v in course.visits if v.kind not in ("kidneys", "pulse") for t in v.tests}
     out = list(beside_the_notes(written, record, about))
     found_by = course.onset.hospital
     in_hospital = found_by is not None and found_by.route == "admission"
@@ -94,6 +96,9 @@ def fibrillation_documents(
             )
         elif visit.kind == "kidneys":
             out.append(_kidneys(record, course, visit, n, for_notes, zone))
+    for visit in course.visits:
+        if visit.kind == "pulse":
+            out.append(pulse_note(record, course, visit, place[visit.day], for_notes, zone))
     if in_hospital:
         assert scan is not None
         out.append(admission_summary(record, course, scan, for_summary, zone))

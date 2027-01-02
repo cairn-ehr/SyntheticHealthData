@@ -15,7 +15,7 @@ from __future__ import annotations
 import random
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from datetime import date
+from datetime import date, timedelta
 from typing import Any, Literal
 
 from synthetichealthdata.cohort.adult_onset import with_condition
@@ -40,6 +40,8 @@ from synthetichealthdata.cohort.spec import parameters
 CONCEPT = "atrial_fibrillation"
 NEW = "new atrial fibrillation"
 """The reason of the collection requested at the diagnosis."""
+SLOW = "slow ventricular rate"
+"""The reason of the collection requested at a pulse below 40 (fibrillation_slow.py)."""
 FOR_THE_RATE = frozenset({"beta_blocker", "digoxin", "rate_ccb"})
 """The classes that slow the ventricular rate."""
 FEWER_FROM = 85
@@ -110,10 +112,13 @@ class Visit:
     """A visit of the course, for its note."""
 
     day: date
-    kind: Literal["diagnosis", "sent in", "after hospital", "results", "pain review", "kidneys"]
+    kind: Literal[
+        "diagnosis", "sent in", "after hospital", "results", "pain review", "kidneys", "pulse"
+    ]
     """"diagnosis" (the ECG), or where a hospital finds it "sent in" (to it, the same day) and
     "after hospital"; "results" (the visit about the tests), "pain review" (after an NSAID that
-    stopped for the anticoagulant) or "kidneys" (the anticoagulant changed for them)."""
+    stopped for the anticoagulant), "kidneys" (the anticoagulant changed for them) or "pulse" (taken
+    again after a slow one)."""
     tests: tuple[date, ...] = ()
     """The collections whose results the note states, oldest first."""
 
@@ -134,6 +139,33 @@ class Decision:
     """Why none starts (`reason`); None where one does."""
     by_hospital: bool = False
     """Whether the hospital that found it started the anticoagulant, in place of the GP."""
+
+
+@dataclass(frozen=True)
+class Answer:
+    """What the GP does about one pulse: a slow one, or the one taken again after it
+    (fibrillation_slow.py)."""
+
+    day: date
+    """The day of the note that states the pulse."""
+    line: str
+    """What its plan says."""
+    stopped: tuple[str, ...] = ()
+    """The medicines for the rate that stop."""
+    reduced: MedicationEntry | None = None
+    """The medicine that goes on at a lower dose, from `day` on."""
+    rise: float = 0.0
+    """How much faster the later pulses are for it, a minute."""
+    looks_again: bool = False
+    """Whether the next pulse is read as the one taken again after this one."""
+    referred: bool = False
+    """Whether a cardiologist's review is asked for."""
+    again: date | None = None
+    """The day of a visit for the pulse alone; None where another visit serves."""
+    tests: date | None = None
+    """The day blood is collected to look for the cause."""
+    panels: tuple[str, ...] = ()
+    """What is asked for of it, beside what is collected that day anyway."""
 
 
 @dataclass(frozen=True)
@@ -170,6 +202,8 @@ class Course:
     it there: it is not among the record's episodes, as no laboratory sends it to the GP."""
     hospital_pressure: tuple[int, int] | None = None
     """The blood pressure in hospital, by which it weighed the bleeding risk."""
+    answers: tuple[Answer, ...] = ()
+    """What the GP did about slow pulses, oldest first."""
 
     def known(self, episodes: tuple[Episode, ...]) -> tuple[Episode, ...]:
         """What the GP has to go by: `episodes` and the hospital's own tests, in the order they
@@ -388,13 +422,29 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord:
     if course.diagnosed is None or course.entry is None:
         return record
     record = stopped(with_condition(record, course.entry), course)
-    slowed = next((m.started for m in course.started if m.drug_class in FOR_THE_RATE), None)
+    begun = next((m.started for m in course.started if m.drug_class in FOR_THE_RATE), None)
     onset = course.onset
     later = onset.hospital.rate_out if onset.hospital is not None else onset.rate
-    record = replace(record, irregular_from=(course.diagnosed, onset.rate, slowed, later))
+    record = replace(record, irregular_from=(course.diagnosed, onset.rate, begun, later, ()))
     for entry in course.started:
         record = with_started(record, entry, course.cfg)
     return record
+
+
+def slowed(record: PatientRecord, day: date) -> bool:
+    """Whether a medicine that the course started for the rate has lowered the pulse of `day`: from
+    `pulse_fall_days` after its start, where the rate it follows is one the GP treats, and while
+    one was taken until the day before, whichever it is by then."""
+    if record.irregular_from is None:
+        return False
+    _, _, begun, later, _ = record.irregular_from
+    cfg = parameters()["onset"][CONCEPT]
+    return (
+        begun is not None
+        and later >= cfg["rate_treated_from"]
+        and (day - begun).days >= cfg["pulse_fall_days"]
+        and any(m.drug_class in FOR_THE_RATE for m in record.taking(day - timedelta(days=1)))
+    )
 
 
 def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
@@ -404,10 +454,12 @@ def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
     no draw is taken here. It is the pulse itself but for a patient whose atrial fibrillation was
     found in the history (`PatientRecord.irregular_from`), from that day on. Then it is the rate of
     the ECG on the day itself, and later the same rate, or the one on leaving the hospital that
-    found it, varied by the distance of the draw from 72. It is `pulse_fall` lower from
-    `pulse_fall_days` after the course started a medicine for the rate, while one is taken,
-    whichever it is by then, and only from `rate_treated_from`: a lower rate on leaving the hospital
-    has the medicine in it already. A treated pulse can so be over 110 on a day (ruled 2027-01-02).
+    found it, varied by the distance of the draw from 72. It is `pulse_fall` lower where the course
+    started a medicine for the rate (`slowed`), and only from `rate_treated_from`: a lower rate on
+    leaving the hospital has the medicine in it already. What is then below `usual_rate` is brought
+    nearer to it (`slow_kept`): a slow reading is partly chance, which the draw adds again. It is
+    higher again from the day after the GP stopped or reduced a medicine for a slow pulse
+    (`Answer.rise`). A treated pulse can so be over 110 on a day (ruled 2027-01-02).
     The draw has a standard deviation of 9; in 2,812 outpatients with permanent atrial fibrillation
     one patient's varied between visits by 9.7 (a variance of 95). "Increased Heart Rate Is
     Associated With Higher Mortality in Patients With Atrial Fibrillation (AF)"
@@ -416,14 +468,11 @@ def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
     irregular = "irregularly irregular"
     if record.irregular_from is None or day < record.irregular_from[0]:
         return drawn, irregular if CONCEPT in _active(record, day) else "regular"
-    found, rate, begun, later = record.irregular_from
+    found, rate, _, later, raised = record.irregular_from
     if day == found:
         return rate, irregular
     cfg = parameters()["onset"][CONCEPT]
-    slowed = (
-        begun is not None
-        and later >= cfg["rate_treated_from"]
-        and (day - begun).days >= cfg["pulse_fall_days"]
-        and any(m.drug_class in FOR_THE_RATE for m in record.taking(day))
-    )
-    return round(later - (cfg["pulse_fall"] if slowed else 0) + drawn - 72), irregular
+    usual: float = later - (cfg["pulse_fall"] if slowed(record, day) else 0)
+    usual -= (1 - cfg["slow_kept"]) * min(0, usual - cfg["usual_rate"])
+    usual += sum(rise for on, rise in raised if on < day)
+    return round(usual + drawn - 72), irregular

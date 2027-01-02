@@ -453,10 +453,11 @@ class PatientRecord:
     """Days on which no other visit, clinic visit, collection, film, department visit or stay is
     drawn, because a child's stay drawn before them holds the day: the admission at the diagnosis
     of type 1 diabetes (diabetes_admission.py), and the GP visit before it. Not written out."""
-    irregular_from: tuple[date, int, date | None, int] | None = None
+    irregular_from: tuple[date, int, date | None, int, tuple[tuple[date, float], ...]] | None = None
     """Atrial fibrillation found during the history (fibrillation_course.py): the day, the
     ventricular rate on the ECG, the day the course started a medicine for the rate, or None, and
-    the rate the later days go by: that of the ECG again, or the one on leaving hospital. What the
+    the rate the later days go by: that of the ECG again, or the one on leaving hospital; and by how
+    much it rose, after which days, as the GP stopped or reduced a medicine for the rate. What the
     pulse of a note follows (`fibrillation.pulse`). None for everyone else, who had it before or
     never. It is how the record was drawn, and is not written anywhere."""
 

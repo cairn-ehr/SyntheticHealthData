@@ -297,8 +297,9 @@ how the data is generated and what it rests on, for users and reviewers, is in
   default cohort of 3,000, and the GP finds 16. `fibrillation_stay.py` draws the hospital's route and puts its stay on
   record (`record_past.with_past`); `fibrillation_summaries.py` the summaries, all laid out by `discharge.laid_out`, and
   `fibrillation_after.py` the GP's notes. An adult can now have an emergency summary (`facts["emergency"]`) and a second
-  admission, and a summary `new_condition`. **The remoteness area (Task 8) is missing**: `Locality.remoteness` is empty,
-  so every practice has the shares of those outside the cities. Only patients with atrial fibrillation changed.
+  admission, and a summary `new_condition`. A pulse below 50 is answered (`fibrillation_slow.py`). **The remoteness area
+  (Task 8) is missing**: `Locality.remoteness` is empty, so every practice has the shares of those outside the cities.
+  Only patients with atrial fibrillation changed.
 - **Advanced kidney disease may have a named cause (#120, part A; built 2026-12-19 and 20, pull request 128).**
   `kidney_cause.py` draws one for an adult with kidney disease on record before the history and kidney failure or an
   eGFR below 30 (about 78 of 2,400 adults; about 11 get a named cause): a glomerular disease, polycystic kidney disease
@@ -376,9 +377,8 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    (`docs/superpowers/plans/2027-01-01-atrial-fibrillation-hospital.md`): the remoteness area of the ABS in the suburb
    list, whose site is offline until 4 January 2027; the PR is not merged without it, and it needs a review of its own
    (the rest was reviewed on 2027-01-02). Then the measured figures in the documents are to be taken again. **To
-   judge**: how the ruling on slow pulses is built (finding B of "As built: F2" in
-   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`: a design to approve before code), and
-   the calls there; the examples and the rate on arrival are ruled. Then F3, reversal with its transoesophageal
+   judge**: the calls of `docs/superpowers/specs/2027-01-02-slow-pulse-design.md` and of "As built: F2" in
+   `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`. Then F3, reversal with a transoesophageal
    echocardiogram (TOE). After F3 (also paroxysmal atrial fibrillation and the cardiologist) comes heart failure. The
    age at onset from yearly rates for the other fifteen conditions is a step of its own (ruled 2026-12-29). **To
    judge**: the calls of "As built: F1", above all 23 to 26. Lodged beside it: #160, #161, #162, #165, #167 and #173
@@ -411,7 +411,7 @@ given on 2026-12-02 (recorded in [cohort.md](cohort.md)).
    Adult risk factors: S1 built, to judge (ROADMAP).
 2. **Run ReportTriage's check again** after the next change to the feed or `cohort.sqlite` (the `finalcheck` skill says
    how; last run 2027-01-02 on step F2, format 11, 300 patients in both profiles and with noise and 3,000 patients, its
-   `main` d193b05: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and fibrinogen,
+   `main` b5ac2b6: 9 database tests pass, its survey rejects no message; it has no concept for PT, APTT and fibrinogen,
    it reads no document's facts, and its worker was not run). The text of an issue for it on the adult's emergency
    summary waits for the maintainer's word (`out/review/reporttriage_issue_f2.md`). Every ruling asked of 4b, 4c and 4d
    is given (chapter 10). The ward's, the department's, the ADHD and the diabetes examples in `out/review/` were drawn

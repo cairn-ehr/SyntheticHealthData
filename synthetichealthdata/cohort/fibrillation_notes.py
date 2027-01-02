@@ -20,6 +20,7 @@ from synthetichealthdata.cohort.analytes import ANALYTES
 from synthetichealthdata.cohort.fibrillation import (
     FOR_THE_RATE,
     NEW,
+    SLOW,
     Course,
     Visit,
     nsaid_stopped,
@@ -256,13 +257,15 @@ def _unread(
     prints them, as facts and as plan lines: where the hospital started the anticoagulant there is
     no visit for them."""
     asked = next((c for c in course.collections if c[2] == NEW), None)
-    if asked is None or any(asked[0] in v.tests for v in course.visits):
+    if asked is None or any(asked[0] in v.tests for v in course.visits if v.kind != "pulse"):
         return "", {}, []
     collected, panels, _ = asked
     results = _of(record, collected, panels)
     shown = [(key, name, unit, r) for key, name, unit in SHOWN for r in results if r.analyte == key]
     words = ", ".join(f"{name} {printed(r)}{unit}" for _, name, unit, r in shown)
-    again = next((d for d, _, why in course.collections if why != NEW and d < day), None)
+    again = next(
+        (d for d, _, why in course.collections if why not in (NEW, SLOW) and d < day), None
+    )
     said = f"repeated on {_day(again)}" if again else "to be repeated"
     lines = outside(results, kidney_disease(record, collected), f"on {_day(collected)}", said)
     return f" {words} on {_day(collected)}.", {k: printed(r) for k, _, _, r in shown}, lines

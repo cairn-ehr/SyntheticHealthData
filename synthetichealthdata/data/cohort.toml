@@ -1665,6 +1665,15 @@ kidney_every_egfr = [30, 50]
 # judgement (design, question 10). The days until it is: call 5 of the plan.
 pulse_fall = 15
 pulse_fall_days = 14
+# A rate below `usual_rate` is brought nearer to it in the later notes: this part of the distance
+# stays. One reading has the variation between visits in it already, which each note adds again. The
+# mean treated rate is 75 in both "Effect of Digoxin vs Bisoprolol for Heart Rate Control in Atrial
+# Fibrillation on Patient-Reported Quality of Life" https://doi.org/10.1001/jama.2020.23138 and, by
+# its groups, "Increased Heart Rate Is Associated With Higher Mortality in Patients With Atrial
+# Fibrillation (AF)" https://doi.org/10.1161/JAHA.115.002031, where 7.4% are below 60: the part
+# that gives as many here. Ruled 2027-01-02, for the slow side only.
+usual_rate = 75
+slow_kept = 0.5
 # What the record gives as the reason a medicine stopped: a call of the plan.
 reason_stopped = "stopped when an anticoagulant started"
 # The same for an NSAID that a hospital stopped, the patient went on with, and the GP stops at the
@@ -1678,6 +1687,21 @@ reason_stopped_after = "not taken beside an anticoagulant"
 # prescription is no change, and has neither.
 reason_changed = "changed to {drug}"
 reason_dose_changed = "dose changed"
+
+# What the GP does about a slow pulse, a minute (ruled 2027-01-02): below `below` the medicine for
+# the rate is reviewed, and reduced or stopped where it stays so; below `far_below` it is stopped
+# and the cause looked for. docs/superpowers/specs/2027-01-02-slow-pulse-design.md.
+[onset.atrial_fibrillation.slow]
+below = 50
+far_below = 40
+# Days until the pulse is taken again: "after one to two weeks", New Zealand's primary care guidance
+# on a change of a medicine for the rate, https://bpac.org.nz/2024/af.aspx
+again_days = [7, 14]
+# At the lowest strength these still go on as half a tablet, before they are stopped: a judgement.
+halved = ["metoprolol tartrate", "atenolol"]
+# What the record gives as the reason.
+reason_stopped = "slow ventricular rate"
+reason_reduced = "dose reduced for a slow ventricular rate"
 
 # Found by a hospital: an emergency department that sends the patient home ("emergency"), an
 # admission for it ("admission"), or an admission for something else ("other admission"). "Design"
@@ -1702,6 +1726,8 @@ elsewhere = { gp = 0.60, emergency = 0.15, admission = 0.10, "other admission" =
 # curve of all: a GP sends in only faster ones than `rate_at_most`, so the others' is moved down
 # until 72% of all are at 100 or more (ruled 2027-01-02; `fibrillation_stay._by_themselves`).
 rate_on_arrival = [111, 98, 125]
+# Nobody leaves with a slower pulse than this, unless they came with one (ruled 2027-01-02).
+rate_out_from = 50
 # Of those sent home or admitted for it, the share whom a GP sent in that day, at a rate over
 # `rate_at_most`, in a city practice and in the others: a calculation from the shares ruled and the
 # two curves of the rate above (hospital 2.3; call 2 of the design).

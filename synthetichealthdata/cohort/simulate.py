@@ -45,6 +45,7 @@ from synthetichealthdata.cohort import (
     childdata,
     fibrillation,
     fibrillation_course,
+    fibrillation_slow,
     fibrillation_summaries,
     glomerular_course,
     kidney_albuminuria,
@@ -361,10 +362,13 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             spec.seed, begun, record, usual, history_start, end, egfr_now
         )
 
-    def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
+    def once(
+        record: PatientRecord, answers: tuple[fibrillation.Answer, ...]
+    ) -> tuple[PatientRecord, Baseline]:
         """The record's tests and documents, from its conditions and medicines, and the usual
-        values they were measured from."""
+        values they were measured from. `answers`: what the GP does about slow pulses."""
         record, usual = fibrillation_course.beside(begun, others, played, record)
+        record, usual = fibrillation_slow.with_answers(record, usual, answers)
         diabetes = usual.diabetes
         episodes = _episodes(spec.seed, record, usual, history_start, end)
         if usual.glomerular is not None:
@@ -391,8 +395,9 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         for_these = stream(spec.seed, "documents", person.id)
         during = fibrillation_summaries.added(record, usual.fibrillation)
         written = documents_for(
-            record, for_these, zone, end, letters_from, asked, echoed, stay, during
-        )
+            record, for_these, zone, end, letters_from, asked, echoed, stay, during,
+            aside=[a.tests for a in answers if a.tests and "EUC" in a.panels],
+        )  # fmt: skip
         if diabetes is not None:
             notes = onset_notes(
                 record, diabetes, stream(spec.seed, "diabetes notes", person.id), zone
@@ -410,7 +415,10 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
             written = fibrillation_documents(
                 record, usual.fibrillation, written, for_these, zone, end
             )
-        record = replace(record, documents=one_consultation(written))
+        written = one_consultation(written)
+        if usual.fibrillation is not None:
+            written = fibrillation_slow.in_notes(record, written, usual.fibrillation)
+        record = replace(record, documents=written)
         # Plain films, CT, histology and urine cultures, from a stream of their own, so that
         # the documents above are what they were without them.
         further = further_reports(
@@ -432,6 +440,17 @@ def draw_patient(spec: CohortSpec, index: int) -> tuple[PatientRecord, Baseline]
         # Each document is sent under its sender's registration, and the registrations of
         # those who sent nothing are dropped.
         return addressed(record), usual
+
+    def course(record: PatientRecord) -> tuple[PatientRecord, Baseline]:
+        """`once`, and again for each slow pulse in the notes that the GP has to answer."""
+        answers: tuple[fibrillation.Answer, ...] = ()
+        while True:
+            drawn, usual = once(record, answers)
+            f = usual.fibrillation
+            answer = f and fibrillation_slow.next_answer(spec.seed, drawn, f, end)
+            if not answer:
+                return drawn, usual
+            answers = (*answers, answer)
 
     if crosses:
         # Now that the medicines are known: 60 as measured on those of the day.

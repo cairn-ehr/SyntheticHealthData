@@ -74,13 +74,12 @@ Where the cohort's numbers are known to be weak or to differ from Australian fig
   gets a second medicine for the rate, a change of dose (an anticoagulant is changed when the
   kidneys no longer allow it, but not reduced before that), or a second look at an anticoagulant not
   started. The dose of warfarin is not on record, and every INR is stable after the same two weeks.
-  No echocardiogram finds an atrial thrombus. "Rate controlled" can stand beside a pulse over 110,
-  and beside one below 50 (about 1 later pulse in 15) or below 40 (1 in 50), with the medicine for
-  the rate going on; what a GP does then is ruled ([chapter 10](10-rulings.md)) and not built.
-  Diltiazem lowers no blood pressure. No letter answers the cardiology referral of a review. The new
-  patients are too few under 65 and from 85 against Australian general practice (issue 162). Nobody
-  has a stroke, a TIA or dementia to weigh, or an antiplatelet that goes on after a stent; a remote
-  community has the rates of every practice.
+  No echocardiogram finds an atrial thrombus. "Rate controlled" can stand beside a pulse over 110. A
+  slow pulse has no symptom, and no AV block is found behind one; in an AF from before the history
+  nobody acts on it. Diltiazem lowers no blood pressure. No letter answers the cardiology referral
+  of a review. The new patients are too few under 65 and from 85 against Australian general practice
+  (issue 162). Nobody has a stroke, a TIA or dementia to weigh, or an antiplatelet that goes on
+  after a stent; a remote community has the rates of every practice.
 - **Around a new chronic kidney disease** (issue 121): no statin follows it, no ACE inhibitor or ARB
   once a uACR requested at the diagnosis comes back raised or at a later visit where none started at
   the diagnosis. Its urine never shows casts, and shows blood only in the adults of a remote community

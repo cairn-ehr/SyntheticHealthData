@@ -143,9 +143,10 @@ do yet". Items marked **(decision)** wait on the maintainer.
       drawn examples (`out/review/adult_af_onset_examples.md`) are ruled and built (2026-12-30, 2027-01-01). Judge the
       calls of the design's "As built: F1"
       (`docs/superpowers/specs/2026-12-28-adult-onset-atrial-fibrillation-design.md`), above all the new ones, 23 to 26.
-- [ ] **(decision)** Atrial fibrillation found by a hospital (step F2): how a slow pulse is built (ruled 2027-01-02;
-      finding B of the design's "As built: F2"), and the calls listed there. The rate on arrival and the drawn examples
-      are ruled.
+- [ ] **(decision)** Atrial fibrillation found by a hospital (step F2): the calls of the design's "As built: F2", and
+      the 14 of `docs/superpowers/specs/2027-01-02-slow-pulse-design.md` with their drawn examples
+      (`out/review/adult_slow_pulse_examples.md`). The rate on arrival, the hospital's examples and the slow pulse's
+      four steps are ruled.
 - [ ] **(decision)** Adult risk factors (`docs/superpowers/specs/2026-12-25-adult-risk-factors-design.md`; its nine
       recommendations accepted 2026-12-25, the smoking one amended). Step S1, smoking, is built, city and remote, with
       advice at some reviews and medicines to stop: judge the examples (`out/review/adult_smoking_examples.md`) and the
@@ -299,9 +300,9 @@ do yet". Items marked **(decision)** wait on the maintainer.
       the pain management review after an NSAID it stops, the echocardiogram and the review (2026-12-30); warfarin's
       first weeks, and only clear abnormalities repeated (2027-01-01).
 - [ ] Atrial fibrillation found by a hospital (step F2;
-      `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`): built on 2027-01-02 but for the
-      remoteness area of each suburb (Task 8 of its plan; the ABS's site is offline until 4 January 2027). Not merged
-      before that.
+      `docs/superpowers/specs/2027-01-01-atrial-fibrillation-hospital-design.md`) and what the GP does about a slow
+      pulse: built on 2027-01-02 but for the remoteness area of each suburb (Task 8 of its plan; the ABS's site is
+      offline until 4 January 2027). Not merged before that.
 - [ ] After F2: F3, reversal with its transoesophageal echocardiogram, paroxysmal atrial fibrillation and the
       cardiologist; a second medicine for a rate that stays fast ("not unusual", ruled 2026-12-29). What F1 leaves out,
       and older faults it showed: #165.

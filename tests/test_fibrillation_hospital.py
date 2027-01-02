@@ -231,16 +231,18 @@ def test_later_pulses_go_by_the_rate_at_discharge(many_hospital: Drawn) -> None:
         assert r.irregular_from[3] == c.onset.hospital.rate_out
 
 
-@pytest.mark.parametrize(("leaving", "later"), [(60, 60), (89, 89), (90, 75), (105, 90)])
+@pytest.mark.parametrize(
+    ("leaving", "before", "later"), [(60, 68, 68), (89, 89, 89), (90, 90, 75), (105, 105, 90)]
+)
 def test_a_rate_the_hospital_has_brought_down_does_not_fall_again(
-    monkeypatch: pytest.MonkeyPatch, leaving: int, later: int
+    monkeypatch: pytest.MonkeyPatch, leaving: int, before: int, later: int
 ) -> None:
     """The medicine is in the rate at discharge already. It falls further only from a rate that
     the GP would treat (`rate_treated_from`), as every fall after the GP's own start does."""
     r, _, c = found_at(monkeypatch, "emergency", rate=128, rate_out=leaving)
     assert c.diagnosed is not None and any(m.drug_class in FOR_THE_RATE for m in c.started)
     days = [c.diagnosed + timedelta(days=n) for n in (13, 14)]
-    assert [pulse(r, day, 72)[0] for day in days] == [leaving, later]
+    assert [pulse(r, day, 72)[0] for day in days] == [before, later]
 
 
 def test_a_clear_abnormality_of_the_hospitals_is_repeated(many_hospital: Drawn) -> None:
