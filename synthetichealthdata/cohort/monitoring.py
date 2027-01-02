@@ -207,6 +207,8 @@ def _collection_times(
         day = following
     low, high = parameters()["admissions"]["discharge_euc_days"]
     for a in record.admissions:
+        if a.reason == "atrial_fibrillation":
+            continue  # its course says what the GP still asks for (fibrillation_course.py)
         plan(
             a.discharged + timedelta(days=rng.randint(low, high)), "EUC", "after hospital discharge"
         )

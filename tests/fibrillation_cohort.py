@@ -117,6 +117,43 @@ def forced(
     return record, usual, usual.fibrillation
 
 
+@cache
+def hospital_on_all() -> Drawn:
+    """Every adult of SPEC with atrial fibrillation who is 65 by then, a hospital finding it by the
+    three routes in turn, at every rate and with every other draw spread: those whose visit or stay
+    was over before the record ends, with the course."""
+    routes: tuple[Route, ...] = ("emergency", "admission", "other admission")
+    out = []
+    for n, i in enumerate(everyone()[2]):
+        route, due = routes[n % 3], before_end(4 + n * 37 % 1030)
+        who = everyone_by_index(i).person
+        if min(who.age_on(due), who.recorded_age_on(due)) < 65:
+            continue
+        sent = route != "other admission" and n % 4 == 1
+        rate = (111 if sent else 65) + n * 7 % 80
+        draws = {
+            "rate": rate,
+            "symptom": None if route == "other admission" else [*CFG["symptoms"]][n % 4],
+            "start": (n * 7 % 10) / 10,
+            "hospital": at(
+                route, sent_in=sent, rate_out=min(rate, 60 + n * 11 % 51), length=n * 3 % 10 / 10,
+                found=n * 7 % 9 / 9, starts=n % 7 / 7, keeps_nsaid=n % 5 > 0,
+                visit=n * 3 % 8 / 8, named=n % 2 > 0,
+            ),
+        }  # fmt: skip
+        with pytest.MonkeyPatch.context() as patch:
+            record, _, course = forced(patch, i, due, **draws)
+        if course.diagnosed is not None:
+            out.append((record, course))
+    return out
+
+
+@cache
+def everyone_by_index(index: int) -> PatientRecord:
+    """The adult `index` of SPEC as drawn."""
+    return draw_patient(SPEC, index)[0]
+
+
 def common(monkeypatch: pytest.MonkeyPatch, shares: dict[str, float]) -> None:
     """Gives these shares of the adults each condition, whatever their age and sex."""
     for concept, share in shares.items():

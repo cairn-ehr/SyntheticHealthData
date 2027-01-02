@@ -196,7 +196,7 @@ def test_the_pulse_rule_reads_what_is_taken_on_the_day(monkeypatch: pytest.Monke
     """Of this patient the course's beta blocker is changed for another one: the pulse stays low.
     Without any medicine for the rate it does not."""
     r, _, c = forced(monkeypatch, 3789, before_end(900), rate=100)
-    assert c.diagnosed is not None and r.irregular_from == (c.diagnosed, 100, c.diagnosed)
+    assert c.diagnosed is not None and r.irregular_from == (c.diagnosed, 100, c.diagnosed, 100)
     first, second = [m for m in r.medications if m.drug_class == "beta_blocker"]
     assert first.drug != second.drug and first.stopped == second.started
     days = [c.diagnosed + timedelta(days=n) for n in (0, 13, 14)] + [second.started]

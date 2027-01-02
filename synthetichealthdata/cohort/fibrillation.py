@@ -30,6 +30,7 @@ from synthetichealthdata.cohort.medicines import (
 )
 from synthetichealthdata.cohort.model import (
     ConditionEntry,
+    Episode,
     MedicationEntry,
     PatientRecord,
     Result,
@@ -109,9 +110,10 @@ class Visit:
     """A visit of the course, for its note."""
 
     day: date
-    kind: Literal["diagnosis", "results", "pain review", "kidneys"]
-    """"diagnosis" (the ECG), "results" (the visit about the tests), "pain review" (after an NSAID
-    that stopped for the anticoagulant) or "kidneys" (the anticoagulant changed for them)."""
+    kind: Literal["diagnosis", "sent in", "after hospital", "results", "pain review", "kidneys"]
+    """"diagnosis" (the ECG), or where a hospital finds it "sent in" (to it, the same day) and
+    "after hospital"; "results" (the visit about the tests), "pain review" (after an NSAID that
+    stopped for the anticoagulant) or "kidneys" (the anticoagulant changed for them)."""
     tests: tuple[date, ...] = ()
     """The collections whose results the note states, oldest first."""
 
@@ -130,6 +132,8 @@ class Decision:
     """The anticoagulant that starts; None where none does."""
     reason: str | None
     """Why none starts (`reason`); None where one does."""
+    by_hospital: bool = False
+    """Whether the hospital that found it started the anticoagulant, in place of the GP."""
 
 
 @dataclass(frozen=True)
@@ -149,7 +153,8 @@ class Course:
     visits: tuple[Visit, ...] = ()
     """The visits that get a note of their own, oldest first."""
     pressure: tuple[int, int] | None = None
-    """The blood pressure of the deciding visit, which the bleeding score goes by."""
+    """The blood pressure of the GP's deciding visit, which the bleeding score goes by; None where
+    the hospital decided (`hospital_pressure`)."""
     decision: Decision | None = None
     """What was decided about an anticoagulant; None where the history ends before."""
     started: tuple[MedicationEntry, ...] = ()
@@ -160,6 +165,11 @@ class Course:
     """The day of the echocardiogram."""
     kidney_every: tuple[date, int] | None = None
     """(from this day, days between tests): the closer watch on the kidneys."""
+    tests: Episode | None = None
+    """What the hospital that found it measured that day. Its summary states it, and the GP reads
+    it there: it is not among the record's episodes, as no laboratory sends it to the GP."""
+    hospital_pressure: tuple[int, int] | None = None
+    """The blood pressure in hospital, by which it weighed the bleeding risk."""
 
     def planned(self, plan: Callable[[date, str, str], None]) -> None:
         """The collections the course adds, for `monitoring._collection_times`."""
@@ -339,20 +349,26 @@ def anticoagulated(
 def stopped(record: PatientRecord, course: Course) -> PatientRecord:
     """`record` without the classes the course stops, each from its day on."""
     for drug_class, day in course.stopped:
-        record, _ = without(record, drug_class, day, course.cfg["reason_stopped"])
+        record, _ = without(record, drug_class, day, _why_stopped(course, day))
     return record
+
+
+def _why_stopped(course: Course, day: date) -> str:
+    """The reason on record of a medicine that the course stops on `day`: the anticoagulant that
+    starts, or has started before, where a patient went on with what the hospital stopped."""
+    after = course.decision is not None and course.decision.day < day
+    return str(course.cfg["reason_stopped_after" if after else "reason_stopped"])
 
 
 def nsaid_stopped(record: PatientRecord, course: Course) -> str | None:
     """The NSAID that stopped on `record`, one with the course on it, because the anticoagulant
     started; None where none was taken. `Course.stopped` names the class in either case."""
-    days = {day for drug_class, day in course.stopped if drug_class == "nsaid"}
-    why = course.cfg["reason_stopped"]
+    whys = {d: _why_stopped(course, d) for drug_class, d in course.stopped if drug_class == "nsaid"}
     return next(
         (
             m.drug
             for m in record.medications
-            if m.drug_class == "nsaid" and m.stopped in days and m.reason_stopped == why
+            if m.drug_class == "nsaid" and m.stopped in whys and m.reason_stopped == whys[m.stopped]
         ),
         None,
     )
@@ -366,7 +382,9 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord:
         return record
     record = stopped(with_condition(record, course.entry), course)
     slowed = next((m.started for m in course.started if m.drug_class in FOR_THE_RATE), None)
-    record = replace(record, irregular_from=(course.diagnosed, course.onset.rate, slowed))
+    onset = course.onset
+    later = onset.hospital.rate_out if onset.hospital is not None else onset.rate
+    record = replace(record, irregular_from=(course.diagnosed, onset.rate, slowed, later))
     for entry in course.started:
         record = with_started(record, entry, course.cfg)
     return record
@@ -375,21 +393,22 @@ def applied(record: PatientRecord, course: Course) -> PatientRecord:
 def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
     """The pulse a note of `day` states, and its rhythm: "regular" or "irregularly irregular".
 
-    `drawn` is the usual draw, about 72 a minute, which each note writer takes from its own
-    stream; no draw is taken here. It is the pulse itself but for a patient whose atrial
-    fibrillation the GP found in the history (`PatientRecord.irregular_from`), from that day on.
-    Then it is the rate of the ECG on the day itself, and later the same rate, varied by the
-    distance of the draw from 72. It is `pulse_fall` lower from `pulse_fall_days` after the course
-    started a medicine for the rate, while one is taken, whichever it is by then. A treated pulse
-    can so be over 110 on a day (ruled 2027-01-02). The draw has a standard deviation of 9; in
-    2,812 outpatients with permanent atrial fibrillation one patient's varied between visits by 9.7
-    (a variance of 95). "Increased Heart Rate Is Associated With Higher Mortality in Patients With
-    Atrial Fibrillation (AF)" https://doi.org/10.1161/JAHA.115.002031
+    `drawn` is the usual draw, about 72 a minute, which each note writer takes from its own stream;
+    no draw is taken here. It is the pulse itself but for a patient whose atrial fibrillation was
+    found in the history (`PatientRecord.irregular_from`), from that day on. Then it is the rate of
+    the ECG on the day itself, and later the same rate, or the one on leaving the hospital that
+    found it, varied by the distance of the draw from 72. It is `pulse_fall` lower from
+    `pulse_fall_days` after the course started a medicine for the rate, while one is taken,
+    whichever it is by then. A treated pulse can so be over 110 on a day (ruled 2027-01-02). The
+    draw has a standard deviation of 9; in 2,812 outpatients with permanent atrial fibrillation one
+    patient's varied between visits by 9.7 (a variance of 95). "Increased Heart Rate Is Associated
+    With Higher Mortality in Patients With Atrial Fibrillation (AF)"
+    https://doi.org/10.1161/JAHA.115.002031
     """
     irregular = "irregularly irregular"
     if record.irregular_from is None or day < record.irregular_from[0]:
         return drawn, irregular if CONCEPT in _active(record, day) else "regular"
-    found, rate, begun = record.irregular_from
+    found, rate, begun, later = record.irregular_from
     if day == found:
         return rate, irregular
     cfg = parameters()["onset"][CONCEPT]
@@ -398,4 +417,4 @@ def pulse(record: PatientRecord, day: date, drawn: int) -> tuple[int, str]:
         and (day - begun).days >= cfg["pulse_fall_days"]
         and any(m.drug_class in FOR_THE_RATE for m in record.taking(day))
     )
-    return round(rate - (cfg["pulse_fall"] if slowed else 0) + drawn - 72), irregular
+    return round(later - (cfg["pulse_fall"] if slowed else 0) + drawn - 72), irregular

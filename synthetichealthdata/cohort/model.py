@@ -453,11 +453,12 @@ class PatientRecord:
     """Days on which no other visit, clinic visit, collection, film, department visit or stay is
     drawn, because a child's stay drawn before them holds the day: the admission at the diagnosis
     of type 1 diabetes (diabetes_admission.py), and the GP visit before it. Not written out."""
-    irregular_from: tuple[date, int, date | None] | None = None
-    """Atrial fibrillation that the GP found during the history (fibrillation_course.py): the day,
-    the ventricular rate on the ECG, and the day the course started a medicine for the rate, or
-    None. What the pulse of a note follows (`fibrillation.pulse`). None for everyone else, who had
-    it before or never. It is how the record was drawn, and is not written anywhere."""
+    irregular_from: tuple[date, int, date | None, int] | None = None
+    """Atrial fibrillation found during the history (fibrillation_course.py): the day, the
+    ventricular rate on the ECG, the day the course started a medicine for the rate, or None, and
+    the rate the later days go by: that of the ECG again, or the one on leaving hospital. What the
+    pulse of a note follows (`fibrillation.pulse`). None for everyone else, who had it before or
+    never. It is how the record was drawn, and is not written anywhere."""
 
     def allergic_to(self, group: str) -> bool:
         """Whether any entry, of either kind, names this group of substances."""

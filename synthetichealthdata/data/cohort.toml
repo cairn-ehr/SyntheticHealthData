@@ -1664,6 +1664,9 @@ pulse_fall = 15
 pulse_fall_days = 14
 # What the record gives as the reason a medicine stopped: a call of the plan.
 reason_stopped = "stopped when an anticoagulant started"
+# The same for an NSAID that a hospital stopped, the patient went on with, and the GP stops at the
+# visit after it: call 12 of the plan of step F2.
+reason_stopped_after = "not taken beside an anticoagulant"
 # The same where another medicine of the class takes over: one that the record itself starts, or an
 # anticoagulant that the kidneys still allow; or where the record starts the same drug at another
 # strength or with other directions: a call of the plan (10), after the maintainer's rulings of

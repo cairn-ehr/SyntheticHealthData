@@ -38,10 +38,13 @@ STOPS = ("antiplatelet", "nsaid")
 """The classes that are not taken beside an anticoagulant: they stop the day it starts."""
 
 
-def owed(record: PatientRecord, day: date, episodes: tuple[Episode, ...]) -> tuple[str, ...]:
+def owed(
+    record: PatientRecord, day: date, episodes: tuple[Episode, ...], deciding: bool = True
+) -> tuple[str, ...]:
     """The panels the GP asks for at a diagnosis on `day`: those of everyone, and at a stroke score
     of 1 or more those before an anticoagulant, but for one collected lately (`recent_test_days`)
-    in `episodes`. Empty where all of them were.
+    in `episodes`. Empty where all of them were. Those before an anticoagulant only where one is
+    still to be decided on (`deciding`): a hospital may have started it.
 
     A kidney panel that reports no eGFR, as one from before 18, is not recent (part of call 11 of
     the plan): the GP needs the kidney function to choose the anticoagulant and its dose."""
@@ -53,7 +56,7 @@ def owed(record: PatientRecord, day: date, episodes: tuple[Episode, ...]) -> tup
         for p in e.panels
         if p.code != "EUC" or any(r.analyte == "egfr" for r in p.results)
     }
-    wanted = TESTS + (BEFORE_AN_ANTICOAGULANT if score(record, day)[0] >= 1 else ())
+    wanted = TESTS + (BEFORE_AN_ANTICOAGULANT if deciding and score(record, day)[0] >= 1 else ())
     return tuple(p for p in wanted if p not in recent)
 
 
